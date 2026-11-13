@@ -42,6 +42,17 @@ class ProtoTest {
     }
 
     @Test
+    fun `sint32 uses zigzag encoding`() {
+        assertEquals("0801", ProtoWriter().sint(1, -1).toByteArray().toHex())
+        assertEquals("0802", ProtoWriter().sint(1, 1).toByteArray().toHex())
+        assertEquals("082c", ProtoWriter().sint(1, 22).toByteArray().toHex())
+        assertEquals("08ffffffff0f", ProtoWriter().sint(1, Int.MIN_VALUE).toByteArray().toHex())
+        for (v in listOf(0, -1, 1, 22, -28, Int.MAX_VALUE, Int.MIN_VALUE)) {
+            assertEquals(v, ProtoMessage.parse(ProtoWriter().sint(1, v).toByteArray()).sint(1))
+        }
+    }
+
+    @Test
     fun `rejects truncated input`() {
         assertFailsWith<ProtoException> { ProtoMessage.parse(hex("0a05aabb")) }
         assertFailsWith<ProtoException> { ProtoMessage.parse(hex("08ff")) }

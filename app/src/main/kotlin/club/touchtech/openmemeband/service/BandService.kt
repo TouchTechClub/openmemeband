@@ -1,0 +1,165 @@
+package club.touchtech.openmemeband.service
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.bluetooth.BluetoothAdapter
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.util.Log
+import club.touchtech.openmemeband.MainActivity
+import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.data.LinkError
+import club.touchtech.openmemeband.data.LinkState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/**
+ * Foreground service that keeps the band connected while the app is in the background.
+ * It owns no connection logic itself: it keeps the process alive, runs the manager's reconnect
+ * loop, mirrors the link state into its notification, and forwards clock and Bluetooth changes.
+ */
+class BandService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val manager get() = bandManager
+
+    private val systemEvents = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> manager.connection.syncClock()
+                BluetoothAdapter.ACTION_STATE_CHANGED ->
+                    if (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1) == BluetoothAdapter.STATE_ON) manager.nudge()
+            }
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        createChannel()
+        if (!enterForeground(buildNotification(manager.link.value))) {
+            stopSelf()
+            return
+        }
+
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(systemEvents, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(systemEvents, filter)
+        }
+
+        scope.launch {
+            manager.runUntilStopped()
+            stopSelf()
+        }
+        scope.launch {
+            val notifications = getSystemService(NotificationManager::class.java)
+            manager.link.collect { notifications.notify(NOTIFICATION_ID, buildNotification(it)) }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) manager.setKeepConnected(false)
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        runCatching { unregisterReceiver(systemEvents) }
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun enterForeground(notification: Notification): Boolean = try {
+        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        true
+    } catch (e: Exception) {
+        // E.g. Bluetooth permission revoked, or the OS refused a start from the background.
+        Log.w(TAG, "Couldn't enter the foreground", e)
+        false
+    }
+
+    private fun createChannel() {
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            getString(R.string.notif_channel_connection),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = getString(R.string.notif_channel_connection_desc)
+            setShowBadge(false)
+        }
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+
+    private fun buildNotification(state: LinkState): Notification {
+        val open = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        val stop = PendingIntent.getService(
+            this,
+            1,
+            Intent(this, BandService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        val text = when (state) {
+            is LinkState.Connected -> state.battery?.let {
+                getString(
+                    if (it.charging == true) R.string.notif_connected_charging else R.string.notif_connected_battery,
+                    it.levelPercent,
+                )
+            } ?: getString(R.string.notif_connected)
+            LinkState.Connecting, is LinkState.LoggingIn -> getString(R.string.notif_connecting)
+            is LinkState.Waiting -> getString(
+                if (state.lastError == LinkError.BLUETOOTH_OFF) R.string.notif_bluetooth_off else R.string.notif_waiting,
+            )
+            is LinkState.Failed -> getString(R.string.notif_stopped)
+            LinkState.Idle -> getString(R.string.notif_starting)
+        }
+        return Notification.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_band)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(text)
+            .setContentIntent(open)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .addAction(Notification.Action.Builder(null, getString(R.string.conn_disconnect), stop).build())
+            .build()
+    }
+
+    companion object {
+        private const val TAG = "OpenMemeBand"
+        private const val CHANNEL_ID = "connection"
+        private const val NOTIFICATION_ID = 1
+        private const val ACTION_STOP = "club.touchtech.openmemeband.STOP"
+
+        /** Starts (or pokes) the service. Swallows the OS refusing a background start. */
+        fun start(context: Context) {
+            try {
+                context.startForegroundService(Intent(context, BandService::class.java))
+            } catch (e: Exception) {
+                Log.w(TAG, "Couldn't start the connection service", e)
+            }
+        }
+    }
+}

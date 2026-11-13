@@ -4,8 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import club.touchtech.openmemeband.data.BandConnection
-import club.touchtech.openmemeband.data.BandSettingsRepository
+import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
@@ -40,15 +39,15 @@ data class SetupUiState(
 }
 
 class SetupViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = BandSettingsRepository(application)
+    private val manager = application.bandManager
+    private val repository = manager.settings
     private val local = MutableStateFlow(LocalState())
-    private val connection = BandConnection(application, viewModelScope)
 
     val state: StateFlow<SetupUiState> = combine(
         repository.settings,
         local,
-        connection.state,
-        connection.log,
+        manager.link,
+        manager.log,
     ) { saved, ui, link, log ->
         SetupUiState(
             band = saved.band,
@@ -61,22 +60,14 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SetupUiState())
 
-    /** Caller must hold BLUETOOTH_CONNECT on Android 12+ (checked in the UI). */
-    @SuppressLint("MissingPermission")
-    fun connect() {
-        val current = state.value
-        val band = current.band ?: return
-        val key = current.savedKey ?: return
-        connection.connect(band.address, key)
-    }
+    /** Turns the background connection on. Caller must hold BLUETOOTH_CONNECT (checked in the UI). */
+    fun connect() = manager.setKeepConnected(true)
 
-    fun disconnect() = connection.disconnect()
+    fun disconnect() = manager.setKeepConnected(false)
 
-    fun refreshBattery() = connection.refreshBattery()
+    fun retryNow() = manager.nudge()
 
-    override fun onCleared() {
-        connection.disconnect()
-    }
+    fun refreshBattery() = manager.connection.refreshBattery()
 
     fun onKeyInputChanged(input: String) = local.update { it.copy(keyInput = input) }
 

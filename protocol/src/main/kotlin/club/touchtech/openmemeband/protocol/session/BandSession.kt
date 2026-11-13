@@ -16,6 +16,7 @@ import club.touchtech.openmemeband.protocol.transport.SppV1
 import club.touchtech.openmemeband.protocol.transport.SppV2Frame
 import club.touchtech.openmemeband.protocol.transport.SppV2Reader
 import java.security.SecureRandom
+import java.time.ZonedDateTime
 
 public enum class Stage {
     IDLE,
@@ -116,6 +117,10 @@ public class BandSession(
 
     @Synchronized
     public fun requestDeviceInfo(): Unit = sendCommand(Messages.request(Cmd.TYPE_SYSTEM, Cmd.SYSTEM_DEVICE_INFO))
+
+    /** Sets the band's clock, date and time zone. */
+    @Synchronized
+    public fun setClock(now: ZonedDateTime, is24Hour: Boolean): Unit = sendCommand(Messages.setClock(now, is24Hour))
 
     /** Resends anything the band hasn't acknowledged. Call when the link has gone quiet. */
     @Synchronized

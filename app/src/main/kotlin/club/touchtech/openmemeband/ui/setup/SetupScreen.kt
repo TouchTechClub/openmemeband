@@ -1,6 +1,13 @@
 package club.touchtech.openmemeband.ui.setup
 
 import android.Manifest
+import android.app.Activity
+import android.content.pm.PackageManager
+import androidx.activity.result.IntentSenderRequest
+import androidx.compose.runtime.produceState
+import club.touchtech.openmemeband.data.CompanionLink
+import club.touchtech.openmemeband.data.SavedBand
+import kotlinx.coroutines.delay
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -107,8 +114,12 @@ fun SetupScreen(viewModel: SetupViewModel = viewModel()) {
                     state = state,
                     onConnect = viewModel::connect,
                     onDisconnect = viewModel::disconnect,
+                    onRetryNow = viewModel::retryNow,
                     onRefresh = viewModel::refreshBattery,
                 )
+            }
+            state.band?.takeIf { state.savedKey != null }?.let { band ->
+                item { CompanionCard(band) }
             }
             item { HelpCard() }
         }
@@ -257,10 +268,21 @@ private fun ConnectionCard(
     state: SetupUiState,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
+    onRetryNow: () -> Unit,
     onRefresh: () -> Unit,
 ) {
     val context = LocalContext.current
     var showLog by rememberSaveable { mutableStateOf(false) }
+
+    // The service notification needs this on Android 13+; we connect whatever the answer.
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        onConnect()
+    }
+    val connect = {
+        val needsAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (needsAsk) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else onConnect()
+    }
 
     SectionCard(stringResource(R.string.conn_card_title)) {
         when {
@@ -270,7 +292,7 @@ private fun ConnectionCard(
                 LinkState.Idle -> {
                     val allowed = PairedDevices.hasPermission(context)
                     BodyText(stringResource(if (allowed) R.string.conn_idle else R.string.conn_need_permission))
-                    Button(onClick = onConnect, enabled = allowed, shapes = ButtonDefaults.shapes()) {
+                    Button(onClick = connect, enabled = allowed, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.conn_connect))
                     }
                 }
@@ -282,7 +304,32 @@ private fun ConnectionCard(
                     )
                     LinearWavyProgressIndicator(Modifier.fillMaxWidth())
                     OutlinedButton(onClick = onDisconnect, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(R.string.cancel))
+                        Text(stringResource(R.string.conn_stop))
+                    }
+                }
+                is LinkState.Waiting -> {
+                    val secondsLeft = link.retryAtMillis?.let { rememberSecondsUntil(it) }
+                    BodyText(
+                        when {
+                            link.lastError == LinkError.BLUETOOTH_OFF -> stringResource(R.string.conn_waiting_bluetooth)
+                            secondsLeft != null && secondsLeft > 0 -> stringResource(R.string.conn_waiting_retry, secondsLeft)
+                            else -> stringResource(R.string.conn_waiting_now)
+                        },
+                    )
+                    link.lastError?.takeIf { it != LinkError.BLUETOOTH_OFF }?.let {
+                        Text(
+                            stringResource(R.string.conn_last_error, stringResource(it.message())),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = onRetryNow, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(R.string.conn_retry_now))
+                        }
+                        OutlinedButton(onClick = onDisconnect, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(R.string.conn_stop))
+                        }
                     }
                 }
                 is LinkState.Connected -> {
@@ -301,6 +348,11 @@ private fun ConnectionCard(
                     InfoRow(stringResource(R.string.conn_model), link.info?.model ?: waiting)
                     InfoRow(stringResource(R.string.conn_firmware), link.info?.firmware ?: waiting)
                     InfoRow(stringResource(R.string.conn_serial), link.info?.serialNumber ?: waiting)
+                    Text(
+                        stringResource(R.string.conn_clock_synced),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilledTonalButton(onClick = onRefresh, shapes = ButtonDefaults.shapes()) {
                             Text(stringResource(R.string.conn_refresh))
@@ -316,7 +368,7 @@ private fun ConnectionCard(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    Button(onClick = onConnect, shapes = ButtonDefaults.shapes()) {
+                    Button(onClick = connect, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.conn_retry))
                     }
                 }
@@ -339,6 +391,63 @@ private fun ConnectionCard(
     }
 }
 
+/** Seconds until [targetMillis], ticking once a second. */
+@Composable
+private fun rememberSecondsUntil(targetMillis: Long): Int {
+    val seconds by produceState(initialValue = secondsUntil(targetMillis), targetMillis) {
+        while (true) {
+            value = secondsUntil(targetMillis)
+            if (value <= 0) break
+            delay(1_000)
+        }
+    }
+    return seconds
+}
+
+private fun secondsUntil(targetMillis: Long): Int =
+    ((targetMillis - System.currentTimeMillis() + 999) / 1000).toInt().coerceAtLeast(0)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun CompanionCard(band: SavedBand) {
+    val context = LocalContext.current
+    var associated by remember(band.address) { mutableStateOf(CompanionLink.isAssociated(context, band.address)) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val dialog = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            // Android 10–12 report the new association only through this result.
+            CompanionLink.observe(context, band.address)
+            associated = CompanionLink.isAssociated(context, band.address)
+        }
+    }
+
+    SectionCard(stringResource(R.string.companion_title)) {
+        BodyText(stringResource(if (associated) R.string.companion_on else R.string.companion_off))
+        error?.let {
+            Text(
+                stringResource(R.string.companion_failed, it),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        if (!associated) {
+            FilledTonalButton(
+                onClick = {
+                    error = null
+                    CompanionLink.associate(
+                        activityContext = context,
+                        address = band.address,
+                        launch = { dialog.launch(IntentSenderRequest.Builder(it).build()) },
+                        onDone = { associated = true },
+                        onFailed = { error = it?.toString() ?: "unknown error" },
+                    )
+                },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.companion_allow)) }
+        }
+    }
+}
+
 private fun LinkError.message(): Int = when (this) {
     LinkError.CANT_REACH -> R.string.err_cant_reach
     LinkError.TIMEOUT -> R.string.err_timeout
@@ -348,6 +457,8 @@ private fun LinkError.message(): Int = when (this) {
     LinkError.REJECTED -> R.string.err_rejected
     LinkError.PROTOCOL -> R.string.err_protocol
     LinkError.DISCONNECTED -> R.string.err_disconnected
+    LinkError.BLUETOOTH_OFF -> R.string.err_bluetooth_off
+    LinkError.NO_PERMISSION -> R.string.err_no_permission
 }
 
 @Composable

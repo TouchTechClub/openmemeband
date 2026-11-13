@@ -19,6 +19,9 @@ internal class ProtoWriter {
 
     fun uint(field: Int, value: Int): ProtoWriter = uint(field, value.toLong() and 0xFFFF_FFFFL)
 
+    /** Signed varint with zigzag encoding (`sint32`). */
+    fun sint(field: Int, value: Int): ProtoWriter = uint(field, ((value shl 1) xor (value shr 31)).toLong() and 0xFFFF_FFFFL)
+
     fun bool(field: Int, value: Boolean): ProtoWriter = uint(field, if (value) 1L else 0L)
 
     fun bytes(field: Int, value: ByteArray): ProtoWriter = apply {
@@ -64,6 +67,9 @@ internal class ProtoMessage private constructor(private val fields: Map<Int, Lis
     fun int(field: Int): Int? = uint(field)?.toInt()
 
     fun bool(field: Int): Boolean? = uint(field)?.let { it != 0L }
+
+    /** Zigzag-decoded `sint32`. */
+    fun sint(field: Int): Int? = int(field)?.let { (it ushr 1) xor -(it and 1) }
 
     fun bytes(field: Int): ByteArray? = fields[field]?.lastOrNull() as? ByteArray
 

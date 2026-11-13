@@ -44,7 +44,29 @@
     <string name="status_need_key">Add the auth key to continue.</string>
 
     <string name="conn_card_title">Connection</string>
-    <string name="conn_idle">Close any other band app before connecting. The band talks to one app at a time.</string>
+    <string name="conn_idle">OpenMemeBand stays connected in the background and reconnects when the band comes back. Close any other band app first: the band talks to one app at a time.</string>
+    <string name="conn_waiting_retry">Not connected. Trying again in %1$d s.</string>
+    <string name="conn_waiting_bluetooth">Bluetooth is off. Will connect when it\'s back on.</string>
+    <string name="conn_waiting_now">Reconnecting…</string>
+    <string name="conn_last_error">Last attempt: %1$s</string>
+    <string name="conn_stop">Stop</string>
+    <string name="conn_retry_now">Retry now</string>
+    <string name="conn_clock_synced">The band\'s clock follows this phone.</string>
+    <string name="companion_title">Wake on nearby band</string>
+    <string name="companion_off">Let Android start OpenMemeBand when the band is nearby, and keep it running in the background.</string>
+    <string name="companion_on">Android will wake OpenMemeBand when this band is nearby.</string>
+    <string name="companion_allow">Allow</string>
+    <string name="companion_failed">Android didn\'t register the band: %1$s</string>
+    <string name="notif_channel_connection">Band connection</string>
+    <string name="notif_channel_connection_desc">Shown while OpenMemeBand keeps your band connected.</string>
+    <string name="notif_connected">Connected</string>
+    <string name="notif_connected_battery">Connected · battery %1$d%%</string>
+    <string name="notif_connected_charging">Connected · battery %1$d%%, charging</string>
+    <string name="notif_connecting">Connecting…</string>
+    <string name="notif_waiting">Band not in reach. Will reconnect.</string>
+    <string name="notif_bluetooth_off">Bluetooth is off</string>
+    <string name="notif_stopped">Stopped</string>
+    <string name="notif_starting">Starting…</string>
     <string name="conn_need_permission">Allow Nearby devices in the band card above to connect.</string>
     <string name="conn_connect">Connect</string>
     <string name="conn_disconnect">Disconnect</string>
@@ -70,4 +92,6 @@
     <string name="err_rejected">The band refused the login.</string>
     <string name="err_protocol">The band sent something unexpected. The log has details.</string>
     <string name="err_disconnected">The connection dropped.</string>
+    <string name="err_bluetooth_off">Bluetooth is off.</string>
+    <string name="err_no_permission">OpenMemeBand lost the Nearby devices permission. Allow it in the band card.</string>
 </resources>

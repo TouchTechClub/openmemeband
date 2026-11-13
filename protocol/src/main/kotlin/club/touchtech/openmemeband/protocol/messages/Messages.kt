@@ -2,6 +2,7 @@ package club.touchtech.openmemeband.protocol.messages
 
 import club.touchtech.openmemeband.protocol.wire.ProtoMessage
 import club.touchtech.openmemeband.protocol.wire.ProtoWriter
+import java.time.ZonedDateTime
 
 /**
  * The band's protobuf `Command` envelope and the few messages inside it we use so far.
@@ -25,6 +26,7 @@ internal object Wire {
     // System (Command.SYSTEM)
     const val SYSTEM_POWER = 2
     const val SYSTEM_DEVICE_INFO = 3
+    const val SYSTEM_CLOCK = 4
 }
 
 /** Command type/subtype pairs. */
@@ -36,6 +38,7 @@ internal object Cmd {
     const val TYPE_SYSTEM = 2
     const val SYSTEM_BATTERY = 1
     const val SYSTEM_DEVICE_INFO = 2
+    const val SYSTEM_CLOCK = 3
 }
 
 /** Identifies the phone to the band during auth (the band shows it in its "connected phone" info). */
@@ -71,6 +74,26 @@ internal object Messages {
         .string(5, phone.region)
         .toByteArray()
 
+    /**
+     * `System.clock`: local date, local time, and the zone as offsets in 15-minute blocks plus its
+     * IANA name. The band shows local time from this; it does not apply the offset itself.
+     */
+    fun setClock(now: ZonedDateTime, is24Hour: Boolean): ByteArray {
+        val zone = now.zone
+        val instant = now.toInstant()
+        val total = zone.rules.getOffset(instant).totalSeconds
+        val dst = zone.rules.getDaylightSavings(instant).seconds.toInt()
+        val clock = ProtoWriter()
+            .message(1, ProtoWriter().uint(1, now.year).uint(2, now.monthValue).uint(3, now.dayOfMonth))
+            .message(
+                2,
+                ProtoWriter().uint(1, now.hour).uint(2, now.minute).uint(3, now.second).uint(4, now.nano / 1_000_000),
+            )
+            .message(3, ProtoWriter().sint(1, (total - dst) / QUARTER_HOUR).sint(2, dst / QUARTER_HOUR).string(3, zone.id))
+            .bool(4, !is24Hour)
+        return command(Cmd.TYPE_SYSTEM, Cmd.SYSTEM_CLOCK) { message(Wire.SYSTEM, ProtoWriter().message(Wire.SYSTEM_CLOCK, clock)) }
+    }
+
     fun request(type: Int, subtype: Int): ByteArray = command(type, subtype) {}
 
     private inline fun command(type: Int, subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
@@ -78,6 +101,7 @@ internal object Messages {
 
     /** Capability bits the phone app reports; the band may gate features on them. */
     private const val APP_CAPABILITY = 224
+    private const val QUARTER_HOUR = 15 * 60
 }
 
 /** A decoded `Command` from the band. */

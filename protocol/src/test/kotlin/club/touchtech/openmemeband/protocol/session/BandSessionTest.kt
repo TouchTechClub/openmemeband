@@ -21,6 +21,8 @@ import org.bouncycastle.crypto.params.AEADParameters
 import org.bouncycastle.crypto.params.HKDFParameters
 import org.bouncycastle.crypto.params.KeyParameter
 import org.bouncycastle.crypto.params.ParametersWithIV
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -54,6 +56,22 @@ class BandSessionTest {
         )
         // Every data frame the band sent was acknowledged.
         assertEquals(h.band.dataSent, h.band.acksReceived)
+    }
+
+    @Test
+    fun `sets the clock with local time and the zone in quarter hours`() {
+        val h = Harness(bandKey = key)
+        h.session.start()
+        h.pump()
+
+        h.session.setClock(ZonedDateTime.of(2026, 11, 13, 22, 7, 43, 250_000_000, ZoneId.of("Asia/Kolkata")), is24Hour = true)
+        h.pump()
+        assertEquals(Clock(2026, 11, 13, 22, 7, 43, 250, zone = 22, dst = 0, "Asia/Kolkata", not24h = false), h.band.clocks.last())
+
+        // London in summer: UTC+1 of which 1 h is daylight saving.
+        h.session.setClock(ZonedDateTime.of(2026, 7, 1, 9, 30, 0, 0, ZoneId.of("Europe/London")), is24Hour = false)
+        h.pump()
+        assertEquals(Clock(2026, 7, 1, 9, 30, 0, 0, zone = 0, dst = 4, "Europe/London", not24h = true), h.band.clocks.last())
     }
 
     @Test
@@ -141,6 +159,7 @@ private class FakeBand(private val authKey: ByteArray, private val bound: Boolea
     private var expectedFromPhone = 0
 
     var phoneSeen: PhoneInfo? = null
+    val clocks = mutableListOf<Clock>()
     var dataSent = 0
     var acksReceived = 0
     var dropNextFromPhone = false
@@ -218,6 +237,17 @@ private class FakeBand(private val authKey: ByteArray, private val bound: Boolea
                 )
                 reply(1, 27, encrypt = false) { message(3, ProtoWriter().message(33, ProtoWriter().bool(1, true))) }
             }
+            2 to 3 -> {
+                val c = cmd.message(4)!!.message(4)!!
+                val date = c.message(1)!!
+                val time = c.message(2)!!
+                val tz = c.message(3)!!
+                clocks += Clock(
+                    date.int(1)!!, date.int(2)!!, date.int(3)!!,
+                    time.int(1)!!, time.int(2)!!, time.int(3)!!, time.int(4)!!,
+                    zone = tz.sint(1)!!, dst = tz.sint(2)!!, name = tz.string(3)!!, not24h = c.bool(4)!!,
+                )
+            }
             2 to 1 -> reply(2, 1, encrypt = true) {
                 message(4, ProtoWriter().message(2, ProtoWriter().message(1, ProtoWriter().uint(1, 87).uint(2, 1))))
             }
@@ -269,6 +299,12 @@ private class FakeBand(private val authKey: ByteArray, private val bound: Boolea
         return outBuf
     }
 }
+
+data class Clock(
+    val year: Int, val month: Int, val day: Int,
+    val hour: Int, val minute: Int, val second: Int, val millis: Int,
+    val zone: Int, val dst: Int, val name: String, val not24h: Boolean,
+)
 
 private fun ByteArray.leInt(): Int =
     (this[0].toInt() and 0xFF) or ((this[1].toInt() and 0xFF) shl 8) or

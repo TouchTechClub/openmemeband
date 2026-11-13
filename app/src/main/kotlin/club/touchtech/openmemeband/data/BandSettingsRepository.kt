@@ -3,6 +3,7 @@ package club.touchtech.openmemeband.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -13,7 +14,8 @@ import kotlinx.coroutines.flow.map
 /** The band the user picked. The address is the Bluetooth Classic MAC. */
 data class SavedBand(val address: String, val name: String?)
 
-data class BandSettings(val band: SavedBand?, val authKey: AuthKey?)
+/** [keepConnected]: the user turned the background connection on and hasn't turned it off. */
+data class BandSettings(val band: SavedBand?, val authKey: AuthKey?, val keepConnected: Boolean = false)
 
 private val Context.bandDataStore: DataStore<Preferences> by preferencesDataStore(name = "band")
 
@@ -25,7 +27,7 @@ class BandSettingsRepository(private val context: Context) {
         val key = prefs[SEALED_KEY]
             ?.let(KeyVault::open)
             ?.let { (AuthKey.parse(it) as? AuthKey.ParseResult.Valid)?.key }
-        BandSettings(band, key)
+        BandSettings(band, key, prefs[KEEP_CONNECTED] == true)
     }
 
     suspend fun saveBand(band: SavedBand) {
@@ -40,6 +42,10 @@ class BandSettingsRepository(private val context: Context) {
         context.bandDataStore.edit { it[SEALED_KEY] = sealed }
     }
 
+    suspend fun setKeepConnected(on: Boolean) {
+        context.bandDataStore.edit { it[KEEP_CONNECTED] = on }
+    }
+
     suspend fun clearAuthKey() {
         context.bandDataStore.edit { it.remove(SEALED_KEY) }
     }
@@ -48,5 +54,6 @@ class BandSettingsRepository(private val context: Context) {
         val ADDRESS = stringPreferencesKey("address")
         val NAME = stringPreferencesKey("name")
         val SEALED_KEY = stringPreferencesKey("auth_key_sealed")
+        val KEEP_CONNECTED = booleanPreferencesKey("keep_connected")
     }
 }
