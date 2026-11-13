@@ -77,6 +77,12 @@ internal class ProtoMessage private constructor(private val fields: Map<Int, Lis
 
     fun message(field: Int): ProtoMessage? = bytes(field)?.let { parse(it) }
 
+    /** Every occurrence of a repeated length-delimited field, in order. */
+    fun messages(field: Int): List<ProtoMessage> = fields[field].orEmpty().filterIsInstance<ByteArray>().map { parse(it) }
+
+    fun strings(field: Int): List<String> =
+        fields[field].orEmpty().filterIsInstance<ByteArray>().map { it.toString(Charsets.UTF_8) }
+
     companion object {
         fun parse(data: ByteArray): ProtoMessage {
             val fields = mutableMapOf<Int, MutableList<Any>>()

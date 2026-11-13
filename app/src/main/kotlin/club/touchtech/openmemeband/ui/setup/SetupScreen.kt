@@ -8,6 +8,8 @@ import android.provider.Settings
 import androidx.activity.result.IntentSenderRequest
 import androidx.compose.runtime.produceState
 import club.touchtech.openmemeband.data.CompanionLink
+import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.diagnostics.LogExport
 import club.touchtech.openmemeband.data.SavedBand
 import club.touchtech.openmemeband.protocol.keyimport.FoundKey
 import club.touchtech.openmemeband.service.BandService
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -73,71 +76,59 @@ import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Band tab: the link itself, plus the Band-related actions supplied by the caller. */
 @Composable
-fun SetupScreen(viewModel: SetupViewModel = viewModel()) {
+fun BandTab(padding: PaddingValues, viewModel: SetupViewModel = viewModel(), extra: LazyListScope.(SetupUiState) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.setup_title)) },
-                scrollBehavior = scrollBehavior,
+    TabColumn(padding) {
+        item {
+            ConnectionCard(
+                state = state,
+                onConnect = viewModel::connect,
+                onDisconnect = viewModel::disconnect,
+                onRetryNow = viewModel::retryNow,
+                onRefresh = viewModel::refreshBattery,
             )
-        },
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 24.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item {
-                Text(
-                    stringResource(R.string.setup_subtitle),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            item { BandCard(state, onOpenPicker = viewModel::openPicker) }
-            item {
-                KeyCard(
-                    state = state,
-                    onInputChanged = viewModel::onKeyInputChanged,
-                    onSave = viewModel::saveKey,
-                    onClear = viewModel::clearKey,
-                    onImport = viewModel::importLogs,
-                )
-            }
-            item {
-                ConnectionCard(
-                    state = state,
-                    onConnect = viewModel::connect,
-                    onDisconnect = viewModel::disconnect,
-                    onRetryNow = viewModel::retryNow,
-                    onRefresh = viewModel::refreshBattery,
-                )
-            }
-            state.band?.takeIf { state.savedKey != null }?.let { band ->
-                item { CompanionCard(band) }
-            }
-            if (state.link is LinkState.Connected || state.inbox.isNotEmpty()) {
-                item {
-                    InspectorCard(
-                        state = state,
-                        onSend = viewModel::sendRequest,
-                        onClear = viewModel::clearInbox,
-                    )
-                }
-            }
-            item { HelpCard() }
         }
+        extra(state)
+    }
+}
+
+/** Setup tab: choosing the band and key, background helpers, and the developer inspector. */
+@Composable
+fun SetupTab(padding: PaddingValues, viewModel: SetupViewModel = viewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    TabColumn(padding) {
+        item {
+            Text(
+                stringResource(R.string.setup_subtitle),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        item { BandCard(state, onOpenPicker = viewModel::openPicker) }
+        item {
+            KeyCard(
+                state = state,
+                onInputChanged = viewModel::onKeyInputChanged,
+                onSave = viewModel::saveKey,
+                onClear = viewModel::clearKey,
+                onImport = viewModel::importLogs,
+            )
+        }
+        state.band?.takeIf { state.savedKey != null }?.let { band ->
+            item { CompanionCard(band) }
+        }
+        if (state.link is LinkState.Connected || state.inbox.isNotEmpty()) {
+            item {
+                InspectorCard(
+                    state = state,
+                    onSend = viewModel::sendRequest,
+                    onClear = viewModel::clearInbox,
+                )
+            }
+        }
+        item { HelpCard() }
     }
 
     state.picker?.let { devices ->
@@ -148,8 +139,43 @@ fun SetupScreen(viewModel: SetupViewModel = viewModel()) {
     }
 }
 
+/** The scrolling column every tab uses. */
 @Composable
-private fun SectionCard(title: String, content: @Composable () -> Unit) {
+fun TabColumn(padding: PaddingValues, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = padding.calculateTopPadding() + 8.dp,
+            bottom = padding.calculateBottomPadding() + 24.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
+
+/** Two taps from anywhere: this, then the app to send it to. */
+@Composable
+fun ShareLogsButton() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    TextButton(
+        enabled = !busy,
+        onClick = {
+            busy = true
+            scope.launch {
+                runCatching { LogExport.share(context) }
+                    .onFailure { LogBook.w("Log export failed", it) }
+                busy = false
+            }
+        },
+    ) { Text(stringResource(R.string.share_logs)) }
+}
+
+@Composable
+fun SectionCard(title: String, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -304,7 +330,7 @@ private fun FoundKey.label(): String {
 }
 
 @Composable
-private fun NoteText(text: String, error: Boolean = false) {
+fun NoteText(text: String, error: Boolean = false) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
@@ -630,12 +656,12 @@ private fun LinkError.message(): Int = when (this) {
 }
 
 @Composable
-private fun BodyText(text: String) {
+fun BodyText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyLarge)
 }
 
 @Composable
-private fun InfoRow(label: String, value: String) {
+fun InfoRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             label,

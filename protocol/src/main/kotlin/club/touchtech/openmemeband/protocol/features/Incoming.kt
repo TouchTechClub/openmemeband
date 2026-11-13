@@ -1,0 +1,127 @@
+package club.touchtech.openmemeband.protocol.features
+
+import club.touchtech.openmemeband.protocol.wire.ProtoMessage
+
+/**
+ * Things the band sends on its own (or in answer to a feature request), decoded from the
+ * command the session couldn't handle itself. Anything not listed stays raw for the inspector.
+ */
+public sealed interface Incoming {
+    // Notifications and calls
+    public data class DismissedOnBand(val refs: List<NotificationRef>) : Incoming
+    public data class OpenOnPhone(val ref: NotificationRef) : Incoming
+    public data object RejectCall : Incoming
+    public data object MuteCall : Incoming
+    public data class SmsReply(val number: String?, val message: String?) : Incoming
+    public data class IconQuery(val packageName: String) : Incoming
+    public data class IconRequest(val ok: Boolean, val pixelFormat: Int, val size: Int) : Incoming
+    public data class CannedReplies(val replies: List<String>, val min: Int, val max: Int) : Incoming
+    public data class ScreenOnForNotifications(val on: Boolean) : Incoming
+
+    // Find
+    public data class FindPhone(val start: Boolean) : Incoming
+    public data object BandFound : Incoming
+
+    // Phone silent mode
+    public data object SilentModeQuery : Incoming
+    public data class SilentModeSet(val silent: Boolean) : Incoming
+
+    // Weather and music
+    /** The band wants weather for this location (10/3). */
+    public data class WeatherRequest(val location: WeatherLocation) : Incoming
+
+    /** Reply to 10/5. [status] 1 means the firmware keeps a single location. */
+    public data class WeatherLocations(val locations: List<WeatherLocation>, val status: Int?) : Incoming
+    public data object MusicRequest : Incoming
+    public data class MediaButton(val key: Int, val volume: Int?) : Incoming
+
+    // Schedule and misc
+    /** 17/7: the band asks for the public-holiday calendar of [year]. We don't answer (spec §3.2). */
+    public data class HolidayCalendarRequest(val year: Int) : Incoming
+
+    /** Reply to 17/0. */
+    public data class AlarmList(val alarms: List<BandAlarm>, val max: Int) : Incoming
+
+    /** The band answered an alarm change (or reported one); re-read the list. */
+    public data class AlarmsChanged(val subtype: Int, val status: Int?) : Incoming
+
+    /** 2/42: 0 wrist, 1 clip, 2 necklace. */
+    public data class WearingMode(val mode: Int) : Incoming
+
+    public companion object {
+        /** Returns null for commands no feature handles yet, or ones that don't carry what we expect. */
+        public fun parse(type: Int, subtype: Int, command: ByteArray): Incoming? = runCatching {
+            val cmd = ProtoMessage.parse(command)
+            when (type) {
+                Alerts.TYPE_NOTIFICATION -> notification(subtype, cmd.message(Alerts.F_COMMAND_NOTIFICATION))
+                Alerts.TYPE_SYSTEM -> system(subtype, cmd.message(Alerts.F_COMMAND_SYSTEM))
+                Weather.TYPE -> weather(subtype, cmd.message(Weather.F_COMMAND), cmd.int(STATUS))
+                Music.TYPE -> music(subtype, cmd.message(Music.F_COMMAND))
+                TYPE_SCHEDULE -> when (subtype) {
+                    SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
+                    Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@runCatching AlarmList(emptyList(), 0))
+                        .let { (alarms, max) -> AlarmList(alarms, max) }
+                    in ALARM_CHANGES -> AlarmsChanged(subtype, cmd.int(STATUS))
+                    else -> null
+                }
+                else -> null
+            }
+        }.getOrNull()
+
+        private fun notification(subtype: Int, n: ProtoMessage?): Incoming? = when (subtype) {
+            Alerts.SUB_CALL_REJECT -> RejectCall
+            Alerts.SUB_CALL_MUTE -> MuteCall
+            Alerts.SUB_DISMISS -> n?.message(Alerts.F_DISMISS)?.messages(1)?.map(::ref)?.let(::DismissedOnBand)
+            Alerts.SUB_OPEN_ON_PHONE -> n?.message(Alerts.F_OPEN_ON_PHONE)?.let { OpenOnPhone(ref(it)) }
+            Alerts.SUB_SMS_REPLY -> n?.message(Alerts.F_SMS_REPLY).let { SmsReply(number = it?.string(4), message = it?.string(2)) }
+            Alerts.SUB_ICON_QUERY -> n?.message(Alerts.F_ICON_QUERY)?.string(1)?.let(::IconQuery)
+            Alerts.SUB_ICON -> n?.message(Alerts.F_ICON_REQUEST)?.let {
+                IconRequest(ok = (it.int(1) ?: 0) == 0, pixelFormat = it.int(2) ?: -1, size = it.int(3) ?: 0)
+            }
+            Alerts.SUB_CANNED_GET -> n?.message(Alerts.F_CANNED)?.let {
+                CannedReplies(replies = it.strings(2), min = it.int(1) ?: 0, max = it.int(3) ?: 0)
+            }
+            Alerts.SUB_SCREEN_ON_GET -> n?.bool(Alerts.F_SCREEN_ON)?.let(::ScreenOnForNotifications)
+            else -> null
+        }
+
+        private fun system(subtype: Int, s: ProtoMessage?): Incoming? = when (subtype) {
+            Alerts.SYS_FIND_PHONE -> s?.int(Alerts.SYS_FIND_DEVICE)?.let { FindPhone(start = it == 0) }
+            // The band's own 2/18 means the user tapped "found it"; a 0 would just echo our start.
+            Alerts.SYS_FIND_BAND -> BandFound.takeIf { s != null && s.int(Alerts.SYS_FIND_DEVICE) != 0 }
+            Alerts.SYS_SILENT_QUERY -> SilentModeQuery
+            Alerts.SYS_SILENT_FROM_BAND ->
+                // proto2 may leave out a false bool, so a present mode without the field means "not silent".
+                s?.message(Alerts.SYS_SILENT_SET)?.message(1)?.let { SilentModeSet(it.bool(1) ?: false) }
+            SYS_MISC_FROM_BAND -> s?.message(SYS_MISC)?.message(3)?.let { WearingMode(it.int(1) ?: 0) }
+            else -> null
+        }
+
+        private fun weather(subtype: Int, w: ProtoMessage?, status: Int?): Incoming? = when (subtype) {
+            Weather.SUB_REQUEST -> w?.message(Weather.F_LOCATION)?.let { WeatherRequest(location(it)) }
+            Weather.SUB_GET_LOCATIONS ->
+                WeatherLocations(w?.message(Weather.F_LOCATIONS)?.messages(1)?.map(::location).orEmpty(), status)
+            else -> null
+        }
+
+        private fun music(subtype: Int, m: ProtoMessage?): Incoming? = when (subtype) {
+            Music.SUB_REQUEST -> MusicRequest
+            Music.SUB_KEY -> m?.message(2)?.let { MediaButton(key = it.int(1) ?: -1, volume = it.int(2)) }
+            else -> null
+        }
+
+        private fun location(m: ProtoMessage) = WeatherLocation(code = m.string(1).orEmpty(), name = m.string(2).orEmpty())
+
+        private const val STATUS = 100
+        private const val TYPE_SCHEDULE = 17
+        private val ALARM_CHANGES = setOf(Alarms.SUB_CREATE, Alarms.SUB_EDIT, 3, Alarms.SUB_DELETE, Alarms.SUB_TOGGLE)
+        private const val SUB_HOLIDAY = 7
+        private const val F_SCHEDULE = 19
+        private const val F_HOLIDAY = 7
+        private const val SYS_MISC_FROM_BAND = 42
+        private const val SYS_MISC = 35
+
+        private fun ref(m: ProtoMessage) =
+            NotificationRef(id = m.int(1) ?: -1, packageName = m.string(2).orEmpty(), key = m.string(4)?.takeIf { it.isNotEmpty() })
+    }
+}

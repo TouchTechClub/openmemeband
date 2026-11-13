@@ -4,9 +4,10 @@ import android.Manifest
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresPermission
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.auth.AuthKey
+import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.messages.BatteryStatus
 import club.touchtech.openmemeband.protocol.messages.DeviceInfo
 import club.touchtech.openmemeband.protocol.messages.PhoneInfo
@@ -20,7 +21,10 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -32,6 +36,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.Executors
 
 sealed interface LinkState {
     data object Idle : LinkState
@@ -65,7 +70,7 @@ enum class LinkError {
 }
 
 /** A command from the band we don't handle yet, decoded generically for the inspector. */
-data class RawCommand(val time: String, val type: Int, val subtype: Int, val dump: String)
+data class RawCommand(val time: String, val type: Int, val subtype: Int, val dump: String, val redactedDump: String)
 
 /** How one connection attempt ended. */
 data class Outcome(val error: LinkError, val reachedReady: Boolean)
@@ -78,9 +83,6 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     private val _state = MutableStateFlow<LinkState>(LinkState.Idle)
     val state: StateFlow<LinkState> = _state.asStateFlow()
 
-    private val _log = MutableStateFlow<List<String>>(emptyList())
-    val log: StateFlow<List<String>> = _log.asStateFlow()
-
     private val _inbox = MutableStateFlow<List<RawCommand>>(emptyList())
 
     /** Newest first. */
@@ -88,6 +90,18 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     @Volatile
     private var session: BandSession? = null
+
+    private val _incoming = MutableSharedFlow<Incoming>(extraBufferCapacity = 64)
+
+    /** Decoded band-initiated commands for the feature handlers. Hot; nothing is replayed. */
+    val incoming: SharedFlow<Incoming> = _incoming.asSharedFlow()
+
+    private val _ready = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
+
+    /** Fires each time a login completes, after the clock sync, so features can push their state. */
+    val ready: SharedFlow<Unit> = _ready.asSharedFlow()
+
+    val isReady: Boolean get() = session?.stage == Stage.READY
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
@@ -206,6 +220,25 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             .onFailure { note("Clock sync failed: ${it.message}") }
     }
 
+    /**
+     * Sends an encoded command built by a feature. [label] goes in the log, so it must never
+     * contain message text. Returns false when not logged in.
+     */
+    fun send(bytes: ByteArray, label: String): Boolean {
+        val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
+        // Socket writes can block when the link degrades; never do them on the caller's (often main) thread.
+        writer.execute {
+            if (s.stage != Stage.READY) return@execute note("Link went down, dropped $label")
+            runCatching { s.sendEncoded(bytes) }
+                .onSuccess { note("Sent $label") }
+                .onFailure { note("Sending $label failed: ${it.message}") }
+        }
+        return true
+    }
+
+    /** One thread for all feature writes, so they stay in order. */
+    private val writer = Executors.newSingleThreadExecutor { Thread(it, "band-writer").apply { isDaemon = true } }
+
     /** Sends a bare `Command{type, subtype}`; replies show up in [inbox] unless we already decode them. */
     fun request(type: Int, subtype: Int): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false
@@ -237,10 +270,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         _state.update { if (it is LinkState.Failed) it else LinkState.Idle }
     }
 
-    fun note(line: String) {
-        Log.i(TAG, line)
-        _log.update { (it + "${TIME.format(LocalTime.now())}  $line").takeLast(MAX_LOG_LINES) }
-    }
+    fun note(line: String) = LogBook.i(line)
 
     private fun afterLogin() {
         val s = session ?: return
@@ -250,6 +280,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             s.requestDeviceInfo()
             s.requestBattery()
         }.onFailure { note("Post-login requests failed: ${it.message}") }
+        _ready.tryEmit(Unit)
     }
 
     private fun onEvent(event: BandEvent) {
@@ -263,12 +294,20 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 updateConnected { it.copy(battery = event.status) }
             }
             is BandEvent.Unhandled -> {
+                val decoded = Incoming.parse(event.type, event.subtype, event.command)
+                if (decoded != null) {
+                    // Class name only: the decoded value can hold message text or phone numbers.
+                    note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
+                    _incoming.tryEmit(decoded)
+                    return
+                }
                 note("Unhandled command ${event.type}/${event.subtype}")
                 val entry = RawCommand(
                     time = TIME.format(LocalTime.now()),
                     type = event.type,
                     subtype = event.subtype,
                     dump = ProtoDump.describe(event.command),
+                    redactedDump = ProtoDump.describe(event.command, redact = true),
                 )
                 _inbox.update { (listOf(entry) + it).take(MAX_INBOX) }
             }
@@ -294,11 +333,9 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     )
 
     private companion object {
-        const val TAG = "OpenMemeBand"
         val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
         const val HANDSHAKE_TIMEOUT_MS = 20_000L
         const val BATTERY_REFRESH_MS = 15 * 60_000L
-        const val MAX_LOG_LINES = 60
         const val MAX_INBOX = 30
         val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT)
     }

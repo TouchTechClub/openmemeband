@@ -1,0 +1,128 @@
+package club.touchtech.openmemeband.features
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
+import androidx.core.content.ContextCompat
+import club.touchtech.openmemeband.data.BandManager
+import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.features.Incoming
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/**
+ * Owns every band feature beyond the link itself, routes what the band sends to the right one,
+ * and lets each push its state after login.
+ */
+class FeatureHub(private val context: Context, private val manager: BandManager) {
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, e -> LogBook.w("Feature task failed", e) },
+    )
+    val store = FeatureSettings(context)
+    val state: StateFlow<FeatureState> = store.state.stateIn(scope, SharingStarted.Eagerly, FeatureState())
+    private val current: () -> FeatureState = { state.value }
+
+    private val connection = manager.connection
+    val notifications = NotificationForwarder(context, connection, current)
+    val calls = CallAlerts(context, connection, current)
+    val find = FindAndSilent(context, connection, scope, current)
+    val weather = WeatherFeed(connection, scope, current)
+    val music = MusicControl(context, connection, current)
+    val alarms = BandAlarms(connection)
+
+    private var holidayAsks = 0
+
+    private val ringerReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (connection.isReady) find.sendSilentMode()
+        }
+    }
+
+    fun start() {
+        calls.start()
+        find.start()
+        music.start()
+        ContextCompat.registerReceiver(
+            context,
+            ringerReceiver,
+            IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION),
+            ContextCompat.RECEIVER_EXPORTED,
+        )
+        manager.addReporter(::report)
+
+        scope.launch {
+            connection.incoming.collect { event ->
+                runCatching { dispatch(event) }.onFailure { LogBook.w("Handling ${event.javaClass.simpleName} failed", it) }
+            }
+        }
+        scope.launch {
+            connection.ready.collect {
+                // Give the band a moment after login; it sends its own burst of requests first.
+                delay(POST_LOGIN_DELAY_MS)
+                runCatching { weather.onReady() }.onFailure { LogBook.w("Weather setup failed", it) }
+                runCatching { find.sendSilentMode() }
+                runCatching { alarms.refresh() }
+            }
+        }
+        scope.launch {
+            manager.link.collect { if (it !is LinkState.Connected) alarms.onDisconnected() }
+        }
+        scope.launch {
+            // Refresh while connected; the band also asks on its own (10/3).
+            while (true) {
+                delay(WEATHER_REFRESH_MS)
+                if (connection.isReady) weather.pushFresh()
+            }
+        }
+        scope.launch {
+            // Weather place or units changed: redo the band setup right away.
+            state.distinctUntilChangedBy { Triple(it.weatherOn, it.weatherPlace, it.fahrenheit) }.drop(1).collect {
+                if (connection.isReady) {
+                    weather.onReady()
+                    weather.pushFresh(force = true)
+                }
+            }
+        }
+    }
+
+    fun update(change: (FeatureState) -> FeatureState) {
+        scope.launch { store.update(change) }
+    }
+
+    private fun dispatch(event: Incoming) {
+        when (event) {
+            is Incoming.DismissedOnBand, is Incoming.OpenOnPhone, is Incoming.IconQuery, is Incoming.IconRequest ->
+                notifications.onBand(event)
+            Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply -> calls.onBand(event)
+            Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet, is Incoming.WearingMode ->
+                find.onBand(event)
+            is Incoming.WeatherRequest, is Incoming.WeatherLocations -> weather.onBand(event)
+            Incoming.MusicRequest, is Incoming.MediaButton -> music.onBand(event)
+            is Incoming.AlarmList, is Incoming.AlarmsChanged -> alarms.onBand(event)
+            is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec
+            is Incoming.CannedReplies -> LogBook.i("Band quick replies: ${event.replies.size} (min ${event.min}, max ${event.max})")
+            is Incoming.ScreenOnForNotifications -> LogBook.i("Band setting: $event")
+        }
+    }
+
+    private fun report(): List<String> =
+        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() +
+            listOf("Holiday calendar requests (unanswered on purpose): $holidayAsks")
+
+    private companion object {
+        const val POST_LOGIN_DELAY_MS = 1_500L
+        const val WEATHER_REFRESH_MS = 30 * 60_000L
+    }
+}

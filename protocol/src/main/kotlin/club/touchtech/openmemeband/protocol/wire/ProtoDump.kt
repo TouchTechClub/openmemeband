@@ -16,13 +16,17 @@ package club.touchtech.openmemeband.protocol.wire
  */
 public object ProtoDump {
 
-    public fun describe(bytes: ByteArray, maxDepth: Int = 8): String =
-        buildString { render(bytes, 0, maxDepth) }.trimEnd()
+    /**
+     * With [redact], strings and raw bytes are replaced by their length, so the tree can go in a
+     * shared log without leaking names, numbers or passwords. Numbers and structure stay.
+     */
+    public fun describe(bytes: ByteArray, maxDepth: Int = 8, redact: Boolean = false): String =
+        buildString { render(bytes, 0, maxDepth, redact) }.trimEnd()
 
-    private fun StringBuilder.render(bytes: ByteArray, depth: Int, maxDepth: Int) {
+    private fun StringBuilder.render(bytes: ByteArray, depth: Int, maxDepth: Int, redact: Boolean) {
         val fields = parseOrNull(bytes)
         if (fields == null) {
-            line(depth, "<${hex(bytes)}>")
+            line(depth, if (redact) "<${bytes.size} bytes>" else "<${hex(bytes)}>")
             return
         }
         for ((field, value) in fields) {
@@ -34,13 +38,15 @@ public object ProtoDump {
                     val nested = if (depth < maxDepth && value.isNotEmpty()) parseOrNull(value) else null
                     when {
                         // Prefer text when it reads as text; short strings can accidentally parse as messages.
-                        text != null && (nested == null || looksLikeWords(text)) -> line(depth, "$field: \"$text\"")
+                        text != null && (nested == null || looksLikeWords(text)) ->
+                            line(depth, if (redact) "$field: <text, ${value.size} bytes>" else "$field: \"$text\"")
                         nested != null -> {
                             line(depth, "$field {")
-                            render(value, depth + 1, maxDepth)
+                            render(value, depth + 1, maxDepth, redact)
                             line(depth, "}")
                         }
                         value.isEmpty() -> line(depth, "$field: \"\"")
+                        redact -> line(depth, "$field: <${value.size} bytes>")
                         else -> line(depth, "$field: 0x${hex(value)}")
                     }
                 }

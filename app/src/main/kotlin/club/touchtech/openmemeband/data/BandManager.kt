@@ -3,6 +3,7 @@ package club.touchtech.openmemeband.data
 import android.annotation.SuppressLint
 import android.content.Context
 import android.text.format.DateFormat
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.auth.AuthKey
 import club.touchtech.openmemeband.service.BandService
 import kotlinx.coroutines.CoroutineScope
@@ -30,7 +31,7 @@ class BandManager(private val context: Context) {
     val settings = BandSettingsRepository(context)
     val connection = BandConnection(context) { DateFormat.is24HourFormat(context) }
     val link: StateFlow<LinkState> = connection.state
-    val log: StateFlow<List<String>> = connection.log
+    val log: StateFlow<List<String>> = LogBook.tail
 
     fun setKeepConnected(on: Boolean) {
         scope.launch {
@@ -50,6 +51,31 @@ class BandManager(private val context: Context) {
             val s = settings.settings.first()
             if (s.keepConnected && s.band != null && s.authKey != null) BandService.start(context)
         }
+    }
+
+    /**
+     * One line per feature or prerequisite, for the shared log. Features add their own lines through
+     * [reporters] so this file doesn't need to know about every one of them.
+     */
+    suspend fun featureReport(): List<String> {
+        val s = runCatching { settings.settings.first() }.getOrNull()
+        val power = context.getSystemService(android.os.PowerManager::class.java)
+        val base = listOf(
+            "Band chosen: ${s?.band != null} (${s?.band?.name ?: "-"})",
+            "Key saved: ${s?.authKey != null}",
+            "Keep connected: ${s?.keepConnected}",
+            "Bluetooth permission: ${PairedDevices.hasPermission(context)}",
+            "Bluetooth on: ${runCatching { PairedDevices.isBluetoothOn(context) }.getOrDefault(false)}",
+            "Companion association: ${runCatching { s?.band?.address?.let { CompanionLink.isAssociated(context, it) } ?: false }.getOrDefault(false)}",
+            "Battery optimisation ignored: ${power?.isIgnoringBatteryOptimizations(context.packageName)}",
+        )
+        return base + reporters.flatMap { runCatching { it() }.getOrElse { e -> listOf("report failed: $e") } }
+    }
+
+    private val reporters = mutableListOf<() -> List<String>>()
+
+    fun addReporter(reporter: () -> List<String>) {
+        reporters += reporter
     }
 
     /** Skip the current backoff wait and try now, e.g. when the band or Bluetooth comes back. */

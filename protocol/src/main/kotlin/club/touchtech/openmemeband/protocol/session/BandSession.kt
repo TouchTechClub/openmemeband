@@ -124,6 +124,13 @@ public class BandSession(
     @Synchronized
     public fun requestDeviceInfo(): Unit = sendCommand(Messages.request(Cmd.TYPE_SYSTEM, Cmd.SYSTEM_DEVICE_INFO))
 
+    /**
+     * Sends an already encoded `Command` protobuf (built by the feature message builders), encrypted.
+     * Throws [IllegalStateException] before login.
+     */
+    @Synchronized
+    public fun sendEncoded(command: ByteArray): Unit = sendCommand(command)
+
     /** Sets the band's clock, date and time zone. */
     @Synchronized
     public fun setClock(now: ZonedDateTime, is24Hour: Boolean): Unit = sendCommand(Messages.setClock(now, is24Hour))
