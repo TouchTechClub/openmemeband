@@ -1,0 +1,323 @@
+package club.touchtech.openmemeband.ui.setup
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.data.PairedDevice
+import club.touchtech.openmemeband.data.PairedDevices
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SetupScreen(viewModel: SetupViewModel = viewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
+    Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            LargeTopAppBar(
+                title = { Text(stringResource(R.string.setup_title)) },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = padding.calculateTopPadding(),
+                bottom = padding.calculateBottomPadding() + 24.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                Text(
+                    stringResource(R.string.setup_subtitle),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item { BandCard(state, onOpenPicker = viewModel::openPicker) }
+            item {
+                KeyCard(
+                    state = state,
+                    onInputChanged = viewModel::onKeyInputChanged,
+                    onSave = viewModel::saveKey,
+                    onClear = viewModel::clearKey,
+                )
+            }
+            item { StatusCard(state) }
+            item { HelpCard() }
+        }
+    }
+
+    state.picker?.let { devices ->
+        BandPickerDialog(devices, onPick = viewModel::chooseBand, onDismiss = viewModel::closePicker)
+    }
+}
+
+@Composable
+private fun SectionCard(title: String, content: @Composable () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            content()
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BandCard(state: SetupUiState, onOpenPicker: () -> Unit) {
+    val context = LocalContext.current
+    var hasPermission by remember { mutableStateOf(PairedDevices.hasPermission(context)) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasPermission = granted
+        if (granted && PairedDevices.isBluetoothOn(context)) onOpenPicker()
+    }
+
+    SectionCard(stringResource(R.string.band_card_title)) {
+        val band = state.band
+        if (band == null) {
+            Text(stringResource(R.string.band_none_selected), style = MaterialTheme.typography.bodyLarge)
+        } else {
+            Text(band.name ?: stringResource(R.string.band_unnamed), style = MaterialTheme.typography.headlineSmall)
+            Text(band.address, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
+        }
+        when {
+            !hasPermission -> Text(
+                stringResource(R.string.band_permission_needed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            !PairedDevices.isBluetoothOn(context) -> Text(
+                stringResource(R.string.band_bluetooth_off),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        Button(
+            onClick = {
+                if (hasPermission) {
+                    onOpenPicker()
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    permissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                }
+            },
+            shapes = ButtonDefaults.shapes(),
+        ) {
+            Text(
+                stringResource(
+                    when {
+                        !hasPermission -> R.string.band_grant_permission
+                        band == null -> R.string.band_choose
+                        else -> R.string.band_change
+                    },
+                ),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun KeyCard(
+    state: SetupUiState,
+    onInputChanged: (String) -> Unit,
+    onSave: () -> Unit,
+    onClear: () -> Unit,
+) {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    var visible by rememberSaveable { mutableStateOf(false) }
+
+    SectionCard(stringResource(R.string.key_card_title)) {
+        state.savedKey?.let { saved ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.key_saved, saved.toHex().takeLast(4)),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onClear) { Text(stringResource(R.string.key_remove)) }
+            }
+        }
+
+        val validation = state.keyValidation
+        OutlinedTextField(
+            value = state.keyInput,
+            onValueChange = onInputChanged,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.key_field_label)) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+            visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
+            isError = validation is KeyValidation.NotHex || validation is KeyValidation.WrongLength,
+            supportingText = {
+                when (validation) {
+                    KeyValidation.Empty -> Unit
+                    KeyValidation.Valid -> Text(stringResource(R.string.key_hint_valid))
+                    KeyValidation.NotHex -> Text(stringResource(R.string.key_error_not_hex))
+                    is KeyValidation.WrongLength -> Text(stringResource(R.string.key_error_length, validation.hexDigits))
+                }
+            },
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = onSave, enabled = validation == KeyValidation.Valid, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.key_save))
+            }
+            FilledTonalButton(
+                onClick = {
+                    scope.launch {
+                        val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text
+                        if (text != null) onInputChanged(text.toString())
+                    }
+                },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.key_paste)) }
+            OutlinedButton(onClick = { visible = !visible }, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(if (visible) R.string.key_hide else R.string.key_show))
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusCard(state: SetupUiState) {
+    SectionCard(stringResource(R.string.status_card_title)) {
+        Text(
+            stringResource(
+                when {
+                    state.band == null -> R.string.status_need_band
+                    state.savedKey == null -> R.string.status_need_key
+                    else -> R.string.status_ready
+                },
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
+}
+
+@Composable
+private fun HelpCard() {
+    SectionCard(stringResource(R.string.help_card_title)) {
+        listOf(R.string.help_from_notify, R.string.help_from_mifitness, R.string.help_one_app).forEach {
+            Text(stringResource(it), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun BandPickerDialog(devices: List<PairedDevice>, onPick: (PairedDevice) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.band_picker_title)) },
+        text = {
+            if (devices.isEmpty()) {
+                Text(stringResource(R.string.band_picker_empty))
+            } else {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    val (bands, others) = devices.partition { it.isMiBand10 }
+                    if (bands.isNotEmpty()) {
+                        PickerHeader(stringResource(R.string.band_picker_recommended))
+                        bands.forEach { DeviceRow(it, onPick) }
+                    }
+                    if (others.isNotEmpty()) {
+                        if (bands.isNotEmpty()) HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                        PickerHeader(stringResource(R.string.band_picker_other))
+                        others.forEach { DeviceRow(it, onPick) }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun PickerHeader(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(vertical = 4.dp),
+    )
+}
+
+@Composable
+private fun DeviceRow(device: PairedDevice, onPick: (PairedDevice) -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable { onPick(device) }
+            .padding(vertical = 10.dp),
+    ) {
+        Text(device.name ?: stringResource(R.string.band_unnamed), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            device.address,
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

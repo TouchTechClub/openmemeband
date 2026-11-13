@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenMemeBand</string>
+
+    <string name="setup_title">Set up your band</string>
+    <string name="setup_subtitle">Pick your Mi Band 10 and add its auth key. You only do this once.</string>
+
+    <!-- Band card -->
+    <string name="band_card_title">Band</string>
+    <string name="band_none_selected">No band chosen yet</string>
+    <string name="band_choose">Choose band</string>
+    <string name="band_change">Change</string>
+    <string name="band_permission_needed">OpenMemeBand needs the Nearby devices permission to see your paired band.</string>
+    <string name="band_grant_permission">Allow</string>
+    <string name="band_bluetooth_off">Bluetooth is off. Turn it on to see your band.</string>
+    <string name="band_picker_title">Paired devices</string>
+    <string name="band_picker_empty">No paired devices found. Pair the band in Android Bluetooth settings or in the app you use now, such as Mi Fitness, then try again.</string>
+    <string name="band_picker_recommended">Mi Band 10</string>
+    <string name="band_picker_other">Other devices</string>
+    <string name="band_unnamed">Unnamed device</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Key card -->
+    <string name="key_card_title">Auth key</string>
+    <string name="key_field_label">32-character key</string>
+    <string name="key_hint_valid">Looks good</string>
+    <string name="key_error_not_hex">Only 0–9 and a–f are allowed</string>
+    <string name="key_error_length">Should be 32 characters, this one has %1$d</string>
+    <string name="key_saved">Saved, ending in %1$s</string>
+    <string name="key_save">Save key</string>
+    <string name="key_paste">Paste</string>
+    <string name="key_show">Show key</string>
+    <string name="key_hide">Hide key</string>
+    <string name="key_remove">Remove</string>
+
+    <!-- Help card -->
+    <string name="help_card_title">Where do I find the key?</string>
+    <string name="help_from_notify">If another app already shows the band\'s auth key, copy it from there.</string>
+    <string name="help_from_mifitness">If you use Mi Fitness: the key is in the app\'s exported logs. Don\'t unpair the band in Mi Fitness, or the key stops working.</string>
+    <string name="help_one_app">The band talks to one app at a time. Pause any other band app before connecting here.</string>
+
+    <!-- Status card -->
+    <string name="status_card_title">Next step</string>
+    <string name="status_ready">Ready. Connecting to the band arrives in the next build.</string>
+    <string name="status_need_band">Choose your band first.</string>
+    <string name="status_need_key">Add the auth key to continue.</string>
+</resources>

@@ -1,0 +1,52 @@
+package club.touchtech.openmemeband.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import club.touchtech.openmemeband.protocol.auth.AuthKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/** The band the user picked. The address is the Bluetooth Classic MAC. */
+data class SavedBand(val address: String, val name: String?)
+
+data class BandSettings(val band: SavedBand?, val authKey: AuthKey?)
+
+private val Context.bandDataStore: DataStore<Preferences> by preferencesDataStore(name = "band")
+
+/** Persists the chosen band and its auth key. The key is stored encrypted via [KeyVault]. */
+class BandSettingsRepository(private val context: Context) {
+
+    val settings: Flow<BandSettings> = context.bandDataStore.data.map { prefs ->
+        val band = prefs[ADDRESS]?.let { SavedBand(it, prefs[NAME]) }
+        val key = prefs[SEALED_KEY]
+            ?.let(KeyVault::open)
+            ?.let { (AuthKey.parse(it) as? AuthKey.ParseResult.Valid)?.key }
+        BandSettings(band, key)
+    }
+
+    suspend fun saveBand(band: SavedBand) {
+        context.bandDataStore.edit { prefs ->
+            prefs[ADDRESS] = band.address
+            if (band.name != null) prefs[NAME] = band.name else prefs.remove(NAME)
+        }
+    }
+
+    suspend fun saveAuthKey(key: AuthKey) {
+        val sealed = KeyVault.seal(key.toHex())
+        context.bandDataStore.edit { it[SEALED_KEY] = sealed }
+    }
+
+    suspend fun clearAuthKey() {
+        context.bandDataStore.edit { it.remove(SEALED_KEY) }
+    }
+
+    private companion object {
+        val ADDRESS = stringPreferencesKey("address")
+        val NAME = stringPreferencesKey("name")
+        val SEALED_KEY = stringPreferencesKey("auth_key_sealed")
+    }
+}
