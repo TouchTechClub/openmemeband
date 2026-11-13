@@ -63,13 +63,20 @@ class BandService : Service() {
             registerReceiver(systemEvents, filter)
         }
 
-        scope.launch {
-            manager.runUntilStopped()
-            stopSelf()
+        val notifier = scope.launch {
+            val notifications = getSystemService(NotificationManager::class.java)
+            manager.link.collect { state ->
+                // Idle/Failed mean we're about to stop; posting then would leave an orphaned notification.
+                if (state !is LinkState.Idle && state !is LinkState.Failed) {
+                    notifications.notify(NOTIFICATION_ID, buildNotification(state))
+                }
+            }
         }
         scope.launch {
-            val notifications = getSystemService(NotificationManager::class.java)
-            manager.link.collect { notifications.notify(NOTIFICATION_ID, buildNotification(it)) }
+            manager.runUntilStopped()
+            notifier.cancel()
+            leaveForeground()
+            stopSelf()
         }
     }
 
@@ -81,7 +88,13 @@ class BandService : Service() {
     override fun onDestroy() {
         scope.cancel()
         runCatching { unregisterReceiver(systemEvents) }
+        leaveForeground()
         super.onDestroy()
+    }
+
+    private fun leaveForeground() {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -96,15 +109,19 @@ class BandService : Service() {
     }
 
     private fun createChannel() {
+        val notifications = getSystemService(NotificationManager::class.java)
+        // Minimised: no sound, no status-bar icon, folded at the bottom of the shade. Users who don't
+        // want it at all can switch the channel off; the service keeps running either way.
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.notif_channel_connection),
-            NotificationManager.IMPORTANCE_LOW,
+            NotificationManager.IMPORTANCE_MIN,
         ).apply {
             description = getString(R.string.notif_channel_connection_desc)
             setShowBadge(false)
         }
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        notifications.createNotificationChannel(channel)
+        notifications.deleteNotificationChannel(OLD_CHANNEL_ID)
     }
 
     private fun buildNotification(state: LinkState): Notification {
@@ -132,7 +149,7 @@ class BandService : Service() {
                 if (state.lastError == LinkError.BLUETOOTH_OFF) R.string.notif_bluetooth_off else R.string.notif_waiting,
             )
             is LinkState.Failed -> getString(R.string.notif_stopped)
-            LinkState.Idle -> getString(R.string.notif_starting)
+            LinkState.Idle -> getString(R.string.notif_connecting)
         }
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_band)
@@ -149,7 +166,9 @@ class BandService : Service() {
 
     companion object {
         private const val TAG = "OpenMemeBand"
-        private const val CHANNEL_ID = "connection"
+        /** Public so the app can open this channel's settings for the user to hide it. */
+        const val CHANNEL_ID = "band_link"
+        private const val OLD_CHANNEL_ID = "connection"
         private const val NOTIFICATION_ID = 1
         private const val ACTION_STOP = "club.touchtech.openmemeband.STOP"
 

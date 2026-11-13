@@ -61,8 +61,10 @@ public sealed interface BandEvent {
     public data class Battery(val status: BatteryStatus) : BandEvent
     public data class Info(val info: DeviceInfo) : BandEvent
 
-    /** A command we don't handle yet; useful in logs while the protocol is being filled in. */
-    public data class Unhandled(val type: Int, val subtype: Int) : BandEvent
+    /** A command we don't handle yet. [command] is the whole decrypted `Command` protobuf. */
+    public class Unhandled(public val type: Int, public val subtype: Int, public val command: ByteArray) : BandEvent {
+        override fun toString(): String = "Unhandled($type/$subtype, ${command.size} bytes)"
+    }
 }
 
 /**
@@ -114,6 +116,10 @@ public class BandSession(
 
     @Synchronized
     public fun requestBattery(): Unit = sendCommand(Messages.request(Cmd.TYPE_SYSTEM, Cmd.SYSTEM_BATTERY))
+
+    /** Sends a bare `Command{type, subtype}`. For exploring commands we don't model yet. */
+    @Synchronized
+    public fun request(type: Int, subtype: Int): Unit = sendCommand(Messages.request(type, subtype))
 
     @Synchronized
     public fun requestDeviceInfo(): Unit = sendCommand(Messages.request(Cmd.TYPE_SYSTEM, Cmd.SYSTEM_DEVICE_INFO))
@@ -179,7 +185,7 @@ public class BandSession(
         } else {
             data.body
         }
-        onCommand(Command.parse(body))
+        onCommand(Command.parse(body), body)
     }
 
     private fun release(sequence: Int) {
@@ -207,15 +213,15 @@ public class BandSession(
 
     // --- commands ---
 
-    private fun onCommand(cmd: Command) {
+    private fun onCommand(cmd: Command, raw: ByteArray) {
         when {
             cmd.type == Cmd.TYPE_AUTH && cmd.subtype == Cmd.AUTH_NONCE -> onBandNonce(cmd)
             cmd.type == Cmd.TYPE_AUTH && cmd.subtype == Cmd.AUTH_CONFIRM -> onBandConfirm(cmd)
             cmd.type == Cmd.TYPE_SYSTEM && cmd.subtype == Cmd.SYSTEM_BATTERY ->
-                cmd.battery()?.let { onEvent(BandEvent.Battery(it)) } ?: onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype))
+                cmd.battery()?.let { onEvent(BandEvent.Battery(it)) } ?: onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype, raw))
             cmd.type == Cmd.TYPE_SYSTEM && cmd.subtype == Cmd.SYSTEM_DEVICE_INFO ->
-                cmd.deviceInfo()?.let { onEvent(BandEvent.Info(it)) } ?: onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype))
-            else -> onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype))
+                cmd.deviceInfo()?.let { onEvent(BandEvent.Info(it)) } ?: onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype, raw))
+            else -> onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype, raw))
         }
     }
 

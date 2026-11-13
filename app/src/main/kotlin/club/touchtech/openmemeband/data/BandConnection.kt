@@ -14,6 +14,7 @@ import club.touchtech.openmemeband.protocol.session.BandEvent
 import club.touchtech.openmemeband.protocol.session.BandSession
 import club.touchtech.openmemeband.protocol.session.Failure
 import club.touchtech.openmemeband.protocol.session.Stage
+import club.touchtech.openmemeband.protocol.wire.ProtoDump
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
@@ -63,6 +64,9 @@ enum class LinkError {
     val isFatal: Boolean get() = this in setOf(WRONG_KEY, NOT_BOUND, UNSUPPORTED, REJECTED, NO_PERMISSION)
 }
 
+/** A command from the band we don't handle yet, decoded generically for the inspector. */
+data class RawCommand(val time: String, val type: Int, val subtype: Int, val dump: String)
+
 /** How one connection attempt ended. */
 data class Outcome(val error: LinkError, val reachedReady: Boolean)
 
@@ -76,6 +80,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     private val _log = MutableStateFlow<List<String>>(emptyList())
     val log: StateFlow<List<String>> = _log.asStateFlow()
+
+    private val _inbox = MutableStateFlow<List<RawCommand>>(emptyList())
+
+    /** Newest first. */
+    val inbox: StateFlow<List<RawCommand>> = _inbox.asStateFlow()
 
     @Volatile
     private var session: BandSession? = null
@@ -197,6 +206,19 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             .onFailure { note("Clock sync failed: ${it.message}") }
     }
 
+    /** Sends a bare `Command{type, subtype}`; replies show up in [inbox] unless we already decode them. */
+    fun request(type: Int, subtype: Int): Boolean {
+        val s = session?.takeIf { it.stage == Stage.READY } ?: return false
+        return runCatching { s.request(type, subtype) }
+            .onSuccess { note("Sent request $type/$subtype") }
+            .onFailure { note("Request $type/$subtype failed: ${it.message}") }
+            .isSuccess
+    }
+
+    fun clearInbox() {
+        _inbox.value = emptyList()
+    }
+
     fun refreshBattery() {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return
         runCatching { s.requestBattery() }.onFailure { note("Battery request failed: ${it.message}") }
@@ -240,7 +262,16 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 note("Battery: ${event.status.levelPercent}%${if (event.status.charging == true) ", charging" else ""}")
                 updateConnected { it.copy(battery = event.status) }
             }
-            is BandEvent.Unhandled -> note("Unhandled command ${event.type}/${event.subtype}")
+            is BandEvent.Unhandled -> {
+                note("Unhandled command ${event.type}/${event.subtype}")
+                val entry = RawCommand(
+                    time = TIME.format(LocalTime.now()),
+                    type = event.type,
+                    subtype = event.subtype,
+                    dump = ProtoDump.describe(event.command),
+                )
+                _inbox.update { (listOf(entry) + it).take(MAX_INBOX) }
+            }
             is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }
     }
@@ -268,6 +299,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         const val HANDSHAKE_TIMEOUT_MS = 20_000L
         const val BATTERY_REFRESH_MS = 15 * 60_000L
         const val MAX_LOG_LINES = 60
+        const val MAX_INBOX = 30
         val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT)
     }
 }

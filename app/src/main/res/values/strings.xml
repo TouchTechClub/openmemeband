@@ -66,7 +66,6 @@
     <string name="notif_waiting">Band not in reach. Will reconnect.</string>
     <string name="notif_bluetooth_off">Bluetooth is off</string>
     <string name="notif_stopped">Stopped</string>
-    <string name="notif_starting">Starting…</string>
     <string name="conn_need_permission">Allow Nearby devices in the band card above to connect.</string>
     <string name="conn_connect">Connect</string>
     <string name="conn_disconnect">Disconnect</string>
@@ -94,4 +93,24 @@
     <string name="err_disconnected">The connection dropped.</string>
     <string name="err_bluetooth_off">Bluetooth is off.</string>
     <string name="err_no_permission">OpenMemeBand lost the Nearby devices permission. Allow it in the band card.</string>
+
+    <string name="import_logs">Import from Mi Fitness logs</string>
+    <string name="import_working">Looking for the key…</string>
+    <string name="import_nothing">No band key in that file. Pick the zip from Mi Fitness\'s Share logs (Profile → About, tap the logo 10 times).</string>
+    <string name="import_error">Couldn\'t read that file: %1$s</string>
+    <string name="import_filled">Found the key for %1$s. Tap Save key.</string>
+    <string name="import_choose_title">Several devices found</string>
+    <string name="import_choose_text">Pick the one to use:</string>
+    <string name="import_device">%1$s · %2$s</string>
+    <string name="import_unknown_device">Unknown device</string>
+    <string name="conn_hide_notification">Hide notification</string>
+    <string name="conn_hide_notification_hint">Turn off "Band connection" on the next screen. OpenMemeBand stays connected.</string>
+    <string name="inspector_title">Band messages</string>
+    <string name="inspector_hint">Messages from the band that OpenMemeBand doesn\'t handle yet, decoded field by field. For working out new features.</string>
+    <string name="inspector_empty">Nothing yet.</string>
+    <string name="inspector_type">Type</string>
+    <string name="inspector_subtype">Subtype</string>
+    <string name="inspector_send">Send request</string>
+    <string name="inspector_not_connected">Connect first.</string>
+    <string name="inspector_clear">Clear</string>
 </resources>

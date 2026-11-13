@@ -2,14 +2,18 @@ package club.touchtech.openmemeband.ui.setup
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.data.LogImport
 import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
+import club.touchtech.openmemeband.data.RawCommand
 import club.touchtech.openmemeband.data.SavedBand
 import club.touchtech.openmemeband.protocol.auth.AuthKey
+import club.touchtech.openmemeband.protocol.keyimport.FoundKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +21,19 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+sealed interface ImportStatus {
+    data object None : ImportStatus
+    data object Working : ImportStatus
+    data object NothingFound : ImportStatus
+    data class Error(val message: String) : ImportStatus
+
+    /** One key put into the field, ready to save. */
+    data class Filled(val from: FoundKey) : ImportStatus
+
+    /** Several keys found; the user picks one. */
+    data class Choose(val options: List<FoundKey>) : ImportStatus
+}
 
 sealed interface KeyValidation {
     data object Empty : KeyValidation
@@ -34,6 +51,9 @@ data class SetupUiState(
     val picker: List<PairedDevice>? = null,
     val link: LinkState = LinkState.Idle,
     val log: List<String> = emptyList(),
+    val keepConnected: Boolean = false,
+    val inbox: List<RawCommand> = emptyList(),
+    val import: ImportStatus = ImportStatus.None,
 ) {
     val isReady: Boolean get() = band != null && savedKey != null
 }
@@ -48,7 +68,8 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         local,
         manager.link,
         manager.log,
-    ) { saved, ui, link, log ->
+        manager.connection.inbox,
+    ) { saved, ui, link, log, inbox ->
         SetupUiState(
             band = saved.band,
             savedKey = saved.authKey,
@@ -57,6 +78,9 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             picker = ui.picker,
             link = link,
             log = log,
+            keepConnected = saved.keepConnected,
+            inbox = inbox,
+            import = ui.import,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SetupUiState())
 
@@ -69,13 +93,46 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshBattery() = manager.connection.refreshBattery()
 
+    /** Returns false if the band isn't connected. */
+    fun sendRequest(type: Int, subtype: Int): Boolean = manager.connection.request(type, subtype)
+
+    fun clearInbox() = manager.connection.clearInbox()
+
+    fun importLogs(uri: Uri) {
+        local.update { it.copy(import = ImportStatus.Working) }
+        viewModelScope.launch {
+            val status = try {
+                val found = LogImport.findKeys(getApplication(), uri)
+                val bands = found.filter { it.isMiBand10 }
+                when {
+                    found.isEmpty() -> ImportStatus.NothingFound
+                    bands.size == 1 -> fill(bands.single())
+                    found.size == 1 -> fill(found.single())
+                    else -> ImportStatus.Choose(found)
+                }
+            } catch (e: Exception) {
+                ImportStatus.Error(e.message ?: e.javaClass.simpleName)
+            }
+            local.update { it.copy(import = status) }
+        }
+    }
+
+    fun chooseImported(found: FoundKey) = local.update { it.copy(import = fill(found)) }
+
+    fun dismissImport() = local.update { it.copy(import = ImportStatus.None) }
+
+    private fun fill(found: FoundKey): ImportStatus {
+        local.update { it.copy(keyInput = found.key.toHex()) }
+        return ImportStatus.Filled(found)
+    }
+
     fun onKeyInputChanged(input: String) = local.update { it.copy(keyInput = input) }
 
     fun saveKey() {
         val key = (AuthKey.parse(local.value.keyInput) as? AuthKey.ParseResult.Valid)?.key ?: return
         viewModelScope.launch {
             repository.saveAuthKey(key)
-            local.update { it.copy(keyInput = "") }
+            local.update { it.copy(keyInput = "", import = ImportStatus.None) }
         }
     }
 
@@ -107,5 +164,9 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private data class LocalState(val keyInput: String = "", val picker: List<PairedDevice>? = null)
+    private data class LocalState(
+        val keyInput: String = "",
+        val picker: List<PairedDevice>? = null,
+        val import: ImportStatus = ImportStatus.None,
+    )
 }

@@ -2,11 +2,15 @@ package club.touchtech.openmemeband.ui.setup
 
 import android.Manifest
 import android.app.Activity
-import android.content.pm.PackageManager
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.result.IntentSenderRequest
 import androidx.compose.runtime.produceState
 import club.touchtech.openmemeband.data.CompanionLink
 import club.touchtech.openmemeband.data.SavedBand
+import club.touchtech.openmemeband.protocol.keyimport.FoundKey
+import club.touchtech.openmemeband.service.BandService
 import kotlinx.coroutines.delay
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -56,6 +60,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -107,6 +112,7 @@ fun SetupScreen(viewModel: SetupViewModel = viewModel()) {
                     onInputChanged = viewModel::onKeyInputChanged,
                     onSave = viewModel::saveKey,
                     onClear = viewModel::clearKey,
+                    onImport = viewModel::importLogs,
                 )
             }
             item {
@@ -121,12 +127,24 @@ fun SetupScreen(viewModel: SetupViewModel = viewModel()) {
             state.band?.takeIf { state.savedKey != null }?.let { band ->
                 item { CompanionCard(band) }
             }
+            if (state.link is LinkState.Connected || state.inbox.isNotEmpty()) {
+                item {
+                    InspectorCard(
+                        state = state,
+                        onSend = viewModel::sendRequest,
+                        onClear = viewModel::clearInbox,
+                    )
+                }
+            }
             item { HelpCard() }
         }
     }
 
     state.picker?.let { devices ->
         BandPickerDialog(devices, onPick = viewModel::chooseBand, onDismiss = viewModel::closePicker)
+    }
+    (state.import as? ImportStatus.Choose)?.let { choose ->
+        ImportChoiceDialog(choose.options, onPick = viewModel::chooseImported, onDismiss = viewModel::dismissImport)
     }
 }
 
@@ -204,8 +222,12 @@ private fun KeyCard(
     onInputChanged: (String) -> Unit,
     onSave: () -> Unit,
     onClear: () -> Unit,
+    onImport: (Uri) -> Unit,
 ) {
     val clipboard = LocalClipboard.current
+    val pickLogs = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImport(uri)
+    }
     val scope = rememberCoroutineScope()
     var visible by rememberSaveable { mutableStateOf(false) }
 
@@ -259,7 +281,68 @@ private fun KeyCard(
                 Text(stringResource(if (visible) R.string.key_hide else R.string.key_show))
             }
         }
+
+        OutlinedButton(
+            onClick = { pickLogs.launch(arrayOf("application/zip", "application/x-zip-compressed", "text/plain", "application/octet-stream")) },
+            enabled = state.import != ImportStatus.Working,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.import_logs)) }
+        when (val status = state.import) {
+            ImportStatus.None, is ImportStatus.Choose -> Unit
+            ImportStatus.Working -> LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            ImportStatus.NothingFound -> NoteText(stringResource(R.string.import_nothing), error = true)
+            is ImportStatus.Error -> NoteText(stringResource(R.string.import_error, status.message), error = true)
+            is ImportStatus.Filled -> NoteText(stringResource(R.string.import_filled, status.from.label()))
+        }
     }
+}
+
+@Composable
+private fun FoundKey.label(): String {
+    val title = name.trim().ifEmpty { model.ifEmpty { stringResource(R.string.import_unknown_device) } }
+    return if (maskedMac.isNotBlank()) stringResource(R.string.import_device, title, maskedMac) else title
+}
+
+@Composable
+private fun NoteText(text: String, error: Boolean = false) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun ImportChoiceDialog(options: List<FoundKey>, onPick: (FoundKey) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.import_choose_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.import_choose_text), style = MaterialTheme.typography.bodyMedium)
+                options.forEach { option ->
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(option) }
+                            .padding(vertical = 10.dp),
+                    ) {
+                        Text(option.label(), style = MaterialTheme.typography.bodyLarge)
+                        if (option.model.isNotBlank()) {
+                            Text(
+                                option.model,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = FontFamily.Monospace,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -274,15 +357,7 @@ private fun ConnectionCard(
     val context = LocalContext.current
     var showLog by rememberSaveable { mutableStateOf(false) }
 
-    // The service notification needs this on Android 13+; we connect whatever the answer.
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        onConnect()
-    }
-    val connect = {
-        val needsAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        if (needsAsk) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else onConnect()
-    }
+    val connect = onConnect
 
     SectionCard(stringResource(R.string.conn_card_title)) {
         when {
@@ -375,6 +450,10 @@ private fun ConnectionCard(
             }
         }
 
+        if (state.keepConnected && state.link !is LinkState.Failed) {
+            HideNotificationButton()
+        }
+
         if (state.log.isNotEmpty()) {
             TextButton(onClick = { showLog = !showLog }) {
                 Text(stringResource(if (showLog) R.string.conn_log_hide else R.string.conn_log_show))
@@ -386,6 +465,95 @@ private fun ConnectionCard(
                     fontFamily = FontFamily.Monospace,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Android requires a notification for the background connection, but lets the user switch its
+ * channel off; the service keeps running. This opens that channel's settings.
+ */
+@Composable
+private fun HideNotificationButton() {
+    val context = LocalContext.current
+    Column {
+        TextButton(
+            onClick = {
+                val intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, BandService.CHANNEL_ID)
+                runCatching { context.startActivity(intent) }
+            },
+        ) { Text(stringResource(R.string.conn_hide_notification)) }
+        NoteText(stringResource(R.string.conn_hide_notification_hint))
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun InspectorCard(state: SetupUiState, onSend: (Int, Int) -> Boolean, onClear: () -> Unit) {
+    var type by rememberSaveable { mutableStateOf("") }
+    var subtype by rememberSaveable { mutableStateOf("") }
+    var notConnected by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+
+    SectionCard(stringResource(R.string.inspector_title)) {
+        NoteText(stringResource(R.string.inspector_hint))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = type,
+                onValueChange = { type = it.filter(Char::isDigit).take(3) },
+                label = { Text(stringResource(R.string.inspector_type)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = subtype,
+                onValueChange = { subtype = it.filter(Char::isDigit).take(3) },
+                label = { Text(stringResource(R.string.inspector_subtype)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(
+                onClick = { notConnected = !onSend(type.toInt(), subtype.toInt()) },
+                enabled = type.isNotEmpty() && subtype.isNotEmpty(),
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.inspector_send)) }
+            if (state.inbox.isNotEmpty()) {
+                TextButton(onClick = onClear) { Text(stringResource(R.string.inspector_clear)) }
+            }
+        }
+        if (notConnected) NoteText(stringResource(R.string.inspector_not_connected), error = true)
+
+        if (state.inbox.isEmpty()) {
+            NoteText(stringResource(R.string.inspector_empty))
+        }
+        state.inbox.forEach { cmd ->
+            val id = "${cmd.time}/${cmd.type}/${cmd.subtype}/${cmd.dump.hashCode()}"
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = if (expanded == id) null else id }
+                    .padding(vertical = 6.dp),
+            ) {
+                Text(
+                    "${cmd.time}  ${cmd.type}/${cmd.subtype}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = FontFamily.Monospace,
+                )
+                if (expanded == id) {
+                    Text(
+                        cmd.dump,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
