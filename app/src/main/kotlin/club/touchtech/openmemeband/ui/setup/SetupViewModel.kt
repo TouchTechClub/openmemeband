@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.data.BandSettingsRepository
+import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.data.SavedBand
@@ -31,6 +33,8 @@ data class SetupUiState(
     val keyValidation: KeyValidation = KeyValidation.Empty,
     /** Non-null while the paired-device picker is open. */
     val picker: List<PairedDevice>? = null,
+    val link: LinkState = LinkState.Idle,
+    val log: List<String> = emptyList(),
 ) {
     val isReady: Boolean get() = band != null && savedKey != null
 }
@@ -38,16 +42,41 @@ data class SetupUiState(
 class SetupViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = BandSettingsRepository(application)
     private val local = MutableStateFlow(LocalState())
+    private val connection = BandConnection(application, viewModelScope)
 
-    val state: StateFlow<SetupUiState> = combine(repository.settings, local) { saved, ui ->
+    val state: StateFlow<SetupUiState> = combine(
+        repository.settings,
+        local,
+        connection.state,
+        connection.log,
+    ) { saved, ui, link, log ->
         SetupUiState(
             band = saved.band,
             savedKey = saved.authKey,
             keyInput = ui.keyInput,
             keyValidation = validate(ui.keyInput),
             picker = ui.picker,
+            link = link,
+            log = log,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SetupUiState())
+
+    /** Caller must hold BLUETOOTH_CONNECT on Android 12+ (checked in the UI). */
+    @SuppressLint("MissingPermission")
+    fun connect() {
+        val current = state.value
+        val band = current.band ?: return
+        val key = current.savedKey ?: return
+        connection.connect(band.address, key)
+    }
+
+    fun disconnect() = connection.disconnect()
+
+    fun refreshBattery() = connection.refreshBattery()
+
+    override fun onCleared() {
+        connection.disconnect()
+    }
 
     fun onKeyInputChanged(input: String) = local.update { it.copy(keyInput = input) }
 

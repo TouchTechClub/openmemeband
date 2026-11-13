@@ -40,8 +40,34 @@
     <string name="help_one_app">The band talks to one app at a time. Pause any other band app before connecting here.</string>
 
     <!-- Status card -->
-    <string name="status_card_title">Next step</string>
-    <string name="status_ready">Ready. Connecting to the band arrives in the next build.</string>
     <string name="status_need_band">Choose your band first.</string>
     <string name="status_need_key">Add the auth key to continue.</string>
+
+    <string name="conn_card_title">Connection</string>
+    <string name="conn_idle">Close any other band app before connecting. The band talks to one app at a time.</string>
+    <string name="conn_need_permission">Allow Nearby devices in the band card above to connect.</string>
+    <string name="conn_connect">Connect</string>
+    <string name="conn_disconnect">Disconnect</string>
+    <string name="conn_retry">Try again</string>
+    <string name="conn_refresh">Refresh battery</string>
+    <string name="conn_connecting">Opening the Bluetooth link…</string>
+    <string name="conn_logging_in">Logging in to the band…</string>
+    <string name="conn_connected">Connected and logged in</string>
+    <string name="conn_model">Model</string>
+    <string name="conn_firmware">Firmware</string>
+    <string name="conn_serial">Serial</string>
+    <string name="conn_battery">Battery</string>
+    <string name="conn_battery_value">%1$d%%</string>
+    <string name="conn_battery_charging">%1$d%%, charging</string>
+    <string name="conn_waiting">Waiting…</string>
+    <string name="conn_log_show">Show log</string>
+    <string name="conn_log_hide">Hide log</string>
+    <string name="err_cant_reach">Couldn\'t reach the band. Keep it nearby, and make sure no other app is connected to it.</string>
+    <string name="err_timeout">The band stopped answering partway through. Try again.</string>
+    <string name="err_wrong_key">The band rejected the auth key. Check it\'s the key for this band.</string>
+    <string name="err_not_bound">The band isn\'t paired to any account. Pair it with Mi Fitness first, then get its key.</string>
+    <string name="err_unsupported">This band uses an older connection protocol that OpenMemeBand doesn\'t support yet.</string>
+    <string name="err_rejected">The band refused the login.</string>
+    <string name="err_protocol">The band sent something unexpected. The log has details.</string>
+    <string name="err_disconnected">The connection dropped.</string>
 </resources>

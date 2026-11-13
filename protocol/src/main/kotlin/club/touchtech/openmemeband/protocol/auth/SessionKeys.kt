@@ -6,6 +6,9 @@ import club.touchtech.openmemeband.protocol.crypto.hmacSha256
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.MessageDigest
+import javax.crypto.Cipher
+import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.SecretKeySpec
 
 /**
  * Keys for one encrypted session, derived during the per-connection handshake.
@@ -15,7 +18,8 @@ import java.security.MessageDigest
  * 2. The band answers with `bandNonce` and an HMAC proving it knows the auth key.
  * 3. Both sides run HKDF-SHA256(ikm = authKey, salt = phoneNonce ‖ bandNonce, info = "miwear-auth")
  *    and split the 64-byte output into the keys and nonce prefixes below.
- * 4. The phone proves itself with [appConfirmation] and the session switches to AES-CCM.
+ * 4. The phone proves itself with [appConfirmation]. On the v2 serial transport later commands use
+ * [encryptStream]/[decryptStream] (AES-CTR); AES-CCM ([encrypt]) protects the phone info in step 4.
  */
 public class SessionKeys private constructor(
     private val decryptionKey: ByteArray,
@@ -42,6 +46,22 @@ public class SessionKeys private constructor(
     /** Decrypts an incoming payload. Incoming packets use a zero counter. */
     public fun decrypt(ciphertextAndTag: ByteArray): ByteArray =
         decryptor.decrypt(nonce(decryptionNoncePrefix, 0), ciphertextAndTag)
+
+    /**
+     * Encrypts an outgoing command on the v2 serial transport: AES-128-CTR keyed with the
+     * encryption key, with the key itself as the initial counter block. There is no MAC; the
+     * handshake HMACs are what prove both sides hold the auth key.
+     */
+    public fun encryptStream(plaintext: ByteArray): ByteArray = ctr(encryptionKey, plaintext)
+
+    /** Decrypts an incoming v2 command; same scheme as [encryptStream] with the decryption key. */
+    public fun decryptStream(ciphertext: ByteArray): ByteArray = ctr(decryptionKey, ciphertext)
+
+    private fun ctr(key: ByteArray, data: ByteArray): ByteArray =
+        Cipher.getInstance("AES/CTR/NoPadding").run {
+            init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(key))
+            doFinal(data)
+        }
 
     public companion object {
         public const val NONCE_SIZE: Int = 16

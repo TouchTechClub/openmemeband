@@ -26,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -54,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.data.LinkError
+import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
 import kotlinx.coroutines.launch
@@ -99,7 +102,14 @@ fun SetupScreen(viewModel: SetupViewModel = viewModel()) {
                     onClear = viewModel::clearKey,
                 )
             }
-            item { StatusCard(state) }
+            item {
+                ConnectionCard(
+                    state = state,
+                    onConnect = viewModel::connect,
+                    onDisconnect = viewModel::disconnect,
+                    onRefresh = viewModel::refreshBattery,
+                )
+            }
             item { HelpCard() }
         }
     }
@@ -241,19 +251,120 @@ private fun KeyCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun StatusCard(state: SetupUiState) {
-    SectionCard(stringResource(R.string.status_card_title)) {
+private fun ConnectionCard(
+    state: SetupUiState,
+    onConnect: () -> Unit,
+    onDisconnect: () -> Unit,
+    onRefresh: () -> Unit,
+) {
+    val context = LocalContext.current
+    var showLog by rememberSaveable { mutableStateOf(false) }
+
+    SectionCard(stringResource(R.string.conn_card_title)) {
+        when {
+            state.band == null -> BodyText(stringResource(R.string.status_need_band))
+            state.savedKey == null -> BodyText(stringResource(R.string.status_need_key))
+            else -> when (val link = state.link) {
+                LinkState.Idle -> {
+                    val allowed = PairedDevices.hasPermission(context)
+                    BodyText(stringResource(if (allowed) R.string.conn_idle else R.string.conn_need_permission))
+                    Button(onClick = onConnect, enabled = allowed, shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(R.string.conn_connect))
+                    }
+                }
+                LinkState.Connecting, is LinkState.LoggingIn -> {
+                    BodyText(
+                        stringResource(
+                            if (link == LinkState.Connecting) R.string.conn_connecting else R.string.conn_logging_in,
+                        ),
+                    )
+                    LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+                    OutlinedButton(onClick = onDisconnect, shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+                is LinkState.Connected -> {
+                    Text(
+                        stringResource(R.string.conn_connected),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    val waiting = stringResource(R.string.conn_waiting)
+                    InfoRow(stringResource(R.string.conn_battery), link.battery?.let {
+                        stringResource(
+                            if (it.charging == true) R.string.conn_battery_charging else R.string.conn_battery_value,
+                            it.levelPercent,
+                        )
+                    } ?: waiting)
+                    InfoRow(stringResource(R.string.conn_model), link.info?.model ?: waiting)
+                    InfoRow(stringResource(R.string.conn_firmware), link.info?.firmware ?: waiting)
+                    InfoRow(stringResource(R.string.conn_serial), link.info?.serialNumber ?: waiting)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = onRefresh, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(R.string.conn_refresh))
+                        }
+                        OutlinedButton(onClick = onDisconnect, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(R.string.conn_disconnect))
+                        }
+                    }
+                }
+                is LinkState.Failed -> {
+                    Text(
+                        stringResource(link.error.message()),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Button(onClick = onConnect, shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(R.string.conn_retry))
+                    }
+                }
+            }
+        }
+
+        if (state.log.isNotEmpty()) {
+            TextButton(onClick = { showLog = !showLog }) {
+                Text(stringResource(if (showLog) R.string.conn_log_hide else R.string.conn_log_show))
+            }
+            if (showLog) {
+                Text(
+                    state.log.joinToString("\n"),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+private fun LinkError.message(): Int = when (this) {
+    LinkError.CANT_REACH -> R.string.err_cant_reach
+    LinkError.TIMEOUT -> R.string.err_timeout
+    LinkError.WRONG_KEY -> R.string.err_wrong_key
+    LinkError.NOT_BOUND -> R.string.err_not_bound
+    LinkError.UNSUPPORTED -> R.string.err_unsupported
+    LinkError.REJECTED -> R.string.err_rejected
+    LinkError.PROTOCOL -> R.string.err_protocol
+    LinkError.DISCONNECTED -> R.string.err_disconnected
+}
+
+@Composable
+private fun BodyText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyLarge)
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(
-                when {
-                    state.band == null -> R.string.status_need_band
-                    state.savedKey == null -> R.string.status_need_key
-                    else -> R.string.status_ready
-                },
-            ),
-            style = MaterialTheme.typography.bodyLarge,
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
         )
+        Text(value, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
