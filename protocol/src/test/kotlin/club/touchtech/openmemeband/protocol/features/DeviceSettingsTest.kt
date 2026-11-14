@@ -113,4 +113,46 @@ class DeviceSettingsTest {
         assertEquals(6, lang.int(2))
         assertEquals("en_gb", lang.message(4)!!.message(20)!!.string(1))
     }
+
+    @Test
+    fun `user info carries profile and goals`() {
+        val profile = UserProfile(175, 70.5f, java.time.LocalDate.of(2000, 3, 9), 1, goalSteps = 10_000, maxHeartRateOverride = 190)
+        val cmd = ProtoMessage.parse(DeviceSettings.userInfo(profile))
+        assertEquals(8, cmd.int(1))
+        assertEquals(0, cmd.int(2))
+        val info = cmd.message(10)!!.message(1)!!
+        assertEquals(175, info.int(1))
+        assertEquals(20000309, info.int(3))
+        assertEquals(1, info.int(4))
+        assertEquals(190, info.int(5))
+        assertEquals(10_000, info.int(7))
+        assertEquals(12, info.int(9))
+        assertEquals(30, info.int(11))
+    }
+
+    @Test
+    fun `off-wrist lock drops the pin and writes only the state`() {
+        val reply = ProtoWriter().uint(1, 2).uint(2, 9)
+            .message(4, ProtoWriter().message(19, ProtoWriter().uint(1, 2).string(2, "123456").uint(3, 0)))
+            .toByteArray()
+        val setting = Incoming.parse(2, 9, reply) as Incoming.Setting
+        assertEquals(SettingKind.OFF_WRIST_LOCK, setting.kind)
+        val stored = ProtoMessage.parse(setting.raw)
+        assertNull(stored.bytes(2), "the PIN is never kept")
+        val lock = OffWristLock.read(setting.raw)
+        assertEquals(true, lock.enabled)
+        assertContentEquals(ProtoWriter().uint(1, 1).toByteArray(), lock.withEnabled(false))
+        assertContentEquals(ProtoWriter().uint(1, 3).toByteArray(), OffWristLock(3).withEnabled(true))
+        // Writes are acked with a status-only or empty echo.
+        assertEquals(Incoming.Ack(2, 21, 0), Incoming.parse(2, 21, ProtoWriter().uint(1, 2).uint(2, 21).toByteArray()))
+    }
+
+    @Test
+    fun `goal alert`() {
+        val raw = ProtoWriter().bool(1, false).uint(2, 1).toByteArray()
+        assertEquals(GoalAlertSettings(false), GoalAlertSettings.read(raw))
+        val out = ProtoMessage.parse(GoalAlertSettings(true).applyTo(raw))
+        assertEquals(true, out.bool(1))
+        assertEquals(1, out.int(2))
+    }
 }

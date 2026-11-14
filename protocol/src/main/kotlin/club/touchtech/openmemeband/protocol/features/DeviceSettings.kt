@@ -22,6 +22,8 @@ public enum class SettingKind(
     STANDING(8, 12, 13, 10, 9),
     RAISE_TO_WAKE(2, 24, 25, 4, 7),
     SLEEP_MODE(17, 8, 9, 19, 9),
+    GOAL_ALERT(8, 21, 22, 10, 13),
+    OFF_WRIST_LOCK(2, 9, 21, 4, 19),
     ;
 
     public companion object {
@@ -51,7 +53,71 @@ public object DeviceSettings {
         .message(4, ProtoWriter().message(20, ProtoWriter().string(1, code)))
         .toByteArray()
 
-    internal fun parse(kind: SettingKind, cmd: ProtoMessage): ByteArray? = cmd.message(kind.commandField)?.bytes(kind.bodyField)
+    /** 8/0: the user's profile and goals (Health.1 UserInfo). Write-only; the band has no read for it. */
+    public fun userInfo(profile: UserProfile): ByteArray {
+        val info = ProtoWriter()
+            .uint(1, profile.heightCm)
+            .float(2, profile.weightKg)
+            .uint(3, profile.birthday.year * 10_000 + profile.birthday.monthValue * 100 + profile.birthday.dayOfMonth)
+            .uint(4, profile.sex)
+            .uint(5, profile.maxHeartRate)
+            .uint(6, profile.goalCalories)
+            .uint(7, profile.goalSteps)
+            .uint(9, profile.goalStandingHours)
+            .uint(11, profile.goalMovingMinutes)
+        return ProtoWriter().uint(1, 8).uint(2, 0).message(10, ProtoWriter().message(1, info)).toByteArray()
+    }
+
+    internal fun parse(kind: SettingKind, cmd: ProtoMessage): ByteArray? {
+        val body = cmd.message(kind.commandField)?.bytes(kind.bodyField) ?: return null
+        // The lock reply can carry the PIN (field 2). Keep only the state so it never reaches memory dumps or logs.
+        if (kind == SettingKind.OFF_WRIST_LOCK) return ProtoWriter().uint(1, ProtoMessage.parse(body).int(1) ?: 0).toByteArray()
+        return body
+    }
+}
+
+/**
+ * Profile and goals sent with 8/0. [sex] 1 male, 2 female. [maxHeartRate] defaults to 220 − age.
+ */
+public data class UserProfile(
+    val heightCm: Int,
+    val weightKg: Float,
+    val birthday: java.time.LocalDate,
+    val sex: Int,
+    val goalSteps: Int = 8_000,
+    val goalCalories: Int = 350,
+    val goalStandingHours: Int = 12,
+    val goalMovingMinutes: Int = 30,
+    val maxHeartRateOverride: Int? = null,
+) {
+    val maxHeartRate: Int
+        get() = maxHeartRateOverride ?: (220 - java.time.Period.between(birthday, java.time.LocalDate.now()).years).coerceIn(100, 220)
+}
+
+/** Health.13: vibrate when a daily goal is reached. */
+public data class GoalAlertSettings(val enabled: Boolean) {
+    public fun applyTo(raw: ByteArray): ByteArray = ProtoPatch(raw).bool(1, enabled).toByteArray()
+
+    public companion object {
+        public fun read(raw: ByteArray): GoalAlertSettings = GoalAlertSettings(ProtoMessage.parse(raw).bool(1) ?: false)
+    }
+}
+
+/**
+ * System.19: lock the band with its PIN when it's taken off. [state] 1 off, 2 on, 3 on and
+ * required (for payments). The PIN itself is set on the band; the phone only switches the state.
+ */
+public data class OffWristLock(val state: Int) {
+    val enabled: Boolean get() = state >= 2
+    val required: Boolean get() = state == 3
+
+    /** A fresh message with only the state (never echo a PIN back). */
+    public fun withEnabled(on: Boolean): ByteArray =
+        ProtoWriter().uint(1, if (!on) 1 else if (required) 3 else 2).toByteArray()
+
+    public companion object {
+        public fun read(raw: ByteArray): OffWristLock = OffWristLock(ProtoMessage.parse(raw).int(1) ?: 1)
+    }
 }
 
 /** Hour and minute of a daily schedule. */

@@ -45,6 +45,7 @@ import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.protocol.features.DayTime
 import club.touchtech.openmemeband.protocol.features.HeartRateSettings
+import club.touchtech.openmemeband.protocol.features.OffWristLock
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.SleepModeSettings
@@ -76,7 +77,7 @@ private fun SettingCard(
 }
 
 @Composable
-private fun SettingBody(kind: SettingKind, connected: Boolean, viewModel: FeaturesViewModel, content: @Composable (raw: ByteArray) -> Unit) {
+internal fun SettingBody(kind: SettingKind, connected: Boolean, viewModel: FeaturesViewModel, content: @Composable (raw: ByteArray) -> Unit) {
     val values by viewModel.bandSettings.collectAsStateWithLifecycle()
     val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
     val raw = values[kind]
@@ -156,6 +157,7 @@ fun HealthTab(padding: PaddingValues, viewModel: FeaturesViewModel = viewModel()
         item { SpO2Card(connected, viewModel) }
         item { StressCard(connected, viewModel) }
         item { StandingCard(connected, viewModel) }
+        item { ProfileCard(connected, viewModel) }
         // The Band 10 ignores the sleep-mode schedule read.
         if (SettingKind.SLEEP_MODE !in unsupported) item { SleepModeCard(connected, viewModel) }
     }
@@ -298,8 +300,19 @@ fun DisplayCard(connected: Boolean, viewModel: FeaturesViewModel = viewModel()) 
         }
         if (showRaise) HorizontalDivider()
         Text(stringResource(R.string.set_language), style = MaterialTheme.typography.bodyLarge)
+        NoteText(stringResource(R.string.set_language_auto))
         OutlinedButton(onClick = viewModel::matchPhoneLanguage, enabled = connected) {
             Text(stringResource(R.string.set_language_match, locale.getDisplayName(locale)))
+        }
+        if (SettingKind.OFF_WRIST_LOCK !in unsupported) {
+            HorizontalDivider()
+            SettingBody(SettingKind.OFF_WRIST_LOCK, connected, viewModel) { raw ->
+                val lock = OffWristLock.read(raw)
+                SwitchRow(stringResource(R.string.set_lock), stringResource(R.string.set_lock_sub), checked = lock.enabled) {
+                    viewModel.writeSetting(SettingKind.OFF_WRIST_LOCK, lock.withEnabled(it))
+                }
+                if (lock.required) NoteText(stringResource(R.string.set_lock_required))
+            }
         }
     }
 }

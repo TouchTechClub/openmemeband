@@ -11,6 +11,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import club.touchtech.openmemeband.protocol.features.UserProfile
+import java.time.LocalDate
 
 /** Where the weather comes from. */
 data class WeatherPlace(val name: String, val latitude: Double, val longitude: Double)
@@ -30,6 +32,10 @@ data class FeatureState(
     /** Null: use the phone's last known location. */
     val weatherPlace: WeatherPlace? = null,
     val fahrenheit: Boolean = false,
+    /** Null until the user saves a profile; we never send defaults over what another app set. */
+    val profile: UserProfile? = null,
+    /** The language code last sent to the band, so it's re-sent only when the phone's changes. */
+    val bandLanguage: String? = null,
 )
 
 private val Context.featureStore: DataStore<Preferences> by preferencesDataStore(name = "features")
@@ -55,6 +61,8 @@ class FeatureSettings(private val context: Context) {
             p[WEATHER] = new.weatherOn
             if (new.weatherPlace != null) p[PLACE] = encodePlace(new.weatherPlace) else p.remove(PLACE)
             p[FAHRENHEIT] = new.fahrenheit
+            if (new.profile != null) p[PROFILE] = encodeProfile(new.profile) else p.remove(PROFILE)
+            if (new.bandLanguage != null) p[BAND_LANGUAGE] = new.bandLanguage else p.remove(BAND_LANGUAGE)
         }
     }
 
@@ -70,7 +78,29 @@ class FeatureSettings(private val context: Context) {
         weatherOn = p[WEATHER] == true,
         weatherPlace = p[PLACE]?.let(::decodePlace),
         fahrenheit = p[FAHRENHEIT] == true,
+        profile = p[PROFILE]?.let(::decodeProfile),
+        bandLanguage = p[BAND_LANGUAGE],
     )
+
+    private fun encodeProfile(u: UserProfile) = listOf(
+        u.heightCm, u.weightKg, u.birthday.toEpochDay(), u.sex, u.goalSteps, u.goalCalories, u.goalStandingHours, u.goalMovingMinutes,
+        u.maxHeartRateOverride ?: 0,
+    ).joinToString(";")
+
+    private fun decodeProfile(raw: String): UserProfile? = runCatching {
+        val f = raw.split(';')
+        UserProfile(
+            heightCm = f[0].toInt(),
+            weightKg = f[1].toFloat(),
+            birthday = LocalDate.ofEpochDay(f[2].toLong()),
+            sex = f[3].toInt(),
+            goalSteps = f[4].toInt(),
+            goalCalories = f[5].toInt(),
+            goalStandingHours = f[6].toInt(),
+            goalMovingMinutes = f[7].toInt(),
+            maxHeartRateOverride = f[8].toInt().takeIf { it > 0 },
+        )
+    }.getOrNull()
 
     private fun encodePlace(place: WeatherPlace) = "${place.latitude};${place.longitude};${place.name}"
 
@@ -92,5 +122,7 @@ class FeatureSettings(private val context: Context) {
         val WEATHER = booleanPreferencesKey("weather")
         val PLACE = stringPreferencesKey("weather_place")
         val FAHRENHEIT = booleanPreferencesKey("fahrenheit")
+        val PROFILE = stringPreferencesKey("profile")
+        val BAND_LANGUAGE = stringPreferencesKey("band_language")
     }
 }

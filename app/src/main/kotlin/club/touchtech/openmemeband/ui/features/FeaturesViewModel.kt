@@ -14,6 +14,7 @@ import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.BandAlarm
 import club.touchtech.openmemeband.protocol.features.BandNotification
 import club.touchtech.openmemeband.protocol.features.SettingKind
+import club.touchtech.openmemeband.protocol.features.UserProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -158,7 +159,14 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     fun retrySetting(kind: SettingKind) = hub.bandSettings.retry(kind)
 
     fun matchPhoneLanguage() {
-        _toast.value = if (hub.bandSettings.matchPhoneLanguage()) "Language sent to the band." else "Not connected."
+        val code = hub.bandSettings.matchPhoneLanguage()
+        if (code != null) update { it.copy(bandLanguage = code) }
+        _toast.value = if (code != null) "Language sent to the band." else "Not connected."
+    }
+
+    fun saveProfile(profile: UserProfile) {
+        update { it.copy(profile = profile) }
+        _toast.value = if (connection.isReady) "Profile and goals sent to the band." else "Saved; sent when the band connects."
     }
 
     fun toastShown() {

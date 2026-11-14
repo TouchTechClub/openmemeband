@@ -3,6 +3,8 @@ package club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
+import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
+import club.touchtech.openmemeband.protocol.features.OffWristLock
 import club.touchtech.openmemeband.protocol.features.HeartRateSettings
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SleepModeSettings
@@ -93,10 +95,16 @@ class BandSettingsSync(private val connection: BandConnection, private val scope
         return ok
     }
 
-    fun matchPhoneLanguage(): Boolean {
+    /** Sends the phone's language; returns the code sent, or null when not connected. */
+    fun matchPhoneLanguage(): String? {
+        val code = phoneLanguage()
+        return code.takeIf { connection.send(DeviceSettings.language(code), "language $code") }
+    }
+
+    /** The shape the band expects: lowercase language and country, e.g. `en_in`. */
+    fun phoneLanguage(): String {
         val locale = Locale.getDefault()
-        val code = listOf(locale.language, locale.country).filter { it.isNotEmpty() }.joinToString("_").lowercase(Locale.ROOT)
-        return connection.send(DeviceSettings.language(code), "language $code")
+        return listOf(locale.language, locale.country).filter { it.isNotEmpty() }.joinToString("_").lowercase(Locale.ROOT)
     }
 
     fun onBand(event: Incoming) {
@@ -141,6 +149,8 @@ class BandSettingsSync(private val connection: BandConnection, private val scope
             SettingKind.STANDING -> StandingSettings.read(raw)
             SettingKind.RAISE_TO_WAKE -> RaiseToWakeSettings.read(raw)
             SettingKind.SLEEP_MODE -> SleepModeSettings.read(raw)
+            SettingKind.GOAL_ALERT -> GoalAlertSettings.read(raw)
+            SettingKind.OFF_WRIST_LOCK -> OffWristLock.read(raw)
         }
     }.isSuccess
 

@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import club.touchtech.openmemeband.data.BandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.features.DeviceSettings
 import club.touchtech.openmemeband.protocol.features.Incoming
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +53,26 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         }
     }
 
+    /** When the phone's language changes, the band follows. */
+    private val localeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (connection.isReady) syncLanguage()
+        }
+    }
+
+    /** Sends the phone's language if it differs from what we last sent. */
+    private fun syncLanguage() {
+        val code = bandSettings.phoneLanguage()
+        if (code == state.value.bandLanguage) return
+        if (bandSettings.matchPhoneLanguage() != null) update { it.copy(bandLanguage = code) }
+    }
+
+    /** Sends the saved profile and goals (never anything before the user has saved one). */
+    fun sendProfile(): Boolean {
+        val profile = state.value.profile ?: return false
+        return connection.send(DeviceSettings.userInfo(profile), "profile and goals")
+    }
+
     fun start() {
         calls.start()
         find.start()
@@ -62,6 +83,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION),
             ContextCompat.RECEIVER_EXPORTED,
         )
+        ContextCompat.registerReceiver(context, localeReceiver, IntentFilter(Intent.ACTION_LOCALE_CHANGED), ContextCompat.RECEIVER_EXPORTED)
         manager.addReporter(::report)
 
         scope.launch {
@@ -78,6 +100,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { alarms.refresh() }
                 runCatching { bandSettings.refreshAll() }
                 runCatching { calls.onReady() }
+                runCatching { sendProfile() }
+                runCatching { syncLanguage() }
             }
         }
         scope.launch {
@@ -102,6 +126,13 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 // onReady re-reads the band's list; its answer triggers one push (fetching if the place changed).
                 if (connection.isReady) weather.onReady()
             }
+        }
+    }
+
+    init {
+        scope.launch {
+            // Profile edited in the app: send it right away.
+            state.distinctUntilChangedBy { it.profile }.drop(1).collect { if (connection.isReady) sendProfile() }
         }
     }
 
@@ -131,7 +162,10 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
 
     private fun report(): List<String> =
         notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + icons.report() + bandSettings.report() +
-            listOf("Holiday calendar requests (unanswered on purpose): $holidayAsks")
+            listOf(
+                "Holiday calendar requests (unanswered on purpose): $holidayAsks",
+                "Profile saved: ${state.value.profile != null}; band language last sent: ${state.value.bandLanguage ?: "never"}",
+            )
 
     private companion object {
         const val POST_LOGIN_DELAY_MS = 1_500L
