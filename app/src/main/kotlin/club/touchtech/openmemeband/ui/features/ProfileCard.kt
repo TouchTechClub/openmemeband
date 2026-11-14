@@ -134,7 +134,10 @@ private fun ProfileEditor(current: UserProfile?, onSave: (UserProfile) -> Unit, 
                 NumberField(stringResource(R.string.prof_calories), calories) { calories = it }
                 NumberField(stringResource(R.string.prof_standing), standing) { standing = it }
                 NumberField(stringResource(R.string.prof_moving), moving) { moving = it }
-                if (parsed == null) NoteText(stringResource(R.string.prof_invalid), error = true)
+                // Only complain once something's been typed; a fresh editor just has Save disabled.
+                if (parsed == null && (height.isNotBlank() || weight.isNotBlank())) {
+                    NoteText(stringResource(R.string.prof_invalid), error = true)
+                }
             }
         },
         confirmButton = {
