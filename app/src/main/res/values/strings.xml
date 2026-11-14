@@ -120,7 +120,7 @@
     <string name="find_phone_found">Found it</string>
     <string name="tab_band">Band</string>
     <string name="tab_alerts">Alerts</string>
-    <string name="tab_weather">Weather &amp; music</string>
+    <string name="tab_weather">Weather</string>
     <string name="tab_setup">Setup</string>
     <string name="feat_access_needed">Needs notification access.</string>
     <string name="feat_access_grant">Allow access</string>
@@ -201,4 +201,57 @@
     <string name="alarms_save">Save</string>
     <string name="alarms_delete">Delete</string>
     <string name="alarms_other">Set in another app</string>
+    <!-- Health tab and band settings -->
+    <string name="tab_health">Health</string>
+    <string name="set_connect_first">Connect to the band to see and change this.</string>
+    <string name="set_reading">Reading from the band…</string>
+    <string name="set_unsupported">Your band doesn\'t offer this setting.</string>
+    <string name="set_hr_title">Heart rate</string>
+    <string name="set_hr_on">Measure through the day</string>
+    <string name="set_hr_interval">How often</string>
+    <string name="set_hr_smart">Smart</string>
+    <string name="set_minutes">%1$d min</string>
+    <string name="set_hr_high">Alert on high heart rate</string>
+    <string name="set_hr_high_sub">When resting above the limit below.</string>
+    <string name="set_hr_low">Alert on low heart rate</string>
+    <string name="set_bpm">%1$d bpm</string>
+    <string name="set_spo2_title">Blood oxygen</string>
+    <string name="set_spo2_off">Off</string>
+    <string name="set_spo2_sleep">During sleep</string>
+    <string name="set_spo2_all_day">All day</string>
+    <string name="set_spo2_low">Alert on low blood oxygen</string>
+    <string name="set_percent">%1$d%%</string>
+    <string name="set_stress_title">Stress</string>
+    <string name="set_stress_all_day">Measure stress all day</string>
+    <string name="set_stress_relax">Relax reminders</string>
+    <string name="set_stress_relax_sub">A breathing nudge when stress stays high.</string>
+    <string name="set_stand_title">Stand-up reminders</string>
+    <string name="set_stand_on">Remind me to move</string>
+    <string name="set_stand_on_sub">After an hour sitting still, between these times.</string>
+    <string name="set_sleep_title">Sleep mode</string>
+    <string name="set_sleep_on">Scheduled sleep mode</string>
+    <string name="set_sleep_on_sub">The band stays dark and quiet between these times.</string>
+    <string name="set_from">From</string>
+    <string name="set_until">Until</string>
+    <string name="set_display_title">Display</string>
+    <string name="set_raise_title">Raise to wake</string>
+    <string name="set_raise_always">Always</string>
+    <string name="set_raise_scheduled">Scheduled</string>
+    <string name="set_raise_off">Off</string>
+    <string name="set_language">Band language</string>
+    <string name="set_language_match">Match phone (%1$s)</string>
+    <string name="set_pick_time">Pick a time</string>
+    <string name="ok">OK</string>
+
+    <!-- Quick SMS replies for calls -->
+    <string name="qr_title">Quick SMS replies</string>
+    <string name="qr_sub">Pick one on the band during a call: the caller gets it as a text and the call ends.</string>
+    <string name="qr_need_sms">Allow sending SMS to offer quick replies on the band.</string>
+    <string name="qr_allow_sms">Allow sending SMS</string>
+    <string name="qr_not_read">Read from the band once it\'s connected.</string>
+    <string name="qr_unsupported">Your band doesn\'t offer quick replies.</string>
+    <string name="qr_none">No replies on the band yet.</string>
+    <string name="qr_edit">Edit replies</string>
+    <string name="qr_reply_n">Reply %1$d</string>
+    <string name="qr_limit">The band holds up to %1$d. Keep them short; long ones are cut.</string>
 </resources>

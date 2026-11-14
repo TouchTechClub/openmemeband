@@ -41,6 +41,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val weather = WeatherFeed(connection, scope, current)
     val music = MusicControl(context, connection, current)
     val alarms = BandAlarms(connection)
+    val bandSettings = BandSettingsSync(connection)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
 
     private var holidayAsks = 0
@@ -75,12 +76,15 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { weather.onReady() }.onFailure { LogBook.w("Weather setup failed", it) }
                 runCatching { find.sendSilentMode() }
                 runCatching { alarms.refresh() }
+                runCatching { bandSettings.refreshAll() }
+                runCatching { calls.onReady() }
             }
         }
         scope.launch {
             manager.link.collect {
                 if (it !is LinkState.Connected) {
                     alarms.onDisconnected()
+                    bandSettings.onDisconnected()
                     icons.reset()
                 }
             }
@@ -109,23 +113,24 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         when (event) {
             is Incoming.DismissedOnBand, is Incoming.OpenOnPhone -> notifications.onBand(event)
             is Incoming.IconQuery, is Incoming.IconRequest, is Incoming.UploadAnswer -> icons.onBand(event)
-            Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply -> calls.onBand(event)
+            Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply, is Incoming.CannedReplies -> calls.onBand(event)
             Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet, is Incoming.WearingMode ->
                 find.onBand(event)
             is Incoming.WeatherRequest, is Incoming.WeatherLocations -> weather.onBand(event)
             Incoming.MusicRequest, is Incoming.MediaButton -> music.onBand(event)
             is Incoming.AlarmList, is Incoming.AlarmsChanged -> alarms.onBand(event)
-            is Incoming.Ack -> if (event.status != null && event.status != 0) {
-                LogBook.w("Band refused ${event.type}/${event.subtype} with status ${event.status}")
+            is Incoming.Setting -> bandSettings.onBand(event)
+            is Incoming.Ack -> {
+                bandSettings.onBand(event)
+                if (event.status != null && event.status != 0) LogBook.w("Band answered ${event.type}/${event.subtype} with status ${event.status}")
             }
             is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec
-            is Incoming.CannedReplies -> LogBook.i("Band quick replies: ${event.replies.size} (min ${event.min}, max ${event.max})")
             is Incoming.ScreenOnForNotifications -> LogBook.i("Band setting: $event")
         }
     }
 
     private fun report(): List<String> =
-        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + icons.report() +
+        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + icons.report() + bandSettings.report() +
             listOf("Holiday calendar requests (unanswered on purpose): $holidayAsks")
 
     private companion object {

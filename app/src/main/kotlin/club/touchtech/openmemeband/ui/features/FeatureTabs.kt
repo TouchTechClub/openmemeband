@@ -71,14 +71,14 @@ import club.touchtech.openmemeband.ui.setup.TabColumn
 
 /** Counts resumes, so permission checks re-run when the user comes back from Settings. */
 @Composable
-private fun rememberResumeTick(): Int {
+internal fun rememberResumeTick(): Int {
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
     return tick
 }
 
 @Composable
-private fun ToastHost(viewModel: FeaturesViewModel) {
+internal fun ToastHost(viewModel: FeaturesViewModel) {
     val context = LocalContext.current
     val toast by viewModel.toast.collectAsStateWithLifecycle()
     LaunchedEffect(toast) {
@@ -90,7 +90,7 @@ private fun ToastHost(viewModel: FeaturesViewModel) {
 }
 
 @Composable
-private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(title: String, subtitle: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -108,7 +108,7 @@ private fun SwitchRow(title: String, subtitle: String?, checked: Boolean, enable
     }
 }
 
-private fun Context.granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+internal fun Context.granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
 private fun Context.openSafely(intent: Intent) {
     runCatching { startActivity(intent) }
@@ -151,6 +151,7 @@ fun LazyListScope.bandExtras(state: SetupUiState) {
     if (state.band == null || state.savedKey == null) return
     item { FindCard(connected = state.link is LinkState.Connected) }
     item { AlarmsCard(connected = state.link is LinkState.Connected) }
+    item { DisplayCard(connected = state.link is LinkState.Connected) }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -263,6 +264,10 @@ fun AlertsTab(padding: PaddingValues, viewModel: FeaturesViewModel = viewModel()
                     TextButton(onClick = { callPermissions.launch(CallAlerts.PERMISSIONS) }) {
                         Text(stringResource(R.string.feat_calls_allow_more))
                     }
+                }
+                if (s.callsOn && callsGranted) {
+                    HorizontalDivider()
+                    QuickRepliesBlock(viewModel, tick)
                 }
             }
         }

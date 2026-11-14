@@ -18,6 +18,13 @@ public sealed interface Incoming {
     public data class CannedReplies(val replies: List<String>, val min: Int, val max: Int) : Incoming
     public data class ScreenOnForNotifications(val on: Boolean) : Incoming
 
+    /** The current value of a band setting, as raw bytes to read with the setting's typed view. */
+    public class Setting(public val kind: SettingKind, public val raw: ByteArray) : Incoming {
+        override fun toString(): String = "Setting($kind, ${raw.size} bytes)"
+        override fun equals(other: Any?): Boolean = other is Setting && other.kind == kind && other.raw.contentEquals(raw)
+        override fun hashCode(): Int = kind.hashCode() * 31 + raw.contentHashCode()
+    }
+
     /** 22/0: the band accepted (errno 0) or refused an upload we announced. */
     public data class UploadAnswer(val ack: UploadAck) : Incoming
 
@@ -77,6 +84,9 @@ public sealed interface Incoming {
         }
 
         private fun specific(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? = run {
+            SettingKind.forGet(type, subtype)?.let { kind ->
+                return@run DeviceSettings.parse(kind, cmd)?.let { Setting(kind, it) }
+            }
             when (type) {
                 Alerts.TYPE_NOTIFICATION -> notification(subtype, cmd.message(Alerts.F_COMMAND_NOTIFICATION))
                 Alerts.TYPE_SYSTEM -> system(subtype, cmd.message(Alerts.F_COMMAND_SYSTEM))

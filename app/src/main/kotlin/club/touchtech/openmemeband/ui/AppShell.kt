@@ -18,6 +18,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.ui.features.AlertsTab
+import club.touchtech.openmemeband.ui.features.HealthTab
 import club.touchtech.openmemeband.ui.features.WeatherMusicTab
 import club.touchtech.openmemeband.ui.features.bandExtras
 import club.touchtech.openmemeband.ui.setup.BandTab
@@ -27,11 +28,12 @@ import club.touchtech.openmemeband.ui.setup.ShareLogsButton
 private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     BAND(R.string.tab_band, R.drawable.ic_tab_band),
     ALERTS(R.string.tab_alerts, R.drawable.ic_tab_alerts),
+    HEALTH(R.string.tab_health, R.drawable.ic_tab_health),
     WEATHER(R.string.tab_weather, R.drawable.ic_tab_weather),
     SETUP(R.string.tab_setup, R.drawable.ic_tab_setup),
 }
 
-/** Four tabs; "Share logs" sits in the top bar of every one so a test report is always two taps away. */
+/** Five tabs; "Share logs" sits in the top bar of every one so a test report is always two taps away. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppShell(startOnSetup: Boolean) {
@@ -60,6 +62,7 @@ fun AppShell(startOnSetup: Boolean) {
         when (tab) {
             Tab.BAND -> BandTab(padding) { state -> bandExtras(state) }
             Tab.ALERTS -> AlertsTab(padding)
+            Tab.HEALTH -> HealthTab(padding)
             Tab.WEATHER -> WeatherMusicTab(padding)
             Tab.SETUP -> SetupTab(padding)
         }

@@ -13,6 +13,7 @@ import club.touchtech.openmemeband.features.WeatherPlace
 import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.BandAlarm
 import club.touchtech.openmemeband.protocol.features.BandNotification
+import club.touchtech.openmemeband.protocol.features.SettingKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +43,9 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val weather = hub.weather.snapshot
     val weatherError = hub.weather.lastError
     val alarms = hub.alarms.book
+    val quickReplies = hub.calls.quickReplies
+    val bandSettings = hub.bandSettings.values
+    val unsupportedSettings = hub.bandSettings.unsupported
 
     private val _apps = MutableStateFlow<List<AppEntry>?>(null)
 
@@ -140,6 +144,19 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     fun deleteAlarm(alarm: BandAlarm) {
         if (!hub.alarms.delete(alarm)) _toast.value = "Not connected."
+    }
+
+    fun setQuickReplies(replies: List<String>) {
+        _toast.value = if (hub.calls.setQuickReplies(replies)) "Quick replies saved on the band." else "Not connected."
+    }
+
+    /** [raw] is the band's setting with the user's change patched in. */
+    fun writeSetting(kind: SettingKind, raw: ByteArray) {
+        if (!hub.bandSettings.write(kind, raw)) _toast.value = "Not connected."
+    }
+
+    fun matchPhoneLanguage() {
+        _toast.value = if (hub.bandSettings.matchPhoneLanguage()) "Language sent to the band." else "Not connected."
     }
 
     fun toastShown() {
