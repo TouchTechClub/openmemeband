@@ -74,6 +74,12 @@ public sealed interface Incoming {
         private fun ack(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? {
             val fields = cmd.fieldNumbers
             if (fields - setOf(1, 2, STATUS) == emptySet<Int>() && cmd.has(STATUS)) return Ack(type, subtype, cmd.int(STATUS))
+            // Setting writes and the quick-reply write are answered with an (often empty) echo of the body.
+            if (SettingKind.forSet(type, subtype) != null ||
+                (type == Alerts.TYPE_NOTIFICATION && subtype == Alerts.SUB_CANNED_SET)
+            ) {
+                return Ack(type, subtype, cmd.int(STATUS) ?: 0)
+            }
             // Find band: the band echoes our start (SYS_FIND_DEVICE = 0) straight back.
             if (type == Alerts.TYPE_SYSTEM && subtype == Alerts.SYS_FIND_BAND &&
                 cmd.message(Alerts.F_COMMAND_SYSTEM)?.int(Alerts.SYS_FIND_DEVICE) == 0

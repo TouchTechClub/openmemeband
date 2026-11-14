@@ -71,16 +71,19 @@ private fun SettingCard(
     viewModel: FeaturesViewModel,
     content: @Composable (raw: ByteArray) -> Unit,
 ) {
+    SectionCard(title) { SettingBody(kind, connected, viewModel, content) }
+}
+
+@Composable
+private fun SettingBody(kind: SettingKind, connected: Boolean, viewModel: FeaturesViewModel, content: @Composable (raw: ByteArray) -> Unit) {
     val values by viewModel.bandSettings.collectAsStateWithLifecycle()
     val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
-    SectionCard(title) {
-        val raw = values[kind]
-        when {
-            kind in unsupported -> NoteText(stringResource(R.string.set_unsupported))
-            !connected -> NoteText(stringResource(R.string.set_connect_first))
-            raw == null -> NoteText(stringResource(R.string.set_reading))
-            else -> content(raw)
-        }
+    val raw = values[kind]
+    when {
+        !connected -> NoteText(stringResource(R.string.set_connect_first))
+        kind in unsupported -> NoteText(stringResource(R.string.set_unsupported))
+        raw == null -> NoteText(stringResource(R.string.set_reading))
+        else -> content(raw)
     }
 }
 
@@ -243,25 +246,27 @@ private fun SleepModeCard(connected: Boolean, viewModel: FeaturesViewModel) =
 @Composable
 fun DisplayCard(connected: Boolean, viewModel: FeaturesViewModel = viewModel()) {
     val locale = LocalConfiguration.current.locales[0]
-    SettingCard(stringResource(R.string.set_display_title), SettingKind.RAISE_TO_WAKE, connected, viewModel) { raw ->
-        val wake = RaiseToWakeSettings.read(raw)
-        fun save(v: RaiseToWakeSettings) = viewModel.writeSetting(SettingKind.RAISE_TO_WAKE, v.applyTo(raw))
+    SectionCard(stringResource(R.string.set_display_title)) {
         Text(stringResource(R.string.set_raise_title), style = MaterialTheme.typography.bodyLarge)
-        Choices(
-            listOf(
-                0 to stringResource(R.string.set_raise_always),
-                1 to stringResource(R.string.set_raise_scheduled),
-                2 to stringResource(R.string.set_raise_off),
-            ),
-            wake.mode,
-        ) { save(wake.copy(mode = it)) }
-        if (wake.mode == 1) {
-            TimeRow(stringResource(R.string.set_from), wake.start) { save(wake.copy(start = it)) }
-            TimeRow(stringResource(R.string.set_until), wake.end) { save(wake.copy(end = it)) }
+        SettingBody(SettingKind.RAISE_TO_WAKE, connected, viewModel) { raw ->
+            val wake = RaiseToWakeSettings.read(raw)
+            fun save(v: RaiseToWakeSettings) = viewModel.writeSetting(SettingKind.RAISE_TO_WAKE, v.applyTo(raw))
+            Choices(
+                listOf(
+                    0 to stringResource(R.string.set_raise_always),
+                    1 to stringResource(R.string.set_raise_scheduled),
+                    2 to stringResource(R.string.set_raise_off),
+                ),
+                wake.mode,
+            ) { save(wake.copy(mode = it)) }
+            if (wake.mode == 1) {
+                TimeRow(stringResource(R.string.set_from), wake.start) { save(wake.copy(start = it)) }
+                TimeRow(stringResource(R.string.set_until), wake.end) { save(wake.copy(end = it)) }
+            }
         }
         HorizontalDivider()
         Text(stringResource(R.string.set_language), style = MaterialTheme.typography.bodyLarge)
-        OutlinedButton(onClick = viewModel::matchPhoneLanguage) {
+        OutlinedButton(onClick = viewModel::matchPhoneLanguage, enabled = connected) {
             Text(stringResource(R.string.set_language_match, locale.getDisplayName(locale)))
         }
     }

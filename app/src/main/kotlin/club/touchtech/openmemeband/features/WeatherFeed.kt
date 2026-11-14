@@ -113,12 +113,19 @@ class WeatherFeed(
                 fetch(place)
             }
         } ?: return
-        push(snap)
+        push(snap, force)
     }
 
-    private fun push(snap: WeatherSnapshot) {
+    @Volatile private var lastPushed: Pair<WeatherSnapshot, Long>? = null
+
+    private fun push(snap: WeatherSnapshot, force: Boolean) {
         val ours = location ?: return
         if (!connection.isReady) return
+        // The band's own request and our location setup both land right after login; send once.
+        val now = System.currentTimeMillis()
+        val last = lastPushed
+        if (!force && last != null && last.first === snap && now - last.second < REPEAT_GAP_MS) return
+        lastPushed = snap to now
         val meta = WeatherMeta(OffsetDateTime.ofInstant(snap.fetchedAt, snap.offset), ours, isCurrentLocation = false)
         val ok = connection.send(Weather.current(meta, snap.current), "weather now") &&
             connection.send(Weather.daily(meta, snap.daily), "weather daily (${snap.daily.size})") &&
@@ -203,6 +210,7 @@ class WeatherFeed(
 
     companion object {
         private const val MIN_ANSWER_GAP_MS = 60_000L
+        private const val REPEAT_GAP_MS = 30_000L
 
         /**
          * A new code per place, so changing city makes the band drop the old entry (and its name)

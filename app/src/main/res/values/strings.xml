@@ -205,7 +205,7 @@
     <string name="tab_health">Health</string>
     <string name="set_connect_first">Connect to the band to see and change this.</string>
     <string name="set_reading">Reading from the band…</string>
-    <string name="set_unsupported">Your band doesn\'t offer this setting.</string>
+    <string name="set_unsupported">Your band doesn\'t let the phone change this. Use the band\'s own Settings.</string>
     <string name="set_hr_title">Heart rate</string>
     <string name="set_hr_on">Measure through the day</string>
     <string name="set_hr_interval">How often</string>

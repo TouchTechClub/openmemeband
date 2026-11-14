@@ -41,7 +41,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val weather = WeatherFeed(connection, scope, current)
     val music = MusicControl(context, connection, current)
     val alarms = BandAlarms(connection)
-    val bandSettings = BandSettingsSync(connection)
+    val bandSettings = BandSettingsSync(connection, scope)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
 
     private var holidayAsks = 0

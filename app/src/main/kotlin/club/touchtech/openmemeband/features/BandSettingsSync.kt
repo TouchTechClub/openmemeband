@@ -11,33 +11,56 @@ import club.touchtech.openmemeband.protocol.features.StandingSettings
 import club.touchtech.openmemeband.protocol.features.StressSettings
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.SettingKind
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Health monitoring, raise to wake and sleep mode, as the band reports them. Values are the raw
  * bytes the band sent; the UI reads them with the typed views and writes back patched copies.
  */
-class BandSettingsSync(private val connection: BandConnection) {
+class BandSettingsSync(private val connection: BandConnection, private val scope: CoroutineScope) {
     private val _values = MutableStateFlow<Map<SettingKind, ByteArray>>(emptyMap())
     val values: StateFlow<Map<SettingKind, ByteArray>> = _values.asStateFlow()
 
     private val _unsupported = MutableStateFlow<Set<SettingKind>>(emptySet())
 
-    /** Settings the band answered with "not supported". */
+    /** Reads still waiting for an answer, each with its give-up timer. */
+    private val waiting = ConcurrentHashMap<SettingKind, Job>()
+
+    /** Settings the band refused or never answered (the band ignores some reads). */
     val unsupported: StateFlow<Set<SettingKind>> = _unsupported.asStateFlow()
 
     fun refreshAll() = SettingKind.entries.forEach(::refresh)
 
     fun refresh(kind: SettingKind) {
-        connection.send(DeviceSettings.request(kind), "read ${kind.name.lowercase()}")
+        if (!connection.send(DeviceSettings.request(kind), "read ${kind.name.lowercase()}")) return
+        if (kind in _values.value) return // a re-read after a write; the old value stays on screen meanwhile
+        waiting.put(
+            kind,
+            scope.launch {
+                delay(READ_TIMEOUT_MS)
+                waiting.remove(kind)
+                if (kind !in _values.value) {
+                    LogBook.i("No answer for ${kind.name.lowercase()}; treating it as not offered by this band")
+                    _unsupported.update { it + kind }
+                }
+            },
+        )?.cancel()
     }
 
     fun onDisconnected() {
+        waiting.values.forEach { it.cancel() }
+        waiting.clear()
         _values.value = emptyMap()
+        _unsupported.value = emptySet()
     }
 
     /** Writes [raw] (the band's bytes with changes patched in) and shows it right away. */
@@ -57,6 +80,7 @@ class BandSettingsSync(private val connection: BandConnection) {
         when (event) {
             is Incoming.Setting -> {
                 // Only keep bytes the screens can read; a malformed setting would crash them.
+                waiting.remove(event.kind)?.cancel()
                 if (!readable(event.kind, event.raw)) return LogBook.w("Band sent an unreadable ${event.kind.name.lowercase()} setting")
                 _values.update { it + (event.kind to event.raw) }
                 _unsupported.update { it - event.kind }
@@ -70,11 +94,18 @@ class BandSettingsSync(private val connection: BandConnection) {
                     return
                 }
                 SettingKind.forGet(event.type, event.subtype)?.let { kind ->
-                    if (event.status == 1) _unsupported.update { it + kind }
+                    if (event.status == 1) {
+                        waiting.remove(kind)?.cancel()
+                        _unsupported.update { it + kind }
+                    }
                 }
             }
             else -> Unit
         }
+    }
+
+    private companion object {
+        const val READ_TIMEOUT_MS = 6_000L
     }
 
     private fun readable(kind: SettingKind, raw: ByteArray): Boolean = runCatching {

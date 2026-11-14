@@ -77,6 +77,18 @@ class DeviceSettingsTest {
     }
 
     @Test
+    fun `write answers seen from a Band 10 are acks`() {
+        // 8/9 with an empty field 10, and 8/9 with 10 { 3: "" }, as logged after SpO2 writes.
+        val empty = ProtoWriter().uint(1, 8).uint(2, 9).bytes(10, ByteArray(0)).toByteArray()
+        assertEquals(Incoming.Ack(8, 9, 0), Incoming.parse(8, 9, empty))
+        val echo = ProtoWriter().uint(1, 8).uint(2, 9).message(10, ProtoWriter().bytes(3, ByteArray(0))).toByteArray()
+        assertEquals(Incoming.Ack(8, 9, 0), Incoming.parse(8, 9, echo))
+        // 7/12 { 9 { 11: 0 } } after writing quick replies.
+        val canned = ProtoWriter().uint(1, 7).uint(2, 12).message(9, ProtoWriter().uint(11, 0)).toByteArray()
+        assertEquals(Incoming.Ack(7, 12, 0), Incoming.parse(7, 12, canned))
+    }
+
+    @Test
     fun `raise to wake and language`() {
         val raw = RaiseToWakeSettings(1, DayTime(7, 0), DayTime(23, 30)).applyTo(ByteArray(0))
         val set = ProtoMessage.parse(DeviceSettings.write(SettingKind.RAISE_TO_WAKE, raw))
