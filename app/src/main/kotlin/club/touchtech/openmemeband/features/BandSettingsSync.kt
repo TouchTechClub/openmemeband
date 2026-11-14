@@ -38,20 +38,43 @@ class BandSettingsSync(private val connection: BandConnection, private val scope
     /** Settings the band refused or never answered (the band ignores some reads). */
     val unsupported: StateFlow<Set<SettingKind>> = _unsupported.asStateFlow()
 
-    fun refreshAll() = SettingKind.entries.forEach(::refresh)
+    /**
+     * Reads every setting, one at a time. Sent in one burst after login, the band answered the
+     * first request per service and silently dropped the next (2/44 then 2/24, 17/0 then 17/8).
+     */
+    fun refreshAll() {
+        scope.launch {
+            SettingKind.entries.forEach {
+                refresh(it)
+                delay(READ_SPACING_MS)
+            }
+        }
+    }
 
-    fun refresh(kind: SettingKind) {
-        if (!connection.send(DeviceSettings.request(kind), "read ${kind.name.lowercase()}")) return
+    /** "Try again" from the screen: forget the earlier silence and ask once more. */
+    fun retry(kind: SettingKind) {
+        _unsupported.update { it - kind }
+        refresh(kind)
+    }
+
+    fun refresh(kind: SettingKind) = read(kind, attempt = 1)
+
+    private fun read(kind: SettingKind, attempt: Int) {
+        if (!connection.send(DeviceSettings.request(kind), "read ${kind.name.lowercase()}" + if (attempt > 1) " (retry)" else "")) return
         if (kind in _values.value) return // a re-read after a write; the old value stays on screen meanwhile
         waiting.put(
             kind,
             scope.launch {
                 delay(READ_TIMEOUT_MS)
-                waiting.remove(kind)
-                if (kind !in _values.value) {
-                    LogBook.i("No answer for ${kind.name.lowercase()}; treating it as not offered by this band")
-                    _unsupported.update { it + kind }
+                if (kind in _values.value) return@launch
+                if (attempt < MAX_ATTEMPTS) {
+                    waiting.remove(kind)
+                    read(kind, attempt + 1)
+                    return@launch
                 }
+                waiting.remove(kind)
+                LogBook.i("No answer for ${kind.name.lowercase()} after $attempt tries; treating it as not offered")
+                _unsupported.update { it + kind }
             },
         )?.cancel()
     }
@@ -105,7 +128,9 @@ class BandSettingsSync(private val connection: BandConnection, private val scope
     }
 
     private companion object {
-        const val READ_TIMEOUT_MS = 6_000L
+        const val READ_TIMEOUT_MS = 5_000L
+        const val READ_SPACING_MS = 400L
+        const val MAX_ATTEMPTS = 2
     }
 
     private fun readable(kind: SettingKind, raw: ByteArray): Boolean = runCatching {

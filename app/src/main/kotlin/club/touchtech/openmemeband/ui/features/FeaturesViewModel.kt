@@ -155,6 +155,8 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         if (!hub.bandSettings.write(kind, raw)) _toast.value = "Not connected."
     }
 
+    fun retrySetting(kind: SettingKind) = hub.bandSettings.retry(kind)
+
     fun matchPhoneLanguage() {
         _toast.value = if (hub.bandSettings.matchPhoneLanguage()) "Language sent to the band." else "Not connected."
     }

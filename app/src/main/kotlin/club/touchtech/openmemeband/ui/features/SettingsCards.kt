@@ -81,7 +81,10 @@ private fun SettingBody(kind: SettingKind, connected: Boolean, viewModel: Featur
     val raw = values[kind]
     when {
         !connected -> NoteText(stringResource(R.string.set_connect_first))
-        kind in unsupported -> NoteText(stringResource(R.string.set_unsupported))
+        kind in unsupported -> {
+            NoteText(stringResource(R.string.set_unsupported))
+            TextButton(onClick = { viewModel.retrySetting(kind) }) { Text(stringResource(R.string.set_try_again)) }
+        }
         raw == null -> NoteText(stringResource(R.string.set_reading))
         else -> content(raw)
     }
