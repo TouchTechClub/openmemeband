@@ -236,6 +236,17 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         return true
     }
 
+    /** Sends upload parts on the bulk channel, in order, after the band accepted the upload. */
+    fun sendBulk(parts: List<ByteArray>, label: String): Boolean {
+        val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
+        writer.execute {
+            runCatching { parts.forEach { if (s.stage == Stage.READY) s.sendBulk(it) } }
+                .onSuccess { note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)") }
+                .onFailure { note("Sending $label failed: ${it.message}") }
+        }
+        return true
+    }
+
     /** One thread for all feature writes, so they stay in order. */
     private val writer = Executors.newSingleThreadExecutor { Thread(it, "band-writer").apply { isDaemon = true } }
 

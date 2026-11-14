@@ -18,6 +18,9 @@ public sealed interface Incoming {
     public data class CannedReplies(val replies: List<String>, val min: Int, val max: Int) : Incoming
     public data class ScreenOnForNotifications(val on: Boolean) : Incoming
 
+    /** 22/0: the band accepted (errno 0) or refused an upload we announced. */
+    public data class UploadAnswer(val ack: UploadAck) : Incoming
+
     // Find
     public data class FindPhone(val start: Boolean) : Incoming
     public data object BandFound : Incoming
@@ -79,6 +82,7 @@ public sealed interface Incoming {
                 Alerts.TYPE_SYSTEM -> system(subtype, cmd.message(Alerts.F_COMMAND_SYSTEM))
                 Weather.TYPE -> weather(subtype, cmd.message(Weather.F_COMMAND), cmd.int(STATUS))
                 Music.TYPE -> music(subtype, cmd.message(Music.F_COMMAND))
+                DataUpload.TYPE -> if (subtype == DataUpload.SUB_UPLOAD) DataUpload.parseAck(cmd)?.let(::UploadAnswer) else null
                 TYPE_SCHEDULE -> when (subtype) {
                     SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
                     Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@run AlarmList(emptyList(), 0))

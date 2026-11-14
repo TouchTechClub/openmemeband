@@ -41,6 +41,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val weather = WeatherFeed(connection, scope, current)
     val music = MusicControl(context, connection, current)
     val alarms = BandAlarms(connection)
+    val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
 
     private var holidayAsks = 0
 
@@ -77,7 +78,12 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             }
         }
         scope.launch {
-            manager.link.collect { if (it !is LinkState.Connected) alarms.onDisconnected() }
+            manager.link.collect {
+                if (it !is LinkState.Connected) {
+                    alarms.onDisconnected()
+                    icons.reset()
+                }
+            }
         }
         scope.launch {
             // Refresh while connected; the band also asks on its own (10/3).
@@ -101,8 +107,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
 
     private fun dispatch(event: Incoming) {
         when (event) {
-            is Incoming.DismissedOnBand, is Incoming.OpenOnPhone, is Incoming.IconQuery, is Incoming.IconRequest ->
-                notifications.onBand(event)
+            is Incoming.DismissedOnBand, is Incoming.OpenOnPhone -> notifications.onBand(event)
+            is Incoming.IconQuery, is Incoming.IconRequest, is Incoming.UploadAnswer -> icons.onBand(event)
             Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply -> calls.onBand(event)
             Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet, is Incoming.WearingMode ->
                 find.onBand(event)
@@ -119,7 +125,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     }
 
     private fun report(): List<String> =
-        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() +
+        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + icons.report() +
             listOf("Holiday calendar requests (unanswered on purpose): $holidayAsks")
 
     private companion object {

@@ -131,6 +131,16 @@ public class BandSession(
     @Synchronized
     public fun sendEncoded(command: ByteArray): Unit = sendCommand(command)
 
+    /**
+     * Sends one part of a file upload on the bulk-data channel, unencrypted, after the band has
+     * accepted the upload over the command channel. See the features' `DataUpload`.
+     */
+    @Synchronized
+    public fun sendBulk(part: ByteArray) {
+        check(stage == Stage.READY) { "Not logged in (stage $stage)" }
+        sendData(part, encrypt = false, channel = DataPayload.CHANNEL_DATA)
+    }
+
     /** Sets the band's clock, date and time zone. */
     @Synchronized
     public fun setClock(now: ZonedDateTime, is24Hour: Boolean): Unit = sendCommand(Messages.setClock(now, is24Hour))
@@ -202,9 +212,9 @@ public class BandSession(
         }
     }
 
-    private fun sendData(command: ByteArray, encrypt: Boolean) {
+    private fun sendData(command: ByteArray, encrypt: Boolean, channel: Int = DataPayload.CHANNEL_COMMAND) {
         val body = if (encrypt) keys!!.encryptStream(command) else command
-        val payload = DataPayload(DataPayload.CHANNEL_COMMAND, encrypt, body).encode()
+        val payload = DataPayload(channel, encrypt, body).encode()
         val sequence = nextSequence
         nextSequence = (nextSequence + 1) and 0xFF
         val frame = SppV2Frame(FrameType.DATA, sequence, payload).encode()

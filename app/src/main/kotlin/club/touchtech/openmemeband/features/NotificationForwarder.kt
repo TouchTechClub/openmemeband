@@ -127,11 +127,6 @@ class NotificationForwarder(
                 }.onSuccess { LogBook.i("Opened ${sent.id} on the phone") }
                     .onFailure { LogBook.w("Couldn't open ${sent.id}", it) }
             }
-            is Incoming.IconQuery -> {
-                // App icon upload isn't implemented yet; the band keeps its generic icon.
-                LogBook.i("Band asked for the icon of ${event.packageName}")
-            }
-            is Incoming.IconRequest -> LogBook.i("Band icon request: format ${event.pixelFormat}, ${event.size}px, ok=${event.ok}")
             else -> Unit
         }
     }
