@@ -48,6 +48,7 @@ import club.touchtech.openmemeband.protocol.features.HeartRateSettings
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.SleepModeSettings
+import club.touchtech.openmemeband.protocol.features.SleepTrackingSettings
 import club.touchtech.openmemeband.protocol.features.SpO2Settings
 import club.touchtech.openmemeband.protocol.features.StandingSettings
 import club.touchtech.openmemeband.protocol.features.StressSettings
@@ -147,15 +148,40 @@ private fun connectedNow(): Boolean {
 @Composable
 fun HealthTab(padding: PaddingValues, viewModel: FeaturesViewModel = viewModel()) {
     val connected = connectedNow()
+    val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
     ToastHost(viewModel)
     TabColumn(padding) {
         item { HeartRateCard(connected, viewModel) }
+        item { SleepTrackingCard(connected, viewModel) }
         item { SpO2Card(connected, viewModel) }
         item { StressCard(connected, viewModel) }
         item { StandingCard(connected, viewModel) }
-        item { SleepModeCard(connected, viewModel) }
+        // The Band 10 ignores the sleep-mode schedule read.
+        if (SettingKind.SLEEP_MODE !in unsupported) item { SleepModeCard(connected, viewModel) }
     }
 }
+
+/** Sleep tracking switches, stored in the heart-rate settings; only the ones this band offers are shown. */
+@Composable
+private fun SleepTrackingCard(connected: Boolean, viewModel: FeaturesViewModel) =
+    SettingCard(stringResource(R.string.set_sleep_tracking_title), SettingKind.HEART_RATE, connected, viewModel) { raw ->
+        val sleep = SleepTrackingSettings.read(raw)
+        fun save(v: SleepTrackingSettings) = viewModel.writeSetting(SettingKind.HEART_RATE, v.applyTo(raw))
+        if (!sleep.anyOffered) NoteText(stringResource(R.string.set_unsupported_plain))
+        sleep.advanced?.let { on ->
+            SwitchRow(stringResource(R.string.set_sleep_advanced), stringResource(R.string.set_sleep_advanced_sub), checked = on) {
+                save(sleep.copy(advanced = it))
+            }
+        }
+        sleep.breathingQuality?.let { on ->
+            SwitchRow(stringResource(R.string.set_sleep_breathing), stringResource(R.string.set_sleep_breathing_sub), checked = on) {
+                save(sleep.copy(breathingQuality = it))
+            }
+        }
+        sleep.respiratoryRate?.let { on ->
+            SwitchRow(stringResource(R.string.set_sleep_resp_rate), null, checked = on) { save(sleep.copy(respiratoryRate = it)) }
+        }
+    }
 
 @Composable
 private fun HeartRateCard(connected: Boolean, viewModel: FeaturesViewModel) =
@@ -249,9 +275,12 @@ private fun SleepModeCard(connected: Boolean, viewModel: FeaturesViewModel) =
 @Composable
 fun DisplayCard(connected: Boolean, viewModel: FeaturesViewModel = viewModel()) {
     val locale = LocalConfiguration.current.locales[0]
+    val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
+    // The Band 10 ignores the raise-to-wake read; show only the language then.
+    val showRaise = SettingKind.RAISE_TO_WAKE !in unsupported
     SectionCard(stringResource(R.string.set_display_title)) {
-        Text(stringResource(R.string.set_raise_title), style = MaterialTheme.typography.bodyLarge)
-        SettingBody(SettingKind.RAISE_TO_WAKE, connected, viewModel) { raw ->
+        if (showRaise) Text(stringResource(R.string.set_raise_title), style = MaterialTheme.typography.bodyLarge)
+        if (showRaise) SettingBody(SettingKind.RAISE_TO_WAKE, connected, viewModel) { raw ->
             val wake = RaiseToWakeSettings.read(raw)
             fun save(v: RaiseToWakeSettings) = viewModel.writeSetting(SettingKind.RAISE_TO_WAKE, v.applyTo(raw))
             Choices(
@@ -267,7 +296,7 @@ fun DisplayCard(connected: Boolean, viewModel: FeaturesViewModel = viewModel()) 
                 TimeRow(stringResource(R.string.set_until), wake.end) { save(wake.copy(end = it)) }
             }
         }
-        HorizontalDivider()
+        if (showRaise) HorizontalDivider()
         Text(stringResource(R.string.set_language), style = MaterialTheme.typography.bodyLarge)
         OutlinedButton(onClick = viewModel::matchPhoneLanguage, enabled = connected) {
             Text(stringResource(R.string.set_language_match, locale.getDisplayName(locale)))

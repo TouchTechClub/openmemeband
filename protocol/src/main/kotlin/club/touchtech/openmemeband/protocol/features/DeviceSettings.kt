@@ -103,6 +103,39 @@ public data class HeartRateSettings(
     }
 }
 
+/**
+ * Sleep tracking, which lives inside the heart-rate settings (Health.8): 5 {1 advanced sleep
+ * monitoring}, 9 sleep breathing quality and 11 sleep respiratory rate (0 = not offered, 1 on,
+ * 2 off). A null value means this band doesn't offer that switch; [applyTo] leaves it alone.
+ */
+public data class SleepTrackingSettings(val advanced: Boolean?, val breathingQuality: Boolean?, val respiratoryRate: Boolean?) {
+    val anyOffered: Boolean get() = advanced != null || breathingQuality != null || respiratoryRate != null
+
+    public fun applyTo(raw: ByteArray): ByteArray {
+        val patch = ProtoPatch(raw)
+        advanced?.let { on -> patch.message(5) { bool(1, on) } }
+        breathingQuality?.let { patch.uint(9, if (it) 1 else 2) }
+        respiratoryRate?.let { patch.uint(11, if (it) 1 else 2) }
+        return patch.toByteArray()
+    }
+
+    public companion object {
+        public fun read(raw: ByteArray): SleepTrackingSettings {
+            val m = ProtoMessage.parse(raw)
+            fun triState(field: Int) = when (m.int(field) ?: 0) {
+                0 -> null
+                1 -> true
+                else -> false
+            }
+            return SleepTrackingSettings(
+                advanced = m.message(5)?.let { it.bool(1) ?: false },
+                breathingQuality = triState(9),
+                respiratoryRate = triState(11),
+            )
+        }
+    }
+}
+
 /** Health.7. [mode] 0 off, 1 during sleep, 2 all day. */
 public data class SpO2Settings(val mode: Int, val lowAlert: Boolean, val lowThreshold: Int) {
     public fun applyTo(raw: ByteArray): ByteArray = ProtoPatch(raw)

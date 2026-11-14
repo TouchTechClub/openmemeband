@@ -45,6 +45,20 @@ class DeviceSettingsTest {
     }
 
     @Test
+    fun `sleep tracking lives in the heart rate settings`() {
+        // hrRaw has 5 {1: true} and 9 = 1, no 11.
+        val sleep = SleepTrackingSettings.read(hrRaw)
+        assertEquals(SleepTrackingSettings(advanced = true, breathingQuality = true, respiratoryRate = null), sleep)
+        val out = ProtoMessage.parse(sleep.copy(advanced = false, breathingQuality = false).applyTo(hrRaw))
+        assertEquals(false, out.message(5)!!.bool(1))
+        assertEquals(2, out.int(9))
+        assertNull(out.int(11), "a switch the band doesn't offer isn't created")
+        assertEquals(10, out.int(2), "heart-rate fields untouched")
+        assertEquals("keep me", out.string(99))
+        assertEquals(SleepTrackingSettings(null, null, null), SleepTrackingSettings.read(ByteArray(0)))
+    }
+
+    @Test
     fun `missing fields get sensible defaults and are created on write`() {
         val sleep = SleepModeSettings.read(ByteArray(0))
         assertEquals(SleepModeSettings(false, DayTime(23, 0), DayTime(7, 0)), sleep)

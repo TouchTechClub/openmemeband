@@ -207,6 +207,13 @@
     <string name="set_reading">Reading from the band…</string>
     <string name="set_unsupported">The band didn\'t answer. It may not let the phone change this; the band\'s own Settings always can.</string>
     <string name="set_try_again">Try again</string>
+    <string name="set_unsupported_plain">Your band doesn\'t offer this.</string>
+    <string name="set_sleep_tracking_title">Sleep tracking</string>
+    <string name="set_sleep_advanced">Advanced sleep monitoring</string>
+    <string name="set_sleep_advanced_sub">More detailed sleep stages; uses more battery.</string>
+    <string name="set_sleep_breathing">Sleep breathing quality</string>
+    <string name="set_sleep_breathing_sub">Checks breathing (blood oxygen) while you sleep.</string>
+    <string name="set_sleep_resp_rate">Sleep respiratory rate</string>
     <string name="set_hr_title">Heart rate</string>
     <string name="set_hr_on">Measure through the day</string>
     <string name="set_hr_interval">How often</string>
