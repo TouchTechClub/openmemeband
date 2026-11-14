@@ -25,7 +25,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # The runner image already has the SDK; this accepts licences so Gradle can fetch platform 37.
+      # The default package list includes the removed 'tools' package, so name one that exists.
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - uses: gradle/actions/setup-gradle@v4
 
