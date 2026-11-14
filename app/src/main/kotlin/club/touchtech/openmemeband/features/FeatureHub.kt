@@ -89,10 +89,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         scope.launch {
             // Weather place or units changed: redo the band setup right away.
             state.distinctUntilChangedBy { Triple(it.weatherOn, it.weatherPlace, it.fahrenheit) }.drop(1).collect {
-                if (connection.isReady) {
-                    weather.onReady()
-                    weather.pushFresh(force = true)
-                }
+                // onReady re-reads the band's list; its answer triggers one push (fetching if the place changed).
+                if (connection.isReady) weather.onReady()
             }
         }
     }
@@ -111,6 +109,9 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.WeatherRequest, is Incoming.WeatherLocations -> weather.onBand(event)
             Incoming.MusicRequest, is Incoming.MediaButton -> music.onBand(event)
             is Incoming.AlarmList, is Incoming.AlarmsChanged -> alarms.onBand(event)
+            is Incoming.Ack -> if (event.status != null && event.status != 0) {
+                LogBook.w("Band refused ${event.type}/${event.subtype} with status ${event.status}")
+            }
             is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec
             is Incoming.CannedReplies -> LogBook.i("Band quick replies: ${event.replies.size} (min ${event.min}, max ${event.max})")
             is Incoming.ScreenOnForNotifications -> LogBook.i("Band setting: $event")

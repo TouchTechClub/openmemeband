@@ -55,7 +55,7 @@ object LogExport {
             appendLine("== Log ==")
             append(LogBook.fileContents())
             appendLine()
-            appendLine("== logcat (this process) ==")
+            appendLine("== logcat warnings and errors (this process) ==")
             append(ownLogcat())
         }
         file.writeText(text)
@@ -68,7 +68,8 @@ object LogExport {
     }
 
     private fun ownLogcat(): String = runCatching {
-        val process = ProcessBuilder("logcat", "-d", "-t", "2000", "--pid=${android.os.Process.myPid()}")
+        // Warnings and errors only (crashes, system complaints); our own lines are already in the log above.
+        val process = ProcessBuilder("logcat", "-d", "-t", "2000", "--pid=${android.os.Process.myPid()}", "*:W")
             .redirectErrorStream(true)
             .start()
         process.inputStream.bufferedReader().use { it.readText() }

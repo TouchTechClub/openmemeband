@@ -86,7 +86,7 @@ class FindAndSilent(
                 LogBook.i("Band found (stopped on the band)")
             }
             is Incoming.FindPhone -> if (event.start) startRinging() else stopRinging(tellBand = false)
-            Incoming.SilentModeQuery -> sendSilentMode()
+            Incoming.SilentModeQuery -> sendSilentMode(force = true)
             is Incoming.SilentModeSet -> applySilentMode(event.silent)
             is Incoming.WearingMode -> _wearingMode.value = event.mode
             else -> Unit
@@ -94,11 +94,21 @@ class FindAndSilent(
     }
 
     /** Pushes the phone's ringer state; called on the band's query and when the ringer changes. */
-    fun sendSilentMode() {
+    @Synchronized
+    fun sendSilentMode(force: Boolean = false) {
         val audio = context.getSystemService(AudioManager::class.java)
         val silent = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
-        connection.send(Alerts.phoneSilentMode(silent), "phone silent=$silent")
+        val now = System.currentTimeMillis()
+        // Our own ringer change also fires the system broadcast; don't tell the band twice.
+        if (!force && silent == lastSilentSent && now - lastSilentAt < SILENT_DEDUPE_MS) return
+        if (connection.send(Alerts.phoneSilentMode(silent), "phone silent=$silent")) {
+            lastSilentSent = silent
+            lastSilentAt = now
+        }
     }
+
+    private var lastSilentSent: Boolean? = null
+    private var lastSilentAt = 0L
 
     private fun applySilentMode(silent: Boolean) {
         if (!settings().silentSyncOn) return LogBook.i("Band asked to ${if (silent) "mute" else "unmute"} the phone; sync is off")
@@ -220,5 +230,6 @@ class FindAndSilent(
         const val ACTION_FOUND_PHONE = "club.touchtech.openmemeband.FOUND_PHONE"
         const val FIND_PHONE_TIMEOUT_MS = 60_000L
         const val FIND_BAND_UI_TIMEOUT_MS = 30_000L
+        const val SILENT_DEDUPE_MS = 3_000L
     }
 }

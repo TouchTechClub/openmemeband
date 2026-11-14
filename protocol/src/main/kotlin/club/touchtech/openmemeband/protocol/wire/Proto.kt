@@ -62,6 +62,8 @@ internal class ProtoMessage private constructor(private val fields: Map<Int, Lis
 
     fun has(field: Int): Boolean = fields.containsKey(field)
 
+    val fieldNumbers: Set<Int> get() = fields.keys
+
     fun uint(field: Int): Long? = (fields[field]?.lastOrNull() as? Long)
 
     fun int(field: Int): Int? = uint(field)?.toInt()

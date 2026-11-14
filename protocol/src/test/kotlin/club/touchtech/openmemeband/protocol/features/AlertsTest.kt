@@ -141,12 +141,21 @@ class AlertsTest {
         assertEquals(Incoming.FindPhone(start = false), Incoming.parse(2, 17, systemCmd(17, ProtoWriter().uint(5, 1))))
         assertNull(Incoming.parse(2, 17, ProtoWriter().uint(1, 2).uint(2, 17).toByteArray()))
         assertEquals(Incoming.BandFound, Incoming.parse(2, 18, systemCmd(18, ProtoWriter().uint(5, 1))))
-        assertNull(Incoming.parse(2, 18, systemCmd(18, ProtoWriter().uint(5, 0))))
+        assertEquals(Incoming.Ack(2, 18, 0), Incoming.parse(2, 18, systemCmd(18, ProtoWriter().uint(5, 0))), "the band echoes our start")
         assertEquals(Incoming.SilentModeQuery, Incoming.parse(2, 43, systemCmd(43, ProtoWriter().message(36, ProtoWriter().uint(1, 1)))))
         assertEquals(
             Incoming.SilentModeSet(true),
             Incoming.parse(2, 45, systemCmd(45, ProtoWriter().message(37, ProtoWriter().message(1, ProtoWriter().bool(1, true))))),
         )
+    }
+
+    @Test
+    fun `status-only replies are acks`() {
+        // As the Band 10 answered our weather setup.
+        val ok = ProtoWriter().uint(1, 10).uint(2, 7).uint(100, 0).toByteArray()
+        assertEquals(Incoming.Ack(10, 7, 0), Incoming.parse(10, 7, ok))
+        val refused = ProtoWriter().uint(1, 8).uint(2, 11).uint(100, 1).toByteArray()
+        assertEquals(Incoming.Ack(8, 11, 1), Incoming.parse(8, 11, refused))
     }
 
     @Test

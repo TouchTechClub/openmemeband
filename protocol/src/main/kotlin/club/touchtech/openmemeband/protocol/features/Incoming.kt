@@ -45,6 +45,12 @@ public sealed interface Incoming {
     /** The band answered an alarm change (or reported one); re-read the list. */
     public data class AlarmsChanged(val subtype: Int, val status: Int?) : Incoming
 
+    /**
+     * The band acknowledging something we sent (only type, subtype and a status). [status] 0 is OK.
+     * Seen for weather setup (10/6, 10/7, 10/8, 10/10) and as an echo of find band (2/18 with 0).
+     */
+    public data class Ack(val type: Int, val subtype: Int, val status: Int?) : Incoming
+
     /** 2/42: 0 wrist, 1 clip, 2 necklace. */
     public data class WearingMode(val mode: Int) : Incoming
 
@@ -52,6 +58,22 @@ public sealed interface Incoming {
         /** Returns null for commands no feature handles yet, or ones that don't carry what we expect. */
         public fun parse(type: Int, subtype: Int, command: ByteArray): Incoming? = runCatching {
             val cmd = ProtoMessage.parse(command)
+            specific(type, subtype, cmd) ?: ack(type, subtype, cmd)
+        }.getOrNull()
+
+        private fun ack(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? {
+            val fields = cmd.fieldNumbers
+            if (fields - setOf(1, 2, STATUS) == emptySet<Int>() && cmd.has(STATUS)) return Ack(type, subtype, cmd.int(STATUS))
+            // Find band: the band echoes our start (SYS_FIND_DEVICE = 0) straight back.
+            if (type == Alerts.TYPE_SYSTEM && subtype == Alerts.SYS_FIND_BAND &&
+                cmd.message(Alerts.F_COMMAND_SYSTEM)?.int(Alerts.SYS_FIND_DEVICE) == 0
+            ) {
+                return Ack(type, subtype, 0)
+            }
+            return null
+        }
+
+        private fun specific(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? = run {
             when (type) {
                 Alerts.TYPE_NOTIFICATION -> notification(subtype, cmd.message(Alerts.F_COMMAND_NOTIFICATION))
                 Alerts.TYPE_SYSTEM -> system(subtype, cmd.message(Alerts.F_COMMAND_SYSTEM))
@@ -59,14 +81,14 @@ public sealed interface Incoming {
                 Music.TYPE -> music(subtype, cmd.message(Music.F_COMMAND))
                 TYPE_SCHEDULE -> when (subtype) {
                     SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
-                    Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@runCatching AlarmList(emptyList(), 0))
+                    Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@run AlarmList(emptyList(), 0))
                         .let { (alarms, max) -> AlarmList(alarms, max) }
                     in ALARM_CHANGES -> AlarmsChanged(subtype, cmd.int(STATUS))
                     else -> null
                 }
                 else -> null
             }
-        }.getOrNull()
+        }
 
         private fun notification(subtype: Int, n: ProtoMessage?): Incoming? = when (subtype) {
             Alerts.SUB_CALL_REJECT -> RejectCall
