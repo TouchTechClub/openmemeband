@@ -1,0 +1,270 @@
+package club.touchtech.openmemeband.protocol.activity
+
+/** Sleep stages as Health Connect knows them. */
+public enum class SleepStage { AWAKE, LIGHT, DEEP, REM, SLEEPING, OUT_OF_BED }
+
+public data class SleepSegment(val start: Long, val end: Long, val stage: SleepStage)
+
+/**
+ * One sleep, from a night-sleep, nap or all-day sleep file. [source] is the file subtype
+ * (3 night, 2 nap, 8 all-day): a night file wins over an all-day file covering the same time.
+ */
+public data class SleepSession(
+    val start: Long,
+    val end: Long,
+    val zoneOffsetSeconds: Int,
+    val source: Int,
+    val nap: Boolean,
+    val segments: List<SleepSegment>,
+    val score: Int? = null,
+    val deepMin: Int? = null,
+    val lightMin: Int? = null,
+    val remMin: Int? = null,
+    val awakeMin: Int? = null,
+    val avgHr: Int? = null,
+    val avgSpo2: Int? = null,
+) {
+    /** Minutes in each stage, from the segments when the report didn't say. */
+    public fun minutes(stage: SleepStage): Int = segments.filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
+}
+
+/** Sleep files: docs/protocol/spec-activity-sleep-workouts.md §2. */
+public object SleepParsers {
+    public const val SUB_NAP: Int = 2
+    public const val SUB_NIGHT: Int = 3
+    public const val SUB_ALL_DAY: Int = 8
+
+    public fun parse(file: ActivityFile): Parsed<List<SleepSession>>? = when (file.id.subtype) {
+        SUB_NIGHT -> night(file)
+        SUB_NAP -> nap(file)
+        SUB_ALL_DAY, 7 -> allDay(file)
+        else -> null
+    }
+
+    // --- night sleep (subtype 3, v1 and v2) ---
+
+    private val NIGHT_FIELDS = intArrayOf(1, 1, 1, 1, 1, 2, 4, 4, 1, 1, 1, 2, 2, 2, 2, 1)
+
+    private fun night(file: ActivityFile): Parsed<List<SleepSession>>? {
+        val v = file.id.version
+        if (v !in 1..2) return null
+        val p = file.payload
+        val r = Reader(p)
+        val validity = r.bytes(2)
+        val count = if (v == 2) 16 else 15
+        val values = LongArray(count)
+        val valid = BooleanArray(count)
+        for (i in 0 until count) {
+            values[i] = when (NIGHT_FIELDS[i]) {
+                1 -> r.u8().toLong()
+                2 -> r.u16().toLong()
+                else -> r.u32()
+            }
+            valid[i] = bit(validity, i)
+        }
+        val records = stateRecords(r)
+        fun v(i: Int) = if (i < count && valid[i]) values[i] else null
+        val bed = v(6)?.takeIf { it > 0 } ?: records.firstOrNull()?.first ?: return Parsed(emptyList(), listOf("night sleep without times"))
+        val wake = v(7)?.takeIf { it > bed } ?: records.lastOrNull()?.first ?: return Parsed(emptyList(), listOf("night sleep without an end"))
+        val segments = segments(records, bed, wake, ::nightStage)
+        val session = SleepSession(
+            start = bed,
+            end = wake,
+            zoneOffsetSeconds = file.id.zoneOffsetSeconds,
+            source = SUB_NIGHT,
+            nap = false,
+            segments = segments,
+            score = (v(15) ?: v(0))?.toInt()?.takeIf { it in 1..100 },
+            deepMin = v(11)?.toInt(),
+            lightMin = v(12)?.toInt(),
+            remMin = v(13)?.toInt(),
+            awakeMin = v(14)?.toInt(),
+        )
+        val notes = buildList {
+            val asleep = v(5)?.toInt()
+            val staged = session.minutes(SleepStage.DEEP) + session.minutes(SleepStage.LIGHT) + session.minutes(SleepStage.REM)
+            if (asleep != null && segments.isNotEmpty() && kotlin.math.abs(asleep - staged) > 5) add("night sleep: report says $asleep min asleep, stages add up to $staged")
+        }
+        return Parsed(listOf(session), notes)
+    }
+
+    // --- nap (subtype 2, v2) ---
+
+    private fun nap(file: ActivityFile): Parsed<List<SleepSession>>? {
+        if (file.id.version != 2) return null
+        val r = Reader(file.payload)
+        r.skip(1)
+        val minutes = r.u16()
+        val records = stateRecords(r)
+        if (records.size < 2) return Parsed(emptyList(), listOf("nap without stage records ($minutes min)"))
+        val start = records.first().first
+        val end = records.last().first
+        return Parsed(
+            listOf(SleepSession(start, end, file.id.zoneOffsetSeconds, SUB_NAP, nap = true, segments = segments(records, start, end, ::nightStage))),
+        )
+    }
+
+    private fun stateRecords(r: Reader): List<Pair<Long, Int>> {
+        val out = ArrayList<Pair<Long, Int>>()
+        while (r.remaining >= 5) out += r.u32() to r.u8()
+        return out.sortedBy { it.first }
+    }
+
+    private fun nightStage(code: Int): SleepStage = when (code) {
+        0 -> SleepStage.OUT_OF_BED
+        2 -> SleepStage.DEEP
+        3 -> SleepStage.LIGHT
+        4 -> SleepStage.REM
+        5 -> SleepStage.AWAKE
+        else -> SleepStage.SLEEPING
+    }
+
+    /** Each record but the last starts a segment that runs to the next one; the last is only an end marker. */
+    private fun segments(records: List<Pair<Long, Int>>, start: Long, end: Long, stage: (Int) -> SleepStage): List<SleepSegment> {
+        val raw = records.zipWithNext { a, b -> SleepSegment(a.first.coerceIn(start, end), b.first.coerceIn(start, end), stage(a.second)) }
+        return merge(raw)
+    }
+
+    private fun merge(raw: List<SleepSegment>): List<SleepSegment> {
+        val out = ArrayList<SleepSegment>()
+        for (s in raw) {
+            if (s.end <= s.start) continue
+            val last = out.lastOrNull()
+            if (last != null && last.stage == s.stage && last.end == s.start) out[out.size - 1] = last.copy(end = s.end) else out += s
+        }
+        return out
+    }
+
+    // --- all-day sleep (subtype 8) ---
+
+    private val MAGIC = byteArrayOf(0xFB.toByte(), 0xFA.toByte(), 0xFC.toByte(), 0xFF.toByte())
+
+    private fun allDay(file: ActivityFile): Parsed<List<SleepSession>>? {
+        val v = file.id.version
+        if (v !in 1..5) return null
+        val p = file.payload
+        val validitySize = if (v >= 5) 2 else 1
+        val validity = p.copyOfRange(0, validitySize)
+        val r = Reader(p, validitySize)
+        val finished = r.u8()
+        val bed = r.u32()
+        val wake = r.u32()
+        if (v >= 4) r.u8()
+        if (v >= 5) r.skip(17)
+        val seriesStart = r.pos
+        val notes = ArrayList<String>()
+
+        // Which bit holds the "HR series present" flag differs between the sources; take the reading that lines up.
+        val base = if (v >= 4) 3 else 2
+        val candidates = (listOf(base, base + 1) + (base + 2..base + 7)).distinct()
+        var series: List<Series>? = null
+        var packetsAt = -1
+        for (k in candidates) {
+            val attempt = readSeries(p, seriesStart, validity, k, v) ?: continue
+            series = attempt.first
+            packetsAt = attempt.second
+            if (k != base) notes += "all-day sleep v$v: series flags at bit $k"
+            break
+        }
+        if (series == null) {
+            notes += "all-day sleep v$v: series layout not recognised"
+            packetsAt = indexOf(p, MAGIC, seriesStart)
+        }
+        val hr = series?.firstOrNull { it.kind == 0 }?.values?.filter { it in 25..230 }
+        val spo2 = series?.firstOrNull { it.kind == 1 }?.values?.filter { it in 50..100 }
+        val avgHr = hr?.takeIf { it.isNotEmpty() }?.average()?.toInt()
+        val avgSpo2 = spo2?.takeIf { it.isNotEmpty() }?.average()?.toInt()
+
+        val sessions = ArrayList<SleepSession>()
+        if (packetsAt >= 0) {
+            packets(p, packetsAt).forEach { (type, ts, payload) ->
+                if (type != 0x11) return@forEach
+                var t = ts
+                val segs = ArrayList<SleepSegment>()
+                var i = 0
+                while (i + 1 < payload.size) {
+                    val e = ((payload[i].toInt() and 0xFF) shl 8) or (payload[i + 1].toInt() and 0xFF)
+                    val minutes = e and 0xFFF
+                    val stage = when (e ushr 12) {
+                        0 -> SleepStage.AWAKE
+                        1 -> SleepStage.LIGHT
+                        2 -> SleepStage.DEEP
+                        3 -> SleepStage.REM
+                        else -> SleepStage.OUT_OF_BED
+                    }
+                    segs += SleepSegment(t, t + minutes * 60L, stage)
+                    t += minutes * 60L
+                    i += 2
+                }
+                val merged = merge(segs).dropWhile { it.stage == SleepStage.OUT_OF_BED }.dropLastWhile { it.stage == SleepStage.OUT_OF_BED }
+                if (merged.isEmpty()) return@forEach
+                val start = merged.first().start
+                val end = merged.last().end
+                val localHour = ((start + file.id.zoneOffsetSeconds) % 86_400) / 3600
+                val nap = end - start < 3 * 3600 && localHour in 8..19
+                sessions += SleepSession(
+                    start, end, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap, merged,
+                    deepMin = merged.minutesOf(SleepStage.DEEP), lightMin = merged.minutesOf(SleepStage.LIGHT),
+                    remMin = merged.minutesOf(SleepStage.REM), awakeMin = merged.minutesOf(SleepStage.AWAKE),
+                    avgHr = avgHr, avgSpo2 = avgSpo2,
+                )
+            }
+        }
+        if (sessions.isEmpty() && finished == 1 && bed > 0 && wake > bed && wake - bed < 20 * 3600) {
+            sessions += SleepSession(bed, wake, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap = false, segments = emptyList(), avgHr = avgHr, avgSpo2 = avgSpo2)
+        }
+        return Parsed(sessions, notes)
+    }
+
+    private fun List<SleepSegment>.minutesOf(stage: SleepStage) = filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
+
+    private class Series(val kind: Int, val values: List<Int>)
+
+    /** Reads the HR, SpO2 and snore series for flags starting at [bit]; null if the bytes don't line up. */
+    private fun readSeries(p: ByteArray, at: Int, validity: ByteArray, bit: Int, v: Int): Pair<List<Series>, Int>? {
+        if (bit + 2 >= validity.size * 8) return null
+        val kinds = listOf(0, 1) + if (v >= 3) listOf(2) else emptyList()
+        val r = Reader(p, at)
+        val out = ArrayList<Series>()
+        try {
+            for (k in kinds) {
+                if (!bit(validity, bit + k)) continue
+                val interval = r.u16()
+                val count = r.u16()
+                if (v >= 2) r.u32()
+                if (interval !in 1..3600 || count > 20_000) return null
+                val size = if (k == 2) 4 else 1
+                if (count * size > r.remaining) return null
+                val values = if (size == 1) List(count) { r.u8() } else List(count) { r.skip(4); 0 }
+                out += Series(k, values)
+            }
+        } catch (_: IndexOutOfBoundsException) {
+            return null
+        }
+        val ok = r.remaining == 0 || (r.remaining >= 4 && (0 until 4).all { p[r.pos + it] == MAGIC[it] })
+        return if (ok) out to r.pos else null
+    }
+
+    private fun packets(p: ByteArray, from: Int): List<Triple<Int, Long, ByteArray>> {
+        val out = ArrayList<Triple<Int, Long, ByteArray>>()
+        var at = from
+        while (at + 17 <= p.size && (0 until 4).all { p[at + it] == MAGIC[it] }) {
+            val headerLength = Bytes.u8(p, at + 4).coerceAtLeast(17)
+            val ts = Bytes.u32(p, at + 5) or (Bytes.u32(p, at + 9) shl 32)
+            val type = Bytes.u8(p, at + 14)
+            val length = (Bytes.u8(p, at + 15) shl 8) or Bytes.u8(p, at + 16)
+            val start = at + headerLength
+            if (start + length > p.size) break
+            out += Triple(type, ts, p.copyOfRange(start, start + length))
+            at = start + length
+        }
+        return out
+    }
+
+    private fun indexOf(p: ByteArray, needle: ByteArray, from: Int): Int {
+        for (i in from..p.size - needle.size) if (needle.indices.all { p[i + it] == needle[it] }) return i
+        return -1
+    }
+
+    internal fun bit(bitmap: ByteArray, i: Int): Boolean = i / 8 < bitmap.size && (bitmap[i / 8].toInt() shr (7 - i % 8)) and 1 == 1
+}

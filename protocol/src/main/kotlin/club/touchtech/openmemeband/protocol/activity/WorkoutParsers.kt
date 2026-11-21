@@ -1,0 +1,418 @@
+package club.touchtech.openmemeband.protocol.activity
+
+/** What the app keeps from a workout summary. Null means invalid or not in this file version. */
+public data class WorkoutSummary(
+    val fileTime: Long,
+    val zoneOffsetSeconds: Int,
+    val fileSubtype: Int,
+    /** The exact sport (spec §3.4); for the old families the file subtype is the sport. */
+    val sport: Int,
+    val start: Long,
+    val end: Long,
+    val durationS: Int?,
+    val distanceM: Int?,
+    val activeKcal: Int?,
+    val totalKcal: Int?,
+    val avgHr: Int?,
+    val maxHr: Int?,
+    val minHr: Int?,
+    val steps: Int?,
+    val avgPaceS: Int?,
+    val avgSpeedKmh: Float?,
+    val maxSpeedKmh: Float?,
+    val avgCadence: Int?,
+    val ascentM: Float?,
+    val descentM: Float?,
+    val aerobicEffect: Float?,
+    val trainingLoad: Int?,
+    val vo2max: Int?,
+    val recoveryHours: Int?,
+    /** Seconds in HR zones: extreme, anaerobic, aerobic, fat burn, warm-up. */
+    val hrZones: List<Int>?,
+)
+
+public data class WorkoutSample(
+    val time: Long,
+    val heartRate: Int?,
+    /** m/s */
+    val speed: Double?,
+    val cadence: Int?,
+    val altitudeM: Double?,
+    /** Cumulative within the workout, metres. */
+    val distanceM: Double?,
+)
+
+public data class WorkoutDetails(val segments: List<List<WorkoutSample>>)
+
+public data class GpsPoint(val time: Long, val lat: Double, val lon: Double, val accuracyM: Float?, val altitudeM: Float?, val speedMs: Float?)
+
+/** Workout files: docs/protocol/spec-activity-sleep-workouts.md §3–5. */
+public object WorkoutParsers {
+    private class Field(val id: Int, val size: Int, val float: Boolean, val since: Int, val conditional: Char? = null)
+
+    private class Family(val fields: String, val validity: Map<Int, Int> = emptyMap())
+
+    private fun table(vararg ranges: Pair<IntRange, Int>) = ranges.flatMap { (r, n) -> r.map { it to n } }.toMap()
+
+    private const val OUTDOOR_SPORT =
+        "1:4 2:4 3:4 5:4 6:2 8:4 9:4 12:4f 13:4 14:2 16:1 17:1 18:1 19-23:4f 25:4f 27:1 28:1 29:2 30-34:4 7:2@2 4:4@3 26:4f@3 " +
+            "90:1@4 C 91:1@4 92:4@4 93:2@4 94:4@4 95:4@4 96:2@4"
+
+    private val FAMILIES: Map<Int, Family> = buildMap {
+        val outdoor = Family(OUTDOOR_SPORT, table(1..3 to 4, 4..4 to 5))
+        listOf(1, 2, 4, 5).forEach { put(it, outdoor) }
+        put(6, Family(OUTDOOR_SPORT.replace(" 13:4 14:2", "").replace(" 96:2@4", ""), table(1..3 to 4, 4..4 to 5)))
+        put(15, Family(OUTDOOR_SPORT.replace("@4", "@3"), table(1..2 to 4, 3..3 to 5)))
+        put(
+            23,
+            Family(
+                "65:2 1:4 2:4 3:4 4:4 5:4 7:2 6:2 8:4 9:4 11:4f@5 12:4f 16:1 17:1 18:1 19-23:4f 25:4f 107:1@2 26:4f 108:1@2 " +
+                    "163:4f@7 164:1@7 27:1 109:1@2 28:1 29:2 91:1 30-34:4 158-162:1@7 92:4 93:2 94:4 99:4f 90:1 C 110:2@2 111:1@2 " +
+                    "112:4f@3 113:1@3 114:1@3 153:2@6 154:2@6 156:2@6 155:2@6 117:1@4 115:2@4 116:2@4 152:1@6 165:2@7 198:1@8",
+                table(1..2 to 5, 3..5 to 6, 6..6 to 7, 7..8 to 8),
+            ),
+        )
+        put(
+            22,
+            Family(
+                "65:2 1:4 2:4 3:4 4:4 5:4 7:2 6:2 10:4@5 8:4 9:4 11:4f@5 12:4f 13:4 148:2@5 15:2@5 14:2 16:1 17:1 18:1 19-23:4f " +
+                    "25:4f 107:1@2 26:4f 108:1@2 163:4f@7 164:1@7 27:1 109:1@2 28:1 29:2 91:1 30-34:4 158-162:1@7 166-170:4@7 " +
+                    "92:4 93:2 94:4 95:4 99:4f 96:2 90:1 C L 110:2@2 111:1@2 112:4f@2 113:1@2 114:1@3 153:2@6 154:2@6 156:2@6 " +
+                    "155:2@6 117:1@4 125:4@4 126:4@4 127:4@4 128:1@4 137-141:1@5 142-145:2@5 146:1@5 147:1@5 199-205:2@9 152:1@6 " +
+                    "165:2@7 173:2@7 174:2@7 175:4@7 176:4@7 198:1@8 206:8@9 207:4@9",
+                table(1..1 to 5, 2..3 to 6, 4..4 to 7, 5..6 to 9, 7..8 to 12, 9..9 to 13),
+            ),
+        )
+        put(
+            8,
+            Family(
+                "1:4 2:4 3:4 6:2 16:1 17:1 18:1 101-106:1@6 25:4f 107:1@7 28:1 29:2 30-34:4 158-162:1@11 7:2@2 4:4@3 26:4f@3 " +
+                    "108:1@7 163:4f@11 164:1@11 65:2@4 90:1@5 C 91:1@5 92:4@5 93:2@5 110:2@7 111:1@7 117:1@8 118-121:2@8 " +
+                    "122:4f@8 123:2@8 124:1@8 149-151:2@9 152:1@10 165:2@11 206:8@12 207:4@12",
+                table(1..2 to 2, 3..5 to 3, 6..6 to 4, 7..7 to 5, 8..10 to 6, 11..12 to 7),
+            ),
+        )
+        put(
+            3,
+            Family(
+                "1:4 2:4 3:4 5:4 6:2 10:4@10 8:4 9:4 13:4 148:2@10 15:2@10 14:2 16:1 17:1 18:1 25:4f 107:1@7 27:1 109:1@7 28:1 " +
+                    "29:2 30-34:4 158-162:1@12 166-170:4@12 7:2@2 4:4@3 26:4f@3 108:1@7 163:4f@12 164:1@12 65:2@6 90:1@4 C " +
+                    "91:1@4 92:4@4 93:2@4 94:4@4 95:4@4 99:4f@6 96:2@4 100:4@5 110:2@7 111:1@7 112:4f@7 113:1@7 114:1@8 " +
+                    "153:2@11 154:2@11 156:2@11 155:2@11 117:1@9 125-127:4@9 128:1@9 137-141:1@10 142-145:2@10 146:1@10 " +
+                    "147:1@10 199-205:2@13 152:1@11 165:2@12 173:2@12 174:2@12 206:8@13 207:4@13",
+                table(1..3 to 3, 4..5 to 4, 6..6 to 5, 7..9 to 6, 10..10 to 8, 11..11 to 9, 12..12 to 11, 13..13 to 12),
+            ),
+        )
+        put(
+            16,
+            Family(
+                "1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30-34:4 158-162:1@7 7:2 63:4 57:4f 64:1 4:4@2 26:4f@2 " +
+                    "108:1@4 163:4f@7 164:1@7 90:1@3 C 91:1@3 92:4@3 93:2@3 110:2@4 111:1@4 117:1@5 152:1@6 165:2@7",
+                table(1..2 to 3, 3..6 to 4, 7..7 to 5),
+            ),
+        )
+        put(
+            13,
+            Family(
+                "1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@5 28:1 29:2 30-34:4 158-162:1@8 7:2 43-47:4 63:4 64:1 4:4@2 26:4f@2 " +
+                    "108:1@5 163:4f@8 164:1@8 90:1@3 C 91:1@3 92:4@3 93:2@3 98:2@4 110:2@5 111:1@5 117:1@6 152:1@7 165:2@8",
+                table(1..1 to 3, 2..4 to 4, 5..7 to 5, 8..8 to 6),
+            ),
+        )
+        put(
+            11,
+            Family(
+                "1:4 2:4 3:4 6:2 13:4 15:2@6 14:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30-34:4 158-162:1@7 7:2 63:4@7 64:1@7 " +
+                    "4:4@2 26:4f@2 108:1@4 163:4f@7 164:1@7 90:1@3 C 91:1@3 92:4@3 93:2@3 96:2@3 110:2@4 111:1@4 117:1@5 152:1@6 165:2@7",
+                table(1..2 to 3, 3..6 to 4, 7..7 to 6),
+            ),
+        )
+        put(
+            7,
+            Family(
+                "1:4 2:4 3:4 5:4@5 6:2 12:4f@5 16:1 17:1 18:1 25:4f 107:1@6 28:1 29:2 30-34:4 158-162:1@10 7:2@2 4:4@3 26:4f@3 " +
+                    "108:1@6 163:4f@10 164:1@10 90:1@4 C 91:1@4 92:4@4 93:2@4 94:4@5 115:2@5 116:2@5 82:2@5 83:2@5 84:1@5 85:1@5 " +
+                    "86-89:4@5 110:2@6 111:1@6 112:4f@7 113:1@7 114:1@7 153:2@9 154:2@9 156:2@9 155:2@9 27:1@7 109:1@7 117:1@8 " +
+                    "129-136:4@8 152:1@9 165:2@10",
+                table(1..2 to 2, 3..4 to 3, 5..6 to 5, 7..7 to 6, 8..8 to 7, 9..9 to 8, 10..10 to 9),
+            ),
+        )
+        val swim = Family(
+            "1:4 2:4 3:4 5:4 6:2 10:4@7 8:4 9:4 28:1 29:2 35:2 36:1 157:1@7 38:1 39:2 40:2 41:2 42:1 7:2@2 4:4@3 92:4@4 93:2@4 " +
+                "94:4@4 95:4@4 97:2@4 25:4f@5 107:1@5 26:4f@5 108:1@5 110:2@5 111:1@5 117:1@6 152:1@7",
+            table(1..1 to 2, 2..4 to 3, 5..6 to 4, 7..7 to 5),
+        )
+        put(9, swim)
+        put(10, swim)
+        put(
+            14,
+            Family(
+                "1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30-34:4 158-162:1@7 7:2 48:4 49:4 50:4 63:4 51-55:4 64:1 " +
+                    "4:4@2 26:4f@2 108:1@4 163:4f@7 164:1@7 90:1@3 C 91:1@3 92:4@3 93:2@3 98:2@3 56:2@3 110:2@4 111:1@4 117:1@5 " +
+                    "152:1@6 165:2@7",
+                table(1..2 to 4, 3..6 to 5, 7..7 to 6),
+            ),
+        )
+        put(
+            12,
+            Family(
+                "1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30-34:4 158-162:1@7 7:2 4:4@2 26:4f@2 108:1@4 163:4f@7 " +
+                    "164:1@7 90:1@3 C 91:1@3 92:4@3 93:2@3 110:2@4 111:1@4 117:1@5 152:1@6 165:2@7",
+                table(1..1 to 2, 2..3 to 3, 4..6 to 4, 7..7 to 5),
+            ),
+        )
+    }
+
+    private val parsedFamilies = HashMap<Int, List<Field>>()
+
+    private fun fields(subtype: Int): List<Field>? = synchronized(parsedFamilies) {
+        val family = FAMILIES[subtype] ?: return null
+        parsedFamilies.getOrPut(subtype) {
+            family.fields.split(" ").filter { it.isNotBlank() }.flatMap { token ->
+                when (token) {
+                    "C" -> listOf(Field(-1, 0, false, 0, 'C'))
+                    "L" -> listOf(Field(-2, 0, false, 7, 'L'))
+                    else -> {
+                        val (ids, rest) = token.split(":")
+                        val since = rest.substringAfter("@", "1").toInt()
+                        val sizePart = rest.substringBefore("@")
+                        val float = sizePart.endsWith("f")
+                        val size = sizePart.removeSuffix("f").toInt()
+                        val idList = if ("-" in ids) {
+                            val (a, b) = ids.split("-").map(String::toInt)
+                            (a..b).toList()
+                        } else {
+                            ids.split(",").map(String::toInt)
+                        }
+                        idList.map { Field(it, size, float, since) }
+                    }
+                }
+            }
+        }
+    }
+
+    /** The families we can decode (summary). */
+    public fun supportsSummary(subtype: Int): Boolean = subtype in FAMILIES
+
+    public fun summary(file: ActivityFile): Parsed<WorkoutSummary>? {
+        val id = file.id
+        val all = fields(id.subtype) ?: return null
+        val v = id.version
+        val present = all.filter { it.since <= v }
+        val bits = present.count { it.conditional == null }
+        val validitySize = FAMILIES.getValue(id.subtype).validity[v] ?: ((bits + 7) / 8)
+        check(validitySize == (bits + 7) / 8) { "workout summary ${id.subtype} v$v: validity $validitySize bytes but $bits fields" }
+        val p = file.payload
+        if (p.size < validitySize) return null
+        val validity = p.copyOfRange(0, validitySize)
+        val r = Reader(p, validitySize)
+        val values = HashMap<Int, Number>()
+        var bit = 0
+        var field90 = 0L
+        for (f in present) {
+            when (f.conditional) {
+                'C' -> if (field90 in setOf(252L, 253L, 255L)) r.skip(8)
+                'L' -> if (field90 == 11L && id.subtype == 22) r.skip(5)
+                else -> {
+                    val raw: Number = if (f.float) {
+                        r.f32()
+                    } else {
+                        when (f.size) {
+                            1 -> r.u8().toLong()
+                            2 -> r.u16().toLong()
+                            4 -> r.u32()
+                            8 -> r.u32() or (r.u32() shl 32)
+                            else -> 0L.also { r.skip(f.size) }
+                        }
+                    }
+                    if (f.id == 90) field90 = raw.toLong()
+                    if (SleepParsers.bit(validity, bit)) values[f.id] = raw
+                    bit++
+                }
+            }
+        }
+        val notes = if (r.remaining != 0) listOf("workout summary ${id.subtype} v$v: ${r.remaining} bytes left over") else emptyList()
+        fun int(i: Int) = values[i]?.toLong()?.takeIf { it in 0..Int.MAX_VALUE }?.toInt()
+        fun hr(i: Int) = int(i)?.takeIf { it in 25..250 }
+        fun float(i: Int) = (values[i] as? Float)?.takeIf { it.isFinite() }
+        val start = values[1]?.toLong()?.takeIf { it > 0 } ?: id.timestamp
+        val end = values[2]?.toLong()?.takeIf { it >= start } ?: (start + (int(3) ?: 0))
+        val zones = listOf(30, 31, 32, 33, 34).map { int(it) }
+        val distance = (if (id.subtype == 3) int(100) else null) ?: int(5)
+        return Parsed(
+            WorkoutSummary(
+                fileTime = id.timestamp,
+                zoneOffsetSeconds = id.zoneOffsetSeconds,
+                fileSubtype = id.subtype,
+                sport = int(65)?.takeIf { it > 0 } ?: id.subtype,
+                start = start,
+                end = end,
+                durationS = int(3),
+                distanceM = distance?.takeIf { it > 0 },
+                activeKcal = int(6),
+                totalKcal = int(7),
+                avgHr = hr(16),
+                maxHr = hr(17),
+                minHr = hr(18),
+                steps = int(13)?.takeIf { it > 0 },
+                avgPaceS = int(10)?.takeIf { it in 1..7200 },
+                avgSpeedKmh = float(11)?.takeIf { it > 0 },
+                maxSpeedKmh = float(12)?.takeIf { it > 0 },
+                avgCadence = (int(15) ?: int(115))?.takeIf { it > 0 },
+                ascentM = float(19)?.takeIf { it > 0 },
+                descentM = float(20)?.takeIf { it > 0 },
+                aerobicEffect = float(25)?.takeIf { it in 0.1f..5.5f },
+                trainingLoad = int(110)?.takeIf { it > 0 },
+                vo2max = int(27)?.takeIf { it in 10..100 },
+                recoveryHours = int(29),
+                hrZones = zones.takeIf { z -> z.any { it != null } }?.map { it ?: 0 },
+            ),
+            notes,
+        )
+    }
+
+    // --- details (per-second records) ---
+
+    /** Group sizes and the version each appears in; then which group is HR, distance, etc. */
+    private class DetailFamily(
+        val altitudeHeader: Boolean,
+        val segmentFields: List<Pair<Int, Int>>,
+        val groups: List<Pair<Int, Int>>,
+        val validity: Map<Int, Int>,
+        val hr: Int,
+        val distance: Int? = null,
+        val distanceScale: Double = 0.1,
+        val altitude: Int? = null,
+        val speed: Int? = null,
+        val cadence: Int? = null,
+    )
+
+    private val DETAILS: Map<Int, DetailFamily> = buildMap {
+        put(
+            22,
+            DetailFamily(
+                altitudeHeader = true,
+                segmentFields = listOf(1 to 1, 4 to 3, 4 to 7, 4 to 6, 2 to 6),
+                groups = listOf(1 to 1, 1 to 1, 1 to 1, 1 to 1, 1 to 2, 4 to 4, 1 to 5, 1 to 5, 2 to 5, 2 to 6, 2 to 6, 2 to 8, 2 to 8),
+                validity = table(1..1 to 2, 2..4 to 3, 5..5 to 5, 6..7 to 6, 8..8 to 7),
+                hr = 1, distance = 3, altitude = 2, cadence = 7,
+            ),
+        )
+        put(
+            23,
+            DetailFamily(
+                altitudeHeader = true,
+                segmentFields = listOf(1 to 1, 4 to 2, 4 to 5, 2 to 4),
+                groups = listOf(1 to 1, 1 to 1, 1 to 1, 1 to 1, 2 to 3, 1 to 3),
+                validity = table(1..2 to 2, 3..5 to 3),
+                hr = 1, distance = 3, distanceScale = 1.0, altitude = 2, speed = 4, cadence = 5,
+            ),
+        )
+        put(
+            3,
+            DetailFamily(
+                altitudeHeader = false,
+                segmentFields = listOf(1 to 2, 4 to 4, 4 to 8, 2 to 7),
+                groups = listOf(1 to 1, 1 to 1, 1 to 1, 1 to 3, 4 to 5, 1 to 6, 1 to 6, 2 to 6, 2 to 7, 2 to 9, 2 to 9),
+                validity = table(1..4 to 2, 5..5 to 3, 6..6 to 4, 7..8 to 5, 9..9 to 6),
+                hr = 1, distance = 2, cadence = 6,
+            ),
+        )
+        put(
+            8,
+            DetailFamily(false, listOf(1 to 2, 4 to 4), listOf(1 to 1, 1 to 1, 1 to 3, 1 to 3), table(1..2 to 1, 3..4 to 2), hr = 0),
+        )
+        put(16, DetailFamily(false, listOf(1 to 2), listOf(1 to 1, 1 to 1), emptyMap(), hr = 0))
+        put(13, DetailFamily(false, listOf(1 to 2, 4 to 3), listOf(1 to 1, 1 to 1, 1 to 1), table(1..4 to 2), hr = 0))
+        put(7, DetailFamily(false, listOf(1 to 3, 4 to 4), listOf(1 to 1, 1 to 1, 1 to 1, 1 to 1, 2 to 5, 2 to 6, 1 to 6), table(1..1 to 1, 2..4 to 2, 5..5 to 3, 6..6 to 4), hr = 1, cadence = 6))
+    }
+
+    public fun details(file: ActivityFile): Parsed<WorkoutDetails>? {
+        val id = file.id
+        val fam = DETAILS[id.subtype] ?: return null
+        val v = id.version
+        val validitySize = fam.validity[v] ?: (fam.groups.size + 1) / 2
+        val p = file.payload
+        if (p.size < validitySize) return null
+        val nibbles = IntArray(validitySize * 2) { i -> (Bytes.u8(p, i / 2) shr if (i % 2 == 0) 4 else 0) and 0xF }
+        val present = fam.groups.mapIndexed { i, (_, since) -> i < nibbles.size && nibbles[i] and 8 != 0 && v >= since }
+        val r = Reader(p, validitySize)
+        val segments = ArrayList<List<WorkoutSample>>()
+        var cumulative = 0.0
+        val notes = ArrayList<String>()
+        try {
+            while (r.remaining > 0) {
+                var altitude = if (fam.altitudeHeader) r.f32().toDouble().takeIf { it.isFinite() && it > -500 && it < 9000 } else null
+                val count = r.u32()
+                val start = r.u32()
+                fam.segmentFields.forEach { (size, since) -> if (v >= since) r.skip(size) }
+                if (count > 86_400) {
+                    notes += "workout details ${id.subtype} v$v: segment of $count records"
+                    break
+                }
+                val samples = ArrayList<WorkoutSample>(count.toInt())
+                for (k in 0 until count.toInt()) {
+                    val raw = IntArray(fam.groups.size)
+                    fam.groups.forEachIndexed { g, (size, _) ->
+                        if (!present[g]) return@forEachIndexed
+                        raw[g] = when (size) {
+                            1 -> r.u8()
+                            2 -> r.u16()
+                            else -> r.u32().toInt()
+                        }
+                    }
+                    fun has(g: Int?) = g != null && present[g]
+                    val hr = if (has(fam.hr)) raw[fam.hr].takeIf { it in 25..250 } else null
+                    if (has(fam.distance)) cumulative += raw[fam.distance!!] * fam.distanceScale
+                    if (has(fam.altitude) && altitude != null) {
+                        val b = raw[fam.altitude!!]
+                        val change = (b and 0x3F) / 10.0
+                        altitude += if (b and 0x40 != 0) change else -change
+                    }
+                    val speed = if (has(fam.speed)) raw[fam.speed!!] / 10.0 / 3.6 else null
+                    val cadence = if (has(fam.cadence)) raw[fam.cadence!!].takeIf { it > 0 } else null
+                    samples += WorkoutSample(start + k, hr, speed, cadence, altitude, if (fam.distance != null && present[fam.distance]) cumulative else null)
+                }
+                segments += samples
+            }
+        } catch (_: IndexOutOfBoundsException) {
+            notes += "workout details ${id.subtype} v$v: file ends mid-record"
+        }
+        return Parsed(WorkoutDetails(segments), notes)
+    }
+
+    // --- GPS ---
+
+    public fun gps(file: ActivityFile): Parsed<List<GpsPoint>>? {
+        val v = file.id.version
+        if (v !in 1..3) return null
+        val p = file.payload
+        if (p.isEmpty()) return Parsed(emptyList())
+        val validity = p.copyOfRange(0, 1)
+        if (!(0..2).all { SleepParsers.bit(validity, it) } && p.size > 1) return Parsed(emptyList(), listOf("GPS v$v without time or position"))
+        val size = when (v) { 1 -> 12; 2 -> 18; else -> 26 }
+        val r = Reader(p, 1)
+        val out = ArrayList<GpsPoint>()
+        while (r.remaining >= size) {
+            val t = r.u32()
+            val lon = r.f32().toDouble()
+            val lat = r.f32().toDouble()
+            var accuracy: Float? = null
+            var speed: Float? = null
+            var altitude: Float? = null
+            if (v >= 2) {
+                accuracy = r.f32().takeIf { SleepParsers.bit(validity, 3) && it.isFinite() && it > 0 }
+                val word = r.u16()
+                speed = ((word ushr 4) / 10f).takeIf { SleepParsers.bit(validity, 4) }
+            }
+            if (v >= 3) {
+                altitude = r.f32().takeIf { SleepParsers.bit(validity, 6) && it.isFinite() }
+                r.f32()
+            }
+            if (lat == 0.0 && lon == 0.0) continue
+            if (lat !in -90.0..90.0 || lon !in -180.0..180.0) continue
+            out += GpsPoint(t, lat, lon, accuracy, altitude, speed)
+        }
+        return Parsed(out)
+    }
+}

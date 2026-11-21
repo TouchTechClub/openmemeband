@@ -1,0 +1,541 @@
+package club.touchtech.openmemeband.health
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import club.touchtech.openmemeband.protocol.activity.ActivityFile
+import club.touchtech.openmemeband.protocol.activity.ActivityFileId
+import club.touchtech.openmemeband.protocol.activity.DailySummary
+import club.touchtech.openmemeband.protocol.activity.ManualKind
+import club.touchtech.openmemeband.protocol.activity.ManualSample
+import club.touchtech.openmemeband.protocol.activity.MinuteSample
+import club.touchtech.openmemeband.protocol.activity.SleepStage
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * Everything synced off the band, kept only on this phone. Raw files are kept so a better parser
+ * can redo the tables later; the tables are derived and can be rebuilt from them.
+ */
+class HealthStore private constructor(context: Context) : SQLiteOpenHelper(context, "health.db", null, VERSION) {
+    private val _changes = MutableStateFlow(0L)
+
+    /** Bumps whenever data changes, so screens can reload. */
+    val changes: StateFlow<Long> = _changes.asStateFlow()
+
+    fun notifyChanged() {
+        _changes.value = System.currentTimeMillis()
+    }
+
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE raw_files (key TEXT PRIMARY KEY, ts INTEGER, tz INTEGER, version INTEGER, type INTEGER, " +
+                "subtype INTEGER, detail INTEGER, bytes BLOB, received_at INTEGER, parsed INTEGER, note TEXT)",
+        )
+        db.execSQL(
+            "CREATE TABLE minutes (ts INTEGER PRIMARY KEY, tz INTEGER, steps INTEGER, distance INTEGER, active_kcal INTEGER, " +
+                "total_kcal INTEGER, hr INTEGER, spo2 INTEGER, stress INTEGER, energy INTEGER, intensity INTEGER, abnormal INTEGER)",
+        )
+        db.execSQL(
+            "CREATE TABLE summaries (ts INTEGER PRIMARY KEY, tz INTEGER, steps INTEGER, active_kcal INTEGER, total_kcal INTEGER, " +
+                "resting_hr INTEGER, max_hr INTEGER, min_hr INTEGER, avg_hr INTEGER, avg_stress INTEGER, max_stress INTEGER, " +
+                "min_stress INTEGER, standing_mask INTEGER, max_spo2 INTEGER, min_spo2 INTEGER, avg_spo2 INTEGER, " +
+                "vitality_total INTEGER, vitality_today INTEGER, load_day INTEGER, load_week INTEGER)",
+        )
+        db.execSQL("CREATE TABLE manual (ts INTEGER, kind INTEGER, value INTEGER, value2 INTEGER, PRIMARY KEY (ts, kind))")
+        db.execSQL(
+            "CREATE TABLE sleep (start INTEGER PRIMARY KEY, end_ts INTEGER, tz INTEGER, deep_min INTEGER, light_min INTEGER, " +
+                "rem_min INTEGER, awake_min INTEGER, score INTEGER, avg_hr INTEGER, avg_spo2 INTEGER, is_nap INTEGER, file TEXT, source INTEGER)",
+        )
+        db.execSQL("CREATE TABLE sleep_stages (session INTEGER, start INTEGER, end_ts INTEGER, stage INTEGER, PRIMARY KEY (session, start))")
+        db.execSQL(
+            "CREATE TABLE workouts (start INTEGER PRIMARY KEY, end_ts INTEGER, tz INTEGER, sport INTEGER, file_subtype INTEGER, " +
+                "duration_s INTEGER, distance_m INTEGER, kcal INTEGER, avg_hr INTEGER, max_hr INTEGER, min_hr INTEGER, " +
+                "steps INTEGER, avg_pace_s INTEGER, avg_cadence INTEGER, ascent_m INTEGER, descent_m INTEGER, " +
+                "load INTEGER, effect REAL, file TEXT, phone_gps INTEGER DEFAULT 0)",
+        )
+        db.execSQL("CREATE TABLE workout_samples (workout INTEGER, ts INTEGER, hr INTEGER, speed REAL, cadence INTEGER, PRIMARY KEY (workout, ts))")
+        db.execSQL(
+            "CREATE TABLE route (workout INTEGER, ts INTEGER, lat REAL, lon REAL, alt REAL, accuracy REAL, source INTEGER, " +
+                "PRIMARY KEY (workout, ts, source))",
+        )
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    // --- raw files ---
+
+    fun hasRaw(id: ActivityFileId): Boolean =
+        readableDatabase.rawQuery("SELECT 1 FROM raw_files WHERE key = ?", arrayOf(id.key())).use { it.moveToFirst() }
+
+    fun putRaw(file: ActivityFile) {
+        val id = file.id
+        writableDatabase.insertWithOnConflict(
+            "raw_files",
+            null,
+            ContentValues().apply {
+                put("key", id.key())
+                put("ts", id.timestamp)
+                put("tz", id.zoneOffsetSeconds)
+                put("version", id.version)
+                put("type", id.type)
+                put("subtype", id.subtype)
+                put("detail", id.detailType)
+                put("bytes", file.raw)
+                put("received_at", System.currentTimeMillis())
+                put("parsed", 0)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE,
+        )
+    }
+
+    fun markParsed(id: ActivityFileId, ok: Boolean, note: String?) {
+        writableDatabase.update(
+            "raw_files",
+            ContentValues().apply {
+                put("parsed", if (ok) 1 else -1)
+                put("note", note)
+            },
+            "key = ?",
+            arrayOf(id.key()),
+        )
+    }
+
+    /** Raw files, oldest first. [onlyUnparsed] for retrying after an upgrade. */
+    fun rawFiles(onlyUnparsed: Boolean = false): List<ActivityFile> =
+        readableDatabase.rawQuery(
+            "SELECT bytes FROM raw_files ${if (onlyUnparsed) "WHERE parsed != 1" else ""} ORDER BY ts, detail DESC",
+            null,
+        ).use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+
+    data class RawInfo(val key: String, val kind: String, val version: Int, val size: Int, val parsed: Int, val note: String?)
+
+    fun rawInfo(limit: Int = 200): List<RawInfo> =
+        readableDatabase.rawQuery("SELECT bytes, parsed, note FROM raw_files ORDER BY ts DESC LIMIT $limit", null).use { c ->
+            c.map {
+                val f = ActivityFile.parse(it.getBlob(0))
+                RawInfo(f.id.key(), f.id.kind.label, f.id.version, f.raw.size, it.getInt(1), it.getStringOrNull(2))
+            }
+        }
+
+    fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route").associateWith { t ->
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
+    }
+
+    // --- daily ---
+
+    fun putMinutes(tz: Int, samples: List<MinuteSample>) = tx { db ->
+        samples.forEach { s ->
+            db.insertWithOnConflict(
+                "minutes",
+                null,
+                ContentValues().apply {
+                    put("ts", s.time)
+                    put("tz", tz)
+                    putOrNull("steps", s.steps)
+                    putOrNull("distance", s.distanceM)
+                    putOrNull("active_kcal", s.activeKcal)
+                    putOrNull("total_kcal", s.totalKcal)
+                    putOrNull("hr", s.heartRate)
+                    putOrNull("spo2", s.spo2)
+                    putOrNull("stress", s.stress)
+                    putOrNull("energy", s.bodyEnergy)
+                    putOrNull("intensity", s.intensity)
+                    putOrNull("abnormal", s.abnormalHr?.let { if (it) 1 else 0 })
+                },
+                SQLiteDatabase.CONFLICT_REPLACE,
+            )
+        }
+    }
+
+    fun putSummary(s: DailySummary) {
+        val today = listOfNotNull(s.vitalityLow, s.vitalityMedium, s.vitalityHigh).takeIf { it.isNotEmpty() }?.sum()
+        writableDatabase.insertWithOnConflict(
+            "summaries",
+            null,
+            ContentValues().apply {
+                put("ts", s.time)
+                put("tz", s.zoneOffsetSeconds)
+                putOrNull("steps", s.steps?.toInt())
+                putOrNull("active_kcal", s.activeKcal)
+                putOrNull("total_kcal", s.totalKcal)
+                putOrNull("resting_hr", s.restingHr)
+                putOrNull("max_hr", s.maxHr)
+                putOrNull("min_hr", s.minHr)
+                putOrNull("avg_hr", s.avgHr)
+                putOrNull("avg_stress", s.avgStress)
+                putOrNull("max_stress", s.maxStress)
+                putOrNull("min_stress", s.minStress)
+                putOrNull("standing_mask", s.standingMask)
+                putOrNull("max_spo2", s.maxSpo2)
+                putOrNull("min_spo2", s.minSpo2)
+                putOrNull("avg_spo2", s.avgSpo2)
+                putOrNull("vitality_total", s.vitalityTotal)
+                putOrNull("vitality_today", today)
+                putOrNull("load_day", s.trainingLoadDay)
+                putOrNull("load_week", s.trainingLoadWeek)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE,
+        )
+    }
+
+    fun putManual(samples: List<ManualSample>) = tx { db ->
+        samples.forEach { s ->
+            db.insertWithOnConflict(
+                "manual",
+                null,
+                ContentValues().apply {
+                    put("ts", s.time)
+                    put("kind", s.kind.ordinal)
+                    put("value", s.value)
+                    putOrNull("value2", s.value2)
+                },
+                SQLiteDatabase.CONFLICT_REPLACE,
+            )
+        }
+    }
+
+    data class Minute(
+        val time: Long,
+        val tz: Int,
+        val steps: Int?,
+        val distance: Int?,
+        val activeKcal: Int?,
+        val totalKcal: Int?,
+        val hr: Int?,
+        val spo2: Int?,
+        val stress: Int?,
+        val energy: Int?,
+    )
+
+    fun minutes(from: Long, to: Long): List<Minute> = readableDatabase.rawQuery(
+        "SELECT ts, tz, steps, distance, active_kcal, total_kcal, hr, spo2, stress, energy FROM minutes WHERE ts >= ? AND ts < ? ORDER BY ts",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c ->
+        c.map {
+            Minute(it.getLong(0), it.getInt(1), it.int(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8), it.int(9))
+        }
+    }
+
+    data class Summary(
+        val time: Long,
+        val tz: Int,
+        val steps: Int?,
+        val activeKcal: Int?,
+        val totalKcal: Int?,
+        val restingHr: Int?,
+        val maxHr: Int?,
+        val minHr: Int?,
+        val avgHr: Int?,
+        val avgStress: Int?,
+        val standingHours: Int?,
+        val avgSpo2: Int?,
+        val vitalityTotal: Int?,
+        val vitalityToday: Int?,
+    )
+
+    /** The summary whose day starts in [from, to). */
+    fun summary(from: Long, to: Long): Summary? = readableDatabase.rawQuery(
+        "SELECT ts, tz, steps, active_kcal, total_kcal, resting_hr, max_hr, min_hr, avg_hr, avg_stress, standing_mask, avg_spo2, " +
+            "vitality_total, vitality_today FROM summaries WHERE ts >= ? AND ts < ? ORDER BY ts DESC LIMIT 1",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c ->
+        c.map {
+            Summary(
+                it.getLong(0), it.getInt(1), it.int(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8), it.int(9),
+                it.int(10)?.let(Integer::bitCount), it.int(11), it.int(12), it.int(13),
+            )
+        }.firstOrNull()
+    }
+
+    data class Manual(val time: Long, val kind: ManualKind, val value: Int, val value2: Int?)
+
+    fun manual(from: Long, to: Long): List<Manual> = readableDatabase.rawQuery(
+        "SELECT ts, kind, value, value2 FROM manual WHERE ts >= ? AND ts < ? ORDER BY ts",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c -> c.map { Manual(it.getLong(0), ManualKind.entries[it.getInt(1)], it.getInt(2), it.int(3)) } }
+
+    /** Daily step totals for the last days, from per-minute data (falls back to summaries). */
+    fun dailySteps(dayStarts: List<Long>): List<Int?> = dayStarts.map { start ->
+        val end = start + 86_400
+        val fromMinutes = readableDatabase.rawQuery(
+            "SELECT SUM(steps), COUNT(steps) FROM minutes WHERE ts >= ? AND ts < ?",
+            arrayOf(start.toString(), end.toString()),
+        ).use { c -> c.moveToFirst(); if (c.getInt(1) > 0) c.getInt(0) else null }
+        val fromSummary = summary(start - 3 * 3600, start + 3 * 3600)?.steps
+        listOfNotNull(fromMinutes, fromSummary).maxOrNull()
+    }
+
+    // --- sleep ---
+
+    data class Sleep(
+        val start: Long,
+        val end: Long,
+        val tz: Int,
+        val deepMin: Int?,
+        val lightMin: Int?,
+        val remMin: Int?,
+        val awakeMin: Int?,
+        val score: Int?,
+        val avgHr: Int?,
+        val avgSpo2: Int?,
+        val nap: Boolean,
+        /** File subtype it came from: 3 night beats 2 nap beats 8 all-day. */
+        val source: Int = 3,
+    )
+
+    data class Stage(val start: Long, val end: Long, val stage: SleepStage)
+
+    /** Stores a sleep unless a better source already covers that time; replaces weaker overlapping ones. */
+    fun putSleep(s: Sleep, stages: List<Stage>, file: String) = tx { db ->
+        val overlapping = db.rawQuery(
+            "SELECT start, source FROM sleep WHERE start < ? AND end_ts > ?",
+            arrayOf(s.end.toString(), s.start.toString()),
+        ).use { c -> c.map { it.getLong(0) to it.getInt(1) } }
+        if (overlapping.any { rank(it.second) > rank(s.source) }) return@tx
+        overlapping.forEach { (old, _) ->
+            db.delete("sleep", "start = ?", arrayOf(old.toString()))
+            db.delete("sleep_stages", "session = ?", arrayOf(old.toString()))
+        }
+        db.insert(
+            "sleep",
+            null,
+            ContentValues().apply {
+                put("start", s.start)
+                put("end_ts", s.end)
+                put("tz", s.tz)
+                putOrNull("deep_min", s.deepMin)
+                putOrNull("light_min", s.lightMin)
+                putOrNull("rem_min", s.remMin)
+                putOrNull("awake_min", s.awakeMin)
+                putOrNull("score", s.score)
+                putOrNull("avg_hr", s.avgHr)
+                putOrNull("avg_spo2", s.avgSpo2)
+                put("is_nap", if (s.nap) 1 else 0)
+                put("file", file)
+                put("source", s.source)
+            },
+        )
+        stages.forEach { st ->
+            db.insertWithOnConflict(
+                "sleep_stages",
+                null,
+                ContentValues().apply {
+                    put("session", s.start)
+                    put("start", st.start)
+                    put("end_ts", st.end)
+                    put("stage", st.stage.ordinal)
+                },
+                SQLiteDatabase.CONFLICT_REPLACE,
+            )
+        }
+    }
+
+    fun sleeps(from: Long, to: Long): List<Sleep> = readableDatabase.rawQuery(
+        "SELECT start, end_ts, tz, deep_min, light_min, rem_min, awake_min, score, avg_hr, avg_spo2, is_nap, source FROM sleep " +
+            "WHERE end_ts > ? AND start < ? ORDER BY start DESC",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c ->
+        c.map {
+            Sleep(it.getLong(0), it.getLong(1), it.getInt(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8), it.int(9), it.getInt(10) == 1, it.getInt(11))
+        }
+    }
+
+    fun stages(session: Long): List<Stage> = readableDatabase.rawQuery(
+        "SELECT start, end_ts, stage FROM sleep_stages WHERE session = ? ORDER BY start",
+        arrayOf(session.toString()),
+    ).use { c -> c.map { Stage(it.getLong(0), it.getLong(1), SleepStage.entries[it.getInt(2)]) } }
+
+    // --- workouts ---
+
+    data class Workout(
+        val start: Long,
+        val end: Long,
+        val tz: Int,
+        val sport: Int,
+        val fileSubtype: Int,
+        val durationS: Int?,
+        val distanceM: Int?,
+        val kcal: Int?,
+        val avgHr: Int?,
+        val maxHr: Int?,
+        val minHr: Int?,
+        val steps: Int?,
+        val avgPaceS: Int?,
+        val avgCadence: Int?,
+        val ascentM: Int?,
+        val descentM: Int?,
+        val load: Int?,
+        val effect: Double?,
+        val phoneGps: Boolean = false,
+    )
+
+    fun putWorkout(w: Workout, file: String?) {
+        val phoneGps = workout(w.start)?.phoneGps ?: w.phoneGps
+        writableDatabase.insertWithOnConflict(
+            "workouts",
+            null,
+            ContentValues().apply {
+                put("start", w.start)
+                put("end_ts", w.end)
+                put("tz", w.tz)
+                put("sport", w.sport)
+                put("file_subtype", w.fileSubtype)
+                putOrNull("duration_s", w.durationS)
+                putOrNull("distance_m", w.distanceM)
+                putOrNull("kcal", w.kcal)
+                putOrNull("avg_hr", w.avgHr)
+                putOrNull("max_hr", w.maxHr)
+                putOrNull("min_hr", w.minHr)
+                putOrNull("steps", w.steps)
+                putOrNull("avg_pace_s", w.avgPaceS)
+                putOrNull("avg_cadence", w.avgCadence)
+                putOrNull("ascent_m", w.ascentM)
+                putOrNull("descent_m", w.descentM)
+                putOrNull("load", w.load)
+                w.effect?.let { put("effect", it) } ?: putNull("effect")
+                put("file", file)
+                put("phone_gps", if (phoneGps) 1 else 0)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE,
+        )
+    }
+
+    fun workouts(limit: Int = 100): List<Workout> = readableDatabase.rawQuery(
+        "SELECT $WORKOUT_COLUMNS FROM workouts ORDER BY start DESC LIMIT $limit",
+        null,
+    ).use { c -> c.map(::readWorkout) }
+
+    fun workout(start: Long): Workout? = readableDatabase.rawQuery(
+        "SELECT $WORKOUT_COLUMNS FROM workouts WHERE start = ?",
+        arrayOf(start.toString()),
+    ).use { c -> c.map(::readWorkout).firstOrNull() }
+
+    private fun readWorkout(c: Cursor) = Workout(
+        c.getLong(0), c.getLong(1), c.getInt(2), c.getInt(3), c.getInt(4), c.int(5), c.int(6), c.int(7), c.int(8), c.int(9), c.int(10),
+        c.int(11), c.int(12), c.int(13), c.int(14), c.int(15), c.int(16), if (c.isNull(17)) null else c.getDouble(17), c.getInt(18) == 1,
+    )
+
+    data class Sample(val time: Long, val hr: Int?, val speed: Double?, val cadence: Int?)
+
+    fun putSamples(workout: Long, samples: List<Sample>) = tx { db ->
+        samples.forEach { s ->
+            db.insertWithOnConflict(
+                "workout_samples",
+                null,
+                ContentValues().apply {
+                    put("workout", workout)
+                    put("ts", s.time)
+                    putOrNull("hr", s.hr)
+                    s.speed?.let { put("speed", it) } ?: putNull("speed")
+                    putOrNull("cadence", s.cadence)
+                },
+                SQLiteDatabase.CONFLICT_REPLACE,
+            )
+        }
+    }
+
+    fun samples(workout: Long): List<Sample> = readableDatabase.rawQuery(
+        "SELECT ts, hr, speed, cadence FROM workout_samples WHERE workout = ? ORDER BY ts",
+        arrayOf(workout.toString()),
+    ).use { c -> c.map { Sample(it.getLong(0), it.int(1), if (it.isNull(2)) null else it.getDouble(2), it.int(3)) } }
+
+    data class Point(val time: Long, val lat: Double, val lon: Double, val alt: Double?, val accuracy: Double?)
+
+    /** [source] 0 = from the band's GPS file, 1 = recorded by this phone during the workout. */
+    fun putRoute(workout: Long, points: List<Point>, source: Int) = tx { db ->
+        points.forEach { p ->
+            db.insertWithOnConflict(
+                "route",
+                null,
+                ContentValues().apply {
+                    put("workout", workout)
+                    put("ts", p.time)
+                    put("lat", p.lat)
+                    put("lon", p.lon)
+                    p.alt?.let { put("alt", it) } ?: putNull("alt")
+                    p.accuracy?.let { put("accuracy", it) } ?: putNull("accuracy")
+                    put("source", source)
+                },
+                SQLiteDatabase.CONFLICT_REPLACE,
+            )
+        }
+    }
+
+    /** The route for a workout: the band's own track if it has one, else what the phone recorded. */
+    fun route(workout: Long): List<Point> {
+        fun bySource(source: Int) = readableDatabase.rawQuery(
+            "SELECT ts, lat, lon, alt, accuracy FROM route WHERE workout = ? AND source = ? ORDER BY ts",
+            arrayOf(workout.toString(), source.toString()),
+        ).use { c -> c.map { Point(it.getLong(0), it.getDouble(1), it.getDouble(2), it.dbl(3), it.dbl(4)) } }
+        return bySource(0).ifEmpty { bySource(1) }
+    }
+
+    /**
+     * Phone-recorded points are stored under workout 0 until the band's summary arrives; then the
+     * ones inside the workout move to it.
+     */
+    fun attachPhoneRoute(workout: Long, end: Long) {
+        writableDatabase.execSQL(
+            "UPDATE OR REPLACE route SET workout = ? WHERE workout = 0 AND source = 1 AND ts >= ? AND ts <= ?",
+            arrayOf(workout, workout - 60, end + 60),
+        )
+        if (route(workout).isNotEmpty()) markPhoneGps(workout)
+    }
+
+    fun markPhoneGps(start: Long) {
+        writableDatabase.execSQL("UPDATE workouts SET phone_gps = 1 WHERE start = ?", arrayOf(start))
+    }
+
+    fun clearDerived() = tx { db ->
+        listOf("minutes", "summaries", "manual", "sleep", "sleep_stages", "workout_samples").forEach { db.delete(it, null, null) }
+        db.delete("route", "source = 0", null)
+        db.execSQL("UPDATE raw_files SET parsed = 0, note = NULL")
+    }
+
+    private fun rank(source: Int) = when (source) {
+        3 -> 3
+        2 -> 2
+        else -> 1
+    }
+
+    private inline fun tx(block: (SQLiteDatabase) -> Unit) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            block(db)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    companion object {
+        private const val VERSION = 1
+        private const val WORKOUT_COLUMNS = "start, end_ts, tz, sport, file_subtype, duration_s, distance_m, kcal, avg_hr, max_hr, " +
+            "min_hr, steps, avg_pace_s, avg_cadence, ascent_m, descent_m, load, effect, phone_gps"
+
+        @Volatile private var instance: HealthStore? = null
+
+        fun get(context: Context): HealthStore = instance ?: synchronized(this) {
+            instance ?: HealthStore(context.applicationContext).also { instance = it }
+        }
+    }
+}
+
+private fun ContentValues.putOrNull(key: String, value: Int?) = if (value == null) putNull(key) else put(key, value)
+
+private fun Cursor.int(i: Int): Int? = if (isNull(i)) null else getInt(i)
+
+private fun Cursor.dbl(i: Int): Double? = if (isNull(i)) null else getDouble(i)
+
+private fun Cursor.getStringOrNull(i: Int): String? = if (isNull(i)) null else getString(i)
+
+private inline fun <T> Cursor.map(read: (Cursor) -> T): List<T> {
+    val out = ArrayList<T>(count.coerceAtLeast(0))
+    while (moveToNext()) out += read(this)
+    return out
+}

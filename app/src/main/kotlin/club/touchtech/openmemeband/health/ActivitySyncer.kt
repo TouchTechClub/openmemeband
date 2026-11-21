@@ -1,0 +1,190 @@
+package club.touchtech.openmemeband.health
+
+import android.content.Context
+import club.touchtech.openmemeband.data.BandConnection
+import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.activity.ActivityFile
+import club.touchtech.openmemeband.protocol.activity.ActivityFileId
+import club.touchtech.openmemeband.protocol.activity.ActivitySync
+import club.touchtech.openmemeband.protocol.features.Incoming
+import club.touchtech.openmemeband.protocol.session.BandEvent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * Pulls activity files off the band one at a time (docs/protocol/spec-activity-sync.md §4): list
+ * today's and earlier files, request each, store the raw file, then acknowledge it so the band can
+ * drop it, and parse it into the health tables.
+ */
+class ActivitySyncer(
+    context: Context,
+    private val connection: BandConnection,
+    private val scope: CoroutineScope,
+    private val store: HealthStore,
+    private val afterSync: suspend (filesStored: Int) -> Unit,
+) {
+    data class Status(
+        val running: Boolean = false,
+        val step: String? = null,
+        val done: Int = 0,
+        val total: Int = 0,
+        val lastSyncMillis: Long? = null,
+        val lastResult: String? = null,
+    )
+
+    private val prefs = context.getSharedPreferences("activity_sync", Context.MODE_PRIVATE)
+    private val _status = MutableStateFlow(Status(lastSyncMillis = prefs.getLong("last", 0L).takeIf { it > 0 }, lastResult = prefs.getString("result", null)))
+    val status: StateFlow<Status> = _status.asStateFlow()
+
+    private val inbox = Channel<Any>(Channel.UNLIMITED)
+    private var job: Job? = null
+    private var lastAuto = 0L
+    private val ingest = HealthIngest(store)
+
+    // Counters for the diagnostics report.
+    private var filesOk = 0
+    private var filesBad = 0
+    private var filesTimedOut = 0
+    private val versionsSeen = sortedSetOf<String>()
+
+    fun start() {
+        scope.launch { connection.activity.collect { if (job?.isActive == true) inbox.trySend(it) } }
+    }
+
+    /** Called from the feature hub for 8/1 and 8/2 replies. */
+    fun onBand(event: Incoming.ActivityFileIds) {
+        if (job?.isActive == true) inbox.trySend(event) else LogBook.i("Activity: unrequested file list (${event.ids?.size} ids)")
+    }
+
+    /** Syncs unless one ran within [minGapMillis]. Returns false when nothing was started. */
+    fun sync(background: Boolean, minGapMillis: Long = 0L): Boolean {
+        if (!connection.isReady || job?.isActive == true) return false
+        val now = System.currentTimeMillis()
+        if (minGapMillis > 0 && now - maxOf(lastAuto, status.value.lastSyncMillis ?: 0L) < minGapMillis) return false
+        lastAuto = now
+        job = scope.launch { run(background) }
+        return true
+    }
+
+    fun onDisconnected() {
+        job?.cancel()
+        _status.update { it.copy(running = false, step = null) }
+    }
+
+    /** Re-parses every stored raw file, e.g. after a parser fix. */
+    fun reparseAll() = scope.launch {
+        store.clearDerived()
+        val files = store.rawFiles()
+        files.forEach(ingest::ingest)
+        store.notifyChanged()
+        LogBook.i("Activity: re-parsed ${files.size} files")
+    }
+
+    private suspend fun run(background: Boolean) {
+        while (inbox.tryReceive().isSuccess) Unit
+        _status.update { it.copy(running = true, step = "Listing files", done = 0, total = 0) }
+        var stored = 0
+        var result = "Nothing new"
+        try {
+            val ids = LinkedHashSet<ActivityFileId>()
+            for (today in listOf(true, false)) {
+                val sent = connection.send(if (today) ActivitySync.todayIds(background) else ActivitySync.pastIds(), if (today) "today's file list" else "earlier file list")
+                if (!sent) return
+                val list = awaitList(today)
+                if (list == null) {
+                    LogBook.w("Activity: no ${if (today) "today" else "earlier"} list from the band")
+                    continue
+                }
+                LogBook.i("Activity: ${if (today) "today" else "earlier"} list: ${list.size} files ${list.joinToString { "${it.kind.label} v${it.version}" }}")
+                ids += list.filter { it.type != 0 || it.subtype != SUBTYPE_PROFILE }
+            }
+            val queue = ids.sortedWith(FETCH_ORDER)
+            _status.update { it.copy(step = "Fetching", total = queue.size) }
+            for ((i, id) in queue.withIndex()) {
+                val file = fetch(id)
+                if (file != null) {
+                    store.putRaw(file)
+                    connection.send(ActivitySync.ack(file.id), "ack ${file.id.kind.label}")
+                    ingest.ingest(file)
+                    stored++
+                    filesOk++
+                    versionsSeen += "${file.id.kind.label} v${file.id.version}"
+                }
+                _status.update { it.copy(done = i + 1) }
+            }
+            if (stored > 0) store.notifyChanged()
+            result = if (queue.isEmpty()) "Nothing new" else "$stored of ${queue.size} files"
+            LogBook.i("Activity: sync done, $result")
+            runCatching { afterSync(stored) }.onFailure { LogBook.w("After-sync step failed", it) }
+        } finally {
+            val now = System.currentTimeMillis()
+            prefs.edit().putLong("last", now).putString("result", result).apply()
+            _status.update { it.copy(running = false, step = null, lastSyncMillis = now, lastResult = result) }
+        }
+    }
+
+    private suspend fun awaitList(today: Boolean): List<ActivityFileId>? = withTimeoutOrNull(LIST_TIMEOUT_MS) {
+        var ids: List<ActivityFileId>? = null
+        while (ids == null) {
+            val e = inbox.receive()
+            if (e is Incoming.ActivityFileIds && e.today == today) {
+                if (e.ids == null) LogBook.w("Activity: malformed file list")
+                ids = e.ids.orEmpty()
+            }
+        }
+        ids
+    }
+
+    /** Requests one file and waits for it, giving up after [FILE_TIMEOUT_MS] without a chunk. */
+    private suspend fun fetch(id: ActivityFileId): ActivityFile? {
+        if (!connection.send(ActivitySync.request(listOf(id)), "request ${id.kind.label}")) return null
+        while (true) {
+            val e = withTimeoutOrNull(FILE_TIMEOUT_MS) { inbox.receive() }
+            when (e) {
+                null -> {
+                    filesTimedOut++
+                    LogBook.w("Activity: ${id.kind.label} v${id.version} timed out")
+                    return null
+                }
+                is BandEvent.ActivityFileReceived -> {
+                    val file = e.file
+                    if (file.id != id) LogBook.w("Activity: asked for ${id.key()}, got ${file.id.key()}")
+                    LogBook.i("Activity: got ${file.id.kind.label} v${file.id.version}, ${file.raw.size} bytes")
+                    if (file.raw[ActivityFile.SIZE_PREFIX - 1].toInt() != 0) LogBook.w("Activity: reserved byte not zero")
+                    return file
+                }
+                is BandEvent.ActivityFileError -> {
+                    filesBad++
+                    LogBook.w("Activity: ${id.kind.label} dropped: ${e.reason}")
+                    return null
+                }
+                else -> Unit // chunk progress resets the timeout; stray lists are ignored
+            }
+        }
+    }
+
+    fun report(): List<String> = listOf(
+        "Activity sync: last ${status.value.lastSyncMillis?.let { java.text.DateFormat.getDateTimeInstance().format(it) } ?: "never"} " +
+            "(${status.value.lastResult ?: "-"}); this run: $filesOk stored, $filesBad bad, $filesTimedOut timed out",
+        "Activity files seen: ${versionsSeen.joinToString().ifEmpty { "none" }}",
+        "Health store: ${store.counts().entries.joinToString { "${it.key} ${it.value}" }}",
+    )
+
+    private companion object {
+        const val LIST_TIMEOUT_MS = 20_000L
+        const val FILE_TIMEOUT_MS = 10_000L
+        const val SUBTYPE_PROFILE = 5
+
+        /** Oldest first; for one workout the summary, then details, then GPS. */
+        val FETCH_ORDER = compareBy<ActivityFileId>({ it.timestamp }, { it.zoneQuarterHours }, { it.type }, { it.subtype }, {
+            when (it.detailType) { 1 -> 0; 0 -> 1; else -> it.detailType }
+        }, { it.version })
+    }
+}

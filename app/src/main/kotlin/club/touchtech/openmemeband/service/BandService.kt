@@ -10,6 +10,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
@@ -19,6 +20,7 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.health.PhoneGps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -73,6 +75,13 @@ class BandService : Service() {
             }
         }
         scope.launch {
+            // A band workout borrowing the phone's GPS needs the location type while it runs.
+            PhoneGps.sharing.collect { on ->
+                locationMode = on && checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                enterForeground(buildNotification(manager.link.value))
+            }
+        }
+        scope.launch {
             manager.runUntilStopped()
             notifier.cancel()
             leaveForeground()
@@ -99,8 +108,12 @@ class BandService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private var locationMode = false
+
     private fun enterForeground(notification: Notification): Boolean = try {
-        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        val types = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or
+            if (locationMode) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
+        startForeground(NOTIFICATION_ID, notification, types)
         true
     } catch (e: Exception) {
         // E.g. Bluetooth permission revoked, or the OS refused a start from the background.
@@ -137,7 +150,7 @@ class BandService : Service() {
             Intent(this, BandService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val text = when (state) {
+        val text = if (locationMode) getString(R.string.notif_workout_gps) else when (state) {
             is LinkState.Connected -> state.battery?.let {
                 getString(
                     if (it.charging == true) R.string.notif_connected_charging else R.string.notif_connected_battery,

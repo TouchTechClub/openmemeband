@@ -1,5 +1,7 @@
 package club.touchtech.openmemeband.protocol.session
 
+import club.touchtech.openmemeband.protocol.activity.ActivityFile
+import club.touchtech.openmemeband.protocol.activity.ActivityFileAssembler
 import club.touchtech.openmemeband.protocol.auth.AuthKey
 import club.touchtech.openmemeband.protocol.auth.SessionKeys
 import club.touchtech.openmemeband.protocol.messages.BatteryStatus
@@ -61,6 +63,17 @@ public sealed interface BandEvent {
     public data class Battery(val status: BatteryStatus) : BandEvent
     public data class Info(val info: DeviceInfo) : BandEvent
 
+    /** A whole activity file arrived on channel 5 and its CRC checks out. */
+    public class ActivityFileReceived(public val file: ActivityFile) : BandEvent {
+        override fun toString(): String = "ActivityFile(${file.id}, ${file.raw.size} bytes)"
+    }
+
+    /** A chunk of an activity file arrived (for transfer timeouts and progress). */
+    public data class ActivityChunk(val index: Int, val total: Int) : BandEvent
+
+    /** An activity file was dropped: bad CRC, broken chunk order or too short. */
+    public data class ActivityFileError(val reason: String) : BandEvent
+
     /** A command we don't handle yet. [command] is the whole decrypted `Command` protobuf. */
     public class Unhandled(public val type: Int, public val subtype: Int, public val command: ByteArray) : BandEvent {
         override fun toString(): String = "Unhandled($type/$subtype, ${command.size} bytes)"
@@ -92,6 +105,7 @@ public class BandSession(
     private var nextSequence = 0
     private val unacked = ArrayDeque<Pair<Int, ByteArray>>()
     private var lastReceivedSequence = -1
+    private val activityFiles = ActivityFileAssembler()
 
     @Synchronized
     public fun start() {
@@ -196,13 +210,22 @@ public class BandSession(
     }
 
     private fun onData(data: DataPayload) {
-        if (data.channel != DataPayload.CHANNEL_COMMAND) return // activity/bulk data channels come later
+        if (data.channel != DataPayload.CHANNEL_COMMAND && data.channel != DataPayload.CHANNEL_ACTIVITY) return
         val body = if (data.encrypted) {
             (keys ?: throw FrameException("Encrypted data before login")).decryptStream(data.body)
         } else {
             data.body
         }
+        if (data.channel == DataPayload.CHANNEL_ACTIVITY) return onActivityChunk(body)
         onCommand(Command.parse(body), body)
+    }
+
+    private fun onActivityChunk(body: ByteArray) {
+        when (val result = activityFiles.feed(body)) {
+            is ActivityFileAssembler.Result.Progress -> onEvent(BandEvent.ActivityChunk(result.index, result.total))
+            is ActivityFileAssembler.Result.Complete -> onEvent(BandEvent.ActivityFileReceived(result.file))
+            is ActivityFileAssembler.Result.Error -> onEvent(BandEvent.ActivityFileError(result.reason))
+        }
     }
 
     private fun release(sequence: Int) {

@@ -40,6 +40,12 @@ internal class ProtoWriter {
         repeat(4) { out.write((bits ushr (8 * it)) and 0xFF) }
     }
 
+    fun double(field: Int, value: Double): ProtoWriter = apply {
+        tag(field, WIRE_FIXED64)
+        val bits = value.toRawBits()
+        repeat(8) { out.write(((bits ushr (8 * it)) and 0xFF).toInt()) }
+    }
+
     fun toByteArray(): ByteArray = out.toByteArray()
 
     private fun tag(field: Int, wireType: Int) = varint(((field shl 3) or wireType).toLong())
@@ -81,6 +87,35 @@ internal class ProtoMessage private constructor(private val fields: Map<Int, Lis
 
     /** Every occurrence of a repeated length-delimited field, in order. */
     fun messages(field: Int): List<ProtoMessage> = fields[field].orEmpty().filterIsInstance<ByteArray>().map { parse(it) }
+
+    /** A repeated varint field, whether sent packed or one value at a time. */
+    fun ints(field: Int): List<Int> = fields[field].orEmpty().flatMap { v ->
+        when (v) {
+            is Long -> listOf(v.toInt())
+            is ByteArray -> {
+                val out = ArrayList<Int>()
+                var pos = 0
+                while (pos < v.size) {
+                    var result = 0L
+                    var shift = 0
+                    while (pos < v.size) {
+                        val b = v[pos++].toInt() and 0xFF
+                        result = result or ((b and 0x7F).toLong() shl shift)
+                        shift += 7
+                        if (b and 0x80 == 0) break
+                    }
+                    out += result.toInt()
+                }
+                out
+            }
+            else -> emptyList()
+        }
+    }
+
+    /** A `fixed32` float field. */
+    fun float(field: Int): Float? = (fields[field]?.lastOrNull() as? ByteArray)?.takeIf { it.size == 4 }?.let { b ->
+        Float.fromBits((0 until 4).fold(0) { acc, i -> acc or ((b[i].toInt() and 0xFF) shl (8 * i)) })
+    }
 
     fun strings(field: Int): List<String> =
         fields[field].orEmpty().filterIsInstance<ByteArray>().map { it.toString(Charsets.UTF_8) }

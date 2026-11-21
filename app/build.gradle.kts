@@ -11,8 +11,8 @@ android {
         applicationId = "club.touchtech.openmemeband"
         minSdk = 29
         targetSdk = 37
-        versionCode = 11
-        versionName = "0.0.7-alpha0"
+        versionCode = 12
+        versionName = "0.0.8-alpha0"
     }
 
     signingConfigs {
@@ -58,4 +58,5 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.datastore.preferences)
     implementation(libs.core.ktx)
+    implementation(libs.health.connect)
 }

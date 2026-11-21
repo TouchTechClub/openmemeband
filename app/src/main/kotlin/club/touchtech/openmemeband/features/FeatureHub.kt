@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import club.touchtech.openmemeband.data.BandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.health.HealthHub
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
 import club.touchtech.openmemeband.protocol.features.Incoming
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -44,6 +45,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val alarms = BandAlarms(connection)
     val bandSettings = BandSettingsSync(connection, scope)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
+    val health = HealthHub(context, connection, scope)
 
     private var holidayAsks = 0
 
@@ -85,6 +87,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         )
         ContextCompat.registerReceiver(context, localeReceiver, IntentFilter(Intent.ACTION_LOCALE_CHANGED), ContextCompat.RECEIVER_EXPORTED)
         manager.addReporter(::report)
+        health.start()
 
         scope.launch {
             connection.incoming.collect { event ->
@@ -102,6 +105,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { calls.onReady() }
                 runCatching { sendProfile() }
                 runCatching { syncLanguage() }
+                runCatching { health.onReady() }.onFailure { LogBook.w("Activity sync start failed", it) }
             }
         }
         scope.launch {
@@ -110,6 +114,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     alarms.onDisconnected()
                     bandSettings.onDisconnected()
                     icons.reset()
+                    health.onDisconnected()
                 }
             }
         }
@@ -157,11 +162,12 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             }
             is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec
             is Incoming.ScreenOnForNotifications -> LogBook.i("Band setting: $event")
+            is Incoming.ActivityFileIds, is Incoming.Realtime, is Incoming.Workout -> health.onBand(event)
         }
     }
 
     private fun report(): List<String> =
-        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + icons.report() + bandSettings.report() +
+        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + icons.report() + bandSettings.report() + health.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",
                 "Profile saved: ${state.value.profile != null}; band language last sent: ${state.value.bandLanguage ?: "never"}",

@@ -18,9 +18,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.ui.features.AlertsTab
-import club.touchtech.openmemeband.ui.features.HealthTab
 import club.touchtech.openmemeband.ui.features.WeatherMusicTab
 import club.touchtech.openmemeband.ui.features.bandExtras
+import club.touchtech.openmemeband.ui.health.HealthTab
 import club.touchtech.openmemeband.ui.setup.BandTab
 import club.touchtech.openmemeband.ui.setup.SetupTab
 import club.touchtech.openmemeband.ui.setup.ShareLogsButton

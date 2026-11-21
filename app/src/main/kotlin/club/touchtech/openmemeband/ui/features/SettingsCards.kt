@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -56,7 +56,6 @@ import club.touchtech.openmemeband.protocol.features.StressSettings
 import club.touchtech.openmemeband.ui.setup.BodyText
 import club.touchtech.openmemeband.ui.setup.NoteText
 import club.touchtech.openmemeband.ui.setup.SectionCard
-import club.touchtech.openmemeband.ui.setup.TabColumn
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -138,7 +137,7 @@ private fun TimeRow(label: String, time: DayTime, enabled: Boolean = true, onCha
 }
 
 @Composable
-private fun connectedNow(): Boolean {
+internal fun connectedNow(): Boolean {
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
     return link is LinkState.Connected
@@ -146,21 +145,16 @@ private fun connectedNow(): Boolean {
 
 // ---------------------------------------------------------------- Health tab
 
-@Composable
-fun HealthTab(padding: PaddingValues, viewModel: FeaturesViewModel = viewModel()) {
-    val connected = connectedNow()
-    val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
-    ToastHost(viewModel)
-    TabColumn(padding) {
-        item { HeartRateCard(connected, viewModel) }
-        item { SleepTrackingCard(connected, viewModel) }
-        item { SpO2Card(connected, viewModel) }
-        item { StressCard(connected, viewModel) }
-        item { StandingCard(connected, viewModel) }
-        item { ProfileCard(connected, viewModel) }
-        // The Band 10 ignores the sleep-mode schedule read.
-        if (SettingKind.SLEEP_MODE !in unsupported) item { SleepModeCard(connected, viewModel) }
-    }
+/** The band's health settings, shown in the Health tab's Settings section. */
+internal fun LazyListScope.healthSettings(connected: Boolean, unsupported: Set<SettingKind>, viewModel: FeaturesViewModel) {
+    item { HeartRateCard(connected, viewModel) }
+    item { SleepTrackingCard(connected, viewModel) }
+    item { SpO2Card(connected, viewModel) }
+    item { StressCard(connected, viewModel) }
+    item { StandingCard(connected, viewModel) }
+    item { ProfileCard(connected, viewModel) }
+    // The Band 10 ignores the sleep-mode schedule read.
+    if (SettingKind.SLEEP_MODE !in unsupported) item { SleepModeCard(connected, viewModel) }
 }
 
 /** Sleep tracking switches, stored in the heart-rate settings; only the ones this band offers are shown. */

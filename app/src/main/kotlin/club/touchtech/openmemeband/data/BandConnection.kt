@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresPermission
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.activity.WorkoutMessage
 import club.touchtech.openmemeband.protocol.auth.AuthKey
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.messages.BatteryStatus
@@ -95,6 +96,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     /** Decoded band-initiated commands for the feature handlers. Hot; nothing is replayed. */
     val incoming: SharedFlow<Incoming> = _incoming.asSharedFlow()
+
+    private val _activity = MutableSharedFlow<BandEvent>(extraBufferCapacity = 256)
+
+    /** Activity-file traffic from channel 5: whole files, chunk progress and dropped files. */
+    val activity: SharedFlow<BandEvent> = _activity.asSharedFlow()
 
     private val _ready = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
 
@@ -224,13 +230,14 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      * Sends an encoded command built by a feature. [label] goes in the log, so it must never
      * contain message text. Returns false when not logged in.
      */
-    fun send(bytes: ByteArray, label: String): Boolean {
+    /** [quiet] skips the "Sent" log line, for once-a-second traffic. */
+    fun send(bytes: ByteArray, label: String, quiet: Boolean = false): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
         // Socket writes can block when the link degrades; never do them on the caller's (often main) thread.
         writer.execute {
             if (s.stage != Stage.READY) return@execute note("Link went down, dropped $label")
             runCatching { s.sendEncoded(bytes) }
-                .onSuccess { note("Sent $label") }
+                .onSuccess { if (!quiet) note("Sent $label") }
                 .onFailure { note("Sending $label failed: ${it.message}") }
         }
         return true
@@ -306,6 +313,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             }
             is BandEvent.Unhandled -> {
                 val decoded = Incoming.parse(event.type, event.subtype, event.command)
+                // Once-a-second streams: delivered, not logged.
+                if (decoded is Incoming.Realtime || (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats)) {
+                    _incoming.tryEmit(decoded)
+                    return
+                }
                 if (decoded != null) {
                     // Class name only: the decoded value can hold message text or phone numbers.
                     note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
@@ -321,6 +333,9 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                     redactedDump = ProtoDump.describe(event.command, redact = true),
                 )
                 _inbox.update { (listOf(entry) + it).take(MAX_INBOX) }
+            }
+            is BandEvent.ActivityFileReceived, is BandEvent.ActivityChunk, is BandEvent.ActivityFileError -> {
+                if (!_activity.tryEmit(event)) note("Activity event dropped: $event")
             }
             is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }

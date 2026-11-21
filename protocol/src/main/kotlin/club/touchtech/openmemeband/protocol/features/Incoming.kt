@@ -1,5 +1,10 @@
 package club.touchtech.openmemeband.protocol.features
 
+import club.touchtech.openmemeband.protocol.activity.ActivityFileId
+import club.touchtech.openmemeband.protocol.activity.ActivitySync
+import club.touchtech.openmemeband.protocol.activity.LiveWorkout
+import club.touchtech.openmemeband.protocol.activity.WorkoutMessage
+import club.touchtech.openmemeband.protocol.activity.RealtimeStats
 import club.touchtech.openmemeband.protocol.wire.ProtoMessage
 
 /**
@@ -61,6 +66,14 @@ public sealed interface Incoming {
      */
     public data class Ack(val type: Int, val subtype: Int, val status: Int?) : Incoming
 
+    // Activity sync
+    /** Reply to 8/1 ([today]) or 8/2. [ids] is null when the list was malformed. */
+    public data class ActivityFileIds(val today: Boolean, val ids: List<ActivityFileId>?) : Incoming
+    public data class Realtime(val stats: RealtimeStats) : Incoming
+
+    /** A workout running on the band: GPS request, status or live stats. */
+    public data class Workout(val message: WorkoutMessage) : Incoming
+
     /** 2/42: 0 wrist, 1 clip, 2 necklace. */
     public data class WearingMode(val mode: Int) : Incoming
 
@@ -92,6 +105,14 @@ public sealed interface Incoming {
         private fun specific(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? = run {
             SettingKind.forGet(type, subtype)?.let { kind ->
                 return@run DeviceSettings.parse(kind, cmd)?.let { Setting(kind, it) }
+            }
+            if (type == ActivitySync.TYPE) {
+                when (subtype) {
+                    ActivitySync.SUB_TODAY, ActivitySync.SUB_PAST ->
+                        return@run ActivityFileIds(subtype == ActivitySync.SUB_TODAY, ActivitySync.parseIds(cmd))
+                    ActivitySync.SUB_REALTIME -> return@run ActivitySync.parseRealtime(cmd)?.let(::Realtime)
+                    LiveWorkout.SUB_OPEN, LiveWorkout.SUB_STATUS, LiveWorkout.SUB_STATS -> return@run LiveWorkout.parse(subtype, cmd)?.let(::Workout)
+                }
             }
             when (type) {
                 Alerts.TYPE_NOTIFICATION -> notification(subtype, cmd.message(Alerts.F_COMMAND_NOTIFICATION))
