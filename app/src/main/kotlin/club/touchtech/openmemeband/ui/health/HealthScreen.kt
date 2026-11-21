@@ -157,6 +157,11 @@ private fun Int.fmt(): String = numbers.format(this)
 private val timeFormat: DateTimeFormatter get() = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
 private fun clock(seconds: Long): String = timeFormat.format(Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()))
 private fun duration(minutes: Int): String = if (minutes >= 60) "${minutes / 60} h ${minutes % 60} min" else "$minutes min"
+/** The UI locale, read so Compose recomposes when it changes. */
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+private fun locale(): Locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+
 private fun km(metres: Int): String = String.format(Locale.getDefault(), "%.2f km", metres / 1000.0)
 
 @Composable
@@ -221,7 +226,7 @@ private fun LazyListScope.todayItems(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 (6 downTo 0).forEach { back ->
                     Text(
-                        data.date.minusDays(back.toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault()),
+                        data.date.minusDays(back.toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale()),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -308,7 +313,7 @@ private fun ManualCard(manual: List<HealthStore.Manual>) {
                 ManualKind.HEART_RATE -> stringResource(R.string.h_heart_rate) to "${m.value} bpm"
                 ManualKind.SPO2 -> stringResource(R.string.h_spo2) to "${m.value}%"
                 ManualKind.STRESS -> stringResource(R.string.h_stress) to "${m.value}"
-                ManualKind.TEMPERATURE -> stringResource(R.string.h_skin_temp) to String.format(Locale.getDefault(), "%.1f °C", m.value / 100.0)
+                ManualKind.TEMPERATURE -> stringResource(R.string.h_skin_temp) to String.format(locale(), "%.1f °C", m.value / 100.0)
                 ManualKind.BLOOD_PRESSURE -> stringResource(R.string.h_bp) to "${m.value}/${m.value2 ?: "-"}"
             }
             Row(Modifier.fillMaxWidth()) {
@@ -467,7 +472,7 @@ private fun WorkoutDetail(w: HealthStore.Workout, vm: HealthViewModel) {
         w.avgPaceS?.let { Stat(stringResource(R.string.h_pace), "${it / 60}:${"%02d".format(it % 60)} /km") }
         w.avgCadence?.let { Stat(stringResource(R.string.h_cadence), "$it") }
         w.ascentM?.let { Stat(stringResource(R.string.h_ascent), "$it m") }
-        w.effect?.let { Stat(stringResource(R.string.h_effect), String.format(Locale.getDefault(), "%.1f", it)) }
+        w.effect?.let { Stat(stringResource(R.string.h_effect), String.format(locale(), "%.1f", it)) }
         w.load?.let { Stat(stringResource(R.string.h_load), "$it") }
     }
     val (samples, route) = detail ?: return
