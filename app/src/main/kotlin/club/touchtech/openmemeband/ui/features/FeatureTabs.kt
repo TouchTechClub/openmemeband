@@ -491,6 +491,7 @@ fun WeatherMusicTab(padding: PaddingValues, viewModel: FeaturesViewModel = viewM
                     snap.daily.firstOrNull()?.let {
                         InfoRow(stringResource(R.string.feat_weather_today), stringResource(R.string.feat_weather_range, it.maxC, it.minC))
                     }
+                    snap.current.aqi?.let { InfoRow(stringResource(R.string.feat_weather_aqi), it.toString()) }
                 }
                 error?.let { NoteText(stringResource(R.string.feat_weather_error, it), error = true) }
                 NoteText(stringResource(R.string.feat_weather_privacy))

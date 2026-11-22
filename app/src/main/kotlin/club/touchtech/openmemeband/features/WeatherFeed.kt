@@ -39,8 +39,8 @@ data class WeatherSnapshot(
 )
 
 /**
- * Weather for the band from Open-Meteo (free, no key). One location, ours; leftovers from other
- * apps are removed from the band so it stops asking for them.
+ * Weather for the band, from Open-Meteo (free, no key): forecast, current conditions and AQI.
+ * One location, ours; leftovers from other apps are removed from the band so it stops asking for them.
  */
 class WeatherFeed(
     private val connection: BandConnection,
