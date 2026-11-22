@@ -121,6 +121,14 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             }
         }
 
+    /** Streams every row of a derived table, oldest first, for the CSV export. */
+    fun dump(table: String, orderBy: String, row: (columns: Array<String>, Cursor) -> Unit) {
+        require(table in EXPORT_TABLES)
+        readableDatabase.rawQuery("SELECT * FROM $table ORDER BY $orderBy", null).use { c ->
+            while (c.moveToNext()) row(c.columnNames, c)
+        }
+    }
+
     fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route").associateWith { t ->
         readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
     }
@@ -257,6 +265,20 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         "SELECT ts, kind, value, value2 FROM manual WHERE ts >= ? AND ts < ? ORDER BY ts",
         arrayOf(from.toString(), to.toString()),
     ).use { c -> c.map { Manual(it.getLong(0), ManualKind.entries[it.getInt(1)], it.getInt(2), it.int(3)) } }
+
+    /** Totals and averages over the per-minute data in [from, to); null fields where nothing was recorded. */
+    data class Aggregate(val steps: Int?, val activeKcal: Int?, val distance: Int?, val avgHr: Int?, val avgStress: Int?, val avgSpo2: Int?)
+
+    fun aggregate(from: Long, to: Long): Aggregate = readableDatabase.rawQuery(
+        "SELECT SUM(steps), COUNT(steps), SUM(active_kcal), COUNT(active_kcal), SUM(distance), COUNT(distance), AVG(hr), AVG(stress), AVG(spo2) " +
+            "FROM minutes WHERE ts >= ? AND ts < ?",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c ->
+        c.moveToFirst()
+        fun sum(i: Int) = if (c.getInt(i + 1) > 0) c.getInt(i) else null
+        fun avg(i: Int) = if (c.isNull(i)) null else Math.round(c.getDouble(i)).toInt()
+        Aggregate(sum(0), sum(2), sum(4), avg(6), avg(7), avg(8))
+    }
 
     /** Daily step totals for the last days, from per-minute data (falls back to summaries). */
     fun dailySteps(dayStarts: List<Long>): List<Int?> = dayStarts.map { start ->
@@ -519,6 +541,8 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             "min_hr, steps, avg_pace_s, avg_cadence, ascent_m, descent_m, load, effect, phone_gps"
 
         @Volatile private var instance: HealthStore? = null
+
+        val EXPORT_TABLES = setOf("summaries", "minutes", "manual", "sleep", "sleep_stages", "workouts", "workout_samples", "route")
 
         fun get(context: Context): HealthStore = instance ?: synchronized(this) {
             instance ?: HealthStore(context.applicationContext).also { instance = it }

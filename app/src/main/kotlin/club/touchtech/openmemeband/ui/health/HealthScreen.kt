@@ -9,6 +9,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -26,6 +28,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -84,6 +87,7 @@ import java.util.Locale
 
 private enum class Section(val label: Int) {
     TODAY(R.string.h_today),
+    TRENDS(R.string.h_trends),
     SLEEP(R.string.h_sleep),
     WORKOUTS(R.string.h_workouts),
     SETTINGS(R.string.h_settings),
@@ -100,6 +104,7 @@ fun HealthTab(padding: PaddingValues, vm: HealthViewModel = viewModel(), feature
     val data by vm.dayData.collectAsStateWithLifecycle()
     val nights by vm.nights.collectAsStateWithLifecycle()
     val workouts by vm.workouts.collectAsStateWithLifecycle()
+    val trends by vm.trends.collectAsStateWithLifecycle()
     val live by vm.live.collectAsStateWithLifecycle()
     val gps by vm.gps.collectAsStateWithLifecycle()
     val settings by features.settings.collectAsStateWithLifecycle()
@@ -114,12 +119,12 @@ fun HealthTab(padding: PaddingValues, vm: HealthViewModel = viewModel(), feature
 
     TabColumn(padding) {
         item {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            // Five sections don't fit a segmented row on a phone; chips scroll instead.
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Section.entries.forEach { s ->
-                    SegmentedButton(
+                    FilterChip(
                         selected = section == s.ordinal,
                         onClick = { section = s.ordinal },
-                        shape = SegmentedButtonDefaults.itemShape(s.ordinal, Section.entries.size),
                         label = { Text(stringResource(s.label), maxLines = 1) },
                     )
                 }
@@ -128,6 +133,7 @@ fun HealthTab(padding: PaddingValues, vm: HealthViewModel = viewModel(), feature
         if (Section.entries[section] != Section.SETTINGS) item { SyncCard(sync, connected, vm::syncNow) }
         when (Section.entries[section]) {
             Section.TODAY -> todayItems(day, data, live, settings.profile?.goalSteps ?: 8000, vm)
+            Section.TRENDS -> trendItems(trends, settings.profile?.goalSteps ?: 8000, vm)
             Section.SLEEP -> sleepItems(nights)
             Section.WORKOUTS -> workoutItems(workouts, gps, vm)
             Section.SETTINGS -> {
@@ -325,6 +331,118 @@ private fun ManualCard(manual: List<HealthStore.Manual>) {
     }
 }
 
+// ---------------------------------------------------------------- Trends
+
+private fun LazyListScope.trendItems(trends: Trends?, goal: Int, vm: HealthViewModel) {
+    item {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            TrendRange.entries.forEach { r ->
+                SegmentedButton(
+                    selected = trends?.range == r,
+                    onClick = { vm.setTrendRange(r) },
+                    shape = SegmentedButtonDefaults.itemShape(r.ordinal, TrendRange.entries.size),
+                    label = { Text(stringResource(if (r == TrendRange.WEEK) R.string.h_trend_week else R.string.h_trend_month), maxLines = 1) },
+                )
+            }
+        }
+    }
+    if (trends == null) return
+    item {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { vm.shiftTrends(-1) }) { Text("‹", style = MaterialTheme.typography.headlineSmall) }
+            val f = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+            Text(
+                "${f.format(trends.start)} – ${f.format(trends.end)}",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            IconButton(onClick = { vm.shiftTrends(1) }, enabled = trends.end.isBefore(LocalDate.now())) { Text("›", style = MaterialTheme.typography.headlineSmall) }
+        }
+    }
+    if (trends.days.all { it.steps == null && it.sleepMin == null && it.restingHr == null && it.avgStress == null && it.avgSpo2 == null }) {
+        item { SectionCard(stringResource(R.string.h_no_data_title)) { NoteText(stringResource(R.string.h_trend_empty)) } }
+        return
+    }
+    item { TrendStepsCard(trends, goal) }
+    if (trends.days.any { it.sleepMin != null }) item { TrendSleepCard(trends) }
+    if (trends.days.any { it.restingHr != null }) {
+        item {
+            TrendCard(trends, R.string.h_resting_hr, stringResource(R.string.h_avg_per_day_bpm, trends.average { it.restingHr } ?: 0)) {
+                TrendLine(trends.days.map { it.restingHr }, stringResource(R.string.h_resting_hr), MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+    if (trends.days.any { it.avgStress != null }) {
+        item {
+            TrendCard(trends, R.string.h_avg_stress, stringResource(R.string.h_avg_value, trends.average { it.avgStress } ?: 0)) {
+                TrendLine(trends.days.map { it.avgStress }, stringResource(R.string.h_avg_stress), MaterialTheme.colorScheme.tertiary)
+            }
+        }
+    }
+    if (trends.days.any { it.avgSpo2 != null }) {
+        item {
+            TrendCard(trends, R.string.h_spo2, stringResource(R.string.h_avg_percent, trends.average { it.avgSpo2 } ?: 0)) {
+                TrendLine(trends.days.map { it.avgSpo2 }, stringResource(R.string.h_spo2), MaterialTheme.colorScheme.secondary, maxY = 100)
+            }
+        }
+    }
+}
+
+/** A card with a headline number, a per-day chart and the day labels under it. */
+@Composable
+private fun TrendCard(trends: Trends, title: Int, headline: String, chart: @Composable () -> Unit) {
+    SectionCard(stringResource(title)) {
+        Text(headline, style = MaterialTheme.typography.titleLarge)
+        chart()
+        TrendAxis(trends)
+    }
+}
+
+@Composable
+private fun TrendAxis(trends: Trends) {
+    if (trends.range == TrendRange.WEEK) {
+        DayAxis(trends.days.map { it.date.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale()) })
+    } else {
+        val f = DateTimeFormatter.ofPattern("d MMM", locale())
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf(trends.days.first(), trends.days[trends.days.size / 2], trends.days.last()).forEach {
+                Text(f.format(it.date), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TrendStepsCard(trends: Trends, goal: Int) {
+    SectionCard(stringResource(R.string.h_steps)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Stat(stringResource(R.string.h_per_day), (trends.average { it.steps } ?: 0).fmt())
+            Stat(stringResource(R.string.h_total), (trends.total { it.steps } ?: 0).fmt())
+            Stat(stringResource(R.string.h_goal_days), "${trends.days.count { (it.steps ?: 0) >= goal }}/${trends.days.size}")
+            trends.total { it.distanceM }?.let { Stat(stringResource(R.string.h_distance), km(it)) }
+        }
+        BarChart(trends.days.map { it.steps }, stringResource(R.string.h_steps))
+        TrendAxis(trends)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TrendSleepCard(trends: Trends) {
+    SectionCard(stringResource(R.string.h_sleep)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            trends.average { it.sleepMin }?.let { Stat(stringResource(R.string.h_per_night), duration(it)) }
+            trends.average { it.deepMin }?.let { Stat(stringResource(R.string.h_deep), duration(it)) }
+            trends.average { it.remMin }?.let { Stat(stringResource(R.string.h_rem), duration(it)) }
+            Stat(stringResource(R.string.h_nights), "${trends.days.count { it.sleepMin != null }}")
+        }
+        BarChart(trends.days.map { it.sleepMin }, stringResource(R.string.h_sleep), MaterialTheme.colorScheme.secondary)
+        TrendAxis(trends)
+    }
+}
+
 // ---------------------------------------------------------------- Sleep
 
 private fun LazyListScope.sleepItems(nights: List<SleepNight>?) {
@@ -482,9 +600,10 @@ private fun WorkoutDetail(w: HealthStore.Workout, vm: HealthViewModel) {
         RouteSketch(route, stringResource(R.string.h_route))
         if (w.phoneGps) NoteText(stringResource(R.string.h_route_phone))
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (route.size > 1) FilledTonalButton(onClick = { vm.shareRoute(w.start, RouteExport.Format.GPX) }) { Text(stringResource(R.string.h_export_gpx)) }
         OutlinedButton(onClick = { vm.shareRoute(w.start, RouteExport.Format.TCX) }) { Text(stringResource(R.string.h_export_tcx)) }
+        OutlinedButton(onClick = { vm.shareRoute(w.start, RouteExport.Format.FIT) }) { Text(stringResource(R.string.h_export_fit)) }
     }
 }
 
@@ -600,6 +719,8 @@ private fun DataCard(vm: HealthViewModel) {
                 ),
             )
         }
+        FilledTonalButton(onClick = vm::shareCsv) { Text(stringResource(R.string.h_data_csv)) }
+        NoteText(stringResource(R.string.h_data_csv_note))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = vm::reparse) { Text(stringResource(R.string.h_data_reparse)) }
             OutlinedButton(onClick = vm::shareRawFiles) { Text(stringResource(R.string.h_data_share)) }

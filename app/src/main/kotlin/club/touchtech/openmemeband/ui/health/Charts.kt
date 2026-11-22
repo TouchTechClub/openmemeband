@@ -88,6 +88,58 @@ internal fun DayLineChart(
     }
 }
 
+/**
+ * One value per day, evenly spaced: dots joined by a line, with a gap where a day has no value.
+ * The y range is padded around the data so small changes (resting heart rate) stay visible.
+ */
+@Composable
+internal fun TrendLine(values: List<Int?>, description: String, color: Color = MaterialTheme.colorScheme.primary, minY: Int? = null, maxY: Int? = null) {
+    val grid = MaterialTheme.colorScheme.outlineVariant
+    Canvas(Modifier.fillMaxWidth().height(110.dp).semantics { contentDescription = description }) {
+        val present = values.filterNotNull()
+        if (present.isEmpty()) return@Canvas
+        val lo = (minY ?: (present.min() - 3)).toFloat()
+        val hi = (maxY ?: (present.max() + 3)).toFloat().let { if (it <= lo) lo + 1 else it }
+        repeat(3) { i ->
+            val y = size.height * i / 2f
+            drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+        }
+        val slot = size.width / values.size
+        fun x(i: Int) = slot * i + slot / 2
+        fun y(v: Int) = size.height - (v - lo) / (hi - lo) * size.height
+        val path = Path()
+        var previous: Int? = null
+        values.forEachIndexed { i, v ->
+            if (v == null) {
+                previous = null
+                return@forEachIndexed
+            }
+            if (previous == null) path.moveTo(x(i), y(v)) else path.lineTo(x(i), y(v))
+            previous = v
+        }
+        drawPath(path, color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        val dot = if (values.size > 14) 2.5.dp.toPx() else 4.dp.toPx()
+        values.forEachIndexed { i, v -> if (v != null) drawCircle(color, dot, Offset(x(i), y(v))) }
+    }
+}
+
+/** Labels under a per-day chart: every day for a week, a few dates for a month. */
+@Composable
+internal fun DayAxis(labels: List<String>) {
+    Row(Modifier.fillMaxWidth()) {
+        labels.forEach {
+            Text(
+                it,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
 /** A line over any x range (seconds), for workout heart rate. */
 @Composable
 internal fun SeriesChart(points: List<Pair<Long, Int>>, description: String, color: Color = MaterialTheme.colorScheme.error) {

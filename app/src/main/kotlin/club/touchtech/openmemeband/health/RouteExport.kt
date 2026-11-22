@@ -3,6 +3,7 @@ package club.touchtech.openmemeband.health
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import club.touchtech.openmemeband.protocol.fit.FitActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -14,22 +15,25 @@ import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/** GPX and TCX files for one workout, shared through the share sheet. */
+/** GPX, TCX and FIT files for one workout, shared through the share sheet. */
 object RouteExport {
     enum class Format(val extension: String, val mime: String) {
         GPX("gpx", "application/gpx+xml"),
         TCX("tcx", "application/vnd.garmin.tcx+xml"),
+        FIT("fit", "application/vnd.ant.fit"),
     }
 
     suspend fun share(context: Context, store: HealthStore, workoutStart: Long, format: Format) {
         val file = withContext(Dispatchers.IO) {
             val w = store.workout(workoutStart) ?: return@withContext null
-            val text = when (format) {
-                Format.GPX -> gpx(w, store.route(w.start), store.samples(w.start))
-                Format.TCX -> tcx(w, store.route(w.start), store.samples(w.start))
+            val route = store.route(w.start)
+            val samples = store.samples(w.start)
+            val bytes = when (format) {
+                Format.GPX -> gpx(w, route, samples).toByteArray()
+                Format.TCX -> tcx(w, route, samples).toByteArray()
+                Format.FIT -> fit(w, route, samples)
             }
-            val stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmm", Locale.ROOT).format(Instant.ofEpochSecond(w.start).atOffset(ZoneOffset.ofTotalSeconds(w.tz)))
-            File(sharedDir(context), "workout-$stamp.${format.extension}").apply { writeText(text) }
+            File(sharedDir(context), "workout-${stamp(w)}.${format.extension}").apply { writeBytes(bytes) }
         } ?: return
         shareFile(context, file, format.mime)
     }
@@ -50,9 +54,12 @@ object RouteExport {
         shareFile(context, file, "application/zip")
     }
 
-    private fun sharedDir(context: Context) = File(context.cacheDir, "shared").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+    private fun stamp(w: HealthStore.Workout) =
+        DateTimeFormatter.ofPattern("yyyyMMdd-HHmm", Locale.ROOT).format(Instant.ofEpochSecond(w.start).atOffset(ZoneOffset.ofTotalSeconds(w.tz)))
 
-    private fun shareFile(context: Context, file: File, mime: String) {
+    internal fun sharedDir(context: Context) = File(context.cacheDir, "shared").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+
+    internal fun shareFile(context: Context, file: File, mime: String) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         val send = Intent(Intent.ACTION_SEND)
             .setType(mime)
@@ -142,6 +149,57 @@ object RouteExport {
         appendLine("    </Activity>")
         appendLine("  </Activities>")
         appendLine("</TrainingCenterDatabase>")
+    }
+
+    /** FIT sport for a workout, from its GPX type. */
+    private fun fitSport(sport: Sports.Sport) = when (sport.gpxType) {
+        "running" -> 1
+        "cycling" -> 2
+        "swimming" -> 5
+        "walking" -> 11
+        "hiking" -> 17
+        else -> 0
+    }
+
+    /** A FIT activity: route points and heart-rate samples merged by time, distance accumulated along the route. */
+    internal fun fit(w: HealthStore.Workout, route: List<HealthStore.Point>, samples: List<HealthStore.Sample>): ByteArray {
+        val byTime = route.associateBy { it.time }
+        val sampleAt = samples.associateBy { it.time }
+        val times = (route.map { it.time } + samples.map { it.time }).distinct().sorted()
+        var distance = 0.0
+        var previous: HealthStore.Point? = null
+        val points = times.map { t ->
+            val p = byTime[t]
+            if (p != null) {
+                previous?.let { distance += metres(it, p) }
+                previous = p
+            }
+            val s = sampleAt[t]
+            FitActivity.Point(
+                time = t,
+                lat = p?.lat,
+                lon = p?.lon,
+                altitudeM = p?.alt,
+                heartRate = s?.hr ?: hrAt(samples, t),
+                distanceM = if (route.isNotEmpty()) distance else null,
+                speedMs = s?.speed,
+                cadence = s?.cadence,
+            )
+        }
+        val summary = FitActivity.Summary(
+            start = w.start,
+            end = w.end,
+            zoneOffsetSeconds = w.tz,
+            sport = fitSport(Sports.of(w)),
+            timerSeconds = w.durationS,
+            distanceM = w.distanceM?.toDouble() ?: distance.takeIf { it > 0 },
+            kcal = w.kcal,
+            avgHr = w.avgHr,
+            maxHr = w.maxHr,
+            ascentM = w.ascentM,
+            descentM = w.descentM,
+        )
+        return FitActivity.encode(summary, points)
     }
 
     /** Great-circle distance in metres. */
