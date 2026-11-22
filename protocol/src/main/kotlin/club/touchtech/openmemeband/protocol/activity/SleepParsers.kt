@@ -154,8 +154,9 @@ public object SleepParsers {
         val seriesStart = r.pos
         val notes = ArrayList<String>()
 
-        // Which bit holds the "HR series present" flag differs between the sources; take the reading that lines up.
-        val base = if (v >= 4) 3 else 2
+        // Which bit holds the "HR series present" flag isn't certain; take the reading that lines up.
+        // The finished flag, bed, wake (+ quality from v4, + five v5 header fields) each take a bit first.
+        val base = when { v >= 5 -> 8; v >= 4 -> 3; else -> 2 }
         val candidates = (listOf(base, base + 1) + (base + 2..base + 7)).distinct()
         var series: List<Series>? = null
         var packetsAt = -1
@@ -245,24 +246,29 @@ public object SleepParsers {
         return if (ok) out to r.pos else null
     }
 
+    /** Packet types that carry no payload: their length field holds flags, not a byte count. */
+    private val MARKERS = setOf(0x02, 0x03, 0x09, 0x0C, 0x0D, 0x0E, 0x0F, 0x12)
+
+    /** Reads packets from [from], skipping to the next magic when the bytes in between don't line up. */
     private fun packets(p: ByteArray, from: Int): List<Triple<Int, Long, ByteArray>> {
         val out = ArrayList<Triple<Int, Long, ByteArray>>()
-        var at = from
-        while (at + 17 <= p.size && (0 until 4).all { p[at + it] == MAGIC[it] }) {
+        var at = indexOf(p, MAGIC, from)
+        while (at >= 0 && at + 17 <= p.size) {
             val headerLength = Bytes.u8(p, at + 4).coerceAtLeast(17)
             val ts = Bytes.u32(p, at + 5) or (Bytes.u32(p, at + 9) shl 32)
             val type = Bytes.u8(p, at + 14)
-            val length = (Bytes.u8(p, at + 15) shl 8) or Bytes.u8(p, at + 16)
+            val length = if (type in MARKERS) 0 else (Bytes.u8(p, at + 15) shl 8) or Bytes.u8(p, at + 16)
             val start = at + headerLength
             if (start + length > p.size) break
             out += Triple(type, ts, p.copyOfRange(start, start + length))
-            at = start + length
+            val next = start + length
+            at = if (next + 4 <= p.size && (0 until 4).all { p[next + it] == MAGIC[it] }) next else indexOf(p, MAGIC, next)
         }
         return out
     }
 
     private fun indexOf(p: ByteArray, needle: ByteArray, from: Int): Int {
-        for (i in from..p.size - needle.size) if (needle.indices.all { p[i + it] == needle[it] }) return i
+        for (i in maxOf(from, 0)..p.size - needle.size) if (needle.indices.all { p[i + it] == needle[it] }) return i
         return -1
     }
 

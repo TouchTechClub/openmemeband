@@ -108,15 +108,7 @@ class ActivitySyncer(
             val queue = ids.sortedWith(FETCH_ORDER)
             _status.update { it.copy(step = "Fetching", total = queue.size) }
             for ((i, id) in queue.withIndex()) {
-                val file = fetch(id)
-                if (file != null) {
-                    store.putRaw(file)
-                    connection.send(ActivitySync.ack(file.id), "ack ${file.id.kind.label}")
-                    ingest.ingest(file)
-                    stored++
-                    filesOk++
-                    versionsSeen += "${file.id.kind.label} v${file.id.version}"
-                }
+                stored += fetch(id)
                 _status.update { it.copy(done = i + 1) }
             }
             if (stored > 0) store.notifyChanged()
@@ -142,28 +134,44 @@ class ActivitySyncer(
         ids
     }
 
-    /** Requests one file and waits for it, giving up after [FILE_TIMEOUT_MS] without a chunk. */
-    private suspend fun fetch(id: ActivityFileId): ActivityFile? {
-        if (!connection.send(ActivitySync.request(listOf(id)), "request ${id.kind.label}")) return null
+    /** Stores the raw file, then acks it (so the band may drop it), then parses it. */
+    private fun keep(file: ActivityFile) {
+        store.putRaw(file)
+        connection.send(ActivitySync.ack(file.id), "ack ${file.id.kind.label}")
+        ingest.ingest(file)
+        filesOk++
+        versionsSeen += "${file.id.kind.label} v${file.id.version}"
+    }
+
+    /**
+     * Requests one file and waits for it, giving up after [FILE_TIMEOUT_MS] without a chunk. Files the
+     * band sends that we didn't ask for (seen: a fresh details file right after acking the old one) are
+     * kept too, and the wait goes on. Returns how many files were stored.
+     */
+    private suspend fun fetch(id: ActivityFileId): Int {
+        if (!connection.send(ActivitySync.request(listOf(id)), "request ${id.kind.label}")) return 0
+        var kept = 0
         while (true) {
             val e = withTimeoutOrNull(FILE_TIMEOUT_MS) { inbox.receive() }
             when (e) {
                 null -> {
                     filesTimedOut++
                     LogBook.w("Activity: ${id.kind.label} v${id.version} timed out")
-                    return null
+                    return kept
                 }
                 is BandEvent.ActivityFileReceived -> {
                     val file = e.file
-                    if (file.id != id) LogBook.w("Activity: asked for ${id.key()}, got ${file.id.key()}")
                     LogBook.i("Activity: got ${file.id.kind.label} v${file.id.version}, ${file.raw.size} bytes")
                     if (file.raw[ActivityFile.SIZE_PREFIX - 1].toInt() != 0) LogBook.w("Activity: reserved byte not zero")
-                    return file
+                    keep(file)
+                    kept++
+                    if (file.id == id) return kept
+                    LogBook.w("Activity: asked for ${id.key()}, got ${file.id.key()}; still waiting")
                 }
                 is BandEvent.ActivityFileError -> {
                     filesBad++
                     LogBook.w("Activity: ${id.kind.label} dropped: ${e.reason}")
-                    return null
+                    return kept
                 }
                 else -> Unit // chunk progress resets the timeout; stray lists are ignored
             }

@@ -70,6 +70,8 @@ class SleepWorkoutParsersTest {
             write(1)
             le(1795212600, 4); le(1795239000, 4); write(80)
             le(60, 2); le(3, 2); le(1795212600, 4); write(60); write(58); write(0)
+            // a "fell asleep" marker: its length field is flags, and no payload follows
+            write(hex("FB FA FC FF 11")); le(1795212600, 8); write(0); write(0x02); write(0x01); write(0x05)
             // packet: magic, header 17, u64 ts, parity, type 0x11, BE length 4: light 30 min, deep 60 min
             write(hex("FB FA FC FF 11")); le(1795212600, 8); write(0); write(0x11); write(0); write(4)
             write(hex("10 1E 20 3C"))
