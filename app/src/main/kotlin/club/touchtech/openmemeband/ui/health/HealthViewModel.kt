@@ -156,6 +156,10 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun healthConnectGranted() = hub.healthConnect.granted()
 
+    fun exportAllHistory() {
+        viewModelScope.launch { _toast.value = hub.healthConnect.exportAll() }
+    }
+
     fun exportNow(full: Boolean = false) {
         viewModelScope.launch { _toast.value = hub.healthConnect.export(full) }
     }

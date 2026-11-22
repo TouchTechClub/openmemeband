@@ -74,6 +74,9 @@ public sealed interface Incoming {
     /** A workout running on the band: GPS request, status or live stats. */
     public data class Workout(val message: WorkoutMessage) : Incoming
 
+    /** 21/2: the band asks for the contact name behind a phone number. */
+    public data class ContactLookup(val number: String) : Incoming
+
     /** 2/42: 0 wrist, 1 clip, 2 necklace. */
     public data class WearingMode(val mode: Int) : Incoming
 
@@ -119,6 +122,11 @@ public sealed interface Incoming {
                 Alerts.TYPE_SYSTEM -> system(subtype, cmd.message(Alerts.F_COMMAND_SYSTEM))
                 Weather.TYPE -> weather(subtype, cmd.message(Weather.F_COMMAND), cmd.int(STATUS))
                 Music.TYPE -> music(subtype, cmd.message(Music.F_COMMAND))
+                Phonebook.TYPE -> if (subtype == Phonebook.SUB_LOOKUP) {
+                    cmd.message(Phonebook.F_COMMAND)?.string(Phonebook.F_NUMBER)?.let(::ContactLookup)
+                } else {
+                    null
+                }
                 DataUpload.TYPE -> if (subtype == DataUpload.SUB_UPLOAD) DataUpload.parseAck(cmd)?.let(::UploadAnswer) else null
                 TYPE_SCHEDULE -> when (subtype) {
                     SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)

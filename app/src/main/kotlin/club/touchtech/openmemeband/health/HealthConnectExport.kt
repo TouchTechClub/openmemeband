@@ -71,7 +71,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         val now = System.currentTimeMillis() / 1000
         val last = prefs.getLong("last", 0L) / 1000
         val from = if (full || last == 0L) now - FIRST_EXPORT_DAYS * 86_400 else last - 86_400
-        val result = runCatching { write(granted, from, now + 3600) }.getOrElse {
+        val result = runCatching { describe(write(granted, from, now + 3600)) }.getOrElse {
             LogBook.w("Health Connect export failed", it)
             "Failed: ${it.javaClass.simpleName}"
         }
@@ -82,7 +82,41 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         return result
     }
 
-    private suspend fun write(granted: Set<String>, from: Long, to: Long): String {
+    /**
+     * Sends everything the app holds, oldest first, two weeks at a time: for history imported from
+     * Mi Fitness, which the normal export (last export onwards) never reaches. Records carry stable ids,
+     * so anything already in Health Connect is updated, not doubled.
+     */
+    suspend fun exportAll(): String {
+        if (availability() != Availability.AVAILABLE) return "Health Connect isn't available"
+        val granted = granted()
+        if (granted.isEmpty()) return "No Health Connect permissions"
+        _status.value = _status.value.copy(running = true)
+        val now = System.currentTimeMillis() / 1000
+        val total = linkedMapOf<String, Int>()
+        val result = runCatching {
+            var from = store.earliest() ?: now
+            while (from < now + 3600) {
+                val to = from + WINDOW
+                write(granted, from, to).forEach { (k, v) -> total[k] = (total[k] ?: 0) + v }
+                from = to
+            }
+            describe(total)
+        }.getOrElse {
+            LogBook.w("Health Connect full export failed", it)
+            "Failed after ${describe(total)}: ${it.javaClass.simpleName}"
+        }
+        val stamp = System.currentTimeMillis()
+        prefs.edit().putLong("last", stamp).putString("result", result).apply()
+        _status.value = Status(stamp, result, running = false)
+        LogBook.i("Health Connect (all history): $result")
+        return result
+    }
+
+    private fun describe(counts: Map<String, Int>) =
+        if (counts.isEmpty()) "Nothing to export" else "Exported " + counts.entries.joinToString { "${it.value} ${it.key}" }
+
+    private suspend fun write(granted: Set<String>, from: Long, to: Long): Map<String, Int> {
         val version = System.currentTimeMillis()
         fun meta(id: String) = Metadata.autoRecorded(DEVICE, "omb-$id", version)
         fun can(kind: kotlin.reflect.KClass<out Record>) = HealthPermission.getWritePermission(kind) in granted
@@ -185,7 +219,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         }
         val client = client()
         records.chunked(CHUNK).forEach { client.insertRecords(it) }
-        return if (counts.isEmpty()) "Nothing to export" else "Exported " + counts.entries.joinToString { "${it.value} ${it.key}" }
+        return counts
     }
 
     private fun SleepStage.hc() = when (this) {
@@ -205,6 +239,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         private const val BUCKET = 900L
         private const val CHUNK = 1000
         private const val FIRST_EXPORT_DAYS = 30L
+        private const val WINDOW = 14 * 86_400L
         private val DEVICE = Device(Device.TYPE_FITNESS_BAND, "Xiaomi", "Smart Band 10")
 
         val PERMISSIONS: Set<String> = setOf(

@@ -655,6 +655,10 @@ private fun HealthConnectCard(vm: HealthViewModel) {
                         }
                     }) { Text(stringResource(if (granted.size < HealthConnectExport.PERMISSIONS.size) R.string.h_hc_permissions else R.string.h_hc_open)) }
                 }
+                if (granted.isNotEmpty()) {
+                    NoteText(stringResource(R.string.h_hc_export_all_note))
+                    OutlinedButton(onClick = { vm.exportAllHistory() }, enabled = !status.running) { Text(stringResource(R.string.h_hc_export_all)) }
+                }
             }
             HealthConnectExport.Availability.NEEDS_UPDATE, HealthConnectExport.Availability.UNAVAILABLE -> {
                 NoteText(stringResource(R.string.h_hc_missing))

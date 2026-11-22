@@ -46,6 +46,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val bandSettings = BandSettingsSync(connection, scope)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
     val health = HealthHub(context, connection, scope)
+    val calendar = CalendarFeed(context, connection, scope, current)
+    val contacts = BandContacts(context, connection, scope, current)
 
     private var holidayAsks = 0
 
@@ -88,6 +90,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         ContextCompat.registerReceiver(context, localeReceiver, IntentFilter(Intent.ACTION_LOCALE_CHANGED), ContextCompat.RECEIVER_EXPORTED)
         manager.addReporter(::report)
         health.start()
+        calendar.start()
+        contacts.start()
 
         scope.launch {
             connection.incoming.collect { event ->
@@ -105,6 +109,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { calls.onReady() }
                 runCatching { sendProfile() }
                 runCatching { syncLanguage() }
+                runCatching { calendar.onReady() }.onFailure { LogBook.w("Calendar sync failed", it) }
+                runCatching { contacts.onReady() }.onFailure { LogBook.w("Contacts sync failed", it) }
                 runCatching { health.onReady() }.onFailure { LogBook.w("Activity sync start failed", it) }
             }
         }
@@ -115,6 +121,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     bandSettings.onDisconnected()
                     icons.reset()
                     health.onDisconnected()
+                    calendar.onDisconnected()
+                    contacts.onDisconnected()
                 }
             }
         }
@@ -135,6 +143,12 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     }
 
     init {
+        scope.launch {
+            state.distinctUntilChangedBy { it.calendarOn }.drop(1).collect { calendar.refresh() }
+        }
+        scope.launch {
+            state.distinctUntilChangedBy { it.favouritesOn }.drop(1).collect { contacts.refresh() }
+        }
         scope.launch {
             // Profile edited in the app: send it right away.
             state.distinctUntilChangedBy { it.profile }.drop(1).collect { if (connection.isReady) sendProfile() }
@@ -163,11 +177,13 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec
             is Incoming.ScreenOnForNotifications -> LogBook.i("Band setting: $event")
             is Incoming.ActivityFileIds, is Incoming.Realtime, is Incoming.Workout -> health.onBand(event)
+            is Incoming.ContactLookup -> contacts.onBand(event)
         }
     }
 
     private fun report(): List<String> =
         notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + icons.report() + bandSettings.report() + health.report() +
+            calendar.report() + contacts.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",
                 "Profile saved: ${state.value.profile != null}; band language last sent: ${state.value.bandLanguage ?: "never"}",

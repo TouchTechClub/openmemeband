@@ -290,6 +290,16 @@
     <string name="hc_privacy_title">How OpenMemeBand uses health data</string>
     <string name="hc_privacy_body">OpenMemeBand copies the data your Xiaomi Smart Band records (steps, distance, calories, heart rate, blood oxygen, sleep and workouts, including workout routes) from the band to this phone, and, only if you turn it on, writes it into Health Connect so other apps you choose can use it.\n\nIt only writes to Health Connect; it never reads other apps\' health data. Nothing is uploaded to any server: the data stays in this app and in Health Connect on this phone. You can stop sharing at any time in Health Connect, and delete the app\'s copy from its Setup tab.</string>
     <!-- Health tab: synced data -->
+    <string name="feat_calendar_contacts_title">Calendar and contacts</string>
+    <string name="feat_calendar_on">Calendar on the band</string>
+    <string name="feat_calendar_on_sub">Your events for the next two weeks, with their reminders. Updated when your calendar changes.</string>
+    <string name="feat_favourites_on">Favourite contacts</string>
+    <string name="feat_favourites_on_sub">Your phone\'s starred contacts (up to 10) become the band\'s favourites. Turning this off leaves the band\'s list as it is.</string>
+    <string name="feat_favourites_none">No starred contacts with a phone number. Star some in your Contacts app.</string>
+    <plurals name="feat_favourites_count">
+        <item quantity="one">%1$d starred contact goes to the band.</item>
+        <item quantity="other">%1$d starred contacts go to the band (up to 10).</item>
+    </plurals>
     <string name="h_today">Today</string>
     <string name="h_yesterday">Yesterday</string>
     <string name="h_sleep">Sleep</string>
@@ -383,6 +393,8 @@
     <string name="h_hc_switch_sub">Steps, distance, calories, heart rate, SpO2, sleep and workouts, after each sync. Nothing is read back.</string>
     <string name="h_hc_partial">%1$d of %2$d kinds allowed; the others are skipped.</string>
     <string name="h_hc_export">Export now</string>
+    <string name="h_hc_export_all">Send all history</string>
+    <string name="h_hc_export_all_note">Normal exports send what\'s new since the last one. "Send all history" also sends older data, such as an import from Mi Fitness. Nothing gets doubled.</string>
     <string name="h_hc_permissions">Permissions</string>
     <string name="h_hc_open">Open Health Connect</string>
     <string name="h_hc_missing">Health Connect isn\'t available on this phone.</string>

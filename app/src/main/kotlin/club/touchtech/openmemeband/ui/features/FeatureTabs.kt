@@ -32,6 +32,9 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.res.pluralStringResource
+import club.touchtech.openmemeband.features.FeatureState
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -304,9 +307,50 @@ fun AlertsTab(padding: PaddingValues, viewModel: FeaturesViewModel = viewModel()
                 }
             }
         }
+        item { CalendarContactsCard(viewModel, s, tick) }
     }
 
     if (showPicker) AppPickerDialog(viewModel, s.allowedApps) { showPicker = false }
+}
+
+/** Calendar events and starred contacts on the band. */
+@Composable
+private fun CalendarContactsCard(viewModel: FeaturesViewModel, s: FeatureState, tick: Int) {
+    val context = LocalContext.current
+    val calendarGranted = remember(tick) { context.granted(Manifest.permission.READ_CALENDAR) }
+    val contactsGranted = remember(tick) { context.granted(Manifest.permission.READ_CONTACTS) }
+    val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) viewModel.update { it.copy(calendarOn = true) }
+    }
+    val contactsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) viewModel.update { it.copy(favouritesOn = true) }
+    }
+    val starred by produceState<Int?>(null, tick, s.favouritesOn, contactsGranted) { value = viewModel.starredCount() }
+    SectionCard(stringResource(R.string.feat_calendar_contacts_title)) {
+        SwitchRow(
+            stringResource(R.string.feat_calendar_on),
+            stringResource(R.string.feat_calendar_on_sub),
+            checked = s.calendarOn && calendarGranted,
+        ) { on ->
+            if (on && !calendarGranted) calendarPermission.launch(Manifest.permission.READ_CALENDAR) else viewModel.update { it.copy(calendarOn = on) }
+        }
+        HorizontalDivider()
+        SwitchRow(
+            stringResource(R.string.feat_favourites_on),
+            stringResource(R.string.feat_favourites_on_sub),
+            checked = s.favouritesOn && contactsGranted,
+        ) { on ->
+            if (on && !contactsGranted) contactsPermission.launch(Manifest.permission.READ_CONTACTS) else viewModel.update { it.copy(favouritesOn = on) }
+        }
+        if (s.favouritesOn && contactsGranted) {
+            starred?.let { n ->
+                NoteText(
+                    if (n == 0) stringResource(R.string.feat_favourites_none) else pluralStringResource(R.plurals.feat_favourites_count, n, n),
+                    error = n == 0,
+                )
+            }
+        }
+    }
 }
 
 @Composable

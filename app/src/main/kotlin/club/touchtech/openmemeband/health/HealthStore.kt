@@ -198,6 +198,13 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
+    /** The oldest time anything was recorded, or null when the store is empty. */
+    fun earliest(): Long? = readableDatabase.rawQuery(
+        "SELECT MIN(t) FROM (SELECT MIN(ts) AS t FROM minutes UNION ALL SELECT MIN(start) FROM sleep UNION ALL SELECT MIN(start) FROM workouts " +
+            "UNION ALL SELECT MIN(ts) FROM manual UNION ALL SELECT MIN(ts) FROM summaries)",
+        null,
+    ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+
     fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route").associateWith { t ->
         readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
     }

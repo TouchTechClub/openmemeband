@@ -36,6 +36,10 @@ data class FeatureState(
     val profile: UserProfile? = null,
     /** The language code last sent to the band, so it's re-sent only when the phone's changes. */
     val bandLanguage: String? = null,
+    /** Upcoming calendar events go to the band. */
+    val calendarOn: Boolean = false,
+    /** The phone's starred contacts become the band's favourites. */
+    val favouritesOn: Boolean = false,
 )
 
 private val Context.featureStore: DataStore<Preferences> by preferencesDataStore(name = "features")
@@ -63,6 +67,8 @@ class FeatureSettings(private val context: Context) {
             p[FAHRENHEIT] = new.fahrenheit
             if (new.profile != null) p[PROFILE] = encodeProfile(new.profile) else p.remove(PROFILE)
             if (new.bandLanguage != null) p[BAND_LANGUAGE] = new.bandLanguage else p.remove(BAND_LANGUAGE)
+            p[CALENDAR] = new.calendarOn
+            p[FAVOURITES] = new.favouritesOn
         }
     }
 
@@ -80,6 +86,8 @@ class FeatureSettings(private val context: Context) {
         fahrenheit = p[FAHRENHEIT] == true,
         profile = p[PROFILE]?.let(::decodeProfile),
         bandLanguage = p[BAND_LANGUAGE],
+        calendarOn = p[CALENDAR] == true,
+        favouritesOn = p[FAVOURITES] == true,
     )
 
     private fun encodeProfile(u: UserProfile) = listOf(
@@ -112,6 +120,8 @@ class FeatureSettings(private val context: Context) {
 
     private companion object {
         val NOTIFICATIONS = booleanPreferencesKey("notifications")
+        val CALENDAR = booleanPreferencesKey("calendar")
+        val FAVOURITES = booleanPreferencesKey("favourite_contacts")
         val ALLOWED = stringSetPreferencesKey("allowed_apps")
         val SKIP_SCREEN_ON = booleanPreferencesKey("skip_screen_on")
         val DISMISS_ON_PHONE = booleanPreferencesKey("dismiss_on_phone")
