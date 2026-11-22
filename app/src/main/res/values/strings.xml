@@ -195,7 +195,7 @@
     <string name="fa_remove">Remove</string>
     <string name="fa_install_face">Install face from file</string>
     <string name="fa_install_app">Install app from file</string>
-    <string name="fa_note">Faces are .bin files made for the Band 10; apps are .rpk files. Keep the band on the charger or above 20% for big files.</string>
+    <string name="fa_note">Faces are .bin files made for the Band 10; apps are .rpk files. Keep the band charged above a fifth for big files.</string>
     <string name="fa_delete_face_q">Delete the face \"%1$s\" from the band?</string>
     <string name="fa_remove_app_q">Remove \"%1$s\" from the band?</string>
     <string name="wc_title">World clocks</string>
