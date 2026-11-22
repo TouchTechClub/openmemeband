@@ -121,11 +121,12 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             }
         }
 
-    /** Streams every row of a derived table, oldest first, for the CSV export. */
-    fun dump(table: String, orderBy: String, row: (columns: Array<String>, Cursor) -> Unit) {
+    /** Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty. */
+    fun dump(table: String, orderBy: String, header: (columns: Array<String>) -> Unit, row: (Cursor) -> Unit) {
         require(table in EXPORT_TABLES)
         readableDatabase.rawQuery("SELECT * FROM $table ORDER BY $orderBy", null).use { c ->
-            while (c.moveToNext()) row(c.columnNames, c)
+            header(c.columnNames)
+            while (c.moveToNext()) row(c)
         }
     }
 
