@@ -127,11 +127,17 @@ class BandFiles(
     }
 
     fun installFace(uri: Uri) = job("Reading the file") {
-        val data = read(uri)
+        var data = read(uri)
         val file = BandFilesFormat.face(data)
         LogBook.i("Face file: ${data.size} bytes, format ${file?.format ?: "unknown"}, has id ${file?.id != null}, header ${BandFilesFormat.header(data)}")
         if (file == null) throw Stop("This isn't a watch face file the band knows")
-        val id = file.id ?: throw Stop("This face file has no face ID (newer format), so it can't be installed yet")
+        var id = file.id ?: throw Stop("This face file has no face ID (newer format), so it can't be installed yet")
+        if (BandFilesFormat.isPlaceholderId(id)) {
+            // An all-zero ID would clash with any other face that has one; give this copy its own.
+            id = BandFilesFormat.randomId(id.length)
+            data = BandFilesFormat.withId(data, id)
+            LogBook.i("Face file had a placeholder ID; gave it a new ${id.length}-digit one")
+        }
 
         _job.value = FileJob.Working("Asking the band")
         val prep = request(Watchfaces.prepare(id, data.size), "watch face install request", SHORT_MS) { it as? Incoming.FacePrepared }

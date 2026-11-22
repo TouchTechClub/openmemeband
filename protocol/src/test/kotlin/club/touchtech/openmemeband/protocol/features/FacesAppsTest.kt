@@ -32,6 +32,21 @@ class FacesAppsTest {
     }
 
     @Test
+    fun `placeholder ids are replaced in place`() {
+        val data = ByteArray(0x200)
+        data[0] = 0x5A
+        data[1] = 0xA5.toByte()
+        put(data, 0x28, "000000000000")
+        put(data, 0x68, "Pill")
+        assertEquals(true, BandFilesFormat.isPlaceholderId(BandFilesFormat.face(data)!!.id!!))
+        val id = BandFilesFormat.randomId(12, java.util.Random(1))
+        assertEquals(12, id.length)
+        val copy = BandFilesFormat.withId(data, id)
+        assertEquals(FaceFile("5AA5", id, "Pill"), BandFilesFormat.face(copy))
+        assertEquals(data.size, copy.size)
+    }
+
+    @Test
     fun `v3 face file has a name but no id`() {
         val data = ByteArray(120)
         byteArrayOf(0, 0, 6, 7, 0, 2, 0, 1).copyInto(data)

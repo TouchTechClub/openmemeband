@@ -116,7 +116,7 @@ public object BandFilesFormat {
     /** Reads a face file's header; null when it's neither known format. */
     public fun face(data: ByteArray): FaceFile? {
         if (data.size >= 0x80 && data[0] == 0x5A.toByte() && data[1] == 0xA5.toByte()) {
-            val id = cString(data, 0x28, 0x40)?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+            val id = cString(data, ID_AT, 0x40)?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
             val name = if (data.copyOfRange(0x68, 0x6C).all { it == 0xFF.toByte() }) localisedName(data) else cString(data, 0x68, 0x40)
             return FaceFile("5AA5", id, name)
         }
@@ -127,6 +127,24 @@ public object BandFilesFormat {
         }
         return null
     }
+
+    /** True for a placeholder ID like "000000000000", which would clash with any other face that has one. */
+    public fun isPlaceholderId(id: String): Boolean = id.all { it == '0' }
+
+    /**
+     * A copy of a 5AA5 face with its ID at 0x28 replaced by [newId] (digits, same length as the old one,
+     * so the name and everything after stay where they are). Whether the band accepts a rewritten ID is
+     * unconfirmed (spec-face-rpk-formats.md).
+     */
+    public fun withId(data: ByteArray, newId: String): ByteArray {
+        val old = face(data)?.id ?: throw IllegalArgumentException("Not a face with an ID")
+        require(newId.length == old.length && newId.all(Char::isDigit)) { "The new ID must be ${old.length} digits" }
+        return data.copyOf().also { newId.toByteArray(Charsets.US_ASCII).copyInto(it, ID_AT) }
+    }
+
+    /** A random [length]-digit ID that doesn't start with 0. */
+    public fun randomId(length: Int, random: java.util.Random = java.security.SecureRandom()): String =
+        (1 + random.nextInt(9)).toString() + (1 until length).joinToString("") { random.nextInt(10).toString() }
 
     /** Reads manifest.json from an .rpk (a zip); null when it isn't one or lacks the required keys. */
     public fun app(data: ByteArray): AppFile? = runCatching {
@@ -172,4 +190,5 @@ public object BandFilesFormat {
         (d[at].toInt() and 0xFF) or ((d[at + 1].toInt() and 0xFF) shl 8) or ((d[at + 2].toInt() and 0xFF) shl 16) or ((d[at + 3].toInt() and 0xFF) shl 24)
 
     private val V3_MAGIC = byteArrayOf(0, 0, 6, 7, 0, 2, 0, 1)
+    private const val ID_AT = 0x28
 }
