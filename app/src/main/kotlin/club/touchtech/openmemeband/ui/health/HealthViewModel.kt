@@ -169,6 +169,13 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    val importState = hub.importer.state
+
+    /** Imports a Mi Fitness export; then sends recent data to Health Connect if that is on. */
+    fun importMiFitness(uris: List<android.net.Uri>, password: CharArray) {
+        hub.importer.start(uris, password) { if (hub.healthConnect.enabled) hub.healthConnect.export() }
+    }
+
     fun shareCsv() {
         viewModelScope.launch {
             runCatching { CsvExport.share(getApplication(), store) }.onFailure {

@@ -9,10 +9,12 @@ internal object SportCodes {
 
     private val NAMED: Map<Int, Sports.Sport> = mapOf(
         1 to s("Outdoor run", E.EXERCISE_TYPE_RUNNING, "running", "Running", true),
-        2 to s("Walk", E.EXERCISE_TYPE_WALKING, "walking", "Other", true),
-        3 to s("Hike", E.EXERCISE_TYPE_HIKING, "hiking", "Other", true),
-        4 to s("Trekking", E.EXERCISE_TYPE_HIKING, "hiking", "Other", true),
-        5 to s("Trail run", E.EXERCISE_TYPE_RUNNING, "running", "Running", true),
+        2 to s("Outdoor walk", E.EXERCISE_TYPE_WALKING, "walking", "Other", true),
+        // 3, 4, 5 and 15 use the names a Mi Fitness data export shows
+        // (spec-mi-fitness-export.md §6.3).
+        3 to s("Indoor run", E.EXERCISE_TYPE_RUNNING_TREADMILL, "running", "Running"),
+        4 to s("Mountaineering", E.EXERCISE_TYPE_HIKING, "hiking", "Other", true),
+        5 to s("Cross-country hike", E.EXERCISE_TYPE_HIKING, "hiking", "Other", true),
         6 to s("Outdoor cycling", E.EXERCISE_TYPE_BIKING, "cycling", "Biking", true),
         7 to s("Indoor cycling", E.EXERCISE_TYPE_BIKING_STATIONARY, "cycling", "Biking"),
         8 to s("Freestyle"),
@@ -22,7 +24,7 @@ internal object SportCodes {
         12 to s("Yoga", E.EXERCISE_TYPE_YOGA),
         13 to s("Rowing machine", E.EXERCISE_TYPE_ROWING_MACHINE),
         14 to s("Jump rope"),
-        15 to s("Outdoor walk", E.EXERCISE_TYPE_WALKING, "walking", "Other", true),
+        15 to s("Hike", E.EXERCISE_TYPE_HIKING, "hiking", "Other", true),
         16 to s("HIIT", E.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING),
         17 to s("Triathlon", outdoor = true),
         100 to s("Sailing", E.EXERCISE_TYPE_SAILING, outdoor = true),

@@ -11,6 +11,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -55,6 +58,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.HealthConnectClient
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -140,6 +145,7 @@ fun HealthTab(padding: PaddingValues, vm: HealthViewModel = viewModel(), feature
                 item { HealthConnectCard(vm) }
                 item { PhoneGpsCard(vm) }
                 item { DataCard(vm) }
+                item { ImportCard(vm) }
                 healthSettings(connected, unsupported, features)
             }
         }
@@ -725,5 +731,59 @@ private fun DataCard(vm: HealthViewModel) {
             OutlinedButton(onClick = vm::reparse) { Text(stringResource(R.string.h_data_reparse)) }
             OutlinedButton(onClick = vm::shareRawFiles) { Text(stringResource(R.string.h_data_share)) }
         }
+    }
+}
+
+@Composable
+private fun ImportCard(vm: HealthViewModel) {
+    val state by vm.importState.collectAsStateWithLifecycle()
+    var picked by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var password by remember { mutableStateOf("") }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        picked = uris
+    }
+    SectionCard(stringResource(R.string.h_import_title)) {
+        NoteText(stringResource(R.string.h_import_body))
+        when {
+            state.running -> {
+                Text(state.step ?: "", style = MaterialTheme.typography.bodyMedium)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                NoteText(stringResource(R.string.h_import_progress, state.records))
+            }
+            else -> {
+                state.result?.let { NoteText(it) }
+                state.error?.let { NoteText(it, error = true) }
+                FilledTonalButton(onClick = {
+                    launcher.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream", "text/csv", "text/comma-separated-values"))
+                }) { Text(stringResource(R.string.h_import_choose)) }
+            }
+        }
+    }
+    if (picked.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { picked = emptyList(); password = "" },
+            title = { Text(stringResource(R.string.h_import_password_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.h_import_password_body), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.h_import_password)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.importMiFitness(picked, password.toCharArray())
+                    picked = emptyList()
+                    password = ""
+                }) { Text(stringResource(R.string.h_import_start)) }
+            },
+            dismissButton = { TextButton(onClick = { picked = emptyList(); password = "" }) { Text(stringResource(android.R.string.cancel)) } },
+        )
     }
 }

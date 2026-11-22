@@ -21,6 +21,7 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
         if (healthConnect.enabled && stored > 0) healthConnect.export()
     }
     val gps = PhoneGps(context, connection, scope, store) { syncer.sync(background = true) }
+    val importer = MiFitnessImport(context, store, scope)
 
     private val _live = MutableStateFlow<RealtimeStats?>(null)
 

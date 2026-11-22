@@ -368,6 +368,14 @@
     <string name="h_goal_days">Goal met</string>
     <string name="h_per_night">Per night</string>
     <string name="h_nights">Nights</string>
+    <string name="h_import_title">Import from Mi Fitness</string>
+    <string name="h_import_body">Fills in history the band no longer has. Ask Xiaomi for a copy of your data at account.xiaomi.com → Privacy → Manage your data → Mi Fitness. You get one or more zips and a password by email. Pick the zips here; everything is read on this phone. Data synced from the band always wins over imported data. Routes aren\'t imported: the export only links to them on Xiaomi\'s servers.</string>
+    <string name="h_import_choose">Choose export files</string>
+    <string name="h_import_progress">%1$d records so far</string>
+    <string name="h_import_password_title">Export password</string>
+    <string name="h_import_password_body">The password from Xiaomi\'s email. It\'s used for this import only and isn\'t saved. Leave it empty for CSV files you already unzipped.</string>
+    <string name="h_import_password">Password</string>
+    <string name="h_import_start">Import</string>
     <string name="h_data_csv">Export as CSV</string>
     <string name="h_data_csv_note">A zip with one spreadsheet per kind of data: daily totals, every minute, sleep, workouts and routes.</string>
     <string name="h_hc_title">Health Connect</string>

@@ -110,7 +110,7 @@ public object SleepParsers {
         return out.sortedBy { it.first }
     }
 
-    private fun nightStage(code: Int): SleepStage = when (code) {
+    internal fun nightStage(code: Int): SleepStage = when (code) {
         0 -> SleepStage.OUT_OF_BED
         2 -> SleepStage.DEEP
         3 -> SleepStage.LIGHT

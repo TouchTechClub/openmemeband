@@ -12,6 +12,7 @@ import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
 import club.touchtech.openmemeband.protocol.activity.SleepStage
+import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -120,6 +121,73 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 RawInfo(f.id.key(), f.id.kind.label, f.id.version, f.raw.size, it.getInt(1), it.getStringOrNull(2))
             }
         }
+
+    /**
+     * Writes imported history in one transaction. Band data always wins: imported values only fill
+     * fields that are empty, except step-like counts, where the larger number is kept.
+     */
+    fun importBatch(block: (ImportWriter) -> Unit) = tx { db -> block(ImportWriter(db)) }
+
+    inner class ImportWriter internal constructor(private val db: SQLiteDatabase) {
+        private val minuteInsert = db.compileStatement("INSERT OR IGNORE INTO minutes (ts, tz) VALUES (?, ?)")
+        private val minuteUpdate = db.compileStatement(
+            "UPDATE minutes SET steps = COALESCE(MAX(steps, ?2), steps, ?2), distance = COALESCE(MAX(distance, ?3), distance, ?3), " +
+                "active_kcal = COALESCE(MAX(active_kcal, ?4), active_kcal, ?4), hr = COALESCE(hr, ?5), spo2 = COALESCE(spo2, ?6), " +
+                "stress = COALESCE(stress, ?7) WHERE ts = ?1",
+        )
+        private val dayInsert = db.compileStatement("INSERT OR IGNORE INTO summaries (ts, tz) VALUES (?, ?)")
+        private val dayUpdate = db.compileStatement(
+            "UPDATE summaries SET steps = COALESCE(MAX(steps, ?2), steps, ?2), active_kcal = COALESCE(MAX(active_kcal, ?3), active_kcal, ?3), " +
+                "resting_hr = COALESCE(resting_hr, ?4), avg_hr = COALESCE(avg_hr, ?5), min_hr = COALESCE(min_hr, ?6), max_hr = COALESCE(max_hr, ?7), " +
+                "avg_stress = COALESCE(avg_stress, ?8), min_stress = COALESCE(min_stress, ?9), max_stress = COALESCE(max_stress, ?10), " +
+                "avg_spo2 = COALESCE(avg_spo2, ?11), min_spo2 = COALESCE(min_spo2, ?12), max_spo2 = COALESCE(max_spo2, ?13), " +
+                "standing_mask = COALESCE(standing_mask, ?14) WHERE ts = ?1",
+        )
+        private val manualInsert = db.compileStatement("INSERT OR IGNORE INTO manual (ts, kind, value, value2) VALUES (?, ?, ?, NULL)")
+
+        private fun android.database.sqlite.SQLiteStatement.bind(i: Int, v: Int?) = if (v == null) bindNull(i) else bindLong(i, v.toLong())
+
+        fun minute(ts: Long, tz: Int, steps: Int?, distance: Int?, kcal: Int?, hr: Int?, spo2: Int?, stress: Int?) {
+            minuteInsert.bindLong(1, ts)
+            minuteInsert.bindLong(2, tz.toLong())
+            minuteInsert.executeInsert()
+            minuteUpdate.bindLong(1, ts)
+            minuteUpdate.bind(2, steps)
+            minuteUpdate.bind(3, distance)
+            minuteUpdate.bind(4, kcal)
+            minuteUpdate.bind(5, hr)
+            minuteUpdate.bind(6, spo2)
+            minuteUpdate.bind(7, stress)
+            minuteUpdate.executeUpdateDelete()
+        }
+
+        /** [ts] is local midnight, like the band's own daily summaries. */
+        fun day(ts: Long, tz: Int, values: List<Int?>) {
+            require(values.size == 13)
+            dayInsert.bindLong(1, ts)
+            dayInsert.bindLong(2, tz.toLong())
+            dayInsert.executeInsert()
+            dayUpdate.bindLong(1, ts)
+            values.forEachIndexed { i, v -> dayUpdate.bind(i + 2, v) }
+            dayUpdate.executeUpdateDelete()
+        }
+
+        fun manual(ts: Long, kind: ManualKind, value: Int) {
+            manualInsert.bindLong(1, ts)
+            manualInsert.bindLong(2, kind.ordinal.toLong())
+            manualInsert.bindLong(3, value.toLong())
+            manualInsert.executeInsert()
+        }
+
+        /** Adds a workout unless one already covers that time. Returns whether it was added. */
+        fun workout(w: Workout): Boolean {
+            val taken = db.rawQuery("SELECT 1 FROM workouts WHERE start < ? AND end_ts > ? LIMIT 1", arrayOf(w.end.toString(), w.start.toString())).use { it.moveToFirst() }
+            if (!taken) putWorkout(w, IMPORT_FILE)
+            return !taken
+        }
+
+        fun sleep(s: Sleep, stages: List<Stage>) = putSleep(s, stages, IMPORT_FILE)
+    }
 
     /** Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty. */
     fun dump(table: String, orderBy: String, header: (columns: Array<String>) -> Unit, row: (Cursor) -> Unit) {
@@ -522,6 +590,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     private fun rank(source: Int) = when (source) {
         3 -> 3
         2 -> 2
+        MiFitnessExport.SLEEP_SOURCE -> 0
         else -> 1
     }
 
@@ -542,6 +611,9 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             "min_hr, steps, avg_pace_s, avg_cadence, ascent_m, descent_m, load, effect, phone_gps"
 
         @Volatile private var instance: HealthStore? = null
+
+        /** The `file` value on sleeps and workouts that came from a Mi Fitness export. */
+        const val IMPORT_FILE = "mifitness-export"
 
         val EXPORT_TABLES = setOf("summaries", "minutes", "manual", "sleep", "sleep_stages", "workouts", "workout_samples", "route")
 
