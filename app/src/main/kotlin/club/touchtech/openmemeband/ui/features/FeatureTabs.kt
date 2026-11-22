@@ -154,6 +154,9 @@ fun LazyListScope.bandExtras(state: SetupUiState) {
     if (state.band == null || state.savedKey == null) return
     item { FindCard(connected = state.link is LinkState.Connected) }
     item { AlarmsCard(connected = state.link is LinkState.Connected) }
+    item { RemindersCard(connected = state.link is LinkState.Connected) }
+    item { WorldClocksCard(connected = state.link is LinkState.Connected) }
+    item { FacesAppsCard(connected = state.link is LinkState.Connected) }
     item { DisplayCard(connected = state.link is LinkState.Connected) }
 }
 

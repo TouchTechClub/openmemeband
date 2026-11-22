@@ -43,8 +43,10 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val weather = WeatherFeed(connection, scope, current)
     val music = MusicControl(context, connection, current)
     val alarms = BandAlarms(connection)
+    val schedule = BandSchedule(connection)
     val bandSettings = BandSettingsSync(connection, scope)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
+    val files = BandFiles(context, connection, scope) { icons.busy }
     val health = HealthHub(context, connection, scope)
     val calendar = CalendarFeed(context, connection, scope, current)
     val contacts = BandContacts(context, connection, scope, current)
@@ -105,6 +107,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { weather.onReady() }.onFailure { LogBook.w("Weather setup failed", it) }
                 runCatching { find.sendSilentMode() }
                 runCatching { alarms.refresh() }
+                runCatching { schedule.refresh() }
+                runCatching { files.refresh() }
                 runCatching { bandSettings.refreshAll() }
                 runCatching { calls.onReady() }
                 runCatching { sendProfile() }
@@ -118,6 +122,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             manager.link.collect {
                 if (it !is LinkState.Connected) {
                     alarms.onDisconnected()
+                    schedule.onDisconnected()
+                    files.onDisconnected()
                     bandSettings.onDisconnected()
                     icons.reset()
                     health.onDisconnected()
@@ -162,13 +168,20 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     private fun dispatch(event: Incoming) {
         when (event) {
             is Incoming.DismissedOnBand, is Incoming.OpenOnPhone -> notifications.onBand(event)
-            is Incoming.IconQuery, is Incoming.IconRequest, is Incoming.UploadAnswer -> icons.onBand(event)
+            is Incoming.UploadAnswer -> if (files.awaitingUploadAnswer) files.onBand(event) else icons.onBand(event)
+            is Incoming.IconRequest -> if (files.busy) LogBook.i("Skipped an icon request during a face/app upload") else icons.onBand(event)
+            is Incoming.IconQuery -> icons.onBand(event)
+            Incoming.UploadCancelled, is Incoming.FaceList, is Incoming.FaceAnswer, is Incoming.FacePrepared, is Incoming.FaceInstalled,
+            is Incoming.AppList, is Incoming.AppPrepared, is Incoming.AppChanged -> files.onBand(event)
             Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply, is Incoming.CannedReplies -> calls.onBand(event)
             Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet, is Incoming.WearingMode ->
                 find.onBand(event)
             is Incoming.WeatherRequest, is Incoming.WeatherLocations -> weather.onBand(event)
             Incoming.MusicRequest, is Incoming.MediaButton -> music.onBand(event)
             is Incoming.AlarmList, is Incoming.AlarmsChanged -> alarms.onBand(event)
+            is Incoming.WorldClockList, is Incoming.WorldClocksChanged, is Incoming.ReminderList, is Incoming.RemindersChanged ->
+                schedule.onBand(event)
+            is Incoming.Ignored -> Unit // read and left unanswered on purpose, see the specs
             is Incoming.Setting -> bandSettings.onBand(event)
             is Incoming.Ack -> {
                 bandSettings.onBand(event)
@@ -182,7 +195,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     }
 
     private fun report(): List<String> =
-        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + icons.report() + bandSettings.report() + health.report() +
+        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandSettings.report() + health.report() +
             calendar.report() + contacts.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",

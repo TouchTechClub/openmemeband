@@ -1,0 +1,318 @@
+code	iana_zone	english_name
+C1	Africa/Abidjan	Abidjan
+C312	Asia/Dubai	Abu Dhabi
+C2	Africa/Accra	Accra
+C3	Africa/Addis_Ababa	Addis Ababa
+C143	Australia/Adelaide	Adelaide
+C309	Asia/Aden	Aden
+C101	Asia/Aqtau	Aktau
+C296	America/Anchorage	Alaska
+C239	America/Denver	Albuquerque
+C4	Africa/Algiers	Algiers
+C98	Asia/Almaty	Almaty
+C99	Asia/Amman	Amman
+C156	Europe/Amsterdam	Amsterdam
+C100	Asia/Anadyr	Anadyr
+C29	America/Anchorage	Anchorage
+C157	Europe/Andorra	Andorra la Vella
+C263	Europe/Istanbul	Ankara
+C269	America/Detroit	Ann Arbor
+C310	Indian/Antananarivo	Antananarivo
+C210	America/Antigua	Antigua
+C31	America/Aruba	Aruba
+C32	America/Asuncion	Asunción
+C305	Europe/Athens	Athens
+C242	America/New_York	Atlanta
+C202	Pacific/Auckland	Auckland
+C211	America/Chicago	Austin
+C102	Asia/Baghdad	Baghdad
+C103	Asia/Bahrain	Bahrain
+C104	Asia/Baku	Baku
+C234	America/New_York	Baltimore
+C105	Asia/Bangkok	Bangkok
+C33	America/Barbados	Barbados
+C258	Europe/Madrid	Barcelona
+C252	Asia/Shanghai	Beijing
+C106	Asia/Beirut	Beirut
+C159	Europe/London	Belfast
+C160	Europe/Belgrade	Belgrade
+C34	America/Belize	Belize City
+C277	America/Sao_Paulo	Belo Horizonte
+C264	Asia/Kolkata	Bengaluru
+C161	Europe/Berlin	Berlin
+C138	Atlantic/Bermuda	Bermuda
+C78	America/North_Dakota/Beulah	Beulah
+C250	America/Los_Angeles	Black Rock City
+C5	Africa/Blantyre	Blantyre
+C35	America/Bogota	Bogotá
+C212	America/New_York	Boston
+C270	America/Denver	Boulder
+C265	America/Sao_Paulo	Brasília
+C162	Europe/Bratislava	Bratislava
+C6	Africa/Brazzaville	Brazzaville
+C144	Australia/Brisbane	Brisbane
+C163	Europe/Brussels	Brussels
+C164	Europe/Bucharest	Bucharest
+C165	Europe/Budapest	Budapest
+C36	America/Argentina/Buenos_Aires	Buenos Aires
+C7	Africa/Cairo	Cairo
+C213	America/Edmonton	Calgary
+C271	Europe/London	Cambridge
+C139	Atlantic/Canary	Canary Islands
+C145	Australia/Sydney	Canberra
+C37	America/Cancun	Cancún
+C266	Africa/Johannesburg	Cape Town
+C140	Atlantic/Cape_Verde	Cape Verde
+C38	America/Caracas	Caracas
+C8	Africa/Casablanca	Casablanca
+C39	America/Cayman	Cayman Islands
+C79	America/North_Dakota/Center	Center
+C40	America/Chicago	Chicago
+C281	America/Chihuahua	Chihuahua
+C166	Europe/Chisinau	Chisinau
+C318	Asia/Chita	Chita
+C247	America/New_York	Cincinnati
+C243	America/New_York	Cleveland
+C280	Asia/Colombo	Colombo
+C214	America/New_York	Columbus
+C9	Africa/Conakry	Conakry
+C167	Europe/Copenhagen	Copenhagen
+C41	America/Costa_Rica	Costa Rica
+C42	America/Curacao	Curaçao
+C10	Africa/Dakar	Dakar
+C215	America/Chicago	Dallas
+C108	Asia/Damascus	Damascus
+C11	Africa/Dar_es_Salaam	Dar es Salaam
+C146	Australia/Darwin	Darwin
+C43	America/Dawson_Creek	Dawson Creek
+C254	Asia/Kolkata	Delhi
+C44	America/Denver	Denver
+C45	America/Detroit	Detroit
+C109	Asia/Dhaka	Dhaka
+C12	Africa/Djibouti	Djibouti
+C251	Asia/Qatar	Doha
+C46	America/Santo_Domingo	Dominican Republic
+C110	Asia/Dubai	Dubai
+C168	Europe/Dublin	Dublin
+C155	Pacific/Easter	Easter Island
+C47	America/Edmonton	Edmonton
+C48	America/El_Salvador	El Salvador
+C203	Pacific/Fiji	Fiji
+C49	America/Fortaleza	Fortaleza
+C261	Europe/Berlin	Frankfurt am Main
+C13	Africa/Freetown	Freetown
+C14	Africa/Gaborone	Gaborone
+C111	Asia/Gaza	Gaza
+C302	Europe/Zurich	Geneva
+C169	Europe/Gibraltar	Gibraltar
+C50	America/Grand_Turk	Grand Turk
+C51	America/Grenada	Grenada
+C204	Pacific/Guam	Guam
+C274	Asia/Shanghai	Guangzhou
+C52	America/Guatemala	Guatemala City
+C282	Asia/Kolkata	Gurugram
+C53	America/Guyana	Guyana
+C290	Asia/Jerusalem	Haifa
+C54	America/Halifax	Halifax
+C288	Europe/Berlin	Hamburg
+C262	Asia/Bangkok	Hanoi
+C15	Africa/Harare	Harare
+C55	America/Havana	Havana
+C295	Pacific/Honolulu	Hawaii
+C112	Asia/Hebron	Hebron
+C170	Europe/Helsinki	Helsinki
+C113	Asia/Ho_Chi_Minh	Ho Chi Minh City
+C114	Asia/Hong_Kong	Hong Kong
+C205	Pacific/Honolulu	Honolulu
+C231	America/Chicago	Houston
+C275	Asia/Kolkata	Hyderabad
+C56	America/Indiana/Indianapolis	Indianapolis
+C317	Asia/Irkutsk	Irkutsk
+C267	Asia/Karachi	Islamabad
+C171	Europe/Isle_of_Man	Isle of Man
+C172	Europe/Istanbul	Istanbul
+C233	America/New_York	Jacksonville
+C115	Asia/Jakarta	Jakarta
+C116	Asia/Jerusalem	Jerusalem
+C16	Africa/Johannesburg	Johannesburg
+C117	Asia/Kabul	Kabul
+C306	Europe/Kaliningrad	Kaliningrad
+C322	Asia/Kamchatka	Kamchatka
+C17	Africa/Kampala	Kampala
+C118	Asia/Karachi	Karachi
+C119	Asia/Kathmandu	Kathmandu
+C307	Africa/Khartoum	Khartoum
+C19	Africa/Kigali	Kigali
+C64	America/Jamaica	Kingston
+C299	America/Jamaica	Kingston
+C20	Africa/Kinshasa	Kinshasa
+C206	Pacific/Kiritimati	Kiritimati
+C272	America/Los_Angeles	Kirkland
+C57	America/Indiana/Knox	Knox
+C216	America/New_York	Knoxville
+C107	Asia/Kolkata	Kolkata
+C286	Europe/Warsaw	Kraków
+C120	Asia/Kuala_Lumpur	Kuala Lumpur
+C311	Asia/Kuwait	Kuwait City
+C284	Europe/Kyiv	Kyiv
+C65	America/La_Paz	La Paz
+C21	Africa/Lagos	Lagos
+C256	Asia/Karachi	Lahore
+C238	America/Los_Angeles	Las Vegas
+C66	America/Lima	Lima
+C173	Europe/Lisbon	Lisbon
+C174	Europe/London	London
+C97	Arctic/Longyearbyen	Longyearbyen
+C67	America/Los_Angeles	Los Angeles
+C68	America/Kentucky/Louisville	Louisville
+C175	Europe/Luxembourg	Luxembourg
+C122	Asia/Macau	Macau
+C273	America/Chicago	Madison
+C176	Europe/Madrid	Madrid
+C321	Asia/Magadan	Magadan
+C200	Indian/Maldives	Maldives
+C177	Europe/Malta	Malta
+C69	America/Managua	Managua
+C283	Europe/London	Manchester
+C123	Asia/Manila	Manila
+C58	America/Indiana/Marengo	Marengo
+C70	America/Martinique	Martinique
+C22	Africa/Maseru	Maseru
+C201	Indian/Mauritius	Mauritius
+C147	Australia/Melbourne	Melbourne
+C217	America/Chicago	Memphis
+C30	America/Argentina/Mendoza	Mendoza
+C71	America/Metlakatla	Metlakatla
+C72	America/Mexico_City	Mexico City
+C218	America/New_York	Miami
+C260	Europe/Rome	Milan
+C236	America/Chicago	Milwaukee
+C219	America/Chicago	Minneapolis
+C178	Europe/Minsk	Minsk
+C23	Africa/Mogadishu	Mogadishu
+C179	Europe/Monaco	Monaco
+C279	Africa/Monrovia	Monrovia
+C73	America/Monterrey	Monterrey
+C74	America/Montevideo	Montevideo
+C75	America/Toronto	Montréal
+C180	Europe/Moscow	Moscow
+C248	America/Los_Angeles	Mountain View
+C253	Asia/Kolkata	Mumbai
+C259	Europe/Berlin	Munich
+C124	Asia/Muscat	Muscat
+C308	Africa/Nairobi	Nairobi
+C235	America/Chicago	Nashville
+C76	America/Nassau	Nassau
+C314	Asia/Kolkata	New Delhi
+C244	America/Chicago	New Orleans
+C80	America/North_Dakota/New_Salem	New Salem
+C148	Australia/Sydney	New South Wales
+C77	America/New_York	New York City
+C153	America/St_Johns	Newfoundland
+C207	Pacific/Noumea	Nouméa
+C315	Asia/Novosibirsk	Novosibirsk
+C237	America/Chicago	Oklahoma City
+C255	Asia/Tokyo	Osaka
+C181	Europe/Oslo	Oslo
+C220	America/New_York	Ottawa
+C289	Europe/Helsinki	Oulu
+C81	America/Panama	Panama City
+C293	America/Paramaribo	Paramaribo
+C182	Europe/Paris	Paris
+C149	Australia/Perth	Perth
+C59	America/Indiana/Petersburg	Petersburg
+C221	America/New_York	Philadelphia
+C125	Asia/Phnom_Penh	Phnom Penh
+C82	America/Phoenix	Phoenix
+C297	America/Phoenix	Phoenix
+C246	America/New_York	Pittsburgh
+C83	America/Port_of_Spain	Port of Spain
+C84	America/Port-au-Prince	Port-au-Prince
+C222	America/Los_Angeles	Portland
+C183	Europe/Prague	Prague
+C300	Atlantic/Cape_Verde	Praia
+C85	America/Puerto_Rico	Puerto Rico
+C126	Asia/Pyongyang	Pyongyang
+C127	Asia/Qatar	Qatar
+C150	Australia/Brisbane	Queensland
+C294	America/Guayaquil	Quito
+C249	America/Los_Angeles	Reno
+C276	America/New_York	Reston
+C141	Atlantic/Reykjavik	Reykjavík
+C301	Atlantic/Reykjavik	Reykjavík
+C184	Europe/Riga	Riga
+C268	America/Sao_Paulo	Rio de Janeiro
+C129	Asia/Riyadh	Riyadh
+C185	Europe/Rome	Rome
+C241	America/Los_Angeles	Sacramento
+C90	America/St_Lucia	Saint Lucia
+C285	Europe/Moscow	Saint Petersburg
+C225	America/Denver	Salt Lake City
+C313	Europe/Samara	Samara
+C208	Pacific/Apia	Samoa
+C232	America/Chicago	San Antonio
+C223	America/Los_Angeles	San Diego
+C224	America/Los_Angeles	San Francisco
+C226	America/Los_Angeles	San Jose
+C291	America/Puerto_Rico	San Juan
+C186	Europe/San_Marino	San Marino
+C227	America/El_Salvador	San Salvador
+C257	Asia/Aden	Sanaa
+C278	America/Santiago	Santiago
+C86	America/Santo_Domingo	Santo Domingo
+C187	Europe/Sarajevo	Sarajevo
+C154	America/Regina	Saskatchewan
+C228	America/Los_Angeles	Seattle
+C130	Asia/Seoul	Seoul
+C131	Asia/Shanghai	Shanghai
+C188	Europe/Simferopol	Simferopol
+C132	Asia/Singapore	Singapore
+C189	Europe/Skopje	Skopje
+C190	Europe/Sofia	Sofia
+C304	Europe/Sofia	Sofia
+C96	Antarctica/McMurdo	South Pole
+C88	America/St_Johns	St. John's
+C89	America/St_Kitts	St. Kitts
+C229	America/Chicago	St. Louis
+C91	America/St_Thomas	St. Thomas
+C142	Atlantic/Stanley	Stanley
+C191	Europe/Stockholm	Stockholm
+C323	Pacific/Fiji	Suva
+C151	Australia/Sydney	Sydney
+C87	America/Sao_Paulo	São Paulo
+C25	Africa/Sao_Tome	São Tomé
+C209	Pacific/Tahiti	Tahiti
+C133	Asia/Taipei	Taipei
+C316	Asia/Taipei	Taipei
+C192	Europe/Tallinn	Tallinn
+C245	America/New_York	Tampa
+C292	America/Tegucigalpa	Tegucigalpa
+C134	Asia/Tehran	Tehran
+C135	Asia/Jerusalem	Tel Aviv
+C60	America/Indiana/Tell_City	Tell City
+C92	America/Tijuana	Tijuana
+C26	Africa/Bamako	Timbuktu
+C136	Asia/Tokyo	Tokyo
+C93	America/Toronto	Toronto
+C27	Africa/Tripoli	Tripoli
+C240	America/Phoenix	Tucson
+C28	Africa/Tunis	Tunis
+C137	Asia/Ulaanbaatar	Ulaanbaatar
+C94	America/Vancouver	Vancouver
+C193	Europe/Vatican	Vatican City
+C61	America/Indiana/Vevay	Vevay
+C152	Australia/Melbourne	Victoria
+C194	Europe/Vienna	Vienna
+C195	Europe/Vilnius	Vilnius
+C62	America/Indiana/Vincennes	Vincennes
+C319	Asia/Vladivostok	Vladivostok
+C197	Europe/Warsaw	Warsaw
+C230	America/New_York	Washington, D.C.
+C325	Pacific/Auckland	Wellington
+C63	America/Indiana/Winamac	Winamac
+C303	Africa/Windhoek	Windhoek
+C95	America/Winnipeg	Winnipeg
+C287	Europe/Warsaw	Wrocław
+C128	Asia/Yangon	Yangon
+C198	Europe/Zagreb	Zagreb
+C199	Europe/Zurich	Zürich

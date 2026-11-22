@@ -84,6 +84,8 @@ public data class UploadAck(val md5: ByteArray?, val errno: Int, val resumePosit
 /** Generic file upload (type 22, Command field 24). Icons use upload type 50. */
 public object DataUpload {
     public const val TYPE_ICON: Int = 50
+    public const val TYPE_WATCHFACE: Int = 16
+    public const val TYPE_APP: Int = 64
     private const val DEFAULT_CHUNK = 2048
 
     public fun md5(data: ByteArray): ByteArray = MessageDigest.getInstance("MD5").digest(data)
@@ -138,5 +140,7 @@ public object DataUpload {
 
     internal const val TYPE = 22
     internal const val SUB_UPLOAD = 0
+    internal const val SUB_CONTROL = 1
+    internal const val CONTROL_BAND_CANCELLED = 3
     internal const val F_COMMAND = 24
 }

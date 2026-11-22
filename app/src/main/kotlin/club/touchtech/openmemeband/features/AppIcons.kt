@@ -61,6 +61,10 @@ class AppIcons(
         }
     }
 
+    /** An icon upload is waiting for the band's answer. */
+    val busy: Boolean
+        @Synchronized get() = upload != null
+
     /** Called when the link drops: an upload in flight won't be answered. */
     @Synchronized
     fun reset() {

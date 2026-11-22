@@ -12,6 +12,11 @@ import club.touchtech.openmemeband.features.WeatherFeed
 import club.touchtech.openmemeband.features.WeatherPlace
 import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.BandAlarm
+import club.touchtech.openmemeband.protocol.features.BandReminder
+import club.touchtech.openmemeband.protocol.features.BandApp
+import club.touchtech.openmemeband.protocol.features.WatchFace
+import club.touchtech.openmemeband.features.City
+import club.touchtech.openmemeband.features.WorldCities
 import club.touchtech.openmemeband.protocol.features.BandNotification
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
@@ -44,6 +49,11 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val weather = hub.weather.snapshot
     val weatherError = hub.weather.lastError
     val alarms = hub.alarms.book
+    val worldClocks = hub.schedule.clocks
+    val reminders = hub.schedule.reminders
+    val faces = hub.files.faces
+    val bandApps = hub.files.apps
+    val fileJob = hub.files.job
     val quickReplies = hub.calls.quickReplies
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
@@ -148,6 +158,47 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     fun deleteAlarm(alarm: BandAlarm) {
         if (!hub.alarms.delete(alarm)) _toast.value = "Not connected."
+    }
+
+    private val _cities = MutableStateFlow<List<City>>(emptyList())
+
+    /** The world clock city table, loaded on first use. */
+    val cities: StateFlow<List<City>> = _cities.asStateFlow()
+
+    fun loadCities() {
+        if (_cities.value.isNotEmpty()) return
+        viewModelScope.launch {
+            _cities.value = withContext(Dispatchers.IO) {
+                runCatching { WorldCities.all(getApplication()) }.onFailure { LogBook.w("City table failed to load", it) }.getOrDefault(emptyList())
+            }
+        }
+    }
+
+    fun addWorldClock(city: City) {
+        if (!hub.schedule.addClock(city.code)) _toast.value = "Not connected."
+    }
+
+    fun removeWorldClock(code: String) {
+        if (!hub.schedule.removeClock(code)) _toast.value = "Not connected."
+    }
+
+    fun saveReminder(reminder: BandReminder) {
+        if (!hub.schedule.saveReminder(reminder)) _toast.value = "Not connected."
+    }
+
+    fun deleteReminder(reminder: BandReminder) {
+        if (!hub.schedule.deleteReminder(reminder)) _toast.value = "Not connected."
+    }
+
+    fun installFace(uri: android.net.Uri) = hub.files.installFace(uri)
+    fun installApp(uri: android.net.Uri) = hub.files.installApp(uri)
+    fun setFace(face: WatchFace) = hub.files.setCurrentFace(face)
+    fun deleteFace(face: WatchFace) = hub.files.deleteFace(face)
+    fun uninstallApp(app: BandApp) = hub.files.uninstallApp(app)
+    fun clearFileResult() = hub.files.clearResult()
+
+    init {
+        viewModelScope.launch { hub.schedule.messages.collect { _toast.value = it } }
     }
 
     fun setQuickReplies(replies: List<String>) {

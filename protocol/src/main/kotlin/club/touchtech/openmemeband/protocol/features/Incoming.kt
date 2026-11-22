@@ -33,6 +33,31 @@ public sealed interface Incoming {
     /** 22/0: the band accepted (errno 0) or refused an upload we announced. */
     public data class UploadAnswer(val ack: UploadAck) : Incoming
 
+    /** 22/1 with control 3: the band cancelled the upload in progress. */
+    public data object UploadCancelled : Incoming
+
+    // Watch faces and quick apps
+    /** Reply to 4/0. */
+    public data class FaceList(val faces: List<WatchFace>) : Incoming
+
+    /** Reply to 4/1 (set current) or 4/2 (delete). */
+    public data class FaceAnswer(val subtype: Int, val ok: Boolean) : Incoming
+
+    /** Reply to 4/4. [status] 0 means go ahead; [canReplace] means the band could replace the current face. */
+    public data class FacePrepared(val status: Int, val canReplace: Boolean) : Incoming
+
+    /** 4/5 after a face upload: [code] 2 or 3 means installed. */
+    public data class FaceInstalled(val id: String, val code: Int) : Incoming
+
+    /** Reply to 20/0. */
+    public data class AppList(val apps: List<BandApp>) : Incoming
+
+    /** Reply to 20/1. 0 means go ahead. */
+    public data class AppPrepared(val status: Int) : Incoming
+
+    /** 20/2 after an app upload, or a 20/3 answer to an uninstall. */
+    public data class AppChanged(val subtype: Int) : Incoming
+
     // Find
     public data class FindPhone(val start: Boolean) : Incoming
     public data object BandFound : Incoming
@@ -59,6 +84,24 @@ public sealed interface Incoming {
 
     /** The band answered an alarm change (or reported one); re-read the list. */
     public data class AlarmsChanged(val subtype: Int, val status: Int?) : Incoming
+
+    /** Reply to 17/10: the band's world clocks as Xiaomi city codes, in its order. */
+    public data class WorldClockList(val codes: List<String>) : Incoming
+
+    /** Reply to 17/11 (add) or 17/13 (remove). [status] 0 OK, 1 failed, 2 full; null when missing. */
+    public data class WorldClocksChanged(val subtype: Int, val status: Int?) : Incoming
+
+    /** Reply to 17/14. */
+    public data class ReminderList(val reminders: List<BandReminder>, val max: Int) : Incoming
+
+    /** Reply to a reminder create (17/15: [newId] or [error]), edit (17/17) or delete (17/18). */
+    public data class RemindersChanged(val subtype: Int, val newId: Int?, val error: Int?) : Incoming
+
+    /**
+     * Band messages we read and deliberately leave unanswered: 17/21 (send your MIUI to-dos) and 17/20
+     * (a to-do ticked on the band). See spec-worldclock-reminders.md §4.
+     */
+    public data class Ignored(val type: Int, val subtype: Int) : Incoming
 
     /**
      * The band acknowledging something we sent (only type, subtype and a status). [status] 0 is OK.
@@ -127,12 +170,49 @@ public sealed interface Incoming {
                 } else {
                     null
                 }
-                DataUpload.TYPE -> if (subtype == DataUpload.SUB_UPLOAD) DataUpload.parseAck(cmd)?.let(::UploadAnswer) else null
+                DataUpload.TYPE -> when (subtype) {
+                    DataUpload.SUB_UPLOAD -> DataUpload.parseAck(cmd)?.let(::UploadAnswer)
+                    DataUpload.SUB_CONTROL ->
+                        UploadCancelled.takeIf { cmd.message(DataUpload.F_COMMAND)?.message(3)?.int(1) == DataUpload.CONTROL_BAND_CANCELLED }
+                    else -> null
+                }
+                Watchfaces.TYPE -> cmd.message(Watchfaces.F_COMMAND).let { f ->
+                    when (subtype) {
+                        Watchfaces.SUB_LIST -> FaceList(Watchfaces.parseList(f))
+                        Watchfaces.SUB_SET, Watchfaces.SUB_DELETE -> FaceAnswer(subtype, f?.bool(Watchfaces.F_OK) ?: false)
+                        Watchfaces.SUB_PREPARE -> {
+                            val reply = f?.message(Watchfaces.F_PREPARE_REPLY)
+                            FacePrepared(
+                                status = f?.int(Watchfaces.F_STATUS) ?: reply?.int(2) ?: cmd.int(STATUS) ?: -1,
+                                canReplace = reply?.bool(5) ?: false,
+                            )
+                        }
+                        Watchfaces.SUB_RESULT -> f?.message(Watchfaces.F_RESULT)?.let { FaceInstalled(it.string(1).orEmpty(), it.int(2) ?: -1) }
+                        else -> null
+                    }
+                }
+                QuickApps.TYPE -> cmd.message(QuickApps.F_COMMAND).let { r ->
+                    when (subtype) {
+                        QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r))
+                        QuickApps.SUB_PREPARE -> AppPrepared(r?.message(3)?.int(1) ?: cmd.int(STATUS) ?: -1)
+                        QuickApps.SUB_INSTALLED, QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
+                        else -> null
+                    }
+                }
                 TYPE_SCHEDULE -> when (subtype) {
                     SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
                     Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@run AlarmList(emptyList(), 0))
                         .let { (alarms, max) -> AlarmList(alarms, max) }
                     in ALARM_CHANGES -> AlarmsChanged(subtype, cmd.int(STATUS))
+                    WorldClocks.SUB_LIST -> WorldClockList(WorldClocks.parseList(cmd.message(F_SCHEDULE)))
+                    WorldClocks.SUB_ADD, WorldClocks.SUB_REMOVE ->
+                        WorldClocksChanged(subtype, cmd.message(F_SCHEDULE)?.int(WorldClocks.F_STATUS) ?: cmd.int(STATUS))
+                    Reminders.SUB_LIST -> Reminders.parseList(cmd.message(F_SCHEDULE), java.time.ZoneId.systemDefault())
+                        .let { (list, max) -> ReminderList(list, max) }
+                    Reminders.SUB_CREATE, Reminders.SUB_EDIT, Reminders.SUB_DELETE -> cmd.message(F_SCHEDULE).let {
+                        RemindersChanged(subtype, it?.int(Reminders.F_ACK_ID), it?.int(Reminders.F_ERROR) ?: cmd.int(STATUS))
+                    }
+                    SUB_TODO_MARK, SUB_TODO_REQUEST -> Ignored(type, subtype)
                     else -> null
                 }
                 else -> null
@@ -187,6 +267,8 @@ public sealed interface Incoming {
         private const val TYPE_SCHEDULE = 17
         private val ALARM_CHANGES = setOf(Alarms.SUB_CREATE, Alarms.SUB_EDIT, 3, Alarms.SUB_DELETE, Alarms.SUB_TOGGLE)
         private const val SUB_HOLIDAY = 7
+        private const val SUB_TODO_MARK = 20
+        private const val SUB_TODO_REQUEST = 21
         private const val F_SCHEDULE = 19
         private const val F_HOLIDAY = 7
         private const val SYS_MISC_FROM_BAND = 42

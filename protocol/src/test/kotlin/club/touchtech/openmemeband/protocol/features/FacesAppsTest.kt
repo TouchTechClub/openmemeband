@@ -1,0 +1,109 @@
+package club.touchtech.openmemeband.protocol.features
+
+import club.touchtech.openmemeband.protocol.wire.ProtoMessage
+import club.touchtech.openmemeband.protocol.wire.ProtoWriter
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class FacesAppsTest {
+    private fun put(buf: ByteArray, at: Int, text: String) = text.toByteArray().copyInto(buf, at)
+
+    @Test
+    fun `face file id and name come from the 5AA5 header`() {
+        val data = ByteArray(0x200)
+        data[0] = 0x5A
+        data[1] = 0xA5.toByte()
+        put(data, 0x28, "365001234")
+        put(data, 0x68, "Sunrise")
+        assertEquals(FaceFile("5AA5", "365001234", "Sunrise"), BandFilesFormat.face(data))
+    }
+
+    @Test
+    fun `face file with a non-digit id has none`() {
+        val data = ByteArray(0x200)
+        data[0] = 0x5A
+        data[1] = 0xA5.toByte()
+        put(data, 0x28, "abc")
+        assertNull(BandFilesFormat.face(data)!!.id)
+    }
+
+    @Test
+    fun `v3 face file has a name but no id`() {
+        val data = ByteArray(120)
+        byteArrayOf(0, 0, 6, 7, 0, 2, 0, 1).copyInto(data)
+        data[20] = 4
+        put(data, 21, "Moon")
+        assertEquals(FaceFile("v3", null, "Moon"), BandFilesFormat.face(data))
+        assertNull(BandFilesFormat.face(ByteArray(200)))
+    }
+
+    @Test
+    fun `rpk manifest is read from the zip`() {
+        val zip = ByteArrayOutputStream().also { out ->
+            ZipOutputStream(out).use {
+                it.putNextEntry(ZipEntry("manifest.json"))
+                it.write("""{"package":"com.example.timer","name":"Timer","versionName":"1.2","versionCode":12}""".toByteArray())
+                it.closeEntry()
+            }
+        }.toByteArray()
+        assertEquals(AppFile("com.example.timer", "Timer", "1.2", 12), BandFilesFormat.app(zip))
+        assertNull(BandFilesFormat.app(ByteArray(10)))
+    }
+
+    @Test
+    fun `face messages are built and read`() {
+        val prep = ProtoMessage.parse(Watchfaces.prepare("365001234", 4096)).message(6)!!.message(6)!!
+        assertEquals("365001234", prep.string(1))
+        assertEquals(4096, prep.int(2))
+
+        val list = ProtoWriter().uint(1, 4).uint(2, 0).message(
+            6,
+            ProtoWriter().message(
+                1,
+                ProtoWriter()
+                    .message(1, ProtoWriter().string(1, "1").string(2, "Classic").bool(3, true).bool(4, false))
+                    .message(1, ProtoWriter().string(1, "365001234").string(2, "Sunrise").bool(3, false).bool(4, true)),
+            ),
+        ).toByteArray()
+        assertEquals(
+            Incoming.FaceList(listOf(WatchFace("1", "Classic", true, false), WatchFace("365001234", "Sunrise", false, true))),
+            Incoming.parse(4, 0, list),
+        )
+
+        val oldForm = ProtoWriter().uint(1, 4).uint(2, 4).message(6, ProtoWriter().uint(5, 0)).toByteArray()
+        assertEquals(Incoming.FacePrepared(0, false), Incoming.parse(4, 4, oldForm))
+        val newForm = ProtoWriter().uint(1, 4).uint(2, 4).message(6, ProtoWriter().message(9, ProtoWriter().uint(2, 3).bool(5, true))).toByteArray()
+        assertEquals(Incoming.FacePrepared(3, true), Incoming.parse(4, 4, newForm))
+
+        val result = ProtoWriter().uint(1, 4).uint(2, 5).message(6, ProtoWriter().message(7, ProtoWriter().string(1, "365001234").uint(2, 2))).toByteArray()
+        assertEquals(Incoming.FaceInstalled("365001234", 2), Incoming.parse(4, 5, result))
+    }
+
+    @Test
+    fun `app list, prepare and uninstall`() {
+        val fp = byteArrayOf(1, 2, 3)
+        val list = ProtoWriter().uint(1, 20).uint(2, 0).message(
+            22,
+            ProtoWriter().message(1, ProtoWriter().message(1, ProtoWriter().string(1, "com.example.timer").bytes(2, fp).uint(3, 12).bool(4, true).string(5, "Timer"))),
+        ).toByteArray()
+        val app = (Incoming.parse(20, 0, list) as Incoming.AppList).apps.single()
+        assertEquals(BandApp("com.example.timer", "Timer", 12, true, fp), app)
+
+        val un = ProtoMessage.parse(QuickApps.uninstall(app)).message(22)!!.message(5)!!
+        assertEquals("com.example.timer", un.string(1))
+        assertEquals(fp.toList(), un.bytes(2)!!.toList())
+
+        val ok = ProtoWriter().uint(1, 20).uint(2, 1).message(22, ProtoWriter().message(3, ProtoWriter().uint(1, 0))).toByteArray()
+        assertEquals(Incoming.AppPrepared(0), Incoming.parse(20, 1, ok))
+    }
+
+    @Test
+    fun `band cancel on the upload channel is recognised`() {
+        val cancel = ProtoWriter().uint(1, 22).uint(2, 1).message(24, ProtoWriter().message(3, ProtoWriter().uint(1, 3))).toByteArray()
+        assertEquals(Incoming.UploadCancelled, Incoming.parse(22, 1, cancel))
+    }
+}

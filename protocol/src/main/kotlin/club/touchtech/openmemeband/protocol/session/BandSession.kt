@@ -155,6 +155,10 @@ public class BandSession(
         sendData(part, encrypt = false, channel = DataPayload.CHANNEL_DATA)
     }
 
+    /** DATA frames sent and not yet acknowledged, for pacing long uploads. */
+    @Synchronized
+    public fun inFlight(): Int = unacked.size
+
     /** Sets the band's clock, date and time zone. */
     @Synchronized
     public fun setClock(now: ZonedDateTime, is24Hour: Boolean): Unit = sendCommand(Messages.setClock(now, is24Hour))

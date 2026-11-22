@@ -254,6 +254,44 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         return true
     }
 
+    /**
+     * Sends a large upload (a watch face or band app) on its own thread so commands keep flowing,
+     * keeping at most [UPLOAD_WINDOW] frames unacknowledged so the band isn't flooded. [onProgress]
+     * gets parts sent and the total; [onDone] gets null on success or a short reason.
+     */
+    fun sendBulkPaced(
+        parts: List<ByteArray>,
+        label: String,
+        cancelled: () -> Boolean,
+        onProgress: (Int, Int) -> Unit,
+        onDone: (String?) -> Unit,
+    ): Boolean {
+        val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
+        uploader.execute {
+            val error = runCatching {
+                parts.forEachIndexed { i, part ->
+                    check(!cancelled()) { "the band cancelled the upload" }
+                    var waited = 0L
+                    while (s.inFlight() >= UPLOAD_WINDOW) {
+                        check(s.stage == Stage.READY) { "the link went down" }
+                        check(waited < UPLOAD_STALL_MS) { "the band stopped acknowledging" }
+                        Thread.sleep(5)
+                        waited += 5
+                    }
+                    check(s.stage == Stage.READY) { "the link went down" }
+                    s.sendBulk(part)
+                    onProgress(i + 1, parts.size)
+                }
+            }.exceptionOrNull()
+            if (error == null) note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)")
+            else note("Sending $label failed: ${error.message}")
+            onDone(error?.let { it.message ?: it.javaClass.simpleName })
+        }
+        return true
+    }
+
+    private val uploader = Executors.newSingleThreadExecutor { Thread(it, "band-upload").apply { isDaemon = true } }
+
     /** One thread for all feature writes, so they stay in order. */
     private val writer = Executors.newSingleThreadExecutor { Thread(it, "band-writer").apply { isDaemon = true } }
 
@@ -361,6 +399,8 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     private companion object {
         val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
         const val HANDSHAKE_TIMEOUT_MS = 20_000L
+        const val UPLOAD_WINDOW = 16
+        const val UPLOAD_STALL_MS = 40_000L
         const val BATTERY_REFRESH_MS = 15 * 60_000L
         const val MAX_INBOX = 30
         val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT)
