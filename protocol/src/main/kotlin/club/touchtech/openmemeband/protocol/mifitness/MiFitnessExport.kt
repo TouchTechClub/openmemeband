@@ -22,6 +22,9 @@ public sealed interface ExportRecord {
 
     public data class Manual(val time: Long, val kind: ManualKind, val value: Int) : ExportRecord
 
+    /** A night's score from a `daily_report/sleep` row, for the session that starts at [bedtime]. */
+    public data class SleepScore(val bedtime: Long, val score: Int) : ExportRecord
+
     /** A day's figures from one `daily_report` row; [dayAnchor] is the row's `Time`. */
     public data class Daily(
         val dayAnchor: Long,
@@ -153,6 +156,7 @@ public object MiFitnessExport {
         is ExportRecord.Minute -> r.time
         is ExportRecord.Manual -> r.time
         is ExportRecord.Daily -> r.dayAnchor
+        is ExportRecord.SleepScore -> r.bedtime
         is ExportRecord.Sleep -> r.session.start
         is ExportRecord.Workout -> r.start
     }
@@ -261,9 +265,17 @@ public object MiFitnessExport {
     // --- hlth_center_aggregated_fitness_data ---
 
     private fun daily(key: String, time: Long?, text: String, out: MutableList<ExportRecord>, stats: Stats): Boolean {
-        if (key !in setOf("steps", "calories", "heart_rate", "spo2", "stress", "valid_stand")) return false
+        if (key !in setOf("steps", "calories", "heart_rate", "spo2", "stress", "valid_stand", "sleep")) return false
         val v = value(text, stats) ?: return true
         val day = time ?: return true
+        if (key == "sleep") {
+            // The score is per day; the sleep rows in fitness_data carry none. Give it to the day's longest session.
+            val score = v.int("sleep_score")?.takeIf { it in 1..100 } ?: return true
+            @Suppress("UNCHECKED_CAST")
+            val longest = (v["segment_details"] as? List<*>)?.mapNotNull { it as? Map<String, Any?> }?.maxByOrNull { it.int("duration") ?: 0 }
+            longest?.long("bedtime")?.let { out += ExportRecord.SleepScore(it, score) }
+            return true
+        }
         out += when (key) {
             "steps" -> ExportRecord.Daily(day, steps = v.int("steps"), distanceM = v.int("distance"), kcal = v.int("calories"))
             "calories" -> ExportRecord.Daily(day, kcal = v.int("calories"))

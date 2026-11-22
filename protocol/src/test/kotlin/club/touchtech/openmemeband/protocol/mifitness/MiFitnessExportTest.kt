@@ -99,8 +99,10 @@ class MiFitnessExportTest {
             100,200,daily_report,heart_rate,1767222000,"{""avg_hr"":72,""min_hr"":51,""max_hr"":148,""avg_rhr"":53}",1767308400
             100,200,daily_report,valid_stand,1767222000,"{""count"":9}",1767308400
             100,200,daily_mark,steps,1767222000,"{""steps"":1}",1767308400
+            100,200,daily_report,sleep,1767225600,"{""sleep_score"":81,""segment_details"":[{""bedtime"":1767200000,""duration"":40},{""bedtime"":1767221400,""duration"":430}]}",1767308400
             """,
         )
+        assertEquals(listOf(ExportRecord.SleepScore(1767221400, 81)), records.filterIsInstance<ExportRecord.SleepScore>())
         val days = records.filterIsInstance<ExportRecord.Daily>()
         assertEquals(3, days.size)
         assertEquals(8412, days[0].steps)

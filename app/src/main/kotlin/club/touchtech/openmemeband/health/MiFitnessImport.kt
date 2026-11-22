@@ -51,6 +51,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
         var sleeps = 0
         var workouts = 0
         var workoutsSkipped = 0
+        var scores = 0
         var tables = 0
     }
 
@@ -84,7 +85,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                 val summary = buildList {
                     if (counts.minutes > 0) add("${counts.minutes} minutes")
                     if (counts.days > 0) add("${counts.days} daily figures")
-                    if (counts.sleeps > 0) add("${counts.sleeps} sleeps")
+                    if (counts.sleeps > 0) add("${counts.sleeps} sleeps" + if (counts.scores > 0) " (${counts.scores} with scores)" else "")
                     if (counts.workouts > 0) add("${counts.workouts} workouts")
                     if (counts.manual > 0) add("${counts.manual} measurements")
                 }
@@ -179,6 +180,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                 w.manual(r.time, r.kind, r.value)
                 counts.manual++
             }
+            is ExportRecord.SleepScore -> if (w.sleepScore(r.bedtime, r.score)) counts.scores++
             is ExportRecord.Daily -> {
                 val start = dayStart(r.dayAnchor, zone)
                 val standing = r.standHours?.let { if (it >= 24) 0xFFFFFF else (1 shl it) - 1 }

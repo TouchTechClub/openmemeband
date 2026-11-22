@@ -187,6 +187,15 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
 
         fun sleep(s: Sleep, stages: List<Stage>) = putSleep(s, stages, IMPORT_FILE)
+
+        private val scoreUpdate = db.compileStatement("UPDATE sleep SET score = ?1 WHERE start = ?2 AND score IS NULL")
+
+        /** Fills in a night's score if that session has none. Returns whether one was set. */
+        fun sleepScore(start: Long, score: Int): Boolean {
+            scoreUpdate.bindLong(1, score.toLong())
+            scoreUpdate.bindLong(2, start)
+            return scoreUpdate.executeUpdateDelete() > 0
+        }
     }
 
     /** Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty. */
