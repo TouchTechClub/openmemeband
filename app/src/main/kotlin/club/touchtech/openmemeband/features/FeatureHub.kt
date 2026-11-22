@@ -37,7 +37,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     private val current: () -> FeatureState = { state.value }
 
     private val connection = manager.connection
-    val notifications = NotificationForwarder(context, connection, current)
+    val notifications = NotificationForwarder(context, connection, scope, current)
     val calls = CallAlerts(context, connection, current)
     val find = FindAndSilent(context, connection, scope, current)
     val weather = WeatherFeed(connection, scope, current)

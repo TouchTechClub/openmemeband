@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -12,6 +13,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import club.touchtech.openmemeband.protocol.features.UserProfile
+import club.touchtech.openmemeband.protocol.rules.AppRule
+import club.touchtech.openmemeband.protocol.rules.GlobalRules
+import club.touchtech.openmemeband.protocol.rules.NotificationRules
+import club.touchtech.openmemeband.protocol.rules.QuietHours
 import java.time.LocalDate
 
 /** Where the weather comes from. */
@@ -40,7 +45,17 @@ data class FeatureState(
     val calendarOn: Boolean = false,
     /** The phone's starred contacts become the band's favourites. */
     val favouritesOn: Boolean = false,
-)
+    /** No notifications reach the band in this window (priority apps excepted). */
+    val quietHours: QuietHours = QuietHours(),
+    /** Hold notifications while the phone is in Do Not Disturb. */
+    val followPhoneDnd: Boolean = false,
+    /** Per-app rules by package; an app without one has the defaults. */
+    val appRules: Map<String, AppRule> = emptyMap(),
+) {
+    fun ruleFor(packageName: String): AppRule = appRules[packageName] ?: AppRule()
+
+    val globalRules: GlobalRules get() = GlobalRules(quietHours, followPhoneDnd, skipWhenScreenOn)
+}
 
 private val Context.featureStore: DataStore<Preferences> by preferencesDataStore(name = "features")
 
@@ -69,6 +84,11 @@ class FeatureSettings(private val context: Context) {
             if (new.bandLanguage != null) p[BAND_LANGUAGE] = new.bandLanguage else p.remove(BAND_LANGUAGE)
             p[CALENDAR] = new.calendarOn
             p[FAVOURITES] = new.favouritesOn
+            p[QUIET_ON] = new.quietHours.enabled
+            p[QUIET_START] = new.quietHours.startMinute
+            p[QUIET_END] = new.quietHours.endMinute
+            p[FOLLOW_DND] = new.followPhoneDnd
+            p[APP_RULES] = NotificationRules.encode(new.appRules)
         }
     }
 
@@ -88,6 +108,9 @@ class FeatureSettings(private val context: Context) {
         bandLanguage = p[BAND_LANGUAGE],
         calendarOn = p[CALENDAR] == true,
         favouritesOn = p[FAVOURITES] == true,
+        quietHours = QuietHours(p[QUIET_ON] == true, p[QUIET_START] ?: 22 * 60, p[QUIET_END] ?: 7 * 60),
+        followPhoneDnd = p[FOLLOW_DND] == true,
+        appRules = NotificationRules.decode(p[APP_RULES]),
     )
 
     private fun encodeProfile(u: UserProfile) = listOf(
@@ -134,5 +157,10 @@ class FeatureSettings(private val context: Context) {
         val FAHRENHEIT = booleanPreferencesKey("fahrenheit")
         val PROFILE = stringPreferencesKey("profile")
         val BAND_LANGUAGE = stringPreferencesKey("band_language")
+        val QUIET_ON = booleanPreferencesKey("quiet_on")
+        val QUIET_START = intPreferencesKey("quiet_start")
+        val QUIET_END = intPreferencesKey("quiet_end")
+        val FOLLOW_DND = booleanPreferencesKey("follow_dnd")
+        val APP_RULES = stringPreferencesKey("app_rules")
     }
 }

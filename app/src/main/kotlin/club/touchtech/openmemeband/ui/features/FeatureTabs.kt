@@ -247,6 +247,7 @@ fun AlertsTab(padding: PaddingValues, viewModel: FeaturesViewModel = viewModel()
                         stringResource(R.string.feat_dismiss_on_phone_sub),
                         checked = s.dismissOnPhone,
                     ) { on -> viewModel.update { it.copy(dismissOnPhone = on) } }
+                    NotificationRulesBlock(s, viewModel)
                 }
             }
         }
