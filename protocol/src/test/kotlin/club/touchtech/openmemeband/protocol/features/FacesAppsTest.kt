@@ -117,7 +117,7 @@ class FacesAppsTest {
     }
 
     @Test
-    fun `band app launch, messages and session end`() {
+    fun `band app launch, messages and phone status`() {
         val fp = byteArrayOf(9, 8, 7)
         val app = BandApp("club.touchtech.omb.probe", "OMB Probe", 1, true, fp)
 
@@ -132,12 +132,15 @@ class FacesAppsTest {
         assertEquals(8, out.int(2))
         assertEquals("hi", out.message(22)!!.message(9)!!.bytes(2)!!.decodeToString())
 
-        val end = ProtoMessage.parse(QuickApps.sessionEnd(app)).message(22)!!.message(8)!!
-        assertEquals(1, end.int(2))
+        val status = ProtoMessage.parse(QuickApps.phoneAppStatus(app.packageName, fp, QuickApps.STATUS_CONNECTED))
+        assertEquals(7, status.int(2))
+        val st = status.message(22)!!.message(8)!!
+        assertEquals(1, st.int(2))
+        assertEquals(fp.toList(), st.message(1)!!.bytes(2)!!.toList())
 
         val ref = ProtoWriter().string(1, "club.touchtech.omb.probe").bytes(2, fp)
-        val launched = ProtoWriter().uint(1, 20).uint(2, 6).message(22, ProtoWriter().message(5, ref)).toByteArray()
-        assertEquals(Incoming.AppLaunched("club.touchtech.omb.probe"), Incoming.parse(20, 6, launched))
+        val ask = ProtoWriter().uint(1, 20).uint(2, 6).message(22, ProtoWriter().message(5, ref)).toByteArray()
+        assertEquals(Incoming.AppStatusRequest("club.touchtech.omb.probe", fp), Incoming.parse(20, 6, ask))
 
         val ref2 = ProtoWriter().string(1, "club.touchtech.omb.probe").bytes(2, fp)
         val incoming = ProtoWriter().uint(1, 20).uint(2, 9).message(22, ProtoWriter().message(9, ProtoWriter().message(1, ref2).bytes(2, "{}".toByteArray()))).toByteArray()

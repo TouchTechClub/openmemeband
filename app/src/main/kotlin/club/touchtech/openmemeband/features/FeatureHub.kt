@@ -174,8 +174,12 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.IconRequest -> if (files.busy) LogBook.i("Skipped an icon request during a face/app upload") else icons.onBand(event)
             is Incoming.IconQuery -> icons.onBand(event)
             Incoming.UploadCancelled, is Incoming.FaceList, is Incoming.FaceAnswer, is Incoming.FacePrepared, is Incoming.FaceInstalled,
-            is Incoming.AppList, is Incoming.AppPrepared, is Incoming.AppChanged -> files.onBand(event)
-            is Incoming.AppLaunched, is Incoming.AppMessage -> bandApps.onBand(event)
+            is Incoming.AppList -> {
+                files.onBand(event)
+                bandApps.onBand(event)
+            }
+            is Incoming.AppPrepared, is Incoming.AppChanged -> files.onBand(event)
+            is Incoming.AppStatusRequest, is Incoming.AppMessage -> bandApps.onBand(event)
             Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply, is Incoming.CannedReplies -> calls.onBand(event)
             Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet, is Incoming.WearingMode ->
                 find.onBand(event)

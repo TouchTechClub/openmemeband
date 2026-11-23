@@ -82,28 +82,31 @@ public object QuickApps {
         command(SUB_PREPARE) { message(2, ProtoWriter().string(1, packageName).uint(2, versionCode).uint(3, size)) }
 
     /** 20/3 */
-    public fun uninstall(app: BandApp): ByteArray = command(SUB_UNINSTALL) { message(5, ref(app)) }
+    public fun uninstall(app: BandApp): ByteArray = command(SUB_UNINSTALL) { message(5, ref(app.packageName, app.fingerprint)) }
 
     /**
-     * 20/4: open [app] on the band so we can message it. The band answers 20/6 once it runs
-     * (spec §2.3, not yet confirmed on hardware).
+     * 20/4: open [app] on the band. Once it runs it asks for our status (20/6), which we answer
+     * with [phoneAppStatus]. The target is the app's own package.
      */
     public fun launch(app: BandApp): ByteArray = command(SUB_LAUNCH) {
-        message(6, ProtoWriter().message(1, ref(app)).string(2, app.packageName))
+        message(6, ProtoWriter().message(1, ref(app.packageName, app.fingerprint)).string(2, app.packageName))
     }
 
     /** 20/8: [payload] for [app]. The band app gets it through `system.interconnect`. */
     public fun message(app: BandApp, payload: ByteArray): ByteArray = command(SUB_MESSAGE_TO_BAND) {
-        message(9, ProtoWriter().message(1, ref(app)).bytes(2, payload))
+        message(9, ProtoWriter().message(1, ref(app.packageName, app.fingerprint)).bytes(2, payload))
     }
 
-    /** 20/7: we're done talking to [app] for now. */
-    public fun sessionEnd(app: BandApp): ByteArray = command(SUB_SESSION_END) {
-        message(8, ProtoWriter().message(1, ref(app)).uint(2, 1))
+    /**
+     * 20/7: tell the band whether the phone side of [packageName] is there. The band app's
+     * interconnect only connects after [STATUS_CONNECTED]. Echo the fingerprint the band sent in 20/6.
+     */
+    public fun phoneAppStatus(packageName: String, fingerprint: ByteArray?, status: Int): ByteArray = command(SUB_PHONE_STATUS) {
+        message(8, ProtoWriter().message(1, ref(packageName, fingerprint)).uint(2, status))
     }
 
-    private fun ref(app: BandApp): ProtoWriter =
-        ProtoWriter().string(1, app.packageName).apply { app.fingerprint?.let { bytes(2, it) } }
+    private fun ref(packageName: String, fingerprint: ByteArray?): ProtoWriter =
+        ProtoWriter().string(1, packageName).apply { fingerprint?.let { bytes(2, it) } }
 
     internal fun parseList(rpk: ProtoMessage?): List<BandApp> =
         rpk?.message(1)?.messages(1).orEmpty().mapNotNull { a ->
@@ -121,10 +124,16 @@ public object QuickApps {
     internal const val SUB_INSTALLED = 2
     public const val SUB_UNINSTALL: Int = 3
     internal const val SUB_LAUNCH = 4
-    internal const val SUB_LAUNCHED = 6
-    internal const val SUB_SESSION_END = 7
+    internal const val SUB_STATUS_REQUEST = 6
+    internal const val SUB_PHONE_STATUS = 7
     internal const val SUB_MESSAGE_TO_BAND = 8
     internal const val SUB_MESSAGE_FROM_BAND = 9
+    internal const val SUB_UNKNOWN_10 = 10
+
+    /** 20/7 status values. */
+    public const val STATUS_CONNECTED: Int = 1
+    public const val STATUS_DISCONNECTED: Int = 2
+    public const val STATUS_NOT_INSTALLED: Int = 3
 }
 
 /** What a watch face file says about itself (spec §1.7, not yet confirmed on a Band 10). */

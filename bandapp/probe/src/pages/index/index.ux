@@ -80,7 +80,7 @@ try { vibrator = require('@system.vibrator') } catch (e) {}
 try { device = require('@system.device') } catch (e) {}
 try { fetchMod = require('@system.fetch') } catch (e) {}
 
-const VERSION = '0.1.0'
+const VERSION = '0.1.1'
 const BEAT_MS = 10000
 
 // Page state that isn't shown: kept out of the reactive data.
@@ -189,7 +189,7 @@ export default {
     try {
       conn = interconnect.instance()
       if (!conn) { this.linkLine = 'no instance'; return }
-      conn.onopen = (res) => { this.event('open:' + str(res)); this.readState() }
+      conn.onopen = (res) => { this.event('open:' + str(res)); this.readState(); this.sendReport() }
       conn.onclose = (res) => { this.event('close:' + str(res)); this.readState() }
       conn.onerror = (res) => { this.event('err:' + str(res)); this.readState() }
       conn.onmessage = (res) => this.onMessage(res)

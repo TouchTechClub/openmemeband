@@ -39,6 +39,7 @@ class BandAppLink(
     private var received = 0
     private var launches = 0
     private var pongs = 0
+    @Volatile private var announced = false
 
     fun probe(): BandApp? = apps.value?.firstOrNull { it.packageName == PROBE }
 
@@ -55,11 +56,21 @@ class BandAppLink(
         return sendToProbe(JSONObject().put("t", "hi").put("n", n).put("at", System.currentTimeMillis()).toString())
     }
 
+    /** 20/7 status 2: tell the probe its phone side went away (to test onclose). */
     fun endSession(): Boolean {
         val app = probe() ?: return false
         _launched.value = false
-        add(false, "→ end session")
-        return connection.send(QuickApps.sessionEnd(app), "end band app session")
+        add(false, "→ phone status: disconnected")
+        return connection.send(QuickApps.phoneAppStatus(app.packageName, app.fingerprint, QuickApps.STATUS_DISCONNECTED), "band app phone status")
+    }
+
+    /** First app list after login: say we're here for our apps on the band. */
+    private fun announce(list: List<BandApp>) {
+        if (announced) return
+        announced = true
+        list.filter { it.packageName.startsWith(OUR_PREFIX) }.forEach {
+            connection.send(QuickApps.phoneAppStatus(it.packageName, it.fingerprint, QuickApps.STATUS_CONNECTED), "band app phone status")
+        }
     }
 
     fun clear() {
@@ -68,18 +79,32 @@ class BandAppLink(
 
     fun onDisconnected() {
         _launched.value = false
+        announced = false
     }
 
     fun onBand(event: Incoming) {
         when (event) {
-            is Incoming.AppLaunched -> {
-                if (event.packageName == PROBE) _launched.value = true
-                LogBook.i("Band app running: ${if (event.packageName == PROBE) "probe" else "other app"}")
-                add(true, "← running")
-            }
+            is Incoming.AppStatusRequest -> onStatusRequest(event)
+            is Incoming.AppList -> announce(event.apps)
             is Incoming.AppMessage -> onMessage(event)
             else -> Unit
         }
+    }
+
+    /**
+     * 20/6: a band app started and asks if its phone side is there. Ours always are; other
+     * people's apps get no answer, as before, since we can't speak for their phone apps.
+     */
+    private fun onStatusRequest(event: Incoming.AppStatusRequest) {
+        val ours = event.packageName.startsWith(OUR_PREFIX)
+        LogBook.i("Band app asks for its phone side: ${if (event.packageName == PROBE) "probe" else if (ours) "ours" else "other app, not answered"}")
+        if (!ours) return
+        if (event.packageName == PROBE) {
+            _launched.value = true
+            add(true, "← app started, asks for phone")
+            add(false, "→ phone status: connected")
+        }
+        connection.send(QuickApps.phoneAppStatus(event.packageName, event.fingerprint, QuickApps.STATUS_CONNECTED), "band app phone status")
     }
 
     private fun onMessage(event: Incoming.AppMessage) {
@@ -117,6 +142,7 @@ class BandAppLink(
 
     companion object {
         const val PROBE = "club.touchtech.openmemeband.probe"
+        private const val OUR_PREFIX = "club.touchtech.openmemeband"
         private const val MAX_LINES = 30
         private const val SHOW_CHARS = 600
         private const val LOG_CHARS = 1500

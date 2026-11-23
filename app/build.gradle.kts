@@ -11,8 +11,8 @@ android {
         applicationId = "club.touchtech.openmemeband"
         minSdk = 29
         targetSdk = 37
-        versionCode = 22
-        versionName = "0.0.13-alpha0"
+        versionCode = 23
+        versionName = "0.0.13-alpha1"
     }
 
     signingConfigs {

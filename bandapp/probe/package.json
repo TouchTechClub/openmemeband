@@ -1,6 +1,6 @@
 {
   "name": "omb-probe",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "OpenMemeBand probe: reports what the Band 10 lets quick apps do",
   "license": "MIT",

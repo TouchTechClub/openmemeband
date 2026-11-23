@@ -58,8 +58,13 @@ public sealed interface Incoming {
     /** 20/2 after an app upload, or a 20/3 answer to an uninstall. */
     public data class AppChanged(val subtype: Int) : Incoming
 
-    /** 20/6: the app we asked to open (20/4) is running. */
-    public data class AppLaunched(val packageName: String) : Incoming
+    /** 20/6: a band app started and asks whether its phone side is there. Answer with 20/7. */
+    public class AppStatusRequest(public val packageName: String, public val fingerprint: ByteArray?) : Incoming {
+        override fun toString(): String = "AppStatusRequest($packageName)"
+        override fun equals(other: Any?): Boolean =
+            other is AppStatusRequest && other.packageName == packageName && other.fingerprint.contentEquals(fingerprint)
+        override fun hashCode(): Int = packageName.hashCode()
+    }
 
     /** 20/9: a band app sent us [payload] through `system.interconnect`. */
     public class AppMessage(public val packageName: String, public val payload: ByteArray) : Incoming {
@@ -207,7 +212,8 @@ public sealed interface Incoming {
                         QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r))
                         QuickApps.SUB_PREPARE -> AppPrepared(r?.message(3)?.int(1) ?: cmd.int(STATUS) ?: -1)
                         QuickApps.SUB_INSTALLED, QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
-                        QuickApps.SUB_LAUNCHED -> r?.message(5)?.string(1)?.let(::AppLaunched)
+                        QuickApps.SUB_STATUS_REQUEST -> r?.message(5)?.let { ref -> ref.string(1)?.let { AppStatusRequest(it, ref.bytes(2)) } }
+                        QuickApps.SUB_UNKNOWN_10 -> Ignored(type, subtype)
                         QuickApps.SUB_MESSAGE_FROM_BAND -> r?.message(9)?.let { m ->
                             m.message(1)?.string(1)?.let { AppMessage(it, m.bytes(2) ?: ByteArray(0)) }
                         }
