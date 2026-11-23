@@ -1,0 +1,291 @@
+<template>
+  <div class="page">
+    <div class="arrowBox">
+      <image if="{{ mode !== 'grid' && arrowSrc }}" class="arrow" src="{{ arrowSrc }}" @complete="imgOk" @error="imgError"></image>
+      <div if="{{ mode === 'grid' }}" class="grid">
+        <div for="{{ row in grid }}" class="gridRow">
+          <div for="{{ run in row }}" class="cell" style="width: {{ run.w }}px; background-color: {{ run.c }};"></div>
+        </div>
+      </div>
+    </div>
+    <text class="dist">{{ dist }}</text>
+    <text class="instr">{{ instr }}</text>
+    <text class="eta">{{ etaLine }}</text>
+    <text class="idle">{{ idleText }}</text>
+  </div>
+</template>
+
+<style>
+.page {
+  width: 212px;
+  height: 520px;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 14px 40px 14px;
+  background-color: #000000;
+}
+.arrowBox {
+  width: 120px;
+  height: 120px;
+  justify-content: center;
+  align-items: center;
+}
+.arrow {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+.grid {
+  flex-direction: column;
+  width: 120px;
+  height: 120px;
+}
+.gridRow {
+  flex-direction: row;
+  height: 5px;
+}
+.cell {
+  height: 5px;
+}
+.dist {
+  font-size: 46px;
+  color: #ffffff;
+  text-align: center;
+  margin-top: 10px;
+}
+.instr {
+  font-size: 22px;
+  color: #e6e6e6;
+  text-align: center;
+  margin-top: 6px;
+  lines: 5;
+  text-overflow: ellipsis;
+}
+.eta {
+  font-size: 17px;
+  color: #8fd6a8;
+  text-align: center;
+  margin-top: 12px;
+}
+.idle {
+  font-size: 18px;
+  color: #9a9a9a;
+  text-align: center;
+  margin-top: 10px;
+}
+</style>
+
+<script>
+let interconnect = null
+let brightness = null
+let vibrator = null
+let file = null
+try { interconnect = require('@system.interconnect') } catch (e) {}
+try { brightness = require('@system.brightness') } catch (e) {}
+try { vibrator = require('@system.vibrator') } catch (e) {}
+try { file = require('@system.file') } catch (e) {}
+
+// Ways to draw the arrow, tried in order until one works on this band.
+const MODES = ['data', 'file', 'grid']
+const IMG_WAIT_MS = 2000
+const CELL = 5
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+
+let conn = null
+let modeIndex = 0
+let modeConfirmed = false
+let imgTimer = null
+let lastKey = null
+let lastPng = null
+let lastGrid = null
+let lastFile = null
+
+function b64ToBytes(s) {
+  const clean = s.replace(/[^A-Za-z0-9+/]/g, '')
+  const out = new Uint8Array(Math.floor(clean.length * 3 / 4))
+  let o = 0
+  for (let i = 0; i + 1 < clean.length; i += 4) {
+    const a = B64.indexOf(clean[i])
+    const b = B64.indexOf(clean[i + 1])
+    const c = i + 2 < clean.length ? B64.indexOf(clean[i + 2]) : 0
+    const d = i + 3 < clean.length ? B64.indexOf(clean[i + 3]) : 0
+    const n = (a << 18) | (b << 12) | (c << 6) | d
+    if (o < out.length) out[o++] = (n >> 16) & 255
+    if (i + 2 < clean.length && o < out.length) out[o++] = (n >> 8) & 255
+    if (i + 3 < clean.length && o < out.length) out[o++] = n & 255
+  }
+  return out
+}
+
+// "g" is 24 rows of 6 hex digits (24 bits each); draw each row as runs of on/off cells.
+function gridRuns(g) {
+  const rows = []
+  for (let r = 0; r * 6 + 6 <= g.length; r++) {
+    const bits = parseInt(g.substr(r * 6, 6), 16)
+    const runs = []
+    let prev = -1
+    for (let x = 23; x >= 0; x--) {
+      const on = (bits >> x) & 1
+      if (on === prev) runs[runs.length - 1].w += CELL
+      else runs.push({ w: CELL, c: on ? '#ffffff' : '#000000' })
+      prev = on
+    }
+    rows.push(runs)
+  }
+  return rows
+}
+
+export default {
+  private: {
+    mode: 'data',
+    arrowSrc: '',
+    grid: [],
+    dist: '',
+    instr: '',
+    etaLine: '',
+    idleText: 'Waiting for the phone…'
+  },
+
+  onInit() {
+    this.openLink()
+  },
+
+  onShow() {
+    this.keepOn(true)
+  },
+
+  onDestroy() {
+    this.keepOn(false)
+    if (imgTimer) clearTimeout(imgTimer)
+  },
+
+  keepOn(on) {
+    if (!brightness) return
+    try { brightness.setKeepScreenOn({ keepScreenOn: on }) } catch (e) {}
+  },
+
+  openLink() {
+    if (!interconnect) { this.idleText = 'No phone link on this band'; return }
+    try {
+      conn = interconnect.instance()
+      if (!conn) { this.idleText = 'No phone link'; return }
+      conn.onopen = () => this.send({ t: 'hello' })
+      conn.onclose = () => { this.idleText = 'Phone disconnected' }
+      conn.onmessage = (res) => this.onMessage(res)
+      this.send({ t: 'hello' })
+    } catch (e) {
+      this.idleText = 'Link error'
+    }
+  },
+
+  send(obj) {
+    if (!conn) return
+    try { conn.send({ data: obj, success: () => {}, fail: () => {} }) } catch (e) {}
+  },
+
+  onMessage(res) {
+    const raw = res && typeof res === 'object' && res.data !== undefined ? res.data : res
+    let msg = null
+    if (typeof raw === 'string') { try { msg = JSON.parse(raw) } catch (e) { return } } else msg = raw
+    if (!msg) return
+    if (msg.t === 'nav') this.showStep(msg)
+    else if (msg.t === 'end') this.showEnd()
+    else if (msg.t === 'idle') this.showIdle()
+  },
+
+  showStep(m) {
+    this.idleText = ''
+    this.dist = m.d || ''
+    this.instr = m.i || ''
+    const e = m.e || []
+    this.etaLine = e.map((s) => String(s).replace(/\s*ETA$/, '')).join(' · ')
+    this.keepOn(true)
+    if (m.k && m.k !== lastKey) {
+      if (!m.png) { this.send({ t: 'need' }); return }
+      if (lastKey !== null && vibrator) { try { vibrator.vibrate({ mode: 'short' }) } catch (err) {} }
+      lastKey = m.k
+      lastPng = m.png
+      lastGrid = m.g || ''
+      this.drawArrow()
+    }
+  },
+
+  showEnd() {
+    this.dist = ''
+    this.instr = ''
+    this.etaLine = ''
+    this.arrowSrc = ''
+    this.grid = []
+    lastKey = null
+    this.idleText = 'Navigation ended'
+    this.keepOn(false)
+  },
+
+  showIdle() {
+    if (this.dist) return
+    this.idleText = 'Start directions in Google Maps'
+  },
+
+  drawArrow() {
+    const mode = MODES[modeIndex]
+    this.mode = mode
+    if (mode === 'grid') {
+      this.grid = gridRuns(lastGrid)
+      this.confirm()
+      return
+    }
+    if (mode === 'data') {
+      this.arrowSrc = 'data:image/png;base64,' + lastPng
+      this.waitForImage()
+      return
+    }
+    if (!file) { this.nextMode(); return }
+    const uri = 'internal://files/arrow_' + lastKey + '.png'
+    try {
+      file.writeArrayBuffer({
+        uri: uri,
+        buffer: b64ToBytes(lastPng),
+        success: () => {
+          if (lastFile && lastFile !== uri) { try { file.delete({ uri: lastFile }) } catch (e) {} }
+          lastFile = uri
+          this.arrowSrc = uri
+          this.waitForImage()
+        },
+        fail: () => this.nextMode()
+      })
+    } catch (e) {
+      this.nextMode()
+    }
+  },
+
+  // Until a mode has worked once, give the image a moment to load before moving on.
+  waitForImage() {
+    if (modeConfirmed) return
+    if (imgTimer) clearTimeout(imgTimer)
+    imgTimer = setTimeout(() => { if (!modeConfirmed) this.nextMode() }, IMG_WAIT_MS)
+  },
+
+  imgOk() {
+    this.confirm()
+  },
+
+  imgError() {
+    if (!modeConfirmed) this.nextMode()
+  },
+
+  confirm() {
+    if (imgTimer) { clearTimeout(imgTimer); imgTimer = null }
+    if (modeConfirmed) return
+    modeConfirmed = true
+    this.send({ t: 'img', m: MODES[modeIndex] })
+  },
+
+  nextMode() {
+    if (imgTimer) { clearTimeout(imgTimer); imgTimer = null }
+    if (modeIndex >= MODES.length - 1) return
+    modeIndex++
+    this.arrowSrc = ''
+    if (lastPng !== null) this.drawArrow()
+  }
+}
+</script>

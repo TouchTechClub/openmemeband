@@ -48,6 +48,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
     val files = BandFiles(context, connection, scope) { icons.busy }
     val bandApps = BandAppLink(connection, scope, files.apps)
+    val navigation = MapsNavigation(context, bandApps, scope)
     val health = HealthHub(context, connection, scope)
     val calendar = CalendarFeed(context, connection, scope, current)
     val contacts = BandContacts(context, connection, scope, current)
@@ -177,6 +178,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.AppList -> {
                 files.onBand(event)
                 bandApps.onBand(event)
+                navigation.onBandAppsChanged()
             }
             is Incoming.AppPrepared, is Incoming.AppChanged -> files.onBand(event)
             is Incoming.AppStatusRequest, is Incoming.AppMessage -> bandApps.onBand(event)
@@ -202,7 +204,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     }
 
     private fun report(): List<String> =
-        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandApps.report() + bandSettings.report() + health.report() +
+        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandApps.report() + navigation.report() + bandSettings.report() + health.report() +
             calendar.report() + contacts.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",

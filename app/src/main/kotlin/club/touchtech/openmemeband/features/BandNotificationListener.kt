@@ -23,10 +23,13 @@ class BandNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val navigation = runCatching { features.navigation.onPosted(sbn) }.onFailure { LogBook.w("Navigation update failed", it) }.getOrDefault(false)
+        if (navigation) return
         runCatching { features.notifications.onPosted(sbn) }.onFailure { LogBook.w("Forwarding failed", it) }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        runCatching { features.navigation.onRemoved(sbn) }.onFailure { LogBook.w("Navigation end failed", it) }
         runCatching { features.notifications.onRemoved(sbn) }.onFailure { LogBook.w("Dismiss sync failed", it) }
     }
 

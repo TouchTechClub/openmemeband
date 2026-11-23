@@ -157,6 +157,7 @@ fun LazyListScope.bandExtras(state: SetupUiState) {
     item { RemindersCard(connected = state.link is LinkState.Connected) }
     item { WorldClocksCard(connected = state.link is LinkState.Connected) }
     item { FacesAppsCard(connected = state.link is LinkState.Connected) }
+    item { NavigationCard(connected = state.link is LinkState.Connected) }
     item { BandAppTestCard(connected = state.link is LinkState.Connected) }
     item { DisplayCard(connected = state.link is LinkState.Connected) }
 }

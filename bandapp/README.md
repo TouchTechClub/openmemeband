@@ -5,6 +5,7 @@ Quick apps (`.rpk`) for the Xiaomi Smart Band 10, written for Xiaomi's Vela JS f
 | Folder | App | What it's for |
 |---|---|---|
 | `probe/` | OMB Probe (`club.touchtech.openmemeband.probe`) | Reports which system modules the band gives apps, and tests messages with the phone, keep-screen-on and screen-off behaviour |
+| `nav/` | Navigate (`club.touchtech.openmemeband.nav`) | Google Maps turn-by-turn directions. The phone opens it when directions start; it keeps the screen on and buzzes at each new turn |
 
 ## Building
 
@@ -14,4 +15,24 @@ To check a change compiles: `npm ci --ignore-scripts && npx aiot build` inside t
 
 ## Talking to the phone
 
-Apps talk to OpenMemeBand through `@system.interconnect`. On the wire that's type 20: 20/4 opens the app, 20/8 carries phone → band messages, 20/9 band → phone, and 20/7 ends the session (docs/protocol/spec-watchfaces-apps.md §2). Payloads are UTF-8 JSON with a `t` field naming the message.
+Apps talk to OpenMemeBand through `@system.interconnect`. On the wire that's type 20 (docs/protocol/spec-watchfaces-apps.md §2.3):
+- 20/4 opens an app.
+- Each time an app starts, the band asks whether its phone side is there (20/6), and the phone says yes (20/7, status 1). Until then `send` fails with 1006 "not connected".
+- 20/8 carries phone → band messages and 20/9 band → phone messages, with no acks.
+
+Payloads are UTF-8 JSON with a `t` field naming the message. On the band, `onmessage` gets `{data: "<the JSON text>"}`.
+
+Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
+- no `system.fetch`, so the phone is the only way to get data;
+- `getReadyState` keeps saying 2 even after `onopen`, so go by `onopen`;
+- `diagnosis` isn't there.
+
+### Navigate's messages
+
+| Direction | `t` | Fields |
+|---|---|---|
+| phone → band | `nav` | `d` distance to the next step, `i` road or instruction, `e` ETA parts (`["13 min", "4.6 km", "11:55 ETA"]`), `k` arrow key; with `png` (base64 white-on-transparent 96 px PNG) and `g` (24 rows of 6 hex digits, a 1-bit 24 × 24 arrow) when the arrow changes |
+| phone → band | `end` / `idle` | Directions finished / none running |
+| band → phone | `hello` | App opened: send the current step |
+| band → phone | `need` | Got a new arrow key without its picture: resend |
+| band → phone | `img` | `m`: which way of drawing the arrow worked (`data` URI, written `file`, or `grid`) |

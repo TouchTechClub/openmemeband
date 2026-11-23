@@ -49,35 +49,40 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: bandapp/probe/package-lock.json
+          cache-dependency-path: bandapp/*/package-lock.json
 
       # Band apps: signed with our own key when the secret is there (main), the toolkit's debug key otherwise.
       - name: Build band apps
-        id: rpk
         env:
           RPK_KEY: ${{ secrets.RPK_SIGN_PRIVATE_PEM }}
           RPK_CERT: ${{ secrets.RPK_SIGN_CERT_PEM }}
-        working-directory: bandapp/probe
         run: |
-          npm ci --ignore-scripts
-          if [ -n "$RPK_KEY" ]; then
-            mkdir -p sign/release
-            printf '%s\n' "$RPK_KEY" > sign/release/private.pem
-            printf '%s\n' "$RPK_CERT" > sign/release/certificate.pem
-            npx aiot release
-            rm -rf sign
-          else
-            npx aiot build
-          fi
-          version=$(node -p "require('./src/manifest.json').versionName")
-          name="omb-probe-${version}-${GITHUB_SHA::7}.rpk"
-          cp "$(ls dist/*.rpk | head -n 1)" "$GITHUB_WORKSPACE/$name"
-          echo "name=$name" >> "$GITHUB_OUTPUT"
+          mkdir -p rpk-out
+          for dir in bandapp/*/; do
+            [ -f "$dir/package.json" ] || continue
+            (
+              cd "$dir"
+              npm ci --ignore-scripts
+              if [ -n "$RPK_KEY" ]; then
+                mkdir -p sign/release
+                printf '%s\n' "$RPK_KEY" > sign/release/private.pem
+                printf '%s\n' "$RPK_CERT" > sign/release/certificate.pem
+                npx aiot release
+                rm -rf sign
+              else
+                npx aiot build
+              fi
+              app=$(node -p "require('./package.json').name")
+              version=$(node -p "require('./src/manifest.json').versionName")
+              cp "$(ls dist/*.rpk | head -n 1)" "$GITHUB_WORKSPACE/rpk-out/${app}-${version}-${GITHUB_SHA::7}.rpk"
+            )
+          done
+          ls rpk-out
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.rpk.outputs.name }}
-          path: ${{ steps.rpk.outputs.name }}
+          name: band-apps-${{ steps.apk.outputs.version }}
+          path: rpk-out/*.rpk
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
@@ -102,7 +107,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.apk.outputs.version }}
           APK: ${{ steps.apk.outputs.name }}
-          RPK: ${{ steps.rpk.outputs.name }}
         run: |
           tag="v${VERSION}"
           if ! gh release view "$tag" >/dev/null 2>&1; then
@@ -114,4 +118,4 @@ jobs:
           gh release view "$tag" --json assets --jq '.assets[].name' | grep -E '\.(apk|rpk)$' | while read -r old; do
             gh release delete-asset "$tag" "$old" --yes
           done
-          gh release upload "$tag" "$APK" "$RPK"
+          gh release upload "$tag" "$APK" rpk-out/*.rpk

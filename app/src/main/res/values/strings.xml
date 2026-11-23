@@ -199,6 +199,12 @@
     <string name="fa_note">Faces are .bin files made for the Band 10; apps are .rpk files. Keep the band charged above a fifth for big files.</string>
     <string name="fa_delete_face_q">Delete the face \"%1$s\" from the band?</string>
     <string name="fa_remove_app_q">Remove \"%1$s\" from the band?</string>
+    <string name="nav_title">Navigation on the band</string>
+    <string name="nav_missing">Install the OMB Navigate app (omb-nav .rpk) from the card above. Then start directions in Google Maps: the band app opens by itself and keeps the screen on.</string>
+    <string name="nav_ready">Ready. Start directions in Google Maps and the band app opens by itself.</string>
+    <string name="nav_active">Sending Google Maps directions to the band.</string>
+    <string name="nav_mode">Arrows drawn with: %1$s</string>
+    <string name="nav_note">Needs notification access. Directions never go into the logs.</string>
     <string name="probe_title">Band app test</string>
     <string name="probe_connect_first">Connect to talk to the probe app.</string>
     <string name="probe_missing">Install the OMB Probe app (omb-probe .rpk) from the card above first.</string>

@@ -56,6 +56,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val fileJob = hub.files.job
     val probeLines = hub.bandApps.lines
     val probeRunning = hub.bandApps.launched
+    val navigation = hub.navigation.status
     val quickReplies = hub.calls.quickReplies
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported

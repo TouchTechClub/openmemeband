@@ -30,6 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.BandAppLink
 import club.touchtech.openmemeband.features.FileJob
+import club.touchtech.openmemeband.features.MapsNavigation
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.setup.NoteText
@@ -177,5 +178,22 @@ fun BandAppTestCard(connected: Boolean, viewModel: FeaturesViewModel = viewModel
             )
         }
         NoteText(stringResource(R.string.probe_note))
+    }
+}
+
+/** Whether Google Maps directions reach the navigation band app. */
+@Composable
+fun NavigationCard(connected: Boolean, viewModel: FeaturesViewModel = viewModel()) {
+    val nav by viewModel.navigation.collectAsStateWithLifecycle()
+    val apps by viewModel.bandApps.collectAsStateWithLifecycle()
+    val installed = apps?.any { it.packageName == MapsNavigation.NAV_APP } == true
+    SectionCard(stringResource(R.string.nav_title)) {
+        when {
+            !installed -> NoteText(stringResource(R.string.nav_missing))
+            nav.active && connected -> Text(stringResource(R.string.nav_active), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            else -> Text(stringResource(R.string.nav_ready), style = MaterialTheme.typography.bodyMedium)
+        }
+        nav.imageMode?.let { NoteText(stringResource(R.string.nav_mode, it)) }
+        NoteText(stringResource(R.string.nav_note))
     }
 }
