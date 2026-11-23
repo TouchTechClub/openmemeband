@@ -9,7 +9,12 @@
     </div>
     <text class="dist">{{ dist }}</text>
     <text class="instr">{{ instr }}</text>
-    <text class="eta">{{ etaLine }}</text>
+    <div class="bottom">
+      <div class="track" show="{{ progress >= 0 }}">
+        <div class="fill" style="width: {{ progressPx }}px;"></div>
+      </div>
+      <text class="eta">{{ etaLine }}</text>
+    </div>
     <text class="idle">{{ idleText }}</text>
   </div>
 </template>
@@ -20,46 +25,62 @@
   height: 520px;
   flex-direction: column;
   align-items: center;
-  padding: 56px 14px 40px 14px;
+  padding: 44px 16px 36px 16px;
   background-color: #000000;
 }
 .arrowBox {
-  width: 120px;
-  height: 120px;
+  width: 128px;
+  height: 128px;
   justify-content: center;
   align-items: center;
 }
 .grid {
   flex-direction: column;
-  width: 120px;
-  height: 120px;
+  width: 128px;
+  height: 128px;
 }
 .gridRow {
   flex-direction: row;
-  height: 5px;
+  height: 4px;
 }
 .cell {
-  height: 5px;
+  height: 4px;
 }
 .dist {
-  font-size: 46px;
+  font-size: 44px;
   color: #ffffff;
   text-align: center;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .instr {
   font-size: 22px;
-  color: #e6e6e6;
+  color: #d6d6d6;
   text-align: center;
-  margin-top: 6px;
-  lines: 5;
+  margin-top: 4px;
+  lines: 4;
   text-overflow: ellipsis;
 }
+.bottom {
+  flex-direction: column;
+  align-items: center;
+  margin-top: 14px;
+}
+.track {
+  width: 160px;
+  height: 6px;
+  border-radius: 3px;
+  background-color: #2a2a2a;
+}
+.fill {
+  height: 6px;
+  border-radius: 3px;
+  background-color: #4fc27c;
+}
 .eta {
-  font-size: 17px;
+  font-size: 18px;
   color: #8fd6a8;
   text-align: center;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .idle {
   font-size: 18px;
@@ -77,23 +98,28 @@ try { interconnect = require('@system.interconnect') } catch (e) {}
 try { brightness = require('@system.brightness') } catch (e) {}
 try { vibrator = require('@system.vibrator') } catch (e) {}
 
-// The arrow comes as 24 rows of 6 hex digits (a 1-bit 24 x 24 picture) and is drawn with plain
+// The arrow comes as 32 rows of 8 hex digits (a 1-bit 32 x 32 picture) and is drawn with plain
 // blocks: loading a picture sent from the phone froze the band (0.1.0).
-const CELL = 5
+const CELL = 4
+const SIZE = 32
+const TRACK_PX = 160
+const CLOSE_AFTER_END_MS = 8000
 
 let conn = null
 let lastKey = null
 let screenKept = false
-let reported = false
+let closeTimer = null
 
 function gridRuns(g) {
   const rows = []
-  for (let r = 0; r * 6 + 6 <= g.length; r++) {
-    const bits = parseInt(g.substr(r * 6, 6), 16)
+  const digits = SIZE / 4
+  for (let r = 0; r * digits + digits <= g.length; r++) {
+    const hex = g.substr(r * digits, digits)
     const runs = []
     let prev = -1
-    for (let x = 23; x >= 0; x--) {
-      const on = (bits >> x) & 1
+    for (let x = 0; x < SIZE; x++) {
+      const nibble = parseInt(hex[x >> 2], 16)
+      const on = (nibble >> (3 - (x & 3))) & 1
       if (on === prev) runs[runs.length - 1].w += CELL
       else runs.push({ w: CELL, c: on ? '#ffffff' : '#000000' })
       prev = on
@@ -109,6 +135,8 @@ export default {
     dist: '',
     instr: '',
     etaLine: '',
+    progress: -1,
+    progressPx: 0,
     idleText: 'Waiting for the phone…'
   },
 
@@ -117,11 +145,12 @@ export default {
   },
 
   onShow() {
-    this.keepOn(true)
+    if (this.dist || this.instr) this.keepOn(true)
   },
 
   onDestroy() {
     this.keepOn(false)
+    if (closeTimer) clearTimeout(closeTimer)
   },
 
   keepOn(on) {
@@ -136,7 +165,7 @@ export default {
       conn = interconnect.instance()
       if (!conn) { this.idleText = 'No phone link'; return }
       conn.onopen = () => this.send({ t: 'hello' })
-      conn.onclose = () => { this.idleText = 'Phone disconnected' }
+      conn.onclose = () => { if (!this.dist) this.idleText = 'Phone disconnected' }
       conn.onmessage = (res) => this.onMessage(res)
       this.send({ t: 'hello' })
     } catch (e) {
@@ -160,6 +189,7 @@ export default {
   },
 
   showStep(m) {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null }
     this.idleText = ''
     const d = m.d || ''
     const i = m.i || ''
@@ -167,13 +197,17 @@ export default {
     if (this.dist !== d) this.dist = d
     if (this.instr !== i) this.instr = i
     if (this.etaLine !== e) this.etaLine = e
+    const p = typeof m.p === 'number' ? m.p : -1
+    if (this.progress !== p) {
+      this.progress = p
+      this.progressPx = p < 0 ? 0 : Math.round(TRACK_PX * p / 100)
+    }
     this.keepOn(true)
     if (m.k && m.k !== lastKey) {
       if (!m.g) { this.send({ t: 'need' }); return }
       if (lastKey !== null && vibrator) { try { vibrator.vibrate({ mode: 'short' }) } catch (err) {} }
       lastKey = m.k
       this.grid = gridRuns(m.g)
-      if (!reported) { reported = true; this.send({ t: 'img', m: 'grid' }) }
     }
   },
 
@@ -181,10 +215,18 @@ export default {
     this.dist = ''
     this.instr = ''
     this.etaLine = ''
+    this.progress = -1
+    this.progressPx = 0
     this.grid = []
     lastKey = null
     this.idleText = 'Navigation ended'
     this.keepOn(false)
+    if (closeTimer) clearTimeout(closeTimer)
+    // Back to the watch face once directions are over, unless new ones start meanwhile.
+    closeTimer = setTimeout(() => {
+      closeTimer = null
+      try { this.$app.exit() } catch (e) {}
+    }, CLOSE_AFTER_END_MS)
   },
 
   showIdle() {

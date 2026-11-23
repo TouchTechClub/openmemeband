@@ -31,8 +31,17 @@ Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
 
 | Direction | `t` | Fields |
 |---|---|---|
-| phone → band | `nav` | `d` distance to the next step, `i` road or instruction, `e` ETA parts (`["13 min", "4.6 km", "11:55 ETA"]`), `k` arrow key; with `g` (24 rows of 6 hex digits, a 1-bit 24 × 24 arrow, drawn with blocks) when the arrow changes. Navigate 0.1.0 also took a PNG and showed it as a `data:` URI image, which froze the Band 10, so don't load images sent from the phone that way |
-| phone → band | `end` / `idle` | Directions finished / none running |
+| phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key; plus `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
+| phone → band | `end` / `idle` | Directions finished (Navigate closes 8 s later) / none running |
 | band → phone | `hello` | App opened: send the current step |
 | band → phone | `need` | Got a new arrow key without its picture: resend |
-| band → phone | `img` | `m`: how the arrow is drawn (`grid`) |
+
+Navigate 0.1.0 also took a PNG and showed it as a `data:` URI image, which froze the Band 10. Don't load images sent from the phone that way.
+
+### Google Maps' notification
+
+Two layouts, both handled in `MapsNavigation.kt`:
+- **Live update** (Android 16+, the layout on our test phone): category `navigation`, `ProgressStyle` template, `android.text` empty. The distance to the next step is `android.shortCriticalText` (the status-bar chip; sometimes empty), the instruction is the title, the arrival line is the sub-text (no "·"), and `android.progress` / `android.progressMax` is how far along the trip is.
+- **Older**: distance in the title, road in the text, "13 min · 4.6 km · 11:55 ETA" in the sub-text.
+
+Either way the turn is only in the large icon.

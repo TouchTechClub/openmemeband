@@ -48,7 +48,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
     val files = BandFiles(context, connection, scope) { icons.busy }
     val bandApps = BandAppLink(connection, scope, files.apps)
-    val navigation = MapsNavigation(context, bandApps, scope)
+    val navigation = MapsNavigation(context, bandApps, scope, current)
     val health = HealthHub(context, connection, scope)
     val calendar = CalendarFeed(context, connection, scope, current)
     val contacts = BandContacts(context, connection, scope, current)

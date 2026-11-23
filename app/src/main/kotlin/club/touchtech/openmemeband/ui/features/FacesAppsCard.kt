@@ -181,19 +181,24 @@ fun BandAppTestCard(connected: Boolean, viewModel: FeaturesViewModel = viewModel
     }
 }
 
-/** Whether Google Maps directions reach the navigation band app. */
+/** Whether Google Maps directions reach the Navigate band app, and its two switches. */
 @Composable
 fun NavigationCard(connected: Boolean, viewModel: FeaturesViewModel = viewModel()) {
     val nav by viewModel.navigation.collectAsStateWithLifecycle()
     val apps by viewModel.bandApps.collectAsStateWithLifecycle()
+    val s by viewModel.settings.collectAsStateWithLifecycle()
     val installed = apps?.any { it.packageName == MapsNavigation.NAV_APP } == true
     SectionCard(stringResource(R.string.nav_title)) {
         when {
             !installed -> NoteText(stringResource(R.string.nav_missing))
+            !s.navOn -> NoteText(stringResource(R.string.nav_off))
             nav.active && connected -> Text(stringResource(R.string.nav_active), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-            else -> Text(stringResource(R.string.nav_ready), style = MaterialTheme.typography.bodyMedium)
+            else -> Text(stringResource(if (s.navAutoOpen) R.string.nav_ready else R.string.nav_ready_manual), style = MaterialTheme.typography.bodyMedium)
         }
-        nav.imageMode?.let { NoteText(stringResource(R.string.nav_mode, it)) }
+        SwitchRow(stringResource(R.string.nav_send), null, checked = s.navOn) { on -> viewModel.update { it.copy(navOn = on) } }
+        SwitchRow(stringResource(R.string.nav_auto_open), stringResource(R.string.nav_auto_open_sub), checked = s.navAutoOpen, enabled = s.navOn) { on ->
+            viewModel.update { it.copy(navAutoOpen = on) }
+        }
         NoteText(stringResource(R.string.nav_note))
     }
 }
