@@ -47,6 +47,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val bandSettings = BandSettingsSync(connection, scope)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
     val files = BandFiles(context, connection, scope) { icons.busy }
+    val bandApps = BandAppLink(connection, scope, files.apps)
     val health = HealthHub(context, connection, scope)
     val calendar = CalendarFeed(context, connection, scope, current)
     val contacts = BandContacts(context, connection, scope, current)
@@ -124,6 +125,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     alarms.onDisconnected()
                     schedule.onDisconnected()
                     files.onDisconnected()
+                    bandApps.onDisconnected()
                     bandSettings.onDisconnected()
                     icons.reset()
                     health.onDisconnected()
@@ -173,6 +175,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.IconQuery -> icons.onBand(event)
             Incoming.UploadCancelled, is Incoming.FaceList, is Incoming.FaceAnswer, is Incoming.FacePrepared, is Incoming.FaceInstalled,
             is Incoming.AppList, is Incoming.AppPrepared, is Incoming.AppChanged -> files.onBand(event)
+            is Incoming.AppLaunched, is Incoming.AppMessage -> bandApps.onBand(event)
             Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply, is Incoming.CannedReplies -> calls.onBand(event)
             Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet, is Incoming.WearingMode ->
                 find.onBand(event)
@@ -195,7 +198,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     }
 
     private fun report(): List<String> =
-        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandSettings.report() + health.report() +
+        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandApps.report() + bandSettings.report() + health.report() +
             calendar.report() + contacts.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",

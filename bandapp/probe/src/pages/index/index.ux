@@ -1,0 +1,329 @@
+<template>
+  <scroll class="page" scroll-y="true">
+    <text class="title">OMB Probe</text>
+    <text class="row">{{ deviceLine }}</text>
+    <text class="row">mods {{ modsLine }}</text>
+    <text class="row">link {{ linkLine }}</text>
+    <text class="row">events {{ eventLine }}</text>
+    <text class="row">sent {{ sentOk }}/{{ sent }} fail {{ sendFail }}</text>
+    <text class="row">recv {{ recv }} pong {{ pongs }} hidden {{ recvHidden }}</text>
+    <text class="row">shape {{ shape }}</text>
+    <text class="last">{{ last }}</text>
+    <text class="row">screen {{ screenLine }}</text>
+    <text class="row">fetch {{ fetchLine }}</text>
+
+    <div class="btn" onclick="ping"><text class="btnText">Ping phone</text></div>
+    <div class="btn" onclick="sendReport"><text class="btnText">Send report</text></div>
+    <div class="btn" onclick="toggleBeat"><text class="btnText">{{ beat ? 'Heartbeat off' : 'Heartbeat on' }}</text></div>
+    <div class="btn" onclick="toggleScreen"><text class="btnText">{{ keepOn ? 'Screen: normal' : 'Keep screen on' }}</text></div>
+    <div class="btn" onclick="buzz"><text class="btnText">Vibrate</text></div>
+    <div class="btn" onclick="tryFetch"><text class="btnText">Try fetch</text></div>
+    <div class="btn" onclick="diagnose"><text class="btnText">Diagnose link</text></div>
+    <text class="foot">v{{ version }}</text>
+  </scroll>
+</template>
+
+<style>
+.page {
+  width: 212px;
+  height: 520px;
+  flex-direction: column;
+  padding: 40px 14px 60px 14px;
+  background-color: #000000;
+}
+.title {
+  font-size: 24px;
+  color: #78c8ff;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.row {
+  font-size: 15px;
+  color: #d8d8d8;
+  margin-bottom: 4px;
+}
+.last {
+  font-size: 14px;
+  color: #ffd27a;
+  margin-bottom: 4px;
+}
+.btn {
+  height: 46px;
+  margin-top: 8px;
+  border-radius: 23px;
+  background-color: #1e2a3a;
+  justify-content: center;
+  align-items: center;
+}
+.btnText {
+  font-size: 17px;
+  color: #ffffff;
+}
+.foot {
+  font-size: 13px;
+  color: #777777;
+  text-align: center;
+  margin-top: 12px;
+}
+</style>
+
+<script>
+// Each module on its own: a missing one must not take the page down.
+let interconnect = null
+let brightness = null
+let vibrator = null
+let device = null
+let fetchMod = null
+try { interconnect = require('@system.interconnect') } catch (e) {}
+try { brightness = require('@system.brightness') } catch (e) {}
+try { vibrator = require('@system.vibrator') } catch (e) {}
+try { device = require('@system.device') } catch (e) {}
+try { fetchMod = require('@system.fetch') } catch (e) {}
+
+const VERSION = '0.1.0'
+const BEAT_MS = 10000
+
+// Page state that isn't shown: kept out of the reactive data.
+let conn = null
+let timer = null
+let seq = 0
+let info = null
+const events = []
+
+function str(v) {
+  if (v === undefined) return 'undef'
+  if (typeof v === 'string') return v
+  try { return JSON.stringify(v) } catch (e) { return String(v) }
+}
+
+function failText(args) {
+  const parts = []
+  for (let i = 0; i < args.length; i++) parts.push(str(args[i]))
+  return parts.join(',')
+}
+
+export default {
+  private: {
+    version: VERSION,
+    deviceLine: 'device ?',
+    modsLine: '',
+    linkLine: '?',
+    eventLine: '-',
+    sent: 0,
+    sentOk: 0,
+    sendFail: '-',
+    recv: 0,
+    recvHidden: 0,
+    pongs: 0,
+    shape: '-',
+    last: '-',
+    screenLine: 'normal',
+    fetchLine: '-',
+    keepOn: false,
+    beat: false,
+    hidden: false,
+    shows: 0,
+    hides: 0
+  },
+
+  onInit() {
+    this.modsLine = [
+      'ic:' + (interconnect ? 1 : 0),
+      'br:' + (brightness ? 1 : 0),
+      'vi:' + (vibrator ? 1 : 0),
+      'dv:' + (device ? 1 : 0),
+      'fe:' + (fetchMod ? 1 : 0)
+    ].join(' ')
+    this.readDevice()
+    this.openLink()
+  },
+
+  onShow() {
+    this.hidden = false
+    this.shows++
+    this.event('show')
+  },
+
+  onHide() {
+    this.hidden = true
+    this.hides++
+    this.event('hide')
+  },
+
+  onDestroy() {
+    if (timer) clearInterval(timer)
+    if (this.keepOn && brightness) {
+      try { brightness.setKeepScreenOn({ keepScreenOn: false }) } catch (e) {}
+    }
+  },
+
+  event(name) {
+    events.push(name + '@' + Date.now() % 100000)
+    if (events.length > 12) events.shift()
+    this.eventLine = events.slice(-4).join(' ')
+  },
+
+  readDevice() {
+    if (!device) return
+    try {
+      device.getInfo({
+        success: (d) => {
+          info = {
+            model: d.model, product: d.product, deviceType: d.deviceType,
+            osVersionName: d.osVersionName, osVersionCode: d.osVersionCode,
+            platformVersionCode: d.platformVersionCode, APILevel: d.APILevel,
+            screenWidth: d.screenWidth, screenHeight: d.screenHeight,
+            screenShape: d.screenShape, language: d.language
+          }
+          this.deviceLine = (d.model || '?') + ' api' + d.APILevel + ' ' + d.screenWidth + 'x' + d.screenHeight
+        },
+        fail: (...a) => { this.deviceLine = 'device fail ' + failText(a) }
+      })
+    } catch (e) {
+      this.deviceLine = 'device err ' + e.message
+    }
+  },
+
+  openLink() {
+    if (!interconnect) { this.linkLine = 'no module'; return }
+    try {
+      conn = interconnect.instance()
+      if (!conn) { this.linkLine = 'no instance'; return }
+      conn.onopen = (res) => { this.event('open:' + str(res)); this.readState() }
+      conn.onclose = (res) => { this.event('close:' + str(res)); this.readState() }
+      conn.onerror = (res) => { this.event('err:' + str(res)); this.readState() }
+      conn.onmessage = (res) => this.onMessage(res)
+      this.readState()
+      this.sendReport()
+    } catch (e) {
+      this.linkLine = 'err ' + e.message
+    }
+  },
+
+  readState() {
+    if (!conn || typeof conn.getReadyState !== 'function') { this.linkLine = 'no getReadyState'; return }
+    try {
+      conn.getReadyState({
+        success: (r) => { this.linkLine = 'state ' + str(r && r.status !== undefined ? r.status : r) },
+        fail: (...a) => { this.linkLine = 'state fail ' + failText(a) }
+      })
+    } catch (e) {
+      this.linkLine = 'state err ' + e.message
+    }
+  },
+
+  diagnose() {
+    if (!conn || typeof conn.diagnosis !== 'function') { this.event('nodiag'); return }
+    this.event('diag?')
+    try {
+      conn.diagnosis({
+        timeout: 10000,
+        success: (r) => { this.event('diag:' + str(r && r.status !== undefined ? r.status : r)); this.readState() },
+        fail: (...a) => { this.event('diagfail:' + failText(a)) }
+      })
+    } catch (e) {
+      this.event('diagerr')
+    }
+  },
+
+  onMessage(res) {
+    this.recv++
+    if (this.hidden) this.recvHidden++
+    const keys = res && typeof res === 'object' ? Object.keys(res).join('|') : ''
+    const raw = res && typeof res === 'object' && res.data !== undefined ? res.data : res
+    this.shape = typeof res + '[' + keys + '] data:' + typeof raw
+    const text = str(raw)
+    this.last = text.length > 120 ? text.slice(0, 120) + '…' : text
+    let msg = null
+    if (typeof raw === 'string') { try { msg = JSON.parse(raw) } catch (e) {} }
+    else if (raw && typeof raw === 'object') msg = raw
+    if (!msg) return
+    if (msg.t === 'pong') this.pongs++
+    if (msg.t === 'hi') {
+      this.send({ t: 'ack', n: msg.n, shape: this.shape, hidden: this.hidden, raw: text.slice(0, 200) })
+    }
+  },
+
+  send(obj) {
+    if (!conn) return
+    this.sent++
+    seq += 1
+    obj.seq = seq
+    try {
+      conn.send({
+        data: obj,
+        success: () => { this.sentOk++ },
+        fail: (...a) => { this.sendFail = failText(a); this.event('sendfail') }
+      })
+    } catch (e) {
+      this.sendFail = 'err ' + e.message
+    }
+  },
+
+  ping() {
+    this.send({ t: 'ping', n: seq + 1 })
+  },
+
+  sendReport() {
+    this.send({
+      t: 'report',
+      v: VERSION,
+      mods: this.modsLine,
+      device: info,
+      link: this.linkLine,
+      events: events,
+      counts: { sent: this.sent, ok: this.sentOk, recv: this.recv, recvHidden: this.recvHidden, pongs: this.pongs, shows: this.shows, hides: this.hides },
+      shape: this.shape,
+      screen: this.screenLine,
+      fetch: this.fetchLine,
+      sendFail: this.sendFail
+    })
+  },
+
+  toggleBeat() {
+    if (timer) {
+      clearInterval(timer)
+      timer = null
+      this.beat = false
+      return
+    }
+    this.beat = true
+    timer = setInterval(() => {
+      this.send({ t: 'tick', hidden: this.hidden, recv: this.recv, keepOn: this.keepOn })
+    }, BEAT_MS)
+  },
+
+  toggleScreen() {
+    if (!brightness) { this.screenLine = 'no module'; return }
+    const want = !this.keepOn
+    try {
+      brightness.setKeepScreenOn({
+        keepScreenOn: want,
+        success: () => { this.keepOn = want; this.screenLine = want ? 'kept on' : 'normal' },
+        fail: (...a) => { this.screenLine = 'fail ' + failText(a) }
+      })
+    } catch (e) {
+      this.screenLine = 'err ' + e.message
+    }
+  },
+
+  buzz() {
+    if (!vibrator) return
+    try { vibrator.vibrate({ mode: 'short' }) } catch (e) { this.event('vibeerr') }
+  },
+
+  tryFetch() {
+    if (!fetchMod) { this.fetchLine = 'no module'; return }
+    this.fetchLine = '…'
+    try {
+      fetchMod.fetch({
+        url: 'https://www.gstatic.com/generate_204',
+        success: (r) => { this.fetchLine = 'ok ' + (r && r.code) },
+        fail: (...a) => { this.fetchLine = 'fail ' + failText(a) }
+      })
+    } catch (e) {
+      this.fetchLine = 'err ' + e.message
+    }
+  }
+}
+</script>

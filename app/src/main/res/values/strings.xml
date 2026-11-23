@@ -199,6 +199,16 @@
     <string name="fa_note">Faces are .bin files made for the Band 10; apps are .rpk files. Keep the band charged above a fifth for big files.</string>
     <string name="fa_delete_face_q">Delete the face \"%1$s\" from the band?</string>
     <string name="fa_remove_app_q">Remove \"%1$s\" from the band?</string>
+    <string name="probe_title">Band app test</string>
+    <string name="probe_connect_first">Connect to talk to the probe app.</string>
+    <string name="probe_missing">Install the OMB Probe app (omb-probe .rpk) from the card above first.</string>
+    <string name="probe_running">Probe is running on the band</string>
+    <string name="probe_open">Open on band</string>
+    <string name="probe_send">Send test</string>
+    <string name="probe_end">End session</string>
+    <string name="probe_clear">Clear</string>
+    <string name="probe_none">No messages yet.</string>
+    <string name="probe_note">Shows what the probe and the phone send each other. The probe only sends its own diagnostics, so its messages go into the shared log.</string>
     <string name="nr_quiet">Quiet hours</string>
     <string name="nr_quiet_sub">Nothing reaches the band in this window, except apps marked priority.</string>
     <string name="nr_from">From %1$s</string>

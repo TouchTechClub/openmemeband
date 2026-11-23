@@ -54,6 +54,8 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val faces = hub.files.faces
     val bandApps = hub.files.apps
     val fileJob = hub.files.job
+    val probeLines = hub.bandApps.lines
+    val probeRunning = hub.bandApps.launched
     val quickReplies = hub.calls.quickReplies
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
@@ -196,6 +198,10 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     fun deleteFace(face: WatchFace) = hub.files.deleteFace(face)
     fun uninstallApp(app: BandApp) = hub.files.uninstallApp(app)
     fun clearFileResult() = hub.files.clearResult()
+    fun openProbe() = hub.bandApps.openProbe()
+    fun sendProbeTest() = hub.bandApps.sendTest()
+    fun endProbe() = hub.bandApps.endSession()
+    fun clearProbe() = hub.bandApps.clear()
 
     init {
         viewModelScope.launch { hub.schedule.messages.collect { _toast.value = it } }

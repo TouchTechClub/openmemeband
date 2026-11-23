@@ -1,0 +1,14 @@
+{
+  "name": "omb-probe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenMemeBand probe: reports what the Band 10 lets quick apps do",
+  "license": "MIT",
+  "scripts": {
+    "build": "aiot build",
+    "release": "aiot release"
+  },
+  "devDependencies": {
+    "aiot-toolkit": "2.0.5"
+  }
+}

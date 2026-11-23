@@ -58,6 +58,17 @@ public sealed interface Incoming {
     /** 20/2 after an app upload, or a 20/3 answer to an uninstall. */
     public data class AppChanged(val subtype: Int) : Incoming
 
+    /** 20/6: the app we asked to open (20/4) is running. */
+    public data class AppLaunched(val packageName: String) : Incoming
+
+    /** 20/9: a band app sent us [payload] through `system.interconnect`. */
+    public class AppMessage(public val packageName: String, public val payload: ByteArray) : Incoming {
+        // Length only: the payload can be anything the app shows, including private text.
+        override fun toString(): String = "AppMessage($packageName, ${payload.size} bytes)"
+        override fun equals(other: Any?): Boolean = other is AppMessage && other.packageName == packageName && other.payload.contentEquals(payload)
+        override fun hashCode(): Int = packageName.hashCode() * 31 + payload.contentHashCode()
+    }
+
     // Find
     public data class FindPhone(val start: Boolean) : Incoming
     public data object BandFound : Incoming
@@ -196,6 +207,10 @@ public sealed interface Incoming {
                         QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r))
                         QuickApps.SUB_PREPARE -> AppPrepared(r?.message(3)?.int(1) ?: cmd.int(STATUS) ?: -1)
                         QuickApps.SUB_INSTALLED, QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
+                        QuickApps.SUB_LAUNCHED -> r?.message(5)?.string(1)?.let(::AppLaunched)
+                        QuickApps.SUB_MESSAGE_FROM_BAND -> r?.message(9)?.let { m ->
+                            m.message(1)?.string(1)?.let { AppMessage(it, m.bytes(2) ?: ByteArray(0)) }
+                        }
                         else -> null
                     }
                 }

@@ -23,10 +23,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.BandAppLink
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.WatchFace
@@ -140,4 +142,40 @@ private fun Confirm(question: String, onYes: () -> Unit, onNo: () -> Unit) {
         confirmButton = { TextButton(onClick = onYes) { Text(stringResource(R.string.alarms_delete)) } },
         dismissButton = { TextButton(onClick = onNo) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** Talks to the probe band app: open it, message it, and show what comes back. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun BandAppTestCard(connected: Boolean, viewModel: FeaturesViewModel = viewModel()) {
+    val apps by viewModel.bandApps.collectAsStateWithLifecycle()
+    val lines by viewModel.probeLines.collectAsStateWithLifecycle()
+    val running by viewModel.probeRunning.collectAsStateWithLifecycle()
+    SectionCard(stringResource(R.string.probe_title)) {
+        if (!connected) {
+            NoteText(stringResource(R.string.probe_connect_first))
+            return@SectionCard
+        }
+        if (apps?.none { it.packageName == BandAppLink.PROBE } != false) {
+            NoteText(stringResource(R.string.probe_missing))
+            return@SectionCard
+        }
+        if (running) Text(stringResource(R.string.probe_running), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilledTonalButton(onClick = { viewModel.openProbe() }) { Text(stringResource(R.string.probe_open)) }
+            FilledTonalButton(onClick = { viewModel.sendProbeTest() }) { Text(stringResource(R.string.probe_send)) }
+            TextButton(onClick = { viewModel.endProbe() }) { Text(stringResource(R.string.probe_end)) }
+            TextButton(onClick = { viewModel.clearProbe() }) { Text(stringResource(R.string.probe_clear)) }
+        }
+        if (lines.isEmpty()) NoteText(stringResource(R.string.probe_none))
+        lines.forEach { line ->
+            Text(
+                "${line.time}  ${line.text}",
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                color = if (line.fromBand) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = 2.dp),
+            )
+        }
+        NoteText(stringResource(R.string.probe_note))
+    }
 }

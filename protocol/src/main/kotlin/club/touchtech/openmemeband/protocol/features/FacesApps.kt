@@ -82,9 +82,28 @@ public object QuickApps {
         command(SUB_PREPARE) { message(2, ProtoWriter().string(1, packageName).uint(2, versionCode).uint(3, size)) }
 
     /** 20/3 */
-    public fun uninstall(app: BandApp): ByteArray = command(SUB_UNINSTALL) {
-        message(5, ProtoWriter().string(1, app.packageName).apply { app.fingerprint?.let { bytes(2, it) } })
+    public fun uninstall(app: BandApp): ByteArray = command(SUB_UNINSTALL) { message(5, ref(app)) }
+
+    /**
+     * 20/4: open [app] on the band so we can message it. The band answers 20/6 once it runs
+     * (spec §2.3, not yet confirmed on hardware).
+     */
+    public fun launch(app: BandApp): ByteArray = command(SUB_LAUNCH) {
+        message(6, ProtoWriter().message(1, ref(app)).string(2, app.packageName))
     }
+
+    /** 20/8: [payload] for [app]. The band app gets it through `system.interconnect`. */
+    public fun message(app: BandApp, payload: ByteArray): ByteArray = command(SUB_MESSAGE_TO_BAND) {
+        message(9, ProtoWriter().message(1, ref(app)).bytes(2, payload))
+    }
+
+    /** 20/7: we're done talking to [app] for now. */
+    public fun sessionEnd(app: BandApp): ByteArray = command(SUB_SESSION_END) {
+        message(8, ProtoWriter().message(1, ref(app)).uint(2, 1))
+    }
+
+    private fun ref(app: BandApp): ProtoWriter =
+        ProtoWriter().string(1, app.packageName).apply { app.fingerprint?.let { bytes(2, it) } }
 
     internal fun parseList(rpk: ProtoMessage?): List<BandApp> =
         rpk?.message(1)?.messages(1).orEmpty().mapNotNull { a ->
@@ -101,6 +120,11 @@ public object QuickApps {
     internal const val SUB_PREPARE = 1
     internal const val SUB_INSTALLED = 2
     public const val SUB_UNINSTALL: Int = 3
+    internal const val SUB_LAUNCH = 4
+    internal const val SUB_LAUNCHED = 6
+    internal const val SUB_SESSION_END = 7
+    internal const val SUB_MESSAGE_TO_BAND = 8
+    internal const val SUB_MESSAGE_FROM_BAND = 9
 }
 
 /** What a watch face file says about itself (spec §1.7, not yet confirmed on a Band 10). */

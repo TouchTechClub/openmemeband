@@ -45,6 +45,41 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: bandapp/probe/package-lock.json
+
+      # Band apps: signed with our own key when the secret is there (main), the toolkit's debug key otherwise.
+      - name: Build band apps
+        id: rpk
+        env:
+          RPK_KEY: ${{ secrets.RPK_SIGN_PRIVATE_PEM }}
+          RPK_CERT: ${{ secrets.RPK_SIGN_CERT_PEM }}
+        working-directory: bandapp/probe
+        run: |
+          npm ci --ignore-scripts
+          if [ -n "$RPK_KEY" ]; then
+            mkdir -p sign/release
+            printf '%s\n' "$RPK_KEY" > sign/release/private.pem
+            printf '%s\n' "$RPK_CERT" > sign/release/certificate.pem
+            npx aiot release
+            rm -rf sign
+          else
+            npx aiot build
+          fi
+          version=$(node -p "require('./src/manifest.json').versionName")
+          name="omb-probe-${version}-${GITHUB_SHA::7}.rpk"
+          cp "$(ls dist/*.rpk | head -n 1)" "$GITHUB_WORKSPACE/$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.rpk.outputs.name }}
+          path: ${{ steps.rpk.outputs.name }}
+          if-no-files-found: error
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.apk.outputs.name }}
@@ -67,6 +102,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.apk.outputs.version }}
           APK: ${{ steps.apk.outputs.name }}
+          RPK: ${{ steps.rpk.outputs.name }}
         run: |
           tag="v${VERSION}"
           if ! gh release view "$tag" >/dev/null 2>&1; then
@@ -74,8 +110,8 @@ jobs:
               --title "OpenMemeBand ${VERSION}" \
               --notes "Debug build for testing. Installs over earlier builds (shared debug key)."
           fi
-          # Keep only the newest APK for this version.
-          gh release view "$tag" --json assets --jq '.assets[].name' | grep '\.apk$' | while read -r old; do
+          # Keep only the newest APK and band apps for this version.
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -E '\.(apk|rpk)$' | while read -r old; do
             gh release delete-asset "$tag" "$old" --yes
           done
-          gh release upload "$tag" "$APK"
+          gh release upload "$tag" "$APK" "$RPK"

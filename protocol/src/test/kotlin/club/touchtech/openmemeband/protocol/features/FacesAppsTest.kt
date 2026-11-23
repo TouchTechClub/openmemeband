@@ -117,6 +117,34 @@ class FacesAppsTest {
     }
 
     @Test
+    fun `band app launch, messages and session end`() {
+        val fp = byteArrayOf(9, 8, 7)
+        val app = BandApp("club.touchtech.omb.probe", "OMB Probe", 1, true, fp)
+
+        val launch = ProtoMessage.parse(QuickApps.launch(app))
+        assertEquals(4, launch.int(2))
+        val l = launch.message(22)!!.message(6)!!
+        assertEquals("club.touchtech.omb.probe", l.message(1)!!.string(1))
+        assertEquals(fp.toList(), l.message(1)!!.bytes(2)!!.toList())
+        assertEquals("club.touchtech.omb.probe", l.string(2))
+
+        val out = ProtoMessage.parse(QuickApps.message(app, "hi".toByteArray()))
+        assertEquals(8, out.int(2))
+        assertEquals("hi", out.message(22)!!.message(9)!!.bytes(2)!!.decodeToString())
+
+        val end = ProtoMessage.parse(QuickApps.sessionEnd(app)).message(22)!!.message(8)!!
+        assertEquals(1, end.int(2))
+
+        val ref = ProtoWriter().string(1, "club.touchtech.omb.probe").bytes(2, fp)
+        val launched = ProtoWriter().uint(1, 20).uint(2, 6).message(22, ProtoWriter().message(5, ref)).toByteArray()
+        assertEquals(Incoming.AppLaunched("club.touchtech.omb.probe"), Incoming.parse(20, 6, launched))
+
+        val ref2 = ProtoWriter().string(1, "club.touchtech.omb.probe").bytes(2, fp)
+        val incoming = ProtoWriter().uint(1, 20).uint(2, 9).message(22, ProtoWriter().message(9, ProtoWriter().message(1, ref2).bytes(2, "{}".toByteArray()))).toByteArray()
+        assertEquals(Incoming.AppMessage("club.touchtech.omb.probe", "{}".toByteArray()), Incoming.parse(20, 9, incoming))
+    }
+
+    @Test
     fun `band cancel on the upload channel is recognised`() {
         val cancel = ProtoWriter().uint(1, 22).uint(2, 1).message(24, ProtoWriter().message(3, ProtoWriter().uint(1, 3))).toByteArray()
         assertEquals(Incoming.UploadCancelled, Incoming.parse(22, 1, cancel))
