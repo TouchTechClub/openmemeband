@@ -1,8 +1,7 @@
 <template>
   <div class="page">
     <div class="arrowBox">
-      <image if="{{ mode !== 'grid' && arrowSrc }}" class="arrow" src="{{ arrowSrc }}" @complete="imgOk" @error="imgError"></image>
-      <div if="{{ mode === 'grid' }}" class="grid">
+      <div class="grid">
         <div for="{{ row in grid }}" class="gridRow">
           <div for="{{ run in row }}" class="cell" style="width: {{ run.w }}px; background-color: {{ run.c }};"></div>
         </div>
@@ -29,11 +28,6 @@
   height: 120px;
   justify-content: center;
   align-items: center;
-}
-.arrow {
-  width: 120px;
-  height: 120px;
-  object-fit: contain;
 }
 .grid {
   flex-direction: column;
@@ -79,45 +73,19 @@
 let interconnect = null
 let brightness = null
 let vibrator = null
-let file = null
 try { interconnect = require('@system.interconnect') } catch (e) {}
 try { brightness = require('@system.brightness') } catch (e) {}
 try { vibrator = require('@system.vibrator') } catch (e) {}
-try { file = require('@system.file') } catch (e) {}
 
-// Ways to draw the arrow, tried in order until one works on this band.
-const MODES = ['data', 'file', 'grid']
-const IMG_WAIT_MS = 2000
+// The arrow comes as 24 rows of 6 hex digits (a 1-bit 24 x 24 picture) and is drawn with plain
+// blocks: loading a picture sent from the phone froze the band (0.1.0).
 const CELL = 5
-const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 
 let conn = null
-let modeIndex = 0
-let modeConfirmed = false
-let imgTimer = null
 let lastKey = null
-let lastPng = null
-let lastGrid = null
-let lastFile = null
+let screenKept = false
+let reported = false
 
-function b64ToBytes(s) {
-  const clean = s.replace(/[^A-Za-z0-9+/]/g, '')
-  const out = new Uint8Array(Math.floor(clean.length * 3 / 4))
-  let o = 0
-  for (let i = 0; i + 1 < clean.length; i += 4) {
-    const a = B64.indexOf(clean[i])
-    const b = B64.indexOf(clean[i + 1])
-    const c = i + 2 < clean.length ? B64.indexOf(clean[i + 2]) : 0
-    const d = i + 3 < clean.length ? B64.indexOf(clean[i + 3]) : 0
-    const n = (a << 18) | (b << 12) | (c << 6) | d
-    if (o < out.length) out[o++] = (n >> 16) & 255
-    if (i + 2 < clean.length && o < out.length) out[o++] = (n >> 8) & 255
-    if (i + 3 < clean.length && o < out.length) out[o++] = n & 255
-  }
-  return out
-}
-
-// "g" is 24 rows of 6 hex digits (24 bits each); draw each row as runs of on/off cells.
 function gridRuns(g) {
   const rows = []
   for (let r = 0; r * 6 + 6 <= g.length; r++) {
@@ -137,8 +105,6 @@ function gridRuns(g) {
 
 export default {
   private: {
-    mode: 'data',
-    arrowSrc: '',
     grid: [],
     dist: '',
     instr: '',
@@ -156,11 +122,11 @@ export default {
 
   onDestroy() {
     this.keepOn(false)
-    if (imgTimer) clearTimeout(imgTimer)
   },
 
   keepOn(on) {
-    if (!brightness) return
+    if (!brightness || screenKept === on) return
+    screenKept = on
     try { brightness.setKeepScreenOn({ keepScreenOn: on }) } catch (e) {}
   },
 
@@ -195,18 +161,19 @@ export default {
 
   showStep(m) {
     this.idleText = ''
-    this.dist = m.d || ''
-    this.instr = m.i || ''
-    const e = m.e || []
-    this.etaLine = e.map((s) => String(s).replace(/\s*ETA$/, '')).join(' · ')
+    const d = m.d || ''
+    const i = m.i || ''
+    const e = (m.e || []).map((s) => String(s).replace(/\s*ETA$/, '')).join(' · ')
+    if (this.dist !== d) this.dist = d
+    if (this.instr !== i) this.instr = i
+    if (this.etaLine !== e) this.etaLine = e
     this.keepOn(true)
     if (m.k && m.k !== lastKey) {
-      if (!m.png) { this.send({ t: 'need' }); return }
+      if (!m.g) { this.send({ t: 'need' }); return }
       if (lastKey !== null && vibrator) { try { vibrator.vibrate({ mode: 'short' }) } catch (err) {} }
       lastKey = m.k
-      lastPng = m.png
-      lastGrid = m.g || ''
-      this.drawArrow()
+      this.grid = gridRuns(m.g)
+      if (!reported) { reported = true; this.send({ t: 'img', m: 'grid' }) }
     }
   },
 
@@ -214,7 +181,6 @@ export default {
     this.dist = ''
     this.instr = ''
     this.etaLine = ''
-    this.arrowSrc = ''
     this.grid = []
     lastKey = null
     this.idleText = 'Navigation ended'
@@ -224,68 +190,6 @@ export default {
   showIdle() {
     if (this.dist) return
     this.idleText = 'Start directions in Google Maps'
-  },
-
-  drawArrow() {
-    const mode = MODES[modeIndex]
-    this.mode = mode
-    if (mode === 'grid') {
-      this.grid = gridRuns(lastGrid)
-      this.confirm()
-      return
-    }
-    if (mode === 'data') {
-      this.arrowSrc = 'data:image/png;base64,' + lastPng
-      this.waitForImage()
-      return
-    }
-    if (!file) { this.nextMode(); return }
-    const uri = 'internal://files/arrow_' + lastKey + '.png'
-    try {
-      file.writeArrayBuffer({
-        uri: uri,
-        buffer: b64ToBytes(lastPng),
-        success: () => {
-          if (lastFile && lastFile !== uri) { try { file.delete({ uri: lastFile }) } catch (e) {} }
-          lastFile = uri
-          this.arrowSrc = uri
-          this.waitForImage()
-        },
-        fail: () => this.nextMode()
-      })
-    } catch (e) {
-      this.nextMode()
-    }
-  },
-
-  // Until a mode has worked once, give the image a moment to load before moving on.
-  waitForImage() {
-    if (modeConfirmed) return
-    if (imgTimer) clearTimeout(imgTimer)
-    imgTimer = setTimeout(() => { if (!modeConfirmed) this.nextMode() }, IMG_WAIT_MS)
-  },
-
-  imgOk() {
-    this.confirm()
-  },
-
-  imgError() {
-    if (!modeConfirmed) this.nextMode()
-  },
-
-  confirm() {
-    if (imgTimer) { clearTimeout(imgTimer); imgTimer = null }
-    if (modeConfirmed) return
-    modeConfirmed = true
-    this.send({ t: 'img', m: MODES[modeIndex] })
-  },
-
-  nextMode() {
-    if (imgTimer) { clearTimeout(imgTimer); imgTimer = null }
-    if (modeIndex >= MODES.length - 1) return
-    modeIndex++
-    this.arrowSrc = ''
-    if (lastPng !== null) this.drawArrow()
   }
 }
 </script>

@@ -31,8 +31,8 @@ Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
 
 | Direction | `t` | Fields |
 |---|---|---|
-| phone → band | `nav` | `d` distance to the next step, `i` road or instruction, `e` ETA parts (`["13 min", "4.6 km", "11:55 ETA"]`), `k` arrow key; with `png` (base64 white-on-transparent 96 px PNG) and `g` (24 rows of 6 hex digits, a 1-bit 24 × 24 arrow) when the arrow changes |
+| phone → band | `nav` | `d` distance to the next step, `i` road or instruction, `e` ETA parts (`["13 min", "4.6 km", "11:55 ETA"]`), `k` arrow key; with `g` (24 rows of 6 hex digits, a 1-bit 24 × 24 arrow, drawn with blocks) when the arrow changes. Navigate 0.1.0 also took a PNG and showed it as a `data:` URI image, which froze the Band 10, so don't load images sent from the phone that way |
 | phone → band | `end` / `idle` | Directions finished / none running |
 | band → phone | `hello` | App opened: send the current step |
 | band → phone | `need` | Got a new arrow key without its picture: resend |
-| band → phone | `img` | `m`: which way of drawing the arrow worked (`data` URI, written `file`, or `grid`) |
+| band → phone | `img` | `m`: how the arrow is drawn (`grid`) |

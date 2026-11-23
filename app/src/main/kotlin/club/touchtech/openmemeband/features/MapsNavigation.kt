@@ -6,7 +6,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.service.notification.StatusBarNotification
-import android.util.Base64
 import club.touchtech.openmemeband.diagnostics.LogBook
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -17,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
 
 /**
  * Turn-by-turn directions on the band: Google Maps' navigation notification, sent to our
@@ -25,7 +23,7 @@ import java.io.ByteArrayOutputStream
  *
  * Maps puts the distance to the next step in the title, the road or instruction in the text and
  * "13 min · 4.6 km · 11:55 ETA" in the sub-text; the turn itself is only in the large icon, so the
- * icon goes over as a picture (and as a coarse bitmap the band app can draw if pictures fail).
+ * icon goes over as a coarse 1-bit bitmap the band app draws with blocks.
  *
  * Nothing from these notifications is logged: place names are private. Logs hold counts only.
  */
@@ -40,7 +38,7 @@ class MapsNavigation(
 
     private data class Step(val distance: String, val text: String, val eta: List<String>, val iconKey: String?)
 
-    private class Icon(val key: String, val png: String, val grid: String)
+    private class Icon(val key: String, val grid: String)
 
     private val _status = MutableStateFlow(Status())
     val status: StateFlow<Status> = _status.asStateFlow()
@@ -191,7 +189,7 @@ class MapsNavigation(
         val withIcon = ic != null && ic.key == s.iconKey && ic.key != iconSentKey
         val core = msg.toString()
         if (!withIcon && core == lastSentJson) return
-        if (withIcon) msg.put("png", ic!!.png).put("g", ic.grid)
+        if (withIcon) msg.put("g", ic!!.grid)
         if (link.send(NAV_APP, msg.toString())) {
             sends++
             lastSentAt = System.currentTimeMillis()
@@ -203,7 +201,10 @@ class MapsNavigation(
         }
     }
 
-    /** The large icon as a white-on-transparent PNG, plus a [GRID]×[GRID] 1-bit fallback and a key. */
+    /**
+     * The large icon as a [GRID]×[GRID] 1-bit picture (24 rows of 6 hex digits) and a key. The band
+     * app draws it with blocks: a PNG sent as a data URI froze the band.
+     */
     private fun renderIcon(n: Notification): Icon? {
         val drawable = n.getLargeIcon()?.loadDrawable(context) ?: return null
         val bmp = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
@@ -211,9 +212,6 @@ class MapsNavigation(
         drawable.draw(Canvas(bmp))
         val px = IntArray(ICON_PX * ICON_PX)
         bmp.getPixels(px, 0, ICON_PX, 0, 0, ICON_PX, ICON_PX)
-        // Keep the shape, paint it white: the band app draws on black.
-        for (i in px.indices) px[i] = Color.argb(Color.alpha(px[i]), 255, 255, 255)
-        bmp.setPixels(px, 0, ICON_PX, 0, 0, ICON_PX, ICON_PX)
 
         val grid = StringBuilder()
         val bits = StringBuilder()
@@ -231,14 +229,8 @@ class MapsNavigation(
             }
             grid.append(row.toString(16).padStart(6, '0'))
         }
-        val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
         bmp.recycle()
-        return Icon(
-            key = Integer.toHexString(bits.toString().hashCode()),
-            png = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP),
-            grid = grid.toString(),
-        )
+        return Icon(key = Integer.toHexString(bits.toString().hashCode()), grid = grid.toString())
     }
 
     fun onBandAppsChanged() {
@@ -253,7 +245,7 @@ class MapsNavigation(
     companion object {
         const val NAV_APP = "${BandAppLink.OUR_PREFIX}.nav"
         private const val MAPS = "com.google.android.apps.maps"
-        private const val MIN_GAP_MS = 800L
+        private const val MIN_GAP_MS = 1_500L
         private const val ICON_PX = 96
         private const val GRID = 24
     }
