@@ -55,6 +55,7 @@ class MapsNavigation(
     private var lastSentAt = 0L
     private var lastSentJson: String? = null
 
+    private val shapesSeen = java.util.Collections.synchronizedSet(HashSet<String>())
     private var updates = 0
     private var sends = 0
     private var opens = 0
@@ -70,13 +71,18 @@ class MapsNavigation(
     fun onPosted(sbn: StatusBarNotification): Boolean {
         if (sbn.packageName != MAPS) return false
         val n = sbn.notification
-        if (n.flags and Notification.FLAG_LOCAL_ONLY == 0) return false
         val e = n.extras
-        val sub = e.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.replace(' ', ' ') ?: return false
+        logShape(sbn)
+        val sub = e.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.replace('\u00A0', ' ').orEmpty()
         val eta = sub.split('·').map { it.trim() }.filter { it.isNotEmpty() }
-        if (eta.size < 3) return false // "Shared with you" and other non-navigation notifications
+        // Maps' layout differs between versions: older ones put "13 min · 4.6 km · 11:55 ETA" in the
+        // sub-text; newer ones may use the navigation category or a live-update style instead.
+        val looksLikeNav = eta.size >= 3 || n.category == Notification.CATEGORY_NAVIGATION ||
+            (sbn.isOngoing && n.channelId?.contains("navigation", ignoreCase = true) == true)
+        if (!looksLikeNav) return false
         val distance = e.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty().trim()
-        val text = e.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty().trim()
+        val text = (e.getCharSequence(Notification.EXTRA_TEXT) ?: e.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString().orEmpty().trim()
+        if (distance.isEmpty() && text.isEmpty()) return false
 
         val ic = runCatching { renderIcon(n) }.onFailure { LogBook.w("Navigation icon failed", it) }.getOrNull()
         if (ic != null) icon = ic
@@ -96,6 +102,28 @@ class MapsNavigation(
         }
         schedule()
         return true
+    }
+
+    /**
+     * The layout of each new kind of Maps notification, once: which fields are filled and how
+     * long they are, the category, channel and style. Never the text itself.
+     */
+    private fun logShape(sbn: StatusBarNotification) {
+        val n = sbn.notification
+        val e = n.extras
+        val fields = e.keySet().sorted().joinToString(" ") { k ->
+            when (val v = e.get(k)) {
+                null -> "$k=null"
+                is CharSequence -> "$k(${v.length}${if (k == Notification.EXTRA_SUB_TEXT) ",dots=" + v.count { it == '·' } else ""})"
+                is Boolean, is Int, is Long -> "$k=$v"
+                is Array<*> -> "$k[${v.size}]"
+                else -> "$k:${v.javaClass.simpleName}"
+            }
+        }
+        val shape = "ongoing=${sbn.isOngoing} localOnly=${n.flags and Notification.FLAG_LOCAL_ONLY != 0} " +
+            "category=${n.category} channel=${n.channelId} largeIcon=${n.getLargeIcon() != null} " +
+            "actions=${n.actions?.size ?: 0} contentView=${n.contentView != null} $fields"
+        if (shapesSeen.add(shape.replace(Regex("\\(\\d+"), "("))) LogBook.i("Maps notification layout: $shape")
     }
 
     fun onRemoved(sbn: StatusBarNotification) {
