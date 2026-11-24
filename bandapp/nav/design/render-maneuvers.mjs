@@ -17,7 +17,8 @@ for (const [i, file] of files.entries()) {
   const y = Math.floor(i / 4) * 226
   for (const [j, color] of ['#ffffff', '#000000'].entries()) {
     const png = await sharp(Buffer.from(svg.replaceAll('currentColor', color)))
-      .png({ palette: true, effort: 10, compressionLevel: 9, colours: 8, dither: 0 }).toBuffer()
+      // Truecolour with an alpha channel: the band draws a palette PNG's transparent pixels black.
+      .ensureAlpha().png({ palette: false, compressionLevel: 9, adaptiveFiltering: true }).toBuffer()
     const path = fileURLToPath(new URL(id + (j ? '-dark.png' : '.png'), output))
     await writeFile(path, png)
     const cx = x + 103 + j * 192

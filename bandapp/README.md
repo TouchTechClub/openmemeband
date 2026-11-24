@@ -42,6 +42,8 @@ Navigate 0.3.0 uses the Halo design: the arrow on a 180 px round plate that turn
 
 Navigate 0.4.0 bundles 42 maneuver icons (`src/common/maneuvers/<id>.png`, and `<id>-dark.png` for the green plate), drawn from the SVGs in `nav/design/maneuvers/` by `nav/design/render-maneuvers.mjs` (`node bandapp/nav/design/render-maneuvers.mjs`; it also writes `maneuvers-sheet.png` for review). The phone picks the id from the English instruction (`Maneuvers.kt` in `protocol`, rules in `nav/design/maneuvers.md`), with clockwise roundabouts and right-hand U-turns where traffic drives on the left. Roundabout exits without a named direction use the numbered icons (1–8). When nothing matches, the grid arrow from Maps' picture is used as before.
 
+Bundled PNGs must be truecolour with an alpha channel (RGBA). The band draws a palette PNG's transparent pixels black (Navigate 0.4.0 showed black squares behind every icon). Both render scripts in `nav/design/` write RGBA.
+
 ### Google Maps' notification
 
 Two layouts, both handled in `MapsNavigation.kt`:
