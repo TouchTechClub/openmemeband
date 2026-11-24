@@ -31,18 +31,18 @@ Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
 
 | Direction | `t` | Fields |
 |---|---|---|
-| phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key; `a` the bundled maneuver icon's id when the instruction names the turn (when Navigate 0.4.0 or later is installed, or its `hello` said `icons` ≥ 1; the band often drops what an app sends in its first moments, so the phone can't rely on `hello`); otherwise `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
+| phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key; plus `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
 | phone → band | `end` / `idle` | Directions finished (Navigate closes 8 s later) / none running |
-| band → phone | `hello` | App opened: send the current step. `icons`: version of the maneuver icon set it bundles (0.4.0: 1) |
+| band → phone | `hello` | App opened: send the current step. The band often drops what an app sends in its first moments, so don't rely on it arriving |
 | band → phone | `need` | Got a new arrow key without its picture: resend |
 
 Navigate 0.1.0 also took a PNG and showed it as a `data:` URI image, which froze the Band 10. Don't load images sent from the phone that way.
 
 Navigate 0.3.0 uses the Halo design: the arrow on a 180 px round plate that turns green within 50 m (150 ft) of the turn, the distance split into a big number and its unit, a 15-dot progress arc in the bottom of the pill, and screens for waiting, idle, arrived and phone disconnected. Its status icons are PNGs bundled in the rpk (`src/common/status/`), the first bundled images we ship.
 
-Navigate 0.4.0 bundles 42 maneuver icons (`src/common/turns/<id>.png`, and `<id>-dark.png` for the green plate), drawn from the SVGs in `nav/design/maneuvers/` by `nav/design/render-maneuvers.mjs` (`node bandapp/nav/design/render-maneuvers.mjs`; it also writes `maneuvers-sheet.png` for review). The phone picks the id from the English instruction (`Maneuvers.kt` in `protocol`, rules in `nav/design/maneuvers.md`), with clockwise roundabouts and right-hand U-turns where traffic drives on the left. Roundabout exits without a named direction use the numbered icons (1–8). When nothing matches, the grid arrow from Maps' picture is used as before.
+The turn is always Maps' own arrow. Navigate 0.4.0–0.4.2 tried our own bundled turn icons chosen from the instruction text; they were removed in 0.5.0 because reading the text can pick the wrong turn, while Maps' picture can't.
 
-Bundled PNGs must be truecolour with an alpha channel (RGBA). The band draws a palette PNG's transparent pixels black (Navigate 0.4.0 showed black squares behind every icon). Both render scripts in `nav/design/` write RGBA. The band also seems to keep an image it has drawn by its path, even across a reinstall: after 0.4.1 replaced the palette PNGs, the start icon (seen under 0.4.0) still had its black box while new ones were fine. So when bundled images change, move them to a new path (0.4.2 renamed `maneuvers/` to `turns/` and `icons/` to `status/`).
+Bundled PNGs must be truecolour with an alpha channel (RGBA). The band draws a palette PNG's transparent pixels black (Navigate 0.4.0 showed black squares behind every icon). `nav/design/render-status-icons.mjs` writes RGBA. The band also seems to keep an image it has drawn by its path, even across a reinstall: after 0.4.1 replaced the palette PNGs, the start icon (seen under 0.4.0) still had its black box while new ones were fine. So when bundled images change, move them to a new path (0.4.2 renamed `icons/` to `status/`).
 
 ### Google Maps' notification
 
