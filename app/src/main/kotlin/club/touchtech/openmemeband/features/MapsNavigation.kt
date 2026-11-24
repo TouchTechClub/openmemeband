@@ -79,6 +79,8 @@ class MapsNavigation(
     private var liveUpdateLayout = 0
     private var olderLayout = 0
     private var maneuvers = 0
+    private var steps = 0
+    private var matchedSteps = 0
 
     init {
         link.register(NAV_APP, this)
@@ -121,6 +123,10 @@ class MapsNavigation(
         val starting = navKey == null
         navKey = sbn.key
         if (next == step) return true
+        if (next.text != step?.text) {
+            steps++
+            if (maneuver != null) matchedSteps++
+        }
         step = next
         _status.value = Status(active = true, bandAppInstalled = bandApp() != null)
         if (bandApp() == null) return true
@@ -159,7 +165,7 @@ class MapsNavigation(
         val json = runCatching { JSONObject(payload.decodeToString()) }.getOrNull() ?: return
         when (json.optString("t")) {
             "hello", "need" -> {
-                if (json.optString("t") == "hello") bandIcons = json.optInt("icons", 0)
+                if (json.has("icons")) bandIcons = json.optInt("icons", 0)
                 iconSentKey = null
                 lastSentJson = null
                 sendNow()
@@ -190,7 +196,7 @@ class MapsNavigation(
             .put("i", s.text)
             .put("e", JSONArray(s.eta))
             .put("p", s.progress)
-        val named = s.maneuver != null && bandIcons >= ICON_SET
+        val named = s.maneuver != null && bandHasIcons()
         if (named) {
             // A bundled icon: its id is the key, and no bitmap goes over.
             msg.put("k", "a:${s.maneuver}").put("a", s.maneuver)
@@ -245,6 +251,13 @@ class MapsNavigation(
         return Icon(key = Integer.toHexString(g.hashCode()), grid = g)
     }
 
+    /**
+     * Whether Navigate on the band bundles our icons. Its "hello" says so, but the band drops
+     * messages an app sends in its first moments, so the installed version also counts.
+     */
+    private fun bandHasIcons(): Boolean =
+        bandIcons >= ICON_SET || (bandApp()?.versionCode ?: 0) >= ICONS_SINCE_VERSION_CODE
+
     /** Left-hand traffic where the phone is: roundabouts run clockwise and U-turns bear right. */
     private fun leftHandTraffic(): Boolean {
         val network = runCatching { context.getSystemService(TelephonyManager::class.java)?.networkCountryIso }.getOrNull()
@@ -277,7 +290,7 @@ class MapsNavigation(
 
     fun report(): List<String> = listOf(
         "Navigation: ${if (navKey != null) "active" else "idle"}, band app ${if (bandApp() != null) "installed" else "not installed"}, " +
-            "$updates updates ($liveUpdateLayout live-update, $olderLayout older), $sends sent, $iconsSent arrows, $maneuvers named turns, $opens opens, band icon set $bandIcons",
+            "$updates updates ($liveUpdateLayout live-update, $olderLayout older), $sends sent, $iconsSent arrows, $opens opens; $matchedSteps of $steps instructions matched an icon, $maneuvers icons sent, band icons ${if (bandHasIcons()) "yes" else "no"} (hello said $bandIcons, app version ${bandApp()?.versionCode})",
     )
 
     companion object {
@@ -290,6 +303,8 @@ class MapsNavigation(
         private const val GRID = 32
         /** The maneuver icon set this phone app knows (bandapp/nav/design/maneuvers.md). */
         private const val ICON_SET = 1
+        /** Navigate 0.4.0, the first with the icons. */
+        private const val ICONS_SINCE_VERSION_CODE = 5
         private val LEADING_DISTANCE = Regex("""^\s*\d+(?:[.,]\d+)?\s*(?:m|km|ft|mi|yd)\b\s*[·,\-–]?""", RegexOption.IGNORE_CASE)
     }
 }

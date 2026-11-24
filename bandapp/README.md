@@ -31,7 +31,7 @@ Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
 
 | Direction | `t` | Fields |
 |---|---|---|
-| phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key; `a` the bundled maneuver icon's id when the instruction names the turn (only if the app said `icons` ≥ 1); otherwise `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
+| phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key; `a` the bundled maneuver icon's id when the instruction names the turn (when Navigate 0.4.0 or later is installed, or its `hello` said `icons` ≥ 1; the band often drops what an app sends in its first moments, so the phone can't rely on `hello`); otherwise `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
 | phone → band | `end` / `idle` | Directions finished (Navigate closes 8 s later) / none running |
 | band → phone | `hello` | App opened: send the current step. `icons`: version of the maneuver icon set it bundles (0.4.0: 1) |
 | band → phone | `need` | Got a new arrow key without its picture: resend |
