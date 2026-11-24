@@ -1,4 +1,4 @@
-// Halo status icons (src/common/icons) and the app icon (src/common/logo.png). Run with node.
+// Halo status icons (src/common/status) and the app icon (src/common/logo.png). Run with node.
 import sharp from 'sharp'
 const out = new URL('../src/common/', import.meta.url).pathname
 const phone = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="64" height="64" fill="none"><rect x="14.75" y="6.75" width="18.5" height="34.5" rx="3.25" stroke="${c}" stroke-width="3.5"/><rect x="20" y="9.5" width="8" height="2.5" rx="1.25" fill="${c}"/><circle cx="24" cy="37" r="2" fill="${c}"/></svg>`
@@ -8,10 +8,10 @@ const phoneOff = c => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 4
 const arrow = 'M20 2h1v1h-1zM20 3h2v1h-2zM20 4h3v1h-3zM20 5h4v1h-4zM20 6h5v1h-5zM20 7h6v1h-6zM20 8h7v1h-7zM13 9h15v1h-15zM11 10h18v1h-18zM10 11h20v1h-20zM9 12h19v1h-19zM9 13h18v1h-18zM8 14h6v1h-6zM20 14h6v1h-6zM8 15h5v1h-5zM20 15h5v1h-5zM8 16h5v1h-5zM20 16h4v1h-4zM8 17h4v1h-4zM20 17h3v1h-3zM7 18h6v1h-6zM20 18h2v1h-2zM7 19h6v1h-6zM20 19h1v1h-1zM7 20h6v1h-6zM7 21h6v1h-6zM7 22h6v1h-6zM7 23h6v1h-6zM7 24h6v1h-6zM7 25h6v1h-6zM7 26h6v1h-6zM7 27h6v1h-6zM7 28h6v1h-6zM7 29h6v1h-6z'
 const logo = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><circle cx="96" cy="96" r="96" fill="#3ee08f"/><svg x="32" y="40" width="128" height="128" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#000000" d="${arrow}"/></svg></svg>`
 const jobs = [
-  ['icons/phone.png', phone('#8c8c8c')],
-  ['icons/pin.png', pin('#3ee08f')],
-  ['icons/flag.png', flag('#000000')],
-  ['icons/phone-off.png', phoneOff('#d6d6d6')],
+  ['status/phone.png', phone('#8c8c8c')],
+  ['status/pin.png', pin('#3ee08f')],
+  ['status/flag.png', flag('#000000')],
+  ['status/phone-off.png', phoneOff('#d6d6d6')],
   ['logo.png', logo],
 ]
 for (const [name, svg] of jobs) {

@@ -12,16 +12,16 @@
         </div>
       </div>
       <div elif="{{ state === 'idle' }}" class="plate" style="background-color: {{ plateColor }};">
-        <image class="icon" src="/common/icons/pin.png"></image>
+        <image class="icon" src="/common/status/pin.png"></image>
       </div>
       <div elif="{{ state === 'arrived' }}" class="plate" style="background-color: {{ accent }};">
-        <image class="icon" src="/common/icons/flag.png"></image>
+        <image class="icon" src="/common/status/flag.png"></image>
       </div>
       <div elif="{{ state === 'off' }}" class="ring">
-        <image class="icon" src="/common/icons/phone-off.png"></image>
+        <image class="icon" src="/common/status/phone-off.png"></image>
       </div>
       <div else class="ring">
-        <image class="icon" src="/common/icons/phone.png"></image>
+        <image class="icon" src="/common/status/phone.png"></image>
       </div>
 
       <div if="{{ state === 'step' && distValue }}" class="{{ close ? 'distRowClose' : 'distRow' }}">
@@ -319,7 +319,7 @@ const PLATE = '#1a1a1a'
 const TRACK = '#2a2a2a'
 const DIMMED = '#5c5c5c'
 
-// Version of the bundled maneuver icons (src/common/maneuvers, design/maneuvers.md). Said in
+// Version of the bundled maneuver icons (src/common/turns, design/maneuvers.md). Said in
 // "hello" so the phone sends an icon id ("a") instead of the arrow picture.
 const ICON_SET = 1
 
@@ -469,7 +469,7 @@ export default {
 
     // A bundled icon when the phone names the turn; black on the green plate near the turn.
     const a = m.a || ''
-    const src = a ? '/common/maneuvers/' + a + (close ? '-dark' : '') + '.png' : ''
+    const src = a ? '/common/turns/' + a + (close ? '-dark' : '') + '.png' : ''
     if (this.maneuverSrc !== src) this.maneuverSrc = src
 
     const i = m.i || ''

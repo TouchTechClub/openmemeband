@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const sources = new URL('maneuvers/', import.meta.url)
-const output = new URL('../src/common/maneuvers/', import.meta.url)
+const output = new URL('../src/common/turns/', import.meta.url)
 await mkdir(output, { recursive: true })
 const files = (await readdir(sources)).filter(name => name.endsWith('.svg')).sort()
 const width = 4 * 398
