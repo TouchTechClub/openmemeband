@@ -4,7 +4,8 @@
     <div class="column">
       <!-- Directions: the arrow on a round plate that lights up close to the turn. -->
       <div if="{{ state === 'step' }}" class="plate" style="background-color: {{ close ? accent : plateColor }};">
-        <div class="grid">
+        <image if="{{ maneuverSrc }}" class="maneuver" src="{{ maneuverSrc }}"></image>
+        <div else class="grid">
           <div for="{{ row in rows }}" class="gridRow">
             <div for="{{ run in row }}" class="cell" style="width: {{ run.w }}px; background-color: {{ run.on ? (close ? '#000000' : '#ffffff') : (close ? accent : plateColor) }};"></div>
           </div>
@@ -89,6 +90,10 @@
 .icon {
   width: 64px;
   height: 64px;
+}
+.maneuver {
+  width: 128px;
+  height: 128px;
 }
 .grid {
   flex-direction: column;
@@ -314,7 +319,11 @@ const PLATE = '#1a1a1a'
 const TRACK = '#2a2a2a'
 const DIMMED = '#5c5c5c'
 
-// The arrow comes as 32 rows of 8 hex digits (a 1-bit 32 x 32 picture) and is drawn with plain
+// Version of the bundled maneuver icons (src/common/maneuvers, design/maneuvers.md). Said in
+// "hello" so the phone sends an icon id ("a") instead of the arrow picture.
+const ICON_SET = 1
+
+// Otherwise the arrow comes as 32 rows of 8 hex digits (a 1-bit 32 x 32 picture) and is drawn with plain
 // blocks: loading a picture sent from the phone froze the band (0.1.0).
 const CELL = 4
 const SIZE = 32
@@ -380,6 +389,7 @@ export default {
     accent: ACCENT,
     plateColor: PLATE,
     rows: [],
+    maneuverSrc: '',
     close: false,
     distValue: '',
     distUnit: '',
@@ -417,7 +427,7 @@ export default {
       conn.onopen = () => {
         if (this.state === 'off') this.state = this.instr ? 'step' : 'waiting'
         this.updateDots()
-        this.send({ t: 'hello' })
+        this.send({ t: 'hello', icons: ICON_SET })
       }
       conn.onclose = () => {
         if (this.state === 'step') {
@@ -429,7 +439,7 @@ export default {
         }
       }
       conn.onmessage = (res) => this.onMessage(res)
-      this.send({ t: 'hello' })
+      this.send({ t: 'hello', icons: ICON_SET })
     } catch (e) {}
   },
 
@@ -457,22 +467,27 @@ export default {
     const close = isClose(parts[0], parts[1])
     if (this.close !== close) this.close = close
 
+    // A bundled icon when the phone names the turn; black on the green plate near the turn.
+    const a = m.a || ''
+    const src = a ? '/common/maneuvers/' + a + (close ? '-dark' : '') + '.png' : ''
+    if (this.maneuverSrc !== src) this.maneuverSrc = src
+
     const i = m.i || ''
     if (this.instr !== i) this.instr = i
     const cls = !parts[0] ? 'instrNoDist' : i.length <= 12 ? 'instrShort' : i.length > 34 ? 'instrLong' : 'instr'
     if (this.instrClass !== cls) this.instrClass = cls
 
-    const a = (m.e || []).map((s) => String(s).replace(/\s*ETA$/, '')).join(' · ')
-    if (this.arrival !== a) this.arrival = a
+    const eta = (m.e || []).map((s) => String(s).replace(/\s*ETA$/, '')).join(' · ')
+    if (this.arrival !== eta) this.arrival = eta
     const p = typeof m.p === 'number' ? m.p : -1
     if (p !== progress) { progress = p; this.updateDots() }
     this.keepOn(true)
 
     if (m.k && m.k !== lastKey) {
-      if (!m.g) { this.send({ t: 'need' }); return }
+      if (!a && !m.g) { this.send({ t: 'need' }); return }
       if (lastKey !== null && vibrator) { try { vibrator.vibrate({ mode: 'short' }) } catch (err) {} }
       lastKey = m.k
-      this.rows = gridRuns(m.g)
+      this.rows = a ? [] : gridRuns(m.g)
     }
   },
 
@@ -487,6 +502,7 @@ export default {
     this.state = 'arrived'
     this.instr = ''
     this.rows = []
+    this.maneuverSrc = ''
     lastKey = null
     progress = -1
     this.updateDots()
