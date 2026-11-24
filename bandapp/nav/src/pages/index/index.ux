@@ -1,21 +1,57 @@
 <template>
+  <!-- Halo design. -->
   <div class="page">
-    <div class="arrowBox">
-      <div class="grid">
-        <div for="{{ row in grid }}" class="gridRow">
-          <div for="{{ run in row }}" class="cell" style="width: {{ run.w }}px; background-color: {{ run.c }};"></div>
+    <div class="column">
+      <!-- Directions: the arrow on a round plate that lights up close to the turn. -->
+      <div if="{{ state === 'step' }}" class="plate" style="background-color: {{ close ? accent : plateColor }};">
+        <div class="grid">
+          <div for="{{ row in rows }}" class="gridRow">
+            <div for="{{ run in row }}" class="cell" style="width: {{ run.w }}px; background-color: {{ run.on ? (close ? '#000000' : '#ffffff') : (close ? accent : plateColor) }};"></div>
+          </div>
         </div>
       </div>
-    </div>
-    <text class="dist">{{ dist }}</text>
-    <text class="instr">{{ instr }}</text>
-    <div class="bottom">
-      <div class="track" show="{{ progress >= 0 }}">
-        <div class="fill" style="width: {{ progressPx }}px;"></div>
+      <div elif="{{ state === 'idle' }}" class="plate" style="background-color: {{ plateColor }};">
+        <image class="icon" src="/common/icons/pin.png"></image>
       </div>
-      <text class="eta">{{ etaLine }}</text>
+      <div elif="{{ state === 'arrived' }}" class="plate" style="background-color: {{ accent }};">
+        <image class="icon" src="/common/icons/flag.png"></image>
+      </div>
+      <div elif="{{ state === 'off' }}" class="ring">
+        <image class="icon" src="/common/icons/phone-off.png"></image>
+      </div>
+      <div else class="ring">
+        <image class="icon" src="/common/icons/phone.png"></image>
+      </div>
+
+      <div if="{{ state === 'step' && distValue }}" class="{{ close ? 'distRowClose' : 'distRow' }}">
+        <text class="{{ close ? 'distValueClose' : 'distValue' }}">{{ distValue }}</text>
+        <text class="{{ close ? 'distUnitClose' : 'distUnit' }}">{{ distUnit }}</text>
+      </div>
+      <text if="{{ state === 'step' }}" class="{{ instrClass }}">{{ instr }}</text>
+
+      <text if="{{ state === 'arrived' }}" class="arrivedTitle">Arrived</text>
+      <text if="{{ state === 'arrived' }}" class="arrivedDetail">Navigation ended</text>
+
+      <text if="{{ state === 'waiting' }}" class="statusTitle">Waiting for the phone…</text>
+      <text if="{{ state === 'waiting' }}" class="statusDetail">Keep OpenMemeBand open on your phone</text>
+      <text if="{{ state === 'idle' }}" class="statusTitle">Start directions in Google Maps</text>
+      <text if="{{ state === 'idle' }}" class="statusDetail">Turns will show here</text>
+      <text if="{{ state === 'off' }}" class="statusTitle">Phone disconnected</text>
+      <text if="{{ state === 'off' }}" class="statusDetailTight">Reconnecting…</text>
+      <text if="{{ state === 'off' && lastInstr }}" class="lastLabel">LAST STEP</text>
+      <text if="{{ state === 'off' && lastInstr }}" class="lastInstr">{{ lastInstr }}</text>
     </div>
-    <text class="idle">{{ idleText }}</text>
+
+    <!-- 15-dot progress arc in the bottom end of the pill. -->
+    <div for="{{ dot in dots }}" class="dot" style="left: {{ dot.l }}px; top: {{ dot.t }}px; background-color: {{ dot.c }};"></div>
+
+    <text if="{{ state === 'step' || state === 'off' }}" class="{{ state === 'off' ? 'arrivalDim' : 'arrival' }}">{{ arrival }}</text>
+    <text if="{{ state === 'waiting' }}" class="appLabel">NAVIGATE</text>
+    <div if="{{ state === 'idle' }}" class="connected">
+      <div class="connectedDot"></div>
+      <text class="connectedLabel">Connected</text>
+    </div>
+    <text if="{{ state === 'arrived' }}" class="closing">Closing shortly</text>
   </div>
 </template>
 
@@ -23,16 +59,36 @@
 .page {
   width: 212px;
   height: 520px;
-  flex-direction: column;
-  align-items: center;
-  padding: 44px 16px 36px 16px;
   background-color: #000000;
 }
-.arrowBox {
-  width: 128px;
-  height: 128px;
+.column {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 212px;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 14px 0px 14px;
+}
+.plate {
+  width: 180px;
+  height: 180px;
+  border-radius: 90px;
   justify-content: center;
   align-items: center;
+}
+.ring {
+  width: 180px;
+  height: 180px;
+  border-radius: 90px;
+  border-width: 3px;
+  border-color: #2a2a2a;
+  justify-content: center;
+  align-items: center;
+}
+.icon {
+  width: 64px;
+  height: 64px;
 }
 .grid {
   flex-direction: column;
@@ -46,47 +102,201 @@
 .cell {
   height: 4px;
 }
-.dist {
-  font-size: 44px;
+.distRow {
+  height: 60px;
+  margin-top: 14px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-end;
+}
+.distRowClose {
+  height: 68px;
+  margin-top: 10px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-end;
+}
+.distValue {
+  font-size: 56px;
+  font-weight: bold;
   color: #ffffff;
-  text-align: center;
-  margin-top: 8px;
+}
+.distUnit {
+  font-size: 24px;
+  font-weight: bold;
+  color: #8c8c8c;
+  margin-left: 4px;
+  margin-bottom: 8px;
+}
+.distValueClose {
+  font-size: 64px;
+  font-weight: bold;
+  color: #3ee08f;
+}
+.distUnitClose {
+  font-size: 28px;
+  font-weight: bold;
+  color: #3ee08f;
+  margin-left: 4px;
+  margin-bottom: 9px;
 }
 .instr {
-  font-size: 22px;
+  width: 184px;
+  margin-top: 6px;
+  font-size: 20px;
   color: #d6d6d6;
   text-align: center;
-  margin-top: 4px;
+  lines: 3;
+  text-overflow: ellipsis;
+}
+.instrLong {
+  width: 184px;
+  margin-top: 6px;
+  font-size: 18px;
+  color: #d6d6d6;
+  text-align: center;
   lines: 4;
   text-overflow: ellipsis;
 }
-.bottom {
-  flex-direction: column;
-  align-items: center;
-  margin-top: 14px;
-}
-.track {
-  width: 160px;
-  height: 6px;
-  border-radius: 3px;
-  background-color: #2a2a2a;
-}
-.fill {
-  height: 6px;
-  border-radius: 3px;
-  background-color: #4fc27c;
-}
-.eta {
-  font-size: 18px;
-  color: #8fd6a8;
+.instrShort {
+  width: 184px;
+  margin-top: 6px;
+  font-size: 26px;
+  font-weight: bold;
+  color: #ffffff;
   text-align: center;
+  lines: 2;
+  text-overflow: ellipsis;
+}
+.instrNoDist {
+  width: 184px;
+  margin-top: 20px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  lines: 4;
+  text-overflow: ellipsis;
+}
+.statusTitle {
+  width: 184px;
+  margin-top: 24px;
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+.statusDetail {
+  width: 184px;
   margin-top: 8px;
-}
-.idle {
-  font-size: 18px;
-  color: #9a9a9a;
+  font-size: 16px;
+  color: #8c8c8c;
   text-align: center;
-  margin-top: 10px;
+}
+.statusDetailTight {
+  width: 184px;
+  margin-top: 6px;
+  font-size: 16px;
+  color: #8c8c8c;
+  text-align: center;
+}
+.lastLabel {
+  width: 184px;
+  margin-top: 18px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #8c8c8c;
+  text-align: center;
+}
+.lastInstr {
+  width: 184px;
+  margin-top: 4px;
+  font-size: 16px;
+  color: #8c8c8c;
+  text-align: center;
+  lines: 3;
+  text-overflow: ellipsis;
+}
+.arrivedTitle {
+  width: 184px;
+  margin-top: 22px;
+  font-size: 38px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+.arrivedDetail {
+  width: 184px;
+  margin-top: 6px;
+  font-size: 18px;
+  color: #8c8c8c;
+  text-align: center;
+}
+.dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+}
+.arrival {
+  position: absolute;
+  left: 0px;
+  top: 430px;
+  width: 212px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #3ee08f;
+  text-align: center;
+}
+.arrivalDim {
+  position: absolute;
+  left: 0px;
+  top: 430px;
+  width: 212px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #8c8c8c;
+  text-align: center;
+}
+.appLabel {
+  position: absolute;
+  left: 0px;
+  top: 432px;
+  width: 212px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #8c8c8c;
+  text-align: center;
+}
+.connected {
+  position: absolute;
+  left: 0px;
+  top: 430px;
+  width: 212px;
+  height: 22px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+.connectedDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: #3ee08f;
+  margin-right: 8px;
+}
+.connectedLabel {
+  font-size: 16px;
+  color: #8c8c8c;
+}
+.closing {
+  position: absolute;
+  left: 0px;
+  top: 431px;
+  width: 212px;
+  font-size: 16px;
+  color: #8c8c8c;
+  text-align: center;
 }
 </style>
 
@@ -98,17 +308,27 @@ try { interconnect = require('@system.interconnect') } catch (e) {}
 try { brightness = require('@system.brightness') } catch (e) {}
 try { vibrator = require('@system.vibrator') } catch (e) {}
 
+// Halo palette (design tokens band/* and halo/*).
+const ACCENT = '#3ee08f'
+const PLATE = '#1a1a1a'
+const TRACK = '#2a2a2a'
+const DIMMED = '#5c5c5c'
+
 // The arrow comes as 32 rows of 8 hex digits (a 1-bit 32 x 32 picture) and is drawn with plain
 // blocks: loading a picture sent from the phone froze the band (0.1.0).
 const CELL = 4
 const SIZE = 32
-const TRACK_PX = 160
 const CLOSE_AFTER_END_MS = 8000
+
+// Where the 15 progress dots sit along the bottom end of the pill.
+const DOTS = [[18, 410], [20, 429], [26, 446], [36, 462], [50, 476], [66, 486], [83, 492], [102, 494],
+  [121, 492], [138, 486], [154, 476], [168, 462], [178, 446], [184, 429], [186, 410]]
 
 let conn = null
 let lastKey = null
 let screenKept = false
 let closeTimer = null
+let progress = -1
 
 function gridRuns(g) {
   const rows = []
@@ -121,7 +341,7 @@ function gridRuns(g) {
       const nibble = parseInt(hex[x >> 2], 16)
       const on = (nibble >> (3 - (x & 3))) & 1
       if (on === prev) runs[runs.length - 1].w += CELL
-      else runs.push({ w: CELL, c: on ? '#ffffff' : '#000000' })
+      else runs.push({ w: CELL, on: on === 1 })
       prev = on
     }
     rows.push(runs)
@@ -129,15 +349,45 @@ function gridRuns(g) {
   return rows
 }
 
+function dotsFor(lit, litColour) {
+  return DOTS.map((p, i) => ({ l: p[0], t: p[1], c: i < lit ? litColour : TRACK }))
+}
+
+function litCount(p) {
+  return p < 0 ? 0 : Math.round(p * DOTS.length / 100)
+}
+
+// "350 m" -> ["350", "m"]; anything else stays whole.
+function splitDistance(d) {
+  const m = /^\s*([\d.,]+)\s*(.*)$/.exec(d || '')
+  return m ? [m[1], m[2]] : [d || '', '']
+}
+
+// Close to the turn: the plate and distance light up.
+function isClose(value, unit) {
+  const n = parseFloat(String(value).replace(',', '.'))
+  if (isNaN(n)) return false
+  const u = String(unit).toLowerCase()
+  if (u === 'm') return n <= 50
+  if (u === 'ft') return n <= 150
+  if (u === 'yd') return n <= 50
+  return false
+}
+
 export default {
   private: {
-    grid: [],
-    dist: '',
+    state: 'waiting',
+    accent: ACCENT,
+    plateColor: PLATE,
+    rows: [],
+    close: false,
+    distValue: '',
+    distUnit: '',
     instr: '',
-    etaLine: '',
-    progress: -1,
-    progressPx: 0,
-    idleText: 'Waiting for the phone…'
+    instrClass: 'instr',
+    arrival: '',
+    lastInstr: '',
+    dots: dotsFor(0, ACCENT)
   },
 
   onInit() {
@@ -145,7 +395,7 @@ export default {
   },
 
   onShow() {
-    if (this.dist || this.instr) this.keepOn(true)
+    if (this.state === 'step') this.keepOn(true)
   },
 
   onDestroy() {
@@ -160,17 +410,27 @@ export default {
   },
 
   openLink() {
-    if (!interconnect) { this.idleText = 'No phone link on this band'; return }
+    if (!interconnect) return
     try {
       conn = interconnect.instance()
-      if (!conn) { this.idleText = 'No phone link'; return }
-      conn.onopen = () => this.send({ t: 'hello' })
-      conn.onclose = () => { if (!this.dist) this.idleText = 'Phone disconnected' }
+      if (!conn) return
+      conn.onopen = () => {
+        if (this.state === 'off') this.state = this.instr ? 'step' : 'waiting'
+        this.updateDots()
+        this.send({ t: 'hello' })
+      }
+      conn.onclose = () => {
+        if (this.state === 'step') {
+          this.lastInstr = this.instr
+          this.state = 'off'
+          this.updateDots()
+        } else if (this.state === 'idle') {
+          this.state = 'waiting'
+        }
+      }
       conn.onmessage = (res) => this.onMessage(res)
       this.send({ t: 'hello' })
-    } catch (e) {
-      this.idleText = 'Link error'
-    }
+    } catch (e) {}
   },
 
   send(obj) {
@@ -190,36 +450,46 @@ export default {
 
   showStep(m) {
     if (closeTimer) { clearTimeout(closeTimer); closeTimer = null }
-    this.idleText = ''
-    const d = m.d || ''
+    if (this.state !== 'step') this.state = 'step'
+    const parts = splitDistance(m.d)
+    if (this.distValue !== parts[0]) this.distValue = parts[0]
+    if (this.distUnit !== parts[1]) this.distUnit = parts[1]
+    const close = isClose(parts[0], parts[1])
+    if (this.close !== close) this.close = close
+
     const i = m.i || ''
-    const e = (m.e || []).map((s) => String(s).replace(/\s*ETA$/, '')).join(' · ')
-    if (this.dist !== d) this.dist = d
     if (this.instr !== i) this.instr = i
-    if (this.etaLine !== e) this.etaLine = e
+    const cls = !parts[0] ? 'instrNoDist' : i.length <= 12 ? 'instrShort' : i.length > 34 ? 'instrLong' : 'instr'
+    if (this.instrClass !== cls) this.instrClass = cls
+
+    const a = (m.e || []).map((s) => String(s).replace(/\s*ETA$/, '')).join(' · ')
+    if (this.arrival !== a) this.arrival = a
     const p = typeof m.p === 'number' ? m.p : -1
-    if (this.progress !== p) {
-      this.progress = p
-      this.progressPx = p < 0 ? 0 : Math.round(TRACK_PX * p / 100)
-    }
+    if (p !== progress) { progress = p; this.updateDots() }
     this.keepOn(true)
+
     if (m.k && m.k !== lastKey) {
       if (!m.g) { this.send({ t: 'need' }); return }
       if (lastKey !== null && vibrator) { try { vibrator.vibrate({ mode: 'short' }) } catch (err) {} }
       lastKey = m.k
-      this.grid = gridRuns(m.g)
+      this.rows = gridRuns(m.g)
     }
   },
 
+  updateDots() {
+    if (this.state === 'arrived') this.dots = dotsFor(DOTS.length, ACCENT)
+    else if (this.state === 'off') this.dots = dotsFor(litCount(progress), DIMMED)
+    else if (this.state === 'step') this.dots = dotsFor(litCount(progress), ACCENT)
+    else this.dots = dotsFor(0, ACCENT)
+  },
+
   showEnd() {
-    this.dist = ''
+    this.state = 'arrived'
     this.instr = ''
-    this.etaLine = ''
-    this.progress = -1
-    this.progressPx = 0
-    this.grid = []
+    this.rows = []
     lastKey = null
-    this.idleText = 'Navigation ended'
+    progress = -1
+    this.updateDots()
     this.keepOn(false)
     if (closeTimer) clearTimeout(closeTimer)
     // Back to the watch face once directions are over, unless new ones start meanwhile.
@@ -230,8 +500,9 @@ export default {
   },
 
   showIdle() {
-    if (this.dist) return
-    this.idleText = 'Start directions in Google Maps'
+    if (this.state === 'step') return
+    this.state = 'idle'
+    this.updateDots()
   }
 }
 </script>

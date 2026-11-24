@@ -38,6 +38,8 @@ Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
 
 Navigate 0.1.0 also took a PNG and showed it as a `data:` URI image, which froze the Band 10. Don't load images sent from the phone that way.
 
+Navigate 0.3.0 uses the Halo design: the arrow on a 180 px round plate that turns green within 50 m (150 ft) of the turn, the distance split into a big number and its unit, a 15-dot progress arc in the bottom of the pill, and screens for waiting, idle, arrived and phone disconnected. Its status icons are PNGs bundled in the rpk (`src/common/icons/`), the first bundled images we ship.
+
 ### Google Maps' notification
 
 Two layouts, both handled in `MapsNavigation.kt`:
