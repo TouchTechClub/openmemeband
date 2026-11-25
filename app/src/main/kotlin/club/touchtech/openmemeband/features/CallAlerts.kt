@@ -42,8 +42,11 @@ class CallAlerts(
     private val connection: BandConnection,
     private val settings: () -> FeatureState,
 ) {
-    private var ringing = false
+    @Volatile private var ringing = false
     private var shownNumber: String? = null
+
+    /** A call is on the band's screen, so a quick reply from the band is for the caller. */
+    val showingCall: Boolean get() = ringing
     private var mutedVolume: Int? = null
     private var calls = 0
     private var smsSent = 0

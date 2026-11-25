@@ -42,6 +42,15 @@ class AlertsTest {
     }
 
     @Test
+    fun `replies allowed sets field 11 only when asked`() {
+        fun n3(replies: Boolean) = ProtoMessage.parse(
+            Alerts.notify(BandNotification(1, "com.example.chat", "Chat", "Asha", "Hi", at, repliesAllowed = replies)),
+        ).message(9)!!.message(3)!!.message(1)!!
+        assertEquals(true, n3(true).bool(11))
+        assertNull(n3(false).bool(11))
+    }
+
+    @Test
     fun `incoming call uses the phone package, id 0 and the call flag`() {
         val n3 = ProtoMessage.parse(Alerts.incomingCall(null, "+911234", at, repliesAllowed = false))
             .message(9)!!.message(3)!!.message(1)!!
@@ -117,10 +126,13 @@ class AlertsTest {
     fun `parses call buttons, sms reply and icon flow`() {
         assertEquals(Incoming.RejectCall, Incoming.parse(7, 2, ProtoWriter().uint(1, 7).uint(2, 2).toByteArray()))
         assertEquals(Incoming.MuteCall, Incoming.parse(7, 5, ProtoWriter().uint(1, 7).uint(2, 5).toByteArray()))
-        assertEquals(
-            Incoming.SmsReply("+91", "Busy"),
-            Incoming.parse(7, 13, notificationCmd(13, ProtoWriter().message(12, ProtoWriter().uint(1, 1).string(2, "Busy").uint(3, 1).string(4, "+91")))),
-        )
+        val reply = Incoming.parse(7, 13, notificationCmd(13, ProtoWriter().message(12, ProtoWriter().uint(1, 1).string(2, "Busy").uint(3, 1).string(4, "+91"))))
+        assertTrue(reply is Incoming.SmsReply)
+        assertEquals("+91", reply.number)
+        assertEquals("Busy", reply.message)
+        assertEquals(mapOf(1 to 1L, 3 to 1L), reply.values)
+        assertEquals(mapOf(2 to "Busy", 4 to "+91"), reply.texts)
+        assertTrue("Busy" !in reply.shape && "+91" !in reply.shape && "Busy" !in reply.toString(), "no text in what may be logged")
         assertEquals(
             Incoming.IconQuery("com.whats"),
             Incoming.parse(7, 16, notificationCmd(16, ProtoWriter().message(16, ProtoWriter().string(1, "com.whats")))),

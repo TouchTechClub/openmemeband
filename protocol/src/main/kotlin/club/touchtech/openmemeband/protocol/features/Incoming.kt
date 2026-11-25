@@ -5,6 +5,7 @@ import club.touchtech.openmemeband.protocol.activity.ActivitySync
 import club.touchtech.openmemeband.protocol.activity.LiveWorkout
 import club.touchtech.openmemeband.protocol.activity.WorkoutMessage
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
+import club.touchtech.openmemeband.protocol.wire.ProtoDump
 import club.touchtech.openmemeband.protocol.wire.ProtoMessage
 
 /**
@@ -17,7 +18,21 @@ public sealed interface Incoming {
     public data class OpenOnPhone(val ref: NotificationRef) : Incoming
     public data object RejectCall : Incoming
     public data object MuteCall : Incoming
-    public data class SmsReply(val number: String?, val message: String?) : Incoming
+    /**
+     * 7/13: a quick reply chosen on the band, for a call or (being tested) a notification.
+     * [values] and [texts] are every number and every text field of the reply, by field number,
+     * to find which notification it answers; [shape] is the reply with text replaced by its
+     * length, safe to log. Nothing else of it may be logged: it holds the reply and numbers.
+     */
+    public class SmsReply(
+        public val number: String?,
+        public val message: String?,
+        public val values: Map<Int, Long> = emptyMap(),
+        public val texts: Map<Int, String> = emptyMap(),
+        public val shape: String = "",
+    ) : Incoming {
+        override fun toString(): String = "SmsReply(fields ${(values.keys + texts.keys).sorted()})"
+    }
     public data class IconQuery(val packageName: String) : Incoming
     public data class IconRequest(val ok: Boolean, val pixelFormat: Int, val size: Int) : Incoming
     public data class CannedReplies(val replies: List<String>, val min: Int, val max: Int) : Incoming
@@ -245,7 +260,7 @@ public sealed interface Incoming {
             Alerts.SUB_CALL_MUTE -> MuteCall
             Alerts.SUB_DISMISS -> n?.message(Alerts.F_DISMISS)?.messages(1)?.map(::ref)?.let(::DismissedOnBand)
             Alerts.SUB_OPEN_ON_PHONE -> n?.message(Alerts.F_OPEN_ON_PHONE)?.let { OpenOnPhone(ref(it)) }
-            Alerts.SUB_SMS_REPLY -> n?.message(Alerts.F_SMS_REPLY).let { SmsReply(number = it?.string(4), message = it?.string(2)) }
+            Alerts.SUB_SMS_REPLY -> smsReply(n)
             Alerts.SUB_ICON_QUERY -> n?.message(Alerts.F_ICON_QUERY)?.string(1)?.let(::IconQuery)
             Alerts.SUB_ICON -> n?.message(Alerts.F_ICON_REQUEST)?.let {
                 IconRequest(ok = (it.int(1) ?: 0) == 0, pixelFormat = it.int(2) ?: -1, size = it.int(3) ?: 0)
@@ -255,6 +270,16 @@ public sealed interface Incoming {
             }
             Alerts.SUB_SCREEN_ON_GET -> n?.bool(Alerts.F_SCREEN_ON)?.let(::ScreenOnForNotifications)
             else -> null
+        }
+
+        private fun smsReply(n: ProtoMessage?): SmsReply {
+            val bytes = n?.bytes(Alerts.F_SMS_REPLY) ?: return SmsReply(null, null, shape = "no reply field; notification fields ${n?.fieldNumbers?.sorted()}")
+            val r = ProtoMessage.parse(bytes)
+            val values = r.fieldNumbers.mapNotNull { f -> r.uint(f)?.let { f to it } }.toMap()
+            val texts = r.fieldNumbers.filter { it !in values }.mapNotNull { f -> r.string(f)?.let { f to it } }.toMap()
+            val others = (n.fieldNumbers - Alerts.F_SMS_REPLY).sorted()
+            val shape = ProtoDump.describe(bytes, redact = true).replace('\n', ' ') + if (others.isEmpty()) "" else "; also notification fields $others"
+            return SmsReply(number = r.string(4), message = r.string(2), values = values, texts = texts, shape = shape)
         }
 
         private fun system(subtype: Int, s: ProtoMessage?): Incoming? = when (subtype) {

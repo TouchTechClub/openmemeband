@@ -182,7 +182,9 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             }
             is Incoming.AppPrepared, is Incoming.AppChanged -> files.onBand(event)
             is Incoming.AppStatusRequest, is Incoming.AppMessage -> bandApps.onBand(event)
-            Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply, is Incoming.CannedReplies -> calls.onBand(event)
+            // A quick reply is the caller's while a call is on the band, otherwise a message's.
+            is Incoming.SmsReply -> if (calls.showingCall) calls.onBand(event) else notifications.onReply(event)
+            Incoming.RejectCall, Incoming.MuteCall, is Incoming.CannedReplies -> calls.onBand(event)
             Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet, is Incoming.WearingMode ->
                 find.onBand(event)
             is Incoming.WeatherRequest, is Incoming.WeatherLocations -> weather.onBand(event)

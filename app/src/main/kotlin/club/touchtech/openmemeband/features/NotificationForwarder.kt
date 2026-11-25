@@ -4,8 +4,11 @@ import android.app.ActivityOptions
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.RemoteInput
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.os.Bundle
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -51,6 +54,8 @@ class NotificationForwarder(
         val hash: Int,
         val open: PendingIntent?,
         val note: BandNotification,
+        /** The app's own reply button, if it has one with free text; answers the band's quick replies. */
+        val reply: Notification.Action?,
     )
 
     private val byKey = LinkedHashMap<String, Sent>()
@@ -65,6 +70,9 @@ class NotificationForwarder(
     val recentApps: StateFlow<List<String>> = _recentApps.asStateFlow()
 
     private var forwarded = 0
+    private var replies = 0
+    private var repliesRefused = 0
+    private var ownSkipped = 0
     private var repeated = 0
     private var lastForwardAt: Instant? = null
 
@@ -90,6 +98,10 @@ class NotificationForwarder(
         if (sbn.isOngoing || isSummary || n.category == Notification.CATEGORY_CALL) return
 
         val content = extract(n) ?: return
+        if (content.fromMe) {
+            ownSkipped++ // your own reply added to the chat: nothing to tell you
+            return
+        }
         val hash = content.hashCode()
         val previous = byKey[sbn.key]
         if (previous != null && previous.hash == hash) return // same content re-posted (progress, "updating"…)
@@ -103,6 +115,7 @@ class NotificationForwarder(
 
         // Reuse the id for an updated notification so the band replaces it rather than stacking.
         val id = previous?.id ?: nextId.getAndIncrement()
+        val reply = if (s.replyFromBand) replyAction(n) else null
         val note = BandNotification(
             id = id,
             packageName = pkg,
@@ -112,9 +125,11 @@ class NotificationForwarder(
             postedAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(sbn.postTime), ZoneId.systemDefault()),
             key = sbn.key,
             openOnPhone = n.contentIntent != null,
+            repliesAllowed = reply != null,
         )
-        if (!connection.send(Alerts.notify(note), "notification $id from $pkg (${note.body.length} chars)")) return
-        val sent = Sent(id, sbn.key, pkg, hash, n.contentIntent, note)
+        val replyNote = if (reply != null) ", replies allowed" else ""
+        if (!connection.send(Alerts.notify(note), "notification $id from $pkg (${note.body.length} chars$replyNote)")) return
+        val sent = Sent(id, sbn.key, pkg, hash, n.contentIntent, note, reply)
         remember(sent)
         forwarded++
         lastForwardAt = Instant.now()
@@ -218,6 +233,8 @@ class NotificationForwarder(
         "Forwarded since start: $forwarded, repeats: $repeated, last: ${lastForwardAt ?: "-"}, live on band: ${byKey.size}",
         "Held back: ${if (held.isEmpty()) "none" else held.entries.joinToString { "${it.key.name.lowercase()} ${it.value}" }}; " +
             "quiet hours: ${settings().quietHours.enabled}, follow DND: ${settings().followPhoneDnd}, apps with rules: ${settings().appRules.size}",
+        "Quick replies: ${if (settings().replyFromBand) "on" else "off"}; ${byKey.values.count { it.reply != null }} answerable on the band, " +
+            "$replies sent, $repliesRefused refused; own replies not forwarded: $ownSkipped",
     )
 
     private fun remember(sent: Sent) {
@@ -231,20 +248,27 @@ class NotificationForwarder(
         }
     }
 
-    private data class Content(val title: String, val body: String)
+    /** [fromMe]: the newest message in the chat is the user's own (a reply), not news. */
+    private data class Content(val title: String, val body: String, val fromMe: Boolean = false)
 
     private fun extract(n: Notification): Content? {
         val extras = n.extras
         val messaging = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
         val last = messaging?.messages?.lastOrNull()
         if (messaging != null && last != null) {
+            // A message with no sender, or sent as the user, is the user's own.
+            val me = messaging.user.name?.toString()
+            val fromMe = last.person == null || (me != null && last.person?.name?.toString() == me && last.person?.key == messaging.user.key)
             val sender = last.person?.name?.toString()
             val conversation = messaging.conversationTitle?.toString()
             val text = last.text?.toString().orEmpty()
-            return if (conversation != null && messaging.isGroupConversation && sender != null) {
-                Content(conversation, "$sender: $text")
+            // A group: the chat's name as the title and who wrote in front of the text. Some apps
+            // name the chat without flagging it as a group, so a name that isn't the sender counts too.
+            val group = conversation != null && sender != null && (messaging.isGroupConversation || conversation != sender)
+            return if (group) {
+                Content(conversation!!, "$sender: $text", fromMe)
             } else {
-                Content(sender ?: conversation ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty(), text)
+                Content(sender ?: conversation ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty(), text, fromMe)
             }
         }
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
@@ -254,6 +278,77 @@ class NotificationForwarder(
             ?: ""
         if (title.isBlank() && body.isBlank()) return null
         return Content(title, body)
+    }
+
+    /** The app's reply button: one taking free text, preferring the one marked as "reply". */
+    private fun replyAction(n: Notification): Notification.Action? {
+        val withText = n.actions.orEmpty().filter { a -> a.remoteInputs.orEmpty().any { it.allowFreeFormInput } }
+        return withText.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY } ?: withText.firstOrNull()
+    }
+
+    /**
+     * 7/13 for a notification: the user picked a quick reply on the band. Sends it through the
+     * notification's own reply button and answers 7/14.
+     *
+     * Which notification it answers isn't known yet on the Band 10 (spec §1.6). We look for
+     * something of ours echoed in the reply (the id, title, text or key), and otherwise take the
+     * only notification on the band that can be answered. Anything less certain is refused, so a
+     * reply never goes to the wrong chat. The log gets the reply's shape and which of our values
+     * it echoed, never text.
+     */
+    @Synchronized
+    fun onReply(event: Incoming.SmsReply) {
+        val text = event.message?.takeIf { it.isNotBlank() }
+        val candidates = byKey.values.filter { it.reply != null }
+        val echoes = candidates.associateWith { echoedBy(event, it) }.filterValues { it.isNotEmpty() }
+        val echoNote = echoes.values.flatten().groupingBy { it }.eachCount().entries.joinToString { "${it.key} of ${it.value}" }.ifEmpty { "none" }
+        LogBook.i("Quick reply from the band: ${event.shape}; ${candidates.size} answerable on the band; echoes: $echoNote")
+
+        val target = when {
+            echoes.size == 1 -> echoes.keys.first()
+            echoes.isEmpty() && candidates.size == 1 -> candidates.first()
+            else -> null
+        }
+        if (text == null || target == null) {
+            repliesRefused++
+            LogBook.w("Quick reply not sent: ${if (text == null) "no text" else "can't tell which chat (${echoes.size} echoed, ${candidates.size} answerable)"}")
+            connection.send(Alerts.smsReplyResult(sent = false), "quick reply refused")
+            return
+        }
+        val ok = runCatching { sendReply(target.reply!!, text) }
+            .onFailure { LogBook.w("Couldn't send the quick reply to ${target.id}", it) }
+            .isSuccess
+        if (ok) {
+            replies++
+            LogBook.i("Quick reply sent to ${target.id} from ${target.packageName} (${text.length} chars)")
+        }
+        connection.send(Alerts.smsReplyResult(sent = ok), if (ok) "quick reply sent" else "quick reply failed")
+    }
+
+    /** Which of our values for [sent] appear in the reply: names of fields only. */
+    private fun echoedBy(event: Incoming.SmsReply, sent: Sent): List<String> {
+        val found = ArrayList<String>()
+        event.values.forEach { (f, v) -> if (v == sent.id.toLong()) found += "f$f=id" }
+        event.texts.forEach { (f, t) ->
+            if (f == 2 || t.isBlank()) return@forEach // field 2 is the reply itself
+            when (t) {
+                sent.note.title -> found += "f$f=title"
+                Alerts.clip(sent.note.title, Alerts.MAX_TITLE_BYTES) -> found += "f$f=title"
+                sent.note.body, Alerts.clip(sent.note.body, Alerts.MAX_BODY_BYTES) -> found += "f$f=text"
+                sent.sbnKey -> found += "f$f=key"
+                sent.id.toString() -> found += "f$f=id"
+            }
+        }
+        return found
+    }
+
+    private fun sendReply(action: Notification.Action, text: String) {
+        val inputs = action.remoteInputs.orEmpty()
+        val input = inputs.first { it.allowFreeFormInput }
+        val intent = Intent().addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+        RemoteInput.addResultsToIntent(arrayOf(input), intent, Bundle().apply { putCharSequence(input.resultKey, text) })
+        RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
+        action.actionIntent.send(context, 0, intent)
     }
 
     private fun appLabel(pkg: String): String = runCatching {

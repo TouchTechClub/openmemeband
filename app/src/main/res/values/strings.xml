@@ -147,6 +147,8 @@
     <string name="feat_skip_screen_on_sub">Skip notifications while you\'re using the phone.</string>
     <string name="feat_dismiss_on_phone">Clear on phone too</string>
     <string name="feat_dismiss_on_phone_sub">Clearing a notification on the band also clears it on the phone.</string>
+    <string name="feat_reply_from_band">Quick reply from the band</string>
+    <string name="feat_reply_from_band_sub">Messages you can answer on the phone (WhatsApp, Telegram…) offer the band's quick replies. They are the same replies as for calls.</string>
     <string name="feat_search_apps">Search apps</string>
     <string name="feat_recently_notified">Notified recently</string>
     <string name="feat_done">Done</string>
