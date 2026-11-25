@@ -301,6 +301,8 @@
 </style>
 
 <script>
+import { createLink } from '../../../../shared/link.js'
+
 let interconnect = null
 let brightness = null
 let vibrator = null
@@ -324,7 +326,7 @@ const CLOSE_AFTER_END_MS = 8000
 const DOTS = [[18, 410], [20, 429], [26, 446], [36, 462], [50, 476], [66, 486], [83, 492], [102, 494],
   [121, 492], [138, 486], [154, 476], [168, 462], [178, 446], [184, 429], [186, 410]]
 
-let conn = null
+let link = null
 let lastKey = null
 let screenKept = false
 let closeTimer = null
@@ -401,6 +403,7 @@ export default {
   onDestroy() {
     this.keepOn(false)
     if (closeTimer) clearTimeout(closeTimer)
+    if (link) link.stop()
   },
 
   keepOn(on) {
@@ -410,16 +413,13 @@ export default {
   },
 
   openLink() {
-    if (!interconnect) return
-    try {
-      conn = interconnect.instance()
-      if (!conn) return
-      conn.onopen = () => {
+    // The hello makes the phone send the current step (bandapp/shared/link.js).
+    link = createLink(interconnect, {
+      onOpen: () => {
         if (this.state === 'off') this.state = this.instr ? 'step' : 'waiting'
         this.updateDots()
-        this.send({ t: 'hello' })
-      }
-      conn.onclose = () => {
+      },
+      onClose: () => {
         if (this.state === 'step') {
           this.lastInstr = this.instr
           this.state = 'off'
@@ -427,22 +427,16 @@ export default {
         } else if (this.state === 'idle') {
           this.state = 'waiting'
         }
-      }
-      conn.onmessage = (res) => this.onMessage(res)
-      this.send({ t: 'hello' })
-    } catch (e) {}
+      },
+      onMessage: (msg) => this.onMessage(msg)
+    })
   },
 
   send(obj) {
-    if (!conn) return
-    try { conn.send({ data: obj, success: () => {}, fail: () => {} }) } catch (e) {}
+    if (link) link.send(obj)
   },
 
-  onMessage(res) {
-    const raw = res && typeof res === 'object' && res.data !== undefined ? res.data : res
-    let msg = null
-    if (typeof raw === 'string') { try { msg = JSON.parse(raw) } catch (e) { return } } else msg = raw
-    if (!msg) return
+  onMessage(msg) {
     if (msg.t === 'nav') this.showStep(msg)
     else if (msg.t === 'end') this.showEnd()
     else if (msg.t === 'idle') this.showIdle()

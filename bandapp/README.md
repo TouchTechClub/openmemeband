@@ -22,6 +22,13 @@ Apps talk to OpenMemeBand through `@system.interconnect`. On the wire that's typ
 
 Payloads are UTF-8 JSON with a `t` field naming the message. On the band, `onmessage` gets `{data: "<the JSON text>"}`.
 
+The band drops what an app sends in its first moments (the probe lost its first two messages; Navigate's `hello` once never arrived). So every app opens its link with `bandapp/shared/link.js`:
+- the app sends `hello` right away, every 1.5 s, and whenever a phone message arrives, at most 6 times per connection, until the phone answers `welcome`;
+- the phone (`BandAppLink.kt`) answers every `hello` from our apps with `welcome`, then hands the `hello` to the app's handler;
+- the page passes in `require('@system.interconnect')`, since the toolkit only maps `@system` modules inside the app's own folder.
+
+`import { createLink } from '../../../../shared/link.js'` from a page; `createLink(interconnect, {hello, onMessage, onOpen, onClose})` returns `{send, stop}`.
+
 Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
 - no `system.fetch`, so the phone is the only way to get data;
 - `getReadyState` keeps saying 2 even after `onopen`, so go by `onopen`;
@@ -33,7 +40,7 @@ Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
 |---|---|---|
 | phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key; plus `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
 | phone → band | `end` / `idle` | Directions finished (Navigate closes 8 s later) / none running |
-| band → phone | `hello` | App opened: send the current step. The band often drops what an app sends in its first moments, so don't rely on it arriving |
+| band → phone | `hello` | App opened: send the current step (answered with `welcome`, see above) |
 | band → phone | `need` | Got a new arrow key without its picture: resend |
 
 Navigate 0.1.0 also took a PNG and showed it as a `data:` URI image, which froze the Band 10. Don't load images sent from the phone that way.

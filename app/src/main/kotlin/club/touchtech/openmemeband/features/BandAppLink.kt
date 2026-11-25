@@ -25,6 +25,9 @@ data class AppLine(val time: String, val fromBand: Boolean, val text: String)
  * which connects the app's `system.interconnect`. Then 20/8 carries our messages and 20/9
  * theirs. Payloads are UTF-8 JSON with a `t` field.
  *
+ * The band drops what an app sends in its first moments, so our apps repeat `hello` until we
+ * answer `welcome` (bandapp/shared/link.js). That answer is sent here, for every app of ours.
+ *
  * Features register a [Handler] for their app's package. The probe is handled here.
  */
 class BandAppLink(
@@ -56,6 +59,7 @@ class BandAppLink(
     private var opens = 0
     private var pongs = 0
     private var asks = 0
+    private var hellos = 0
     @Volatile private var announced = false
 
     fun register(packageName: String, handler: Handler) {
@@ -145,6 +149,10 @@ class BandAppLink(
 
     private fun onMessage(event: Incoming.AppMessage) {
         received++
+        if (event.packageName.startsWith(OUR_PREFIX) && kindOf(event.payload) == "hello") {
+            hellos++
+            send(event.packageName, WELCOME)
+        }
         handlers[event.packageName]?.let { h ->
             scope.launch { runCatching { h.onMessage(event.payload) }.onFailure { LogBook.w("Band app handler failed", it) } }
             return
@@ -163,6 +171,10 @@ class BandAppLink(
             sendToProbe(JSONObject().put("t", "pong").put("n", json.opt("n")).toString())
         }
     }
+
+    /** The `t` of a message, without keeping or logging anything else from it. */
+    private fun kindOf(payload: ByteArray): String? =
+        runCatching { JSONObject(payload.decodeToString()).optString("t") }.getOrNull()
 
     private fun sendToProbe(text: String): Boolean {
         add(false, "→ $text")
@@ -185,13 +197,14 @@ class BandAppLink(
     }
 
     fun report(): List<String> = listOf(
-        "Band apps: probe ${if (probe() != null) "installed" else "not installed"}; $asks status asks, $opens opens, $sent sent, $received received, $pongs pongs",
+        "Band apps: probe ${if (probe() != null) "installed" else "not installed"}; $asks status asks, $opens opens, $sent sent, $received received, $hellos hellos welcomed, $pongs pongs",
     )
 
     companion object {
         const val OUR_PREFIX = "club.touchtech.openmemeband"
         const val PROBE = "$OUR_PREFIX.probe"
         private const val MAX_LINES = 30
+        private val WELCOME = JSONObject().put("t", "welcome").toString()
         private const val SHOW_CHARS = 600
         private const val LOG_CHARS = 1500
         private val TIME = DateTimeFormatter.ofPattern("HH:mm:ss")
