@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.ContactsContract
 import android.telecom.TelecomManager
 import android.telephony.SmsManager
@@ -57,6 +58,12 @@ class CallAlerts(
     /** We answered the current call from the band and may have moved it to the speaker. */
     @Volatile private var answeredFromBand = false
     @Volatile private var speakerSet = false
+
+    /**
+     * The band follows every quick reply with a reject (7/2) about 60 ms later, since for it a reply
+     * means "text them and hang up". After "Answer call" that reject is ignored until this time.
+     */
+    @Volatile private var ignoreRejectUntil = 0L
 
     /** The "Answer call" entry is written at most once per connection, so a band that changes it can't loop. */
     @Volatile private var answerEntryWritten = false
@@ -183,7 +190,11 @@ class CallAlerts(
     @SuppressLint("MissingPermission") // checked just before use
     fun onBand(event: Incoming) {
         when (event) {
-            Incoming.RejectCall -> endCall("rejected from the band")
+            Incoming.RejectCall -> if (SystemClock.elapsedRealtime() < ignoreRejectUntil) {
+                LogBook.i("Band's reject after Answer call ignored")
+            } else {
+                endCall("rejected from the band")
+            }
             Incoming.MuteCall -> silenceRinger()
             is Incoming.SmsReply -> sendQuickReply(event)
             is Incoming.CannedReplies -> {
@@ -207,7 +218,11 @@ class CallAlerts(
     /** 7/13: text the caller the chosen reply, end the call, and answer 7/14 once the SMS is out. */
     @SuppressLint("MissingPermission") // checked just before use
     private fun sendQuickReply(reply: Incoming.SmsReply) {
-        if (reply.message?.trim() == ANSWER_REPLY) return answerCall()
+        if (reply.message?.trim() == ANSWER_REPLY) {
+            // Set before answering: the band's reject may arrive while we're still in here.
+            ignoreRejectUntil = SystemClock.elapsedRealtime() + IGNORE_REJECT_MS
+            return answerCall()
+        }
         val number = reply.number?.takeIf { it.isNotBlank() }
         val text = reply.message?.takeIf { it.isNotBlank() }
         if (number == null || text == null || !granted(Manifest.permission.SEND_SMS)) {
@@ -256,6 +271,7 @@ class CallAlerts(
             @Suppress("DEPRECATION") // still works with ANSWER_PHONE_CALLS; the replacement needs a full InCallService
             context.getSystemService(TelecomManager::class.java).acceptRingingCall()
         }.onFailure { LogBook.w("Couldn't answer the call", it) }.isSuccess
+        if (!ok) ignoreRejectUntil = 0L
         if (ok) {
             answers++
             answeredFromBand = true
@@ -382,6 +398,7 @@ class CallAlerts(
         const val ANSWER_REPLY = "Answer call"
         private const val ROUTE_DELAY_MS = 700L
         private const val ROUTE_CHECK_MS = 2_000L
+        private const val IGNORE_REJECT_MS = 5_000L
         private val HEADSETS = setOf(
             AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
             AudioDeviceInfo.TYPE_BLE_HEADSET,
