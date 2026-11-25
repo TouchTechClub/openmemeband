@@ -9,8 +9,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.ContactsContract
@@ -35,7 +37,9 @@ data class QuickReplies(val replies: List<String>, val min: Int, val max: Int) {
 
 /**
  * Incoming calls on the band: caller on ring, close the call screen when it stops ringing,
- * reject/mute from the band, and quick SMS replies. Numbers, names and reply text are never logged.
+ * reject/mute from the band, and quick SMS replies. With "Answer from the band", one quick reply
+ * is [ANSWER_REPLY]: picking it answers the call, on the headset if one is connected, otherwise on
+ * the speaker. Numbers, names and reply text are never logged.
  */
 class CallAlerts(
     private val context: Context,
@@ -44,13 +48,18 @@ class CallAlerts(
 ) {
     @Volatile private var ringing = false
     private var shownNumber: String? = null
-
-    /** A call is on the band's screen, so a quick reply from the band is for the caller. */
-    val showingCall: Boolean get() = ringing
     private var mutedVolume: Int? = null
     private var calls = 0
     private var smsSent = 0
     private var smsFailed = 0
+    private var answers = 0
+
+    /** We answered the current call from the band and may have moved it to the speaker. */
+    @Volatile private var answeredFromBand = false
+    @Volatile private var speakerSet = false
+
+    /** The "Answer call" entry is written at most once per connection, so a band that changes it can't loop. */
+    @Volatile private var answerEntryWritten = false
 
     private val _quickReplies = MutableStateFlow<QuickReplies?>(null)
 
@@ -90,15 +99,38 @@ class CallAlerts(
 
     /** Reads the band's quick replies; called after every login. */
     fun onReady() {
+        answerEntryWritten = false
         connection.send(Alerts.cannedRepliesRequest(), "read quick replies")
     }
 
-    /** Replaces the band's quick replies, padded or trimmed to what it accepts. */
+    /**
+     * Replaces the band's quick SMS replies, padded or trimmed to what it accepts. "Answer call"
+     * stays first when it's on, and isn't one of [replies].
+     */
     fun setQuickReplies(replies: List<String>): Boolean {
         val current = _quickReplies.value ?: return false
         if (!current.supported) return false
-        val cleaned = replies.map { it.trim() }.filter { it.isNotEmpty() }.take(current.max)
-        val padded = cleaned + List((current.min - cleaned.size).coerceAtLeast(0)) { "-" }
+        val cleaned = replies.map { it.trim() }.filter { it.isNotEmpty() && it != ANSWER_REPLY }
+        return write(current, if (wantAnswerEntry()) listOf(ANSWER_REPLY) + cleaned else cleaned)
+    }
+
+    /**
+     * Adds or removes "Answer call" on the band to match the switch ([on]: its new value). On its
+     * own after reading the band's list, at most once per connection; [force] when the user flips it.
+     */
+    fun syncAnswerEntry(on: Boolean = settings().answerFromBand, force: Boolean = false) {
+        val current = _quickReplies.value ?: return
+        if (!current.supported || (answerEntryWritten && !force)) return
+        val want = on && granted(Manifest.permission.ANSWER_PHONE_CALLS)
+        if ((ANSWER_REPLY in current.replies) == want) return
+        answerEntryWritten = true
+        val others = smsReplies(current.replies)
+        write(current, if (want) listOf(ANSWER_REPLY) + others else others)
+    }
+
+    private fun write(current: QuickReplies, list: List<String>): Boolean {
+        val cut = list.take(current.max)
+        val padded = cut + List((current.min - cut.size).coerceAtLeast(0)) { "-" }
         val ok = connection.send(Alerts.setCannedReplies(padded, current.min, current.max), "write ${padded.size} quick replies")
         if (ok) {
             _quickReplies.value = current.copy(replies = padded)
@@ -107,8 +139,13 @@ class CallAlerts(
         return ok
     }
 
-    private fun repliesAllowed(): Boolean =
-        granted(Manifest.permission.SEND_SMS) && _quickReplies.value?.let { it.supported && it.replies.any { r -> r != "-" } } == true
+    private fun wantAnswerEntry() = settings().answerFromBand && granted(Manifest.permission.ANSWER_PHONE_CALLS)
+
+    private fun smsRepliesAllowed(): Boolean =
+        granted(Manifest.permission.SEND_SMS) && _quickReplies.value?.let { it.supported && smsReplies(it.replies).isNotEmpty() } == true
+
+    private fun answerAllowed(): Boolean =
+        wantAnswerEntry() && _quickReplies.value?.replies?.contains(ANSWER_REPLY) == true
 
     @Synchronized
     private fun onPhoneState(state: String?, number: String?) {
@@ -123,11 +160,17 @@ class CallAlerts(
                 shownNumber = number
                 val name = number?.let(::contactName)
                 connection.send(
-                    Alerts.incomingCall(name, number, LocalDateTime.now(), repliesAllowed = number != null && repliesAllowed()),
+                    Alerts.incomingCall(name, number, LocalDateTime.now(), repliesAllowed = (number != null && smsRepliesAllowed()) || answerAllowed()),
                     "incoming call (number ${if (number != null) "known" else "hidden"}, contact ${name != null})",
                 )
             }
             TelephonyManager.EXTRA_STATE_OFFHOOK, TelephonyManager.EXTRA_STATE_IDLE -> {
+                if (state == TelephonyManager.EXTRA_STATE_IDLE) {
+                    restoreAudio()
+                } else if (answeredFromBand && ringing) {
+                    // Picked up: let the dialer set up its audio first, then check it took.
+                    main.postDelayed({ routeAudio(retry = true) }, ROUTE_DELAY_MS)
+                }
                 if (!ringing) return
                 ringing = false
                 shownNumber = null
@@ -145,7 +188,8 @@ class CallAlerts(
             is Incoming.SmsReply -> sendQuickReply(event)
             is Incoming.CannedReplies -> {
                 _quickReplies.value = QuickReplies(event.replies, event.min, event.max)
-                LogBook.i("Band quick replies: ${event.replies.size} (min ${event.min}, max ${event.max})")
+                LogBook.i("Band quick replies: ${event.replies.size} (min ${event.min}, max ${event.max}), answer entry ${ANSWER_REPLY in event.replies}")
+                syncAnswerEntry()
             }
             else -> Unit
         }
@@ -163,6 +207,7 @@ class CallAlerts(
     /** 7/13: text the caller the chosen reply, end the call, and answer 7/14 once the SMS is out. */
     @SuppressLint("MissingPermission") // checked just before use
     private fun sendQuickReply(reply: Incoming.SmsReply) {
+        if (reply.message?.trim() == ANSWER_REPLY) return answerCall()
         val number = reply.number?.takeIf { it.isNotBlank() }
         val text = reply.message?.takeIf { it.isNotBlank() }
         if (number == null || text == null || !granted(Manifest.permission.SEND_SMS)) {
@@ -202,6 +247,73 @@ class CallAlerts(
             finishReply(id, false, "send failed")
         }
         endCall("ended after a quick reply")
+    }
+
+    /** "Answer call" was picked on the band: pick up; [routeAudio] follows once the call is off-hook. */
+    @SuppressLint("MissingPermission") // checked on the first line
+    private fun answerCall() {
+        val ok = ringing && granted(Manifest.permission.ANSWER_PHONE_CALLS) && runCatching {
+            @Suppress("DEPRECATION") // still works with ANSWER_PHONE_CALLS; the replacement needs a full InCallService
+            context.getSystemService(TelecomManager::class.java).acceptRingingCall()
+        }.onFailure { LogBook.w("Couldn't answer the call", it) }.isSuccess
+        if (ok) {
+            answers++
+            answeredFromBand = true
+            LogBook.i("Call answered from the band")
+        } else {
+            LogBook.w("Answer from the band refused (ringing $ringing, permission ${granted(Manifest.permission.ANSWER_PHONE_CALLS)})")
+        }
+        connection.send(Alerts.smsReplyResult(sent = ok), "answer result")
+    }
+
+    /**
+     * After answering from the band: a connected headset (Bluetooth or wired) already gets the
+     * call, so leave it; otherwise ask for the speaker. Checks once more, as the dialer may set its
+     * own route after us.
+     */
+    private fun routeAudio(retry: Boolean) {
+        if (!answeredFromBand) return
+        val audio = context.getSystemService(AudioManager::class.java)
+        val devices = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            audio.availableCommunicationDevices
+        } else {
+            audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).toList()
+        }
+        if (devices.any { it.type in HEADSETS }) {
+            LogBook.i("Answered from the band: headset connected, the call stays on it")
+            return
+        }
+        val requested = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val speaker = devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+                speaker != null && audio.setCommunicationDevice(speaker)
+            } else {
+                @Suppress("DEPRECATION")
+                audio.isSpeakerphoneOn = true
+                true
+            }
+        }.onFailure { LogBook.w("Couldn't switch the call to the speaker", it) }.getOrDefault(false)
+        speakerSet = speakerSet || requested
+        val now = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) audio.communicationDevice?.type else null
+        LogBook.i("Answered from the band: speaker requested ($requested), call audio now on device type $now")
+        if (retry) main.postDelayed({ routeAudio(retry = false) }, ROUTE_CHECK_MS)
+    }
+
+    /** The call is over: give the audio route back. */
+    private fun restoreAudio() {
+        if (speakerSet) {
+            val audio = context.getSystemService(AudioManager::class.java)
+            runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    audio.clearCommunicationDevice()
+                } else {
+                    @Suppress("DEPRECATION")
+                    audio.isSpeakerphoneOn = false
+                }
+            }
+        }
+        speakerSet = false
+        answeredFromBand = false
     }
 
     private fun finishReply(id: Int, ok: Boolean, detail: String) {
@@ -250,8 +362,8 @@ class CallAlerts(
         "Calls on: ${settings().callsOn}; phone state: ${granted(Manifest.permission.READ_PHONE_STATE)}, " +
             "call log (number): ${granted(Manifest.permission.READ_CALL_LOG)}, contacts: ${granted(Manifest.permission.READ_CONTACTS)}, " +
             "end calls: ${granted(Manifest.permission.ANSWER_PHONE_CALLS)}; calls shown since start: $calls",
-        "Quick replies: ${_quickReplies.value?.let { "${it.replies.size} on band (min ${it.min}, max ${it.max})" } ?: "not read"}; " +
-            "SMS permission: ${granted(Manifest.permission.SEND_SMS)}; replies sent $smsSent, failed $smsFailed",
+        "Quick replies: ${_quickReplies.value?.let { "${it.replies.size} on band (min ${it.min}, max ${it.max}), answer entry ${ANSWER_REPLY in it.replies}" } ?: "not read"}; " +
+            "SMS permission: ${granted(Manifest.permission.SEND_SMS)}; replies sent $smsSent, failed $smsFailed; answered from the band $answers",
     )
 
     companion object {
@@ -265,5 +377,21 @@ class CallAlerts(
         private const val ACTION_SMS_SENT = "club.touchtech.openmemeband.QUICK_REPLY_SENT"
         private const val EXTRA_REPLY_ID = "reply"
         private const val SMS_TIMEOUT_MS = 20_000L
+
+        /** The quick reply that answers the call instead of texting. */
+        const val ANSWER_REPLY = "Answer call"
+        private const val ROUTE_DELAY_MS = 700L
+        private const val ROUTE_CHECK_MS = 2_000L
+        private val HEADSETS = setOf(
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+            AudioDeviceInfo.TYPE_BLE_HEADSET,
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_HEARING_AID,
+        )
+
+        /** The SMS replies among what the band has: not padding, not "Answer call". */
+        fun smsReplies(replies: List<String>): List<String> = replies.filter { it != "-" && it != ANSWER_REPLY }
     }
 }

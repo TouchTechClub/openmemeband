@@ -249,11 +249,6 @@ fun AlertsTab(padding: PaddingValues, viewModel: FeaturesViewModel = viewModel()
                         stringResource(R.string.feat_dismiss_on_phone_sub),
                         checked = s.dismissOnPhone,
                     ) { on -> viewModel.update { it.copy(dismissOnPhone = on) } }
-                    SwitchRow(
-                        stringResource(R.string.feat_reply_from_band),
-                        stringResource(R.string.feat_reply_from_band_sub),
-                        checked = s.replyFromBand,
-                    ) { on -> viewModel.update { it.copy(replyFromBand = on) } }
                     NotificationRulesBlock(s, viewModel)
                 }
             }
@@ -280,6 +275,11 @@ fun AlertsTab(padding: PaddingValues, viewModel: FeaturesViewModel = viewModel()
                     }
                 }
                 if (s.callsOn && callsGranted) {
+                    SwitchRow(
+                        stringResource(R.string.feat_answer_from_band),
+                        stringResource(R.string.feat_answer_from_band_sub),
+                        checked = s.answerFromBand,
+                    ) { on -> viewModel.setAnswerFromBand(on) }
                     HorizontalDivider()
                     QuickRepliesBlock(viewModel, tick)
                 }

@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
@@ -330,7 +331,8 @@ internal fun QuickRepliesBlock(viewModel: FeaturesViewModel, resumeTick: Int) {
             current == null -> NoteText(stringResource(R.string.qr_not_read))
             !current.supported -> NoteText(stringResource(R.string.qr_unsupported))
             else -> {
-                val shown = current.replies.filter { it != "-" }
+                val shown = CallAlerts.smsReplies(current.replies)
+                if (CallAlerts.ANSWER_REPLY in current.replies) NoteText(stringResource(R.string.qr_answer_entry, CallAlerts.ANSWER_REPLY))
                 if (shown.isEmpty()) NoteText(stringResource(R.string.qr_none))
                 shown.forEach { BodyText("“$it”") }
                 if (!smsGranted) {
@@ -348,8 +350,10 @@ internal fun QuickRepliesBlock(viewModel: FeaturesViewModel, resumeTick: Int) {
     if (editing && current != null) {
         val fields = remember {
             mutableStateListOf<String>().apply {
-                addAll(current.replies.filter { it != "-" }.take(current.max))
-                while (size < current.max.coerceAtMost(MAX_EDIT_SLOTS)) add("")
+                // "Answer call" takes one of the band's slots and isn't edited here.
+                val slots = current.max - if (CallAlerts.ANSWER_REPLY in current.replies) 1 else 0
+                addAll(CallAlerts.smsReplies(current.replies).take(slots))
+                while (size < slots.coerceAtMost(MAX_EDIT_SLOTS)) add("")
             }
         }
         AlertDialog(
@@ -357,7 +361,7 @@ internal fun QuickRepliesBlock(viewModel: FeaturesViewModel, resumeTick: Int) {
             title = { Text(stringResource(R.string.qr_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NoteText(stringResource(R.string.qr_limit, current.max))
+                    NoteText(stringResource(R.string.qr_limit, current.max - if (CallAlerts.ANSWER_REPLY in current.replies) 1 else 0))
                     fields.forEachIndexed { i, value ->
                         OutlinedTextField(
                             value = value,

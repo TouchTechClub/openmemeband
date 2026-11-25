@@ -42,15 +42,6 @@ class AlertsTest {
     }
 
     @Test
-    fun `replies allowed sets field 11 only when asked`() {
-        fun n3(replies: Boolean) = ProtoMessage.parse(
-            Alerts.notify(BandNotification(1, "com.example.chat", "Chat", "Asha", "Hi", at, repliesAllowed = replies)),
-        ).message(9)!!.message(3)!!.message(1)!!
-        assertEquals(true, n3(true).bool(11))
-        assertNull(n3(false).bool(11))
-    }
-
-    @Test
     fun `incoming call uses the phone package, id 0 and the call flag`() {
         val n3 = ProtoMessage.parse(Alerts.incomingCall(null, "+911234", at, repliesAllowed = false))
             .message(9)!!.message(3)!!.message(1)!!

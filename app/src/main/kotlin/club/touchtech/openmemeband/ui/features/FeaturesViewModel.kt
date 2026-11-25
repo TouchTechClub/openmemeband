@@ -208,6 +208,12 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { hub.schedule.messages.collect { _toast.value = it } }
     }
 
+    /** The switch, and "Answer call" added to or removed from the band's quick replies to match. */
+    fun setAnswerFromBand(on: Boolean) {
+        update { it.copy(answerFromBand = on) }
+        hub.calls.syncAnswerEntry(on, force = true)
+    }
+
     fun setQuickReplies(replies: List<String>) {
         _toast.value = if (hub.calls.setQuickReplies(replies)) "Quick replies saved on the band." else "Not connected."
     }

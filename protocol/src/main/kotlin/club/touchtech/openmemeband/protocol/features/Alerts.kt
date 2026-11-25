@@ -20,11 +20,6 @@ public data class BandNotification(
     /** Android's StatusBarNotification key; enables "Open on phone" when [openOnPhone] is set. */
     val key: String? = null,
     val openOnPhone: Boolean = false,
-    /**
-     * Offers the band's quick replies (field 11). Known for calls; for other notifications the
-     * Band 10's behaviour is being tested (spec §1.6).
-     */
-    val repliesAllowed: Boolean = false,
 )
 
 /** Identifies a notification shown on the band. [packageName] may come back truncated from the band. */
@@ -51,7 +46,6 @@ public object Alerts {
             .string(5, clip(n.body, MAX_BODY_BYTES))
             .string(6, STAMP.format(n.postedAt))
             .uint(7, n.id)
-        if (n.repliesAllowed) inner.bool(11, true)
         if (n.key != null) {
             inner.string(12, n.key)
             if (n.openOnPhone) inner.bool(13, true)
