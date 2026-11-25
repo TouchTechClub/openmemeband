@@ -154,7 +154,7 @@
     <string name="feat_calls_on">Show incoming calls</string>
     <string name="feat_calls_on_sub">Caller on the band, with reject and mute.</string>
     <string name="feat_answer_from_band">Answer from the band</string>
-    <string name="feat_answer_from_band_sub">Adds “Answer call” to the band\'s quick replies. Picking it answers the call on your headset if one is connected, otherwise on the phone\'s speaker.</string>
+    <string name="feat_answer_from_band_sub">Adds “Answer call” to the band\'s quick replies. Picking it answers the call: on your earbuds if they\'re connected, otherwise on the phone\'s earpiece.</string>
     <string name="feat_calls_no_number">Without call log access the band shows only \"?\" instead of the number or name.</string>
     <string name="feat_calls_allow_more">Allow</string>
     <string name="feat_phone_title">Phone</string>
