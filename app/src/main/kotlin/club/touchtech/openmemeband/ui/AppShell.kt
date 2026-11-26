@@ -1,70 +1,224 @@
 package club.touchtech.openmemeband.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
-import club.touchtech.openmemeband.ui.features.AlertsTab
-import club.touchtech.openmemeband.ui.features.WeatherMusicTab
-import club.touchtech.openmemeband.ui.features.bandExtras
-import club.touchtech.openmemeband.ui.health.HealthTab
-import club.touchtech.openmemeband.ui.setup.BandTab
-import club.touchtech.openmemeband.ui.setup.SetupTab
-import club.touchtech.openmemeband.ui.setup.ShareLogsButton
+import club.touchtech.openmemeband.ui.alerts.AlertsScreen
+import club.touchtech.openmemeband.ui.alerts.AppPickerScreen
+import club.touchtech.openmemeband.ui.alerts.AppRulesScreen
+import club.touchtech.openmemeband.ui.alerts.FavouriteContactsScreen
+import club.touchtech.openmemeband.ui.alerts.QuickRepliesScreen
+import club.touchtech.openmemeband.ui.band.AlarmsScreen
+import club.touchtech.openmemeband.ui.band.BandTab
+import club.touchtech.openmemeband.ui.band.FacesAppsScreen
+import club.touchtech.openmemeband.ui.band.RemindersScreen
+import club.touchtech.openmemeband.ui.band.WorldClocksScreen
+import club.touchtech.openmemeband.ui.bandsettings.DisplayLockScreen
+import club.touchtech.openmemeband.ui.bandsettings.NavigationScreen
+import club.touchtech.openmemeband.ui.bandsettings.WeatherMusicScreen
+import club.touchtech.openmemeband.ui.components.OmbSnackbar
+import club.touchtech.openmemeband.ui.features.FeaturesViewModel
+import club.touchtech.openmemeband.ui.health.HealthViewModel
+import club.touchtech.openmemeband.ui.nav.LocalNav
+import club.touchtech.openmemeband.ui.nav.Navigator
+import club.touchtech.openmemeband.ui.nav.Route
+import club.touchtech.openmemeband.ui.nav.Tab
+import club.touchtech.openmemeband.ui.settings.SettingsScreen
+import club.touchtech.openmemeband.ui.settings.SettingsSubScreen
+import club.touchtech.openmemeband.ui.settings.SetupFlowScreen
+import club.touchtech.openmemeband.ui.theme.Omb
+import club.touchtech.openmemeband.ui.today.MetricDetailScreen
+import club.touchtech.openmemeband.ui.today.TodayTab
+import club.touchtech.openmemeband.ui.trends.SleepScreen
+import club.touchtech.openmemeband.ui.trends.TrendsTab
+import club.touchtech.openmemeband.ui.workouts.WorkoutDetailScreen
+import club.touchtech.openmemeband.ui.workouts.WorkoutsTab
 
-private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
-    BAND(R.string.tab_band, R.drawable.ic_tab_band),
-    ALERTS(R.string.tab_alerts, R.drawable.ic_tab_alerts),
-    HEALTH(R.string.tab_health, R.drawable.ic_tab_health),
-    WEATHER(R.string.tab_weather, R.drawable.ic_tab_weather),
-    SETUP(R.string.tab_setup, R.drawable.ic_tab_setup),
-}
+/** Shows a short message at the bottom of the app (the designs' snackbar). */
+val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("No snackbar host") }
 
-/** Five tabs; "Share logs" sits in the top bar of every one so a test report is always two taps away. */
-@OptIn(ExperimentalMaterial3Api::class)
+private val tabs = listOf(
+    Triple(Tab.TODAY, R.string.tab_today, R.drawable.ic_nav_today),
+    Triple(Tab.TRENDS, R.string.tab_trends, R.drawable.ic_nav_trends),
+    Triple(Tab.WORKOUTS, R.string.tab_workouts, R.drawable.ic_nav_workouts),
+    Triple(Tab.BAND, R.string.tab_band, R.drawable.ic_nav_band),
+)
+
+/**
+ * Four tabs (Today, Trends, Workouts, Band); everything else is pushed over them without the
+ * bottom bar. Until a band and key are saved, Setup is shown instead of the tabs.
+ */
 @Composable
 fun AppShell(startOnSetup: Boolean) {
-    var selected by rememberSaveable { mutableIntStateOf(if (startOnSetup) Tab.SETUP.ordinal else Tab.BAND.ordinal) }
-    val tab = Tab.entries[selected]
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (tab == Tab.BAND) R.string.app_name else tab.label)) },
-                actions = { ShareLogsButton() },
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(
-                        selected = t == tab,
-                        onClick = { selected = t.ordinal },
-                        icon = { Icon(painterResource(t.icon), contentDescription = null) },
-                        label = { Text(stringResource(t.label)) },
-                    )
+    val navigator: Navigator = viewModel()
+    val initialised = rememberSaveable { booleanArrayOf(false) }
+    if (!initialised[0]) {
+        navigator.setupRoot = startOnSetup
+        initialised[0] = true
+    }
+    val snackbar = remember { SnackbarHostState() }
+    SnackbarBridge(snackbar)
+    BackHandler(enabled = navigator.stack.isNotEmpty()) { navigator.back() }
+
+    CompositionLocalProvider(LocalNav provides navigator, LocalSnackbar provides snackbar) {
+        Box(Modifier.fillMaxSize().background(Omb.colors.surface)) {
+            val top = navigator.top
+            // The tab stays composed under a pushed screen, so its scroll position survives Back.
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    if (navigator.setupRoot) {
+                        SetupFlowScreen(asRoot = true)
+                    } else {
+                        when (navigator.tab) {
+                            Tab.TODAY -> TodayTab()
+                            Tab.TRENDS -> TrendsTab()
+                            Tab.WORKOUTS -> WorkoutsTab()
+                            Tab.BAND -> BandTab()
+                        }
+                    }
                 }
+                if (!navigator.setupRoot) BottomBar(navigator.tab) { navigator.select(it) }
             }
-        },
-    ) { padding ->
-        when (tab) {
-            Tab.BAND -> BandTab(padding) { state -> bandExtras(state) }
-            Tab.ALERTS -> AlertsTab(padding)
-            Tab.HEALTH -> HealthTab(padding)
-            Tab.WEATHER -> WeatherMusicTab(padding)
-            Tab.SETUP -> SetupTab(padding)
+            AnimatedContent(
+                targetState = top,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "pushed",
+            ) { route ->
+                if (route != null) Box(Modifier.fillMaxSize().background(Omb.colors.surface)) { RouteScreen(route) }
+            }
+            SnackbarHost(
+                snackbar,
+                Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(start = 16.dp, end = 16.dp, bottom = if (top == null) 88.dp else 16.dp),
+            ) { OmbSnackbar(it) }
+        }
+    }
+}
+
+@Composable
+private fun RouteScreen(route: Route) {
+    when (route) {
+        Route.Sleep -> SleepScreen()
+        is Route.MetricDetail -> MetricDetailScreen(route.metric)
+        is Route.Workout -> WorkoutDetailScreen(route.start)
+        Route.Alarms -> AlarmsScreen()
+        Route.Reminders -> RemindersScreen()
+        Route.WorldClocks -> WorldClocksScreen()
+        Route.FacesApps -> FacesAppsScreen()
+        Route.Navigation -> NavigationScreen()
+        Route.DisplayLock -> DisplayLockScreen()
+        Route.WeatherMusic -> WeatherMusicScreen()
+        Route.Alerts -> AlertsScreen()
+        Route.AppPicker -> AppPickerScreen()
+        is Route.AppRules -> AppRulesScreen(route.packageName)
+        Route.QuickReplies -> QuickRepliesScreen()
+        Route.FavouriteContacts -> FavouriteContactsScreen()
+        Route.Settings -> SettingsScreen()
+        is Route.SettingsSub -> SettingsSubScreen(route.page)
+        Route.Setup -> SetupFlowScreen(asRoot = false)
+    }
+}
+
+/** The designs' 80 dp navigation bar: pill indicator behind the selected icon. */
+@Composable
+private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(Omb.colors.surfaceContainer)
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .height(80.dp)
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.SpaceAround,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tabs.forEach { (tab, @StringRes label, @DrawableRes icon) ->
+            val on = tab == selected
+            Column(
+                Modifier
+                    .width(72.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Tab) { onSelect(tab) }
+                    .semantics { this.selected = on },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Box(
+                    Modifier.width(56.dp).height(32.dp).clip(CircleShape).background(if (on) Omb.colors.primaryContainer else Omb.colors.surfaceContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(icon), null, Modifier.size(22.dp), tint = if (on) Omb.colors.onPrimaryContainer else Omb.colors.textSecondary)
+                }
+                Text(
+                    stringResource(label),
+                    style = Omb.text.navLabel.copy(fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Bold),
+                    color = if (on) Omb.colors.text else Omb.colors.textSecondary,
+                )
+            }
+        }
+    }
+}
+
+/** Turns the view models' one-off messages into snackbars. */
+@Composable
+private fun SnackbarBridge(host: SnackbarHostState) {
+    val features: FeaturesViewModel = viewModel()
+    val health: HealthViewModel = viewModel()
+    val a by features.toast.collectAsStateWithLifecycle()
+    val b by health.toast.collectAsStateWithLifecycle()
+    LaunchedEffect(a) {
+        a?.let {
+            features.toastShown()
+            host.showSnackbar(it)
+        }
+    }
+    LaunchedEffect(b) {
+        b?.let {
+            health.toastShown()
+            host.showSnackbar(it)
         }
     }
 }

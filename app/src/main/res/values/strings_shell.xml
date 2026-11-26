@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">Back</string>
+    <string name="tab_today">Today</string>
+    <string name="tab_trends">Trends</string>
+    <string name="tab_workouts">Workouts</string>
+    <string name="stored_on_band">Stored on band</string>
+    <string name="coming_soon">This screen is being rebuilt.</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">Band not set up</string>
+    <string name="bn_not_set_up_sub">Pick your band and add its key</string>
+    <string name="bn_set_up">Set up</string>
+    <string name="bn_stopped">Connection stopped</string>
+    <string name="bn_stopped_sub">Data syncs when you reconnect</string>
+    <string name="bn_connecting">Connecting…</string>
+    <string name="bn_connecting_sub">Opening the Bluetooth link</string>
+    <string name="bn_logging_in">Logging in…</string>
+    <string name="bn_logging_in_sub">Checking the auth key with the band</string>
+    <string name="bn_retrying_in">Retrying in %1$d s</string>
+    <string name="bn_reconnecting">Reconnecting…</string>
+    <string name="bn_bluetooth_off">Bluetooth is off</string>
+    <string name="bn_bluetooth_off_sub">Turn it on to reach your band</string>
+    <string name="bn_turn_on">Turn on</string>
+    <string name="bn_allow_nearby">Allow Nearby devices</string>
+    <string name="bn_allow_nearby_sub">Needed to find and talk to the band</string>
+    <string name="bn_wrong_key">Wrong auth key</string>
+    <string name="bn_wrong_key_sub">The band refused this key</string>
+    <string name="bn_fix_key">Fix key</string>
+    <string name="bn_cant_reach">Can’t reach the band</string>
+    <string name="bn_cant_reach_sub">Another app may be holding it</string>
+    <string name="bn_not_bound">Band not paired to an account</string>
+    <string name="bn_failed">Couldn’t log in</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">Another app may be holding it</string>
+    <string name="why_timeout">The band stopped answering</string>
+    <string name="why_wrong_key">The band refused this key</string>
+    <string name="why_not_bound">Pair it with Mi Fitness first</string>
+    <string name="why_unsupported">Older protocol, not supported yet</string>
+    <string name="why_rejected">The band refused the login</string>
+    <string name="why_protocol">The band sent something unexpected</string>
+    <string name="why_disconnected">The connection dropped</string>
+    <string name="why_bluetooth_off">Bluetooth is off</string>
+    <string name="why_no_permission">Nearby devices permission is off</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">Not now</string>
+    <string name="perm_nearby_eyebrow">Needed to connect</string>
+    <string name="perm_nearby_title">Allow Nearby devices</string>
+    <string name="perm_nearby_body">The app uses Bluetooth to find your band and keep it connected in the background.</string>
+    <string name="perm_nearby_why1">Sync steps, sleep and heart rate</string>
+    <string name="perm_nearby_why2">Send alerts and settings to the band</string>
+    <string name="perm_nearby_privacy">The app doesn’t use your location from this</string>
+</resources>

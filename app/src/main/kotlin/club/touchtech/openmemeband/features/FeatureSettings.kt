@@ -57,6 +57,10 @@ data class FeatureState(
     val followPhoneDnd: Boolean = false,
     /** Per-app rules by package; an app without one has the defaults. */
     val appRules: Map<String, AppRule> = emptyMap(),
+    /** App theme: follow the system, or always light / dark. */
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Up to three daily goals shown on Today (the goal card and the dots under each day). */
+    val dailyGoals: List<DailyGoal> = DailyGoal.DEFAULTS,
 ) {
     fun ruleFor(packageName: String): AppRule = appRules[packageName] ?: AppRule()
 
@@ -98,6 +102,8 @@ class FeatureSettings(private val context: Context) {
             p[QUIET_END] = new.quietHours.endMinute
             p[FOLLOW_DND] = new.followPhoneDnd
             p[APP_RULES] = NotificationRules.encode(new.appRules)
+            p[THEME_MODE] = new.themeMode.name
+            p[DAILY_GOALS] = DailyGoal.encode(new.dailyGoals)
         }
     }
 
@@ -123,6 +129,8 @@ class FeatureSettings(private val context: Context) {
         quietHours = QuietHours(p[QUIET_ON] == true, p[QUIET_START] ?: 22 * 60, p[QUIET_END] ?: 7 * 60),
         followPhoneDnd = p[FOLLOW_DND] == true,
         appRules = NotificationRules.decode(p[APP_RULES]),
+        themeMode = p[THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
+        dailyGoals = p[DAILY_GOALS]?.let(DailyGoal::decode) ?: DailyGoal.DEFAULTS,
     )
 
     private fun encodeProfile(u: UserProfile) = listOf(
@@ -177,5 +185,7 @@ class FeatureSettings(private val context: Context) {
         val QUIET_END = intPreferencesKey("quiet_end")
         val FOLLOW_DND = booleanPreferencesKey("follow_dnd")
         val APP_RULES = stringPreferencesKey("app_rules")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val DAILY_GOALS = stringPreferencesKey("daily_goals")
     }
 }
