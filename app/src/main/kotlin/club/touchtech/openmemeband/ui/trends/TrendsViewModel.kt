@@ -6,69 +6,109 @@ import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.health.HealthStore
+import club.touchtech.openmemeband.health.NightScore
+import club.touchtech.openmemeband.health.SleepScores
+import club.touchtech.openmemeband.ui.health.TrendDay
 import club.touchtech.openmemeband.ui.health.TrendRange
 import club.touchtech.openmemeband.ui.health.Trends
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * What the Trends tab needs beyond [Trends]: per-day workouts and standing hours (for goals),
- * and the period before (for "vs last week"). Same window as [Trends], index for index.
+ * Everything one Trends page shows: the days of its window ([trends]) and, index for index,
+ * workouts, standing hours and the night's sleep score; plus the period before (for "vs last week").
  */
-data class TrendExtras(
-    val range: TrendRange,
-    val end: LocalDate,
+data class TrendPage(
+    val trends: Trends,
     val workouts: List<Int>,
     val standingHours: List<Int?>,
+    /** Score of the longest night that ended on each day. */
+    val sleepScores: List<NightScore?>,
     /** Average resting heart rate over the period just before this one. */
     val previousRestingHr: Int?,
-) {
-    fun matches(t: Trends) = t.range == range && t.end == end && t.days.size == workouts.size
-}
+)
 
-/** Reads the extras for the window the Trends tab shows; the window itself lives in HealthViewModel. */
+/**
+ * Loads Trends pages. Each swipeable page asks for its own window, so the pages either side of
+ * the one on screen are ready while you drag. Windows end on [TrendPage.trends] `end` and run back
+ * one whole range (7 or 30 days), as HealthViewModel's single window did.
+ */
 class TrendsViewModel(application: Application) : AndroidViewModel(application) {
     private val store = application.features.health.store
-    private val window = MutableStateFlow<Pair<TrendRange, LocalDate>?>(null)
 
-    val extras: StateFlow<TrendExtras?> = combine(store.changes, window) { _, w -> w?.let { load(it.first, it.second) } }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    fun follow(range: TrendRange, end: LocalDate) {
-        window.value = range to end
+    /** Recent windows, so swiping back and forth doesn't reload; the oldest are dropped. */
+    private val pages = object : LinkedHashMap<Pair<TrendRange, LocalDate>, StateFlow<TrendPage?>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<TrendRange, LocalDate>, StateFlow<TrendPage?>>?) = size > 12
     }
 
-    private fun load(range: TrendRange, end: LocalDate): TrendExtras {
+    fun page(range: TrendRange, end: LocalDate): StateFlow<TrendPage?> = synchronized(pages) {
+        pages.getOrPut(range to end) {
+            store.changes.map { load(range, end) }
+                .flowOn(Dispatchers.IO)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        }
+    }
+
+    private fun load(range: TrendRange, end: LocalDate): TrendPage {
         val zone = ZoneId.systemDefault()
         val first = end.minusDays(range.days - 1L)
         fun startOf(d: LocalDate) = d.atStartOfDay(zone).toEpochSecond()
+        fun endDay(s: HealthStore.Sleep) = Instant.ofEpochSecond(s.end).atZone(zone).toLocalDate()
         val from = startOf(first)
         val to = startOf(end.plusDays(1))
-        val perDay = store.workouts(limit = 5_000)
+        val days = (0 until range.days).map { first.plusDays(it.toLong()) }
+        // The band dates its summary at local midnight in its own zone; allow some slack (as HealthViewModel does).
+        fun summary(d: LocalDate) = startOf(d).let { s -> store.summary(s - 3 * 3600, s + 3 * 3600) }
+        // Nights are filed under the day they end on; naps don't count. Two extra days for the
+        // first night's predecessor (sleep score regularity).
+        val sleeps = store.sleeps(from - 2 * 86_400L, to)
+        val nights = sleeps.filter { !it.nap }.groupBy(::endDay)
+        val perDayWorkouts = store.workouts(limit = 5_000)
             .filter { it.start in from until to }
             .groupingBy { Instant.ofEpochSecond(it.start).atZone(zone).toLocalDate() }
             .eachCount()
-        // The band dates its summary at local midnight in its own zone; allow some slack (as HealthViewModel does).
-        fun summary(d: LocalDate) = startOf(d).let { s -> store.summary(s - 3 * 3600, s + 3 * 3600) }
-        val days = (0 until range.days).map { first.plusDays(it.toLong()) }
+        val summaries = days.associateWith(::summary)
+        val trendDays = days.map { date ->
+            val start = startOf(date)
+            val a = store.aggregate(start, start + 86_400)
+            val sm = summaries[date]
+            val sleep = nights[date].orEmpty()
+            TrendDay(
+                date = date,
+                steps = listOfNotNull(a.steps, sm?.steps).maxOrNull(),
+                activeKcal = listOfNotNull(a.activeKcal, sm?.activeKcal).maxOrNull(),
+                distanceM = a.distance,
+                restingHr = sm?.restingHr,
+                avgStress = sm?.avgStress ?: a.avgStress,
+                avgSpo2 = sm?.avgSpo2 ?: a.avgSpo2,
+                sleepMin = sleep.takeIf { it.isNotEmpty() }?.sumOf(::asleep),
+                deepMin = sleep.mapNotNull { it.deepMin }.takeIf { it.isNotEmpty() }?.sum(),
+                remMin = sleep.mapNotNull { it.remMin }.takeIf { it.isNotEmpty() }?.sum(),
+            )
+        }
+        val scores = days.map { date ->
+            nights[date]?.maxByOrNull { it.end - it.start }?.let { SleepScores.of(it, store.stages(it.start), sleeps) }
+        }
         val previous = (1..range.days).mapNotNull { summary(first.minusDays(it.toLong()))?.restingHr }
-        return TrendExtras(
-            range = range,
-            end = end,
-            workouts = days.map { perDay[it] ?: 0 },
-            standingHours = days.map { summary(it)?.standingHours },
+        return TrendPage(
+            trends = Trends(range, end, trendDays),
+            workouts = days.map { perDayWorkouts[it] ?: 0 },
+            standingHours = days.map { summaries[it]?.standingHours },
+            sleepScores = scores,
             previousRestingHr = previous.takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() },
         )
     }
+
+    private fun asleep(s: HealthStore.Sleep): Int =
+        listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
 }
 
 /** One goal across the period: [met] per day, or null when the app can't measure that kind. */
@@ -76,17 +116,17 @@ data class GoalDays(val goal: DailyGoal, val met: List<Boolean>?, val hasData: L
     val count: Int get() = met?.count { it } ?: 0
 }
 
-/** Met / not met per day for each goal, from what the store has. Moving minutes aren't recorded. */
-fun goalDays(goals: List<DailyGoal>, trends: Trends, extras: TrendExtras?): List<GoalDays> {
-    val ex = extras?.takeIf { it.matches(trends) }
+/** Met / not met per day for each goal, from what the store has. */
+fun goalDays(goals: List<DailyGoal>, page: TrendPage): List<GoalDays> {
+    val days = page.trends.days
     return goals.map { g ->
-        val values: List<Int?>? = when (g.kind) {
-            GoalKind.CALORIES -> trends.days.map { it.activeKcal }
-            GoalKind.SLEEP -> trends.days.map { it.sleepMin }
-            GoalKind.STEPS -> trends.days.map { it.steps }
-            GoalKind.DISTANCE -> trends.days.map { it.distanceM }
-            GoalKind.WORKOUT -> ex?.workouts
-            GoalKind.STANDING -> ex?.standingHours
+        val values: List<Int?> = when (g.kind) {
+            GoalKind.CALORIES -> days.map { it.activeKcal }
+            GoalKind.SLEEP -> days.map { it.sleepMin }
+            GoalKind.STEPS -> days.map { it.steps }
+            GoalKind.DISTANCE -> days.map { it.distanceM }
+            GoalKind.WORKOUT -> page.workouts
+            GoalKind.STANDING -> page.standingHours
         }
         val target = when (g.kind) {
             GoalKind.SLEEP -> g.target * 60
@@ -95,8 +135,8 @@ fun goalDays(goals: List<DailyGoal>, trends: Trends, extras: TrendExtras?): List
         }
         GoalDays(
             goal = g,
-            met = values?.map { (it ?: -1) >= target },
-            hasData = values?.map { it != null } ?: List(trends.days.size) { false },
+            met = values.map { (it ?: -1) >= target },
+            hasData = values.map { it != null },
         )
     }
 }
