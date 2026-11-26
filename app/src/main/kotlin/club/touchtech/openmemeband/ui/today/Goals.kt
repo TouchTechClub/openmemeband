@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.today
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
@@ -186,6 +187,6 @@ private fun leftLine(p: GoalProgress): String {
         GoalKind.STEPS -> stringResource(R.string.today_left_steps, formatInt(ceil(left).toInt()))
         GoalKind.STANDING -> pluralStringResource(R.plurals.today_left_standing, ceil(left).toInt(), ceil(left).toInt())
         GoalKind.MOVING -> stringResource(R.string.today_left_moving, ceil(left).toInt())
-        GoalKind.DISTANCE -> stringResource(R.string.today_left_distance, "%.1f".format(Locale.getDefault(), left))
+        GoalKind.DISTANCE -> stringResource(R.string.today_left_distance, "%.1f".format(LocalConfiguration.current.locales[0], left))
     }
 }

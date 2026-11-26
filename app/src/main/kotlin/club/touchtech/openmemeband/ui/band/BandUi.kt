@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.band
 
+import androidx.compose.ui.platform.LocalResources
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -90,12 +91,12 @@ internal object BandType {
 @Composable
 internal fun CollectBandMessages(messages: Flow<BandMessage>) {
     val host = LocalSnackbar.current
-    val context = LocalContext.current
+    val resources = LocalResources.current
     LaunchedEffect(messages) {
         messages.collect { m ->
             launch {
-                val text = context.getString(m.text, *m.args.toTypedArray())
-                val result = host.showSnackbar(text, m.action?.let(context::getString), duration = SnackbarDuration.Short)
+                val text = resources.getString(m.text, *m.args.toTypedArray())
+                val result = host.showSnackbar(text, m.action?.let(resources::getString), duration = SnackbarDuration.Short)
                 if (result == SnackbarResult.ActionPerformed) m.onAction?.invoke()
             }
         }

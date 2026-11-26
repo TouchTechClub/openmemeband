@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -41,6 +42,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import club.touchtech.openmemeband.ui.today.DailyGoalsSheet
+import club.touchtech.openmemeband.ui.today.TodayViewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.CompanionLink
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -64,7 +67,6 @@ import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.SettingsPage
-import club.touchtech.openmemeband.ui.nav.Tab
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -83,6 +85,7 @@ fun SettingsScreen(
     val setupState by setup.state.collectAsStateWithLifecycle()
     val unsupported by features.unsupportedSettings.collectAsStateWithLifecycle()
     var schedule by remember { mutableStateOf<ScheduleSheet?>(null) }
+    var editGoals by remember { mutableStateOf(false) }
 
     PushedScreen(stringResource(R.string.settings_title), onBack = { navigator.back() }) {
         item { ThemeCard(s.themeMode) { mode -> features.update { it.copy(themeMode = mode) } } }
@@ -90,8 +93,7 @@ fun SettingsScreen(
         section(R.string.settings_section_goals) {
             row {
                 SettingsNavRow(stringResource(R.string.settings_daily_goals), dailyGoalsSummary(s.dailyGoals)) {
-                    // TODO: open the goals editor sheet from ui/today once it exists; for now Today shows the goals.
-                    navigator.select(Tab.TODAY)
+                    editGoals = true
                 }
             }
             row { SettingsNavRow(stringResource(R.string.settings_profile), profileSummary(s.profile)) { navigator.push(Route.SettingsSub(SettingsPage.PROFILE)) } }
@@ -181,6 +183,7 @@ fun SettingsScreen(
     }
 
     schedule?.let { which -> ScheduleTimesSheet(which, features) { schedule = null } }
+    if (editGoals) DailyGoalsSheet(viewModel<TodayViewModel>()) { editGoals = false }
 }
 
 /** A titled group: eyebrow, then the rounded rows, 8 dp apart as in the design. */
@@ -391,6 +394,7 @@ private fun PhoneGpsRow(health: HealthViewModel) {
 @Composable
 private fun CompanionRow(address: String?) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbar = LocalSnackbar.current
     val scope = rememberCoroutineScope()
     val tick = rememberSettingsResumeTick()
@@ -428,7 +432,7 @@ private fun CompanionRow(address: String?) {
                     address = address,
                     launch = { dialog.launch(IntentSenderRequest.Builder(it).build()) },
                     onDone = { refresh++ },
-                    onFailed = { error -> scope.launch { snackbar.showSnackbar(context.getString(R.string.companion_failed, error?.toString() ?: "?")) } },
+                    onFailed = { error -> scope.launch { snackbar.showSnackbar(resources.getString(R.string.companion_failed, error?.toString() ?: "?")) } },
                 )
             },
             onDismiss = { asking = false },

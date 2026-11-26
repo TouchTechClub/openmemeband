@@ -173,7 +173,7 @@
     <string name="band_apps_title">Band apps</string>
     <string name="band_install_face">Face (.bin)</string>
     <string name="band_install_app">App (.rpk)</string>
-    <string name="band_battery_note">Big files need the band above about 20% battery.</string>
+    <string name="band_battery_note" formatted="false">Big files need the band above about 20% battery.</string>
     <string name="band_installing">Installing</string>
     <string name="band_installing_named">Installing %1$s</string>
     <string name="band_install_done">Installed</string>
