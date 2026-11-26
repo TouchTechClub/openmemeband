@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Navigation, Display & lock, Weather & music. -->
+<resources>
+    <!-- Navigation -->
+    <string name="bandsettings_nav_title">Navigation</string>
+    <string name="bandsettings_nav_ready">Ready</string>
+    <string name="bandsettings_nav_active">Navigating</string>
+    <string name="bandsettings_nav_off">Off</string>
+    <string name="bandsettings_nav_missing">Not installed</string>
+    <string name="bandsettings_nav_no_access">Needs access</string>
+    <string name="bandsettings_nav_hero">Google Maps turns, on your wrist</string>
+    <string name="bandsettings_nav_body_ready">The Navigate app opens by itself when you start directions.</string>
+    <string name="bandsettings_nav_body_manual">Start directions in Google Maps, then open Navigate on the band.</string>
+    <string name="bandsettings_nav_body_active">Sending Google Maps directions to the band.</string>
+    <string name="bandsettings_nav_body_off">Directions aren’t being sent.</string>
+    <string name="bandsettings_nav_body_missing">Install the Navigate band app (omb-nav .rpk) in Faces &amp; apps first.</string>
+    <string name="bandsettings_nav_body_no_access">Allow notification access so the app can read Maps directions.</string>
+    <string name="bandsettings_nav_open_faces">Faces &amp; apps</string>
+    <string name="bandsettings_nav_send">Send Google Maps directions</string>
+    <string name="bandsettings_nav_send_sub">Turn arrow, distance, street and arrival time</string>
+    <string name="bandsettings_nav_auto">Open Navigate automatically</string>
+    <string name="bandsettings_nav_auto_sub">Keeps the band screen on, closes a few seconds after you arrive</string>
+    <string name="bandsettings_nav_shows">During a trip the band shows</string>
+    <string name="bandsettings_nav_shows_arrow">Maps’ turn arrow</string>
+    <string name="bandsettings_nav_shows_distance">Distance to turn</string>
+    <string name="bandsettings_nav_shows_street">Street</string>
+    <string name="bandsettings_nav_shows_arrival">Arrival time</string>
+    <string name="bandsettings_nav_shows_left">Distance left</string>
+    <string name="bandsettings_nav_shows_time_left">Time left</string>
+    <string name="bandsettings_nav_shows_phone">Phone connected</string>
+    <string name="bandsettings_nav_shows_arrived">Arrived</string>
+    <string name="bandsettings_nav_note_access">Uses notification access to read Maps directions</string>
+    <string name="bandsettings_nav_note_logs">Directions are never written to logs</string>
+    <string name="bandsettings_nav_preview_distance">120 m</string>
+    <string name="bandsettings_nav_preview_street">Next street</string>
+    <string name="bandsettings_nav_preview_eta">14:52 · 2.4 km</string>
+
+    <!-- Display & lock -->
+    <string name="bandsettings_display_title">Display &amp; lock</string>
+    <string name="bandsettings_raise_sub">Lift your wrist to light the screen</string>
+    <string name="bandsettings_language_sub">Match phone (%1$s) · changes with your phone</string>
+    <string name="bandsettings_worn_as">Worn as</string>
+    <string name="bandsettings_worn_sub">%1$s · read from the band</string>
+    <string name="bandsettings_worn_unknown">Not read from the band yet</string>
+    <string name="bandsettings_lock_sub">Set the PIN on the band. It’s never shown or kept here.</string>
+    <string name="bandsettings_lock_required">A payment card on the band keeps the lock switched on.</string>
+
+    <!-- Weather & music -->
+    <string name="bandsettings_weather_title">Weather &amp; music</string>
+    <string name="bandsettings_weather_place_now">%1$s · now</string>
+    <string name="bandsettings_weather_temp">%1$d°</string>
+    <string name="bandsettings_weather_no_temp">–°</string>
+    <string name="bandsettings_weather_range">High %1$d° · low %2$d° · humidity %3$d%%</string>
+    <string name="bandsettings_weather_humidity">Humidity %1$d%%</string>
+    <string name="bandsettings_weather_pick_place">Pick a place to get weather on the band</string>
+    <string name="bandsettings_weather_waiting">Fetching the weather…</string>
+    <string name="bandsettings_weather_failed">Last update failed</string>
+    <string name="bandsettings_weather_aqi">AQI %1$d · %2$s</string>
+    <string name="bandsettings_weather_on">Weather on the band</string>
+    <string name="bandsettings_weather_on_sub">Now, hourly and 7-day · refreshed every 30 min</string>
+    <string name="bandsettings_weather_place">Place</string>
+    <string name="bandsettings_weather_place_sub">%1$s · updated %2$s</string>
+    <string name="bandsettings_weather_f">Show °F on the band</string>
+    <string name="bandsettings_weather_f_on">On · the band shows °F</string>
+    <string name="bandsettings_weather_f_off">Off · the band shows °C</string>
+    <string name="bandsettings_weather_privacy_short">Only the place’s coordinates are sent. Other weather places on the band are removed.</string>
+    <string name="bandsettings_weather_send">Send now</string>
+    <string name="bandsettings_place_sheet_title">Weather place</string>
+    <string name="bandsettings_place_search">Search a city</string>
+    <string name="bandsettings_music_title">Music controls on the band</string>
+    <string name="bandsettings_music_sub">Play, pause, skip and volume from your wrist</string>
+    <string name="bandsettings_music_now">%1$s · %2$s · vol %3$d%%</string>
+    <string name="bandsettings_music_playing">playing</string>
+    <string name="bandsettings_music_paused">paused</string>
+    <string name="bandsettings_music_nothing">Nothing playing right now</string>
+    <string name="bandsettings_music_unknown_title">Unknown track</string>
+    <string name="bandsettings_music_needs_access">Needs notification access to see what’s playing.</string>
+    <string name="bandsettings_music_previous">Previous</string>
+    <string name="bandsettings_music_next">Next</string>
+    <string name="bandsettings_music_play">Play</string>
+    <string name="bandsettings_music_pause">Pause</string>
+</resources>
