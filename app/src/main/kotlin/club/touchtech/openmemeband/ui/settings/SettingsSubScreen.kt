@@ -1,10 +1,21 @@
 package club.touchtech.openmemeband.ui.settings
 
 import androidx.compose.runtime.Composable
-import club.touchtech.openmemeband.ui.components.PlaceholderScreen
-import club.touchtech.openmemeband.ui.nav.nav
-import club.touchtech.openmemeband.ui.nav.Metric
 import club.touchtech.openmemeband.ui.nav.SettingsPage
 
+/** One Settings sub-page, pushed over Settings. */
 @Composable
-fun SettingsSubScreen(page: SettingsPage) { val n = nav; PlaceholderScreen(page.name, { n.back() }) }
+fun SettingsSubScreen(page: SettingsPage) {
+    when (page) {
+        SettingsPage.HEART_RATE -> HeartRatePage()
+        SettingsPage.SLEEP_TRACKING -> SleepTrackingPage()
+        SettingsPage.BLOOD_OXYGEN -> BloodOxygenPage()
+        SettingsPage.STRESS -> StressPage()
+        SettingsPage.PROFILE -> ProfilePage()
+        SettingsPage.HEALTH_CONNECT -> HealthConnectPage()
+        SettingsPage.SYNCED_DATA -> SyncedDataPage()
+        SettingsPage.IMPORT_MI_FITNESS -> ImportMiFitnessPage()
+        SettingsPage.INSPECTOR -> InspectorPage()
+        SettingsPage.PROBE -> ProbePage()
+    }
+}
