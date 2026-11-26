@@ -78,6 +78,8 @@ import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PermissionSpec
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
+import club.touchtech.openmemeband.ui.settings.MultiPermissionItem
+import club.touchtech.openmemeband.ui.settings.MultiPermissionSheet
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -407,6 +409,45 @@ private fun permissionSpec(perm: Perm): PermissionSpec {
         privacy = stringResource(ids[5]),
         allowLabel = stringResource(if (perm == Perm.DND) R.string.alerts_perm_open_settings else R.string.alerts_allow),
         laterLabel = stringResource(R.string.perm_not_now),
+    )
+}
+
+// ------------------------------------------------------------------ Call permissions together
+
+/** What a [CallPermissionSheet] is for: turning on call alerts, or SMS quick replies. */
+enum class CallPerms { CALLS, REPLIES }
+
+/**
+ * Calls need several permissions at once, so they're asked in one multi-permission sheet:
+ * phone (state, call log, answering), contacts for names, SMS for quick replies. For [CallPerms.REPLIES]
+ * SMS is the needed one and the phone line is there because a reply needs the caller's number.
+ * [onPhoneAllowed] runs when the phone state permission is granted here.
+ */
+@Composable
+fun CallPermissionSheet(purpose: CallPerms, onPhoneAllowed: () -> Unit, onDone: () -> Unit) {
+    val phone = MultiPermissionItem(
+        R.drawable.ic_phone,
+        stringResource(R.string.settings_perms_phone),
+        stringResource(R.string.settings_perms_phone_why),
+        listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.ANSWER_PHONE_CALLS),
+        needed = true,
+    )
+    val sms = MultiPermissionItem(R.drawable.ic_sms, stringResource(R.string.settings_perms_sms), stringResource(R.string.settings_perms_sms_why), listOf(Manifest.permission.SEND_SMS))
+    val contacts = MultiPermissionItem(
+        R.drawable.ic_contacts,
+        stringResource(R.string.settings_perms_contacts),
+        stringResource(R.string.settings_perms_contacts_why),
+        listOf(Manifest.permission.READ_CONTACTS),
+    )
+    val calls = purpose == CallPerms.CALLS
+    MultiPermissionSheet(
+        eyebrow = stringResource(if (calls) R.string.alerts_perm_calls_eyebrow else R.string.alerts_perm_sms_eyebrow),
+        title = stringResource(if (calls) R.string.alerts_perms_calls_title else R.string.alerts_perms_replies_title),
+        body = stringResource(if (calls) R.string.alerts_perms_calls_body else R.string.alerts_perms_replies_body),
+        privacy = stringResource(R.string.alerts_perm_calls_privacy),
+        items = if (calls) listOf(phone, contacts, sms) else listOf(sms.copy(needed = true), phone.copy(needed = false)),
+        onResult = { result -> if (result[Manifest.permission.READ_PHONE_STATE] == true) onPhoneAllowed() },
+        onDone = onDone,
     )
 }
 

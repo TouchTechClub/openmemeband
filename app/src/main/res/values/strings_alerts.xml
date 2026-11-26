@@ -128,6 +128,10 @@
 
     <!-- Permission sheets -->
     <string name="alerts_perm_open_settings">Open settings</string>
+    <string name="alerts_perms_calls_title">Calls on your band</string>
+    <string name="alerts_perms_calls_body">Phone is needed to see who’s calling. Contacts show names, SMS sends quick replies. Android asks for each one in turn.</string>
+    <string name="alerts_perms_replies_title">Reply from your wrist</string>
+    <string name="alerts_perms_replies_body">SMS sends the reply you pick on the band. Phone gives the caller’s number to reply to.</string>
     <string name="alerts_perm_app_info">App info</string>
     <string name="alerts_perm_na_eyebrow">Needed for alerts</string>
     <string name="alerts_perm_na_title">Allow notification access</string>

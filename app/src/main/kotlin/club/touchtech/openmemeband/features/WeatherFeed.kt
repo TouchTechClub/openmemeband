@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.features
 
+import android.content.Context
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.CurrentWeather
@@ -41,11 +42,14 @@ data class WeatherSnapshot(
 /**
  * Weather for the band, from Open-Meteo (free, no key): forecast, current conditions and AQI.
  * One location, ours; leftovers from other apps are removed from the band so it stops asking for them.
+ * In follow mode that location is wherever the phone was last found (see [follow]).
  */
 class WeatherFeed(
+    private val context: Context,
     private val connection: BandConnection,
     private val scope: CoroutineScope,
     private val settings: () -> FeatureState,
+    private val update: ((FeatureState) -> FeatureState) -> Unit,
 ) {
     private val _snapshot = MutableStateFlow<WeatherSnapshot?>(null)
     val snapshot: StateFlow<WeatherSnapshot?> = _snapshot.asStateFlow()
@@ -56,6 +60,7 @@ class WeatherFeed(
     private val fetchLock = Mutex()
     private var pushes = 0
     private var requests = 0
+    private var moves = 0
 
     private val location: WeatherLocation?
         get() = settings().weatherPlace?.let { WeatherLocation(codeFor(it), it.name.take(40)) }
@@ -104,6 +109,12 @@ class WeatherFeed(
     /** Fetches if what we have is old, then sends current, daily and hourly. */
     suspend fun pushFresh(force: Boolean = false) {
         if (!settings().weatherOn) return
+        val moved = follow()
+        if (moved != null) {
+            // The place change redoes the band setup (FeatureHub), which pushes this fetch.
+            fetchLock.withLock { fetch(moved) }
+            return
+        }
         val place = settings().weatherPlace ?: return
         val snap = fetchLock.withLock {
             val have = _snapshot.value
@@ -116,6 +127,25 @@ class WeatherFeed(
         push(snap, force)
     }
 
+    /**
+     * Follow mode: if the phone's last known rough position is [MOVE_KM] or more from the saved
+     * place, saves the new place and returns it. Only a last-known fix is used, so this never wakes
+     * the GPS; Android gives it while the app is open, or always if location is allowed all the time.
+     */
+    private suspend fun follow(): WeatherPlace? {
+        val s = settings()
+        if (!s.weatherFollow) return null
+        val fix = PhoneLocation.roughFix(context, maxAgeMs = FOLLOW_FIX_AGE_MS, wait = false) ?: return null
+        val old = s.weatherPlace
+        if (old != null && PhoneLocation.distanceKm(old, fix) < MOVE_KM) return null
+        val place = PhoneLocation.placeFor(context, fix)
+        if (place == old) return null
+        moves++
+        LogBook.i("Weather place follows the phone: moved")
+        update { if (it.weatherFollow) it.copy(weatherPlace = place) else it }
+        return place
+    }
+
     @Volatile private var lastPushed: Pair<WeatherSnapshot, Long>? = null
 
     private fun push(snap: WeatherSnapshot, force: Boolean) {
@@ -126,7 +156,7 @@ class WeatherFeed(
         val last = lastPushed
         if (!force && last != null && last.first === snap && now - last.second < REPEAT_GAP_MS) return
         lastPushed = snap to now
-        val meta = WeatherMeta(OffsetDateTime.ofInstant(snap.fetchedAt, snap.offset), ours, isCurrentLocation = false)
+        val meta = WeatherMeta(OffsetDateTime.ofInstant(snap.fetchedAt, snap.offset), ours, isCurrentLocation = settings().weatherFollow)
         val ok = connection.send(Weather.current(meta, snap.current), "weather now") &&
             connection.send(Weather.daily(meta, snap.daily), "weather daily (${snap.daily.size})") &&
             connection.send(Weather.hourly(meta, snap.hourly), "weather hourly (${snap.hourly.size})")
@@ -204,13 +234,15 @@ class WeatherFeed(
     }
 
     fun report(): List<String> = listOf(
-        "Weather on: ${settings().weatherOn}, place set: ${settings().weatherPlace != null}, °F: ${settings().fahrenheit}; " +
+        "Weather on: ${settings().weatherOn}, place set: ${settings().weatherPlace != null}, follow: ${settings().weatherFollow} (moves $moves), °F: ${settings().fahrenheit}; " +
             "band requests: $requests, pushes: $pushes, last fetch: ${_snapshot.value?.fetchedAt ?: "-"}, last error: ${_lastError.value ?: "-"}",
     )
 
     companion object {
         private const val MIN_ANSWER_GAP_MS = 60_000L
         private const val REPEAT_GAP_MS = 30_000L
+        private const val FOLLOW_FIX_AGE_MS = 2 * 3600_000L
+        private const val MOVE_KM = 5f
 
         /**
          * A new code per place, so changing city makes the band drop the old entry (and its name)

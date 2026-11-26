@@ -40,7 +40,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val notifications = NotificationForwarder(context, connection, scope, current)
     val calls = CallAlerts(context, connection, current)
     val find = FindAndSilent(context, connection, scope, current)
-    val weather = WeatherFeed(connection, scope, current)
+    val weather = WeatherFeed(context, connection, scope, current, ::update)
     val music = MusicControl(context, connection, current)
     val alarms = BandAlarms(connection)
     val schedule = BandSchedule(connection)
@@ -143,7 +143,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             }
         }
         scope.launch {
-            // Weather place or units changed: redo the band setup right away.
+            // Weather place or units changed (follow mode moves the place too): redo the band setup right away.
             state.distinctUntilChangedBy { Triple(it.weatherOn, it.weatherPlace, it.fahrenheit) }.drop(1).collect {
                 // onReady re-reads the band's list; its answer triggers one push (fetching if the place changed).
                 if (connection.isReady) weather.onReady()

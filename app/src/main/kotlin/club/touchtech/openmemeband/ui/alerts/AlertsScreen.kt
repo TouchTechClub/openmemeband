@@ -82,12 +82,12 @@ fun AlertsScreen() {
         value = if (s.favouritesOn && contactsGranted) viewModel.starredCount() else null
     }
     var picking by remember { mutableStateOf<Boolean?>(null) }
+    var callPerms by remember { mutableStateOf(false) }
 
     PermissionSheets(perms) { perm, ok ->
         permTick++
         if (ok) {
             when (perm) {
-                Perm.CALLS -> viewModel.update { it.copy(callsOn = true) }
                 Perm.CALENDAR -> viewModel.update { it.copy(calendarOn = true) }
                 Perm.CONTACTS -> viewModel.update { it.copy(favouritesOn = true) }
                 else -> Unit
@@ -167,11 +167,11 @@ fun AlertsScreen() {
         section(R.string.alerts_calls) {
             row {
                 SwitchListRow(stringResource(R.string.alerts_calls_on), stringResource(R.string.alerts_calls_on_sub), checked = s.callsOn && callsGranted) { on ->
-                    if (on && !callsGranted) perms.ask(Perm.CALLS) else viewModel.update { it.copy(callsOn = on) }
+                    if (on && !callsGranted) callPerms = true else viewModel.update { it.copy(callsOn = on) }
                 }
             }
             if (s.callsOn && callsGranted && !numberGranted) {
-                row { HintRow(stringResource(R.string.alerts_calls_no_log), stringResource(R.string.alerts_allow)) { perms.ask(Perm.CALLS) } }
+                row { HintRow(stringResource(R.string.alerts_calls_no_log), stringResource(R.string.alerts_allow)) { callPerms = true } }
             }
             row {
                 SwitchListRow(
@@ -240,6 +240,17 @@ fun AlertsScreen() {
         }
 
         item { Footnote(stringResource(R.string.alerts_group_note), Modifier.padding(top = 8.dp)) }
+    }
+
+    if (callPerms) {
+        CallPermissionSheet(
+            CallPerms.CALLS,
+            onPhoneAllowed = { viewModel.update { it.copy(callsOn = true) } },
+            onDone = {
+                callPerms = false
+                permTick++
+            },
+        )
     }
 
     picking?.let { start ->
