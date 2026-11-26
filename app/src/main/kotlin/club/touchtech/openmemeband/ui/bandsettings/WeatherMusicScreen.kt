@@ -1,5 +1,8 @@
 package club.touchtech.openmemeband.ui.bandsettings
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,8 +43,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.NotificationForwarder
+import club.touchtech.openmemeband.features.PhoneLocation
 import club.touchtech.openmemeband.features.WeatherSnapshot
 import club.touchtech.openmemeband.protocol.features.Weather
 import club.touchtech.openmemeband.ui.alerts.CardSwitch
@@ -49,15 +55,20 @@ import club.touchtech.openmemeband.ui.alerts.HintRow
 import club.touchtech.openmemeband.ui.alerts.Perm
 import club.touchtech.openmemeband.ui.alerts.PermissionSheets
 import club.touchtech.openmemeband.ui.alerts.SearchField
+import club.touchtech.openmemeband.ui.alerts.openAppInfo
 import club.touchtech.openmemeband.ui.alerts.rememberPermissionFlow
 import club.touchtech.openmemeband.ui.alerts.rememberResumeTick
 import club.touchtech.openmemeband.ui.components.Footnote
+import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbSheet
+import club.touchtech.openmemeband.ui.components.PermissionSheet
+import club.touchtech.openmemeband.ui.components.PermissionSpec
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
+import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.SwitchListRow
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.features.PlaceSearch
@@ -85,6 +96,34 @@ fun WeatherMusicScreen() {
     var placeSheet by rememberSaveable { mutableStateOf(false) }
     PermissionSheets(perms)
 
+    // "Use my location" / "Current location": coarse location, asked through our sheet first.
+    val places: WeatherPlaceViewModel = viewModel()
+    val locate by places.state.collectAsStateWithLifecycle()
+    var locationSheet by rememberSaveable { mutableStateOf(false) }
+    var pendingFollow by rememberSaveable { mutableStateOf(false) }
+    val locationPrompt = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+        // Allowed: find the place. Refused: the place sheet says so and offers App info.
+        places.locate(pendingFollow)
+        placeSheet = true
+    }
+    val onLocate = { follow: Boolean ->
+        if (PhoneLocation.allowed(context)) {
+            places.locate(follow)
+        } else {
+            pendingFollow = follow
+            placeSheet = false
+            locationSheet = true
+        }
+    }
+    LaunchedEffect(Unit) { places.refreshFollowed() }
+    LaunchedEffect(locate) {
+        if (locate == Locate.DONE) {
+            placeSheet = false
+            places.reset()
+            viewModel.clearSearch()
+        }
+    }
+
     val watch = hasAccess && s.musicOn
     DisposableEffect(watch) {
         if (watch) music.start()
@@ -103,16 +142,19 @@ fun WeatherMusicScreen() {
                 row {
                     val place = s.weatherPlace
                     val snap = snapshot
+                    val name = place?.let { if (s.weatherFollow) stringResource(R.string.bandsettings_place_following, it.name) else it.name }
                     ListRow(
                         title = stringResource(R.string.bandsettings_weather_place),
                         subtitle = when {
-                            place == null -> stringResource(R.string.feat_weather_no_place)
+                            locate == Locate.LOCATING -> stringResource(R.string.bandsettings_place_locating)
+                            name == null && s.weatherFollow -> stringResource(R.string.bandsettings_place_following_wait)
+                            name == null -> stringResource(R.string.feat_weather_no_place)
                             snap != null && snap.place == place -> stringResource(
                                 R.string.bandsettings_weather_place_sub,
-                                place.name,
+                                name,
                                 snap.fetchedAt.atZone(ZoneId.systemDefault()).toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
                             )
-                            else -> place.name
+                            else -> name
                         },
                         onClick = { placeSheet = true },
                         trailing = { Chevron() },
@@ -164,12 +206,40 @@ fun WeatherMusicScreen() {
     }
 
     if (placeSheet) {
-        PlaceSheet(viewModel) {
+        PlaceSheet(viewModel, s, locate, onLocate = onLocate, onAppInfo = { context.openAppInfo() }) {
             placeSheet = false
+            places.reset()
             viewModel.clearSearch()
         }
     }
+    if (locationSheet) {
+        PermissionSheet(
+            spec = locationPermissionSpec(),
+            onAllow = {
+                locationSheet = false
+                locationPrompt.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            },
+            onDismiss = {
+                // Back to the picker, where a city can still be searched.
+                locationSheet = false
+                placeSheet = true
+            },
+        )
+    }
 }
+
+/** The location sheet, worded for weather; same layout as the workout GPS one. */
+@Composable
+private fun locationPermissionSpec() = PermissionSpec(
+    icon = R.drawable.ic_shield_check,
+    eyebrow = stringResource(R.string.bandsettings_perm_loc_eyebrow),
+    title = stringResource(R.string.bandsettings_perm_loc_title),
+    body = stringResource(R.string.bandsettings_perm_loc_body),
+    reasons = listOf(stringResource(R.string.bandsettings_perm_loc_why1), stringResource(R.string.bandsettings_perm_loc_why2)),
+    privacy = stringResource(R.string.bandsettings_perm_loc_privacy),
+    allowLabel = stringResource(R.string.alerts_allow),
+    laterLabel = stringResource(R.string.perm_not_now),
+)
 
 private fun FeatureState.shown(celsius: Int): Int = if (fahrenheit) (celsius * 9 / 5.0 + 32).roundToInt() else celsius
 
@@ -185,13 +255,16 @@ private fun WeatherHero(s: FeatureState, snapshot: WeatherSnapshot?, error: Stri
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 val place = s.weatherPlace
-                Text(
-                    if (place != null) stringResource(R.string.bandsettings_weather_place_now, place.name) else stringResource(R.string.feat_weather_no_place),
-                    style = Omb.text.chip,
-                    color = c.onPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (s.weatherFollow) Icon(painterResource(R.drawable.ic_gps_fixed), stringResource(R.string.bandsettings_place_follow), Modifier.size(14.dp), tint = c.onPrimary)
+                    Text(
+                        if (place != null) stringResource(R.string.bandsettings_weather_place_now, place.name) else stringResource(R.string.feat_weather_no_place),
+                        style = Omb.text.chip,
+                        color = c.onPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Text(
                     if (snap != null) stringResource(R.string.bandsettings_weather_temp, s.shown(snap.current.temperatureC)) else stringResource(R.string.bandsettings_weather_no_temp),
                     style = Omb.text.figureHero.copy(fontSize = 64.sp, lineHeight = 64.sp, letterSpacing = (-1.6).sp),
@@ -341,14 +414,73 @@ private fun MediaButton(icon: Int, description: String, onClick: () -> Unit) {
     }
 }
 
-/** Search a city for the band's weather. Only the typed query goes to Open-Meteo's geocoder. */
+/**
+ * The band's weather place: the phone's location (following it, or saved once) or a searched city.
+ * Only the typed query goes to Open-Meteo's geocoder; the phone's own Geocoder names a location.
+ */
 @Composable
-private fun PlaceSheet(viewModel: FeaturesViewModel, onDismiss: () -> Unit) {
+private fun PlaceSheet(
+    viewModel: FeaturesViewModel,
+    s: FeatureState,
+    locate: Locate,
+    onLocate: (follow: Boolean) -> Unit,
+    onAppInfo: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val search by viewModel.search.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     val c = Omb.colors
+    val busy = locate == Locate.LOCATING
     OmbSheet(onDismiss) {
         Text(stringResource(R.string.bandsettings_place_sheet_title), style = Omb.text.sheetTitle, color = c.text)
+        RowGroup {
+            row {
+                ListRow(
+                    title = stringResource(R.string.bandsettings_place_follow),
+                    subtitle = stringResource(R.string.bandsettings_place_follow_sub),
+                    enabled = !busy,
+                    onClick = { onLocate(true) },
+                    leading = { IconTile(R.drawable.ic_gps_fixed) },
+                    trailing = if (s.weatherFollow) ({ InUse() }) else null,
+                )
+            }
+            row {
+                ListRow(
+                    title = stringResource(R.string.bandsettings_place_here),
+                    subtitle = stringResource(R.string.bandsettings_place_here_sub),
+                    enabled = !busy,
+                    onClick = { onLocate(false) },
+                    leading = { IconTile(R.drawable.ic_navigation) },
+                )
+            }
+            val fixed = s.weatherPlace
+            if (!s.weatherFollow && fixed != null) {
+                row {
+                    ListRow(
+                        title = fixed.name,
+                        subtitle = stringResource(R.string.bandsettings_place_fixed_sub),
+                        leading = { IconTile(R.drawable.ic_public) },
+                        trailing = { InUse() },
+                    )
+                }
+            }
+        }
+        when (locate) {
+            Locate.LOCATING -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CircularProgressIndicator(Modifier.size(18.dp), color = c.primary, strokeWidth = 2.dp)
+                Text(stringResource(R.string.bandsettings_place_locating), style = Omb.text.rowSub, color = c.textSecondary)
+            }
+            Locate.NO_FIX -> Text(stringResource(R.string.bandsettings_place_no_fix), style = Omb.text.rowSub, color = c.error)
+            Locate.NO_PERMISSION -> Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surfaceContainer)) {
+                HintRow(stringResource(R.string.bandsettings_place_blocked), stringResource(R.string.alerts_perm_app_info), onAppInfo)
+            }
+            Locate.IDLE, Locate.DONE -> Unit
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(painterResource(R.drawable.ic_shield), null, Modifier.padding(top = 1.dp).size(14.dp), tint = c.textSecondary)
+            Text(stringResource(R.string.bandsettings_place_location_note), style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
+        }
+        SectionTitle(stringResource(R.string.bandsettings_place_or_search))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {
                 SearchField(query, { query = it }, placeholder = stringResource(R.string.bandsettings_place_search), onSearch = { viewModel.searchPlaces(query) })
@@ -371,7 +503,9 @@ private fun PlaceSheet(viewModel: FeaturesViewModel, onDismiss: () -> Unit) {
                     r.places.forEach { place ->
                         row {
                             ListRow(title = place.name, onClick = {
-                                viewModel.choosePlace(place)
+                                // A searched city is a fixed place: following stops.
+                                LogBook.i("Weather place chosen")
+                                viewModel.update { it.copy(weatherPlace = place, weatherOn = true, weatherFollow = false) }
                                 onDismiss()
                             })
                         }
@@ -380,4 +514,10 @@ private fun PlaceSheet(viewModel: FeaturesViewModel, onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+/** The tick on the place in use. */
+@Composable
+private fun InUse() {
+    Icon(painterResource(R.drawable.ic_check_circle), stringResource(R.string.bandsettings_place_active), Modifier.size(22.dp), tint = Omb.colors.primary)
 }

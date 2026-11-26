@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,11 +60,16 @@ fun QuickRepliesScreen() {
     val link by context.bandManager.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
     val navigator = nav
-    val perms = rememberPermissionFlow()
     val resume = rememberResumeTick()
     var permTick by remember { mutableIntStateOf(0) }
     val smsGranted = remember(resume, permTick) { context.granted(Manifest.permission.SEND_SMS) }
-    PermissionSheets(perms) { _, _ -> permTick++ }
+    var replyPerms by remember { mutableStateOf(false) }
+    if (replyPerms) {
+        CallPermissionSheet(CallPerms.REPLIES, onPhoneAllowed = {}, onDone = {
+            replyPerms = false
+            permTick++
+        })
+    }
 
     PushedScreen(stringResource(R.string.qr_title), onBack = { navigator.back() }, subtitle = stringResource(R.string.stored_on_band)) {
         item { Footnote(stringResource(R.string.alerts_qr_sub)) }
@@ -88,7 +94,7 @@ fun QuickRepliesScreen() {
                     BandStateRow(BandState.NOT_OFFERED, stringResource(R.string.alerts_state_not_offered), stringResource(R.string.alerts_qr_unsupported_sub), null) {}
                 }
             }
-            else -> item { Editor(current, connected, smsGranted, onAskSms = { perms.ask(Perm.SMS) }, onSave = viewModel::setQuickReplies) }
+            else -> item { Editor(current, connected, smsGranted, onAskSms = { replyPerms = true }, onSave = viewModel::setQuickReplies) }
         }
     }
 }

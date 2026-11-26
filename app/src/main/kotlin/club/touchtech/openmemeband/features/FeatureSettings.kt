@@ -36,8 +36,10 @@ data class FeatureState(
     val silentSyncOn: Boolean = false,
     val musicOn: Boolean = true,
     val weatherOn: Boolean = false,
-    /** Null: use the phone's last known location. */
+    /** Null until a place is chosen. In follow mode, the last place the phone was found in. */
     val weatherPlace: WeatherPlace? = null,
+    /** The weather place follows the phone's rough location instead of staying put. */
+    val weatherFollow: Boolean = false,
     val fahrenheit: Boolean = false,
     /** Google Maps directions go to the Navigate band app. */
     val navOn: Boolean = true,
@@ -92,6 +94,7 @@ class FeatureSettings(private val context: Context) {
             p[MUSIC] = new.musicOn
             p[WEATHER] = new.weatherOn
             if (new.weatherPlace != null) p[PLACE] = encodePlace(new.weatherPlace) else p.remove(PLACE)
+            p[WEATHER_FOLLOW] = new.weatherFollow
             p[FAHRENHEIT] = new.fahrenheit
             p[NAV_ON] = new.navOn
             p[NAV_AUTO_OPEN] = new.navAutoOpen
@@ -122,6 +125,7 @@ class FeatureSettings(private val context: Context) {
         musicOn = p[MUSIC] != false,
         weatherOn = p[WEATHER] == true,
         weatherPlace = p[PLACE]?.let(::decodePlace),
+        weatherFollow = p[WEATHER_FOLLOW] == true,
         fahrenheit = p[FAHRENHEIT] == true,
         navOn = p[NAV_ON] != false,
         navAutoOpen = p[NAV_AUTO_OPEN] != false,
@@ -179,6 +183,7 @@ class FeatureSettings(private val context: Context) {
         val MUSIC = booleanPreferencesKey("music")
         val WEATHER = booleanPreferencesKey("weather")
         val PLACE = stringPreferencesKey("weather_place")
+        val WEATHER_FOLLOW = booleanPreferencesKey("weather_follow")
         val FAHRENHEIT = booleanPreferencesKey("fahrenheit")
         val NAV_ON = booleanPreferencesKey("nav_on")
         val NAV_AUTO_OPEN = booleanPreferencesKey("nav_auto_open")
