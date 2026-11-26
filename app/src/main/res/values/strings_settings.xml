@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_footer">OpenMemeBand %1$s · open source</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system">System</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">Goals &amp; profile</string>
+    <string name="settings_section_band_health">Health tracking on the band</string>
+    <string name="settings_section_data">Your data</string>
+    <string name="settings_section_connection">Connection</string>
+    <string name="settings_section_developer">Developer</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">Daily goals</string>
+    <string name="settings_goals_none">None set</string>
+    <string name="settings_goal_calories">calories %1$d</string>
+    <string name="settings_goal_sleep">sleep %1$d h</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s steps</string>
+    <string name="settings_goal_standing">%1$d h standing</string>
+    <string name="settings_goal_moving">%1$d min moving</string>
+    <string name="settings_goal_distance">%1$d km</string>
+    <string name="settings_profile">Profile</string>
+    <string name="settings_profile_summary">%1$d cm · %2$s kg · stays on phone and band</string>
+    <string name="settings_profile_none">Not set · stays on phone and band</string>
+    <string name="settings_profile_you">You</string>
+    <string name="settings_profile_where">On phone and band</string>
+    <string name="settings_profile_height">Height</string>
+    <string name="settings_profile_weight">Weight</string>
+    <string name="settings_profile_sex">Sex</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_profile_band_goals">Goals on the band</string>
+    <string name="settings_goal_alert_title">Goal reached</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">Connect to see this</string>
+    <string name="settings_note_connecting">Connecting…</string>
+    <string name="settings_note_no_answer">The band didn’t answer</string>
+    <string name="settings_state_connect">Connect to change this</string>
+    <string name="settings_state_connect_sub">These settings are read from the band</string>
+    <string name="settings_state_connecting_sub">Settings show once the band answers</string>
+    <string name="settings_state_no_answer">The band didn’t answer</string>
+    <string name="settings_state_no_answer_sub">It may not let the phone change this</string>
+    <string name="settings_state_not_offered_sub">The band’s own Settings show what it has</string>
+    <string name="settings_band_note">Stored on the band. Changes apply right away and stay when the phone is away.</string>
+    <string name="settings_hr_every">Every %1$d min</string>
+    <string name="settings_hr_smart_summary">Smart interval</string>
+    <string name="settings_hr_summary_alert">%1$s · alert above %2$d bpm</string>
+    <string name="settings_hr_alerts">Alerts</string>
+    <string name="settings_sleep_advanced_short">Advanced</string>
+    <string name="settings_sleep_standard_short">Standard</string>
+    <string name="settings_sleep_breathing_on">breathing quality on</string>
+    <string name="settings_sleep_breathing_off">breathing quality off</string>
+    <string name="settings_spo2_summary_alert">%1$s · alert below %2$d%%</string>
+    <string name="settings_spo2_when">When to measure</string>
+    <string name="settings_stress_summary">All day</string>
+    <string name="settings_stress_summary_relax">All day · relax reminders on</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_switch">Export after each sync</string>
+    <string name="settings_hc_allowed">%1$d of %2$d kinds allowed · write-only</string>
+    <string name="settings_hc_not_allowed">Not allowed yet · write-only</string>
+    <string name="settings_hc_unavailable">Health Connect isn’t on this phone</string>
+    <string name="settings_hc_export_row">Export now or send all history</string>
+    <string name="settings_hc_last">Last export %1$s</string>
+    <string name="settings_hc_never">Nothing exported yet</string>
+    <string name="settings_hc_export_title">Export</string>
+    <string name="settings_hc_kinds">Choose kinds</string>
+    <string name="settings_hc_kinds_sub">%1$d of %2$d kinds allowed</string>
+    <string name="settings_gps_off">Off</string>
+    <string name="settings_gps_always">Location allowed all the time</string>
+    <string name="settings_gps_in_use">Allowed while in use · tap to allow all the time</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d files · %2$d sleeps · %3$d workouts</string>
+    <string name="settings_csv_sub">Daily totals, minutes, sleep, routes</string>
+    <string name="settings_import_sub">Bring in your old history once</string>
+    <string name="settings_import_running">Importing…</string>
+    <string name="settings_import_lead">Bring in your old history once</string>
+    <string name="settings_import_privacy">The export’s password is used for this import only. It isn’t saved or logged.</string>
+    <string name="settings_data_files">files</string>
+    <string name="settings_data_minutes">minutes</string>
+    <string name="settings_data_sleeps">sleeps</string>
+    <string name="settings_data_workouts">workouts</string>
+    <string name="settings_data_files_title">The band’s files</string>
+    <string name="settings_data_files_body">Read them again after an app update, or share them to help work out the format.</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">Band and auth key</string>
+    <string name="settings_band_key">%1$s · key …%2$s</string>
+    <string name="settings_band_no_key">%1$s · no key yet</string>
+    <string name="settings_band_none">No band set up yet</string>
+    <string name="settings_companion_sub">Reconnects when the band is close</string>
+    <string name="settings_hide_notification">Hide connection notification</string>
+    <string name="settings_hide_notification_sub">The app stays connected</string>
+    <string name="settings_share_logs_sub">No messages, names or health values</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">Inspect unhandled messages</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="one">%1$d unhandled message</item>
+        <item quantity="other">%1$d unhandled messages</item>
+    </plurals>
+    <string name="settings_inspector_send">Ask the band</string>
+    <string name="settings_inspector_received">Received (%1$d)</string>
+    <string name="settings_probe_sub_running">Probe app · running</string>
+    <string name="settings_probe_sub_idle">Probe app · not running</string>
+    <string name="settings_probe_app">Probe app</string>
+    <string name="settings_probe_running">Running</string>
+    <string name="settings_probe_not_running">Not running</string>
+    <string name="settings_probe_missing">Probe app not installed</string>
+    <string name="settings_probe_missing_sub">Install omb-probe.rpk from Faces &amp; apps first</string>
+    <string name="settings_probe_messages">Messages</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">Open settings</string>
+    <string name="settings_perm_location_eyebrow">For workout GPS</string>
+    <string name="settings_perm_location_title">Allow location all the time</string>
+    <string name="settings_perm_location_body">Shares your phone’s GPS with outdoor workouts on the band, even with the screen off.</string>
+    <string name="settings_perm_location_why1">Accurate distance and pace</string>
+    <string name="settings_perm_location_why2">Route recorded on this phone</string>
+    <string name="settings_perm_location_privacy">Only used during a band workout</string>
+    <string name="settings_perm_hc_eyebrow">For export</string>
+    <string name="settings_perm_hc_title">Allow Health Connect</string>
+    <string name="settings_perm_hc_body">Writes steps, sleep, heart rate and workouts to Health Connect after each sync.</string>
+    <string name="settings_perm_hc_why1">Use your data in other apps</string>
+    <string name="settings_perm_hc_why2">Write-only, nothing is read back</string>
+    <string name="settings_perm_hc_privacy">You choose which kinds to allow</string>
+    <string name="settings_perm_hc_allow">Choose kinds</string>
+    <string name="settings_perm_companion_eyebrow">For automatic reconnect</string>
+    <string name="settings_perm_companion_title">Wake the app near your band</string>
+    <string name="settings_perm_companion_body">Android starts the app when your band comes close, so it reconnects without you.</string>
+    <string name="settings_perm_companion_why1">Reconnects after a phone restart</string>
+    <string name="settings_perm_companion_why2">Less battery than scanning</string>
+    <string name="settings_perm_companion_privacy">Uses Android’s companion device feature</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">Call and message alerts</string>
+    <string name="settings_perms_title">A few permissions first</string>
+    <string name="settings_perms_body">Pick what to allow. Android shows its own prompt for each one, in this order.</string>
+    <string name="settings_perms_privacy">Calls and messages only go to your band, nowhere else</string>
+    <string name="settings_perms_progress">%1$d of %2$d allowed</string>
+    <string name="settings_perms_in_app">Asked in the app</string>
+    <string name="settings_perms_in_system">Turned on in system settings</string>
+    <string name="settings_perms_needed">Needed</string>
+    <string name="settings_perms_allowed">Allowed</string>
+    <string name="settings_perms_blocked">Blocked, Android won’t ask</string>
+    <string name="settings_perms_app_info">App info</string>
+    <string name="settings_perms_open">Open</string>
+    <string name="settings_perms_allow_n">Allow %1$d selected</string>
+    <string name="settings_perms_done">Done</string>
+    <string name="settings_perms_notifications">Notifications</string>
+    <string name="settings_perms_notifications_why">Sync status and find my phone</string>
+    <string name="settings_perms_phone">Phone</string>
+    <string name="settings_perms_phone_why">See who’s calling, mute or decline</string>
+    <string name="settings_perms_contacts">Contacts</string>
+    <string name="settings_perms_contacts_why">Names instead of numbers</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">Text back from the band when you can’t answer</string>
+    <string name="settings_perms_access">Notification access</string>
+    <string name="settings_perms_access_why">Mirror chats and app alerts</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">Step %1$d of %2$d</string>
+    <string name="settings_setup_choose_title">Choose your band</string>
+    <string name="settings_setup_choose_body">Pick it from the devices this phone is paired with.</string>
+    <string name="settings_setup_pick_title">Pick your band</string>
+    <string name="settings_setup_pick_sub">From this phone’s paired devices</string>
+    <string name="settings_setup_refresh">Refresh</string>
+    <string name="settings_setup_not_listed">Not in the list?</string>
+    <string name="settings_setup_not_listed_body">Pair the band with the app you use now, such as Mi Fitness, first. This app uses that pairing and never unpairs it.</string>
+    <string name="settings_setup_key_title">Connect your band</string>
+    <string name="settings_setup_key_body">Done once. After this the app reconnects by itself.</string>
+    <string name="settings_setup_paired">Paired · Nearby devices allowed</string>
+    <string name="settings_setup_paired_no_nearby">Paired · Nearby devices not allowed yet</string>
+    <string name="settings_setup_add_key">Add the auth key</string>
+    <string name="settings_setup_key_format">32 characters, 0–9 and a–f</string>
+    <string name="settings_setup_key_placeholder">Paste or type the key</string>
+    <string name="settings_setup_saved_key">Saved key ends in %1$s</string>
+    <string name="settings_setup_find_logs">Find in Mi Fitness logs</string>
+    <string name="settings_setup_import_filled">Found the key for %1$s.</string>
+    <string name="settings_setup_help_title">Where is my key?</string>
+    <string name="settings_setup_help_body">Copy it from the app you use now, or find it in Mi Fitness logs. The band talks to one app at a time, so close the other app first.</string>
+    <string name="settings_setup_save">Save key and connect</string>
+    <string name="settings_setup_connect">Connect</string>
+    <string name="settings_setup_footer">After saving, only the last 4 characters are shown.</string>
+    <string name="settings_setup_saved">Key saved. Connecting…</string>
+</resources>
