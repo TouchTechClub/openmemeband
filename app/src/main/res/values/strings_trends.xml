@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">Previous period</string>
+    <string name="trends_next_period">Next period</string>
+    <string name="trends_last_7_days">Last 7 days</string>
+    <string name="trends_last_30_days">Last 30 days</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="one">%1$d week back</item>
+        <item quantity="other">%1$d weeks back</item>
+    </plurals>
+    <string name="trends_days_back">%1$d days back</string>
+    <string name="trends_period_sub">%1$s · %2$s</string>
+    <string name="trends_synced_lower">synced %1$s</string>
+    <string name="trends_synced">Synced %1$s</string>
+    <string name="trends_syncing_lower">syncing…</string>
+    <string name="trends_syncing">Syncing…</string>
+    <string name="trends_never_synced_lower">not synced yet</string>
+    <string name="trends_never_synced">Not synced yet</string>
+    <string name="trends_range">%1$s – %2$s</string>
+    <string name="trends_empty_title">Nothing synced for these days</string>
+    <string name="trends_empty_body">Steps, sleep, heart rate, stress and SpO₂ come off the band when it syncs. Wear it, connect, and the days fill in here.</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">Calories</string>
+    <string name="trends_goal_sleep">Sleep</string>
+    <string name="trends_goal_workout">Workout</string>
+    <string name="trends_goal_steps">Steps</string>
+    <string name="trends_goal_standing">Standing</string>
+    <string name="trends_goal_moving">Moving</string>
+    <string name="trends_goal_distance">Distance</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">calories</string>
+    <string name="trends_goal_in_sleep">sleep</string>
+    <string name="trends_goal_in_workout">workouts</string>
+    <string name="trends_goal_in_steps">steps</string>
+    <string name="trends_goal_in_standing">standing</string>
+    <string name="trends_goal_in_moving">moving</string>
+    <string name="trends_goal_in_distance">distance</string>
+    <string name="trends_join_two">%1$s and %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s and %3$s</string>
+    <string name="trends_on_track">%1$s on track.</string>
+    <string name="trends_all_on_track">All goals on track.</string>
+    <string name="trends_short_nights">%1$s fell short most nights.</string>
+    <string name="trends_short_days">%1$s fell short most days.</string>
+    <string name="trends_mixed_week">A mixed week for your goals.</string>
+    <string name="trends_mixed_month">A mixed month for your goals.</string>
+    <string name="trends_no_goal_data">Your goals fill in as the band syncs.</string>
+    <string name="trends_goal_count">%1$d/%2$d</string>
+    <string name="trends_goal_unknown">—</string>
+    <string name="trends_goal_row_desc">%1$s: met on %2$d of %3$d days</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: not measured yet</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">Sleep · avg per night</string>
+    <string name="trends_deep_chip">Deep %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="one">%1$d night</item>
+        <item quantity="other">%1$d nights</item>
+    </plurals>
+    <string name="trends_chip_join">%1$s · %2$s</string>
+    <string name="trends_goal_hours">%1$d h</string>
+    <string name="trends_steps">Steps</string>
+    <string name="trends_steps_meta">%1$s total · %2$s</string>
+    <string name="trends_steps_total">%1$s total</string>
+    <string name="trends_km">%1$s km</string>
+    <string name="trends_goal_met_days">Goal met %1$d/%2$d days</string>
+    <string name="trends_resting_hr">Resting HR</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">Lowest %1$d on %2$s</string>
+    <string name="trends_below_last_week">%1$d below last week</string>
+    <string name="trends_above_last_week">%1$d above last week</string>
+    <string name="trends_same_last_week">Same as last week</string>
+    <string name="trends_below_last_month">%1$d below the 30 days before</string>
+    <string name="trends_above_last_month">%1$d above the 30 days before</string>
+    <string name="trends_same_last_month">Same as the 30 days before</string>
+    <string name="trends_stress">Stress</string>
+    <string name="trends_highest_on">Highest on %1$s</string>
+    <string name="trends_spo2">SpO₂</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">Steady all week</string>
+    <string name="trends_steady_month">Steady all month</string>
+    <string name="trends_spo2_range">Between %1$d%% and %2$d%%</string>
+    <string name="trends_no_data">No data yet</string>
+    <string name="trends_none">—</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$dh %2$02dm</string>
+    <string name="trends_dur_m">%1$dm</string>
+    <string name="trends_span_hmin">%1$d h %2$d min</string>
+    <string name="trends_span_min">%1$d min</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">Sleep</string>
+    <string name="sleep_last_night">Last night</string>
+    <string name="sleep_night_of">%1$s night → %2$s</string>
+    <string name="sleep_night_of_dated">%1$s night → %2$s · %3$s</string>
+    <string name="sleep_nap_on">Nap · %1$s</string>
+    <string name="sleep_window">%1$s → %2$s</string>
+    <string name="sleep_range">%1$s – %2$s</string>
+    <string name="sleep_short_of_goal">%1$s short of your %2$d h goal</string>
+    <string name="sleep_over_goal">%1$s over your %2$d h goal</string>
+    <string name="sleep_met_goal">Right on your %1$d h goal</string>
+    <string name="sleep_score">score</string>
+    <string name="sleep_score_desc">Sleep score %1$d</string>
+    <string name="sleep_stages_title">Stages through the night</string>
+    <string name="sleep_no_stages">The band didn’t record stages for this sleep.</string>
+    <string name="sleep_deep">Deep</string>
+    <string name="sleep_light">Light</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">Awake</string>
+    <string name="sleep_pct_night">%1$d%% of the night</string>
+    <string name="sleep_avg_hr">Avg heart rate</string>
+    <string name="sleep_avg_spo2">Avg SpO₂</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+    <string name="sleep_earlier">Earlier</string>
+    <string name="sleep_nap_badge">NAP</string>
+    <string name="sleep_no_score">—</string>
+</resources>

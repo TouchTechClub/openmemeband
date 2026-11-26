@@ -1,0 +1,132 @@
+package club.touchtech.openmemeband.ui.trends
+
+import android.text.format.DateUtils
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.health.ActivitySyncer
+import club.touchtech.openmemeband.ui.theme.Omb
+import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+/** The UI locale, read so Compose recomposes when it changes. */
+@Composable
+@ReadOnlyComposable
+internal fun uiLocale(): Locale = LocalConfiguration.current.locales[0]
+
+@Composable
+internal fun bandConnected(): Boolean {
+    val link by LocalContext.current.bandManager.link.collectAsStateWithLifecycle()
+    return link is LinkState.Connected
+}
+
+/** "7h 24m" / "28m", as the designs write durations. */
+@Composable
+internal fun hm(minutes: Int): String =
+    if (minutes >= 60) stringResource(R.string.trends_dur_hm, minutes / 60, minutes % 60) else stringResource(R.string.trends_dur_m, minutes)
+
+/** "1 h 12 min" / "36 min", for sentences. */
+@Composable
+internal fun span(minutes: Int): String =
+    if (minutes >= 60) stringResource(R.string.trends_span_hmin, minutes / 60, minutes % 60) else stringResource(R.string.trends_span_min, minutes)
+
+internal fun clock(seconds: Long, locale: Locale): String =
+    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()))
+
+/** "Synced 4 min ago" (or lower-case, to follow another phrase); ticks every minute. */
+@Composable
+internal fun syncText(status: ActivitySyncer.Status, lower: Boolean): String {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    val last = status.lastSyncMillis
+    return when {
+        status.running -> stringResource(if (lower) R.string.trends_syncing_lower else R.string.trends_syncing)
+        last == null -> stringResource(if (lower) R.string.trends_never_synced_lower else R.string.trends_never_synced)
+        else -> {
+            val ago = DateUtils.getRelativeTimeSpanString(last, maxOf(now, last), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
+            stringResource(if (lower) R.string.trends_synced_lower else R.string.trends_synced, ago)
+        }
+    }
+}
+
+/** A tile's title: 18 dp icon and a 15/800 label. */
+@Composable
+internal fun TileTitle(@DrawableRes icon: Int, label: String, iconTint: Color, labelColor: Color = iconTint) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(painterResource(icon), null, Modifier.size(18.dp), tint = iconTint)
+        Text(label, style = Omb.text.tileLabel, color = labelColor)
+    }
+}
+
+/** The tiles' figure: Bricolage 28. */
+internal val tileFigure get() = Omb.text.figureL.copy(fontSize = 28.sp, letterSpacing = (-0.7).sp)
+
+/**
+ * A row of bottom-aligned bars, one per day. A day without data gets a faint stub. When [barWidth]
+ * is set the bars have that width (SpO₂ dots), otherwise they share the row.
+ */
+@Composable
+internal fun DayBars(
+    values: List<Int?>,
+    height: Dp,
+    gap: Dp,
+    corner: Dp,
+    scale: (Int) -> Float,
+    color: (Int) -> Color,
+    stub: Color,
+    modifier: Modifier = Modifier,
+    barWidth: Dp? = null,
+) {
+    Row(
+        modifier.height(height).then(if (barWidth == null) Modifier.fillMaxWidth() else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        values.forEach { v ->
+            val h = if (v == null) 4.dp else (height * scale(v).coerceIn(0.08f, 1f))
+            val shape = RoundedCornerShape(corner)
+            val w = if (barWidth != null) Modifier.width(barWidth) else Modifier.weight(1f)
+            Box(w.height(h).clip(shape).background(if (v == null) stub else color(v)))
+        }
+    }
+}

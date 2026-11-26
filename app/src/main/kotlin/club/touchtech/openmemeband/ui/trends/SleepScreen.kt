@@ -1,10 +1,526 @@
 package club.touchtech.openmemeband.ui.trends
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import club.touchtech.openmemeband.ui.components.PlaceholderScreen
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.health.HealthStore
+import club.touchtech.openmemeband.protocol.activity.SleepStage
+import club.touchtech.openmemeband.ui.components.OmbShapes
+import club.touchtech.openmemeband.ui.components.PushedScreen
+import club.touchtech.openmemeband.ui.components.corners
+import club.touchtech.openmemeband.ui.features.FeaturesViewModel
+import club.touchtech.openmemeband.ui.health.HealthViewModel
+import club.touchtech.openmemeband.ui.health.SleepNight
 import club.touchtech.openmemeband.ui.nav.nav
-import club.touchtech.openmemeband.ui.nav.Metric
-import club.touchtech.openmemeband.ui.nav.SettingsPage
+import club.touchtech.openmemeband.ui.theme.Omb
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+/**
+ * The last sleep (or the one picked from "Earlier"): duration against the sleep goal, score,
+ * stages through the night, time per stage, and the night's average heart rate and SpO₂.
+ */
+@Composable
+fun SleepScreen() {
+    val health: HealthViewModel = viewModel()
+    val features: FeaturesViewModel = viewModel()
+    val nights by health.nights.collectAsStateWithLifecycle()
+    val sync by health.sync.collectAsStateWithLifecycle()
+    val settings by features.settings.collectAsStateWithLifecycle()
+    val connected = bandConnected()
+    LaunchedEffect(connected) { if (connected) health.syncIfStale() }
+    val navigator = nav
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    // The session start of the picked sleep; null means the latest.
+    var picked by rememberSaveable { mutableStateOf<Long?>(null) }
+    val all = nights.orEmpty()
+    val latest = all.firstOrNull()
+    val shown = all.firstOrNull { it.session.start == picked } ?: latest
+    val onLatest = shown == null || shown == latest
+    val goalHours = settings.dailyGoals.firstOrNull { it.kind == GoalKind.SLEEP }?.target ?: 8
+
+    PushedScreen(
+        title = stringResource(R.string.sleep_title),
+        onBack = { navigator.back() },
+        subtitle = syncText(sync, lower = false),
+        state = list,
+        actions = {
+            if (latest != null) {
+                LatestChip(
+                    stringResource(if (latest.session.nap) R.string.h_last_nap else R.string.sleep_last_night),
+                    active = !onLatest,
+                ) {
+                    picked = null
+                    scope.launch { list.animateScrollToItem(0) }
+                }
+            }
+        },
+    ) {
+        val n = nights ?: return@PushedScreen
+        if (shown == null) {
+            item(key = "empty") { EmptySleep() }
+            return@PushedScreen
+        }
+        item(key = "hero") { SleepHero(shown, goalHours, dated = !onLatest) }
+        item(key = "stages") { StageTimeline(shown) }
+        item(key = "stageTiles") { StageTiles(shown) }
+        val s = shown.session
+        if (s.avgHr != null || s.avgSpo2 != null) item(key = "vitals") { Vitals(s) }
+        val earlier = n.drop(1)
+        if (earlier.isNotEmpty()) {
+            item(key = "earlier") {
+                Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.sleep_earlier),
+                        style = Omb.text.cardTitle.copy(fontSize = 18.sp),
+                        color = Omb.colors.text,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                    earlier.forEach { night ->
+                        NightRow(night, selected = night == shown) {
+                            picked = night.session.start
+                            scope.launch { list.animateScrollToItem(0) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ Helpers
+
+private val HealthStore.Sleep.asleepMin: Int
+    get() = listOfNotNull(deepMin, lightMin, remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((end - start) / 60).toInt()
+
+private fun zoned(seconds: Long): ZonedDateTime = Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault())
+
+/** A night is named after the evening it began (sleep that starts after midnight still counts). */
+private fun HealthStore.Sleep.nightDate(): LocalDate = if (nap) zoned(start).toLocalDate() else zoned(end).toLocalDate().minusDays(1)
+
+private fun SleepNight.minutes(stage: SleepStage): Int {
+    val s = session
+    val reported = when (stage) {
+        SleepStage.DEEP -> s.deepMin
+        SleepStage.LIGHT -> s.lightMin
+        SleepStage.REM -> s.remMin
+        SleepStage.AWAKE -> s.awakeMin
+        else -> null
+    }
+    return reported ?: (stages.filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60)
+}
 
 @Composable
-fun SleepScreen() { val n = nav; PlaceholderScreen("Sleep", { n.back() }) }
+private fun LatestChip(text: String, active: Boolean, onClick: () -> Unit) {
+    val c = Omb.colors
+    Box(
+        Modifier
+            .height(36.dp)
+            .clip(CircleShape)
+            .background(if (active) c.primary else c.surfaceContainer)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = Omb.text.chip, color = if (active) c.onPrimary else c.text, maxLines = 1)
+    }
+}
+
+@Composable
+private fun EmptySleep() {
+    Column(
+        Modifier.fillMaxWidth().clip(OmbShapes.group).background(Omb.colors.surfaceContainer).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(stringResource(R.string.h_no_sleep_title), style = Omb.text.cardTitle, color = Omb.colors.text)
+        Text(stringResource(R.string.h_no_sleep_body), style = Omb.text.body, color = Omb.colors.textSecondary)
+    }
+}
+
+// ------------------------------------------------------------------ Hero
+
+@Composable
+private fun SleepHero(n: SleepNight, goalHours: Int, dated: Boolean) {
+    val c = Omb.colors
+    val on = c.onPrimaryContainer
+    val locale = uiLocale()
+    val s = n.session
+    val day = DateTimeFormatter.ofPattern("EEE", locale)
+    val date = DateTimeFormatter.ofPattern("d MMM", locale)
+    val eyebrow = when {
+        s.nap -> stringResource(R.string.sleep_nap_on, DateTimeFormatter.ofPattern("EEE d MMM", locale).format(s.nightDate()))
+        dated -> stringResource(R.string.sleep_night_of_dated, day.format(s.nightDate()), day.format(zoned(s.end)), date.format(s.nightDate()))
+        else -> stringResource(R.string.sleep_night_of, day.format(s.nightDate()), day.format(zoned(s.end)))
+    }
+    val asleep = s.asleepMin
+    Row(
+        Modifier.fillMaxWidth().clip(OmbShapes.hero).background(c.primaryContainer).padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(eyebrow, style = Omb.text.chip, color = on)
+            Text(hm(asleep), style = Omb.text.figureHero.copy(lineHeight = 50.sp, letterSpacing = (-2.4).sp), color = on)
+            Text(
+                stringResource(R.string.sleep_window, clock(s.start, locale), clock(s.end, locale)),
+                style = Omb.text.button.copy(fontWeight = FontWeight.Bold),
+                color = on,
+            )
+            if (!s.nap) {
+                val goal = goalHours * 60
+                Text(
+                    when {
+                        asleep < goal -> stringResource(R.string.sleep_short_of_goal, span(goal - asleep), goalHours)
+                        asleep > goal -> stringResource(R.string.sleep_over_goal, span(asleep - goal), goalHours)
+                        else -> stringResource(R.string.sleep_met_goal, goalHours)
+                    },
+                    style = Omb.text.rowSub,
+                    color = on,
+                )
+            }
+        }
+        if (s.score != null) ScoreCookie(s.score)
+    }
+}
+
+private const val COOKIE =
+    "M100 2L106 4L112 9L117 14L122 17L128 17L135 15L143 14L149 15L153 20L156 27L158 34L161 39L166 42L173 44L180 47L185 51L186 57L185 65L183 72L183 78L186 83L191 88L196 94L198 100L196 106L191 112L186 117L183 122L183 128L185 135L186 143L185 149L180 153L173 156L166 158L161 161L158 166L156 173L153 180L149 185L143 186L135 185L128 183L122 183L117 186L112 191L106 196L100 198L94 196L88 191L83 186L78 183L72 183L65 185L57 186L51 185L47 180L44 173L42 166L39 161L34 158L27 156L20 153L15 149L14 143L15 135L17 128L17 122L14 117L9 112L4 106L2 100L4 94L9 88L14 83L17 78L17 72L15 65L14 57L15 51L20 47L27 44L34 42L39 39L42 34L44 27L47 20L51 15L57 14L65 15L72 17L78 17L83 14L88 9L94 4Z"
+
+/** The score on a scalloped "cookie" (the design's 200-unit shape, drawn at 104 dp). */
+@Composable
+private fun ScoreCookie(score: Int) {
+    val c = Omb.colors
+    val path = remember { PathParser().parsePathString(COOKIE).toPath() }
+    val description = stringResource(R.string.sleep_score_desc, score)
+    Box(Modifier.size(104.dp).clearAndSetSemantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            scale(size.width / 200f, size.height / 200f, pivot = Offset.Zero) { drawPath(path, c.primary) }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$score", style = Omb.text.figureL.copy(fontSize = 34.sp, lineHeight = 34.sp, letterSpacing = 0.sp), color = c.onPrimary)
+            Text(stringResource(R.string.sleep_score), style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold), color = c.onPrimary)
+        }
+    }
+}
+
+// ------------------------------------------------------------------ Stages
+
+private data class StageLook(val stage: SleepStage, val label: Int, val color: Color)
+
+@Composable
+private fun stageLooks(): List<StageLook> {
+    val c = Omb.colors
+    return listOf(
+        StageLook(SleepStage.DEEP, R.string.sleep_deep, c.primary),
+        StageLook(SleepStage.LIGHT, R.string.sleep_light, c.primary.copy(alpha = if (c.isDark) 0.45f else 0.4f)),
+        StageLook(SleepStage.REM, R.string.sleep_rem, if (c.isDark) c.onMintContainer else c.onPrimaryContainer),
+        StageLook(SleepStage.AWAKE, R.string.sleep_awake, c.onRoseContainer.copy(alpha = if (c.isDark) 1f else 0.75f)),
+    )
+}
+
+/** Lanes top to bottom: awake, REM, light, deep. */
+private fun lane(stage: SleepStage): Int = when (stage) {
+    SleepStage.AWAKE, SleepStage.OUT_OF_BED -> 0
+    SleepStage.REM -> 1
+    SleepStage.LIGHT, SleepStage.SLEEPING -> 2
+    SleepStage.DEEP -> 3
+}
+
+@Composable
+private fun StageTimeline(n: SleepNight) {
+    val c = Omb.colors
+    val locale = uiLocale()
+    val looks = stageLooks().associateBy { it.stage }
+    fun colorOf(stage: SleepStage) = when (stage) {
+        SleepStage.OUT_OF_BED -> looks.getValue(SleepStage.AWAKE).color
+        SleepStage.SLEEPING -> looks.getValue(SleepStage.LIGHT).color
+        else -> looks.getValue(stage).color
+    }
+    val s = n.session
+    Column(
+        Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.surfaceContainer).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(stringResource(R.string.sleep_stages_title), style = Omb.text.tileLabel, color = c.text)
+        if (n.stages.isEmpty() || s.end <= s.start) {
+            Text(stringResource(R.string.sleep_no_stages), style = Omb.text.rowSub, color = c.textSecondary)
+            return@Column
+        }
+        val laneLabels = listOf(R.string.sleep_awake, R.string.sleep_rem, R.string.sleep_light, R.string.sleep_deep).map { stringResource(it) }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.width(40.dp)) {
+                laneLabels.forEach {
+                    Box(Modifier.height(26.dp), contentAlignment = Alignment.CenterStart) {
+                        Text(it, style = Omb.text.meta, color = c.textSecondary, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+            val grid = c.textSecondary.copy(alpha = 0.15f)
+            Canvas(Modifier.weight(1f).height(104.dp)) {
+                val unit = size.height / 104f
+                val span = (s.end - s.start).toFloat()
+                for (i in 0 until 4) drawRect(grid, Offset(0f, (12 + 26 * i) * unit), Size(size.width, unit))
+                n.stages.forEach { st ->
+                    val x0 = size.width * ((st.start - s.start).coerceAtLeast(0) / span)
+                    val x1 = size.width * ((st.end - s.start).coerceAtMost(s.end - s.start) / span)
+                    val w = maxOf(x1 - x0 - 1.dp.toPx(), 3.dp.toPx())
+                    val y = (3 + 26 * lane(st.stage)) * unit
+                    drawRoundRect(colorOf(st.stage), Offset(x0, y), Size(w, 20 * unit), CornerRadius(5.dp.toPx()))
+                }
+            }
+        }
+        TimeAxis(s.start, s.end, locale, Modifier.fillMaxWidth().padding(start = 44.dp))
+    }
+}
+
+/** Start and end, and whole hours between (every 2 h on long nights), at their true positions. */
+@Composable
+private fun TimeAxis(start: Long, end: Long, locale: Locale, modifier: Modifier) {
+    val ticks = remember(start, end) {
+        val out = mutableListOf(start)
+        val hours = (end - start) / 3600f
+        if (hours >= 1.5f) {
+            val step = if (hours >= 4f) 2 else 1
+            var t = zoned(start).truncatedTo(ChronoUnit.HOURS).plusHours(1)
+            while (t.toEpochSecond() < end) {
+                val sec = t.toEpochSecond()
+                if (t.hour % step == 0 && sec - start >= 40 * 60 && end - sec >= 40 * 60) out += sec
+                t = t.plusHours(1)
+            }
+        }
+        out += end
+        out
+    }
+    val color = Omb.colors.textSecondary
+    Layout(
+        modifier = modifier,
+        content = { ticks.forEach { Text(clock(it, locale), style = Omb.text.meta, color = color, maxLines = 1, softWrap = false) } },
+    ) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val height = placeables.maxOfOrNull { it.height } ?: 0
+        val gap = 8.dp.roundToPx()
+        // Start and end always show; middle ticks only where they don't collide.
+        val xs = ticks.indices.map { i ->
+            val f = (ticks[i] - start).toFloat() / (end - start).coerceAtLeast(1)
+            (f * width - placeables[i].width / 2f).toInt().coerceIn(0, (width - placeables[i].width).coerceAtLeast(0))
+        }
+        val endLeft = xs.last()
+        val shownIdx = mutableListOf(0)
+        for (i in 1 until ticks.lastIndex) {
+            val prev = shownIdx.last()
+            if (xs[i] >= xs[prev] + placeables[prev].width + gap && xs[i] + placeables[i].width + gap <= endLeft) shownIdx += i
+        }
+        if (ticks.size > 1) shownIdx += ticks.lastIndex
+        layout(width, height) { shownIdx.forEach { placeables[it].place(xs[it], 0) } }
+    }
+}
+
+@Composable
+private fun StageTiles(n: SleepNight) {
+    val looks = stageLooks()
+    val minutes = looks.associate { it.stage to n.minutes(it.stage) }
+    val total = minutes.values.sum()
+    if (total <= 0) return
+    val pct = minutes.mapValues { Math.round(it.value * 100f / total) }
+    val maxPct = pct.values.maxOrNull()?.coerceAtLeast(1) ?: 1
+    val shapes = mapOf(
+        SleepStage.DEEP to corners(28.dp, 28.dp, 56.dp, 28.dp),
+        SleepStage.LIGHT to corners(28.dp, 28.dp, 28.dp, 56.dp),
+        SleepStage.REM to corners(28.dp, 56.dp, 28.dp, 28.dp),
+        SleepStage.AWAKE to corners(56.dp, 28.dp, 28.dp, 28.dp),
+    )
+    val byStage = looks.associateBy { it.stage }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf(SleepStage.DEEP to SleepStage.LIGHT, SleepStage.REM to SleepStage.AWAKE).forEach { (left, right) ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf(left to false, right to true).forEach { (stage, end) ->
+                    StageTile(
+                        look = byStage.getValue(stage),
+                        minutes = minutes.getValue(stage),
+                        pct = pct.getValue(stage),
+                        fill = pct.getValue(stage) / maxPct.toFloat(),
+                        shape = shapes.getValue(stage),
+                        end = end,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StageTile(look: StageLook, minutes: Int, pct: Int, fill: Float, shape: Shape, end: Boolean, modifier: Modifier) {
+    val c = Omb.colors
+    val on = c.onPrimaryContainer
+    Column(
+        modifier.fillMaxHeight().clip(shape).background(c.primaryContainer).padding(16.dp),
+        horizontalAlignment = if (end) Alignment.End else Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Box(Modifier.size(12.dp).clip(RoundedCornerShape(2.dp)).background(look.color))
+            Text(stringResource(look.label), style = Omb.text.chip, color = on)
+        }
+        Text(hm(minutes), style = Omb.text.figureL.copy(fontSize = 26.sp, lineHeight = 28.sp, letterSpacing = (-0.65).sp), color = on)
+        Box(
+            Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(c.surface),
+            contentAlignment = if (end) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
+            if (fill > 0f) Box(Modifier.fillMaxWidth(fill.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(look.color))
+        }
+        Text(stringResource(R.string.sleep_pct_night, pct), style = Omb.text.meta, color = on)
+    }
+}
+
+// ------------------------------------------------------------------ Vitals
+
+@Composable
+private fun Vitals(s: HealthStore.Sleep) {
+    val c = Omb.colors
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        VitalTile(
+            icon = R.drawable.ic_favorite,
+            value = s.avgHr?.let { stringResource(R.string.sleep_bpm, it) } ?: stringResource(R.string.trends_none),
+            label = stringResource(R.string.sleep_avg_hr),
+            container = c.roseContainer,
+            content = c.onRoseContainer,
+            end = false,
+            modifier = Modifier.weight(1f),
+        )
+        VitalTile(
+            icon = R.drawable.ic_water_drop,
+            value = s.avgSpo2?.let { stringResource(R.string.trends_percent, it) } ?: stringResource(R.string.trends_none),
+            label = stringResource(R.string.sleep_avg_spo2),
+            container = c.mintContainer,
+            content = c.onMintContainer,
+            end = true,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun VitalTile(icon: Int, value: String, label: String, container: Color, content: Color, end: Boolean, modifier: Modifier) {
+    Row(
+        modifier.fillMaxHeight().clip(RoundedCornerShape(28.dp)).background(container).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp, if (end) Alignment.End else Alignment.Start),
+    ) {
+        val iconView = @Composable { Icon(painterResource(icon), null, Modifier.size(22.dp), tint = content) }
+        if (!end) iconView()
+        Column(horizontalAlignment = if (end) Alignment.End else Alignment.Start) {
+            Text(value, style = Omb.text.figureM.copy(fontSize = 22.sp, lineHeight = 24.sp, letterSpacing = 0.sp), color = content)
+            Text(label, style = Omb.text.meta, color = content)
+        }
+        if (end) iconView()
+    }
+}
+
+// ------------------------------------------------------------------ Earlier
+
+@Composable
+private fun NightRow(n: SleepNight, selected: Boolean, onClick: () -> Unit) {
+    val c = Omb.colors
+    val locale = uiLocale()
+    val s = n.session
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(shape)
+            .background(c.surfaceContainer)
+            .then(if (selected) Modifier.border(2.dp, c.primary, shape) else Modifier)
+            .clickable(onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    DateTimeFormatter.ofPattern("EEE d MMM", locale).format(s.nightDate()),
+                    style = Omb.text.rowTitle,
+                    color = c.text,
+                )
+                if (s.nap) {
+                    Box(Modifier.height(20.dp).clip(CircleShape).background(c.sunContainer).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.sleep_nap_badge), style = Omb.text.meta.copy(fontSize = 11.sp, fontWeight = FontWeight.ExtraBold), color = c.onSunContainer)
+                    }
+                }
+            }
+            Text(stringResource(R.string.sleep_range, clock(s.start, locale), clock(s.end, locale)), style = Omb.text.rowSub, color = c.textSecondary)
+        }
+        Text(hm(s.asleepMin), style = Omb.text.figureS, color = c.text)
+        Box(Modifier.width(36.dp).height(28.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+            Text(
+                s.score?.toString() ?: stringResource(R.string.sleep_no_score),
+                style = Omb.text.rowSub.copy(fontWeight = FontWeight.ExtraBold),
+                color = c.onPrimaryContainer,
+            )
+        }
+        Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(20.dp), tint = c.textSecondary)
+    }
+}
