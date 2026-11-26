@@ -95,8 +95,13 @@ internal fun CollectBandMessages(messages: Flow<BandMessage>) {
     LaunchedEffect(messages) {
         messages.collect { m ->
             launch {
-                val text = resources.getString(m.text, *m.args.toTypedArray())
-                val result = host.showSnackbar(text, m.action?.let(resources::getString), duration = SnackbarDuration.Short)
+                val text = if (m.quantity != null) {
+                    resources.getQuantityString(m.text, m.quantity, *m.args.toTypedArray())
+                } else {
+                    resources.getString(m.text, *m.args.toTypedArray())
+                }
+                val duration = if (m.long) SnackbarDuration.Long else SnackbarDuration.Short
+                val result = host.showSnackbar(text, m.action?.let(resources::getString), duration = duration)
                 if (result == SnackbarResult.ActionPerformed) m.onAction?.invoke()
             }
         }

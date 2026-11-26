@@ -11,6 +11,8 @@ Quick apps (`.rpk`) for the Xiaomi Smart Band 10, written for Xiaomi's Vela JS f
 
 CI builds every app on each push and attaches the `.rpk` to the pre-release next to the APK. On `main` it signs with our release key (repo secrets `RPK_SIGN_PRIVATE_PEM` and `RPK_SIGN_CERT_PEM`); elsewhere it uses the toolkit's debug key. Keep using the same key: the band may refuse to update an app whose certificate changed.
 
+CI builds the band apps before the APK and copies Navigate's `.rpk` into the APK's assets (`bandapps/omb-nav.rpk`, from the generated folder `app/build/generated/bandapps`, never committed). The app then suggests Navigate under Faces & apps and installs or updates it from there. A local build has no bundled copy, so it doesn't offer that.
+
 To check a change compiles: `npm ci --ignore-scripts && npx aiot build` inside the app's folder.
 
 ## Talking to the phone

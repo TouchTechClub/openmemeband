@@ -43,6 +43,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    sourceSets {
+        // CI puts the signed band apps here (bandapps/omb-nav.rpk) before assembling; local builds
+        // without them just don't offer the bundled install.
+        getByName("main") {
+            assets.srcDir("build/generated/bandapps")
+        }
+    }
 }
 
 dependencies {

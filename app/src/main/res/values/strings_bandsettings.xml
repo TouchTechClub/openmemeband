@@ -2,7 +2,10 @@
 <!-- Navigation, Display & lock, Weather & music. -->
 <resources>
     <!-- Navigation -->
-    <string name="bandsettings_nav_title">Navigation</string>
+    <string name="bandsettings_nav_title">Navigate</string>
+    <string name="bandsettings_nav_app_sub">Band app · %1$s</string>
+    <string name="bandsettings_nav_app_sub_build">Band app · build %1$d</string>
+    <string name="bandsettings_nav_app_sub_missing">Band app · not installed</string>
     <string name="bandsettings_nav_ready">Ready</string>
     <string name="bandsettings_nav_active">Navigating</string>
     <string name="bandsettings_nav_off">Off</string>
@@ -13,9 +16,10 @@
     <string name="bandsettings_nav_body_manual">Start directions in Google Maps, then open Navigate on the band.</string>
     <string name="bandsettings_nav_body_active">Sending Google Maps directions to the band.</string>
     <string name="bandsettings_nav_body_off">Directions aren’t being sent.</string>
-    <string name="bandsettings_nav_body_missing">Install the Navigate band app (omb-nav .rpk) in Faces &amp; apps first.</string>
+    <string name="bandsettings_nav_body_missing">Navigate isn’t on your band. Install it to see directions there.</string>
+    <string name="bandsettings_nav_body_missing_no_file">Navigate isn’t on your band. This build doesn’t include it; install the omb-nav .rpk from Faces &amp; apps.</string>
     <string name="bandsettings_nav_body_no_access">Allow notification access so the app can read Maps directions.</string>
-    <string name="bandsettings_nav_open_faces">Faces &amp; apps</string>
+    <string name="bandsettings_nav_install">Install</string>
     <string name="bandsettings_nav_send">Send Google Maps directions</string>
     <string name="bandsettings_nav_send_sub">Turn arrow, distance, street and arrival time</string>
     <string name="bandsettings_nav_auto">Open Navigate automatically</string>
@@ -34,6 +38,15 @@
     <string name="bandsettings_nav_preview_distance">120 m</string>
     <string name="bandsettings_nav_preview_street">Next street</string>
     <string name="bandsettings_nav_preview_eta">14:52 · 2.4 km</string>
+    <string name="bandsettings_nav_app">On the band</string>
+    <string name="bandsettings_nav_version">Version</string>
+    <string name="bandsettings_nav_version_value">%1$s (build %2$d)</string>
+    <string name="bandsettings_nav_build">Build %1$d</string>
+    <string name="bandsettings_nav_update">Update to %1$s</string>
+    <string name="bandsettings_nav_update_sub">This app comes with a newer Navigate</string>
+    <string name="bandsettings_nav_remove">Remove from band</string>
+    <string name="bandsettings_nav_remove_sub">You can install it again from here</string>
+    <string name="bandsettings_nav_remove_q">Remove Navigate from the band? Directions stop showing there until you install it again.</string>
 
     <!-- Display & lock -->
     <string name="bandsettings_display_title">Display &amp; lock</string>

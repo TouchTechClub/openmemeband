@@ -5,6 +5,7 @@ import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.BandReminder
 import club.touchtech.openmemeband.protocol.features.Incoming
+import club.touchtech.openmemeband.protocol.features.ReminderRepeat
 import club.touchtech.openmemeband.protocol.features.Reminders
 import club.touchtech.openmemeband.protocol.features.WorldClocks
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.Locale
 
 /** A world clock city: a Xiaomi city code with its zone and name (spec-worldclock-reminders.md §2.5). */
 data class City(val code: String, val zone: ZoneId, val name: String)
@@ -49,6 +51,47 @@ object WorldCities {
 }
 
 data class ReminderBook(val reminders: List<BandReminder>, val max: Int)
+
+/**
+ * Reminders that are copies of one another: the same title (ignoring case and spacing), the same
+ * time of day and the same repeat. What "the same date" means depends on the repeat:
+ * - once: the same date;
+ * - daily: any start date;
+ * - weekly: the same weekdays, any start date;
+ * - monthly: the same day of the month; yearly: the same day and month;
+ * - a repeat set in another app: the same date and raw repeat value, as we can't tell what it does.
+ *
+ * For repeating ones the start date only says when the first ring is. The copy that starts first
+ * rings on every day a later copy would, so that's the one kept; the others can go.
+ */
+object ReminderDuplicates {
+    /** Each set of copies (two or more), the one to keep first. */
+    fun groups(list: List<BandReminder>, zone: ZoneId): List<List<BandReminder>> =
+        list.filter { it.id != null }
+            .groupBy { key(it, zone) }
+            .values
+            .filter { it.size > 1 }
+            .map { group -> group.sortedWith(compareBy<BandReminder>({ it.start }, { it.id })) }
+
+    /** The copies to delete: every one but the first of each group. */
+    fun extras(list: List<BandReminder>, zone: ZoneId): List<BandReminder> = groups(list, zone).flatMap { it.drop(1) }
+
+    private val spaces = Regex("\\s+")
+
+    private fun key(r: BandReminder, zone: ZoneId): List<Any?> {
+        val t = r.start.atZone(zone)
+        val title = r.title.trim().replace(spaces, " ").lowercase(Locale.ROOT)
+        val day: Any? = when (r.repeat) {
+            ReminderRepeat.ONCE -> t.toLocalDate()
+            ReminderRepeat.DAILY -> null
+            ReminderRepeat.WEEKLY -> r.days and 0x7F
+            ReminderRepeat.MONTHLY -> t.dayOfMonth
+            ReminderRepeat.YEARLY -> t.monthValue * 100 + t.dayOfMonth
+            ReminderRepeat.OTHER -> listOf(t.toLocalDate(), r.days)
+        }
+        return listOf(title, r.repeat, r.rawRepeat, t.hour, t.minute, day)
+    }
+}
 
 /** World clocks and event reminders as the band last reported them, plus the user's edits. */
 class BandSchedule(private val connection: BandConnection) {
@@ -93,6 +136,12 @@ class BandSchedule(private val connection: BandConnection) {
     fun deleteReminder(r: BandReminder): Boolean {
         val id = r.id ?: return false
         return connection.send(Reminders.delete(listOf(id)), "delete reminder $id")
+    }
+
+    /** Deletes several reminders in one 17/18 (the band takes a list of ids). */
+    fun deleteReminders(ids: List<Int>): Boolean {
+        if (ids.isEmpty()) return true
+        return connection.send(Reminders.delete(ids), "delete ${ids.size} reminders")
     }
 
     fun onBand(event: Incoming) {

@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.ReminderDuplicates
 import club.touchtech.openmemeband.protocol.features.BandReminder
 import club.touchtech.openmemeband.protocol.features.ReminderRepeat
 import club.touchtech.openmemeband.protocol.features.Reminders
@@ -89,6 +91,8 @@ fun RemindersScreen(vm: RemindersViewModel = viewModel(), setup: SetupViewModel 
     val (phase, retry) = rememberListPhase(link, setupState.isReady, book != null)
     val connect = rememberConnectAction(setup)
     var editing by remember { mutableStateOf<BandReminder?>(null) }
+    var confirmDupes by remember { mutableStateOf(false) }
+    val cleaning by vm.cleaning.collectAsStateWithLifecycle()
     val now = rememberNow(60_000L)
     CollectBandMessages(vm.messages)
 
@@ -99,6 +103,8 @@ fun RemindersScreen(vm: RemindersViewModel = viewModel(), setup: SetupViewModel 
         current?.reminders.orEmpty().map { it to it.nextFire(now) }.sortedWith(compareBy(nullsLast()) { it.second?.toInstant() })
     }
     val next = sorted.firstOrNull { it.second != null }?.first
+    val dupes = remember(current) { current?.reminders?.let { ReminderDuplicates.groups(it, ZoneId.systemDefault()) }.orEmpty() }
+    val extraCount = dupes.sumOf { it.size - 1 }
 
     Box(Modifier.fillMaxSize()) {
         PushedScreen(title = stringResource(R.string.rem_title), onBack = { navigator.back() }) {
@@ -111,6 +117,7 @@ fun RemindersScreen(vm: RemindersViewModel = viewModel(), setup: SetupViewModel 
                 }
             } else {
                 if (current.reminders.isEmpty()) item { Footnote(stringResource(R.string.rem_none)) }
+                if (extraCount > 0) item(key = "dupes") { DuplicatesCard(extraCount, cleaning) { confirmDupes = true } }
                 if (next != null) item(key = "next") { NextUpCard(next) { editing = next } }
                 val rest = sorted.map { it.first }.filter { it !== next }
                 if (rest.isNotEmpty()) {
@@ -136,6 +143,17 @@ fun RemindersScreen(vm: RemindersViewModel = viewModel(), setup: SetupViewModel 
         }
     }
 
+    if (confirmDupes) {
+        DuplicatesDialog(
+            groups = dupes,
+            onConfirm = {
+                confirmDupes = false
+                vm.removeDuplicates()
+            },
+            onDismiss = { confirmDupes = false },
+        )
+    }
+
     editing?.let { r ->
         ReminderEditorSheet(
             reminder = r,
@@ -150,6 +168,64 @@ fun RemindersScreen(vm: RemindersViewModel = viewModel(), setup: SetupViewModel 
             onDismiss = { editing = null },
         )
     }
+}
+
+/** "12 duplicate reminders · Remove": shown while the band holds copies of a reminder. */
+@Composable
+private fun DuplicatesCard(count: Int, working: Boolean, onRemove: () -> Unit) {
+    val c = Omb.colors
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.primaryContainer).padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        IconTile(R.drawable.ic_content_copy, container = c.surface, content = c.onPrimaryContainer)
+        Column(Modifier.weight(1f)) {
+            Text(pluralStringResource(R.plurals.band_dupes_title, count, count), style = Omb.text.tileLabel, color = c.onPrimaryContainer)
+            Text(stringResource(R.string.band_dupes_sub), style = Omb.text.rowSub, color = c.onPrimaryContainer)
+        }
+        PillButton(
+            stringResource(if (working) R.string.band_dupes_removing else R.string.band_dupes_remove),
+            onRemove,
+            enabled = !working,
+        )
+    }
+}
+
+/** Confirms the cleanup: how many go, which reminders they're copies of, and what counts as a copy. */
+@Composable
+private fun DuplicatesDialog(groups: List<List<BandReminder>>, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val c = Omb.colors
+    val count = groups.sumOf { it.size - 1 }
+    val shown = 6
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = c.surface,
+        title = { Text(pluralStringResource(R.plurals.band_dupes_q, count, count), style = Omb.text.cardTitle, color = c.text) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surfaceContainer).padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    groups.take(shown).forEach { group ->
+                        val r = group.first()
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                ReminderTitle(r, Omb.text.chip, if (r.title.isBlank()) c.textSecondary else c.text)
+                                Text(reminderWhen(r), style = Omb.text.meta, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            Text(stringResource(R.string.band_dupes_group, group.size), style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight), color = c.textSecondary)
+                        }
+                    }
+                    if (groups.size > shown) Text(stringResource(R.string.band_dupes_more, groups.size - shown), style = Omb.text.meta, color = c.textSecondary)
+                }
+                Text(stringResource(R.string.band_dupes_explain), style = Omb.text.rowSub, color = c.textSecondary)
+            }
+        },
+        confirmButton = { PillButton(pluralStringResource(R.plurals.band_dupes_confirm, count, count), onConfirm, style = PillStyle.TEXT, content = c.onRoseContainer) },
+        dismissButton = { PillButton(stringResource(R.string.cancel), onDismiss, style = PillStyle.TEXT) },
+    )
 }
 
 /** A new reminder for the next full hour. */

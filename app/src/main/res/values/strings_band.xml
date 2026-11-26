@@ -35,7 +35,6 @@
     <string name="band_row_alerts">Alerts &amp; calls</string>
     <string name="band_row_faces">Faces &amp; apps</string>
     <string name="band_row_faces_sub">Install from a file, pick the face</string>
-    <string name="band_row_navigation">Navigation</string>
     <string name="band_row_display">Display &amp; lock</string>
     <string name="band_row_weather">Weather &amp; music</string>
     <string name="band_clock_note">The band clock follows your phone.</string>
@@ -43,9 +42,6 @@
     <string name="band_none_set">None set</string>
     <string name="band_next_at">next %1$s</string>
     <string name="band_none_yet">None yet</string>
-    <string name="band_nav_missing">Install the Navigate app on the band first</string>
-    <string name="band_nav_auto">Opens on the band by itself</string>
-    <string name="band_nav_manual">On, open it on the band</string>
     <string name="band_display_sub">Raise to wake, screen lock</string>
     <string name="band_raise_on">Raise to wake on</string>
     <string name="band_raise_range">Raise to wake %1$s–%2$s</string>
@@ -109,6 +105,8 @@
     <string name="band_save_to_band">Save to band</string>
     <string name="band_save_no_answer">Couldn’t save. The band didn’t answer.</string>
     <string name="band_delete_no_answer">Couldn’t delete. The band didn’t answer.</string>
+    <string name="band_restore_no_answer">Couldn’t put it back. The band didn’t answer.</string>
+    <string name="band_undo">Undo</string>
     <string name="band_repeat">Repeat</string>
     <string name="band_clear">Clear</string>
     <string name="band_state_connect">Connect to see this</string>
@@ -127,6 +125,7 @@
     <string name="band_alarms_note">Tap an alarm to change it. Alarms ring on the band, not the phone.</string>
     <string name="band_alarm_saved">Alarm saved to the band</string>
     <string name="band_alarm_deleted">Alarm deleted</string>
+    <string name="band_alarm_restored">Alarm put back</string>
     <string name="band_once">Once</string>
     <string name="band_once_on">Once · %1$s</string>
     <string name="band_custom">Custom</string>
@@ -142,6 +141,7 @@
     <string name="band_reminders_note">Reminders without a title show as “Reminder” on the band.</string>
     <string name="band_reminder_saved">Reminder saved to the band</string>
     <string name="band_reminder_deleted">Reminder deleted</string>
+    <string name="band_reminder_restored">Reminder put back</string>
     <string name="band_reminder_other_note">This reminder was set in another app. Saving keeps its repeat unless you pick a new one.</string>
     <string name="band_delete_reminder_q">Delete “%1$s”?</string>
     <string name="band_starts">Starts</string>
@@ -150,6 +150,30 @@
     <string name="band_monthly_on_day">monthly on day %1$d</string>
     <string name="band_monthly_on_day_cap">Monthly on day %1$d</string>
     <string name="band_yearly">Yearly</string>
+    <string name="band_dupes_sub">Same title, time and repeat. One of each stays.</string>
+    <string name="band_dupes_remove">Remove</string>
+    <string name="band_dupes_removing">Removing…</string>
+    <string name="band_dupes_explain">Reminders count as copies when their title, time and repeat match. For ones that repeat, the start date doesn’t matter: the copy that starts first stays, and it already rings on every day the others would.</string>
+    <string name="band_dupes_group">%1$d copies → 1</string>
+    <string name="band_dupes_more">and %1$d more</string>
+    <string name="band_dupes_partial">Removed %1$d of %2$d duplicates. The rest are still on the band.</string>
+    <string name="band_dupes_failed">Couldn’t remove the duplicates. The band didn’t answer.</string>
+    <plurals name="band_dupes_title">
+        <item quantity="one">%d duplicate reminder</item>
+        <item quantity="other">%d duplicate reminders</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="one">Remove %d duplicate from the band?</item>
+        <item quantity="other">Remove %d duplicates from the band?</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="one">Remove %d</item>
+        <item quantity="other">Remove %d</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="one">Removed %d duplicate</item>
+        <item quantity="other">Removed %d duplicates</item>
+    </plurals>
 
     <!-- World clocks -->
     <string name="band_here">Here · %1$s</string>
@@ -158,6 +182,8 @@
     <string name="band_same_time">same time</string>
     <string name="band_clocks_note">The band holds up to %1$d world clocks.</string>
     <string name="band_city_added">City added to the band</string>
+    <string name="band_city_removed">%1$s removed</string>
+    <string name="band_city_restored">City put back</string>
     <string name="band_add_city_title">Add a city</string>
     <string name="band_search_city">Search cities</string>
     <string name="band_no_city">No city matches that.</string>
@@ -179,6 +205,13 @@
     <string name="band_install_done">Installed</string>
     <string name="band_install_failed">Couldn’t install</string>
     <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">Suggested</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">Google Maps turn-by-turn directions on your band</string>
+    <string name="band_nav_app_settings">Directions from Google Maps · Settings</string>
+    <string name="band_nav_app_update">Update available: %1$s</string>
+    <string name="band_install">Install</string>
+    <string name="band_update">Update</string>
 
     <!-- Notifications -->
     <string name="band_notif_sub">band connection</string>
