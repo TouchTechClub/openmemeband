@@ -49,7 +49,6 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
-import club.touchtech.openmemeband.features.MapsNavigation
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.ui.components.ConnectionBanner
@@ -132,7 +131,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
     val clocks by vm.clocks.collectAsStateWithLifecycle()
     val faces by vm.faces.collectAsStateWithLifecycle()
     val apps by vm.apps.collectAsStateWithLifecycle()
-    val liveApps by vm.liveApps.collectAsStateWithLifecycle()
     val cities by vm.cities.collectAsStateWithLifecycle()
     val weather by vm.weather.collectAsStateWithLifecycle()
     val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
@@ -211,7 +209,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
             val alertsSub = alertsSubtitle(s.notificationsOn, s.allowedApps.size, s.quietHours.enabled, s.quietHours.startMinute, s.quietHours.endMinute)
             val remindersSub = reminders?.let { remindersSubtitle(it.reminders) } ?: notReadSub
             val clocksSub = clocks?.let { clocksSubtitle(it, cities, now) } ?: notReadSub
-            val navSub = navigationSubtitle(s.navOn, s.navAutoOpen, liveApps?.let { list -> list.any { it.packageName == MapsNavigation.NAV_APP } })
             val displaySub = displaySubtitle(bandSettings[SettingKind.RAISE_TO_WAKE], SettingKind.RAISE_TO_WAKE in unsupported)
             val weatherSub = weatherSubtitle(s.weatherOn, weather?.place?.name ?: s.weatherPlace?.name, weather?.current?.temperatureC, s.fahrenheit, s.musicOn)
             RowGroup {
@@ -219,7 +216,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 row { NavRow(stringResource(R.string.rem_title), remindersSub, R.drawable.ic_event_note) { navigator.push(Route.Reminders) } }
                 row { NavRow(stringResource(R.string.wc_title), clocksSub, R.drawable.ic_public) { navigator.push(Route.WorldClocks) } }
                 row { NavRow(stringResource(R.string.band_row_faces), stringResource(R.string.band_row_faces_sub), R.drawable.ic_apps) { navigator.push(Route.FacesApps) } }
-                row { NavRow(stringResource(R.string.band_row_navigation), navSub, R.drawable.ic_navigation) { navigator.push(Route.Navigation) } }
                 row { NavRow(stringResource(R.string.band_row_display), displaySub, R.drawable.ic_brightness_high) { navigator.push(Route.DisplayLock) } }
                 row { NavRow(stringResource(R.string.band_row_weather), weatherSub, R.drawable.ic_cloud) { navigator.push(Route.WeatherMusic) } }
             }
@@ -557,14 +553,6 @@ private fun clocksSubtitle(codes: List<String>, cities: Map<String, club.touchte
         val t = now.withZoneSameInstant(city.zone)
         city.name + " " + clockText(t.hour, t.minute, is24, loc)
     }
-}
-
-@Composable
-private fun navigationSubtitle(on: Boolean, autoOpen: Boolean, installed: Boolean?): String = when {
-    installed == false -> stringResource(R.string.band_nav_missing)
-    !on -> stringResource(R.string.band_off)
-    autoOpen -> stringResource(R.string.band_nav_auto)
-    else -> stringResource(R.string.band_nav_manual)
 }
 
 @Composable

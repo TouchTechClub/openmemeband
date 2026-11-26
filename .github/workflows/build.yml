@@ -33,25 +33,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Test, lint and build
-        run: ./gradlew --no-configuration-cache :protocol:test :app:lintDebug :app:assembleDebug
-
-      - name: Name the APK after its version
-        id: apk
-        run: |
-          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          name="openmemeband-${version}-${GITHUB_SHA::7}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$name"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: bandapp/*/package-lock.json
 
-      # Band apps: signed with our own key when the secret is there (main), the toolkit's debug key otherwise.
+      # Band apps first, so the APK can bundle Navigate. Signed with our own key when the secret is
+      # there (main), the toolkit's debug key otherwise.
       - name: Build band apps
         env:
           RPK_KEY: ${{ secrets.RPK_SIGN_PRIVATE_PEM }}
@@ -74,10 +63,29 @@ jobs:
               fi
               app=$(node -p "require('./package.json').name")
               version=$(node -p "require('./src/manifest.json').versionName")
-              cp "$(ls dist/*.rpk | head -n 1)" "$GITHUB_WORKSPACE/rpk-out/${app}-${version}-${GITHUB_SHA::7}.rpk"
+              rpk="$(ls dist/*.rpk | head -n 1)"
+              cp "$rpk" "$GITHUB_WORKSPACE/rpk-out/${app}-${version}-${GITHUB_SHA::7}.rpk"
+              # Navigate ships inside the APK too (the app offers to install it); generated, never committed.
+              if [ "$app" = "omb-nav" ]; then
+                mkdir -p "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps"
+                cp "$rpk" "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps/omb-nav.rpk"
+              fi
             )
           done
           ls rpk-out
+          test -f app/build/generated/bandapps/bandapps/omb-nav.rpk
+
+      - name: Test, lint and build
+        run: ./gradlew --no-configuration-cache :protocol:test :app:lintDebug :app:assembleDebug
+
+      - name: Name the APK after its version
+        id: apk
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          name="openmemeband-${version}-${GITHUB_SHA::7}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$name"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:

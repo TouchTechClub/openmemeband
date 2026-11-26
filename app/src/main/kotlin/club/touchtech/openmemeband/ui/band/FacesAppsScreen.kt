@@ -21,7 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,17 +42,24 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.FileJob
+import club.touchtech.openmemeband.features.MapsNavigation
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
+import club.touchtech.openmemeband.ui.components.IconTile
+import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
+import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
@@ -60,6 +69,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val apps by vm.apps.collectAsStateWithLifecycle()
     val job by vm.job.collectAsStateWithLifecycle()
     val fileName by vm.fileName.collectAsStateWithLifecycle()
+    val bundledNav by vm.bundledNav.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
     val setupState by setup.state.collectAsStateWithLifecycle()
     val (phase, retry) = rememberListPhase(link, setupState.isReady, faces != null && apps != null)
@@ -67,12 +77,19 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     var confirmFace by remember { mutableStateOf<WatchFace?>(null) }
     var confirmApp by remember { mutableStateOf<BandApp?>(null) }
     val working = job is FileJob.Working
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    // The progress card is at the top; bring it into view when an install starts from further down.
+    val installNav: () -> Unit = {
+        vm.installBundledNav()
+        scope.launch { list.animateScrollToItem(0) }
+    }
     CollectBandMessages(vm.messages)
 
     val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installFace) }
     val pickApp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installApp) }
 
-    PushedScreen(title = stringResource(R.string.band_row_faces), onBack = { navigator.back() }) {
+    PushedScreen(title = stringResource(R.string.band_row_faces), onBack = { navigator.back() }, state = list) {
         if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
         val f = faces
         val a = apps
@@ -114,8 +131,23 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 Footnote(stringResource(R.string.fa_none))
             } else {
                 RowGroup {
-                    a.forEach { app -> row { AppRow(app, enabled = !working) { confirmApp = app } } }
+                    a.forEach { app ->
+                        row {
+                            if (app.packageName == MapsNavigation.NAV_APP) {
+                                NavAppRow(app, bundledNav, enabled = !working, onOpen = { navigator.push(Route.Navigation) }, onUpdate = installNav)
+                            } else {
+                                AppRow(app, enabled = !working) { confirmApp = app }
+                            }
+                        }
+                    }
                 }
+            }
+        }
+        val bundled = bundledNav
+        if (bundled != null && a.none { it.packageName == MapsNavigation.NAV_APP }) {
+            item(key = "suggested-head") { SectionTitle(stringResource(R.string.band_suggested)) }
+            item(key = "suggested") {
+                RowGroup { row { SuggestedNavRow(enabled = !working, onInstall = installNav) } }
             }
         }
         item(key = "install") {
@@ -182,7 +214,7 @@ private fun ListHeading(title: String, count: String?) {
 
 /** Install progress, or how the last install went, with an X to clear a finished result. */
 @Composable
-private fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
+internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
     val c = Omb.colors
     val (bg, fg) = when (job) {
         is FileJob.Failed -> c.roseContainer to c.onRoseContainer
@@ -303,6 +335,56 @@ private fun AppRow(app: BandApp, enabled: Boolean, onRemove: () -> Unit) {
             }
         }
     }
+}
+
+/** True when the band's Navigate is older than the one inside this APK. */
+internal fun navUpdateAvailable(installed: BandApp?, bundled: BundledApp?): Boolean {
+    val have = installed?.versionCode ?: return false
+    return bundled != null && have < bundled.manifest.versionCode
+}
+
+/** Navigate on the band: opens its settings; offers Update when this APK carries a newer one. */
+@Composable
+private fun NavAppRow(app: BandApp, bundled: BundledApp?, enabled: Boolean, onOpen: () -> Unit, onUpdate: () -> Unit) {
+    val c = Omb.colors
+    val update = navUpdateAvailable(app, bundled)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 68.dp)
+            .clickable(onClick = onOpen)
+            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        IconTile(R.drawable.ic_navigation)
+        Column(Modifier.weight(1f)) {
+            Text(app.name.ifBlank { stringResource(R.string.band_nav_app_name) }, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (update && bundled != null) stringResource(R.string.band_nav_app_update, bundled.manifest.versionName) else stringResource(R.string.band_nav_app_settings),
+                style = Omb.text.rowSub,
+                color = c.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (update) {
+            PillButton(stringResource(R.string.band_update), onUpdate, enabled = enabled, icon = R.drawable.ic_sync)
+        } else {
+            Icon(painterResource(R.drawable.ic_chevron_right), null, tint = c.textSecondary)
+        }
+    }
+}
+
+/** "Suggested: Navigate" with Install, while the band doesn't have it. */
+@Composable
+private fun SuggestedNavRow(enabled: Boolean, onInstall: () -> Unit) {
+    ListRow(
+        title = stringResource(R.string.band_nav_app_name),
+        subtitle = stringResource(R.string.band_nav_app_desc),
+        leading = { IconTile(R.drawable.ic_navigation) },
+        trailing = { PillButton(stringResource(R.string.band_install), onInstall, enabled = enabled, icon = R.drawable.ic_upload_file) },
+    )
 }
 
 @Composable

@@ -14,8 +14,13 @@ import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.AlarmBook
+import club.touchtech.openmemeband.features.BundledApp
+import club.touchtech.openmemeband.features.BundledApps
+import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.City
 import club.touchtech.openmemeband.features.ReminderBook
+import club.touchtech.openmemeband.features.ReminderDuplicates
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.WorldCities
 import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.BandAlarm
@@ -41,14 +46,24 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDateTime
+import java.time.ZoneId
 
-/** A one-off message for the snackbar, with an optional action. */
+/**
+ * A one-off message for the snackbar, with an optional action. With [quantity], [text] is a plurals
+ * resource. [long] keeps it up longer, for an Undo.
+ */
 class BandMessage(
-    @StringRes val text: Int,
+    val text: Int,
     val args: List<Any> = emptyList(),
     @StringRes val action: Int? = null,
+    val quantity: Int? = null,
+    val long: Boolean = false,
     val onAction: (() -> Unit)? = null,
 )
+
+/** "Deleted" with an Undo that runs [undo]. */
+private fun undoable(@StringRes text: Int, args: List<Any> = emptyList(), undo: () -> Unit) =
+    BandMessage(text, args, action = R.string.band_undo, long = true, onAction = undo)
 
 /** Shared plumbing for the band screens: the hub, one-off messages, and "send, then wait for the band". */
 abstract class BandScreenViewModel(application: Application) : AndroidViewModel(application) {
@@ -69,7 +84,11 @@ abstract class BandScreenViewModel(application: Application) : AndroidViewModel(
      * Runs [send]; if it went out, waits for [watch] to change (the band re-sends its list after
      * a change) and reports [ok], or [failed] with a Retry when the band stays quiet.
      */
-    protected fun <T : Any> sendAndConfirm(watch: StateFlow<T?>, @StringRes ok: Int?, @StringRes failed: Int, send: () -> Boolean) {
+    protected fun <T : Any> sendAndConfirm(watch: StateFlow<T?>, @StringRes ok: Int, @StringRes failed: Int, send: () -> Boolean) =
+        sendAndConfirm(watch, BandMessage(ok), failed, send)
+
+    /** As above, reporting [ok] (which may carry an Undo) once the band has taken the change. */
+    protected fun <T : Any> sendAndConfirm(watch: StateFlow<T?>, ok: BandMessage, @StringRes failed: Int, send: () -> Boolean) {
         val before = watch.value
         viewModelScope.launch {
             val changed = async(start = CoroutineStart.UNDISPATCHED) {
@@ -81,7 +100,7 @@ abstract class BandScreenViewModel(application: Application) : AndroidViewModel(
                 return@launch
             }
             if (changed.await() != null) {
-                ok?.let(::say)
+                say(ok)
             } else {
                 say(BandMessage(failed, action = R.string.band_retry) { sendAndConfirm(watch, ok, failed, send) })
             }
@@ -124,9 +143,6 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     val clocks: StateFlow<List<String>?> = remembered(hub.schedule.clocks)
     val faces: StateFlow<List<WatchFace>?> = remembered(hub.files.faces)
     val apps: StateFlow<List<BandApp>?> = remembered(hub.files.apps)
-
-    /** Live (this connection only) app list, for "is the Navigate app installed". */
-    val liveApps = hub.files.apps
 
     private val _cities = MutableStateFlow<Map<String, City>>(emptyMap())
     val cities: StateFlow<Map<String, City>> = _cities.asStateFlow()
@@ -193,8 +209,12 @@ class AlarmsViewModel(application: Application) : BandScreenViewModel(applicatio
         if (!hub.alarms.setEnabled(alarm, enabled)) say(R.string.band_not_connected)
     }
 
+    /** Deletes [alarm]; the snackbar's Undo puts the same alarm back (under a new id). */
     fun delete(alarm: BandAlarm) =
-        sendAndConfirm(book, R.string.band_alarm_deleted, R.string.band_delete_no_answer) { hub.alarms.delete(alarm) }
+        sendAndConfirm(book, undoable(R.string.band_alarm_deleted) { restore(alarm) }, R.string.band_delete_no_answer) { hub.alarms.delete(alarm) }
+
+    private fun restore(alarm: BandAlarm) =
+        sendAndConfirm(book, R.string.band_alarm_restored, R.string.band_restore_no_answer) { hub.alarms.save(alarm.copy(id = null)) }
 
     fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
 }
@@ -207,10 +227,69 @@ class RemindersViewModel(application: Application) : BandScreenViewModel(applica
     fun save(reminder: BandReminder) =
         sendAndConfirm(book, R.string.band_reminder_saved, R.string.band_save_no_answer) { hub.schedule.saveReminder(reminder) }
 
+    /** Deletes [reminder]; the snackbar's Undo puts the same reminder back (under a new id). */
     fun delete(reminder: BandReminder) =
-        sendAndConfirm(book, R.string.band_reminder_deleted, R.string.band_delete_no_answer) { hub.schedule.deleteReminder(reminder) }
+        sendAndConfirm(book, undoable(R.string.band_reminder_deleted) { restore(reminder) }, R.string.band_delete_no_answer) {
+            hub.schedule.deleteReminder(reminder)
+        }
+
+    private fun restore(reminder: BandReminder) =
+        sendAndConfirm(book, R.string.band_reminder_restored, R.string.band_restore_no_answer) { hub.schedule.saveReminder(reminder.copy(id = null)) }
 
     fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
+
+    private val _cleaning = MutableStateFlow(false)
+
+    /** True while duplicates are being removed. */
+    val cleaning: StateFlow<Boolean> = _cleaning.asStateFlow()
+
+    /**
+     * Deletes every extra copy of a reminder (see [ReminderDuplicates]) in one go, keeping one of
+     * each, then checks the band's list to see which went. Anything left gets a Retry.
+     */
+    fun removeDuplicates() {
+        if (_cleaning.value) return
+        val before = book.value ?: return
+        val ids = ReminderDuplicates.extras(before.reminders, ZoneId.systemDefault()).mapNotNull { it.id }.toSet()
+        if (ids.isEmpty()) return
+        _cleaning.value = true
+        viewModelScope.launch {
+            try {
+                val changed = async(start = CoroutineStart.UNDISPATCHED) {
+                    withTimeoutOrNull(CONFIRM_MS) { book.first { it != null && it != before } }
+                }
+                if (!hub.schedule.deleteReminders(ids.toList())) {
+                    changed.cancel()
+                    say(R.string.band_not_connected)
+                    return@launch
+                }
+                if (changed.await() == null) {
+                    // No new list yet: ask once more before deciding.
+                    val again = async(start = CoroutineStart.UNDISPATCHED) {
+                        withTimeoutOrNull(REREAD_MS) { book.first { it != null && it != before } }
+                    }
+                    hub.schedule.refresh()
+                    again.await()
+                }
+                val after = book.value
+                val left = after?.reminders?.count { it.id in ids } ?: ids.size
+                val removed = ids.size - left
+                LogBook.i("Duplicate reminders: asked to delete ${ids.size}, $removed gone")
+                when {
+                    after == null -> say(BandMessage(R.string.band_dupes_failed, action = R.string.band_retry, onAction = ::removeDuplicates))
+                    left == 0 -> say(BandMessage(R.plurals.band_dupes_removed, listOf(removed), quantity = removed))
+                    removed > 0 -> say(BandMessage(R.string.band_dupes_partial, listOf(removed, ids.size), action = R.string.band_retry, onAction = ::removeDuplicates))
+                    else -> say(BandMessage(R.string.band_dupes_failed, action = R.string.band_retry, onAction = ::removeDuplicates))
+                }
+            } finally {
+                _cleaning.value = false
+            }
+        }
+    }
+
+    private companion object {
+        const val REREAD_MS = 4_000L
+    }
 }
 
 class WorldClocksViewModel(application: Application) : BandScreenViewModel(application) {
@@ -235,8 +314,18 @@ class WorldClocksViewModel(application: Application) : BandScreenViewModel(appli
         sendAndConfirm(codes, R.string.band_city_added, R.string.band_save_no_answer) { hub.schedule.addClock(city.code) }
     }
 
-    fun remove(code: String) =
-        sendAndConfirm(codes, null, R.string.band_delete_no_answer) { hub.schedule.removeClock(code) }
+    /** Removes the clock for [code]; the snackbar's Undo adds the city back. */
+    fun remove(code: String) {
+        val name = _cities.value.firstOrNull { it.code == code }?.name ?: code
+        sendAndConfirm(codes, undoable(R.string.band_city_removed, listOf(name)) { restore(code) }, R.string.band_delete_no_answer) {
+            hub.schedule.removeClock(code)
+        }
+    }
+
+    private fun restore(code: String) {
+        if ((codes.value?.size ?: 0) >= max) return full()
+        sendAndConfirm(codes, R.string.band_city_restored, R.string.band_restore_no_answer) { hub.schedule.addClock(code) }
+    }
 }
 
 class FacesAppsViewModel(application: Application) : BandScreenViewModel(application) {
@@ -254,6 +343,31 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     fun refresh() = hub.files.refresh()
+
+    private val _bundledNav = MutableStateFlow<BundledApp?>(null)
+
+    /** The Navigate .rpk inside this APK; null until read, and in builds without it. */
+    val bundledNav: StateFlow<BundledApp?> = _bundledNav.asStateFlow()
+
+    init {
+        viewModelScope.launch { _bundledNav.value = withContext(Dispatchers.IO) { BundledApps.nav(application) } }
+    }
+
+    /** Installs (or updates) the bundled Navigate through the same path as a picked .rpk. */
+    fun installBundledNav() {
+        val app = _bundledNav.value ?: return
+        if (job.value is FileJob.Working) return
+        val context = getApplication<Application>()
+        viewModelScope.launch {
+            val file = withContext(Dispatchers.IO) { runCatching { BundledApps.toCacheFile(context, app) }.getOrNull() }
+            if (file == null) {
+                say(R.string.band_install_failed)
+                return@launch
+            }
+            _fileName.value = app.manifest.name
+            hub.files.installApp(Uri.fromFile(file))
+        }
+    }
 
     fun installFace(uri: Uri) {
         _fileName.value = displayName(uri)
