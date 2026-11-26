@@ -56,7 +56,7 @@ fun HealthTiles(d: DayData, extras: DayExtras?, live: RealtimeStats?, isToday: B
         EnergyTile(d, Modifier.weight(1f))
     }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        SleepTile(extras?.night, Modifier.weight(1f))
+        SleepTile(extras?.night, extras?.nightScore, Modifier.weight(1f))
         Spo2Tile(d, Modifier.weight(1f))
     }
 }
@@ -194,7 +194,7 @@ private fun EnergyTile(d: DayData, modifier: Modifier) {
 }
 
 @Composable
-private fun SleepTile(night: club.touchtech.openmemeband.ui.health.SleepNight?, modifier: Modifier) {
+private fun SleepTile(night: club.touchtech.openmemeband.ui.health.SleepNight?, score: club.touchtech.openmemeband.health.NightScore?, modifier: Modifier) {
     val c = Omb.colors
     val navigator = nav
     val clock = rememberClock()
@@ -216,7 +216,12 @@ private fun SleepTile(night: club.touchtech.openmemeband.ui.health.SleepNight?, 
         Spacer(Modifier.weight(1f))
         val meta = when {
             night == null -> stringResource(R.string.today_no_sleep)
-            night.session.score != null -> stringResource(R.string.today_sleep_meta, night.session.score, clock.at(night.session.start), clock.at(night.session.end))
+            score != null -> stringResource(
+                if (score.estimated) R.string.today_sleep_meta_est else R.string.today_sleep_meta,
+                score.value,
+                clock.at(night.session.start),
+                clock.at(night.session.end),
+            )
             else -> stringResource(R.string.today_time_range, clock.at(night.session.start), clock.at(night.session.end))
         }
         Text(meta, style = Omb.text.meta, color = c.onPrimaryContainer)

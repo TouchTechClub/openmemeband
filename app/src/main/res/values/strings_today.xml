@@ -78,6 +78,7 @@
     <string name="today_stood">%1$d of %2$d h stood</string>
     <string name="today_no_sleep">No sleep recorded</string>
     <string name="today_sleep_meta">Score %1$d · %2$s–%3$s</string>
+    <string name="today_sleep_meta_est">Score %1$d (est.) · %2$s–%3$s</string>
     <string name="today_time_range">%1$s–%2$s</string>
     <string name="today_spo2">SpO₂</string>
     <string name="today_percent">%1$d%%</string>

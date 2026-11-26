@@ -44,6 +44,8 @@ data class DayExtras(
     val workouts: List<HealthStore.Workout>,
     /** The night that ended that morning (naps only when there was no night). */
     val night: SleepNight?,
+    /** [night]'s score: the band's, or the app's estimate. */
+    val nightScore: club.touchtech.openmemeband.health.NightScore? = null,
     /** The calendar week holding [date], first day per the phone's locale. */
     val week: List<WeekDay>,
 )
@@ -213,12 +215,14 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
                 WeekDay(d, listOfNotNull(a.steps, summary?.steps).maxOrNull() ?: 0, listOfNotNull(a.activeKcal, summary?.activeKcal).maxOrNull() ?: 0)
             }
         }
+        val nightData = night?.let { SleepNight(it, store.stages(it.start)) }
         return DayExtras(
             date = date,
             inputs = inputs(date, minutes, allWorkouts, sleeps),
             hourlyKcal = hourly,
             workouts = allWorkouts.filter { it.start in s until e }.sortedBy { it.start },
-            night = night?.let { SleepNight(it, store.stages(it.start)) },
+            night = nightData,
+            nightScore = nightData?.let { club.touchtech.openmemeband.health.SleepScores.of(store, it.session, it.stages) },
             week = week,
         )
     }

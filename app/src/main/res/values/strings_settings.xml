@@ -30,7 +30,6 @@
     </plurals>
     <string name="settings_goal_steps">%1$s steps</string>
     <string name="settings_goal_standing">%1$d h standing</string>
-    <string name="settings_goal_moving">%1$d min moving</string>
     <string name="settings_goal_distance">%1$d km</string>
     <string name="settings_profile">Profile</string>
     <string name="settings_profile_summary">%1$d cm · %2$s kg · stays on phone and band</string>

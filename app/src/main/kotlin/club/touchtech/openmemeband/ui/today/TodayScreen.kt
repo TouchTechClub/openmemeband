@@ -105,7 +105,7 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
         item(key = "days") {
             // A fresh pager should the tab stay open past midnight, so its last page is always today.
             key(today) {
-                val pager = rememberPagerState(initialPage = Period.DAY.pageOf(health.day.value, today)) { Period.DAY.pages }
+                val pager = rememberPagerState(initialPage = Period.DAY.pageOf(day, today)) { Period.DAY.pages }
                 SyncDayPager(pager, day, today) { d -> health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d)) }
                 HorizontalPager(pager, Modifier.fillMaxWidth().fullBleed(16.dp), key = { it }, verticalAlignment = Alignment.Top) { page ->
                     val date = Period.DAY.startAt(page, today)

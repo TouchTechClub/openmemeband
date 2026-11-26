@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.features
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -76,6 +77,8 @@ object PhoneLocation {
         add(LocationManager.PASSIVE_PROVIDER)
     }.filter { p -> runCatching { p in lm.allProviders }.getOrDefault(false) }
 
+    // Callers check the permission first; a revoked one surfaces as a SecurityException, caught below.
+    @SuppressLint("MissingPermission")
     private fun lastKnown(lm: LocationManager): Location? =
         providers(lm)
             // A coarse-only app may be refused a provider (GPS before Android 12).
@@ -83,6 +86,7 @@ object PhoneLocation {
             .maxByOrNull { it.elapsedRealtimeNanos }
 
     /** One new fix from the first enabled provider, or null after [FIX_TIMEOUT_MS]. */
+    @SuppressLint("MissingPermission")
     private suspend fun current(lm: LocationManager): Location? {
         val provider = providers(lm).firstOrNull { it != LocationManager.PASSIVE_PROVIDER && runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
             ?: return null

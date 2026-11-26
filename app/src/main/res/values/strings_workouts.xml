@@ -67,7 +67,6 @@
     <string name="workouts_gps_band">GPS from the band</string>
     <string name="workouts_hr_avg_max">avg %1$d · max %2$d</string>
     <!-- Heart-rate zones, lowest first, named for each zone method. -->
-    <string name="workouts_zones_title">Heart-rate zones</string>
     <string name="workouts_zones_by_max">By %% of max heart rate (%1$d bpm)</string>
     <string name="workouts_zones_by_band">As the band counted them</string>
     <string name="workouts_zone_range">%1$d–%2$d bpm</string>

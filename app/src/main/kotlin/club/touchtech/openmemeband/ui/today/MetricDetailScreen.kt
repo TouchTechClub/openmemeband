@@ -143,7 +143,7 @@ fun MetricDetailScreen(
     Column(Modifier.fillMaxSize().background(Omb.colors.surface).windowInsetsPadding(WindowInsets.statusBars)) {
         // A fresh pager per period (and per day, should the screen stay open past midnight).
         key(period, today) {
-            val pager = rememberPagerState(initialPage = period.pageOf(health.day.value, today, firstDay)) { period.pages }
+            val pager = rememberPagerState(initialPage = period.pageOf(day, today, firstDay)) { period.pages }
             val scope = rememberCoroutineScope()
             val shown = period.startAt(pager.currentPage, today, firstDay)
             val holdsToday = !today.isBefore(shown) && !today.isAfter(period.endOf(shown))
