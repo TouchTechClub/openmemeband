@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -20,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -61,12 +66,16 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
-/** The Today tab: the day's goals, then a tile per health metric. */
+/**
+ * The Today tab: the day's goals, then a tile per health metric. Swipe the goals and tiles
+ * sideways to step through days (never past today); the week strip follows.
+ */
 @Composable
 fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewModel()) {
     val navigator = nav
     val link by vm.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
+    val battery by vm.battery.collectAsStateWithLifecycle()
     val day by health.day.collectAsStateWithLifecycle()
     val data by health.dayData.collectAsStateWithLifecycle()
     val live by health.live.collectAsStateWithLifecycle()
@@ -76,13 +85,9 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
     val settings by vm.settings.collectAsStateWithLifecycle()
     LaunchedEffect(day) { vm.setDay(day) }
     LaunchedEffect(connected) { if (connected) health.syncIfStale() }
-    val isToday = day == LocalDate.now()
-    LiveWatch(health, connected && isToday)
+    val today = LocalDate.now()
+    LiveWatch(health, connected && day == today)
     var editing by rememberSaveable { mutableStateOf(false) }
-
-    val dayExtras = extras?.takeIf { it.date == day }
-    val inputs = (dayExtras?.inputs ?: GoalInputs.EMPTY).let { if (isToday) it.withLive(live) else it }
-    val progress = inputs.progress(settings.dailyGoals)
 
     TabScreen {
         item(key = "header") {
@@ -90,24 +95,48 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
                 TabHeader(
                     title = dayTitle(day),
                     subtitle = syncLine(sync, connected),
-                    trailing = { BandButton(vm.battery, connected) { navigator.select(Tab.BAND) } },
+                    trailing = { BandButton(battery, connected) { navigator.select(Tab.BAND) } },
                 )
                 Spacer14()
                 WeekStrip(strip, day, settings.dailyGoals, live) { health.shiftDay(ChronoUnit.DAYS.between(day, it)) }
                 ConnectionBanner(Modifier.padding(top = 14.dp))
             }
         }
-        item(key = "goals") {
-            GoalCard(progress, goalHeadline(progress, isToday, inputs.hasData || live != null), onEdit = { editing = true })
-        }
-        val d = data?.takeIf { it.date == day }
-        when {
-            d == null -> Unit
-            !d.hasData && live == null && dayExtras?.night == null -> item(key = "empty") { EmptyDay() }
-            else -> healthTiles(d, dayExtras, live, isToday, connected, vm)
+        item(key = "days") {
+            // A fresh pager should the tab stay open past midnight, so its last page is always today.
+            key(today) {
+                val pager = rememberPagerState(initialPage = Period.DAY.pageOf(health.day.value, today)) { Period.DAY.pages }
+                SyncDayPager(pager, day, today) { d -> health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d)) }
+                HorizontalPager(pager, Modifier.fillMaxWidth().fullBleed(16.dp), key = { it }, verticalAlignment = Alignment.Top) { page ->
+                    val date = Period.DAY.startAt(page, today)
+                    val isToday = date == today
+                    val d = kept(data?.takeIf { it.date == date })
+                    val dayExtras = kept(extras?.takeIf { it.date == date })
+                    val dayLive = live.takeIf { isToday }
+                    // Until the day's extras load, the strip already knows its goal inputs.
+                    val stored = dayExtras?.inputs ?: strip?.firstOrNull { it.date == date }?.inputs ?: GoalInputs.EMPTY
+                    val inputs = if (isToday) stored.withLive(dayLive) else stored
+                    val progress = inputs.progress(settings.dailyGoals)
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GoalCard(progress, goalHeadline(progress, isToday, inputs.hasData || dayLive != null), onEdit = { editing = true })
+                        when {
+                            d == null -> Unit
+                            !d.hasData && dayLive == null && dayExtras?.night == null -> EmptyDay()
+                            else -> HealthTiles(d, dayExtras, dayLive, isToday, connected, vm)
+                        }
+                    }
+                }
+            }
         }
     }
     if (editing) DailyGoalsSheet(vm, onDismiss = { editing = false })
+}
+
+/** Lets the pager run to the screen edges past the list's [gutter], so pages slide in from the edge. */
+private fun Modifier.fullBleed(gutter: Dp) = layout { measurable, constraints ->
+    val extra = gutter.roundToPx() * 2
+    val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra))
+    layout(placeable.width - extra, placeable.height) { placeable.place(-gutter.roundToPx(), 0) }
 }
 
 @Composable

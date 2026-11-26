@@ -1,6 +1,20 @@
 package club.touchtech.openmemeband.ui.today
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,7 +66,8 @@ import club.touchtech.openmemeband.protocol.features.SpO2Settings
 import club.touchtech.openmemeband.protocol.features.StressSettings
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbShapes
-import club.touchtech.openmemeband.ui.components.PushedScreen
+import club.touchtech.openmemeband.ui.components.OmbTopBar
+import club.touchtech.openmemeband.ui.components.Segmented
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.health.DayData
@@ -86,9 +101,17 @@ private class DetailContext(
     val nowHour: Int? get() = if (isToday) LocalTime.now().hour else null
 }
 
-/** One health metric for one day, opened from a Today tile. The arrows step through days. */
+/**
+ * One health metric, opened from a Today tile: a day, a week or a month of it. Swipe or use the
+ * arrows to step through periods; the last page is the one holding today.
+ */
 @Composable
-fun MetricDetailScreen(metric: Metric, health: HealthViewModel = viewModel(), vm: TodayViewModel = viewModel()) {
+fun MetricDetailScreen(
+    metric: Metric,
+    health: HealthViewModel = viewModel(),
+    vm: TodayViewModel = viewModel(),
+    periods: PeriodViewModel = viewModel(),
+) {
     val navigator = nav
     val link by vm.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
@@ -98,10 +121,10 @@ fun MetricDetailScreen(metric: Metric, health: HealthViewModel = viewModel(), vm
     val extras by vm.extras.collectAsStateWithLifecycle()
     val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
     LaunchedEffect(day) { vm.setDay(day) }
-    val isToday = day == LocalDate.now()
-    val wantsLive = metric == Metric.STEPS || metric == Metric.HEART_RATE || metric == Metric.CALORIES
-    LiveWatch(health, wantsLive && connected && isToday)
+    var period by rememberSaveable { mutableStateOf(Period.DAY) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    val today = LocalDate.now()
+    val firstDay = remember { Period.firstDayOfWeek() }
 
     val title = stringResource(
         when (metric) {
@@ -112,32 +135,121 @@ fun MetricDetailScreen(metric: Metric, health: HealthViewModel = viewModel(), vm
             Metric.CALORIES -> R.string.today_calories
         },
     )
-    val what = when (metric) {
-        Metric.STEPS -> if (isToday) stringResource(R.string.today_sub_steps_live) else null
-        Metric.HEART_RATE -> if (isToday && connected) stringResource(R.string.today_sub_heart_live) else null
-        Metric.STRESS_ENERGY -> stringResource(R.string.today_sub_stress)
-        Metric.SPO2 -> stringResource(R.string.today_spo2)
-        Metric.CALORIES -> stringResource(R.string.today_sub_calories)
+    val openDay: (LocalDate) -> Unit = { d ->
+        health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d))
+        period = Period.DAY
     }
-    val subtitle = what?.let { stringResource(R.string.today_sub, dayName(day), it) } ?: dayName(day)
 
-    PushedScreen(
-        title = title,
-        onBack = { navigator.back() },
-        subtitle = subtitle,
-        actions = { DayArrows(isToday) { health.shiftDay(it) } },
-    ) {
-        val d = data?.takeIf { it.date == day } ?: return@PushedScreen
-        val ctx = DetailContext(day, isToday, d, extras?.takeIf { it.date == day }, live.takeIf { isToday }, vm, bandSettings)
-        when (metric) {
-            Metric.STEPS -> stepsDetail(ctx)
-            Metric.HEART_RATE -> heartDetail(ctx)
-            Metric.STRESS_ENERGY -> stressDetail(ctx)
-            Metric.SPO2 -> spo2Detail(ctx)
-            Metric.CALORIES -> caloriesDetail(ctx, onEditGoals = { editing = true })
+    Column(Modifier.fillMaxSize().background(Omb.colors.surface).windowInsetsPadding(WindowInsets.statusBars)) {
+        // A fresh pager per period (and per day, should the screen stay open past midnight).
+        key(period, today) {
+            val pager = rememberPagerState(initialPage = period.pageOf(health.day.value, today, firstDay)) { period.pages }
+            val scope = rememberCoroutineScope()
+            val shown = period.startAt(pager.currentPage, today, firstDay)
+            val holdsToday = !today.isBefore(shown) && !today.isAfter(period.endOf(shown))
+            if (period == Period.DAY) SyncDayPager(pager, day, today) { d -> health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d)) }
+            val wantsLive = metric == Metric.STEPS || metric == Metric.HEART_RATE || metric == Metric.CALORIES
+            LiveWatch(health, wantsLive && connected && holdsToday)
+
+            OmbTopBar(
+                title = title,
+                onBack = { navigator.back() },
+                subtitle = periodSubtitle(metric, period, shown, connected),
+                actions = {
+                    PeriodArrows(period, canPrevious = pager.currentPage > 0, canNext = pager.currentPage < period.last) { step ->
+                        if (period == Period.DAY) {
+                            health.shiftDay(step.toLong())
+                        } else {
+                            scope.launch { pager.animateScrollToPage((pager.currentPage + step).coerceIn(0, period.last)) }
+                        }
+                    }
+                },
+            )
+            Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+                Segmented(
+                    options = listOf(
+                        Period.DAY to stringResource(R.string.today_period_day),
+                        Period.WEEK to stringResource(R.string.today_period_week),
+                        Period.MONTH to stringResource(R.string.today_period_month),
+                    ),
+                    selected = period,
+                    onSelect = { period = it },
+                )
+            }
+            HorizontalPager(pager, Modifier.fillMaxWidth().weight(1f), key = { it }, verticalAlignment = Alignment.Top) { page ->
+                val start = period.startAt(page, today, firstDay)
+                if (period == Period.DAY) {
+                    val d = kept(data?.takeIf { it.date == start })
+                    val ex = kept(extras?.takeIf { it.date == start })
+                    DetailList {
+                        if (d == null) return@DetailList
+                        val isToday = start == today
+                        val ctx = DetailContext(start, isToday, d, ex, live.takeIf { isToday }, vm, bandSettings)
+                        when (metric) {
+                            Metric.STEPS -> stepsDetail(ctx)
+                            Metric.HEART_RATE -> heartDetail(ctx)
+                            Metric.STRESS_ENERGY -> stressDetail(ctx)
+                            Metric.SPO2 -> spo2Detail(ctx)
+                            Metric.CALORIES -> caloriesDetail(ctx, onEditGoals = { editing = true })
+                        }
+                    }
+                } else {
+                    val flow = remember(period, start) { periods.data(period, start) }
+                    val initial = remember(period, start) { periods.cached(period, start) }
+                    val pd by flow.collectAsStateWithLifecycle(initial)
+                    DetailList {
+                        val p = pd ?: return@DetailList
+                        val x = PeriodContext(p, today, day, live, vm, openDay)
+                        when (metric) {
+                            Metric.STEPS -> stepsPeriod(x)
+                            Metric.HEART_RATE -> heartPeriod(x)
+                            Metric.STRESS_ENERGY -> stressPeriod(x)
+                            Metric.SPO2 -> spo2Period(x)
+                            Metric.CALORIES -> caloriesPeriod(x)
+                        }
+                    }
+                }
+            }
         }
     }
     if (editing) DailyGoalsSheet(vm, onDismiss = { editing = false })
+}
+
+/** One page of a detail screen: the 16 dp gutter of a pushed screen, clear of the navigation bar. */
+@Composable
+private fun DetailList(content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        content()
+        item(key = "nav-bar") { Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) }
+    }
+}
+
+/** "Today · updates live", "This week · 24–30 Nov", "October 2026". */
+@Composable
+private fun periodSubtitle(metric: Metric, period: Period, start: LocalDate, connected: Boolean): String {
+    val today = LocalDate.now()
+    return when (period) {
+        Period.DAY -> {
+            val isToday = start == today
+            val what = when (metric) {
+                Metric.STEPS -> if (isToday) stringResource(R.string.today_sub_steps_live) else null
+                Metric.HEART_RATE -> if (isToday && connected) stringResource(R.string.today_sub_heart_live) else null
+                Metric.STRESS_ENERGY -> stringResource(R.string.today_sub_stress)
+                Metric.SPO2 -> stringResource(R.string.today_spo2)
+                Metric.CALORIES -> stringResource(R.string.today_sub_calories)
+            }
+            what?.let { stringResource(R.string.today_sub, dayName(start), it) } ?: dayName(start)
+        }
+        Period.WEEK -> {
+            val range = dateRange(start, period.endOf(start))
+            if (period.startOf(today) == start) stringResource(R.string.today_sub, stringResource(R.string.today_this_week), range) else range
+        }
+        Period.MONTH -> if (period.startOf(today) == start) stringResource(R.string.today_this_month) else monthName(start)
+    }
 }
 
 // ------------------------------------------------------------------ Steps
@@ -206,7 +318,7 @@ private fun LazyListScope.stepsDetail(x: DetailContext) {
 
 /** "8,412 of 10,000 steps": the big figure with its goal beside it. */
 @Composable
-private fun FigureOf(figure: String, of: String, color: Color, size: Int = 56) {
+internal fun FigureOf(figure: String, of: String, color: Color, size: Int = 56) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(figure, style = OmbType.figureXL.copy(fontSize = size.sp, letterSpacing = (-size / 28f).sp), color = color, maxLines = 1)
         Text(of, style = Omb.text.cardTitle.copy(fontWeight = FontWeight.Bold), color = color, modifier = Modifier.padding(bottom = 8.dp))
@@ -315,7 +427,7 @@ private fun LivePill() {
 }
 
 @Composable
-private fun HeroStat(label: String, value: String?, modifier: Modifier) {
+internal fun HeroStat(label: String, value: String?, modifier: Modifier) {
     val c = Omb.colors
     Column(modifier.fillMaxHeight().clip(RoundedCornerShape(18.dp)).background(c.surface.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 10.dp)) {
         Text(label, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.onRoseContainer, maxLines = 1)
@@ -400,7 +512,7 @@ private fun heartSettingsLine(s: HeartRateSettings?): String {
 
 // ------------------------------------------------------------------ Stress and energy
 
-private enum class StressBand(val label: Int) {
+internal enum class StressBand(val label: Int) {
     RELAXED(R.string.today_stress_relaxed_cap),
     NORMAL(R.string.today_stress_normal_cap),
     MEDIUM(R.string.today_stress_medium_cap),
@@ -418,7 +530,7 @@ private enum class StressBand(val label: Int) {
 }
 
 @Composable
-private fun StressBand.color(): Color = when (this) {
+internal fun StressBand.color(): Color = when (this) {
     StressBand.RELAXED -> Omb.colors.mintContainer
     StressBand.NORMAL -> Omb.colors.sunContainer
     StressBand.MEDIUM -> Omb.colors.roseContainer
@@ -479,7 +591,7 @@ private fun LazyListScope.stressDetail(x: DetailContext) {
 }
 
 @Composable
-private fun HeroTile(bg: Color, fg: Color, icon: Int, label: String, value: String, meta: String, end: Boolean, modifier: Modifier) {
+internal fun HeroTile(bg: Color, fg: Color, icon: Int, label: String, value: String, meta: String, end: Boolean, modifier: Modifier) {
     Column(
         modifier.clip(OmbShapes.group).background(bg).padding(18.dp),
         horizontalAlignment = if (end) Alignment.End else Alignment.Start,
@@ -752,7 +864,7 @@ private fun CaloriesHero(active: Int, total: Int?, x: DetailContext) {
 }
 
 @Composable
-private fun InverseStat(label: String, value: String, end: Boolean, modifier: Modifier) {
+internal fun InverseStat(label: String, value: String, end: Boolean, modifier: Modifier) {
     val c = Omb.colors
     Column(
         modifier.fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(c.onPrimary.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 10.dp),

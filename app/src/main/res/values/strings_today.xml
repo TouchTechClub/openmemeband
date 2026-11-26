@@ -21,14 +21,12 @@
     <string name="today_goal_workout">Workout</string>
     <string name="today_goal_steps">Steps</string>
     <string name="today_goal_standing">Standing</string>
-    <string name="today_goal_moving">Moving</string>
     <string name="today_goal_distance">Distance</string>
     <string name="today_unit_calories">Active kcal</string>
     <string name="today_unit_sleep">Hours asleep</string>
     <string name="today_unit_workout">Sessions</string>
     <string name="today_unit_steps">Steps a day</string>
     <string name="today_unit_standing">Hours with some standing</string>
-    <string name="today_unit_moving">Minutes on the move</string>
     <string name="today_unit_distance">Kilometres</string>
     <string name="today_of_kcal">of %1$s kcal</string>
     <string name="today_of_hours">of %1$d h</string>
@@ -37,7 +35,6 @@
         <item quantity="other">of %d sessions</item>
     </plurals>
     <string name="today_of_steps">of %1$s steps</string>
-    <string name="today_of_minutes">of %1$d min</string>
     <string name="today_of_km">of %1$d km</string>
     <string name="today_headline_no_goals">Pick up to three daily goals to fill this card.</string>
     <string name="today_headline_nothing_yet">Nothing counted yet today. Your band will fill this in.</string>
@@ -49,7 +46,6 @@
     <string name="today_done_workout">Workout done.</string>
     <string name="today_done_steps">Steps done.</string>
     <string name="today_done_standing">Stood enough.</string>
-    <string name="today_done_moving">Moved enough.</string>
     <string name="today_done_distance">Distance covered.</string>
     <string name="today_left_calories">%1$s kcal left to burn.</string>
     <string name="today_left_sleep">%1$s short on sleep.</string>
@@ -63,7 +59,6 @@
         <item quantity="one">%d more hour of standing.</item>
         <item quantity="other">%d more hours of standing.</item>
     </plurals>
-    <string name="today_left_moving">%1$d minutes of moving to go.</string>
     <string name="today_left_distance">%1$s km to go.</string>
 
     <!-- Tiles -->
@@ -94,7 +89,7 @@
     <string name="today_goals_add">Add a goal</string>
     <string name="today_goals_swap">Swap in instead</string>
     <string name="today_goals_send">Send goals to the band</string>
-    <string name="today_goals_send_sub">Steps, calories, standing and moving goals</string>
+    <string name="today_goals_send_sub">Steps, calories and standing goals</string>
     <string name="today_goals_send_no_profile">Set up your profile in Settings first</string>
     <string name="today_goals_buzz">Buzz when a goal is reached</string>
     <string name="today_goals_buzz_sub">The band vibrates when you hit a goal</string>
@@ -186,4 +181,38 @@
     <string name="today_everyday_movement_sub">Walking, stairs, standing</string>
     <string name="today_calorie_goal">Calorie goal · %1$s active kcal</string>
     <string name="today_calorie_goal_sub">Change it in Daily goals</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">Day</string>
+    <string name="today_period_week">Week</string>
+    <string name="today_period_month">Month</string>
+    <string name="today_prev_week">Previous week</string>
+    <string name="today_next_week">Next week</string>
+    <string name="today_prev_month">Previous month</string>
+    <string name="today_next_month">Next month</string>
+    <string name="today_this_month">This month</string>
+    <string name="today_date_range">%1$s – %2$s</string>
+    <string name="today_day_range">%1$s–%2$s</string>
+    <string name="today_no_data_week">Nothing for this week</string>
+    <string name="today_no_data_month">Nothing for this month</string>
+    <string name="today_each_day">Each day</string>
+    <string name="today_day_by_day">Day by day</string>
+    <string name="today_avg_a_day">Average a day</string>
+    <string name="today_goal_met">Goal met</string>
+    <string name="today_days_of">%1$d of %2$d days</string>
+    <string name="today_goal_value">Goal %1$s</string>
+    <string name="today_goal_kcal">Goal %1$s kcal</string>
+    <string name="today_best_day">Best day · %1$s</string>
+    <string name="today_steps_lower">steps</string>
+    <string name="today_steps_per_day">Steps per day</string>
+    <string name="today_bpm_resting_avg">bpm resting, on average</string>
+    <string name="today_bpm_avg">bpm on average</string>
+    <string name="today_hr_per_day">Heart rate per day</string>
+    <string name="today_hr_day_sub">Resting %1$s · average %2$s</string>
+    <string name="today_calmest_day">Calmest day</string>
+    <string name="today_stress_per_day">Stress per day</string>
+    <string name="today_spo2_per_day">Blood oxygen per day</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">Lowest %1$d%%</string>
+    <string name="today_kcal_active">active kcal</string>
+    <string name="today_kcal_per_day">Active calories per day</string>
 </resources>
