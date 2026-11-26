@@ -252,7 +252,6 @@ private fun dailyGoalsSummary(goals: List<DailyGoal>): String {
             GoalKind.WORKOUT -> pluralStringResource(R.plurals.settings_goal_workouts, g.target, g.target)
             GoalKind.STEPS -> stringResource(R.string.settings_goal_steps, "%,d".format(g.target))
             GoalKind.STANDING -> stringResource(R.string.settings_goal_standing, g.target)
-            GoalKind.MOVING -> stringResource(R.string.settings_goal_moving, g.target)
             GoalKind.DISTANCE -> stringResource(R.string.settings_goal_distance, g.target)
         }
     }

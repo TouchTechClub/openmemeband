@@ -199,7 +199,6 @@ internal fun GoalKind.icon(): Int = when (this) {
     GoalKind.WORKOUT -> R.drawable.ic_directions_run
     GoalKind.STEPS -> R.drawable.ic_directions_walk
     GoalKind.STANDING -> R.drawable.ic_accessibility
-    GoalKind.MOVING -> R.drawable.ic_timer
     GoalKind.DISTANCE -> R.drawable.ic_straighten
 }
 
@@ -209,7 +208,6 @@ private fun GoalKind.label(): Int = when (this) {
     GoalKind.WORKOUT -> R.string.trends_goal_workout
     GoalKind.STEPS -> R.string.trends_goal_steps
     GoalKind.STANDING -> R.string.trends_goal_standing
-    GoalKind.MOVING -> R.string.trends_goal_moving
     GoalKind.DISTANCE -> R.string.trends_goal_distance
 }
 
@@ -219,7 +217,6 @@ private fun GoalKind.inSentence(): Int = when (this) {
     GoalKind.WORKOUT -> R.string.trends_goal_in_workout
     GoalKind.STEPS -> R.string.trends_goal_in_steps
     GoalKind.STANDING -> R.string.trends_goal_in_standing
-    GoalKind.MOVING -> R.string.trends_goal_in_moving
     GoalKind.DISTANCE -> R.string.trends_goal_in_distance
 }
 

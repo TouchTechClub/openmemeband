@@ -146,12 +146,6 @@ class BandService : Service() {
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val stop = PendingIntent.getService(
-            this,
-            1,
-            Intent(this, BandService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
         if (locationMode) {
             // Lending GPS to a band workout: say so, and only offer to open the app.
             return Notification.Builder(this, CHANNEL_ID)
@@ -208,7 +202,6 @@ class BandService : Service() {
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_SERVICE)
             .addAction(Notification.Action.Builder(null, getString(R.string.band_notif_hide), hide).build())
-            .addAction(Notification.Action.Builder(null, getString(R.string.conn_disconnect), stop).build())
             .build()
     }
 

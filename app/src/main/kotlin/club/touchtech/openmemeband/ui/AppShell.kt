@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,6 +102,7 @@ fun AppShell(startOnSetup: Boolean) {
         initialised[0] = true
     }
     val snackbar = remember { SnackbarHostState() }
+    val saveable = rememberSaveableStateHolder()
     SnackbarBridge(snackbar)
     BackHandler(enabled = navigator.stack.isNotEmpty()) { navigator.back() }
 
@@ -113,22 +115,40 @@ fun AppShell(startOnSetup: Boolean) {
                     if (navigator.setupRoot) {
                         SetupFlowScreen(asRoot = true)
                     } else {
-                        when (navigator.tab) {
-                            Tab.TODAY -> TodayTab()
-                            Tab.TRENDS -> TrendsTab()
-                            Tab.WORKOUTS -> WorkoutsTab()
-                            Tab.BAND -> BandTab()
+                        // Each tab keeps its saveable state (scroll position, expanded rows) when you switch away.
+                        val tab = navigator.tab
+                        saveable.SaveableStateProvider("tab:${tab.name}") {
+                            when (tab) {
+                                Tab.TODAY -> TodayTab()
+                                Tab.TRENDS -> TrendsTab()
+                                Tab.WORKOUTS -> WorkoutsTab()
+                                Tab.BAND -> BandTab()
+                            }
                         }
                     }
                 }
                 if (!navigator.setupRoot) BottomBar(navigator.tab) { navigator.select(it) }
             }
+            val depth = navigator.stack.size
             AnimatedContent(
-                targetState = top,
+                targetState = top?.let { depth to it },
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 label = "pushed",
-            ) { route ->
-                if (route != null) Box(Modifier.fillMaxSize().background(Omb.colors.surface)) { RouteScreen(route) }
+            ) { entry ->
+                if (entry != null) {
+                    // Keyed by stack position, so a screen you come back to keeps its scroll position.
+                    saveable.SaveableStateProvider("route:${entry.first}:${entry.second}") {
+                        Box(Modifier.fillMaxSize().background(Omb.colors.surface)) { RouteScreen(entry.second) }
+                    }
+                }
+            }
+            // Forget the saved state of screens that were popped, so reopening one starts fresh.
+            val live = navigator.stack.mapIndexed { i, r -> "route:${i + 1}:$r" }.toSet()
+            val seen = remember { mutableSetOf<String>() }
+            LaunchedEffect(live) {
+                (seen - live).forEach { saveable.removeState(it) }
+                seen.clear()
+                seen.addAll(live)
             }
             SnackbarHost(
                 snackbar,

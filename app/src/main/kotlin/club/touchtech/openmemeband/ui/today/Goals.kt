@@ -25,8 +25,6 @@ data class GoalInputs(
     val workouts: Int,
     val steps: Int?,
     val standingHours: Int?,
-    /** Approximated from per-minute steps; see [TodayViewModel]. */
-    val movingMin: Int?,
     val distanceM: Int?,
 ) {
     val hasData: Boolean
@@ -39,7 +37,6 @@ data class GoalInputs(
         GoalKind.WORKOUT -> workouts.toDouble()
         GoalKind.STEPS -> (steps ?: 0).toDouble()
         GoalKind.STANDING -> (standingHours ?: 0).toDouble()
-        GoalKind.MOVING -> (movingMin ?: 0).toDouble()
         GoalKind.DISTANCE -> (distanceM ?: 0) / 1000.0
     }
 
@@ -56,7 +53,7 @@ data class GoalInputs(
     fun progress(goals: List<DailyGoal>): List<GoalProgress> = goals.map { GoalProgress(it, value(it.kind)) }
 
     companion object {
-        val EMPTY = GoalInputs(null, null, 0, null, null, null, null)
+        val EMPTY = GoalInputs(null, null, 0, null, null, null)
     }
 }
 
@@ -78,7 +75,6 @@ val GoalKind.label: Int
         GoalKind.WORKOUT -> R.string.today_goal_workout
         GoalKind.STEPS -> R.string.today_goal_steps
         GoalKind.STANDING -> R.string.today_goal_standing
-        GoalKind.MOVING -> R.string.today_goal_moving
         GoalKind.DISTANCE -> R.string.today_goal_distance
     }
 
@@ -91,7 +87,6 @@ val GoalKind.unitLabel: Int
         GoalKind.WORKOUT -> R.string.today_unit_workout
         GoalKind.STEPS -> R.string.today_unit_steps
         GoalKind.STANDING -> R.string.today_unit_standing
-        GoalKind.MOVING -> R.string.today_unit_moving
         GoalKind.DISTANCE -> R.string.today_unit_distance
     }
 
@@ -103,7 +98,6 @@ val GoalKind.icon: Int
         GoalKind.WORKOUT -> R.drawable.ic_directions_run
         GoalKind.STEPS -> R.drawable.ic_directions_walk
         GoalKind.STANDING -> R.drawable.ic_accessibility
-        GoalKind.MOVING -> R.drawable.ic_timer
         GoalKind.DISTANCE -> R.drawable.ic_straighten
     }
 
@@ -112,7 +106,7 @@ val GoalKind.icon: Int
 fun GoalKind.discColors(): Pair<Color, Color> {
     val c = Omb.colors
     return when (this) {
-        GoalKind.CALORIES, GoalKind.MOVING -> c.roseContainer to c.onRoseContainer
+        GoalKind.CALORIES -> c.roseContainer to c.onRoseContainer
         GoalKind.SLEEP, GoalKind.DISTANCE -> c.primaryContainer to c.onPrimaryContainer
         GoalKind.WORKOUT -> c.sunContainer to c.onSunContainer
         GoalKind.STEPS, GoalKind.STANDING -> c.mintContainer to c.onMintContainer
@@ -139,7 +133,6 @@ fun goalOf(goal: DailyGoal): String {
         GoalKind.WORKOUT -> pluralStringResource(R.plurals.today_of_sessions, t, t)
         GoalKind.STEPS -> stringResource(R.string.today_of_steps, formatInt(t))
         GoalKind.STANDING -> stringResource(R.string.today_of_hours, t)
-        GoalKind.MOVING -> stringResource(R.string.today_of_minutes, t)
         GoalKind.DISTANCE -> stringResource(R.string.today_of_km, t)
     }
 }
@@ -168,7 +161,6 @@ private fun doneLine(kind: GoalKind): String = stringResource(
         GoalKind.WORKOUT -> R.string.today_done_workout
         GoalKind.STEPS -> R.string.today_done_steps
         GoalKind.STANDING -> R.string.today_done_standing
-        GoalKind.MOVING -> R.string.today_done_moving
         GoalKind.DISTANCE -> R.string.today_done_distance
     },
 )
@@ -186,7 +178,6 @@ private fun leftLine(p: GoalProgress): String {
         }
         GoalKind.STEPS -> stringResource(R.string.today_left_steps, formatInt(ceil(left).toInt()))
         GoalKind.STANDING -> pluralStringResource(R.plurals.today_left_standing, ceil(left).toInt(), ceil(left).toInt())
-        GoalKind.MOVING -> stringResource(R.string.today_left_moving, ceil(left).toInt())
         GoalKind.DISTANCE -> stringResource(R.string.today_left_distance, "%.1f".format(LocalConfiguration.current.locales[0], left))
     }
 }

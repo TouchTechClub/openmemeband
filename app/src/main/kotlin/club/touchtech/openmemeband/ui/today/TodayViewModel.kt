@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.DailyGoal
@@ -62,12 +63,11 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
 
-    /** The link, with the last battery level seen while connected kept for when it isn't. */
-    val link: StateFlow<LinkState> = application.bandManager.link.onEach { l ->
-        (l as? LinkState.Connected)?.battery?.let { lastBattery = it.levelPercent }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, application.bandManager.link.value)
+    val link: StateFlow<LinkState> = application.bandManager.link
+    private val lastSeen = application.lastSeen.value
 
-    val battery: Int? get() = ((link.value as? LinkState.Connected)?.battery?.levelPercent) ?: lastBattery
+    /** Live battery while connected, else the last level seen (kept across restarts). */
+    val battery: Int? get() = ((link.value as? LinkState.Connected)?.battery?.levelPercent) ?: lastSeen.value.battery
 
     private val _day = MutableStateFlow(LocalDate.now())
 
@@ -94,7 +94,6 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
             GoalKind.STEPS -> p?.goalSteps
             GoalKind.CALORIES -> p?.goalCalories
             GoalKind.STANDING -> p?.goalStandingHours
-            GoalKind.MOVING -> p?.goalMovingMinutes
             else -> null
         } ?: DailyGoal.defaultTarget(kind)
     }
@@ -137,7 +136,6 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
             goalSteps = t(GoalKind.STEPS) ?: goalSteps,
             goalCalories = t(GoalKind.CALORIES) ?: goalCalories,
             goalStandingHours = t(GoalKind.STANDING) ?: goalStandingHours,
-            goalMovingMinutes = t(GoalKind.MOVING) ?: goalMovingMinutes,
         )
     }
 
@@ -170,7 +168,6 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
             workouts = workouts.count { it.start in s until e },
             steps = listOfNotNull(sumOf { it.steps }, summary?.steps).maxOrNull(),
             standingHours = summary?.standingHours,
-            movingMin = minutes.takeIf { it.isNotEmpty() }?.count { (it.steps ?: 0) >= MOVING_STEPS_PER_MINUTE },
             distanceM = sumOf { it.distance },
         )
     }
@@ -214,13 +211,6 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     companion object {
-        /** Minutes with at least this many steps count as "moving" (a brisk walk is ~100). */
-        const val MOVING_STEPS_PER_MINUTE = 60
-
-        /** Kept across screens for the band button while disconnected (never persisted). */
-        @Volatile
-        private var lastBattery: Int? = null
-
         fun asleep(s: HealthStore.Sleep): Int =
             listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
 

@@ -1,0 +1,85 @@
+package club.touchtech.openmemeband.data
+
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+/** What the UI shows about the band while it isn't connected: the last values seen, kept across restarts. */
+data class LastSeen(
+    val model: String? = null,
+    val firmware: String? = null,
+    /** "…7K2F": only the serial's last four characters are ever stored. */
+    val serialTail: String? = null,
+    val battery: Int? = null,
+    val charging: Boolean? = null,
+    val batteryAt: Long? = null,
+)
+
+/**
+ * Remembers the band's model, firmware, serial tail and battery from every connection, app-wide,
+ * in a small private preferences file. Started once from the Application.
+ */
+class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
+    private val prefs = context.getSharedPreferences("band_card", Context.MODE_PRIVATE)
+    private val _value = MutableStateFlow(read())
+    val value: StateFlow<LastSeen> = _value.asStateFlow()
+
+    init {
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            var previous: LinkState? = null
+            link.collect { state ->
+                if (state is LinkState.Connected) remember(state)
+                // The battery we last read was current until the link dropped.
+                if (previous is LinkState.Connected && state !is LinkState.Connected) remember(previous as LinkState.Connected)
+                previous = state
+            }
+        }
+    }
+
+    private fun remember(state: LinkState.Connected) {
+        val old = _value.value
+        val new = old.copy(
+            model = state.info?.model ?: old.model,
+            firmware = state.info?.firmware ?: old.firmware,
+            serialTail = state.info?.serialNumber?.let(::serialTail) ?: old.serialTail,
+            battery = state.battery?.levelPercent ?: old.battery,
+            charging = state.battery?.charging ?: old.charging,
+            batteryAt = if (state.battery != null) System.currentTimeMillis() else old.batteryAt,
+        )
+        if (new == old) return
+        _value.value = new
+        prefs.edit()
+            .putString(K_MODEL, new.model)
+            .putString(K_FIRMWARE, new.firmware)
+            .putString(K_SERIAL, new.serialTail)
+            .putInt(K_BATTERY, new.battery ?: -1)
+            .putInt(K_CHARGING, when (new.charging) { true -> 1; false -> 0; null -> -1 })
+            .putLong(K_BATTERY_AT, new.batteryAt ?: 0L)
+            .apply()
+    }
+
+    private fun read() = LastSeen(
+        model = prefs.getString(K_MODEL, null),
+        firmware = prefs.getString(K_FIRMWARE, null),
+        serialTail = prefs.getString(K_SERIAL, null),
+        battery = prefs.getInt(K_BATTERY, -1).takeIf { it >= 0 },
+        charging = when (prefs.getInt(K_CHARGING, -1)) { 1 -> true; 0 -> false; else -> null },
+        batteryAt = prefs.getLong(K_BATTERY_AT, 0L).takeIf { it > 0 },
+    )
+
+    private companion object {
+        const val K_MODEL = "model"
+        const val K_FIRMWARE = "firmware"
+        const val K_SERIAL = "serial_tail"
+        const val K_BATTERY = "battery"
+        const val K_CHARGING = "charging"
+        const val K_BATTERY_AT = "battery_at"
+
+        fun serialTail(serial: String?): String? = serial?.trim()?.takeIf { it.length >= 4 }?.let { "…" + it.takeLast(4) }
+    }
+}

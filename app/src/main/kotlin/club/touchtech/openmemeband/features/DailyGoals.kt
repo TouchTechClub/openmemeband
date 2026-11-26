@@ -13,8 +13,6 @@ enum class GoalKind(val step: Int, val min: Int, val max: Int) {
     WORKOUT(step = 1, min = 1, max = 10),
     STEPS(step = 500, min = 1_000, max = 50_000),
     STANDING(step = 1, min = 1, max = 16),
-    /** Minutes moving. */
-    MOVING(step = 5, min = 5, max = 300),
     /** Kilometres. */
     DISTANCE(step = 1, min = 1, max = 50),
 }
@@ -32,7 +30,6 @@ data class DailyGoal(val kind: GoalKind, val target: Int) {
             GoalKind.WORKOUT -> 1
             GoalKind.STEPS -> 8_000
             GoalKind.STANDING -> 12
-            GoalKind.MOVING -> 30
             GoalKind.DISTANCE -> 5
         }
 

@@ -87,7 +87,6 @@ fun goalDays(goals: List<DailyGoal>, trends: Trends, extras: TrendExtras?): List
             GoalKind.DISTANCE -> trends.days.map { it.distanceM }
             GoalKind.WORKOUT -> ex?.workouts
             GoalKind.STANDING -> ex?.standingHours
-            GoalKind.MOVING -> null
         }
         val target = when (g.kind) {
             GoalKind.SLEEP -> g.target * 60

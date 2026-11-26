@@ -9,7 +9,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.AlarmBook
 import club.touchtech.openmemeband.features.City
@@ -97,23 +99,11 @@ abstract class BandScreenViewModel(application: Application) : AndroidViewModel(
     }
 }
 
-/** What the device card shows while the band isn't connected: the last values we saw. */
-data class LastSeen(
-    val model: String? = null,
-    val firmware: String? = null,
-    val serialTail: String? = null,
-    val battery: Int? = null,
-    val charging: Boolean? = null,
-    val batteryAt: Long? = null,
-)
-
 /** How the current run of connection attempts is going, for the errors sheet. */
 data class Attempts(val lastTriedAt: Long? = null, val count: Int = 0)
 
 /** The Band tab: device card, quick actions and the live subtitles of "On your band". */
 class BandTabViewModel(application: Application) : BandScreenViewModel(application) {
-    private val prefs = application.getSharedPreferences("band_card", Context.MODE_PRIVATE)
-
     val settings = hub.state
     val findingBand = hub.find.findingBand
     val phoneRinging = hub.find.phoneRinging
@@ -122,8 +112,8 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
 
-    private val _lastSeen = MutableStateFlow(readLastSeen())
-    val lastSeen: StateFlow<LastSeen> = _lastSeen.asStateFlow()
+    /** The last model, firmware and battery seen, kept across restarts (app-wide store). */
+    val lastSeen: StateFlow<LastSeen> = application.lastSeen.value
 
     private val _attempts = MutableStateFlow(Attempts())
     val attempts: StateFlow<Attempts> = _attempts.asStateFlow()
@@ -143,19 +133,12 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
 
     init {
         viewModelScope.launch {
-            var previous: LinkState? = null
             manager.link.collect { state ->
                 when (state) {
                     LinkState.Connecting -> _attempts.value = Attempts(System.currentTimeMillis(), _attempts.value.count + 1)
-                    is LinkState.Connected -> {
-                        _attempts.value = Attempts()
-                        remember(state)
-                    }
+                    is LinkState.Connected -> _attempts.value = Attempts()
                     else -> Unit
                 }
-                // The battery we last read was current until the link dropped.
-                if (previous is LinkState.Connected && state !is LinkState.Connected) (previous as LinkState.Connected).let(::remember)
-                previous = state
             }
         }
         viewModelScope.launch {
@@ -168,37 +151,6 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
         viewModelScope.launch { live.collect { if (it != null) last.value = it } }
         return last.asStateFlow()
     }
-
-    private fun remember(state: LinkState.Connected) {
-        val old = _lastSeen.value
-        val new = old.copy(
-            model = state.info?.model ?: old.model,
-            firmware = state.info?.firmware ?: old.firmware,
-            serialTail = state.info?.serialNumber?.let(::serialTail) ?: old.serialTail,
-            battery = state.battery?.levelPercent ?: old.battery,
-            charging = state.battery?.charging ?: old.charging,
-            batteryAt = if (state.battery != null) System.currentTimeMillis() else old.batteryAt,
-        )
-        if (new == old) return
-        _lastSeen.value = new
-        prefs.edit()
-            .putString(K_MODEL, new.model)
-            .putString(K_FIRMWARE, new.firmware)
-            .putString(K_SERIAL, new.serialTail)
-            .putInt(K_BATTERY, new.battery ?: -1)
-            .putInt(K_CHARGING, when (new.charging) { true -> 1; false -> 0; null -> -1 })
-            .putLong(K_BATTERY_AT, new.batteryAt ?: 0L)
-            .apply()
-    }
-
-    private fun readLastSeen() = LastSeen(
-        model = prefs.getString(K_MODEL, null),
-        firmware = prefs.getString(K_FIRMWARE, null),
-        serialTail = prefs.getString(K_SERIAL, null),
-        battery = prefs.getInt(K_BATTERY, -1).takeIf { it >= 0 },
-        charging = when (prefs.getInt(K_CHARGING, -1)) { 1 -> true; 0 -> false; else -> null },
-        batteryAt = prefs.getLong(K_BATTERY_AT, 0L).takeIf { it > 0 },
-    )
 
     fun findBand(start: Boolean) {
         if (!hub.find.findBand(start)) say(R.string.band_not_connected)
@@ -226,12 +178,6 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
 
     private companion object {
         const val TEST_ID = 1
-        const val K_MODEL = "model"
-        const val K_FIRMWARE = "firmware"
-        const val K_SERIAL = "serial_tail"
-        const val K_BATTERY = "battery"
-        const val K_CHARGING = "charging"
-        const val K_BATTERY_AT = "battery_at"
     }
 }
 
