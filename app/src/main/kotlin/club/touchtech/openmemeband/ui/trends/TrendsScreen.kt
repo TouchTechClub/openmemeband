@@ -10,13 +10,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -24,9 +32,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -38,7 +51,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -48,11 +60,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.Segmented
 import club.touchtech.openmemeband.ui.components.TabHeader
-import club.touchtech.openmemeband.ui.components.TabScreen
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
@@ -63,6 +76,7 @@ import club.touchtech.openmemeband.ui.nav.Metric
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -70,49 +84,86 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
+/** How far back the pager goes: about ten years of weeks or 30-day periods. */
+private fun pageCount(range: TrendRange) = if (range == TrendRange.WEEK) 520 else 120
+
+/**
+ * Week or month trends, one period per page: swipe right for earlier periods, left for later
+ * ones (or use the arrows). The latest page is the period ending today.
+ */
 @Composable
 fun TrendsTab() {
     val health: HealthViewModel = viewModel()
     val features: FeaturesViewModel = viewModel()
-    val vm: TrendsViewModel = viewModel()
-    val trends by health.trends.collectAsStateWithLifecycle()
     val sync by health.sync.collectAsStateWithLifecycle()
     val settings by features.settings.collectAsStateWithLifecycle()
-    val extras by vm.extras.collectAsStateWithLifecycle()
     val connected = bandConnected()
     LaunchedEffect(connected) { if (connected) health.syncIfStale() }
-    LaunchedEffect(trends?.range, trends?.end) { trends?.let { vm.follow(it.range, it.end) } }
-    val navigator = nav
     val syncLine = syncText(sync, lower = true)
     val week = stringResource(R.string.h_trend_week)
     val month = stringResource(R.string.h_trend_month)
+    var range by rememberSaveable { mutableStateOf(TrendRange.WEEK) }
+    val today = LocalDate.now()
+    val goals = settings.dailyGoals
+    val stepGoal = goals.firstOrNull { it.kind == GoalKind.STEPS }?.target ?: settings.profile?.goalSteps ?: 8_000
 
-    TabScreen {
-        item(key = "header") {
+    Column(Modifier.fillMaxSize().background(Omb.colors.surface).windowInsetsPadding(WindowInsets.statusBars)) {
+        Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) {
             TabHeader(stringResource(R.string.tab_trends), subtitle = null) {
-                Segmented(
-                    options = listOf(TrendRange.WEEK to week, TrendRange.MONTH to month),
-                    selected = trends?.range ?: TrendRange.WEEK,
-                    onSelect = { if (it != trends?.range) health.setTrendRange(it) },
+                Segmented(options = listOf(TrendRange.WEEK to week, TrendRange.MONTH to month), selected = range, onSelect = { range = it })
+            }
+        }
+        // A new range starts again on the period ending today.
+        key(range) {
+            val count = pageCount(range)
+            val pager = rememberPagerState(initialPage = count - 1) { count }
+            val scope = rememberCoroutineScope()
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = 1,
+                verticalAlignment = Alignment.Top,
+            ) { p ->
+                val back = count - 1 - p
+                TrendsPage(
+                    range = range,
+                    end = today.minusDays(back.toLong() * range.days),
+                    back = back,
+                    syncLine = syncLine,
+                    goals = goals,
+                    stepGoal = stepGoal,
+                    onShift = { d -> scope.launch { pager.animateScrollToPage((p + d).coerceIn(0, count - 1)) } },
                 )
             }
         }
-        val t = trends ?: return@TabScreen
-        item(key = "period") { PeriodRow(t, syncLine, onShift = health::shiftTrends) }
+    }
+}
+
+@Composable
+private fun TrendsPage(range: TrendRange, end: LocalDate, back: Int, syncLine: String, goals: List<DailyGoal>, stepGoal: Int, onShift: (Int) -> Unit) {
+    val vm: TrendsViewModel = viewModel()
+    val navigator = nav
+    val data by remember(range, end) { vm.page(range, end) }.collectAsStateWithLifecycle()
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "period") { PeriodRow(range, end, back, syncLine, onShift) }
+        val page = data ?: return@LazyColumn
+        val t = page.trends
         val empty = t.days.all { it.steps == null && it.sleepMin == null && it.restingHr == null && it.avgStress == null && it.avgSpo2 == null && it.activeKcal == null }
         if (empty) {
             item(key = "empty") { EmptyCard() }
-            return@TabScreen
+            return@LazyColumn
         }
-        val goals = settings.dailyGoals
-        if (goals.isNotEmpty()) item(key = "goals") { GoalsCard(goalDays(goals, t, extras), t.range) }
+        if (goals.isNotEmpty()) item(key = "goals") { GoalsCard(goalDays(goals, page), t.range) }
         val sleepGoalH = goals.firstOrNull { it.kind == GoalKind.SLEEP }?.target ?: 8
-        item(key = "sleep") { SleepTrendCard(t, sleepGoalH) { navigator.push(Route.Sleep) } }
-        val stepGoal = goals.firstOrNull { it.kind == GoalKind.STEPS }?.target ?: settings.profile?.goalSteps ?: 8_000
+        item(key = "sleep") { SleepTrendCard(t, page.sleepScores, sleepGoalH) { navigator.push(Route.Sleep) } }
         item(key = "row1") {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StepsTile(t, stepGoal, Modifier.weight(1f)) { navigator.push(Route.MetricDetail(Metric.STEPS)) }
-                RestingTile(t, extras?.takeIf { it.matches(t) }?.previousRestingHr, Modifier.weight(1f)) { navigator.push(Route.MetricDetail(Metric.HEART_RATE)) }
+                RestingTile(t, page.previousRestingHr, Modifier.weight(1f)) { navigator.push(Route.MetricDetail(Metric.HEART_RATE)) }
             }
         }
         item(key = "row2") {
@@ -126,21 +177,21 @@ fun TrendsTab() {
 
 // ------------------------------------------------------------------ Period
 
+/** The period's dates and how far back it is, between arrows to the period before and after. */
 @Composable
-private fun PeriodRow(t: Trends, syncLine: String, onShift: (Int) -> Unit) {
+private fun PeriodRow(range: TrendRange, end: LocalDate, back: Int, syncLine: String, onShift: (Int) -> Unit) {
     val locale = uiLocale()
     val today = LocalDate.now()
-    val canNext = t.end.isBefore(today)
-    val back = ChronoUnit.DAYS.between(t.end, today).toInt()
+    val start = end.minusDays(range.days - 1L)
     val periodWhen = when {
-        back <= 0 -> stringResource(if (t.range == TrendRange.WEEK) R.string.trends_last_7_days else R.string.trends_last_30_days)
-        t.range == TrendRange.WEEK -> pluralStringResource(R.plurals.trends_weeks_back, back / 7, back / 7)
-        else -> stringResource(R.string.trends_days_back, back)
+        back <= 0 -> stringResource(if (range == TrendRange.WEEK) R.string.trends_last_7_days else R.string.trends_last_30_days)
+        range == TrendRange.WEEK -> pluralStringResource(R.plurals.trends_weeks_back, back, back)
+        else -> stringResource(R.string.trends_days_back, ChronoUnit.DAYS.between(end, today).toInt())
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundNav(R.drawable.ic_chevron_left, stringResource(R.string.trends_prev_period), enabled = true) { onShift(-1) }
+        RoundNav(R.drawable.ic_chevron_left, stringResource(R.string.trends_prev_period), enabled = back < pageCount(range) - 1) { onShift(-1) }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(periodLabel(t.start, t.end, today, locale), style = Omb.text.cardTitle.copy(fontSize = 17.sp), color = Omb.colors.text)
+            Text(periodLabel(start, end, today, locale), style = Omb.text.cardTitle.copy(fontSize = 17.sp), color = Omb.colors.text)
             Text(
                 stringResource(R.string.trends_period_sub, periodWhen, syncLine),
                 style = Omb.text.meta,
@@ -148,22 +199,7 @@ private fun PeriodRow(t: Trends, syncLine: String, onShift: (Int) -> Unit) {
                 textAlign = TextAlign.Center,
             )
         }
-        RoundNav(R.drawable.ic_chevron_right, stringResource(R.string.trends_next_period), enabled = canNext) { onShift(1) }
-    }
-}
-
-@Composable
-private fun RoundNav(@DrawableRes icon: Int, description: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(Omb.colors.surfaceContainer)
-            .clickable(enabled = enabled, role = Role.Button, onClickLabel = description, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.38f),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(icon), description, Modifier.size(22.dp), tint = Omb.colors.text)
+        RoundNav(R.drawable.ic_chevron_right, stringResource(R.string.trends_next_period), enabled = back > 0) { onShift(1) }
     }
 }
 
@@ -319,7 +355,7 @@ private fun GoalRow(row: GoalDays, range: TrendRange) {
 // ------------------------------------------------------------------ Sleep
 
 @Composable
-private fun SleepTrendCard(t: Trends, goalHours: Int, onClick: () -> Unit) {
+private fun SleepTrendCard(t: Trends, scores: List<NightScore?>, goalHours: Int, onClick: () -> Unit) {
     val c = Omb.colors
     val on = c.onPrimaryContainer
     val nights = t.days.count { it.sleepMin != null }
@@ -340,6 +376,11 @@ private fun SleepTrendCard(t: Trends, goalHours: Int, onClick: () -> Unit) {
                 val nightsText = pluralStringResource(R.plurals.trends_nights, nights, nights)
                 val deep = t.average { it.deepMin }
                 val rem = t.average { it.remMin }
+                val scored = scores.filterNotNull()
+                if (scored.isNotEmpty()) {
+                    val avg = Math.round(scored.map { it.value }.average()).toInt()
+                    SmallChip(stringResource(if (scored.any { it.estimated }) R.string.trends_score_chip_est else R.string.trends_score_chip, avg))
+                }
                 if (deep != null) SmallChip(stringResource(R.string.trends_deep_chip, hm(deep)))
                 SmallChip(if (rem != null) stringResource(R.string.trends_chip_join, stringResource(R.string.trends_rem_chip, hm(rem)), nightsText) else nightsText)
             }
