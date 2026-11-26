@@ -207,7 +207,15 @@ class FindAndSilent(
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_band)
             .setContentTitle(context.getString(R.string.find_phone_title))
-            .setContentText(context.getString(R.string.find_phone_text))
+            .setContentText(
+                context.getString(
+                    if (context.getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+                        R.string.band_find_phone_silent
+                    } else {
+                        R.string.find_phone_text
+                    },
+                ),
+            )
             .setContentIntent(open)
             .setDeleteIntent(stop)
             .setCategory(Notification.CATEGORY_ALARM)
