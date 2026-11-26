@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">Syncing…</string>
+    <string name="workouts_synced_now">Synced just now</string>
+    <string name="workouts_synced_min">Synced %1$d min ago</string>
+    <string name="workouts_synced_hours">Synced %1$d h ago</string>
+    <string name="workouts_synced_on">Synced %1$s</string>
+    <string name="workouts_filter_all">All types</string>
+    <string name="workouts_filter_title">Workout type</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">LIVE</string>
+    <string name="workouts_live_on_band">%1$s on band</string>
+    <string name="workouts_live_workout">Workout</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">locations sent</string>
+    <string name="workouts_live_waiting">Waiting for a GPS fix</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">time</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">avg bpm</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">avg %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+    <string name="workouts_none">–</string>
+
+    <!-- When -->
+    <string name="workouts_today">Today</string>
+    <string name="workouts_yesterday">Yesterday</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">max %1$d</string>
+    <string name="workouts_route_phone">Route recorded by this phone</string>
+    <string name="workouts_route_band">Route recorded by the band</string>
+    <string name="workouts_details">All details</string>
+    <string name="workouts_expand">Show this workout</string>
+    <string name="workouts_collapse">Hide details</string>
+    <string name="workouts_gpx">GPX</string>
+    <string name="workouts_tcx">TCX</string>
+    <string name="workouts_fit">FIT</string>
+    <string name="workouts_share_as">Share as %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">Time</string>
+    <string name="workouts_calories">Calories</string>
+    <string name="workouts_avg_pace">Avg pace</string>
+    <string name="workouts_avg_hr">Avg heart rate</string>
+    <string name="workouts_gps_phone">GPS from this phone</string>
+    <string name="workouts_gps_band">GPS from the band</string>
+    <string name="workouts_hr_avg_max">avg %1$d · max %2$d</string>
+    <string name="workouts_zone_max">Max</string>
+    <string name="workouts_zone_anaerobic">Anaerobic</string>
+    <string name="workouts_zone_aerobic">Aerobic</string>
+    <string name="workouts_zone_fat_burn">Fat burn</string>
+    <string name="workouts_zone_warm_up">Warm-up</string>
+    <string name="workouts_splits">Splits</string>
+    <string name="workouts_fastest_km">Fastest km %1$d · %2$s</string>
+    <string name="workouts_stride">Stride</string>
+    <string name="workouts_saved_hc">Saved to Health Connect</string>
+    <string name="workouts_not_found">This workout is no longer stored on the phone.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">Only while the workout runs</string>
+    <string name="workouts_notif_sub">workout GPS</string>
+    <string name="workouts_notif_open">Open</string>
+</resources>

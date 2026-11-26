@@ -150,7 +150,22 @@ class BandService : Service() {
             Intent(this, BandService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val text = if (locationMode) getString(R.string.notif_workout_gps) else when (state) {
+        if (locationMode) {
+            // Lending GPS to a band workout: say so, and only offer to open the app.
+            return Notification.Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_band)
+                .setContentTitle(getString(R.string.notif_workout_gps))
+                .setContentText(getString(R.string.workouts_notif_text))
+                .setSubText(getString(R.string.workouts_notif_sub))
+                .setContentIntent(open)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setCategory(Notification.CATEGORY_SERVICE)
+                .addAction(Notification.Action.Builder(null, getString(R.string.workouts_notif_open), open).build())
+                .build()
+        }
+        val text = when (state) {
             is LinkState.Connected -> state.battery?.let {
                 getString(
                     if (it.charging == true) R.string.notif_connected_charging else R.string.notif_connected_battery,
