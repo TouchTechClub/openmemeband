@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Alerts &amp; calls</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Send notifications to the band</string>
+    <string name="alerts_access_ok">Notification access allowed</string>
+    <string name="alerts_access_missing">Notification access needed · tap to allow</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="alerts_no_apps">No apps yet</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">When to buzz</string>
+    <string name="alerts_screen_off">Only when the screen is off</string>
+    <string name="alerts_screen_off_sub">Skip while you use the phone</string>
+    <string name="alerts_clear_phone">Clear on phone too</string>
+    <string name="alerts_clear_phone_sub">Dismissing on the band clears it here</string>
+    <string name="alerts_quiet">Quiet hours</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · priority apps still get through</string>
+    <string name="alerts_quiet_off_sub">Priority apps still get through</string>
+    <string name="alerts_follow_dnd">Follow Do Not Disturb</string>
+    <string name="alerts_follow_dnd_sub">Priority apps still get through</string>
+    <string name="alerts_from">From</string>
+    <string name="alerts_until">Until</string>
+    <string name="alerts_app_rules">App rules</string>
+    <string name="alerts_calls">Calls</string>
+    <string name="alerts_calls_on">Show incoming calls</string>
+    <string name="alerts_calls_on_sub">Caller on the band, with reject and mute</string>
+    <string name="alerts_calls_no_log">Without call log access the band shows “?” instead of the caller.</string>
+    <string name="alerts_answer">Answer from the band</string>
+    <string name="alerts_answer_sub">Uses earbuds if connected</string>
+    <string name="alerts_quick_replies">Quick SMS replies</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d reply</item>
+        <item quantity="other">%1$d replies</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · “Answer call” first</string>
+    <string name="alerts_replies_not_read">Read from the band once it’s connected</string>
+    <string name="alerts_replies_unsupported">Not offered by this band</string>
+    <string name="alerts_phone">Phone</string>
+    <string name="alerts_find_phone">Find my phone</string>
+    <string name="alerts_find_phone_sub">Rings even on silent</string>
+    <string name="alerts_find_phone_hint">Allow notifications to get a “Found it” button while it rings.</string>
+    <string name="alerts_mute">Mute phone from the band</string>
+    <string name="alerts_mute_dnd_ok">Do Not Disturb access allowed</string>
+    <string name="alerts_mute_dnd_missing">Without Do Not Disturb access, mute sets vibrate</string>
+    <string name="alerts_mute_hint">Allow Do Not Disturb access so mute really silences the ringer.</string>
+    <string name="alerts_calendar_contacts">Calendar &amp; contacts</string>
+    <string name="alerts_calendar">Calendar on the band</string>
+    <string name="alerts_calendar_sub">Next two weeks, with reminders</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">%1$d event in the next two weeks</item>
+        <item quantity="other">%1$d events in the next two weeks</item>
+    </plurals>
+    <string name="alerts_favourites">Favourite contacts</string>
+    <string name="alerts_favourites_off">Off</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">%1$d starred contact sent</item>
+        <item quantity="other">%1$d starred contacts sent</item>
+    </plurals>
+    <string name="alerts_favourites_none">No starred contacts with a number</string>
+    <string name="alerts_group_note">Group chats arrive as “Group: Sender: message”. Your own replies are not forwarded.</string>
+    <string name="alerts_allow">Allow</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">Choose apps</string>
+    <string name="alerts_picker_chosen">%1$d chosen</string>
+    <string name="alerts_picker_done">Done</string>
+    <string name="alerts_picker_close">Close</string>
+    <string name="alerts_picker_search">Search apps</string>
+    <string name="alerts_picker_recent">Notified recently</string>
+    <string name="alerts_picker_all">All apps</string>
+    <string name="alerts_picker_none">No apps match.</string>
+    <string name="alerts_picker_rules">Rules for %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">%1$s rules</string>
+    <string name="alerts_rules_in_short">In short</string>
+    <string name="alerts_rules_none">No rules: everything from this app goes to the band</string>
+    <string name="alerts_rules_only">Only send if it contains</string>
+    <string name="alerts_rules_never">Never send if it contains</string>
+    <string name="alerts_rules_add_word">Add word, comma to separate</string>
+    <string name="alerts_rules_remove_word">Remove %1$s</string>
+    <string name="alerts_rules_priority">Priority</string>
+    <string name="alerts_rules_priority_sub">Goes through quiet hours, Do Not Disturb and the screen-on skip</string>
+    <string name="alerts_rules_title_only">Title only</string>
+    <string name="alerts_rules_title_only_sub">Shows who it’s from, not the message</string>
+    <string name="alerts_rules_cooldown">Buzz at most once every</string>
+    <string name="alerts_rules_repeat">Buzz again while unread</string>
+    <string name="alerts_rules_every">Every</string>
+    <string name="alerts_rules_up_to">Up to</string>
+    <string name="alerts_rules_minutes">%1$d min</string>
+    <string name="alerts_rules_seconds">%1$d s</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Less</string>
+    <string name="alerts_rules_increase">More</string>
+    <string name="alerts_rules_clear">Clear all rules</string>
+    <string name="alerts_rules_s_repeat">repeat %1$d× every %2$d min</string>
+    <string name="alerts_rules_s_only">only if %1$d words</string>
+    <string name="alerts_rules_s_never">never if %1$d words</string>
+    <string name="alerts_rules_s_cooldown">at most every %1$s</string>
+    <string name="alerts_rules_s_title_only">title only</string>
+    <string name="alerts_rules_s_priority">priority</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Pick one on the band during a call: the caller gets it as a text and the call ends.</string>
+    <string name="alerts_qr_reply_n">Reply %1$d</string>
+    <string name="alerts_qr_save">Save to band</string>
+    <string name="alerts_qr_answer_row">Answers the call instead of texting. Switch it off under Answer from the band.</string>
+    <string name="alerts_qr_sms_needed">Allow sending SMS to offer quick replies on the band.</string>
+    <string name="alerts_qr_connect_sub">The replies live on the band</string>
+    <string name="alerts_qr_reading_sub">Usually takes a second</string>
+    <string name="alerts_qr_unsupported_sub">Your band doesn’t take quick replies</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Send starred contacts</string>
+    <string name="alerts_fav_switch_sub">Up to 10 become the band’s favourites</string>
+    <string name="alerts_fav_off_note">Turning this off leaves the band’s list as it is.</string>
+    <string name="alerts_fav_open_contacts">Open Contacts</string>
+    <string name="alerts_fav_star_hint">Star someone in your Contacts app and the band updates on its own.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Open settings</string>
+    <string name="alerts_perm_app_info">App info</string>
+    <string name="alerts_perm_na_eyebrow">Needed for alerts</string>
+    <string name="alerts_perm_na_title">Allow notification access</string>
+    <string name="alerts_perm_na_body">Lets the app read notifications from the apps you pick and forward them to the band.</string>
+    <string name="alerts_perm_na_why1">Only the apps you choose are sent</string>
+    <string name="alerts_perm_na_why2">Also reads Google Maps directions</string>
+    <string name="alerts_perm_na_privacy">Message contents never go to logs</string>
+    <string name="alerts_perm_na_restricted">Switch greyed out? Open App info, tap ⋮ and choose Allow restricted settings.</string>
+    <string name="alerts_perm_pn_eyebrow">Needed for Find phone</string>
+    <string name="alerts_perm_pn_title">Allow notifications</string>
+    <string name="alerts_perm_pn_body">Shows a Found it button while your band rings the phone, plus the connection status.</string>
+    <string name="alerts_perm_pn_why1">Stop the ringing with one tap</string>
+    <string name="alerts_perm_pn_why2">Optional connection status</string>
+    <string name="alerts_perm_pn_privacy">You can hide the connection notification</string>
+    <string name="alerts_perm_calls_eyebrow">Needed for calls</string>
+    <string name="alerts_perm_calls_title">Allow calls and call log</string>
+    <string name="alerts_perm_calls_body">Shows who is calling on the band and lets you reject, mute or answer.</string>
+    <string name="alerts_perm_calls_why1">Caller name instead of “?”</string>
+    <string name="alerts_perm_calls_why2">Answer from the band</string>
+    <string name="alerts_perm_calls_privacy">Call history stays on your phone</string>
+    <string name="alerts_perm_sms_eyebrow">Needed for quick replies</string>
+    <string name="alerts_perm_sms_title">Allow sending SMS</string>
+    <string name="alerts_perm_sms_body">Lets the band send your quick replies as text messages.</string>
+    <string name="alerts_perm_sms_why1">Reply from your wrist</string>
+    <string name="alerts_perm_sms_why2">Only the replies you set up</string>
+    <string name="alerts_perm_sms_privacy">The app never reads your messages</string>
+    <string name="alerts_perm_contacts_eyebrow">For favourites</string>
+    <string name="alerts_perm_contacts_title">Allow contacts</string>
+    <string name="alerts_perm_contacts_body">Your starred contacts with numbers become favourites on the band.</string>
+    <string name="alerts_perm_contacts_why1">Up to 10 favourites</string>
+    <string name="alerts_perm_contacts_why2">Updates when you star someone</string>
+    <string name="alerts_perm_contacts_privacy">Only starred contacts are sent</string>
+    <string name="alerts_perm_cal_eyebrow">For calendar on the band</string>
+    <string name="alerts_perm_cal_title">Allow calendar</string>
+    <string name="alerts_perm_cal_body">The next two weeks of events and their reminders go to the band.</string>
+    <string name="alerts_perm_cal_why1">Event reminders on your wrist</string>
+    <string name="alerts_perm_cal_why2">Updates automatically</string>
+    <string name="alerts_perm_cal_privacy">Nothing is uploaded anywhere</string>
+    <string name="alerts_perm_dnd_eyebrow">For mute from the band</string>
+    <string name="alerts_perm_dnd_title">Allow Do Not Disturb access</string>
+    <string name="alerts_perm_dnd_body">Lets the band’s mute silence your ringer. Without it, mute switches the phone to vibrate.</string>
+    <string name="alerts_perm_dnd_why1">Real silence, not vibrate</string>
+    <string name="alerts_perm_dnd_why2">Works with quiet hours</string>
+    <string name="alerts_perm_dnd_privacy">Your Do Not Disturb rules aren’t changed</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Connect to change this</string>
+    <string name="alerts_state_connect_sub">This lives on the band</string>
+    <string name="alerts_state_reading">Reading from the band…</string>
+    <string name="alerts_state_reading_sub">Usually takes a second</string>
+    <string name="alerts_state_not_offered">Not offered by this band</string>
+    <string name="alerts_state_not_offered_sub">Your firmware doesn’t have it</string>
+    <string name="alerts_state_no_answer">The band didn’t answer</string>
+    <string name="alerts_state_no_answer_sub">Busy or out of range</string>
+</resources>
