@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -48,20 +47,17 @@ import java.time.LocalTime
 /** SpO2 below this counts as low (the designs' "Below 93%"). */
 const val SPO2_LOW = 93
 
-/** The health tiles under the goal card. */
-fun LazyListScope.healthTiles(d: DayData, extras: DayExtras?, live: RealtimeStats?, isToday: Boolean, connected: Boolean, vm: TodayViewModel) {
-    item(key = "steps") { StepsTile(d, if (isToday) live else null, isToday, vm.target(GoalKind.STANDING)) }
-    item(key = "heart-energy") {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HeartTile(d, if (isToday) live?.heartRate else null, isToday, connected, Modifier.weight(1f))
-            EnergyTile(d, Modifier.weight(1f))
-        }
+/** The health tiles under the goal card, for a column spaced like the tab's list. */
+@Composable
+fun HealthTiles(d: DayData, extras: DayExtras?, live: RealtimeStats?, isToday: Boolean, connected: Boolean, vm: TodayViewModel) {
+    StepsTile(d, if (isToday) live else null, isToday, vm.target(GoalKind.STANDING))
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        HeartTile(d, if (isToday) live?.heartRate else null, isToday, connected, Modifier.weight(1f))
+        EnergyTile(d, Modifier.weight(1f))
     }
-    item(key = "sleep-spo2") {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SleepTile(extras?.night, Modifier.weight(1f))
-            Spo2Tile(d, Modifier.weight(1f))
-        }
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        SleepTile(extras?.night, Modifier.weight(1f))
+        Spo2Tile(d, Modifier.weight(1f))
     }
 }
 

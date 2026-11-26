@@ -78,3 +78,19 @@ fun readingTime(epochSeconds: Long, clock: Clock): String {
 /** One-letter weekday labels in the phone's language. */
 @Composable
 fun weekdayLetter(day: LocalDate): String = day.dayOfWeek.getDisplayName(TextStyle.NARROW, LocalConfiguration.current.locales[0])
+
+/** "24–30 Nov", or "29 Sep – 5 Oct" across months, in the phone's language. */
+@Composable
+fun dateRange(first: LocalDate, last: LocalDate): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val dayMonth = DateTimeFormatter.ofPattern("d MMM", locale)
+    return if (first.month == last.month) {
+        stringResource(R.string.today_day_range, first.dayOfMonth.toString(), dayMonth.format(last))
+    } else {
+        stringResource(R.string.today_date_range, dayMonth.format(first), dayMonth.format(last))
+    }
+}
+
+/** "October 2026". */
+@Composable
+fun monthName(first: LocalDate): String = DateTimeFormatter.ofPattern("LLLL yyyy", LocalConfiguration.current.locales[0]).format(first)

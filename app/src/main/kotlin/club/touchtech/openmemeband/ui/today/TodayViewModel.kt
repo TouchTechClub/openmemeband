@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.lastSeen
+import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.DailyGoal
@@ -21,13 +22,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -66,8 +68,11 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
     val link: StateFlow<LinkState> = application.bandManager.link
     private val lastSeen = application.lastSeen.value
 
-    /** Live battery while connected, else the last level seen (kept across restarts). */
-    val battery: Int? get() = ((link.value as? LinkState.Connected)?.battery?.levelPercent) ?: lastSeen.value.battery
+    /** Live battery while connected, else the last level seen (the app-wide store keeps it across restarts). */
+    val battery: StateFlow<Int?> = combine(link, lastSeen) { l, seen -> batteryOf(l, seen) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), batteryOf(link.value, lastSeen.value))
+
+    private fun batteryOf(link: LinkState, seen: LastSeen): Int? = (link as? LinkState.Connected)?.battery?.levelPercent ?: seen.battery
 
     private val _day = MutableStateFlow(LocalDate.now())
 
@@ -76,8 +81,11 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         _day.value = day
     }
 
-    /** The last seven days, ending today, oldest first. */
-    val strip: StateFlow<List<StripDay>?> = store.changes.map { loadStrip() }
+    /**
+     * Seven days, oldest first, for the week strip: the last seven ending today, or, once the
+     * selected day is older than that, the seven-day block holding it (blocks step back from today).
+     */
+    val strip: StateFlow<List<StripDay>?> = combine(store.changes, _day.map { stripEnd(it) }.distinctUntilChanged()) { _, end -> loadStrip(end) }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -108,7 +116,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Saves the goals. With [sendToBand] and a saved profile, the band-side goals (steps, kcal,
-     * standing, moving) are copied into the profile, which the feature hub sends on change.
+     * standing) are copied into the profile, which the feature hub sends on change.
      * [buzz] is written to the band's goal alert when it differs from what the band has.
      */
     fun saveGoals(goals: List<DailyGoal>, sendToBand: Boolean, buzz: Boolean?): SaveResult {
@@ -143,11 +151,16 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun start(d: LocalDate) = d.atStartOfDay(zone).toEpochSecond()
 
-    private fun loadStrip(): List<StripDay> {
+    private fun stripEnd(day: LocalDate): LocalDate {
         val today = LocalDate.now()
-        val first = today.minusDays(6)
+        val back = ChronoUnit.DAYS.between(day, today).coerceAtLeast(0)
+        return today.minusDays(back / 7 * 7)
+    }
+
+    private fun loadStrip(end: LocalDate): List<StripDay> {
+        val first = end.minusDays(6)
         val from = start(first)
-        val to = start(today.plusDays(1))
+        val to = start(end.plusDays(1))
         val workouts = store.workouts(200).filter { it.start in from until to }
         val sleeps = store.sleeps(from - 86_400, to)
         return (0L..6L).map { i ->

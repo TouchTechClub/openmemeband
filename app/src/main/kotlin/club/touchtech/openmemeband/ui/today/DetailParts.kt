@@ -45,11 +45,16 @@ import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.theme.OmbType
 import java.time.LocalDate
 
-/** Previous / next day arrows for a detail screen's top bar; next is greyed on today. */
+/** Previous / next arrows for a detail screen's top bar; next is greyed on the period holding today. */
 @Composable
-fun DayArrows(isToday: Boolean, onShift: (Long) -> Unit) {
-    ArrowButton(R.drawable.ic_chevron_left, stringResource(R.string.today_prev_day), enabled = true) { onShift(-1) }
-    ArrowButton(R.drawable.ic_chevron_right, stringResource(R.string.today_next_day), enabled = !isToday) { onShift(1) }
+fun PeriodArrows(period: Period, canPrevious: Boolean, canNext: Boolean, onShift: (Int) -> Unit) {
+    val (prev, next) = when (period) {
+        Period.DAY -> R.string.today_prev_day to R.string.today_next_day
+        Period.WEEK -> R.string.today_prev_week to R.string.today_next_week
+        Period.MONTH -> R.string.today_prev_month to R.string.today_next_month
+    }
+    ArrowButton(R.drawable.ic_chevron_left, stringResource(prev), enabled = canPrevious) { onShift(-1) }
+    ArrowButton(R.drawable.ic_chevron_right, stringResource(next), enabled = canNext) { onShift(1) }
 }
 
 @Composable
@@ -158,9 +163,9 @@ fun Disc(@DrawableRes icon: Int, container: Color, content: Color, size: Dp = 36
 
 /** The "nothing recorded" card on a detail screen. */
 @Composable
-fun NoDataCard() {
+fun NoDataCard(title: String = stringResource(R.string.h_no_data_title)) {
     DetailCard {
-        Text(stringResource(R.string.h_no_data_title), style = Omb.text.cardTitle, color = Omb.colors.text)
+        Text(title, style = Omb.text.cardTitle, color = Omb.colors.text)
         Text(stringResource(R.string.h_no_data_body), style = Omb.text.body, color = Omb.colors.textSecondary)
     }
 }
