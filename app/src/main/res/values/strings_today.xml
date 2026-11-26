@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">Syncing…</string>
+    <string name="today_last_synced">Last synced %1$s</string>
+    <string name="today_last_synced_on">Last synced %1$s, %2$s</string>
+    <string name="today_synced_now">Synced just now</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="one">Synced %d min ago</item>
+        <item quantity="other">Synced %d min ago</item>
+    </plurals>
+    <string name="today_synced_at">Synced at %1$s</string>
+    <string name="today_band_button">Band</string>
+    <string name="today_band_button_battery">Band, %1$d%% battery</string>
+    <string name="today_edit_goals">Edit goals</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">Calories</string>
+    <string name="today_goal_sleep">Sleep</string>
+    <string name="today_goal_workout">Workout</string>
+    <string name="today_goal_steps">Steps</string>
+    <string name="today_goal_standing">Standing</string>
+    <string name="today_goal_moving">Moving</string>
+    <string name="today_goal_distance">Distance</string>
+    <string name="today_unit_calories">Active kcal</string>
+    <string name="today_unit_sleep">Hours asleep</string>
+    <string name="today_unit_workout">Sessions</string>
+    <string name="today_unit_steps">Steps a day</string>
+    <string name="today_unit_standing">Hours with some standing</string>
+    <string name="today_unit_moving">Minutes on the move</string>
+    <string name="today_unit_distance">Kilometres</string>
+    <string name="today_of_kcal">of %1$s kcal</string>
+    <string name="today_of_hours">of %1$d h</string>
+    <plurals name="today_of_sessions">
+        <item quantity="one">of %d session</item>
+        <item quantity="other">of %d sessions</item>
+    </plurals>
+    <string name="today_of_steps">of %1$s steps</string>
+    <string name="today_of_minutes">of %1$d min</string>
+    <string name="today_of_km">of %1$d km</string>
+    <string name="today_headline_no_goals">Pick up to three daily goals to fill this card.</string>
+    <string name="today_headline_nothing_yet">Nothing counted yet today. Your band will fill this in.</string>
+    <string name="today_headline_no_data">Nothing was recorded this day.</string>
+    <string name="today_headline_all_met">Every goal met. Nice work.</string>
+    <string name="today_headline_past">%1$d of %2$d goals met.</string>
+    <string name="today_done_calories">Calories burnt.</string>
+    <string name="today_done_sleep">Slept enough.</string>
+    <string name="today_done_workout">Workout done.</string>
+    <string name="today_done_steps">Steps done.</string>
+    <string name="today_done_standing">Stood enough.</string>
+    <string name="today_done_moving">Moved enough.</string>
+    <string name="today_done_distance">Distance covered.</string>
+    <string name="today_left_calories">%1$s kcal left to burn.</string>
+    <string name="today_left_sleep">%1$s short on sleep.</string>
+    <string name="today_left_workout_none">No workout yet.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="one">%d more workout to go.</item>
+        <item quantity="other">%d more workouts to go.</item>
+    </plurals>
+    <string name="today_left_steps">%1$s steps to go.</string>
+    <plurals name="today_left_standing">
+        <item quantity="one">%d more hour of standing.</item>
+        <item quantity="other">%d more hours of standing.</item>
+    </plurals>
+    <string name="today_left_moving">%1$d minutes of moving to go.</string>
+    <string name="today_left_distance">%1$s km to go.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">Heart</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">Last reading %1$s</string>
+    <string name="today_heart_meta">Resting %1$d · %2$d–%3$d</string>
+    <string name="today_resting">Resting %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">No readings</string>
+    <string name="today_stress_meta">Stress %1$d · %2$s</string>
+    <string name="today_stress_relaxed">relaxed</string>
+    <string name="today_stress_normal">normal</string>
+    <string name="today_stress_medium">medium</string>
+    <string name="today_stress_high">high</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_stood">%1$d of %2$d h stood</string>
+    <string name="today_no_sleep">No sleep recorded</string>
+    <string name="today_sleep_meta">Score %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">Lowest %1$d%% at %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">Daily goals</string>
+    <string name="today_goals_sub">Pick up to three. They fill the goal card and the dots under each day.</string>
+    <string name="today_goals_add">Add a goal</string>
+    <string name="today_goals_swap">Swap in instead</string>
+    <string name="today_goals_send">Send goals to the band</string>
+    <string name="today_goals_send_sub">Steps, calories, standing and moving goals</string>
+    <string name="today_goals_send_no_profile">Set up your profile in Settings first</string>
+    <string name="today_goals_buzz">Buzz when a goal is reached</string>
+    <string name="today_goals_buzz_sub">The band vibrates when you hit a goal</string>
+    <string name="today_goals_buzz_connect">Connect your band to change this</string>
+    <string name="today_goals_buzz_reading">Reading from the band…</string>
+    <string name="today_goals_save">Save goals</string>
+    <string name="today_goals_saved">Goals saved</string>
+    <string name="today_goals_sent">Goals saved and sent to the band</string>
+    <string name="today_goals_send_later">Goals saved. They’ll go to the band when it connects.</string>
+    <string name="today_goals_reorder">Drag to reorder</string>
+    <string name="today_goals_remove">Remove %1$s</string>
+    <string name="today_goals_less">Less</string>
+    <string name="today_goals_more">More</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">Previous day</string>
+    <string name="today_next_day">Next day</string>
+    <string name="today_sub">%1$s · %2$s</string>
+    <string name="today_stress_energy">Stress &amp; energy</string>
+    <string name="today_blood_oxygen">Blood oxygen</string>
+    <string name="today_calories">Calories</string>
+    <string name="today_sub_steps_live">updates live</string>
+    <string name="today_sub_heart_live">live from the band</string>
+    <string name="today_sub_stress">measured all day</string>
+    <string name="today_sub_calories">active burn</string>
+    <string name="today_goal_reached">Goal reached</string>
+    <string name="today_steps_to_go">%1$s to go · about %2$d minutes of walking</string>
+    <string name="today_steps_short">%1$s short of your goal</string>
+    <string name="today_by_hour">By hour</string>
+    <string name="today_peak_at">Peak %1$s at %2$s</string>
+    <string name="today_peak_hour">Peak %1$s</string>
+    <string name="today_active_calories">Active calories</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d of %2$d h</string>
+    <string name="today_vitality_score">Vitality score</string>
+    <string name="today_this_week">This week</string>
+    <string name="today_goal_met_days">Goal met %1$d of %2$d days</string>
+    <string name="today_bpm_now">bpm now</string>
+    <string name="today_bpm_at">bpm at %1$s</string>
+    <string name="today_live">LIVE</string>
+    <string name="today_through_day">Through the day</string>
+    <string name="today_max_at">Max %1$d at %2$s</string>
+    <string name="today_resting_label">resting %1$d</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_hr_settings">Measuring and alerts</string>
+    <string name="today_settings_generic">Measuring and alerts on the band</string>
+    <string name="today_hr_off">Off</string>
+    <string name="today_hr_smart">Smart measuring</string>
+    <plurals name="today_hr_every">
+        <item quantity="one">Every minute</item>
+        <item quantity="other">Every %d min</item>
+    </plurals>
+    <string name="today_alert_both">alert above %1$d or below %2$d</string>
+    <string name="today_alert_above">alert above %1$d</string>
+    <string name="today_alert_below">alert below %1$d</string>
+    <string name="today_alert_below_percent">alert below %1$d%%</string>
+    <string name="today_alerts_off">no alerts</string>
+    <string name="today_stress_relaxed_cap">Relaxed</string>
+    <string name="today_stress_normal_cap">Normal</string>
+    <string name="today_stress_medium_cap">Medium</string>
+    <string name="today_stress_high_cap">High</string>
+    <string name="today_energy">Energy</string>
+    <string name="today_energy_meta">Latest · peak %1$d at %2$s</string>
+    <string name="today_stress_avg_meta">Average · %1$s</string>
+    <string name="today_stress_levels">Time in each stress level</string>
+    <string name="today_stress_spot">Stress check on the band</string>
+    <string name="today_stress_settings">Stress measuring</string>
+    <string name="today_all_day">All day</string>
+    <string name="today_on_demand">Only when you check</string>
+    <string name="today_relax_on">relax reminders on</string>
+    <string name="today_relax_off">relax reminders off</string>
+    <string name="today_average_today">Average today</string>
+    <string name="today_time_asleep">%1$s, asleep</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">Asleep %1$s–%2$s</string>
+    <string name="today_below_percent">Below %1$d%%</string>
+    <string name="today_during_sleep">During sleep</string>
+    <string name="today_during_sleep_sub">Average %1$d%% · %2$d min below %3$d%%</string>
+    <string name="today_spo2_spot">SpO₂ check on the band</string>
+    <string name="today_spo2_settings">Blood oxygen measuring</string>
+    <string name="today_kcal_left">%1$s left to hit your goal</string>
+    <string name="today_kcal_short">%1$s short of your goal</string>
+    <string name="today_total_burned">Total burned</string>
+    <string name="today_resting_estimated">Resting, estimated</string>
+    <string name="today_calories_by_hour">Active calories by hour</string>
+    <string name="today_sources">Where it came from</string>
+    <string name="today_everyday_movement">Everyday movement</string>
+    <string name="today_everyday_movement_sub">Walking, stairs, standing</string>
+    <string name="today_calorie_goal">Calorie goal · %1$s active kcal</string>
+    <string name="today_calorie_goal_sub">Change it in Daily goals</string>
+</resources>

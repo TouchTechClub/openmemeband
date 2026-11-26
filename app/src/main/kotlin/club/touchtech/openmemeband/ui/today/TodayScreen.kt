@@ -1,10 +1,318 @@
 package club.touchtech.openmemeband.ui.today
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import club.touchtech.openmemeband.ui.components.PlaceholderScreen
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.viewmodel.compose.viewModel
+import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.health.ActivitySyncer
+import club.touchtech.openmemeband.ui.components.ConnectionBanner
+import club.touchtech.openmemeband.ui.components.OmbShapes
+import club.touchtech.openmemeband.ui.components.TabHeader
+import club.touchtech.openmemeband.ui.components.TabScreen
+import club.touchtech.openmemeband.ui.health.HealthViewModel
+import club.touchtech.openmemeband.ui.nav.Tab
 import club.touchtech.openmemeband.ui.nav.nav
-import club.touchtech.openmemeband.ui.nav.Metric
-import club.touchtech.openmemeband.ui.nav.SettingsPage
+import club.touchtech.openmemeband.ui.theme.Omb
+import club.touchtech.openmemeband.ui.theme.OmbType
+import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+
+/** The Today tab: the day's goals, then a tile per health metric. */
+@Composable
+fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewModel()) {
+    val navigator = nav
+    val link by vm.link.collectAsStateWithLifecycle()
+    val connected = link is LinkState.Connected
+    val day by health.day.collectAsStateWithLifecycle()
+    val data by health.dayData.collectAsStateWithLifecycle()
+    val live by health.live.collectAsStateWithLifecycle()
+    val sync by health.sync.collectAsStateWithLifecycle()
+    val strip by vm.strip.collectAsStateWithLifecycle()
+    val extras by vm.extras.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    LaunchedEffect(day) { vm.setDay(day) }
+    LaunchedEffect(connected) { if (connected) health.syncIfStale() }
+    val isToday = day == LocalDate.now()
+    LiveWatch(health, connected && isToday)
+    var editing by rememberSaveable { mutableStateOf(false) }
+
+    val dayExtras = extras?.takeIf { it.date == day }
+    val inputs = (dayExtras?.inputs ?: GoalInputs.EMPTY).let { if (isToday) it.withLive(live) else it }
+    val progress = inputs.progress(settings.dailyGoals)
+
+    TabScreen {
+        item(key = "header") {
+            Column {
+                TabHeader(
+                    title = dayTitle(day),
+                    subtitle = syncLine(sync, connected),
+                    trailing = { BandButton(vm.battery, connected) { navigator.select(Tab.BAND) } },
+                )
+                Spacer14()
+                WeekStrip(strip, day, settings.dailyGoals, live) { health.shiftDay(ChronoUnit.DAYS.between(day, it)) }
+                ConnectionBanner(Modifier.padding(top = 14.dp))
+            }
+        }
+        item(key = "goals") {
+            GoalCard(progress, goalHeadline(progress, isToday, inputs.hasData || live != null), onEdit = { editing = true })
+        }
+        val d = data?.takeIf { it.date == day }
+        when {
+            d == null -> Unit
+            !d.hasData && live == null && dayExtras?.night == null -> item(key = "empty") { EmptyDay() }
+            else -> healthTiles(d, dayExtras, live, isToday, connected, vm)
+        }
+    }
+    if (editing) DailyGoalsSheet(vm, onDismiss = { editing = false })
+}
 
 @Composable
-fun TodayTab() = PlaceholderScreen("Today", null)
+private fun Spacer14() = Box(Modifier.height(14.dp))
+
+/** Asks the band for live steps and heart rate while [on] and the app is in front. */
+@Composable
+fun LiveWatch(health: HealthViewModel, on: Boolean) {
+    val state by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val active = on && state.isAtLeast(Lifecycle.State.STARTED)
+    DisposableEffect(active) {
+        if (active) health.watchLive(true)
+        onDispose { if (active) health.watchLive(false) }
+    }
+}
+
+/** "Synced 4 min ago" while connected; "Last synced 13:58" while not. */
+@Composable
+private fun syncLine(sync: ActivitySyncer.Status, connected: Boolean): String {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    val clock = rememberClock()
+    val last = sync.lastSyncMillis
+    return when {
+        sync.running -> stringResource(R.string.today_syncing)
+        last == null -> stringResource(R.string.h_never_synced)
+        !connected -> {
+            val date = Instant.ofEpochMilli(last).atZone(ZoneId.systemDefault()).toLocalDate()
+            val time = clock.at(last / 1000)
+            if (date == LocalDate.now()) stringResource(R.string.today_last_synced, time) else stringResource(R.string.today_last_synced_on, dayName(date), time)
+        }
+        else -> {
+            val minutes = ((now - last) / 60_000).toInt().coerceAtLeast(0)
+            when {
+                minutes < 1 -> stringResource(R.string.today_synced_now)
+                minutes < 60 -> pluralStringResource(R.plurals.today_synced_min_ago, minutes, minutes)
+                else -> stringResource(R.string.today_synced_at, clock.at(last / 1000))
+            }
+        }
+    }
+}
+
+/** The watch button with the battery badge; opens the Band tab. */
+@Composable
+private fun BandButton(battery: Int?, connected: Boolean, onClick: () -> Unit) {
+    val c = Omb.colors
+    val description = if (battery != null) stringResource(R.string.today_band_button_battery, battery) else stringResource(R.string.today_band_button)
+    Box(Modifier.size(48.dp)) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(OmbShapes.small)
+                .background(c.primaryContainer)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = description },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.ic_nav_band), null, Modifier.size(24.dp), tint = c.onPrimaryContainer)
+        }
+        if (battery != null) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 6.dp, y = 6.dp)
+                    .height(20.dp)
+                    .clip(CircleShape)
+                    .background(if (connected) c.primary else c.textSecondary)
+                    .padding(horizontal = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(battery.toString(), style = Omb.text.meta, color = if (connected) c.onPrimary else c.surface)
+            }
+        }
+    }
+}
+
+/** The last seven days; the selected one is a primary pill. Dots: one per goal, filled when met. */
+@Composable
+private fun WeekStrip(
+    strip: List<StripDay>?,
+    selected: LocalDate,
+    goals: List<club.touchtech.openmemeband.features.DailyGoal>,
+    live: club.touchtech.openmemeband.protocol.activity.RealtimeStats?,
+    onSelect: (LocalDate) -> Unit,
+) {
+    val c = Omb.colors
+    val today = LocalDate.now()
+    val days = strip ?: (6L downTo 0L).map { StripDay(today.minusDays(it), GoalInputs.EMPTY) }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        days.forEach { sd ->
+            val on = sd.date == selected
+            val inputs = if (sd.date == today) sd.inputs.withLive(live) else sd.inputs
+            val met = inputs.progress(goals).map { it.met }
+            Column(
+                Modifier
+                    .width(46.dp)
+                    .clip(CircleShape)
+                    .background(if (on) c.primary else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable(role = Role.Tab) { onSelect(sd.date) }
+                    .semantics { this.selected = on }
+                    .padding(top = 6.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(weekdayLetter(sd.date), style = Omb.text.meta, color = if (on) c.onPrimary else c.textSecondary)
+                Text(
+                    sd.date.dayOfMonth.toString(),
+                    style = OmbType.chip.copy(fontSize = 17.sp, lineHeight = 20.sp),
+                    color = if (on) c.onPrimary else c.text,
+                    textAlign = TextAlign.Center,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    met.forEach { done ->
+                        val dot = when {
+                            on && done -> if (c.isDark) c.onPrimary else c.sunContainer
+                            on -> c.onPrimary.copy(alpha = 0.3f)
+                            done -> c.primary
+                            else -> c.primary.copy(alpha = if (c.isDark) 0.25f else 0.2f)
+                        }
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The primary goal card: headline sentence, edit button, up to three rings. */
+@Composable
+private fun GoalCard(progress: List<GoalProgress>, headline: String, onEdit: () -> Unit) {
+    val c = Omb.colors
+    Column(
+        Modifier.fillMaxWidth().clip(OmbShapes.hero).background(c.primary).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+            Text(headline, style = Omb.text.hero, color = c.onPrimary, modifier = Modifier.weight(1f))
+            val editLabel = stringResource(R.string.today_edit_goals)
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(c.onPrimary.copy(alpha = 0.15f))
+                    .clickable(role = Role.Button, onClick = onEdit)
+                    .semantics { contentDescription = editLabel },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_edit), null, Modifier.size(18.dp), tint = c.onPrimary)
+            }
+        }
+        if (progress.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                progress.forEach { p -> GoalRingTile(p, Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GoalRingTile(p: GoalProgress, modifier: Modifier) {
+    val c = Omb.colors
+    val met = p.met
+    val bg = when {
+        met && c.isDark -> c.onPrimary
+        met -> c.sunContainer
+        else -> c.onPrimary.copy(alpha = if (c.isDark) 0.10f else 0.12f)
+    }
+    val fg = if (met) c.onSunContainer else c.onPrimary
+    val track = when {
+        met && c.isDark -> c.primary.copy(alpha = 0.2f)
+        met -> c.onSunContainer.copy(alpha = 0.2f)
+        else -> c.onPrimary.copy(alpha = 0.2f)
+    }
+    val arc = when {
+        met -> c.onSunContainer
+        c.isDark -> c.onPrimary
+        else -> c.sunContainer
+    }
+    Column(
+        modifier.clip(RoundedCornerShape(24.dp)).background(bg).padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            GoalRing(p.fraction, track, arc)
+            Icon(painterResource(if (met) R.drawable.ic_check else p.goal.kind.icon), null, Modifier.size(22.dp), tint = fg)
+        }
+        Text(p.figure(), style = OmbType.figureL.copy(fontSize = 26.sp, letterSpacing = (-0.65).sp), color = fg, maxLines = 1)
+        Text(goalOf(p.goal), style = Omb.text.meta, color = fg, maxLines = 1, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun EmptyDay() {
+    val c = Omb.colors
+    Column(
+        Modifier.fillMaxWidth().padding(top = 0.dp).clip(OmbShapes.group).background(c.surfaceContainer).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(stringResource(R.string.h_no_data_title), style = Omb.text.cardTitle, color = c.text)
+        Text(stringResource(R.string.h_no_data_body), style = Omb.text.body, color = c.textSecondary)
+    }
+}

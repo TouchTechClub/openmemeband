@@ -1,10 +1,839 @@
 package club.touchtech.openmemeband.ui.today
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import club.touchtech.openmemeband.ui.components.PlaceholderScreen
-import club.touchtech.openmemeband.ui.nav.nav
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.protocol.activity.ManualKind
+import club.touchtech.openmemeband.protocol.activity.RealtimeStats
+import club.touchtech.openmemeband.protocol.features.HeartRateSettings
+import club.touchtech.openmemeband.protocol.features.SettingKind
+import club.touchtech.openmemeband.protocol.features.SpO2Settings
+import club.touchtech.openmemeband.protocol.features.StressSettings
+import club.touchtech.openmemeband.ui.components.ListRow
+import club.touchtech.openmemeband.ui.components.OmbShapes
+import club.touchtech.openmemeband.ui.components.PushedScreen
+import club.touchtech.openmemeband.ui.components.RowGroup
+import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.health.DayData
+import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.Metric
+import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.SettingsPage
+import club.touchtech.openmemeband.ui.nav.nav
+import club.touchtech.openmemeband.ui.theme.Omb
+import club.touchtech.openmemeband.ui.theme.OmbType
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/** Steps a minute of ordinary walking; turns "steps to go" into minutes. */
+private const val STEPS_PER_MINUTE = 100
+
+/** What every detail section gets. */
+private class DetailContext(
+    val day: LocalDate,
+    val isToday: Boolean,
+    val d: DayData,
+    val extras: DayExtras?,
+    val live: RealtimeStats?,
+    val vm: TodayViewModel,
+    val bandSettings: Map<SettingKind, ByteArray>,
+) {
+    val dayStart: Long get() = day.atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
+    val nowHour: Int? get() = if (isToday) LocalTime.now().hour else null
+}
+
+/** One health metric for one day, opened from a Today tile. The arrows step through days. */
+@Composable
+fun MetricDetailScreen(metric: Metric, health: HealthViewModel = viewModel(), vm: TodayViewModel = viewModel()) {
+    val navigator = nav
+    val link by vm.link.collectAsStateWithLifecycle()
+    val connected = link is LinkState.Connected
+    val day by health.day.collectAsStateWithLifecycle()
+    val data by health.dayData.collectAsStateWithLifecycle()
+    val live by health.live.collectAsStateWithLifecycle()
+    val extras by vm.extras.collectAsStateWithLifecycle()
+    val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
+    LaunchedEffect(day) { vm.setDay(day) }
+    val isToday = day == LocalDate.now()
+    val wantsLive = metric == Metric.STEPS || metric == Metric.HEART_RATE || metric == Metric.CALORIES
+    LiveWatch(health, wantsLive && connected && isToday)
+    var editing by rememberSaveable { mutableStateOf(false) }
+
+    val title = stringResource(
+        when (metric) {
+            Metric.STEPS -> R.string.h_steps
+            Metric.HEART_RATE -> R.string.h_heart_rate
+            Metric.STRESS_ENERGY -> R.string.today_stress_energy
+            Metric.SPO2 -> R.string.today_blood_oxygen
+            Metric.CALORIES -> R.string.today_calories
+        },
+    )
+    val what = when (metric) {
+        Metric.STEPS -> if (isToday) stringResource(R.string.today_sub_steps_live) else null
+        Metric.HEART_RATE -> if (isToday && connected) stringResource(R.string.today_sub_heart_live) else null
+        Metric.STRESS_ENERGY -> stringResource(R.string.today_sub_stress)
+        Metric.SPO2 -> stringResource(R.string.today_spo2)
+        Metric.CALORIES -> stringResource(R.string.today_sub_calories)
+    }
+    val subtitle = what?.let { stringResource(R.string.today_sub, dayName(day), it) } ?: dayName(day)
+
+    PushedScreen(
+        title = title,
+        onBack = { navigator.back() },
+        subtitle = subtitle,
+        actions = { DayArrows(isToday) { health.shiftDay(it) } },
+    ) {
+        val d = data?.takeIf { it.date == day } ?: return@PushedScreen
+        val ctx = DetailContext(day, isToday, d, extras?.takeIf { it.date == day }, live.takeIf { isToday }, vm, bandSettings)
+        when (metric) {
+            Metric.STEPS -> stepsDetail(ctx)
+            Metric.HEART_RATE -> heartDetail(ctx)
+            Metric.STRESS_ENERGY -> stressDetail(ctx)
+            Metric.SPO2 -> spo2Detail(ctx)
+            Metric.CALORIES -> caloriesDetail(ctx, onEditGoals = { editing = true })
+        }
+    }
+    if (editing) DailyGoalsSheet(vm, onDismiss = { editing = false })
+}
+
+// ------------------------------------------------------------------ Steps
+
+private fun LazyListScope.stepsDetail(x: DetailContext) {
+    val d = x.d
+    val steps = listOfNotNull(d.steps, x.live?.steps).maxOrNull()
+    if (steps == null) {
+        item(key = "empty") { NoDataCard() }
+        return
+    }
+    item(key = "hero") {
+        val c = Omb.colors
+        val goal = x.vm.target(GoalKind.STEPS)
+        val left = goal - steps
+        Column(
+            Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.mintContainer).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            FigureOf(formatInt(steps), stringResource(R.string.h_steps_of, formatInt(goal)), c.onMintContainer)
+            Track(steps / goal.toFloat(), c.surface, c.onMintContainer, 12.dp)
+            val note = when {
+                left <= 0 -> stringResource(R.string.today_goal_reached)
+                x.isToday -> stringResource(R.string.today_steps_to_go, formatInt(left), (left + STEPS_PER_MINUTE - 1) / STEPS_PER_MINUTE)
+                else -> stringResource(R.string.today_steps_short, formatInt(left))
+            }
+            Text(note, style = noteStyle(), color = c.onMintContainer)
+        }
+    }
+    item(key = "hours") {
+        val c = Omb.colors
+        val clock = rememberClock()
+        val now = x.nowHour
+        val max = d.hourlySteps.maxOrNull()?.coerceAtLeast(1) ?: 1
+        val peak = d.hourlySteps.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }
+        DetailCard {
+            CardHeader(stringResource(R.string.today_by_hour), peak?.let { stringResource(R.string.today_peak_at, formatInt(it.value), clock.hour(it.index)) })
+            val bars = d.hourlySteps.mapIndexed { i, v ->
+                when {
+                    now != null && i > now -> Bar(null, c.textSecondary.copy(alpha = 0.2f))
+                    now != null && i == now -> Bar(v / max.toFloat(), c.primary)
+                    v == 0 -> Bar(null, c.onMintContainer.copy(alpha = 0.8f))
+                    else -> Bar(v / max.toFloat(), c.onMintContainer.copy(alpha = 0.8f))
+                }
+            }
+            ChartWithAxis(c.textSecondary) { Bars(bars, 120.dp, stringResource(R.string.h_steps_by_hour)) }
+        }
+    }
+    item(key = "stats") {
+        val dash = "—"
+        val standing = listOfNotNull(d.standingHours, x.live?.standingHours).maxOrNull()
+        val active = x.extras?.inputs?.let { if (x.isToday) it.withLive(x.live) else it }?.activeKcal ?: d.activeKcal
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatCard(R.drawable.ic_straighten, stringResource(R.string.h_distance), d.distanceM?.let { stringResource(R.string.today_km, formatKm(it)) } ?: dash, end = false, Modifier.weight(1f).fillMaxHeight())
+                StatCard(R.drawable.ic_local_fire, stringResource(R.string.today_active_calories), active?.let { stringResource(R.string.today_kcal, formatInt(it)) } ?: dash, end = true, Modifier.weight(1f).fillMaxHeight())
+            }
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatCard(R.drawable.ic_accessibility, stringResource(R.string.h_standing), standing?.let { stringResource(R.string.today_of_h, it, x.vm.target(GoalKind.STANDING)) } ?: dash, end = false, Modifier.weight(1f).fillMaxHeight())
+                StatCard(R.drawable.ic_bolt, stringResource(R.string.today_vitality_score), d.vitality?.toString() ?: dash, end = true, Modifier.weight(1f).fillMaxHeight())
+            }
+        }
+    }
+    weekCard(x, GoalKind.STEPS) { it.steps }
+}
+
+/** "8,412 of 10,000 steps": the big figure with its goal beside it. */
+@Composable
+private fun FigureOf(figure: String, of: String, color: Color, size: Int = 56) {
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(figure, style = OmbType.figureXL.copy(fontSize = size.sp, letterSpacing = (-size / 28f).sp), color = color, maxLines = 1)
+        Text(of, style = Omb.text.cardTitle.copy(fontWeight = FontWeight.Bold), color = color, modifier = Modifier.padding(bottom = 8.dp))
+    }
+}
+
+/** "This week" with the goal tally, for steps and calories. */
+private fun LazyListScope.weekCard(x: DetailContext, kind: GoalKind, value: (WeekDay) -> Int?) {
+    val week = x.extras?.week ?: return
+    item(key = "week") {
+        val c = Omb.colors
+        val goal = x.vm.target(kind)
+        val today = LocalDate.now()
+        val counted = week.filter { !it.date.isAfter(today) && value(it) != null }
+        val met = counted.count { (value(it) ?: 0) >= goal }
+        val steps = kind == GoalKind.STEPS
+        val bars = week.map { w ->
+            val v = value(w)?.takeIf { !w.date.isAfter(today) }
+            val color = when {
+                w.date == x.day -> c.primary
+                !steps -> c.primaryContainer
+                (v ?: 0) >= goal -> c.onMintContainer
+                else -> c.onMintContainer.copy(alpha = 0.4f)
+            }
+            WeekBar(w.date, v, color)
+        }
+        DetailCard {
+            CardHeader(stringResource(R.string.today_this_week), if (counted.isNotEmpty()) stringResource(R.string.today_goal_met_days, met, counted.size) else null)
+            WeekBars(
+                bars, x.day,
+                height = if (steps) 76.dp else 120.dp,
+                description = stringResource(R.string.today_this_week),
+                goal = goal,
+                goalColor = if (steps) null else c.textSecondary.copy(alpha = 0.7f),
+            )
+        }
+    }
+}
+
+// ------------------------------------------------------------------ Heart rate
+
+private fun LazyListScope.heartDetail(x: DetailContext) {
+    val d = x.d
+    val liveHr = x.live?.heartRate
+    val manual = d.manual.filter { it.kind == ManualKind.HEART_RATE || it.kind == ManualKind.BLOOD_PRESSURE || it.kind == ManualKind.TEMPERATURE }
+    if (d.heartRate.isEmpty() && liveHr == null && manual.isEmpty()) {
+        item(key = "empty") { NoDataCard() }
+    } else {
+        item(key = "hero") {
+            val c = Omb.colors
+            val clock = rememberClock()
+            val last = d.heartRate.lastOrNull()
+            val value = liveHr ?: last?.second
+            Column(
+                Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.roseContainer).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FigureOf(
+                        value?.toString() ?: "—",
+                        when {
+                            liveHr != null -> stringResource(R.string.today_bpm_now)
+                            last != null -> stringResource(R.string.today_bpm_at, clock.ofDay(d.date, last.first))
+                            else -> stringResource(R.string.today_bpm)
+                        },
+                        c.onRoseContainer,
+                        size = 64,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    if (liveHr != null) LivePill()
+                }
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val range = if (d.minHr != null && d.maxHr != null) "${d.minHr}–${d.maxHr}" else null
+                    HeroStat(stringResource(R.string.h_resting), d.restingHr?.toString(), Modifier.weight(1f))
+                    HeroStat(stringResource(R.string.h_average), d.avgHr?.toString(), Modifier.weight(1f))
+                    HeroStat(stringResource(R.string.h_range), range, Modifier.weight(1f))
+                }
+            }
+        }
+        if (d.heartRate.isNotEmpty()) item(key = "day") { HeartDayCard(d) }
+        if (manual.isNotEmpty()) {
+            item(key = "manual-title") { SectionTitle(stringResource(R.string.h_manual)) }
+            item(key = "manual") { ManualGroup(manual) }
+        }
+    }
+    item(key = "settings") {
+        val navigator = nav
+        val hr = x.bandSettings[SettingKind.HEART_RATE]?.let { HeartRateSettings.read(it) }
+        SettingsLink(R.drawable.ic_settings, stringResource(R.string.today_hr_settings), heartSettingsLine(hr)) {
+            navigator.push(Route.SettingsSub(SettingsPage.HEART_RATE))
+        }
+    }
+}
 
 @Composable
-fun MetricDetailScreen(metric: Metric) { val n = nav; PlaceholderScreen(metric.name, { n.back() }) }
+private fun LivePill() {
+    val c = Omb.colors
+    Row(
+        Modifier.height(28.dp).clip(CircleShape).background(c.onRoseContainer).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.size(7.dp).clip(CircleShape).background(c.roseContainer))
+        Text(stringResource(R.string.today_live), style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp), color = c.roseContainer)
+    }
+}
+
+@Composable
+private fun HeroStat(label: String, value: String?, modifier: Modifier) {
+    val c = Omb.colors
+    Column(modifier.fillMaxHeight().clip(RoundedCornerShape(18.dp)).background(c.surface.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Text(label, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.onRoseContainer, maxLines = 1)
+        Text(value ?: "—", style = OmbType.figureM, color = c.onRoseContainer, maxLines = 1)
+    }
+}
+
+@Composable
+private fun HeartDayCard(d: DayData) {
+    val c = Omb.colors
+    val clock = rememberClock()
+    val max = d.heartRate.maxByOrNull { it.second }
+    val values = d.heartRate.map { it.second }
+    val lo = (listOfNotNull(values.minOrNull(), d.restingHr).minOrNull() ?: 40) - 8f
+    val hi = (values.maxOrNull() ?: 120) + 8f
+    DetailCard {
+        CardHeader(stringResource(R.string.today_through_day), max?.let { stringResource(R.string.today_max_at, it.second, clock.ofDay(d.date, it.first)) })
+        ChartWithAxis(c.textSecondary) {
+            Box {
+                DayLine(
+                    listOf(LineSeries(d.heartRate, c.onRoseContainer, fill = c.roseContainer.copy(alpha = 0.7f))),
+                    lo, hi, 140.dp, stringResource(R.string.h_heart_rate),
+                    reference = d.restingHr?.toFloat(),
+                    referenceColor = c.onRoseContainer.copy(alpha = 0.25f),
+                )
+                if (d.restingHr != null) {
+                    val y = 140f * (1 - (d.restingHr - lo) / (hi - lo)) - 20f
+                    Text(
+                        stringResource(R.string.today_resting_label, d.restingHr),
+                        style = Omb.text.meta,
+                        color = c.onRoseContainer.copy(alpha = 0.5f),
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth().offset(y = y.coerceIn(0f, 120f).dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The latest heart rate, blood pressure and temperature taken on the band. */
+@Composable
+private fun ManualGroup(manual: List<club.touchtech.openmemeband.health.HealthStore.Manual>) {
+    val c = Omb.colors
+    val clock = rememberClock()
+    val latest = listOf(ManualKind.HEART_RATE, ManualKind.BLOOD_PRESSURE, ManualKind.TEMPERATURE).mapNotNull { k -> manual.lastOrNull { it.kind == k } }
+    val rows = latest.map { m ->
+        val (icon, title, value) = when (m.kind) {
+            ManualKind.HEART_RATE -> Triple(R.drawable.ic_favorite, stringResource(R.string.h_heart_rate), stringResource(R.string.today_bpm_value, m.value))
+            ManualKind.BLOOD_PRESSURE -> Triple(R.drawable.ic_monitor_heart, stringResource(R.string.h_bp), "${m.value}/${m.value2 ?: "—"}")
+            else -> Triple(R.drawable.ic_thermostat, stringResource(R.string.h_skin_temp), stringResource(R.string.today_celsius, "%.1f".format(Locale.getDefault(), m.value / 100.0)))
+        }
+        Triple(icon, title to readingTime(m.time, clock), value)
+    }
+    RowGroup {
+        rows.forEach { (icon, text, value) ->
+            row {
+                ListRow(
+                    title = text.first,
+                    subtitle = text.second,
+                    leading = { Disc(icon, c.roseContainer, c.onRoseContainer) },
+                    trailing = { Text(value, style = OmbType.figureM.copy(fontSize = 18.sp), color = c.text) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun heartSettingsLine(s: HeartRateSettings?): String {
+    if (s == null) return stringResource(R.string.today_settings_generic)
+    if (!s.enabled) return stringResource(R.string.today_hr_off)
+    val every = if (s.intervalMinutes == 0) stringResource(R.string.today_hr_smart) else pluralStringResource(R.plurals.today_hr_every, s.intervalMinutes, s.intervalMinutes)
+    val alerts = when {
+        s.highAlert && s.lowAlert -> stringResource(R.string.today_alert_both, s.highThreshold, s.lowThreshold)
+        s.highAlert -> stringResource(R.string.today_alert_above, s.highThreshold)
+        s.lowAlert -> stringResource(R.string.today_alert_below, s.lowThreshold)
+        else -> stringResource(R.string.today_alerts_off)
+    }
+    return stringResource(R.string.today_sub, every, alerts)
+}
+
+// ------------------------------------------------------------------ Stress and energy
+
+private enum class StressBand(val label: Int) {
+    RELAXED(R.string.today_stress_relaxed_cap),
+    NORMAL(R.string.today_stress_normal_cap),
+    MEDIUM(R.string.today_stress_medium_cap),
+    HIGH(R.string.today_stress_high_cap),
+    ;
+
+    companion object {
+        fun of(v: Int) = when {
+            v < 40 -> RELAXED
+            v < 60 -> NORMAL
+            v < 80 -> MEDIUM
+            else -> HIGH
+        }
+    }
+}
+
+@Composable
+private fun StressBand.color(): Color = when (this) {
+    StressBand.RELAXED -> Omb.colors.mintContainer
+    StressBand.NORMAL -> Omb.colors.sunContainer
+    StressBand.MEDIUM -> Omb.colors.roseContainer
+    StressBand.HIGH -> Omb.colors.onRoseContainer
+}
+
+private fun LazyListScope.stressDetail(x: DetailContext) {
+    val d = x.d
+    val spot = d.manual.lastOrNull { it.kind == ManualKind.STRESS }
+    if (d.stress.isEmpty() && d.bodyEnergy.isEmpty() && spot == null) {
+        item(key = "empty") { NoDataCard() }
+    } else {
+        item(key = "heroes") {
+            val c = Omb.colors
+            val clock = rememberClock()
+            val energy = d.bodyEnergy.lastOrNull()
+            val peak = d.bodyEnergy.maxByOrNull { it.second }
+            val stress = d.avgStress
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HeroTile(
+                    c.sunContainer, c.onSunContainer, R.drawable.ic_bolt, stringResource(R.string.h_body_energy),
+                    energy?.second?.toString() ?: "—",
+                    peak?.let { stringResource(R.string.today_energy_meta, it.second, clock.ofDay(d.date, it.first)) } ?: stringResource(R.string.today_no_readings),
+                    end = false, modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+                HeroTile(
+                    c.mintContainer, c.onMintContainer, R.drawable.ic_self_improvement, stringResource(R.string.h_stress),
+                    stress?.toString() ?: "—",
+                    stress?.let { stringResource(R.string.today_stress_avg_meta, stressLevel(it)) } ?: stringResource(R.string.today_no_readings),
+                    end = true, modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
+        }
+        if (d.stress.isNotEmpty() || d.bodyEnergy.isNotEmpty()) item(key = "chart") { StressChartCard(d) }
+        if (d.stress.isNotEmpty()) item(key = "zones") { ZonesCard(d.stress.map { it.second }) }
+        if (spot != null) {
+            item(key = "spot") {
+                SpotCard(stringResource(R.string.today_stress_spot), readingTime(spot.time, rememberClock()), spot.value.toString())
+            }
+        }
+    }
+    item(key = "settings") {
+        val navigator = nav
+        val s = x.bandSettings[SettingKind.STRESS]?.let { StressSettings.read(it) }
+        val line = if (s == null) {
+            stringResource(R.string.today_settings_generic)
+        } else {
+            stringResource(
+                R.string.today_sub,
+                stringResource(if (s.allDay) R.string.today_all_day else R.string.today_on_demand),
+                stringResource(if (s.relaxReminder) R.string.today_relax_on else R.string.today_relax_off),
+            )
+        }
+        SettingsLink(R.drawable.ic_settings, stringResource(R.string.today_stress_settings), line) {
+            navigator.push(Route.SettingsSub(SettingsPage.STRESS))
+        }
+    }
+}
+
+@Composable
+private fun HeroTile(bg: Color, fg: Color, icon: Int, label: String, value: String, meta: String, end: Boolean, modifier: Modifier) {
+    Column(
+        modifier.clip(OmbShapes.group).background(bg).padding(18.dp),
+        horizontalAlignment = if (end) Alignment.End else Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(painterResource(icon), null, Modifier.size(18.dp), tint = fg)
+            Text(label, style = Omb.text.chip.copy(fontWeight = FontWeight.Bold), color = fg, maxLines = 1)
+        }
+        Text(value, style = OmbType.figureHero, color = fg, maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        Text(meta, style = noteStyle(), color = fg, textAlign = if (end) TextAlign.End else TextAlign.Start)
+    }
+}
+
+@Composable
+private fun StressChartCard(d: DayData) {
+    val c = Omb.colors
+    DetailCard {
+        CardHeader(stringResource(R.string.today_through_day)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LegendItem(c.onSunContainer, stringResource(R.string.today_energy), line = true)
+                LegendItem(c.onRoseContainer, stringResource(R.string.h_stress), line = true)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.height(140.dp).width(26.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                listOf("100", "50", "0").forEach { Text(it, style = Omb.text.meta, color = c.textSecondary) }
+            }
+            Column(Modifier.weight(1f)) {
+                ChartWithAxis(c.textSecondary) {
+                    DayLine(
+                        listOf(
+                            LineSeries(d.bodyEnergy, c.onSunContainer, width = 3.dp),
+                            LineSeries(d.stress, c.onRoseContainer, dashed = true),
+                        ),
+                        0f, 100f, 140.dp, stringResource(R.string.h_stress_energy),
+                        grid = c.textSecondary.copy(alpha = 0.2f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZonesCard(values: List<Int>) {
+    val c = Omb.colors
+    val counts = StressBand.entries.associateWith { b -> values.count { StressBand.of(it) == b } }
+    val total = values.size.coerceAtLeast(1)
+    val percents = counts.mapValues { (it.value * 100f / total).roundToInt() }
+    DetailCard {
+        Text(stringResource(R.string.today_stress_levels), style = Omb.text.cardTitle, color = c.text)
+        ShareBar(StressBand.entries.map { counts.getValue(it).toFloat() to it.color() }, 16.dp, 3.dp, roundEach = false)
+        StressBand.entries.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                pair.forEach { b ->
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Swatch(b.color(), size = 14.dp)
+                        Text(stringResource(b.label), style = Omb.text.rowTitle.copy(fontWeight = FontWeight.Bold), color = c.text, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.today_percent, percents.getValue(b)), style = Omb.text.rowTitle, color = c.text)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ Blood oxygen
+
+private fun LazyListScope.spo2Detail(x: DetailContext) {
+    val d = x.d
+    val spot = d.manual.lastOrNull { it.kind == ManualKind.SPO2 }
+    val night = x.extras?.night
+    // The night that ended this morning, in seconds of this day (its evening half is the day before).
+    val sleepSpan = night?.let { n ->
+        val from = (n.session.start - x.dayStart).coerceIn(0, 86_400).toInt()
+        val to = (n.session.end - x.dayStart).coerceIn(0, 86_400).toInt()
+        (from to to).takeIf { to > from }
+    }
+    if (d.spo2.isEmpty() && spot == null) {
+        item(key = "empty") { NoDataCard() }
+    } else {
+        if (d.spo2.isNotEmpty()) {
+            item(key = "hero") {
+                val c = Omb.colors
+                val clock = rememberClock()
+                val avg = d.avgSpo2 ?: d.spo2.map { it.second }.average().roundToInt()
+                val lowest = d.spo2.minByOrNull { it.second }
+                Row(
+                    Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.primaryContainer).padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(painterResource(R.drawable.ic_water_drop), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
+                            Text(
+                                stringResource(if (x.isToday) R.string.today_average_today else R.string.h_average),
+                                style = Omb.text.chip.copy(fontWeight = FontWeight.Bold),
+                                color = c.onPrimaryContainer,
+                            )
+                        }
+                        Text(stringResource(R.string.today_percent, avg), style = OmbType.figureXL.copy(fontSize = 64.sp, letterSpacing = (-2).sp), color = c.onPrimaryContainer, maxLines = 1)
+                    }
+                    if (lowest != null) {
+                        val time = clock.ofDay(d.date, lowest.first)
+                        val asleep = sleepSpan != null && lowest.first in sleepSpan.first..sleepSpan.second
+                        Column(
+                            Modifier.clip(RoundedCornerShape(20.dp)).background(c.surface).padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalAlignment = Alignment.End,
+                        ) {
+                            Text(stringResource(R.string.h_lowest), style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
+                            Text(stringResource(R.string.today_percent, lowest.second), style = OmbType.figureM.copy(fontSize = 22.sp), color = c.onRoseContainer)
+                            Text(if (asleep) stringResource(R.string.today_time_asleep, time) else time, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
+                        }
+                    }
+                }
+            }
+            item(key = "hours") { Spo2HoursCard(d, x.nowHour, sleepSpan) }
+        }
+        if (night != null && sleepSpan != null) {
+            val during = d.spo2.filter { it.first in sleepSpan.first..sleepSpan.second }
+            val avg = night.session.avgSpo2 ?: during.takeIf { it.isNotEmpty() }?.map { it.second }?.average()?.roundToInt()
+            if (avg != null) {
+                item(key = "sleep") {
+                    val c = Omb.colors
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainer).padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Disc(R.drawable.ic_bedtime, c.primaryContainer, c.onPrimaryContainer, size = 44.dp, radius = 14.dp, iconSize = 22.dp)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.today_during_sleep), style = Omb.text.rowTitle, color = c.text)
+                            Text(stringResource(R.string.today_during_sleep_sub, avg, minutesBelow(during, SPO2_LOW), SPO2_LOW), style = Omb.text.rowSub, color = c.textSecondary)
+                        }
+                    }
+                }
+            }
+        }
+        if (spot != null) {
+            item(key = "spot") {
+                SpotCard(stringResource(R.string.today_spo2_spot), readingTime(spot.time, rememberClock()), stringResource(R.string.today_percent, spot.value))
+            }
+        }
+    }
+    item(key = "settings") {
+        val navigator = nav
+        val s = x.bandSettings[SettingKind.SPO2]?.let { SpO2Settings.read(it) }
+        val line = if (s == null) {
+            stringResource(R.string.today_settings_generic)
+        } else {
+            val mode = stringResource(
+                when (s.mode) {
+                    0 -> R.string.today_on_demand
+                    1 -> R.string.today_during_sleep
+                    else -> R.string.today_all_day
+                },
+            )
+            val alert = if (s.lowAlert) stringResource(R.string.today_alert_below_percent, s.lowThreshold) else stringResource(R.string.today_alerts_off)
+            stringResource(R.string.today_sub, mode, alert)
+        }
+        SettingsLink(R.drawable.ic_settings, stringResource(R.string.today_spo2_settings), line) {
+            navigator.push(Route.SettingsSub(SettingsPage.BLOOD_OXYGEN))
+        }
+    }
+}
+
+/**
+ * Roughly how long the readings sat below [threshold]: each low reading counts until the next
+ * reading, at most 15 minutes, since the band samples SpO₂ unevenly.
+ */
+private fun minutesBelow(readings: List<Pair<Int, Int>>, threshold: Int): Int {
+    val sorted = readings.sortedBy { it.first }
+    return sorted.withIndex().sumOf { (i, r) ->
+        if (r.second >= threshold) return@sumOf 0
+        val next = sorted.getOrNull(i + 1)?.first ?: (r.first + 60)
+        ((next - r.first).coerceIn(60, 15 * 60)) / 60
+    }
+}
+
+@Composable
+private fun Spo2HoursCard(d: DayData, nowHour: Int?, sleepSpan: Pair<Int, Int>?) {
+    val c = Omb.colors
+    val clock = rememberClock()
+    val hourly = (0 until 24).map { h -> d.spo2.filter { it.first / 3600 == h }.map { it.second }.takeIf { it.isNotEmpty() }?.average()?.roundToInt() }
+    val bars = hourly.mapIndexed { h, v ->
+        when {
+            v == null -> Bar(null, c.textSecondary.copy(alpha = 0.2f))
+            else -> Bar(((v - 85) / 15f).coerceIn(0.06f, 1f), if (v < SPO2_LOW) c.onRoseContainer else c.primary)
+        }
+    }.let { list -> if (nowHour != null) list.mapIndexed { h, b -> if (h > nowHour) Bar(null, c.textSecondary.copy(alpha = 0.2f)) else b } else list }
+    DetailCard {
+        CardHeader(stringResource(R.string.today_through_day), stringResource(R.string.today_spo2_scale))
+        ChartWithAxis(c.textSecondary) {
+            Box {
+                if (sleepSpan != null) SpanBehind(sleepSpan.first, sleepSpan.second, c.primaryContainer.copy(alpha = 0.6f), 124.dp)
+                Bars(bars, 124.dp, stringResource(R.string.today_spo2))
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (sleepSpan != null) {
+                LegendItem(c.primaryContainer, stringResource(R.string.today_asleep_range, clock.ofDay(d.date, sleepSpan.first), clock.ofDay(d.date, sleepSpan.second)))
+            }
+            if (hourly.any { it != null && it < SPO2_LOW }) LegendItem(c.onRoseContainer, stringResource(R.string.today_below_percent, SPO2_LOW))
+        }
+    }
+}
+
+// ------------------------------------------------------------------ Calories
+
+private fun LazyListScope.caloriesDetail(x: DetailContext, onEditGoals: () -> Unit) {
+    val d = x.d
+    val inputs = x.extras?.inputs?.let { if (x.isToday) it.withLive(x.live) else it }
+    val active = inputs?.activeKcal ?: listOfNotNull(d.activeKcal, x.live?.calories).maxOrNull()
+    val ex = x.extras
+    if (active == null) {
+        item(key = "empty") { NoDataCard() }
+    } else {
+        item(key = "hero") { CaloriesHero(active, d.totalKcal, x) }
+        if (ex != null) {
+            item(key = "hours") { CaloriesHoursCard(ex, x) }
+            item(key = "sources") { SourcesCard(ex, active) }
+        }
+        weekCard(x, GoalKind.CALORIES) { it.activeKcal }
+    }
+    item(key = "goal") {
+        SettingsLink(
+            R.drawable.ic_flag,
+            stringResource(R.string.today_calorie_goal, formatInt(x.vm.target(GoalKind.CALORIES))),
+            stringResource(R.string.today_calorie_goal_sub),
+            onEditGoals,
+        )
+    }
+}
+
+@Composable
+private fun CaloriesHero(active: Int, total: Int?, x: DetailContext) {
+    val c = Omb.colors
+    val goal = x.vm.target(GoalKind.CALORIES)
+    val left = goal - active
+    Column(
+        Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.primary).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FigureOf(formatInt(active), stringResource(R.string.today_of_kcal, formatInt(goal)), c.onPrimary, size = 64)
+                Text(
+                    when {
+                        left <= 0 -> stringResource(R.string.today_goal_reached)
+                        x.isToday -> stringResource(R.string.today_kcal_left, formatInt(left))
+                        else -> stringResource(R.string.today_kcal_short, formatInt(left))
+                    },
+                    style = Omb.text.chip.copy(fontWeight = FontWeight.SemiBold),
+                    color = c.onPrimary.copy(alpha = 0.85f),
+                )
+            }
+            Disc(R.drawable.ic_local_fire, c.onPrimary.copy(alpha = 0.15f), c.onPrimary, size = 48.dp, radius = 16.dp, iconSize = 24.dp)
+        }
+        Track(active / goal.toFloat(), c.onPrimary.copy(alpha = 0.25f), c.onPrimary, 10.dp)
+        if (total != null && total >= active) {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                InverseStat(stringResource(R.string.today_total_burned), stringResource(R.string.today_kcal, formatInt(total)), end = false, Modifier.weight(1f))
+                InverseStat(stringResource(R.string.today_resting_estimated), stringResource(R.string.today_kcal, formatInt(total - active)), end = true, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun InverseStat(label: String, value: String, end: Boolean, modifier: Modifier) {
+    val c = Omb.colors
+    Column(
+        modifier.fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(c.onPrimary.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalAlignment = if (end) Alignment.End else Alignment.Start,
+    ) {
+        Text(label, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.onPrimary.copy(alpha = 0.85f), maxLines = 1)
+        Text(value, style = OmbType.figureM, color = c.onPrimary, maxLines = 1)
+    }
+}
+
+@Composable
+private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
+    val c = Omb.colors
+    val clock = rememberClock()
+    val now = x.nowHour
+    val workoutHours = (0 until 24).associateWith { h ->
+        val hs = x.dayStart + h * 3600
+        ex.workouts.firstOrNull { it.start < hs + 3600 && it.end > hs }
+    }
+    val max = ex.hourlyKcal.maxOrNull()?.coerceAtLeast(1) ?: 1
+    val bars = ex.hourlyKcal.mapIndexed { h, v ->
+        when {
+            now != null && h > now -> Bar(null, c.textSecondary.copy(alpha = 0.2f))
+            v <= 0 -> Bar(null, c.primary)
+            workoutHours[h] != null -> Bar(v / max.toFloat(), c.sunContainer)
+            else -> Bar(v / max.toFloat(), c.primary)
+        }
+    }
+    val peak = ex.hourlyKcal.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }
+    val note = peak?.let { p ->
+        val w = workoutHours[p.index]
+        if (w != null) stringResource(R.string.today_sub, clock.hour(p.index), Sports.of(w).name) else stringResource(R.string.today_peak_hour, clock.hour(p.index))
+    }
+    DetailCard {
+        CardHeader(stringResource(R.string.today_through_day), note)
+        ChartWithAxis(c.textSecondary) { Bars(bars, 96.dp, stringResource(R.string.today_calories_by_hour)) }
+    }
+}
+
+@Composable
+private fun SourcesCard(ex: DayExtras, active: Int) {
+    val c = Omb.colors
+    val clock = rememberClock()
+    val navigator = nav
+    val workouts = ex.workouts.filter { (it.kcal ?: 0) > 0 }
+    val fromWorkouts = workouts.sumOf { it.kcal ?: 0 }.coerceAtMost(active)
+    val movement = (active - fromWorkouts).coerceAtLeast(0)
+    DetailCard {
+        Text(stringResource(R.string.today_sources), style = Omb.text.cardTitle, color = c.text)
+        ShareBar(listOf(fromWorkouts.toFloat() to c.sunContainer, movement.toFloat() to c.primary), 12.dp, 4.dp, roundEach = true)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            workouts.forEach { w ->
+                val minutes = ((w.durationS ?: (w.end - w.start).toInt()) / 60).coerceAtLeast(1)
+                SourceRow(
+                    R.drawable.ic_directions_run, c.sunContainer, c.onSunContainer,
+                    Sports.of(w).name,
+                    stringResource(R.string.today_sub, clock.at(w.start), formatMinutes(minutes)),
+                    w.kcal ?: 0,
+                ) { navigator.push(Route.Workout(w.start)) }
+            }
+            SourceRow(
+                R.drawable.ic_directions_walk, c.primaryContainer, c.onPrimaryContainer,
+                stringResource(R.string.today_everyday_movement), stringResource(R.string.today_everyday_movement_sub), movement, null,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SourceRow(icon: Int, bg: Color, fg: Color, title: String, subtitle: String, kcal: Int, onClick: (() -> Unit)?) {
+    val c = Omb.colors
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Disc(icon, bg, fg, size = 40.dp)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Omb.text.rowTitle, color = c.text, maxLines = 1)
+            Text(subtitle, style = Omb.text.rowSub, color = c.textSecondary, maxLines = 1)
+        }
+        Text(formatInt(kcal), style = OmbType.figureM.copy(fontSize = 18.sp), color = c.text)
+    }
+}

@@ -1,0 +1,230 @@
+package club.touchtech.openmemeband.ui.today
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.features
+import club.touchtech.openmemeband.features.DailyGoal
+import club.touchtech.openmemeband.features.FeatureState
+import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.health.HealthStore
+import club.touchtech.openmemeband.protocol.activity.SleepStage
+import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
+import club.touchtech.openmemeband.protocol.features.SettingKind
+import club.touchtech.openmemeband.protocol.features.UserProfile
+import club.touchtech.openmemeband.ui.health.SleepNight
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
+import java.time.temporal.WeekFields
+import java.util.Locale
+
+/** What the Today screen and the metric details need beyond [club.touchtech.openmemeband.ui.health.DayData]. */
+data class DayExtras(
+    val date: LocalDate,
+    val inputs: GoalInputs,
+    /** Active kcal per hour of the day. */
+    val hourlyKcal: List<Int>,
+    /** Workouts that started that day, oldest first. */
+    val workouts: List<HealthStore.Workout>,
+    /** The night that ended that morning (naps only when there was no night). */
+    val night: SleepNight?,
+    /** The calendar week holding [date], first day per the phone's locale. */
+    val week: List<WeekDay>,
+)
+
+/** One day of a detail screen's week chart; values are null for days still to come. */
+data class WeekDay(val date: LocalDate, val steps: Int?, val activeKcal: Int?)
+
+/**
+ * The Today tab's own data: goal progress for the week strip and the selected day, the extras the
+ * detail screens chart, the band's battery and goal-alert setting, and saving the daily goals.
+ */
+class TodayViewModel(application: Application) : AndroidViewModel(application) {
+    private val hub = application.features
+    private val store = hub.health.store
+    private val connection = application.bandManager.connection
+    private val zone: ZoneId get() = ZoneId.systemDefault()
+
+    val settings: StateFlow<FeatureState> = hub.state
+    val bandSettings = hub.bandSettings.values
+    val unsupportedSettings = hub.bandSettings.unsupported
+
+    /** The link, with the last battery level seen while connected kept for when it isn't. */
+    val link: StateFlow<LinkState> = application.bandManager.link.onEach { l ->
+        (l as? LinkState.Connected)?.battery?.let { lastBattery = it.levelPercent }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, application.bandManager.link.value)
+
+    val battery: Int? get() = ((link.value as? LinkState.Connected)?.battery?.levelPercent) ?: lastBattery
+
+    private val _day = MutableStateFlow(LocalDate.now())
+
+    /** Mirrors the day the health view model shows, so both screens agree. */
+    fun setDay(day: LocalDate) {
+        _day.value = day
+    }
+
+    /** The last seven days, ending today, oldest first. */
+    val strip: StateFlow<List<StripDay>?> = store.changes.map { loadStrip() }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val extras: StateFlow<DayExtras?> = combine(store.changes, _day) { _, d -> loadExtras(d) }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The target for [kind]: the daily goal if set, else the band profile's, else the default. */
+    fun target(kind: GoalKind): Int {
+        val s = settings.value
+        s.dailyGoals.firstOrNull { it.kind == kind }?.let { return it.target }
+        val p = s.profile
+        return when (kind) {
+            GoalKind.STEPS -> p?.goalSteps
+            GoalKind.CALORIES -> p?.goalCalories
+            GoalKind.STANDING -> p?.goalStandingHours
+            GoalKind.MOVING -> p?.goalMovingMinutes
+            else -> null
+        } ?: DailyGoal.defaultTarget(kind)
+    }
+
+    val connected: Boolean get() = connection.isReady
+
+    /** The band's "vibrate when a goal is reached" switch; null while unknown. */
+    fun goalAlert(values: Map<SettingKind, ByteArray>): Boolean? = values[SettingKind.GOAL_ALERT]?.let { GoalAlertSettings.read(it).enabled }
+
+    /** What [saveGoals] did, for the snackbar. */
+    enum class SaveResult { SAVED, SENT, SEND_LATER }
+
+    /**
+     * Saves the goals. With [sendToBand] and a saved profile, the band-side goals (steps, kcal,
+     * standing, moving) are copied into the profile, which the feature hub sends on change.
+     * [buzz] is written to the band's goal alert when it differs from what the band has.
+     */
+    fun saveGoals(goals: List<DailyGoal>, sendToBand: Boolean, buzz: Boolean?): SaveResult {
+        val profile = settings.value.profile
+        val changesProfile = sendToBand && profile != null && profile.withGoals(goals) != profile
+        hub.update { s ->
+            val p = s.profile
+            s.copy(dailyGoals = goals, sendGoalsToBand = sendToBand, profile = if (sendToBand && p != null) p.withGoals(goals) else p)
+        }
+        val raw = bandSettings.value[SettingKind.GOAL_ALERT]
+        var wrote = false
+        if (buzz != null && raw != null && GoalAlertSettings.read(raw).enabled != buzz) {
+            wrote = hub.bandSettings.write(SettingKind.GOAL_ALERT, GoalAlertSettings(buzz).applyTo(raw))
+        }
+        return when {
+            !changesProfile && !wrote -> SaveResult.SAVED
+            connection.isReady -> SaveResult.SENT
+            else -> SaveResult.SEND_LATER
+        }
+    }
+
+    private fun UserProfile.withGoals(goals: List<DailyGoal>): UserProfile {
+        fun t(kind: GoalKind) = goals.firstOrNull { it.kind == kind }?.target
+        return copy(
+            goalSteps = t(GoalKind.STEPS) ?: goalSteps,
+            goalCalories = t(GoalKind.CALORIES) ?: goalCalories,
+            goalStandingHours = t(GoalKind.STANDING) ?: goalStandingHours,
+            goalMovingMinutes = t(GoalKind.MOVING) ?: goalMovingMinutes,
+        )
+    }
+
+    // ------------------------------------------------------------------ Loading
+
+    private fun start(d: LocalDate) = d.atStartOfDay(zone).toEpochSecond()
+
+    private fun loadStrip(): List<StripDay> {
+        val today = LocalDate.now()
+        val first = today.minusDays(6)
+        val from = start(first)
+        val to = start(today.plusDays(1))
+        val workouts = store.workouts(200).filter { it.start in from until to }
+        val sleeps = store.sleeps(from - 86_400, to)
+        return (0L..6L).map { i ->
+            val d = first.plusDays(i)
+            StripDay(d, inputs(d, store.minutes(start(d), start(d.plusDays(1))), workouts, sleeps))
+        }
+    }
+
+    private fun inputs(date: LocalDate, minutes: List<HealthStore.Minute>, workouts: List<HealthStore.Workout>, sleeps: List<HealthStore.Sleep>): GoalInputs {
+        val s = start(date)
+        val e = start(date.plusDays(1))
+        val summary = store.summary(s - 3 * 3600, s + 3 * 3600)
+        fun sumOf(pick: (HealthStore.Minute) -> Int?) = minutes.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
+        val nights = nightsEnding(date, sleeps)
+        return GoalInputs(
+            activeKcal = listOfNotNull(sumOf { it.activeKcal }, summary?.activeKcal).maxOrNull(),
+            sleepMin = nights.takeIf { it.isNotEmpty() }?.sumOf { asleep(it) },
+            workouts = workouts.count { it.start in s until e },
+            steps = listOfNotNull(sumOf { it.steps }, summary?.steps).maxOrNull(),
+            standingHours = summary?.standingHours,
+            movingMin = minutes.takeIf { it.isNotEmpty() }?.count { (it.steps ?: 0) >= MOVING_STEPS_PER_MINUTE },
+            distanceM = sumOf { it.distance },
+        )
+    }
+
+    /** Nights are filed under the day they end on; naps don't count towards the sleep goal. */
+    private fun nightsEnding(date: LocalDate, sleeps: List<HealthStore.Sleep>) =
+        sleeps.filter { !it.nap && Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
+
+    private fun loadExtras(date: LocalDate): DayExtras {
+        val s = start(date)
+        val e = start(date.plusDays(1))
+        val minutes = store.minutes(s, e)
+        val allWorkouts = store.workouts(200)
+        val sleeps = store.sleeps(s - 86_400, e)
+        val hourly = MutableList(24) { 0 }
+        minutes.forEach { m -> m.activeKcal?.let { hourly[((m.time - s) / 3600).toInt().coerceIn(0, 23)] += it } }
+        val endingToday = sleeps.filter { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
+        val night = (endingToday.filter { !it.nap }.ifEmpty { endingToday }).maxByOrNull { it.end - it.start }
+        val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+        val weekStart = date.with(TemporalAdjusters.previousOrSame(firstDay))
+        val today = LocalDate.now()
+        val week = (0L..6L).map { i ->
+            val d = weekStart.plusDays(i)
+            if (d.isAfter(today)) {
+                WeekDay(d, null, null)
+            } else {
+                val ds = start(d)
+                val a = store.aggregate(ds, ds + 86_400)
+                val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
+                WeekDay(d, listOfNotNull(a.steps, summary?.steps).maxOrNull() ?: 0, listOfNotNull(a.activeKcal, summary?.activeKcal).maxOrNull() ?: 0)
+            }
+        }
+        return DayExtras(
+            date = date,
+            inputs = inputs(date, minutes, allWorkouts, sleeps),
+            hourlyKcal = hourly,
+            workouts = allWorkouts.filter { it.start in s until e }.sortedBy { it.start },
+            night = night?.let { SleepNight(it, store.stages(it.start)) },
+            week = week,
+        )
+    }
+
+    companion object {
+        /** Minutes with at least this many steps count as "moving" (a brisk walk is ~100). */
+        const val MOVING_STEPS_PER_MINUTE = 60
+
+        /** Kept across screens for the band button while disconnected (never persisted). */
+        @Volatile
+        private var lastBattery: Int? = null
+
+        fun asleep(s: HealthStore.Sleep): Int =
+            listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
+
+        /** Minutes in [stage] from the stage list, for nights the band didn't total. */
+        fun minutesIn(stages: List<HealthStore.Stage>, stage: SleepStage): Int = stages.filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
+    }
+}
