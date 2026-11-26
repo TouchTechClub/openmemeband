@@ -14,6 +14,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
 import android.util.Log
 import club.touchtech.openmemeband.MainActivity
 import club.touchtech.openmemeband.R
@@ -21,6 +22,7 @@ import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.health.PhoneGps
+import club.touchtech.openmemeband.ui.band.bandModelName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -165,10 +167,19 @@ class BandService : Service() {
                 .addAction(Notification.Action.Builder(null, getString(R.string.workouts_notif_open), open).build())
                 .build()
         }
-        val text = when (state) {
+        val hide = PendingIntent.getActivity(
+            this,
+            2,
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL_ID)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        val title = when (state) {
             is LinkState.Connected -> state.battery?.let {
                 getString(
-                    if (it.charging == true) R.string.notif_connected_charging else R.string.notif_connected_battery,
+                    if (it.charging == true) R.string.band_notif_connected_charging else R.string.notif_connected_battery,
                     it.levelPercent,
                 )
             } ?: getString(R.string.notif_connected)
@@ -179,15 +190,24 @@ class BandService : Service() {
             is LinkState.Failed -> getString(R.string.notif_stopped)
             LinkState.Idle -> getString(R.string.notif_connecting)
         }
+        val text = when {
+            state is LinkState.Connected -> getString(
+                R.string.band_notif_in_reach,
+                bandModelName(state.info?.model, null) ?: getString(R.string.band_your_band),
+            )
+            else -> null
+        }
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_band)
-            .setContentTitle(getString(R.string.app_name))
+            .setContentTitle(title)
             .setContentText(text)
+            .setSubText(getString(R.string.band_notif_sub))
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_SERVICE)
+            .addAction(Notification.Action.Builder(null, getString(R.string.band_notif_hide), hide).build())
             .addAction(Notification.Action.Builder(null, getString(R.string.conn_disconnect), stop).build())
             .build()
     }
