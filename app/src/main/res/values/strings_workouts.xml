@@ -9,6 +9,14 @@
     <string name="workouts_synced_on">Synced %1$s</string>
     <string name="workouts_filter_all">All types</string>
     <string name="workouts_filter_title">Workout type</string>
+    <string name="workouts_cat_outdoor">Outdoor</string>
+    <string name="workouts_cat_indoor">Indoor cardio</string>
+    <string name="workouts_cat_strength">Strength</string>
+    <string name="workouts_cat_ball">Ball sports</string>
+    <string name="workouts_cat_water">Water</string>
+    <string name="workouts_cat_mind_body">Dance and mind-body</string>
+    <string name="workouts_cat_winter">Winter</string>
+    <string name="workouts_cat_other">Other</string>
 
     <!-- Live workout card -->
     <string name="workouts_live">LIVE</string>
@@ -58,11 +66,31 @@
     <string name="workouts_gps_phone">GPS from this phone</string>
     <string name="workouts_gps_band">GPS from the band</string>
     <string name="workouts_hr_avg_max">avg %1$d · max %2$d</string>
-    <string name="workouts_zone_max">Max</string>
-    <string name="workouts_zone_anaerobic">Anaerobic</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_title">Heart-rate zones</string>
+    <string name="workouts_zones_by_max">By %% of max heart rate (%1$d bpm)</string>
+    <string name="workouts_zones_by_band">As the band counted them</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Light</string>
+    <string name="workouts_zone_intensive">Intensive</string>
     <string name="workouts_zone_aerobic">Aerobic</string>
-    <string name="workouts_zone_fat_burn">Fat burn</string>
+    <string name="workouts_zone_anaerobic">Anaerobic</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Easy</string>
+    <string name="workouts_zone_marathon">Marathon</string>
+    <string name="workouts_zone_threshold">Threshold</string>
+    <string name="workouts_zone_interval">Interval</string>
+    <string name="workouts_zone_1">Zone 1</string>
+    <string name="workouts_zone_2">Zone 2</string>
+    <string name="workouts_zone_3">Zone 3</string>
+    <string name="workouts_zone_4">Zone 4</string>
+    <string name="workouts_zone_5">Zone 5</string>
     <string name="workouts_zone_warm_up">Warm-up</string>
+    <string name="workouts_zone_aerobic_basic">Aerobic (basic)</string>
+    <string name="workouts_zone_aerobic_advanced">Aerobic (advanced)</string>
+    <string name="workouts_zone_lactate">Lactate threshold</string>
     <string name="workouts_splits">Splits</string>
     <string name="workouts_fastest_km">Fastest km %1$d · %2$s</string>
     <string name="workouts_stride">Stride</string>

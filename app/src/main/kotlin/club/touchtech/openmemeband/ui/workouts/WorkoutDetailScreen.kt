@@ -48,6 +48,7 @@ import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Bricolage
 import club.touchtech.openmemeband.ui.theme.Omb
+import kotlin.math.roundToInt
 
 /** What the screen has read: the workout (null when it's gone) and, once loaded, its extras. */
 private class Loaded(val workout: HealthStore.Workout?, val extras: WorkoutExtras?)
@@ -98,7 +99,7 @@ private fun Hero(w: HealthStore.Workout, sport: Sports.Sport) {
     val c = Omb.colors
     val fg = c.onSunContainer
     val wash = c.surface.copy(alpha = if (c.isDark) 0.4f else 0.7f)
-    val distance = w.distanceM?.takeIf { it > 0 }
+    val distance = w.shownDistance()
     Column(
         Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.sunContainer).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -122,7 +123,7 @@ private fun Hero(w: HealthStore.Workout, sport: Sports.Sport) {
         val cells = listOfNotNull(
             if (distance != null) stringResource(R.string.workouts_time) to clock(w.seconds()) else null,
             w.kcal?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_calories) to stringResource(R.string.workouts_value_kcal, count(it)) },
-            w.avgPaceS?.takeIf { it > 0 && distance != null }?.let { stringResource(R.string.workouts_avg_pace) to stringResource(R.string.workouts_value_pace, pace(it)) },
+            w.shownPace()?.let { stringResource(R.string.workouts_avg_pace) to stringResource(R.string.workouts_value_pace, pace(it)) },
             w.avgHr?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_avg_hr) to stringResource(R.string.workouts_value_bpm, it) },
         ).take(3)
         if (cells.isNotEmpty()) {
@@ -183,44 +184,71 @@ private fun RouteCard(w: HealthStore.Workout, route: List<HealthStore.Point>) {
 }
 
 @Composable
-private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: List<Int>?) {
+private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: HeartZones?) {
     val c = Omb.colors
     val label = stringResource(R.string.h_heart_rate)
     val avg = w.avgHr ?: hr.map { it.second }.average().toInt()
     val max = w.maxHr ?: hr.maxOf { it.second }
+    val colors = zoneColors()
     Column(
         Modifier.fillMaxWidth().clip(OmbShapes.group).background(c.surfaceContainer).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         CardHead(label, stringResource(R.string.workouts_hr_avg_max, avg, max), R.drawable.ic_favorite, c.onRoseContainer)
-        HeartChart(hr, line = c.onRoseContainer, fill = c.roseContainer, height = 72.dp, description = label, modifier = Modifier.fillMaxWidth())
-        if (zones != null) {
-            // Highest zone first, as the band lists them.
-            val rows = listOf(
-                Triple(R.string.workouts_zone_max, zones[4], c.onRoseContainer),
-                Triple(R.string.workouts_zone_anaerobic, zones[3], c.roseContainer),
-                Triple(R.string.workouts_zone_aerobic, zones[2], c.sunContainer),
-                Triple(R.string.workouts_zone_fat_burn, zones[1], c.mintContainer),
-                Triple(R.string.workouts_zone_warm_up, zones[0], c.primaryContainer),
-            )
-            val longest = zones.max().coerceAtLeast(1)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                rows.forEach { (name, seconds, color) ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(stringResource(name), style = Omb.text.rowSub.copy(fontWeight = Omb.text.meta.fontWeight), color = c.text, modifier = Modifier.width(76.dp), maxLines = 1)
-                        Box(Modifier.weight(1f).height(12.dp).clip(CircleShape).background(c.surface)) {
-                            if (seconds > 0) {
-                                Box(Modifier.fillMaxWidth(seconds / longest.toFloat()).fillMaxHeight().clip(CircleShape).background(color))
-                            }
-                        }
-                        Text(
-                            clock(seconds),
-                            style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight),
-                            color = c.text,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.widthIn(min = 40.dp),
-                        )
+        HeartChart(
+            hr,
+            line = c.onRoseContainer,
+            fill = c.roseContainer,
+            height = 72.dp,
+            description = label,
+            modifier = Modifier.fillMaxWidth(),
+            zoneThresholds = zones?.thresholds,
+            zoneColors = colors,
+        )
+        if (zones != null) ZoneRows(zones, colors, w.seconds())
+    }
+}
+
+/** Time in each zone, lowest first, with the zone's bpm range and share. */
+@Composable
+private fun ZoneRows(zones: HeartZones, colors: List<Color>, workoutSeconds: Int) {
+    val c = Omb.colors
+    val longest = zones.zones.maxOf { it.seconds }.coerceAtLeast(1)
+    // Shares are of the workout's duration, or of the zones' sum without one.
+    val whole = (if (workoutSeconds > 0) workoutSeconds else zones.totalSeconds).coerceAtLeast(1)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            if (zones.fromBand) stringResource(R.string.workouts_zones_by_band) else stringResource(R.string.workouts_zones_by_max, zones.maxHr ?: 0),
+            style = Omb.text.meta,
+            color = c.textSecondary,
+        )
+        zones.zones.forEach { zone ->
+            val color = colors[zone.index]
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.width(108.dp)) {
+                    Text(zoneName(zones.method, zone.index), style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = c.text, maxLines = 1)
+                    val low = zone.low
+                    val high = zone.high
+                    val range = when {
+                        low != null && high != null -> stringResource(R.string.workouts_zone_range, low, high)
+                        low != null -> stringResource(R.string.workouts_zone_range_above, low)
+                        else -> null
                     }
+                    if (range != null) Text(range, style = Omb.text.meta, color = c.textSecondary, maxLines = 1)
+                }
+                Box(Modifier.weight(1f).height(12.dp).clip(CircleShape).background(c.surface)) {
+                    if (zone.seconds > 0) {
+                        Box(Modifier.fillMaxWidth(zone.seconds / longest.toFloat()).fillMaxHeight().clip(CircleShape).background(color))
+                    }
+                }
+                Column(Modifier.widthIn(min = 44.dp), horizontalAlignment = Alignment.End) {
+                    Text(clock(zone.seconds), style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = c.text, textAlign = TextAlign.End)
+                    Text(
+                        stringResource(R.string.workouts_zone_percent, (zone.seconds * 100f / whole).roundToInt()),
+                        style = Omb.text.meta,
+                        color = c.textSecondary,
+                        textAlign = TextAlign.End,
+                    )
                 }
             }
         }

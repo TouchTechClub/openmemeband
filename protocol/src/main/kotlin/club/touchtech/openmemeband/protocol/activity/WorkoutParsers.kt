@@ -29,6 +29,10 @@ public data class WorkoutSummary(
     val recoveryHours: Int?,
     /** Seconds in HR zones: extreme, anaerobic, aerobic, fat burn, warm-up. */
     val hrZones: List<Int>?,
+    /** Lower bpm limit of each HR zone, same order as [hrZones]. */
+    val hrZoneLowerLimits: List<Int>? = null,
+    /** How the band set its HR zones (field 91): 0 % of max HR, 1 HR reserve, 2 custom, 3 lactate threshold. */
+    val hrZoneMethod: Int? = null,
 )
 
 public data class WorkoutSample(
@@ -238,6 +242,7 @@ public object WorkoutParsers {
         val start = values[1]?.toLong()?.takeIf { it > 0 } ?: id.timestamp
         val end = values[2]?.toLong()?.takeIf { it >= start } ?: (start + (int(3) ?: 0))
         val zones = listOf(30, 31, 32, 33, 34).map { int(it) }
+        val limits = listOf(158, 159, 160, 161, 162).map { int(it)?.takeIf { bpm -> bpm in 25..250 } }
         val distance = (if (id.subtype == 3) int(100) else null) ?: int(5)
         return Parsed(
             WorkoutSummary(
@@ -266,6 +271,8 @@ public object WorkoutParsers {
                 vo2max = int(27)?.takeIf { it in 10..100 },
                 recoveryHours = int(29),
                 hrZones = zones.takeIf { z -> z.any { it != null } }?.map { it ?: 0 },
+                hrZoneLowerLimits = limits.takeIf { l -> l.all { it != null } }?.map { it ?: 0 },
+                hrZoneMethod = int(91),
             ),
             notes,
         )

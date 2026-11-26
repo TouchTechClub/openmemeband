@@ -112,6 +112,12 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             null,
         ).use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
 
+    /** The band's summary file for a workout, for fields the workouts table doesn't keep (HR zones). */
+    fun workoutSummaryFile(start: Long): ActivityFile? = readableDatabase.rawQuery(
+        "SELECT r.bytes FROM workouts w JOIN raw_files r ON r.key = w.file WHERE w.start = ?",
+        arrayOf(start.toString()),
+    ).use { c -> if (c.moveToFirst()) runCatching { ActivityFile.parse(c.getBlob(0)) }.getOrNull() else null }
+
     data class RawInfo(val key: String, val kind: String, val version: Int, val size: Int, val parsed: Int, val note: String?)
 
     fun rawInfo(limit: Int = 200): List<RawInfo> =

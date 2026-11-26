@@ -94,6 +94,12 @@ class PhoneGps(
         opens++
         version = LiveWorkout.pickVersion(m.versions)
         LogBook.i("Workout: band asks for GPS (sport ${m.sport}, versions ${m.versions})")
+        if (!Sports.wantsGps(m.sport)) {
+            // The band asks at the start of every workout. Say yes but lend no
+            // location to an indoor or strength workout, so it never gets a route.
+            connection.send(LiveWorkout.openReply(LiveWorkout.CODE_OK, version, LiveWorkout.ACCURACY_LOW), "workout GPS not needed (sport ${m.sport})")
+            return
+        }
         if (!enabled || !canLocate()) {
             val why = if (!enabled) "phone GPS is off" else "no location permission"
             connection.send(LiveWorkout.openReply(LiveWorkout.CODE_NO_PERMISSION, version, LiveWorkout.ACCURACY_UNKNOWN), "workout GPS refused ($why)")

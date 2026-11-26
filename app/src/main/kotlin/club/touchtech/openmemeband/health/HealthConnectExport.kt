@@ -196,7 +196,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             val routeOk = HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE in granted
             store.workouts().filter { it.end > from && it.start < to }.forEach { w ->
                 val zone = offset(w.tz)
-                val points = if (routeOk) store.route(w.start).filter { it.time in w.start..w.end } else emptyList()
+                val points = if (routeOk && Sports.hasRoute(w)) store.route(w.start).filter { it.time in w.start..w.end } else emptyList()
                 val route = points.takeIf { it.size >= 2 }?.let { pts ->
                     ExerciseRoute(
                         pts.map {

@@ -26,7 +26,8 @@ object RouteExport {
     suspend fun share(context: Context, store: HealthStore, workoutStart: Long, format: Format) {
         val file = withContext(Dispatchers.IO) {
             val w = store.workout(workoutStart) ?: return@withContext null
-            val route = store.route(w.start)
+            // Indoor and strength workouts never carry a route, even if points were recorded.
+            val route = if (Sports.hasRoute(w)) store.route(w.start) else emptyList()
             val samples = store.samples(w.start)
             val bytes = when (format) {
                 Format.GPX -> gpx(w, route, samples).toByteArray()

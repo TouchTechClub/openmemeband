@@ -56,6 +56,7 @@ import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.RowGroup
+import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.TabScreen
 import club.touchtech.openmemeband.ui.health.HealthViewModel
@@ -86,7 +87,9 @@ fun WorkoutsTab(health: HealthViewModel = viewModel(), vm: WorkoutsViewModel = v
     var picking by remember { mutableStateOf(false) }
 
     val all = workouts
-    val types = remember(all) { all.orEmpty().map { Sports.of(it).name }.distinct() }
+    // Each type once, with its sport for the icon and group; groups in the table's order.
+    val sports = remember(all) { all.orEmpty().map { Sports.of(it) }.distinctBy { it.name } }
+    val types = remember(sports) { sports.map { it.name } }
     val active = filter?.takeIf { it in types }
     val shown = remember(all, active) { all?.filter { active == null || Sports.of(it).name == active } }
     val open = when (openKey) {
@@ -137,13 +140,19 @@ fun WorkoutsTab(health: HealthViewModel = viewModel(), vm: WorkoutsViewModel = v
                         picking = false
                     }
                 }
-                types.forEach { type ->
-                    row {
-                        val icon = all?.firstOrNull { Sports.of(it).name == type }?.let { sportIcon(Sports.of(it)) }
-                        TypeOption(type, icon, selected = active == type) {
-                            filter = type
-                            openKey = NEWEST
-                            picking = false
+            }
+            val groups = sports.groupBy { it.category }.toSortedMap()
+            groups.forEach { (category, members) ->
+                // A heading only helps once there is more than one group.
+                if (groups.size > 1) SectionTitle(stringResource(categoryName(category)))
+                RowGroup {
+                    members.forEach { sport ->
+                        row {
+                            TypeOption(sport.name, sportIcon(sport), selected = active == sport.name) {
+                                filter = sport.name
+                                openKey = NEWEST
+                                picking = false
+                            }
                         }
                     }
                 }
@@ -259,7 +268,7 @@ private fun LiveCard(gps: PhoneGps.State) {
 @Composable
 private fun summaryLine(w: HealthStore.Workout): String = listOfNotNull(
     clock(w.seconds()),
-    w.distanceM?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_value_km, km(it)) },
+    w.shownDistance()?.let { stringResource(R.string.workouts_value_km, km(it)) },
     w.kcal?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_value_kcal, count(it)) },
     w.avgHr?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_value_avg, it) },
 ).take(3).joinToString(" · ")
@@ -341,7 +350,7 @@ private fun ExpandedCard(
         // Headline figures: time, km, kcal, avg bpm, in four equal columns.
         val figures = listOfNotNull(
             clock(w.seconds()) to stringResource(R.string.workouts_unit_time),
-            w.distanceM?.takeIf { it > 0 }?.let { km(it) to stringResource(R.string.workouts_unit_km) },
+            w.shownDistance()?.let { km(it) to stringResource(R.string.workouts_unit_km) },
             w.kcal?.takeIf { it > 0 }?.let { count(it) to stringResource(R.string.workouts_unit_kcal) },
             w.avgHr?.takeIf { it > 0 }?.let { it.toString() to stringResource(R.string.workouts_unit_avg_bpm) },
         )

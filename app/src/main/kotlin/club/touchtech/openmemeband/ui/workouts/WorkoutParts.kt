@@ -2,7 +2,6 @@ package club.touchtech.openmemeband.ui.workouts
 
 import android.content.Context
 import android.text.format.DateFormat
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
@@ -24,8 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -40,7 +41,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.health.connect.client.records.ExerciseSessionRecord as E
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.Sports
@@ -58,14 +58,11 @@ import kotlin.math.cos
 
 // ---------------------------------------------------------------- Types
 
-/** The icon for a workout type: run, walk, bike or a generic dumbbell. */
-@DrawableRes
-internal fun sportIcon(sport: Sports.Sport): Int = when (sport.healthConnect) {
-    E.EXERCISE_TYPE_RUNNING, E.EXERCISE_TYPE_RUNNING_TREADMILL -> R.drawable.ic_nav_workouts
-    E.EXERCISE_TYPE_WALKING, E.EXERCISE_TYPE_HIKING -> R.drawable.ic_directions_walk
-    E.EXERCISE_TYPE_BIKING, E.EXERCISE_TYPE_BIKING_STATIONARY -> R.drawable.ic_directions_bike
-    else -> R.drawable.ic_fitness_center
-}
+/** The workout's distance, only for sports where distance means something (not strength). */
+internal fun HealthStore.Workout.shownDistance(): Int? = distanceM?.takeIf { it > 0 && Sports.of(this).distance }
+
+/** The workout's average pace, only for foot sports with a distance. */
+internal fun HealthStore.Workout.shownPace(): Int? = avgPaceS?.takeIf { it > 0 && shownDistance() != null && Sports.of(this).pace }
 
 // ---------------------------------------------------------------- Numbers
 
@@ -197,14 +194,14 @@ internal enum class Stat { PACE, CADENCE, ASCENT, STEPS, STRIDE, EFFECT, LOAD }
 @Composable
 internal fun workoutStats(w: HealthStore.Workout, order: List<Stat>): List<Pair<String, String>> = order.mapNotNull { stat ->
     when (stat) {
-        Stat.PACE -> w.avgPaceS?.takeIf { it > 0 }?.let { stringResource(R.string.h_pace) to stringResource(R.string.workouts_value_pace, pace(it)) }
+        Stat.PACE -> w.shownPace()?.let { stringResource(R.string.h_pace) to stringResource(R.string.workouts_value_pace, pace(it)) }
         Stat.CADENCE -> w.avgCadence?.takeIf { it > 0 }?.let { stringResource(R.string.h_cadence) to stringResource(R.string.workouts_value_spm, it) }
-        Stat.ASCENT -> w.ascentM?.takeIf { it > 0 }?.let { stringResource(R.string.h_ascent) to stringResource(R.string.workouts_value_m, count(it)) }
+        Stat.ASCENT -> w.ascentM?.takeIf { it > 0 && Sports.of(w).outdoor }?.let { stringResource(R.string.h_ascent) to stringResource(R.string.workouts_value_m, count(it)) }
         Stat.STEPS -> w.steps?.takeIf { it > 0 }?.let { stringResource(R.string.h_steps) to count(it) }
         Stat.STRIDE -> {
-            val d = w.distanceM
+            val d = w.shownDistance()
             val s = w.steps
-            if (d != null && s != null && d > 0 && s > 0) {
+            if (d != null && s != null && s > 0 && Sports.of(w).pace) {
                 stringResource(R.string.workouts_stride) to stringResource(R.string.workouts_value_m, String.format(locale, "%.2f", d.toDouble() / s))
             } else {
                 null
@@ -217,9 +214,22 @@ internal fun workoutStats(w: HealthStore.Workout, order: List<Stat>): List<Pair<
 
 // ---------------------------------------------------------------- Charts
 
-/** Heart rate over the workout: an area under a line, scaled to the workout's own range. */
+/**
+ * Heart rate over the workout: an area under a line, scaled to the workout's own range. With
+ * [zoneThresholds] (the bpm where each zone above the lowest starts) the line takes [zoneColors]
+ * by zone.
+ */
 @Composable
-internal fun HeartChart(points: List<Pair<Long, Int>>, line: Color, fill: Color, height: Dp, description: String, modifier: Modifier = Modifier) {
+internal fun HeartChart(
+    points: List<Pair<Long, Int>>,
+    line: Color,
+    fill: Color,
+    height: Dp,
+    description: String,
+    modifier: Modifier = Modifier,
+    zoneThresholds: List<Int>? = null,
+    zoneColors: List<Color>? = null,
+) {
     val data = remember(points) { downsample(points, 120) }
     Canvas(modifier.height(height).semantics { contentDescription = description }) {
         if (data.size < 2) return@Canvas
@@ -242,7 +252,21 @@ internal fun HeartChart(points: List<Pair<Long, Int>>, line: Color, fill: Color,
             close()
         }
         drawPath(area, fill)
-        drawPath(linePath, line, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        val brush = if (zoneThresholds != null && zoneColors != null && zoneColors.size == zoneThresholds.size + 1) {
+            // Hard colour bands: each threshold's y, top to bottom, ends one colour and starts the next.
+            val stops = mutableListOf<Pair<Float, Color>>()
+            stops += 0f to zoneColors.last()
+            for (i in zoneThresholds.indices.reversed()) {
+                val f = (y(zoneThresholds[i].toFloat()) / size.height).coerceIn(0f, 1f)
+                stops += f to zoneColors[i + 1]
+                stops += f to zoneColors[i]
+            }
+            stops += 1f to zoneColors.first()
+            Brush.verticalGradient(*stops.toTypedArray(), startY = 0f, endY = size.height)
+        } else {
+            SolidColor(line)
+        }
+        drawPath(linePath, brush, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 

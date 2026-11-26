@@ -2,36 +2,53 @@ package club.touchtech.openmemeband.health
 
 import androidx.health.connect.client.records.ExerciseSessionRecord
 
-/** Names and export types for the band's workout kinds (file subtypes, docs/protocol/spec-activity-sync.md §2.4). */
+/**
+ * Names, groups and export types for the band's workout kinds. The exact sport code (summary
+ * field 65) is looked up in [SportCodes]; files without one fall back to their subtype.
+ * See docs/protocol/sport-types-and-hr-zones.md.
+ */
 object Sports {
-    data class Sport(val name: String, val healthConnect: Int, val gpxType: String, val tcxSport: String, val outdoor: Boolean = false)
+    /** How the Workouts tab groups sports, and which stats make sense for them. */
+    enum class Category { OUTDOOR_DISTANCE, INDOOR_CARDIO, STRENGTH, BALL, WATER, MIND_BODY, WINTER, OTHER }
+
+    data class Sport(
+        val name: String,
+        val healthConnect: Int,
+        val gpxType: String,
+        val tcxSport: String,
+        val outdoor: Boolean = false,
+        /** The band's sport code, 0 when only the file subtype was known. */
+        val code: Int = 0,
+        val category: Category = Category.OTHER,
+        /** Distance is a meaningful figure for this sport (it may still be missing). */
+        val distance: Boolean = false,
+        /** Pace per km is a meaningful figure (foot sports). */
+        val pace: Boolean = false,
+    )
 
     private val OTHER = Sport("Workout", ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT, "workout", "Other")
 
-    private val BY_SUBTYPE = mapOf(
-        1 to Sport("Outdoor run", ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, "running", "Running", outdoor = true),
-        2 to Sport("Outdoor walk", ExerciseSessionRecord.EXERCISE_TYPE_WALKING, "walking", "Other", outdoor = true),
-        3 to Sport("Treadmill", ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL, "running", "Running"),
-        4 to Sport("Climbing", ExerciseSessionRecord.EXERCISE_TYPE_HIKING, "hiking", "Other", outdoor = true),
-        5 to Sport("Trail run", ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, "running", "Running", outdoor = true),
-        6 to Sport("Outdoor cycling", ExerciseSessionRecord.EXERCISE_TYPE_BIKING, "cycling", "Biking", outdoor = true),
-        7 to Sport("Indoor cycling", ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY, "cycling", "Biking"),
-        8 to Sport("Freestyle", ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT, "workout", "Other"),
-        9 to Sport("Pool swim", ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL, "swimming", "Other"),
-        10 to Sport("Open water swim", ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER, "swimming", "Other", outdoor = true),
-        11 to Sport("Elliptical", ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL, "workout", "Other"),
-        12 to Sport("Yoga", ExerciseSessionRecord.EXERCISE_TYPE_YOGA, "workout", "Other"),
-        13 to Sport("Rowing machine", ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE, "workout", "Other"),
-        14 to Sport("Jump rope", ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT, "workout", "Other"),
-        15 to Sport("Hiking", ExerciseSessionRecord.EXERCISE_TYPE_HIKING, "hiking", "Other", outdoor = true),
-        16 to Sport("HIIT", ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING, "workout", "Other"),
-        18 to Sport("Ball sport", ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT, "workout", "Other"),
-        19 to Sport("Basketball", ExerciseSessionRecord.EXERCISE_TYPE_BASKETBALL, "workout", "Other"),
-        22 to Sport("Outdoor walk", ExerciseSessionRecord.EXERCISE_TYPE_WALKING, "walking", "Other", outdoor = true),
-        23 to Sport("Outdoor workout", ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT, "workout", "Other", outdoor = true),
-    )
+    /**
+     * File subtypes ("proto types") we treat as GPS sports: only these get the phone's
+     * location during the workout, and only these show a route afterwards.
+     */
+    private val GPS_SUBTYPES = setOf(1, 2, 4, 5, 6, 10, 15, 17, 21, 22, 23, 24, 25)
 
-    fun of(w: HealthStore.Workout): Sport = SportCodes.byCode(w.sport) ?: BY_SUBTYPE[w.fileSubtype] ?: OTHER
+    /** Outdoor rock climbing records a route whatever its file subtype. */
+    private const val OUTDOOR_ROCK_CLIMBING = 1001
 
-    fun bySubtype(subtype: Int): Sport = BY_SUBTYPE[subtype] ?: OTHER
+    fun of(w: HealthStore.Workout): Sport = SportCodes.byCode(w.sport) ?: SportCodes.byCode(w.fileSubtype) ?: OTHER
+
+    fun bySubtype(subtype: Int): Sport = SportCodes.byCode(subtype) ?: OTHER
+
+    /** Whether the band's 8/30 for [sport] (a file subtype or sport code) needs the phone's location. */
+    fun wantsGps(sport: Int): Boolean = sport in GPS_SUBTYPES || sport == OUTDOOR_ROCK_CLIMBING
+
+    /**
+     * Whether this workout can have a route. A strength or indoor workout never has one, even if
+     * location points were recorded while it ran.
+     */
+    fun hasRoute(w: HealthStore.Workout): Boolean = hasRoute(w.fileSubtype, w.sport)
+
+    fun hasRoute(fileSubtype: Int, sport: Int): Boolean = fileSubtype in GPS_SUBTYPES || sport == OUTDOOR_ROCK_CLIMBING
 }

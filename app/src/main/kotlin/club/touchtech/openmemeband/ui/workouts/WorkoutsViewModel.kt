@@ -7,6 +7,8 @@ import androidx.lifecycle.AndroidViewModel
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.health.HealthConnectExport
 import club.touchtech.openmemeband.health.HealthStore
+import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.asin
@@ -25,8 +27,8 @@ data class WorkoutExtras(
     /** (unix seconds, bpm) */
     val heartRate: List<Pair<Long, Int>>,
     val route: List<HealthStore.Point>,
-    /** Seconds in each zone: warm-up, fat burn, aerobic, anaerobic, max. Null without a profile. */
-    val zones: List<Int>?,
+    /** Time in heart-rate zones. Null without zone data or a profile. */
+    val zones: HeartZones?,
     val splits: List<Split>,
     val savedToHealthConnect: Boolean,
 )
@@ -44,13 +46,21 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
 
     suspend fun extras(w: HealthStore.Workout): WorkoutExtras = withContext(Dispatchers.IO) {
         val samples = health.store.samples(w.start)
-        val route = health.store.route(w.start)
+        // Only GPS sports have a route: points recorded during a strength workout are not one.
+        val route = if (Sports.hasRoute(w)) health.store.route(w.start) else emptyList()
         val hr = samples.mapNotNull { s -> s.hr?.takeIf { it > 0 }?.let { s.time to it } }
+        val summary = health.store.workoutSummaryFile(w.start)?.let { runCatching { WorkoutParsers.summary(it)?.value }.getOrNull() }
         WorkoutExtras(
             heartRate = hr,
             route = route,
-            zones = hub.state.value.profile?.maxHeartRate?.let { zones(hr, it) },
-            splits = splits(route),
+            zones = HeartZoneMath.build(
+                bandSeconds = summary?.hrZones,
+                bandLimits = summary?.hrZoneLowerLimits,
+                methodCode = summary?.hrZoneMethod,
+                hr = hr,
+                maxHr = hub.state.value.profile?.maxHeartRate,
+            ),
+            splits = if (Sports.of(w).distance) splits(route) else emptyList(),
             savedToHealthConnect = inHealthConnect(w),
         )
     }
@@ -67,22 +77,6 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
     }
 
     companion object {
-        /** Zone floors as a share of max heart rate, as the band's own zones: 50, 60, 70, 80, 90 %. */
-        private val ZONE_FLOORS = listOf(0.5, 0.6, 0.7, 0.8, 0.9)
-        private const val MAX_GAP_S = 30L
-
-        fun zones(hr: List<Pair<Long, Int>>, maxHr: Int): List<Int>? {
-            if (hr.size < 2) return null
-            val out = IntArray(ZONE_FLOORS.size)
-            hr.forEachIndexed { i, (t, bpm) ->
-                val next = hr.getOrNull(i + 1)?.first ?: return@forEachIndexed
-                val dt = (next - t).coerceIn(0, MAX_GAP_S).toInt()
-                val zone = ZONE_FLOORS.indexOfLast { bpm >= it * maxHr }
-                if (zone >= 0) out[zone] += dt
-            }
-            return out.toList().takeIf { it.any { s -> s > 0 } }
-        }
-
         fun splits(route: List<HealthStore.Point>): List<Split> {
             if (route.size < 2) return emptyList()
             val out = mutableListOf<Split>()

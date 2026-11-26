@@ -113,6 +113,9 @@ class SleepWorkoutParsersTest {
         assertEquals(96, w.trainingLoad)
         assertEquals(28, w.recoveryHours)
         assertEquals(listOf(120, 900, 1500, 800, 405), w.hrZones)
+        // v6 has no zone limits (they start at v7); the zone method byte is 0, % of max HR.
+        assertNull(w.hrZoneLowerLimits)
+        assertEquals(0, w.hrZoneMethod)
     }
 
     @Test
