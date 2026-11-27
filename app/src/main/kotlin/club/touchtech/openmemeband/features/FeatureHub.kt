@@ -55,6 +55,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val sos = EmergencyContacts(connection, scope)
     val todos = TodoSync(context, connection, scope) { (manager.link.value as? LinkState.Connected)?.info?.serialNumber }
     val cycle = CycleTracker(context, connection, scope)
+    val camera = CameraRemoteSwitch(connection, scope)
 
     private var holidayAsks = 0
 
@@ -141,6 +142,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     sos.onDisconnected()
                     todos.onDisconnected()
                     cycle.onDisconnected()
+                    camera.onDisconnected()
                 }
             }
         }
@@ -209,18 +211,20 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.Setting -> bandSettings.onBand(event)
             is Incoming.Ack -> {
                 bandSettings.onBand(event)
+                camera.onBand(event)
                 if (event.status != null && event.status != 0) LogBook.w("Band answered ${event.type}/${event.subtype} with status ${event.status}")
             }
             is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec
             is Incoming.ScreenOnForNotifications -> LogBook.i("Band setting: $event")
             is Incoming.ActivityFileIds, is Incoming.Realtime, is Incoming.Workout -> health.onBand(event)
             is Incoming.ContactLookup -> contacts.onBand(event)
+            is Incoming.CameraRemoteState -> camera.onBand(event)
         }
     }
 
     private fun report(): List<String> =
         notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandApps.report() + navigation.report() + bandSettings.report() + health.report() +
-            calendar.report() + contacts.report() + sos.report() + todos.report() + cycle.report() +
+            calendar.report() + contacts.report() + sos.report() + todos.report() + cycle.report() + camera.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",
                 "Profile saved: ${state.value.profile != null}; band language last sent: ${state.value.bandLanguage ?: "never"}",

@@ -83,6 +83,7 @@ fun AlertsScreen() {
     }
     var picking by remember { mutableStateOf<Boolean?>(null) }
     var callPerms by remember { mutableStateOf(false) }
+    val camera = rememberCameraRemote()
 
     PermissionSheets(perms) { perm, ok ->
         permTick++
@@ -210,6 +211,7 @@ fun AlertsScreen() {
             if (s.silentSyncOn && !dndAccess) {
                 row { HintRow(stringResource(R.string.alerts_mute_hint), stringResource(R.string.alerts_allow)) { perms.ask(Perm.DND) } }
             }
+            cameraRemoteRows(camera)
         }
 
         section(R.string.alerts_calendar_contacts) {

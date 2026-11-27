@@ -175,6 +175,9 @@ public sealed interface Incoming {
     /** 2/42: 0 wrist, 1 clip, 2 necklace. */
     public data class WearingMode(val mode: Int) : Incoming
 
+    /** Reply to 2/7: whether the band's camera app works as a Bluetooth (HID) shutter for the phone. */
+    public data class CameraRemoteState(val enabled: Boolean) : Incoming
+
     public companion object {
         /** Returns null for commands no feature handles yet, or ones that don't carry what we expect. */
         public fun parse(type: Int, subtype: Int, command: ByteArray): Incoming? = runCatching {
@@ -191,6 +194,8 @@ public sealed interface Incoming {
             ) {
                 return Ack(type, subtype, cmd.int(STATUS) ?: 0)
             }
+            // Camera remote write: answered with a status, maybe with an echo of the body.
+            if (type == Alerts.TYPE_SYSTEM && subtype == CameraRemote.SUB_SET) return Ack(type, subtype, cmd.int(STATUS) ?: 0)
             // Find band: the band echoes our start (SYS_FIND_DEVICE = 0) straight back.
             if (type == Alerts.TYPE_SYSTEM && subtype == Alerts.SYS_FIND_BAND &&
                 cmd.message(Alerts.F_COMMAND_SYSTEM)?.int(Alerts.SYS_FIND_DEVICE) == 0
@@ -322,6 +327,7 @@ public sealed interface Incoming {
                 // proto2 may leave out a false bool, so a present mode without the field means "not silent".
                 s?.message(Alerts.SYS_SILENT_SET)?.message(1)?.let { SilentModeSet(it.bool(1) ?: false) }
             SYS_MISC_FROM_BAND -> s?.message(SYS_MISC)?.message(3)?.let { WearingMode(it.int(1) ?: 0) }
+            CameraRemote.SUB_GET -> CameraRemote.enabled(s)?.let(::CameraRemoteState)
             else -> null
         }
 
