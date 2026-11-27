@@ -52,6 +52,7 @@ import club.touchtech.openmemeband.ui.components.SwitchListRow
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
+import club.touchtech.openmemeband.ui.lists.SosAlertsRow
 import club.touchtech.openmemeband.ui.theme.Omb
 
 /** Notifications, calls, phone controls, calendar and contacts: everything the band is told about. */
@@ -236,6 +237,7 @@ fun AlertsScreen() {
                     trailing = { Chevron() },
                 )
             }
+            row { SosAlertsRow() }
         }
 
     }

@@ -15,6 +15,20 @@ internal class ProtoPatch(raw: ByteArray) {
 
     fun bool(field: Int, value: Boolean): ProtoPatch = uint(field, if (value) 1 else 0)
 
+    /** A 64-bit varint (`uint64`), e.g. a time in seconds. */
+    fun ulong(field: Int, value: Long): ProtoPatch = put(field, WIRE_VARINT, varint(value))
+
+    fun string(field: Int, value: String): ProtoPatch = put(field, WIRE_LENGTH, value.toByteArray(Charsets.UTF_8))
+
+    /** Replaces the sub-message at [field] with already-encoded [value]. */
+    fun bytes(field: Int, value: ByteArray): ProtoPatch = put(field, WIRE_LENGTH, value)
+
+    /** Drops every occurrence of [field]. */
+    fun remove(field: Int): ProtoPatch = apply { entries.removeAll { it.field == field } }
+
+    /** Appends one more occurrence of a repeated length-delimited [field], keeping the ones already there. */
+    fun add(field: Int, value: ByteArray): ProtoPatch = apply { entries += Entry(field, WIRE_LENGTH, value) }
+
     /** Patches the sub-message at [field], creating it if missing. */
     fun message(field: Int, edit: ProtoPatch.() -> Unit): ProtoPatch {
         val current = entries.lastOrNull { it.field == field && it.wire == WIRE_LENGTH }?.value ?: ByteArray(0)

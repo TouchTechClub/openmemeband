@@ -114,6 +114,8 @@ public object Reminders {
         val list = schedule?.message(F_LIST) ?: return emptyList<BandReminder>() to DEFAULT_MAX
         val reminders = list.messages(1).mapNotNull { info ->
             val d = info.message(2) ?: return@mapNotNull null
+            // To-dos share this list; they have their own screen, and editing one here would drop its to-do fields.
+            if (Todos.isTodo(d)) return@mapNotNull null
             val date = d.message(1)
             val time = d.message(2)
             val start = runCatching {

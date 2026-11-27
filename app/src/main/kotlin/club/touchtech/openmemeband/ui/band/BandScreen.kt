@@ -51,6 +51,8 @@ import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
+import club.touchtech.openmemeband.ui.lists.CycleBandRow
+import club.touchtech.openmemeband.ui.lists.TodoBandRow
 import club.touchtech.openmemeband.ui.components.ConnectionBanner
 import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.NavRow
@@ -214,11 +216,13 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
             RowGroup {
                 row { NavRow(stringResource(R.string.band_row_alerts), alertsSub, R.drawable.ic_notifications) { navigator.push(Route.Alerts) } }
                 row { NavRow(stringResource(R.string.rem_title), remindersSub, R.drawable.ic_event_note) { navigator.push(Route.Reminders) } }
+                row { TodoBandRow() }
                 row { NavRow(stringResource(R.string.wc_title), clocksSub, R.drawable.ic_public) { navigator.push(Route.WorldClocks) } }
                 row { NavRow(stringResource(R.string.band_row_faces), stringResource(R.string.band_row_faces_sub), R.drawable.ic_apps) { navigator.push(Route.FacesApps) } }
                 row { NavRow(stringResource(R.string.band_row_display), displaySub, R.drawable.ic_brightness_high) { navigator.push(Route.DisplayLock) } }
                 row { NavRow(stringResource(R.string.bandsettings_layout_title), stringResource(R.string.bandsettings_layout_row_sub), R.drawable.ic_tune) { navigator.push(Route.BandLayout) } }
                 row { NavRow(stringResource(R.string.band_row_weather), weatherSub, R.drawable.ic_cloud) { navigator.push(Route.WeatherMusic) } }
+                row { CycleBandRow() }
             }
         }
     }

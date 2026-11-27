@@ -122,15 +122,18 @@ public sealed interface Incoming {
     /** Reply to 17/11 (add) or 17/13 (remove). [status] 0 OK, 1 failed, 2 full; null when missing. */
     public data class WorldClocksChanged(val subtype: Int, val status: Int?) : Incoming
 
-    /** Reply to 17/14. */
-    public data class ReminderList(val reminders: List<BandReminder>, val max: Int) : Incoming
+    /** Reply to 17/14. Event reminders and to-dos share the band's list; [todos] are the to-dos. */
+    public data class ReminderList(val reminders: List<BandReminder>, val max: Int, val todos: List<BandTodo> = emptyList()) : Incoming
+
+    /** 17/20 from the band: a to-do was ticked or unticked there. */
+    public data class TodoMarked(val mark: Todos.Mark) : Incoming
 
     /** Reply to a reminder create (17/15: [newId] or [error]), edit (17/17) or delete (17/18). */
     public data class RemindersChanged(val subtype: Int, val newId: Int?, val error: Int?) : Incoming
 
     /**
-     * Band messages we read and deliberately leave unanswered: 17/21 (send your MIUI to-dos) and 17/20
-     * (a to-do ticked on the band). See spec-worldclock-reminders.md §4.
+     * Band messages we read and deliberately leave unanswered: 17/21 (send your MIUI to-dos), a 17/20
+     * we couldn't read, and 21/8 (sync MIUI's SOS contacts). See spec-worldclock-reminders.md §4.
      */
     public data class Ignored(val type: Int, val subtype: Int) : Incoming
 
@@ -150,6 +153,24 @@ public sealed interface Incoming {
 
     /** 21/2: the band asks for the contact name behind a phone number. */
     public data class ContactLookup(val number: String) : Incoming
+
+    /** Reply to 21/0. [setup] is null when the band sent no emergency setup. */
+    public data class EmergencyInfo(val setup: EmergencySetup?) : Incoming
+
+    /** Reply to 21/1. */
+    public data class EmergencyChanged(val status: Int?) : Incoming
+
+    /**
+     * 21/10: SOS was set off on the band ([sosButton]) or by a fall, and the band asks the phone to text
+     * [contacts] numbers its location. Counts only: the numbers are private and we don't text them.
+     */
+    public data class SosHelp(val contacts: Int, val sosButton: Boolean) : Incoming
+
+    /** 21/11: the band ended a fall-detection alert. */
+    public data object SosHelpEnded : Incoming
+
+    /** Reply to 8/20: the band's period history, or null when the reply had none (with [status] if it sent one). */
+    public data class CycleRecords(val periods: List<BandPeriod>?, val status: Int?) : Incoming
 
     /** 2/42: 0 wrist, 1 clip, 2 necklace. */
     public data class WearingMode(val mode: Int) : Incoming
@@ -189,6 +210,8 @@ public sealed interface Incoming {
                         return@run ActivityFileIds(subtype == ActivitySync.SUB_TODAY, ActivitySync.parseIds(cmd))
                     ActivitySync.SUB_REALTIME -> return@run ActivitySync.parseRealtime(cmd)?.let(::Realtime)
                     LiveWorkout.SUB_OPEN, LiveWorkout.SUB_STATUS, LiveWorkout.SUB_STATS -> return@run LiveWorkout.parse(subtype, cmd)?.let(::Workout)
+                    CycleSync.SUB_RECORDS -> return@run CycleRecords(CycleSync.parseRecords(cmd.message(ActivitySync.F_HEALTH)), cmd.int(STATUS))
+                    CycleSync.SUB_CONFIG, CycleSync.SUB_PREDICT, CycleSync.SUB_REMINDERS -> return@run Ack(type, subtype, cmd.int(STATUS) ?: 0)
                 }
             }
             when (type) {
@@ -196,11 +219,7 @@ public sealed interface Incoming {
                 Alerts.TYPE_SYSTEM -> system(subtype, cmd.message(Alerts.F_COMMAND_SYSTEM))
                 Weather.TYPE -> weather(subtype, cmd.message(Weather.F_COMMAND), cmd.int(STATUS))
                 Music.TYPE -> music(subtype, cmd.message(Music.F_COMMAND))
-                Phonebook.TYPE -> if (subtype == Phonebook.SUB_LOOKUP) {
-                    cmd.message(Phonebook.F_COMMAND)?.string(Phonebook.F_NUMBER)?.let(::ContactLookup)
-                } else {
-                    null
-                }
+                Phonebook.TYPE -> phonebook(subtype, cmd.message(Phonebook.F_COMMAND), cmd.int(STATUS))
                 DataUpload.TYPE -> when (subtype) {
                     DataUpload.SUB_UPLOAD -> DataUpload.parseAck(cmd)?.let(::UploadAnswer)
                     DataUpload.SUB_CONTROL ->
@@ -244,11 +263,12 @@ public sealed interface Incoming {
                     WorldClocks.SUB_ADD, WorldClocks.SUB_REMOVE ->
                         WorldClocksChanged(subtype, cmd.message(F_SCHEDULE)?.int(WorldClocks.F_STATUS) ?: cmd.int(STATUS))
                     Reminders.SUB_LIST -> Reminders.parseList(cmd.message(F_SCHEDULE), java.time.ZoneId.systemDefault())
-                        .let { (list, max) -> ReminderList(list, max) }
+                        .let { (list, max) -> ReminderList(list, max, Todos.parseList(cmd.message(F_SCHEDULE))) }
                     Reminders.SUB_CREATE, Reminders.SUB_EDIT, Reminders.SUB_DELETE -> cmd.message(F_SCHEDULE).let {
                         RemindersChanged(subtype, it?.int(Reminders.F_ACK_ID), it?.int(Reminders.F_ERROR) ?: cmd.int(STATUS))
                     }
-                    SUB_TODO_MARK, SUB_TODO_REQUEST -> Ignored(type, subtype)
+                    SUB_TODO_MARK -> Todos.parseMark(cmd.message(F_SCHEDULE))?.let(::TodoMarked) ?: Ignored(type, subtype)
+                    SUB_TODO_REQUEST -> Ignored(type, subtype)
                     else -> null
                 }
                 else -> null
@@ -280,6 +300,17 @@ public sealed interface Incoming {
             val others = (n.fieldNumbers - Alerts.F_SMS_REPLY).sorted()
             val shape = ProtoDump.describe(bytes, redact = true).replace('\n', ' ') + if (others.isEmpty()) "" else "; also notification fields $others"
             return SmsReply(number = r.string(4), message = r.string(2), values = values, texts = texts, shape = shape)
+        }
+
+        private fun phonebook(subtype: Int, p: ProtoMessage?, status: Int?): Incoming? = when (subtype) {
+            Phonebook.SUB_LOOKUP -> p?.string(Phonebook.F_NUMBER)?.let(::ContactLookup)
+            EmergencySos.SUB_GET -> EmergencyInfo(EmergencySos.parse(p))
+            EmergencySos.SUB_SET -> EmergencyChanged(status)
+            EmergencySos.SUB_HELP -> p?.message(EmergencySos.F_HELP)?.let { SosHelp(it.strings(1).size, it.int(2) == 1) }
+            EmergencySos.SUB_HELP_ENDED -> SosHelpEnded
+            // "Sync the phone's MIUI SOS contacts": MIUI only.
+            EmergencySos.SUB_MIUI_SOS -> Ignored(Phonebook.TYPE, subtype)
+            else -> null
         }
 
         private fun system(subtype: Int, s: ProtoMessage?): Incoming? = when (subtype) {

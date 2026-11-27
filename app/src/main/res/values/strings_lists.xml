@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS, To-do and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Less</string>
+    <string name="lists_more">More</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">Emergency SOS</string>
+    <string name="sos_row_sub">Who the band calls when you need help</string>
+    <string name="sos_capacity">%1$d of %2$d</string>
+    <string name="sos_not_offered">Not on this band</string>
+    <string name="sos_not_offered_sub">The band didn’t report an emergency SOS setup.</string>
+    <string name="sos_switch">Emergency SOS</string>
+    <string name="sos_switch_sub">Press the band’s button three times to call your emergency contacts. The band must be connected to this phone.</string>
+    <string name="sos_contacts">Emergency contacts</string>
+    <string name="sos_no_contacts">No emergency contacts yet. Add up to three people the band should call.</string>
+    <string name="sos_first">Called first · %s</string>
+    <string name="sos_remove">Remove</string>
+    <string name="sos_remove_q">Remove %s from your emergency contacts?</string>
+    <string name="sos_pick">From contacts</string>
+    <string name="sos_type">Type a number</string>
+    <string name="sos_type_title">Add a contact</string>
+    <string name="sos_name">Name</string>
+    <string name="sos_number">Phone number</string>
+    <string name="sos_add">Add</string>
+    <string name="sos_order_note">The band calls them in this order. Changes are saved to the band straight away.</string>
+    <string name="sos_on_band">Also on the band</string>
+    <string name="sos_fall">Fall detection</string>
+    <string name="sos_text_location">Text my location</string>
+    <string name="sos_text_location_on">On, but OpenMemeBand doesn’t send texts</string>
+    <string name="sos_services">Call emergency services</string>
+    <string name="sos_value_on">On</string>
+    <string name="sos_value_off">Off</string>
+    <string name="sos_on_band_note">Shown as the band reports them. OpenMemeBand leaves these as they are.</string>
+    <string name="sos_on_saved">Emergency SOS on</string>
+    <string name="sos_off_saved">Emergency SOS off</string>
+    <string name="sos_contact_saved">Emergency contacts saved to band</string>
+    <string name="sos_contact_removed">Contact removed</string>
+    <string name="sos_no_number">That contact has no phone number.</string>
+    <string name="sos_already">That number is already an emergency contact.</string>
+    <string name="sos_full">The band takes up to %d emergency contacts.</string>
+    <string name="sos_add_first">Add an emergency contact first.</string>
+    <string name="sos_refused">The band didn’t take the change (code %d).</string>
+
+    <!-- To-do -->
+    <string name="todo_title">To-do</string>
+    <string name="todo_row_none">Nothing to do</string>
+    <plurals name="todo_row_open">
+        <item quantity="one">%d to do</item>
+        <item quantity="other">%d to do</item>
+    </plurals>
+    <string name="todo_capacity">%1$d of %2$d open</string>
+    <string name="todo_sync_later">Kept on this phone. Syncs with the band when it connects.</string>
+    <string name="todo_syncing">Syncing with the band…</string>
+    <string name="todo_synced">In sync with the band. Ticks on either side show up on both.</string>
+    <string name="todo_none">No to-dos yet.</string>
+    <string name="todo_done">Done</string>
+    <string name="todo_clear_done">Clear done</string>
+    <string name="todo_note">The band holds up to %d unfinished to-dos. To-dos from MIUI’s Notes app stay on the band and aren’t shown here.</string>
+    <string name="todo_new">New to-do</string>
+    <string name="todo_edit">Edit to-do</string>
+    <string name="todo_field">What to do</string>
+    <string name="todo_untitled">Untitled</string>
+    <string name="todo_remind">Remind me</string>
+    <string name="todo_remind_sub">The band buzzes at this time</string>
+    <string name="todo_date">Date</string>
+    <string name="todo_save">Save</string>
+    <string name="todo_repeats">Repeats</string>
+    <string name="todo_repeats_note">This to-do repeats as set in another app. Its time stays as it is.</string>
+    <string name="todo_checklist">%d sub-items</string>
+    <string name="todo_checklist_note">Its sub-items stay on the band as they are.</string>
+    <string name="todo_not_on_band">Not on band yet</string>
+    <string name="todo_tick">Done</string>
+    <string name="todo_state_done">Ticked</string>
+    <string name="todo_state_open">Not ticked</string>
+    <string name="todo_delete_q">Delete this to-do from the phone and the band?</string>
+    <string name="todo_deleted">To-do deleted</string>
+    <string name="todo_full">The band holds %d unfinished to-dos. This one waits until there’s room.</string>
+    <plurals name="todo_held_back">
+        <item quantity="one">%1$d to-do waits: the band already holds %2$d unfinished ones.</item>
+        <item quantity="other">%1$d to-dos wait: the band already holds %2$d unfinished ones.</item>
+    </plurals>
+    <plurals name="todo_cleared">
+        <item quantity="one">%d done to-do cleared</item>
+        <item quantity="other">%d done to-dos cleared</item>
+    </plurals>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Cycle tracking</string>
+    <string name="cycle_row_off">Off</string>
+    <string name="cycle_row_on">On · sent to the band’s Cycles app</string>
+    <string name="cycle_switch">Cycle tracking</string>
+    <string name="cycle_switch_sub">Log your periods here and see them on the band</string>
+    <string name="cycle_off_note">Off by default. When on, what you log stays on this phone and is sent only to your band. Nothing is sent while it’s off.</string>
+    <string name="cycle_today">Today</string>
+    <string name="cycle_nothing">Nothing logged yet</string>
+    <string name="cycle_nothing_sub">Log the day your period started.</string>
+    <string name="cycle_today_period">Period · day %d</string>
+    <string name="cycle_today_ovulation">Ovulation day (estimate)</string>
+    <string name="cycle_today_fertile">Fertile window (estimate)</string>
+    <string name="cycle_today_day">Day %d of your cycle</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Next period in %1$d day · %2$s</item>
+        <item quantity="other">Next period in %1$d days · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Period started</string>
+    <string name="cycle_ended">Period ended</string>
+    <string name="cycle_estimates">Estimates</string>
+    <string name="cycle_next_period">Next period</string>
+    <string name="cycle_fertile">Fertile window</string>
+    <string name="cycle_ovulation">Ovulation</string>
+    <string name="cycle_lengths">Cycle and period</string>
+    <string name="cycle_lengths_value">%1$d-day cycle · %2$d-day period</string>
+    <string name="cycle_estimate_note">Estimated from your settings, then from your last few cycles once you’ve logged enough. Estimates can be wrong and aren’t birth control.</string>
+    <string name="cycle_history">History</string>
+    <string name="cycle_ongoing">Ongoing · day %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="cycle_delete">Delete</string>
+    <string name="cycle_delete_q">Delete this period?</string>
+    <string name="cycle_period_deleted">Period deleted</string>
+    <string name="cycle_overlaps">That date falls inside a period you’ve already logged.</string>
+    <string name="cycle_settings">Settings</string>
+    <string name="cycle_period_length">Period length</string>
+    <string name="cycle_cycle_length">Cycle length</string>
+    <string name="cycle_predictions">Predictions</string>
+    <string name="cycle_predictions_sub">Show your next period, fertile window and ovulation</string>
+    <string name="cycle_band_reminders">Band reminders</string>
+    <string name="cycle_band_reminders_sub">3 days before your period, 1 day before ovulation and the fertile window</string>
+    <string name="cycle_band_later">Sent to the band when it connects.</string>
+    <string name="cycle_band_reading">Reading the band’s history…</string>
+    <string name="cycle_band_took">The band had newer changes; they’re here now.</string>
+    <string name="cycle_band_sent">Sent to the band.</string>
+    <string name="cycle_privacy_note">Kept in this app’s private storage, never backed up, logged or exported. Turning tracking off stops sending; what’s already on the band stays there until you change it on the band.</string>
+    <string name="cycle_clear">Delete all cycle data</string>
+    <string name="cycle_clear_q">Delete every logged period and setting from this phone and turn tracking off?</string>
+    <string name="cycle_cleared">Cycle data deleted</string>
+</resources>

@@ -36,6 +36,8 @@ sealed interface Route {
     data object DisplayLock : Route
     data object BandLayout : Route
     data object WeatherMusic : Route
+    data object Todos : Route
+    data object Cycle : Route
 
     // Alerts
     data object Alerts : Route
@@ -43,6 +45,7 @@ sealed interface Route {
     data class AppRules(val packageName: String) : Route
     data object QuickReplies : Route
     data object FavouriteContacts : Route
+    data object SosContacts : Route
 
     // Settings and setup
     data object Settings : Route
