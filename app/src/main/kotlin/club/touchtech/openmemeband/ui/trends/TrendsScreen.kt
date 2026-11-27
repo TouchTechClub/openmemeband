@@ -379,7 +379,7 @@ private fun SleepTrendCard(t: Trends, scores: List<NightScore?>, goalHours: Int,
                 val scored = scores.filterNotNull()
                 if (scored.isNotEmpty()) {
                     val avg = Math.round(scored.map { it.value }.average()).toInt()
-                    SmallChip(stringResource(if (scored.any { it.estimated }) R.string.trends_score_chip_est else R.string.trends_score_chip, avg))
+                    SmallChip(stringResource(R.string.trends_score_chip, avg))
                 }
                 if (deep != null) SmallChip(stringResource(R.string.trends_deep_chip, hm(deep)))
                 SmallChip(if (rem != null) stringResource(R.string.trends_chip_join, stringResource(R.string.trends_rem_chip, hm(rem)), nightsText) else nightsText)

@@ -217,7 +217,7 @@ private fun SleepTile(night: club.touchtech.openmemeband.ui.health.SleepNight?, 
         val meta = when {
             night == null -> stringResource(R.string.today_no_sleep)
             score != null -> stringResource(
-                if (score.estimated) R.string.today_sleep_meta_est else R.string.today_sleep_meta,
+                R.string.today_sleep_meta,
                 score.value,
                 clock.at(night.session.start),
                 clock.at(night.session.end),

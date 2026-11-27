@@ -296,12 +296,12 @@ private fun SleepHero(n: SleepNight, score: NightScore?, goalHours: Int) {
 private const val COOKIE =
     "M100 2L106 4L112 9L117 14L122 17L128 17L135 15L143 14L149 15L153 20L156 27L158 34L161 39L166 42L173 44L180 47L185 51L186 57L185 65L183 72L183 78L186 83L191 88L196 94L198 100L196 106L191 112L186 117L183 122L183 128L185 135L186 143L185 149L180 153L173 156L166 158L161 161L158 166L156 173L153 180L149 185L143 186L135 185L128 183L122 183L117 186L112 191L106 196L100 198L94 196L88 191L83 186L78 183L72 183L65 185L57 186L51 185L47 180L44 173L42 166L39 161L34 158L27 156L20 153L15 149L14 143L15 135L17 128L17 122L14 117L9 112L4 106L2 100L4 94L9 88L14 83L17 78L17 72L15 65L14 57L15 51L20 47L27 44L34 42L39 39L42 34L44 27L47 20L51 15L57 14L65 15L72 17L78 17L83 14L88 9L94 4Z"
 
-/** The score on a scalloped "cookie" (the design's 200-unit shape, drawn at 104 dp); "est. score" when the app worked it out. */
+/** The score on a scalloped "cookie" (the design's 200-unit shape, drawn at 104 dp). */
 @Composable
 private fun ScoreCookie(score: NightScore) {
     val c = Omb.colors
     val path = remember { PathParser().parsePathString(COOKIE).toPath() }
-    val description = stringResource(if (score.estimated) R.string.sleep_score_est_desc else R.string.sleep_score_desc, score.value)
+    val description = stringResource(R.string.sleep_score_desc, score.value)
     Box(Modifier.size(104.dp).clearAndSetSemantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             scale(size.width / 200f, size.height / 200f, pivot = Offset.Zero) { drawPath(path, c.primary) }
@@ -309,7 +309,7 @@ private fun ScoreCookie(score: NightScore) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("${score.value}", style = Omb.text.figureL.copy(fontSize = 34.sp, lineHeight = 34.sp, letterSpacing = 0.sp), color = c.onPrimary)
             Text(
-                stringResource(if (score.estimated) R.string.sleep_score_est else R.string.sleep_score),
+                stringResource(R.string.sleep_score),
                 style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold),
                 color = c.onPrimary,
             )

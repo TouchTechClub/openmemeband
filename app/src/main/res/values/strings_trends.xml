@@ -60,7 +60,6 @@
     </plurals>
     <string name="trends_chip_join">%1$s · %2$s</string>
     <string name="trends_score_chip">Avg score %1$d</string>
-    <string name="trends_score_chip_est">Avg score %1$d (est.)</string>
     <string name="trends_goal_hours">%1$d h</string>
     <string name="trends_steps">Steps</string>
     <string name="trends_steps_meta">%1$s total · %2$s</string>
@@ -103,8 +102,6 @@
     <string name="sleep_met_goal">Right on your %1$d h goal</string>
     <string name="sleep_score">score</string>
     <string name="sleep_score_desc">Sleep score %1$d</string>
-    <string name="sleep_score_est">est. score</string>
-    <string name="sleep_score_est_desc">Estimated sleep score %1$d</string>
     <string name="sleep_asleep">Asleep</string>
     <string name="sleep_in_bed">In bed %1$s → %2$s · %3$s</string>
     <string name="sleep_prev_night">Earlier sleep</string>
