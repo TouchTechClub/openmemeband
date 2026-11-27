@@ -37,6 +37,9 @@ sealed interface FileJob {
     data class Failed(val message: String) : FileJob
 }
 
+/** How taking a preview from a picked face file went. */
+enum class PreviewFromFile { ADDED, WRONG_FACE, NO_PREVIEW, NOT_A_FACE, UNREADABLE }
+
 /**
  * Watch faces and quick apps on the band: list, switch, delete, and install from a file the user
  * picks (docs/protocol/spec-watchfaces-apps.md §5). One job at a time. The file format is
@@ -56,6 +59,9 @@ class BandFiles(
 
     private val _job = MutableStateFlow<FileJob>(FileJob.Idle)
     val job: StateFlow<FileJob> = _job.asStateFlow()
+
+    /** Face previews and app icons taken from files installed through this app. */
+    val previews = FacePreviews(context, scope)
 
     private val replies = MutableSharedFlow<Incoming>(extraBufferCapacity = 32)
     private var running: Job? = null
@@ -113,6 +119,7 @@ class BandFiles(
         val ok = request(Watchfaces.delete(face.id), "delete watch face", SHORT_MS) { (it as? Incoming.FaceAnswer)?.takeIf { a -> a.subtype == Watchfaces.SUB_DELETE } }
         refreshFaces()
         if (ok?.ok != true) throw Stop("The band didn't delete the face")
+        previews.deleteFace(face.id)
         "Face deleted"
     }
 
@@ -147,6 +154,7 @@ class BandFiles(
             prep.status == Watchfaces.ALREADY_INSTALLED -> {
                 request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
                 refreshFaces()
+                withContext(Dispatchers.IO) { previews.saveFace(id, data) }
                 return@job "That face was already on the band; it's now the current one"
             }
             prep.status != Watchfaces.OK -> throw Stop(faceStatusText(prep.status, prep.canReplace))
@@ -161,6 +169,7 @@ class BandFiles(
         if (result?.code != 3) request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
         val faces = refreshFaces()
         if (faces != null && faces.none { it.id == id }) throw Stop("The band didn't keep the face")
+        withContext(Dispatchers.IO) { previews.saveFace(id, data) }
         "Face installed: ${file.name ?: id}"
     }
 
@@ -182,7 +191,34 @@ class BandFiles(
         LogBook.i("App install result: ${if (done != null) "installed notice" else "none within ${RESULT_MS / 1000} s"}")
         val apps = refreshApps()
         if (apps != null && apps.none { it.packageName == app.packageName }) throw Stop("The band didn't keep the app")
+        withContext(Dispatchers.IO) { previews.saveAppIcon(app.packageName, data) }
         "App installed: ${app.name}"
+    }
+
+    /**
+     * Takes the preview from a face file the user picked for [face], which is already on the band.
+     * Sends nothing to the band. The file must carry the same face ID; a file with a placeholder ID
+     * (we gave its installed copy a fresh one) is accepted when its name matches the band's.
+     */
+    suspend fun addPreviewFromFile(face: WatchFace, uri: Uri): PreviewFromFile = withContext(Dispatchers.IO) {
+        val data = try {
+            read(uri)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return@withContext PreviewFromFile.UNREADABLE
+        }
+        val file = BandFilesFormat.face(data)
+        val id = file?.id
+        val name = file?.name?.trim().orEmpty()
+        val result = when {
+            file == null -> PreviewFromFile.NOT_A_FACE
+            id != face.id && !(id != null && BandFilesFormat.isPlaceholderId(id) && name.isNotEmpty() && name == face.name.trim()) -> PreviewFromFile.WRONG_FACE
+            previews.saveFace(face.id, data) -> PreviewFromFile.ADDED
+            else -> PreviewFromFile.NO_PREVIEW
+        }
+        LogBook.i("Preview from a face file: $result")
+        result
     }
 
     fun clearResult() {

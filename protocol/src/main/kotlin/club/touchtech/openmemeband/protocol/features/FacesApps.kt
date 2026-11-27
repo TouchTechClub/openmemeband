@@ -196,6 +196,36 @@ public object BandFilesFormat {
         }
     }.getOrNull()
 
+    /**
+     * The icon PNG named by an .rpk's manifest (`"icon": "/common/logo.png"`), or null when there is
+     * none, it isn't a PNG, or it's bigger than [MAX_ICON_BYTES].
+     */
+    public fun appIcon(data: ByteArray): ByteArray? = runCatching {
+        val manifest = zipEntry(data, "manifest.json") ?: return null
+        val json = Json.obj(manifest.toString(Charsets.UTF_8).trimStart('﻿')) ?: return null
+        val path = (json["icon"] as? String)?.trim()?.trimStart('/')?.takeIf { it.isNotEmpty() && ".." !in it } ?: return null
+        zipEntry(data, path)?.takeIf { it.size >= 8 && it.copyOfRange(0, 8).contentEquals(PNG_MAGIC) }
+    }.getOrNull()
+
+    /** Cap on an app icon (and on the manifest read to find it). */
+    public const val MAX_ICON_BYTES: Int = 512 * 1024
+
+    /** Bytes of the zip entry [name] (leading slashes ignored); null when missing or over [MAX_ICON_BYTES]. */
+    private fun zipEntry(data: ByteArray, name: String): ByteArray? = ZipInputStream(ByteArrayInputStream(data)).use { zip ->
+        var e = zip.nextEntry
+        while (e != null && e.name.trimStart('/') != name) e = zip.nextEntry
+        if (e == null || e.isDirectory) return null
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        while (true) {
+            val n = zip.read(buf)
+            if (n < 0) break
+            out.write(buf, 0, n)
+            if (out.size() > MAX_ICON_BYTES) return null
+        }
+        out.toByteArray()
+    }
+
     /** The first 0x80 bytes as hex, for the log: face headers hold no personal data. */
     public fun header(data: ByteArray): String = data.copyOfRange(0, minOf(0x80, data.size)).joinToString("") { "%02x".format(it) }
 
@@ -223,5 +253,6 @@ public object BandFilesFormat {
         (d[at].toInt() and 0xFF) or ((d[at + 1].toInt() and 0xFF) shl 8) or ((d[at + 2].toInt() and 0xFF) shl 16) or ((d[at + 3].toInt() and 0xFF) shl 24)
 
     private val V3_MAGIC = byteArrayOf(0, 0, 6, 7, 0, 2, 0, 1)
+    private val PNG_MAGIC = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
     private const val ID_AT = 0x28
 }

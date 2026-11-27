@@ -17,6 +17,8 @@ import club.touchtech.openmemeband.features.AlarmBook
 import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.BundledApps
 import club.touchtech.openmemeband.features.FileJob
+import club.touchtech.openmemeband.features.Picture
+import club.touchtech.openmemeband.features.PreviewFromFile
 import club.touchtech.openmemeband.features.City
 import club.touchtech.openmemeband.features.ReminderBook
 import club.touchtech.openmemeband.features.ReminderDuplicates
@@ -143,6 +145,7 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     val clocks: StateFlow<List<String>?> = remembered(hub.schedule.clocks)
     val faces: StateFlow<List<WatchFace>?> = remembered(hub.files.faces)
     val apps: StateFlow<List<BandApp>?> = remembered(hub.files.apps)
+    val facePreviews: StateFlow<Map<String, Picture>> = hub.files.previews.faces
 
     private val _cities = MutableStateFlow<Map<String, City>>(emptyMap())
     val cities: StateFlow<Map<String, City>> = _cities.asStateFlow()
@@ -334,6 +337,10 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     val job = hub.files.job
     val settings = hub.state
 
+    /** Face ID → preview, and package → icon, from files that went through this app. */
+    val facePreviews: StateFlow<Map<String, Picture>> = hub.files.previews.faces
+    val appIcons: StateFlow<Map<String, Picture>> = hub.files.previews.apps
+
     /** The name of the file being installed, for the progress card; kept only in memory. */
     private val _fileName = MutableStateFlow<String?>(null)
     val fileName: StateFlow<String?> = _fileName.asStateFlow()
@@ -350,7 +357,33 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     val bundledNav: StateFlow<BundledApp?> = _bundledNav.asStateFlow()
 
     init {
-        viewModelScope.launch { _bundledNav.value = withContext(Dispatchers.IO) { BundledApps.nav(application) } }
+        viewModelScope.launch {
+            _bundledNav.value = withContext(Dispatchers.IO) {
+                BundledApps.nav(application)?.also { app ->
+                    // Navigate's icon is in the APK, so it can show even if it went on the band some other way.
+                    val previews = hub.files.previews
+                    if (!previews.hasAppIcon(app.manifest.packageName)) {
+                        runCatching { application.assets.open(app.asset).use { it.readBytes() } }.getOrNull()
+                            ?.let { previews.saveAppIcon(app.manifest.packageName, it) }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Stores the preview from a picked .bin for [face], already on the band; installs nothing. */
+    fun addPreview(face: WatchFace, uri: Uri) {
+        viewModelScope.launch {
+            say(
+                when (hub.files.addPreviewFromFile(face, uri)) {
+                    PreviewFromFile.ADDED -> R.string.band_preview_added
+                    PreviewFromFile.WRONG_FACE -> R.string.band_preview_wrong_face
+                    PreviewFromFile.NO_PREVIEW -> R.string.band_preview_none
+                    PreviewFromFile.NOT_A_FACE -> R.string.band_preview_not_face
+                    PreviewFromFile.UNREADABLE -> R.string.band_preview_unreadable
+                },
+            )
+        }
     }
 
     /** Installs (or updates) the bundled Navigate through the same path as a picked .rpk. */

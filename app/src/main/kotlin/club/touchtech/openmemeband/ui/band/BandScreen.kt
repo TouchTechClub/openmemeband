@@ -131,6 +131,7 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
     val clocks by vm.clocks.collectAsStateWithLifecycle()
     val faces by vm.faces.collectAsStateWithLifecycle()
     val apps by vm.apps.collectAsStateWithLifecycle()
+    val facePreviews by vm.facePreviews.collectAsStateWithLifecycle()
     val cities by vm.cities.collectAsStateWithLifecycle()
     val weather by vm.weather.collectAsStateWithLifecycle()
     val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
@@ -193,7 +194,7 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
         item {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AlarmsTile(alarms, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.Alarms) }
-                FacesTile(faces, apps?.size, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.FacesApps) }
+                FacesTile(faces, facePreviews, apps?.size, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.FacesApps) }
             }
         }
         item {
@@ -481,9 +482,17 @@ private fun AlarmsTile(book: club.touchtech.openmemeband.features.AlarmBook?, co
 }
 
 @Composable
-private fun FacesTile(faces: List<club.touchtech.openmemeband.protocol.features.WatchFace>?, appCount: Int?, connected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun FacesTile(
+    faces: List<club.touchtech.openmemeband.protocol.features.WatchFace>?,
+    previews: Map<String, club.touchtech.openmemeband.features.Picture>,
+    appCount: Int?,
+    connected: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
     val c = Omb.colors
     val current = faces?.firstOrNull { it.current }
+    val preview = current?.let { previews[it.id] }
     val figure = when {
         faces == null -> "– –"
         current == null -> "–"
@@ -497,17 +506,23 @@ private fun FacesTile(faces: List<club.touchtech.openmemeband.protocol.features.
             appCount?.let { pluralStringResource(R.plurals.band_apps, it, it) },
         ).joinToString(" · ")
     }
-    Column(
+    Row(
         modifier.clip(corners(56.dp, 28.dp, 28.dp, 28.dp)).background(c.roseContainer).clickable(role = Role.Button, onClick = onClick).padding(16.dp),
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(painterResource(R.drawable.ic_nav_band), null, Modifier.size(18.dp), tint = c.onRoseContainer)
-            Text(stringResource(R.string.band_watch_face), style = Omb.text.chip, color = c.onRoseContainer)
+        // The current face's preview, when we have one; the tile is unchanged otherwise.
+        if (current != null && preview != null) {
+            FaceThumb(name = current.name, picture = preview, current = false, swatch = c.surface, onSwatch = c.text, screenWidth = 32.dp)
         }
-        Text(figure, style = Omb.text.figureL.copy(letterSpacing = 0.sp), color = c.onRoseContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(sub, style = Omb.text.meta, color = c.onRoseContainer)
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(painterResource(R.drawable.ic_nav_band), null, Modifier.size(18.dp), tint = c.onRoseContainer)
+                Text(stringResource(R.string.band_watch_face), style = Omb.text.chip, color = c.onRoseContainer)
+            }
+            Text(figure, style = Omb.text.figureL.copy(letterSpacing = 0.sp), color = c.onRoseContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, style = Omb.text.meta, color = c.onRoseContainer)
+        }
     }
 }
 

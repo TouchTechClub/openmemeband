@@ -196,6 +196,14 @@
     <string name="band_built_in">Built in</string>
     <string name="band_in_use">In use</string>
     <string name="band_styles_note">Some faces include colour styles. Pick one on the band itself.</string>
+    <string name="band_preview_hint">No picture? Tap a face’s tile and pick its .bin file to add one. Nothing is sent to the band.</string>
+    <string name="band_preview_add">Add a preview from this face’s file</string>
+    <string name="band_preview_of">Preview of %1$s</string>
+    <string name="band_preview_added">Preview added</string>
+    <string name="band_preview_wrong_face">That file is a different face</string>
+    <string name="band_preview_none">That file has no preview this app can read</string>
+    <string name="band_preview_not_face">That isn’t a watch face file</string>
+    <string name="band_preview_unreadable">Couldn’t read that file</string>
     <string name="band_apps_title">Band apps</string>
     <string name="band_install_face">Face (.bin)</string>
     <string name="band_install_app">App (.rpk)</string>

@@ -2,9 +2,7 @@ package club.touchtech.openmemeband.ui.band
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -26,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +42,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.FileJob
+import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.MapsNavigation
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.WatchFace
@@ -70,6 +69,10 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val job by vm.job.collectAsStateWithLifecycle()
     val fileName by vm.fileName.collectAsStateWithLifecycle()
     val bundledNav by vm.bundledNav.collectAsStateWithLifecycle()
+    val previews by vm.facePreviews.collectAsStateWithLifecycle()
+    val appIcons by vm.appIcons.collectAsStateWithLifecycle()
+    // The face whose tile was tapped, while the file picker is open for it.
+    var previewFor by rememberSaveable { mutableStateOf<String?>(null) }
     val link by vm.link.collectAsStateWithLifecycle()
     val setupState by setup.state.collectAsStateWithLifecycle()
     val (phase, retry) = rememberListPhase(link, setupState.isReady, faces != null && apps != null)
@@ -88,6 +91,11 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
 
     val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installFace) }
     val pickApp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installApp) }
+    val pickPreview = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val face = faces?.firstOrNull { it.id == previewFor }
+        previewFor = null
+        if (uri != null && face != null) vm.addPreview(face, uri)
+    }
 
     PushedScreen(title = stringResource(R.string.band_row_faces), onBack = { navigator.back() }, state = list) {
         if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
@@ -114,9 +122,19 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                             FaceRow(
                                 face,
                                 index = i,
+                                preview = previews[face.id],
                                 enabled = !working,
                                 onUse = { vm.setFace(face) },
                                 onDelete = { confirmFace = face },
+                                // Built-in faces have no file anyone could pick.
+                                onAddPreview = if (face.canRemove) {
+                                    {
+                                        previewFor = face.id
+                                        pickPreview.launch(arrayOf("*/*"))
+                                    }
+                                } else {
+                                    null
+                                },
                             )
                         }
                     }
@@ -124,6 +142,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             }
         }
         item { Footnote(stringResource(R.string.band_styles_note)) }
+        if (f.any { it.canRemove && it.id !in previews }) item(key = "preview-hint") { Footnote(stringResource(R.string.band_preview_hint)) }
 
         item(key = "apps-head") { ListHeading(stringResource(R.string.band_apps_title), null) }
         item(key = "apps") {
@@ -134,9 +153,9 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                     a.forEach { app ->
                         row {
                             if (app.packageName == MapsNavigation.NAV_APP) {
-                                NavAppRow(app, bundledNav, enabled = !working, onOpen = { navigator.push(Route.Navigation) }, onUpdate = installNav)
+                                NavAppRow(app, bundledNav, appIcons[app.packageName], enabled = !working, onOpen = { navigator.push(Route.Navigation) }, onUpdate = installNav)
                             } else {
-                                AppRow(app, enabled = !working) { confirmApp = app }
+                                AppRow(app, appIcons[app.packageName], enabled = !working) { confirmApp = app }
                             }
                         }
                     }
@@ -147,7 +166,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         if (bundled != null && a.none { it.packageName == MapsNavigation.NAV_APP }) {
             item(key = "suggested-head") { SectionTitle(stringResource(R.string.band_suggested)) }
             item(key = "suggested") {
-                RowGroup { row { SuggestedNavRow(enabled = !working, onInstall = installNav) } }
+                RowGroup { row { SuggestedNavRow(appIcons[MapsNavigation.NAV_APP], enabled = !working, onInstall = installNav) } }
             }
         }
         item(key = "install") {
@@ -264,27 +283,51 @@ private fun ProgressBar(progress: Float?, fill: Color, track: Color) {
     }
 }
 
+/** The swatch (and its glyph colour) for a face with no preview: primary for the current one, else cycling. */
 @Composable
-private fun FaceRow(face: WatchFace, index: Int, enabled: Boolean, onUse: () -> Unit, onDelete: () -> Unit) {
+internal fun faceSwatch(index: Int, current: Boolean): Pair<Color, Color> {
     val c = Omb.colors
-    val swatches = listOf(c.mintContainer, c.sunContainer, c.roseContainer, c.primaryContainer)
-    val swatch = if (face.current) c.primary else swatches[index % swatches.size]
+    if (current) return c.primary to c.onPrimary
+    val swatches = listOf(
+        c.mintContainer to c.onMintContainer,
+        c.sunContainer to c.onSunContainer,
+        c.roseContainer to c.onRoseContainer,
+        c.primaryContainer to c.onPrimaryContainer,
+    )
+    return swatches[index % swatches.size]
+}
+
+@Composable
+private fun FaceRow(
+    face: WatchFace,
+    index: Int,
+    preview: Picture?,
+    enabled: Boolean,
+    onUse: () -> Unit,
+    onDelete: () -> Unit,
+    onAddPreview: (() -> Unit)?,
+) {
+    val c = Omb.colors
+    val (swatch, onSwatch) = faceSwatch(index, face.current)
+    val name = faceName(face)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 84.dp).padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // A little band screen in the face's colour.
-        Box(
-            Modifier
-                .width(38.dp)
-                .height(58.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(swatch)
-                .border(BorderStroke(3.dp, c.text), RoundedCornerShape(12.dp)),
+        // A little band: the face's preview, or its colour and initial. Tapping it adds a preview from the .bin.
+        FaceThumb(
+            name = face.name,
+            picture = preview,
+            current = face.current,
+            swatch = swatch,
+            onSwatch = onSwatch,
+            contentDescription = stringResource(R.string.band_preview_of, name),
+            onClickLabel = stringResource(R.string.band_preview_add),
+            onClick = onAddPreview?.takeIf { enabled },
         )
         Column(Modifier.weight(1f)) {
-            Text(faceName(face), style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val sub = when {
                 face.current -> stringResource(R.string.band_current_face)
                 face.name.isBlank() -> stringResource(R.string.band_face_no_name)
@@ -310,13 +353,15 @@ private fun FaceRow(face: WatchFace, index: Int, enabled: Boolean, onUse: () -> 
 }
 
 @Composable
-private fun AppRow(app: BandApp, enabled: Boolean, onRemove: () -> Unit) {
+private fun AppRow(app: BandApp, icon: Picture?, enabled: Boolean, onRemove: () -> Unit) {
     val c = Omb.colors
     Row(
         Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // Only apps installed from a file through this app have an icon we know; the rest get a tile.
+        AppIcon(icon) { IconTile(R.drawable.ic_apps) }
         Column(Modifier.weight(1f)) {
             Text(app.name.ifBlank { app.packageName }, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
@@ -345,7 +390,7 @@ internal fun navUpdateAvailable(installed: BandApp?, bundled: BundledApp?): Bool
 
 /** Navigate on the band: opens its settings; offers Update when this APK carries a newer one. */
 @Composable
-private fun NavAppRow(app: BandApp, bundled: BundledApp?, enabled: Boolean, onOpen: () -> Unit, onUpdate: () -> Unit) {
+private fun NavAppRow(app: BandApp, bundled: BundledApp?, icon: Picture?, enabled: Boolean, onOpen: () -> Unit, onUpdate: () -> Unit) {
     val c = Omb.colors
     val update = navUpdateAvailable(app, bundled)
     Row(
@@ -357,7 +402,7 @@ private fun NavAppRow(app: BandApp, bundled: BundledApp?, enabled: Boolean, onOp
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        IconTile(R.drawable.ic_navigation)
+        AppIcon(icon) { IconTile(R.drawable.ic_navigation) }
         Column(Modifier.weight(1f)) {
             Text(app.name.ifBlank { stringResource(R.string.band_nav_app_name) }, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
@@ -378,11 +423,11 @@ private fun NavAppRow(app: BandApp, bundled: BundledApp?, enabled: Boolean, onOp
 
 /** "Suggested: Navigate" with Install, while the band doesn't have it. */
 @Composable
-private fun SuggestedNavRow(enabled: Boolean, onInstall: () -> Unit) {
+private fun SuggestedNavRow(icon: Picture?, enabled: Boolean, onInstall: () -> Unit) {
     ListRow(
         title = stringResource(R.string.band_nav_app_name),
         subtitle = stringResource(R.string.band_nav_app_desc),
-        leading = { IconTile(R.drawable.ic_navigation) },
+        leading = { AppIcon(icon) { IconTile(R.drawable.ic_navigation) } },
         trailing = { PillButton(stringResource(R.string.band_install), onInstall, enabled = enabled, icon = R.drawable.ic_upload_file) },
     )
 }
