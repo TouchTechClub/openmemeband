@@ -513,7 +513,7 @@ private fun FacesTile(
     ) {
         // The current face's preview, when we have one; the tile is unchanged otherwise.
         if (current != null && preview != null) {
-            FaceThumb(name = current.name, picture = preview, current = false, swatch = c.surface, onSwatch = c.text, screenWidth = 32.dp)
+            FaceThumb(picture = preview, current = false, swatch = c.surface, screenWidth = 32.dp)
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

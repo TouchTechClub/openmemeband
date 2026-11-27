@@ -63,20 +63,16 @@ private const val BAND_ASPECT = 212f / 520f
 
 /**
  * A face as a little band: its preview on the band's black glass inside a bezel, or, with no
- * preview, a tile in [swatch] with the face's initial. The current face gets a primary bezel.
+ * preview, a plain tile in [swatch]. The current face gets a primary bezel.
  */
 @Composable
 internal fun FaceThumb(
-    name: String,
     picture: Picture?,
     current: Boolean,
     swatch: Color,
-    onSwatch: Color,
     modifier: Modifier = Modifier,
     screenWidth: Dp = 30.dp,
     contentDescription: String? = null,
-    onClickLabel: String? = null,
-    onClick: (() -> Unit)? = null,
 ) {
     val c = Omb.colors
     val image = rememberPicture(picture)
@@ -89,7 +85,6 @@ internal fun FaceThumb(
             .clip(outer)
             .background(if (image != null) Color.Black else swatch)
             .border(bezel, if (current) c.primary else c.text, outer)
-            .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick) else Modifier)
             .padding(bezel),
         contentAlignment = Alignment.Center,
     ) {
@@ -101,13 +96,6 @@ internal fun FaceThumb(
                 contentScale = ContentScale.Crop,
                 filterQuality = FilterQuality.Medium,
             )
-        } else {
-            val initial = name.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()
-            if (initial != null) {
-                Text(initial.toString(), style = Omb.text.cardTitle.copy(fontSize = (screenWidth.value * 0.6f).sp), color = onSwatch)
-            } else {
-                Icon(painterResource(R.drawable.ic_watch), null, Modifier.size(screenWidth * 0.6f), tint = onSwatch)
-            }
         }
     }
 }

@@ -71,8 +71,6 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val bundledNav by vm.bundledNav.collectAsStateWithLifecycle()
     val previews by vm.facePreviews.collectAsStateWithLifecycle()
     val appIcons by vm.appIcons.collectAsStateWithLifecycle()
-    // The face whose tile was tapped, while the file picker is open for it.
-    var previewFor by rememberSaveable { mutableStateOf<String?>(null) }
     val link by vm.link.collectAsStateWithLifecycle()
     val setupState by setup.state.collectAsStateWithLifecycle()
     val (phase, retry) = rememberListPhase(link, setupState.isReady, faces != null && apps != null)
@@ -91,11 +89,6 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
 
     val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installFace) }
     val pickApp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installApp) }
-    val pickPreview = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        val face = faces?.firstOrNull { it.id == previewFor }
-        previewFor = null
-        if (uri != null && face != null) vm.addPreview(face, uri)
-    }
 
     PushedScreen(title = stringResource(R.string.band_row_faces), onBack = { navigator.back() }, state = list) {
         if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
@@ -126,15 +119,6 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                 enabled = !working,
                                 onUse = { vm.setFace(face) },
                                 onDelete = { confirmFace = face },
-                                // Built-in faces have no file anyone could pick.
-                                onAddPreview = if (face.canRemove) {
-                                    {
-                                        previewFor = face.id
-                                        pickPreview.launch(arrayOf("*/*"))
-                                    }
-                                } else {
-                                    null
-                                },
                             )
                         }
                     }
@@ -142,7 +126,6 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             }
         }
         item { Footnote(stringResource(R.string.band_styles_note)) }
-        if (f.any { it.canRemove && it.id !in previews }) item(key = "preview-hint") { Footnote(stringResource(R.string.band_preview_hint)) }
 
         item(key = "apps-head") { ListHeading(stringResource(R.string.band_apps_title), null) }
         item(key = "apps") {
@@ -283,17 +266,12 @@ private fun ProgressBar(progress: Float?, fill: Color, track: Color) {
     }
 }
 
-/** The swatch (and its glyph colour) for a face with no preview: primary for the current one, else cycling. */
+/** The colour of a face with no preview: primary for the current one, else cycling. */
 @Composable
-internal fun faceSwatch(index: Int, current: Boolean): Pair<Color, Color> {
+internal fun faceSwatch(index: Int, current: Boolean): Color {
     val c = Omb.colors
-    if (current) return c.primary to c.onPrimary
-    val swatches = listOf(
-        c.mintContainer to c.onMintContainer,
-        c.sunContainer to c.onSunContainer,
-        c.roseContainer to c.onRoseContainer,
-        c.primaryContainer to c.onPrimaryContainer,
-    )
+    if (current) return c.primary
+    val swatches = listOf(c.mintContainer, c.sunContainer, c.roseContainer, c.primaryContainer)
     return swatches[index % swatches.size]
 }
 
@@ -305,26 +283,21 @@ private fun FaceRow(
     enabled: Boolean,
     onUse: () -> Unit,
     onDelete: () -> Unit,
-    onAddPreview: (() -> Unit)?,
 ) {
     val c = Omb.colors
-    val (swatch, onSwatch) = faceSwatch(index, face.current)
+    val swatch = faceSwatch(index, face.current)
     val name = faceName(face)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 84.dp).padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // A little band: the face's preview, or its colour and initial. Tapping it adds a preview from the .bin.
+        // A little band: the preview from the face's own file, or just its colour.
         FaceThumb(
-            name = face.name,
             picture = preview,
             current = face.current,
             swatch = swatch,
-            onSwatch = onSwatch,
             contentDescription = stringResource(R.string.band_preview_of, name),
-            onClickLabel = stringResource(R.string.band_preview_add),
-            onClick = onAddPreview?.takeIf { enabled },
         )
         Column(Modifier.weight(1f)) {
             Text(name, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)

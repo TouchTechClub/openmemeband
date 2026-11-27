@@ -18,7 +18,6 @@ import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.BundledApps
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.Picture
-import club.touchtech.openmemeband.features.PreviewFromFile
 import club.touchtech.openmemeband.features.City
 import club.touchtech.openmemeband.features.ReminderBook
 import club.touchtech.openmemeband.features.ReminderDuplicates
@@ -368,21 +367,6 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
                     }
                 }
             }
-        }
-    }
-
-    /** Stores the preview from a picked .bin for [face], already on the band; installs nothing. */
-    fun addPreview(face: WatchFace, uri: Uri) {
-        viewModelScope.launch {
-            say(
-                when (hub.files.addPreviewFromFile(face, uri)) {
-                    PreviewFromFile.ADDED -> R.string.band_preview_added
-                    PreviewFromFile.WRONG_FACE -> R.string.band_preview_wrong_face
-                    PreviewFromFile.NO_PREVIEW -> R.string.band_preview_none
-                    PreviewFromFile.NOT_A_FACE -> R.string.band_preview_not_face
-                    PreviewFromFile.UNREADABLE -> R.string.band_preview_unreadable
-                },
-            )
         }
     }
 

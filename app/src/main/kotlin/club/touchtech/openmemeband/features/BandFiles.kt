@@ -37,9 +37,6 @@ sealed interface FileJob {
     data class Failed(val message: String) : FileJob
 }
 
-/** How taking a preview from a picked face file went. */
-enum class PreviewFromFile { ADDED, WRONG_FACE, NO_PREVIEW, NOT_A_FACE, UNREADABLE }
-
 /**
  * Watch faces and quick apps on the band: list, switch, delete, and install from a file the user
  * picks (docs/protocol/spec-watchfaces-apps.md §5). One job at a time. The file format is
@@ -193,32 +190,6 @@ class BandFiles(
         if (apps != null && apps.none { it.packageName == app.packageName }) throw Stop("The band didn't keep the app")
         withContext(Dispatchers.IO) { previews.saveAppIcon(app.packageName, data) }
         "App installed: ${app.name}"
-    }
-
-    /**
-     * Takes the preview from a face file the user picked for [face], which is already on the band.
-     * Sends nothing to the band. The file must carry the same face ID; a file with a placeholder ID
-     * (we gave its installed copy a fresh one) is accepted when its name matches the band's.
-     */
-    suspend fun addPreviewFromFile(face: WatchFace, uri: Uri): PreviewFromFile = withContext(Dispatchers.IO) {
-        val data = try {
-            read(uri)
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return@withContext PreviewFromFile.UNREADABLE
-        }
-        val file = BandFilesFormat.face(data)
-        val id = file?.id
-        val name = file?.name?.trim().orEmpty()
-        val result = when {
-            file == null -> PreviewFromFile.NOT_A_FACE
-            id != face.id && !(id != null && BandFilesFormat.isPlaceholderId(id) && name.isNotEmpty() && name == face.name.trim()) -> PreviewFromFile.WRONG_FACE
-            previews.saveFace(face.id, data) -> PreviewFromFile.ADDED
-            else -> PreviewFromFile.NO_PREVIEW
-        }
-        LogBook.i("Preview from a face file: $result")
-        result
     }
 
     fun clearResult() {
