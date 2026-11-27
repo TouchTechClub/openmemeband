@@ -58,6 +58,9 @@ import club.touchtech.openmemeband.ui.band.BandTab
 import club.touchtech.openmemeband.ui.band.FacesAppsScreen
 import club.touchtech.openmemeband.ui.band.RemindersScreen
 import club.touchtech.openmemeband.ui.band.WorldClocksScreen
+import club.touchtech.openmemeband.ui.lists.CycleScreen
+import club.touchtech.openmemeband.ui.lists.SosContactsScreen
+import club.touchtech.openmemeband.ui.lists.TodoScreen
 import club.touchtech.openmemeband.ui.bandsettings.DisplayLockScreen
 import club.touchtech.openmemeband.ui.bandsettings.NavigationScreen
 import club.touchtech.openmemeband.ui.bandsettings.WeatherMusicScreen
@@ -171,11 +174,14 @@ private fun RouteScreen(route: Route) {
         Route.Navigation -> NavigationScreen()
         Route.DisplayLock -> DisplayLockScreen()
         Route.WeatherMusic -> WeatherMusicScreen()
+        Route.Todos -> TodoScreen()
+        Route.Cycle -> CycleScreen()
         Route.Alerts -> AlertsScreen()
         Route.AppPicker -> AppPickerScreen()
         is Route.AppRules -> AppRulesScreen(route.packageName)
         Route.QuickReplies -> QuickRepliesScreen()
         Route.FavouriteContacts -> FavouriteContactsScreen()
+        Route.SosContacts -> SosContactsScreen()
         Route.Settings -> SettingsScreen()
         is Route.SettingsSub -> SettingsSubScreen(route.page)
         Route.Setup -> SetupFlowScreen(asRoot = false)

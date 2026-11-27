@@ -52,6 +52,9 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val health = HealthHub(context, connection, scope)
     val calendar = CalendarFeed(context, connection, scope, current)
     val contacts = BandContacts(context, connection, scope, current)
+    val sos = EmergencyContacts(connection, scope)
+    val todos = TodoSync(context, connection, scope) { (manager.link.value as? LinkState.Connected)?.info?.serialNumber }
+    val cycle = CycleTracker(context, connection, scope)
 
     private var holidayAsks = 0
 
@@ -96,6 +99,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         health.start()
         calendar.start()
         contacts.start()
+        todos.start()
 
         scope.launch {
             connection.incoming.collect { event ->
@@ -117,6 +121,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { syncLanguage() }
                 runCatching { calendar.onReady() }.onFailure { LogBook.w("Calendar sync failed", it) }
                 runCatching { contacts.onReady() }.onFailure { LogBook.w("Contacts sync failed", it) }
+                runCatching { sos.onReady() }.onFailure { LogBook.w("SOS read failed", it) }
+                runCatching { cycle.onReady() }.onFailure { LogBook.w("Cycle sync failed", it) }
                 runCatching { health.onReady() }.onFailure { LogBook.w("Activity sync start failed", it) }
             }
         }
@@ -132,6 +138,9 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     health.onDisconnected()
                     calendar.onDisconnected()
                     contacts.onDisconnected()
+                    sos.onDisconnected()
+                    todos.onDisconnected()
+                    cycle.onDisconnected()
                 }
             }
         }
@@ -188,8 +197,14 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.WeatherRequest, is Incoming.WeatherLocations -> weather.onBand(event)
             Incoming.MusicRequest, is Incoming.MediaButton -> music.onBand(event)
             is Incoming.AlarmList, is Incoming.AlarmsChanged -> alarms.onBand(event)
-            is Incoming.WorldClockList, is Incoming.WorldClocksChanged, is Incoming.ReminderList, is Incoming.RemindersChanged ->
+            is Incoming.WorldClockList, is Incoming.WorldClocksChanged, is Incoming.RemindersChanged -> schedule.onBand(event)
+            is Incoming.ReminderList -> {
                 schedule.onBand(event)
+                todos.onBand(event)
+            }
+            is Incoming.TodoMarked -> todos.onBand(event)
+            is Incoming.EmergencyInfo, is Incoming.EmergencyChanged, is Incoming.SosHelp, Incoming.SosHelpEnded -> sos.onBand(event)
+            is Incoming.CycleRecords -> cycle.onBand(event)
             is Incoming.Ignored -> Unit // read and left unanswered on purpose, see the specs
             is Incoming.Setting -> bandSettings.onBand(event)
             is Incoming.Ack -> {
@@ -205,7 +220,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
 
     private fun report(): List<String> =
         notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandApps.report() + navigation.report() + bandSettings.report() + health.report() +
-            calendar.report() + contacts.report() +
+            calendar.report() + contacts.report() + sos.report() + todos.report() + cycle.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",
                 "Profile saved: ${state.value.profile != null}; band language last sent: ${state.value.bandLanguage ?: "never"}",
