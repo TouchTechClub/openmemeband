@@ -92,7 +92,6 @@
     <string name="bandsettings_layout_keep_one">Keep at least one workout</string>
     <string name="bandsettings_layout_sport_code">Workout %1$d</string>
     <string name="bandsettings_layout_saved">Sent to the band.</string>
-    <string name="bandsettings_layout_save_failed">Not connected. Nothing was sent.</string>
 
     <!-- Weather & music -->
     <string name="bandsettings_weather_title">Weather &amp; music</string>

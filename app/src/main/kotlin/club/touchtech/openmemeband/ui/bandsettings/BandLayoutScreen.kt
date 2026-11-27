@@ -49,6 +49,7 @@ import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.settings.BandSettingCard
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * The band's app list (order, rarely used, hidden), its look, and the workout list. Reordering
@@ -89,7 +90,13 @@ fun BandLayoutScreen() {
     val menuDirty = menuDraft != menuStart
     val sportsDirty = sportsDraft != sportsStart
 
+    val snackbar = club.touchtech.openmemeband.ui.LocalSnackbar.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+
     fun save() {
+        // Not connected: writeSetting already says so.
+        if (connected) scope.launch { snackbar.showSnackbar(resources.getString(R.string.bandsettings_layout_saved)) }
         val m = menu
         val md = menuDraft
         if (menuDirty && m != null && menuRaw != null && md != null) {
