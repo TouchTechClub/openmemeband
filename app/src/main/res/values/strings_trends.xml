@@ -98,7 +98,6 @@
     <string name="sleep_night_of">%1$s night → %2$s</string>
     <string name="sleep_night_of_dated">%1$s night → %2$s · %3$s</string>
     <string name="sleep_nap_on">Nap · %1$s</string>
-    <string name="sleep_range">%1$s – %2$s</string>
     <string name="sleep_short_of_goal">%1$s short of your %2$d h goal</string>
     <string name="sleep_over_goal">%1$s over your %2$d h goal</string>
     <string name="sleep_met_goal">Right on your %1$d h goal</string>
@@ -106,8 +105,6 @@
     <string name="sleep_score_desc">Sleep score %1$d</string>
     <string name="sleep_score_est">est. score</string>
     <string name="sleep_score_est_desc">Estimated sleep score %1$d</string>
-    <string name="sleep_no_score_desc">No sleep score</string>
-    <string name="sleep_score_note">The band sent no score for this night, so the score is an estimate worked out on your phone from the stages, bedtime, wake-ups and how bedtime lined up with the night before.</string>
     <string name="sleep_asleep">Asleep</string>
     <string name="sleep_in_bed">In bed %1$s → %2$s · %3$s</string>
     <string name="sleep_prev_night">Earlier sleep</string>
@@ -126,7 +123,4 @@
     <string name="sleep_avg_hr">Avg heart rate</string>
     <string name="sleep_avg_spo2">Avg SpO₂</string>
     <string name="sleep_bpm">%1$d bpm</string>
-    <string name="sleep_earlier">Earlier</string>
-    <string name="sleep_nap_badge">NAP</string>
-    <string name="sleep_no_score">—</string>
 </resources>

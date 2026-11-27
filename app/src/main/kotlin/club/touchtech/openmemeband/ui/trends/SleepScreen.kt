@@ -70,7 +70,6 @@ import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.protocol.activity.SleepStage
-import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbTopBar
 import club.touchtech.openmemeband.ui.components.corners
@@ -91,12 +90,10 @@ import java.util.Locale
 
 /**
  * Sleep, one night per page: swipe or use the arrows for the sleeps before and after; the
- * "Last night" chip jumps back to the latest. Opened plainly it starts on the latest sleep, with
- * the earlier ones listed under it. With [start] (a row of that list) it opens on that night and
- * has no list, so Back returns to the list where it was.
+ * "Last night" chip jumps back to the latest. It opens on the latest sleep.
  */
 @Composable
-fun SleepScreen(start: Long? = null) {
+fun SleepScreen() {
     val health: HealthViewModel = viewModel()
     val features: FeaturesViewModel = viewModel()
     val nights by health.nights.collectAsStateWithLifecycle()
@@ -108,14 +105,12 @@ fun SleepScreen(start: Long? = null) {
     val goalHours = settings.dailyGoals.firstOrNull { it.kind == GoalKind.SLEEP }?.target ?: 8
     val title = stringResource(R.string.sleep_title)
     val subtitle = syncText(sync, lower = false)
-    // The list page's scroll position, hoisted so it survives opening a night and coming back.
-    val listState = rememberLazyListState()
 
     Column(Modifier.fillMaxSize().background(Omb.colors.surface).windowInsetsPadding(WindowInsets.statusBars)) {
         val all = nights
         if (all.isNullOrEmpty()) {
             OmbTopBar(title, onBack = { navigator.back() }, subtitle = subtitle)
-            if (all != null) SleepPage(listState) { item(key = "empty") { EmptySleep() } }
+            if (all != null) SleepPage(rememberLazyListState()) { item(key = "empty") { EmptySleep() } }
             return@Column
         }
         // Oldest first, so the latest is the last page and older nights sit to the left.
@@ -125,7 +120,7 @@ fun SleepScreen(start: Long? = null) {
             all.associate { it.session.start to SleepScores.of(it.session, it.stages, sessions) }
         }
         // The night on screen; null follows the latest, so a newly synced night comes into view.
-        var shown by rememberSaveable { mutableStateOf(start) }
+        var shown by rememberSaveable { mutableStateOf<Long?>(null) }
         val pager = rememberPagerState(initialPage = pages.indexOfStart(shown)) { pages.size }
         LaunchedEffect(pages) {
             val target = pages.indexOfStart(shown)
@@ -150,32 +145,13 @@ fun SleepScreen(start: Long? = null) {
             verticalAlignment = Alignment.Top,
         ) { page ->
             val night = pages[page]
-            val isLatest = page == pages.lastIndex
-            val withList = start == null && isLatest
-            SleepPage(if (withList) listState else rememberLazyListState()) {
+            SleepPage(rememberLazyListState()) {
                 item(key = "nav") { NightNav(night, page, pages.lastIndex) { scope.launch { pager.animateScrollToPage(it) } } }
                 item(key = "hero") { SleepHero(night, scores[night.session.start], goalHours) }
                 item(key = "stages") { StageTimeline(night) }
                 item(key = "stageTiles") { StageTiles(night) }
                 val s = night.session
                 if (s.avgHr != null || s.avgSpo2 != null) item(key = "vitals") { Vitals(s) }
-                if (scores[s.start]?.estimated == true) item(key = "estimated") { Footnote(stringResource(R.string.sleep_score_note)) }
-                val earlier = all.drop(1)
-                if (withList && earlier.isNotEmpty()) {
-                    item(key = "earlierTitle") {
-                        Text(
-                            stringResource(R.string.sleep_earlier),
-                            style = Omb.text.cardTitle.copy(fontSize = 18.sp),
-                            color = Omb.colors.text,
-                            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp),
-                        )
-                    }
-                    earlier.forEach { n ->
-                        item(key = "night:${n.session.start}") {
-                            NightRow(n, scores[n.session.start]) { navigator.push(Route.SleepNight(n.session.start)) }
-                        }
-                    }
-                }
             }
         }
     }
@@ -553,72 +529,5 @@ private fun VitalTile(icon: Int, value: String, label: String, container: Color,
             Text(label, style = Omb.text.meta, color = content)
         }
         if (end) iconView()
-    }
-}
-
-
-// ------------------------------------------------------------------ Earlier
-
-/** A past sleep; tapping it opens that night on its own page. Estimated scores have an outlined pill. */
-@Composable
-private fun NightRow(n: SleepNight, score: NightScore?, onClick: () -> Unit) {
-    val c = Omb.colors
-    val locale = uiLocale()
-    val s = n.session
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(c.surfaceContainer)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    DateTimeFormatter.ofPattern("EEE d MMM", locale).format(s.nightDate()),
-                    style = Omb.text.rowTitle,
-                    color = c.text,
-                )
-                if (s.nap) {
-                    Box(Modifier.height(20.dp).clip(CircleShape).background(c.sunContainer).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.sleep_nap_badge), style = Omb.text.meta.copy(fontSize = 11.sp, fontWeight = FontWeight.ExtraBold), color = c.onSunContainer)
-                    }
-                }
-            }
-            Text(stringResource(R.string.sleep_range, clock(s.start, locale), clock(s.end, locale)), style = Omb.text.rowSub, color = c.textSecondary)
-        }
-        Text(hm(s.asleepMin), style = Omb.text.figureS, color = c.text)
-        ScorePill(score)
-        Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(20.dp), tint = c.textSecondary)
-    }
-}
-
-@Composable
-private fun ScorePill(score: NightScore?) {
-    val c = Omb.colors
-    val shape = CircleShape
-    val description = when {
-        score == null -> stringResource(R.string.sleep_no_score_desc)
-        score.estimated -> stringResource(R.string.sleep_score_est_desc, score.value)
-        else -> stringResource(R.string.sleep_score_desc, score.value)
-    }
-    Box(
-        Modifier
-            .width(36.dp)
-            .height(28.dp)
-            .clip(shape)
-            .then(if (score?.estimated == true) Modifier.border(1.5.dp, c.primary, shape) else Modifier.background(c.primaryContainer))
-            .clearAndSetSemantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            score?.value?.toString() ?: stringResource(R.string.sleep_no_score),
-            style = Omb.text.rowSub.copy(fontWeight = FontWeight.ExtraBold),
-            color = if (score?.estimated == true) c.primary else c.onPrimaryContainer,
-        )
     }
 }

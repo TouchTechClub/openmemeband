@@ -89,7 +89,7 @@
     <string name="bandsettings_place_locating">Finding your location…</string>
     <string name="bandsettings_place_no_fix">Couldn’t get a location. Check that location is on, or search a city.</string>
     <string name="bandsettings_place_blocked">Location isn’t allowed for this app. Allow it in App info, or search a city.</string>
-    <string name="bandsettings_place_location_note">Your location is rounded to about 1 km and never logged. Following updates while the app is open, or any time if location is allowed all the time.</string>
+    <string name="bandsettings_place_location_note">Your location is rounded to about 1 km and never logged.</string>
     <string name="bandsettings_place_or_search">Or pick a city</string>
     <string name="bandsettings_place_following">%1$s · follows you</string>
     <string name="bandsettings_place_following_wait">Follows you · waiting for a location</string>
@@ -99,6 +99,12 @@
     <string name="bandsettings_perm_loc_body">Finds the city you’re in, so the band shows its weather. Approximate location is enough.</string>
     <string name="bandsettings_perm_loc_why1">No need to search for your city</string>
     <string name="bandsettings_perm_loc_why2">Can follow you when you travel</string>
+    <string name="bandsettings_place_follow_open_only">Only while the app is open · tap to allow all the time</string>
+    <string name="bandsettings_perm_bg_title">Follow you all the time</string>
+    <string name="bandsettings_perm_bg_body">To move the weather with you while the app is closed, Android needs location set to “Allow all the time”. On the next screen, pick that option.</string>
+    <string name="bandsettings_perm_bg_why1">The band’s weather updates when you travel</string>
+    <string name="bandsettings_perm_bg_why2">Checked about every 30 minutes while the band is connected</string>
+    <string name="bandsettings_perm_bg_allow">Allow all the time</string>
     <string name="bandsettings_perm_loc_privacy">Rounded to about 1 km, never logged</string>
     <string name="bandsettings_music_title">Music controls on the band</string>
     <string name="bandsettings_music_sub">Play, pause, skip and volume from your wrist</string>

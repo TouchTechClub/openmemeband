@@ -129,13 +129,14 @@ class WeatherFeed(
 
     /**
      * Follow mode: if the phone's last known rough position is [MOVE_KM] or more from the saved
-     * place, saves the new place and returns it. Only a last-known fix is used, so this never wakes
-     * the GPS; Android gives it while the app is open, or always if location is allowed all the time.
+     * place, saves the new place and returns it. A last-known fix up to 2 h old is used; older, it
+     * asks for one new rough fix. While the app is closed Android only answers if location is
+     * allowed all the time.
      */
     private suspend fun follow(): WeatherPlace? {
         val s = settings()
         if (!s.weatherFollow) return null
-        val fix = PhoneLocation.roughFix(context, maxAgeMs = FOLLOW_FIX_AGE_MS, wait = false) ?: return null
+        val fix = PhoneLocation.roughFix(context, maxAgeMs = FOLLOW_FIX_AGE_MS, wait = true) ?: return null
         val old = s.weatherPlace
         if (old != null && PhoneLocation.distanceKm(old, fix) < MOVE_KM) return null
         val place = PhoneLocation.placeFor(context, fix)

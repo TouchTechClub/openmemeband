@@ -24,8 +24,6 @@ enum class SettingsPage {
 sealed interface Route {
     // Health
     data object Sleep : Route
-    /** One night (by session start), opened from the Sleep screen's Earlier list. */
-    data class SleepNight(val start: Long) : Route
     data class MetricDetail(val metric: Metric) : Route
     data class Workout(val start: Long) : Route
 

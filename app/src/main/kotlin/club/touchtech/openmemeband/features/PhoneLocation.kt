@@ -32,6 +32,10 @@ object PhoneLocation {
     fun allowed(context: Context): Boolean =
         granted(context, Manifest.permission.ACCESS_COARSE_LOCATION) || granted(context, Manifest.permission.ACCESS_FINE_LOCATION)
 
+    /** "Allow all the time": following keeps up while the app is closed. */
+    fun allowedInBackground(context: Context): Boolean =
+        allowed(context) && granted(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+
     /**
      * A rough fix: the newest last-known location if it is younger than [maxAgeMs], else (with
      * [wait]) a new one, else a last-known one up to a day old. Null without permission or a fix.

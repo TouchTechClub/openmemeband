@@ -162,7 +162,6 @@ fun AppShell(startOnSetup: Boolean) {
 private fun RouteScreen(route: Route) {
     when (route) {
         Route.Sleep -> SleepScreen()
-        is Route.SleepNight -> SleepScreen(route.start)
         is Route.MetricDetail -> MetricDetailScreen(route.metric)
         is Route.Workout -> WorkoutDetailScreen(route.start)
         Route.Alarms -> AlarmsScreen()

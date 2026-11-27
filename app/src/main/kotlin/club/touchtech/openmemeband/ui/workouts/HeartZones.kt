@@ -52,7 +52,10 @@ data class HeartZones(
  */
 object HeartZoneMath {
     const val COUNT = 5
-    private const val MAX_GAP_S = 30L
+    const val MAX_GAP_S = 30L
+
+    /** All-day readings come about once a minute; a longer gap still counts only this much. */
+    const val MINUTE_GAP_S = 90L
 
     /** The zone for [bpm] by % of [maxHr]: 0..4, or -1 below 50 %. */
     fun zoneOf(bpm: Int, maxHr: Int): Int {
@@ -83,13 +86,13 @@ object HeartZoneMath {
         )
     }
 
-    /** Seconds in each zone from (unix s, bpm) samples; a gap counts at most 30 s. */
-    fun seconds(hr: List<Pair<Long, Int>>, zoneOf: (Int) -> Int): List<Int> {
+    /** Seconds in each zone from (unix s, bpm) samples; a gap counts at most [maxGapS]. */
+    fun seconds(hr: List<Pair<Long, Int>>, maxGapS: Long = MAX_GAP_S, zoneOf: (Int) -> Int): List<Int> {
         val out = IntArray(COUNT)
         hr.forEachIndexed { i, (t, bpm) ->
             val next = hr.getOrNull(i + 1)?.first ?: return@forEachIndexed
             val zone = zoneOf(bpm)
-            if (zone in 0 until COUNT) out[zone] += (next - t).coerceIn(0, MAX_GAP_S).toInt()
+            if (zone in 0 until COUNT) out[zone] += (next - t).coerceIn(0, maxGapS).toInt()
         }
         return out.toList()
     }
@@ -104,14 +107,15 @@ object HeartZoneMath {
         methodCode: Int?,
         hr: List<Pair<Long, Int>>,
         maxHr: Int?,
+        maxGapS: Long = MAX_GAP_S,
     ): HeartZones? {
         val method = ZoneMethod.of(methodCode)
         val limits = bandLimits?.takeIf { it.size == COUNT }?.reversed()?.takeIf { l -> l.zipWithNext().all { (a, b) -> a < b } }
         val band = bandSeconds?.takeIf { it.size == COUNT && it.sum() > 0 }?.reversed()
         val seconds = band ?: when {
             hr.size < 2 -> null
-            limits != null -> seconds(hr) { zoneOf(it, limits) }
-            maxHr != null && maxHr > 0 -> seconds(hr) { zoneOf(it, maxHr) }
+            limits != null -> seconds(hr, maxGapS) { zoneOf(it, limits) }
+            maxHr != null && maxHr > 0 -> seconds(hr, maxGapS) { zoneOf(it, maxHr) }
             else -> null
         }?.takeIf { it.sum() > 0 } ?: return null
         val bounds: List<Pair<Int?, Int?>> = when {

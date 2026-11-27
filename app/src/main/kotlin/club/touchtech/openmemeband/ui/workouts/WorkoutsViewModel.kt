@@ -48,7 +48,11 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
         val samples = health.store.samples(w.start)
         // Only GPS sports have a route: points recorded during a strength workout are not one.
         val route = if (Sports.hasRoute(w)) health.store.route(w.start) else emptyList()
-        val hr = samples.mapNotNull { s -> s.hr?.takeIf { it > 0 }?.let { s.time to it } }
+        val own = samples.mapNotNull { s -> s.hr?.takeIf { it > 0 }?.let { s.time to it } }
+        // Imported Mi Fitness workouts carry no samples of their own: use the all-day readings
+        // stored for the same time instead (about one a minute).
+        val fromMinutes = own.isEmpty()
+        val hr = if (!fromMinutes) own else health.store.minutes(w.start, w.end + 1).mapNotNull { m -> m.hr?.takeIf { it > 0 }?.let { m.time to it } }
         val summary = health.store.workoutSummaryFile(w.start)?.let { runCatching { WorkoutParsers.summary(it)?.value }.getOrNull() }
         WorkoutExtras(
             heartRate = hr,
@@ -59,6 +63,7 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
                 methodCode = summary?.hrZoneMethod,
                 hr = hr,
                 maxHr = hub.state.value.profile?.maxHeartRate,
+                maxGapS = if (fromMinutes) HeartZoneMath.MINUTE_GAP_S else HeartZoneMath.MAX_GAP_S,
             ),
             splits = if (Sports.of(w).distance) splits(route) else emptyList(),
             savedToHealthConnect = inHealthConnect(w),

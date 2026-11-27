@@ -101,18 +101,33 @@ fun WeatherMusicScreen() {
     val locate by places.state.collectAsStateWithLifecycle()
     var locationSheet by rememberSaveable { mutableStateOf(false) }
     var pendingFollow by rememberSaveable { mutableStateOf(false) }
-    val locationPrompt = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
-        // Allowed: find the place. Refused: the place sheet says so and offers App info.
-        places.locate(pendingFollow)
+    // Following also wants "Allow all the time", so it keeps up while the app is closed.
+    var backgroundSheet by rememberSaveable { mutableStateOf(false) }
+    val backgroundPrompt = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
+        places.locate(true)
         placeSheet = true
     }
-    val onLocate = { follow: Boolean ->
-        if (PhoneLocation.allowed(context)) {
-            places.locate(follow)
+    val locationPrompt = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted && pendingFollow && !PhoneLocation.allowedInBackground(context)) {
+            backgroundSheet = true
         } else {
-            pendingFollow = follow
-            placeSheet = false
-            locationSheet = true
+            // Allowed: find the place. Refused: the place sheet says so and offers App info.
+            places.locate(pendingFollow)
+            placeSheet = true
+        }
+    }
+    val onLocate = { follow: Boolean ->
+        pendingFollow = follow
+        when {
+            !PhoneLocation.allowed(context) -> {
+                placeSheet = false
+                locationSheet = true
+            }
+            follow && !PhoneLocation.allowedInBackground(context) -> {
+                placeSheet = false
+                backgroundSheet = true
+            }
+            else -> places.locate(follow)
         }
     }
     LaunchedEffect(Unit) { places.refreshFollowed() }
@@ -226,7 +241,35 @@ fun WeatherMusicScreen() {
             },
         )
     }
+    if (backgroundSheet) {
+        PermissionSheet(
+            spec = backgroundPermissionSpec(),
+            onAllow = {
+                backgroundSheet = false
+                backgroundPrompt.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+            },
+            onDismiss = {
+                // Follows while the app is open only.
+                backgroundSheet = false
+                places.locate(true)
+                placeSheet = true
+            },
+        )
+    }
 }
+
+/** Asked after approximate location when following: Android's "Allow all the time". */
+@Composable
+private fun backgroundPermissionSpec() = PermissionSpec(
+    icon = R.drawable.ic_gps_fixed,
+    eyebrow = stringResource(R.string.bandsettings_perm_loc_eyebrow),
+    title = stringResource(R.string.bandsettings_perm_bg_title),
+    body = stringResource(R.string.bandsettings_perm_bg_body),
+    reasons = listOf(stringResource(R.string.bandsettings_perm_bg_why1), stringResource(R.string.bandsettings_perm_bg_why2)),
+    privacy = stringResource(R.string.bandsettings_perm_loc_privacy),
+    allowLabel = stringResource(R.string.bandsettings_perm_bg_allow),
+    laterLabel = stringResource(R.string.perm_not_now),
+)
 
 /** The location sheet, worded for weather; same layout as the workout GPS one. */
 @Composable
@@ -437,7 +480,10 @@ private fun PlaceSheet(
             row {
                 ListRow(
                     title = stringResource(R.string.bandsettings_place_follow),
-                    subtitle = stringResource(R.string.bandsettings_place_follow_sub),
+                    subtitle = stringResource(
+                        if (s.weatherFollow && !PhoneLocation.allowedInBackground(LocalContext.current)) R.string.bandsettings_place_follow_open_only
+                        else R.string.bandsettings_place_follow_sub,
+                    ),
                     enabled = !busy,
                     onClick = { onLocate(true) },
                     leading = { IconTile(R.drawable.ic_gps_fixed) },
