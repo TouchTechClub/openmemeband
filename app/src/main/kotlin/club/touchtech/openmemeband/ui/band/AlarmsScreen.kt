@@ -92,7 +92,6 @@ fun AlarmsScreen(vm: AlarmsViewModel = viewModel(), setup: SetupViewModel = view
                 items(current.alarms) { alarm ->
                     AlarmCard(alarm, onEdit = { editing = alarm }, onToggle = { vm.setEnabled(alarm, it) })
                 }
-                item { Footnote(stringResource(R.string.band_alarms_note), Modifier.padding(top = 4.dp)) }
                 if (full) item { Footnote(stringResource(R.string.band_full, max)) }
                 item { Spacer(Modifier.height(72.dp)) }
             }

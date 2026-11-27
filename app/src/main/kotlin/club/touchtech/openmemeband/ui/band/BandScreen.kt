@@ -52,7 +52,6 @@ import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.ui.components.ConnectionBanner
-import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.components.OmbShapes
@@ -221,7 +220,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 row { NavRow(stringResource(R.string.band_row_weather), weatherSub, R.drawable.ic_cloud) { navigator.push(Route.WeatherMusic) } }
             }
         }
-        item { Footnote(stringResource(R.string.band_clock_note)) }
     }
 
     if (showErrors) {

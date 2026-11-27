@@ -100,7 +100,7 @@ fun WorldClocksScreen(vm: WorldClocksViewModel = viewModel(), setup: SetupViewMo
                         }
                     }
                 }
-                item { Footnote(stringResource(R.string.band_clocks_note, vm.max), Modifier.padding(top = 4.dp)) }
+                if (current.size >= vm.max) item { Footnote(stringResource(R.string.band_full, vm.max), Modifier.padding(top = 4.dp)) }
                 item { Spacer(Modifier.height(72.dp)) }
             }
         }

@@ -69,6 +69,5 @@ fun FavouriteContactsScreen() {
                 style = PillStyle.OUTLINED,
             )
         }
-        item { Footnote(stringResource(R.string.alerts_fav_off_note)) }
     }
 }

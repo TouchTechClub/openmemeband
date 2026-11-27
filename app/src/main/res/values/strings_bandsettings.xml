@@ -34,7 +34,6 @@
     <string name="bandsettings_nav_shows_phone">Phone connected</string>
     <string name="bandsettings_nav_shows_arrived">Arrived</string>
     <string name="bandsettings_nav_note_access">Uses notification access to read Maps directions</string>
-    <string name="bandsettings_nav_note_logs">Directions are never written to logs</string>
     <string name="bandsettings_nav_preview_distance">120 m</string>
     <string name="bandsettings_nav_preview_street">Next street</string>
     <string name="bandsettings_nav_preview_eta">14:52 · 2.4 km</string>

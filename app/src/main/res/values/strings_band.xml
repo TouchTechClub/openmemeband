@@ -37,7 +37,6 @@
     <string name="band_row_faces_sub">Install from a file, pick the face</string>
     <string name="band_row_display">Display &amp; lock</string>
     <string name="band_row_weather">Weather &amp; music</string>
-    <string name="band_clock_note">The band clock follows your phone.</string>
     <string name="band_quiet_range">quiet %1$s–%2$s</string>
     <string name="band_none_set">None set</string>
     <string name="band_next_at">next %1$s</string>
@@ -122,7 +121,6 @@
 
     <!-- Alarms -->
     <string name="band_new_alarm">New alarm</string>
-    <string name="band_alarms_note">Tap an alarm to change it. Alarms ring on the band, not the phone.</string>
     <string name="band_alarm_saved">Alarm saved to the band</string>
     <string name="band_alarm_deleted">Alarm deleted</string>
     <string name="band_alarm_restored">Alarm put back</string>
@@ -138,7 +136,6 @@
     <!-- Reminders -->
     <string name="band_new_reminder">New reminder</string>
     <string name="band_next_up">Next up</string>
-    <string name="band_reminders_note">Reminders without a title show as “Reminder” on the band.</string>
     <string name="band_reminder_saved">Reminder saved to the band</string>
     <string name="band_reminder_deleted">Reminder deleted</string>
     <string name="band_reminder_restored">Reminder put back</string>
@@ -180,7 +177,6 @@
     <string name="band_ahead">%1$s ahead</string>
     <string name="band_behind">%1$s behind</string>
     <string name="band_same_time">same time</string>
-    <string name="band_clocks_note">The band holds up to %1$d world clocks.</string>
     <string name="band_city_added">City added to the band</string>
     <string name="band_city_removed">%1$s removed</string>
     <string name="band_city_restored">City put back</string>

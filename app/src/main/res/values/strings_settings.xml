@@ -54,7 +54,6 @@
     <string name="settings_state_no_answer">The band didn’t answer</string>
     <string name="settings_state_no_answer_sub">It may not let the phone change this</string>
     <string name="settings_state_not_offered_sub">The band’s own Settings show what it has</string>
-    <string name="settings_band_note">Stored on the band. Changes apply right away and stay when the phone is away.</string>
     <string name="settings_hr_every">Every %1$d min</string>
     <string name="settings_hr_smart_summary">Smart interval</string>
     <string name="settings_hr_summary_alert">%1$s · alert above %2$d bpm</string>

@@ -42,7 +42,6 @@ import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.NotificationForwarder
 import club.touchtech.openmemeband.features.QuickReplies
-import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PushedScreen
@@ -239,7 +238,6 @@ fun AlertsScreen() {
             }
         }
 
-        item { Footnote(stringResource(R.string.alerts_group_note), Modifier.padding(top = 8.dp)) }
     }
 
     if (callPerms) {

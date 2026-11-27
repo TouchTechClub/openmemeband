@@ -127,7 +127,6 @@ fun RemindersScreen(vm: RemindersViewModel = viewModel(), setup: SetupViewModel 
                         }
                     }
                 }
-                item { Footnote(stringResource(R.string.band_reminders_note), Modifier.padding(top = 4.dp)) }
                 if (full) item { Footnote(stringResource(R.string.band_full, current.max)) }
                 item { Spacer(Modifier.height(72.dp)) }
             }

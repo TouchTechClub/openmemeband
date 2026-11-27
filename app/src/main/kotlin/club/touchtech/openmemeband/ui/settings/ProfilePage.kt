@@ -32,7 +32,6 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
-import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
@@ -125,7 +124,6 @@ internal fun ProfilePage(features: FeaturesViewModel = viewModel()) {
                 }
             }
         }
-        item { Footnote(stringResource(R.string.prof_privacy)) }
     }
     if (editing) {
         ProfileEditorSheet(p, onSave = { features.saveProfile(it); editing = false }, onDismiss = { editing = false })

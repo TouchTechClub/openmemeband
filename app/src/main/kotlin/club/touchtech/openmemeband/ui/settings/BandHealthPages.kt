@@ -26,7 +26,6 @@ import club.touchtech.openmemeband.protocol.features.StandingSettings
 import club.touchtech.openmemeband.protocol.features.StressSettings
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
-import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
@@ -117,7 +116,6 @@ internal fun HeartRatePage(features: FeaturesViewModel = viewModel()) {
                 }
             }
         }
-        item { Footnote(stringResource(R.string.settings_band_note)) }
     }
 }
 
@@ -152,7 +150,6 @@ internal fun SleepTrackingPage(features: FeaturesViewModel = viewModel()) {
                 }
             }
         }
-        item { Footnote(stringResource(R.string.settings_band_note)) }
     }
 }
 
@@ -175,7 +172,6 @@ internal fun BloodOxygenPage(features: FeaturesViewModel = viewModel()) {
                 }
             }
         }
-        item { Footnote(stringResource(R.string.settings_band_note)) }
     }
 }
 
@@ -199,7 +195,6 @@ internal fun StressPage(features: FeaturesViewModel = viewModel()) {
                 }
             }
         }
-        item { Footnote(stringResource(R.string.settings_band_note)) }
     }
 }
 
@@ -258,7 +253,6 @@ internal fun ScheduleTimesSheet(which: ScheduleSheet, features: FeaturesViewMode
                 TimePickRow(stringResource(R.string.set_until), sleep.end, enabled = sleep.enabled) { save(sleep.copy(end = it)) }
             }
         }
-        Footnote(stringResource(R.string.stored_on_band))
         Spacer(Modifier.height(4.dp))
     }
 }

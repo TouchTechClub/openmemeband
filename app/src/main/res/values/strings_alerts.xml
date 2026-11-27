@@ -63,7 +63,6 @@
         <item quantity="other">%1$d starred contacts sent</item>
     </plurals>
     <string name="alerts_favourites_none">No starred contacts with a number</string>
-    <string name="alerts_group_note">Group chats arrive as “Group: Sender: message”. Your own replies are not forwarded.</string>
     <string name="alerts_allow">Allow</string>
 
     <!-- App picker -->
@@ -122,7 +121,6 @@
     <!-- Favourite contacts -->
     <string name="alerts_fav_switch">Send starred contacts</string>
     <string name="alerts_fav_switch_sub">Up to 10 become the band’s favourites</string>
-    <string name="alerts_fav_off_note">Turning this off leaves the band’s list as it is.</string>
     <string name="alerts_fav_open_contacts">Open Contacts</string>
     <string name="alerts_fav_star_hint">Star someone in your Contacts app and the band updates on its own.</string>
 

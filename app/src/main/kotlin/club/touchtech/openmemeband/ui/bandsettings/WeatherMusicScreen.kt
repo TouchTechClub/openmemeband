@@ -58,7 +58,6 @@ import club.touchtech.openmemeband.ui.alerts.SearchField
 import club.touchtech.openmemeband.ui.alerts.openAppInfo
 import club.touchtech.openmemeband.ui.alerts.rememberPermissionFlow
 import club.touchtech.openmemeband.ui.alerts.rememberResumeTick
-import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbSheet
@@ -217,7 +216,6 @@ fun WeatherMusicScreen() {
                 onNext = music::next,
             )
         }
-        item { Footnote(stringResource(R.string.feat_weather_privacy)) }
     }
 
     if (placeSheet) {

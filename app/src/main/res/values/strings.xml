@@ -84,7 +84,6 @@
     <string name="feat_weather_search_button">Search</string>
     <string name="feat_weather_search_failed">Search failed: %1$s</string>
     <string name="feat_weather_no_results">No places found.</string>
-    <string name="feat_weather_privacy">Weather comes from Open-Meteo (free, no account). Only the chosen place\'s coordinates are sent. Other weather places on the band, e.g. from another app, are removed.</string>
     <string name="fa_none">None.</string>
     <string name="fa_faces">Watch faces</string>
     <string name="fa_use">Use</string>
@@ -151,7 +150,6 @@
     <string name="prof_moving">Moving minutes</string>
     <string name="prof_goal_alert">Vibrate when a goal is reached</string>
     <string name="prof_invalid">Check the values: height 100–250 cm, weight 20–300 kg, goals above 0.</string>
-    <string name="prof_privacy">Stays on this phone and the band; never sent anywhere else.</string>
     <string name="set_hr_title">Heart rate</string>
     <string name="set_hr_on">Measure through the day</string>
     <string name="set_hr_interval">How often</string>
