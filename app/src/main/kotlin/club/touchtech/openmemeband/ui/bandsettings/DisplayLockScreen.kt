@@ -35,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.protocol.features.AodSettings
 import club.touchtech.openmemeband.protocol.features.DayTime
 import club.touchtech.openmemeband.protocol.features.OffWristLock
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
@@ -54,7 +55,7 @@ import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 
-/** Raise to wake, band language, how it's worn, and the off-wrist lock. */
+/** Raise to wake, always-on display, band language, how it's worn, and the off-wrist lock. */
 @Composable
 fun DisplayLockScreen() {
     val viewModel: FeaturesViewModel = viewModel()
@@ -101,6 +102,14 @@ fun DisplayLockScreen() {
             } else {
                 // The Band 10 never answers this read.
                 BandCard(stringResource(R.string.set_raise_title)) { StateRow(SettingKind.RAISE_TO_WAKE, BandState.NOT_OFFERED) }
+            }
+        }
+        item {
+            val raw = values[SettingKind.ALWAYS_ON_DISPLAY]
+            if (connected && raw != null) {
+                AodCard(AodSettings.read(raw)) { viewModel.writeSetting(SettingKind.ALWAYS_ON_DISPLAY, it.applyTo(raw)) }
+            } else {
+                BandCard(stringResource(R.string.bandsettings_aod_title)) { StateRow(SettingKind.ALWAYS_ON_DISPLAY, BandState.NOT_OFFERED) }
             }
         }
         item {

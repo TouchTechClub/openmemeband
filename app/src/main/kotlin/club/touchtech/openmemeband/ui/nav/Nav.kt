@@ -34,6 +34,7 @@ sealed interface Route {
     data object FacesApps : Route
     data object Navigation : Route
     data object DisplayLock : Route
+    data object BandLayout : Route
     data object WeatherMusic : Route
 
     // Alerts

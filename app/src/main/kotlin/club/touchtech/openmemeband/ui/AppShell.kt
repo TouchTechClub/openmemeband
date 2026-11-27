@@ -58,6 +58,7 @@ import club.touchtech.openmemeband.ui.band.BandTab
 import club.touchtech.openmemeband.ui.band.FacesAppsScreen
 import club.touchtech.openmemeband.ui.band.RemindersScreen
 import club.touchtech.openmemeband.ui.band.WorldClocksScreen
+import club.touchtech.openmemeband.ui.bandsettings.BandLayoutScreen
 import club.touchtech.openmemeband.ui.bandsettings.DisplayLockScreen
 import club.touchtech.openmemeband.ui.bandsettings.NavigationScreen
 import club.touchtech.openmemeband.ui.bandsettings.WeatherMusicScreen
@@ -170,6 +171,7 @@ private fun RouteScreen(route: Route) {
         Route.FacesApps -> FacesAppsScreen()
         Route.Navigation -> NavigationScreen()
         Route.DisplayLock -> DisplayLockScreen()
+        Route.BandLayout -> BandLayoutScreen()
         Route.WeatherMusic -> WeatherMusicScreen()
         Route.Alerts -> AlertsScreen()
         Route.AppPicker -> AppPickerScreen()

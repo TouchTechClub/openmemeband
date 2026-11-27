@@ -24,6 +24,12 @@ public enum class SettingKind(
     SLEEP_MODE(17, 8, 9, 19, 9),
     GOAL_ALERT(8, 21, 22, 10, 13),
     OFF_WRIST_LOCK(2, 9, 21, 4, 19),
+
+    // Display and layout: docs/protocol/spec-display-layout.md.
+    ALWAYS_ON_DISPLAY(2, 65, 66, 4, 11),
+    APP_LAYOUT(2, 31, 41, 4, 18),
+    APP_MENU(2, 29, 30, 4, 10),
+    WORKOUT_LIST(2, 39, 40, 4, 14),
     ;
 
     public companion object {

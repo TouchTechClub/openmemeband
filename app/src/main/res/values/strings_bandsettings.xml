@@ -56,6 +56,43 @@
     <string name="bandsettings_worn_unknown">Not read from the band yet</string>
     <string name="bandsettings_lock_sub">Set the PIN on the band. It’s never shown or kept here.</string>
     <string name="bandsettings_lock_required">A payment card on the band keeps the lock switched on.</string>
+    <string name="bandsettings_aod_title">Always-on display</string>
+    <string name="bandsettings_aod_sub">Keep the time on screen when the band is idle. Uses more battery.</string>
+    <string name="bandsettings_aod_off">Off</string>
+    <string name="bandsettings_aod_smart">Smart</string>
+    <string name="bandsettings_aod_scheduled">Scheduled</string>
+    <string name="bandsettings_aod_smart_note">Turns off while you sleep or aren’t wearing the band</string>
+    <string name="bandsettings_aod_unknown">Set to an option this app doesn’t know (%1$d). Pick one to change it.</string>
+
+    <!-- Band layout -->
+    <string name="bandsettings_layout_title">Band layout</string>
+    <string name="bandsettings_layout_row_sub">App list order and look, workout list</string>
+    <string name="bandsettings_layout_tab_apps">Apps</string>
+    <string name="bandsettings_layout_tab_workouts">Workouts</string>
+    <string name="bandsettings_layout_save">Save</string>
+    <string name="bandsettings_layout_undo">Undo</string>
+    <string name="bandsettings_layout_unsaved">Changes aren’t on the band until you save</string>
+    <string name="bandsettings_layout_style">App list style</string>
+    <string name="bandsettings_layout_list">List</string>
+    <string name="bandsettings_layout_icons">Icons</string>
+    <string name="bandsettings_layout_icons_text">Icons and text</string>
+    <string name="bandsettings_layout_apps">Apps on the band</string>
+    <string name="bandsettings_layout_main">Main list</string>
+    <string name="bandsettings_layout_rare">Rarely used</string>
+    <string name="bandsettings_layout_hidden">Hidden</string>
+    <string name="bandsettings_layout_locked">Always shown</string>
+    <string name="bandsettings_layout_none">None</string>
+    <string name="bandsettings_layout_move_up">Move %1$s up</string>
+    <string name="bandsettings_layout_move_down">Move %1$s down</string>
+    <string name="bandsettings_layout_apps_note">Names come from the band. Moving an app past the end of the main list puts it in Rarely used, if the band has that folder.</string>
+    <string name="bandsettings_layout_workouts">Workout list</string>
+    <string name="bandsettings_layout_shown">On the band · %1$d of %2$d</string>
+    <string name="bandsettings_layout_not_shown">Not on the band</string>
+    <string name="bandsettings_layout_full">The list is full. Remove a workout to add another.</string>
+    <string name="bandsettings_layout_keep_one">Keep at least one workout</string>
+    <string name="bandsettings_layout_sport_code">Workout %1$d</string>
+    <string name="bandsettings_layout_saved">Sent to the band.</string>
+    <string name="bandsettings_layout_save_failed">Not connected. Nothing was sent.</string>
 
     <!-- Weather & music -->
     <string name="bandsettings_weather_title">Weather &amp; music</string>

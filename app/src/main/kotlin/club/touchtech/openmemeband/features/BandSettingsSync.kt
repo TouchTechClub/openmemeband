@@ -2,7 +2,11 @@ package club.touchtech.openmemeband.features
 
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.features.AodSettings
+import club.touchtech.openmemeband.protocol.features.AppLayoutSettings
+import club.touchtech.openmemeband.protocol.features.BandMenu
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
+import club.touchtech.openmemeband.protocol.features.WorkoutList
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.OffWristLock
 import club.touchtech.openmemeband.protocol.features.HeartRateSettings
@@ -151,6 +155,10 @@ class BandSettingsSync(private val connection: BandConnection, private val scope
             SettingKind.SLEEP_MODE -> SleepModeSettings.read(raw)
             SettingKind.GOAL_ALERT -> GoalAlertSettings.read(raw)
             SettingKind.OFF_WRIST_LOCK -> OffWristLock.read(raw)
+            SettingKind.ALWAYS_ON_DISPLAY -> AodSettings.read(raw)
+            SettingKind.APP_LAYOUT -> AppLayoutSettings.read(raw)
+            SettingKind.APP_MENU -> BandMenu.read(raw)
+            SettingKind.WORKOUT_LIST -> WorkoutList.read(raw)
         }
     }.isSuccess
 
