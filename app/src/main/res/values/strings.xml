@@ -105,12 +105,6 @@
     <string name="wc_add">Add city</string>
     <string name="wc_remove">Remove</string>
     <string name="wc_search">Search</string>
-    <string name="rem_title">Reminders</string>
-    <string name="rem_none">No reminders yet.</string>
-    <string name="rem_new">New reminder</string>
-    <string name="rem_edit">Edit reminder</string>
-    <string name="rem_title_field">What to remind you of</string>
-    <string name="rem_untitled">Reminder</string>
     <string name="rem_weekly">Weekly</string>
     <string name="rem_monthly">Monthly</string>
     <string name="rem_yearly">Yearly</string>
