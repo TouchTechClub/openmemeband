@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
 import androidx.core.content.ContextCompat
+import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.data.BandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -42,7 +43,12 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     private val connection = manager.connection
 
     /** What the saved band has answered before, so features it doesn't offer stay hidden. */
-    val support = BandSupport(context, scope, manager.settings.settings.map { it.band?.address })
+    val support = BandSupport(
+        context,
+        scope,
+        manager.settings.settings.map { it.band?.address },
+        context.lastSeen.value.map { it.model },
+    )
     val notifications = NotificationForwarder(context, connection, scope, current)
     val calls = CallAlerts(context, connection, current)
     val find = FindAndSilent(context, connection, scope, current)

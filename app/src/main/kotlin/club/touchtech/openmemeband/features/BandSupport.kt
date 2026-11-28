@@ -20,26 +20,37 @@ import kotlinx.coroutines.launch
  * quiet for a while after login. Every connection still asks once, so a band that answers later
  * shows the feature from then on.
  */
-class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?>) {
+class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?>, model: Flow<String?>) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _known = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
     @Volatile private var band: String? = null
+    @Volatile private var bandModel: String? = null
+
+    /** Features this band's model never offers: hidden, and never asked for. */
+    fun never(key: String): Boolean = neverFor(bandModel).contains(key)
 
     /** Feature key → true (offered) or false (refused) for the saved band; missing means never answered. */
     val known: StateFlow<Map<String, Boolean>> = _known.asStateFlow()
 
     init {
         scope.launch {
+            model.distinctUntilChanged().collect { m ->
+                bandModel = m
+                _known.value = _known.value + neverFor(m).associateWith { false }
+            }
+        }
+        scope.launch {
             address.distinctUntilChanged().collect { a ->
                 band = a
-                _known.value = if (a == null) emptyMap() else load(a)
+                _known.value = (if (a == null) emptyMap() else load(a)) + neverFor(bandModel).associateWith { false }
             }
         }
     }
 
     /** Stores what the band just said about [key]. Logs the feature and the answer only. */
     fun record(key: String, offered: Boolean) {
+        if (never(key)) return
         val a = band ?: return
         if (_known.value[key] == offered) return
         _known.value = _known.value + (key to offered)
@@ -65,5 +76,25 @@ class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?
         const val CAMERA_REMOTE = "camera_remote"
 
         fun setting(kind: SettingKind): String = "setting_" + kind.name.lowercase()
+
+        /**
+         * Per model, what the band refuses or never answers (Band 10, fw 3.2.7, tested 2026-11-28):
+         * always-on display is refused, raise to wake and sleep mode go unanswered, and there's no
+         * SOS or camera remote. Set AOD on the band itself.
+         */
+        private val NEVER: Map<String, Set<String>> = mapOf(
+            "M2459" to setOf(
+                setting(SettingKind.ALWAYS_ON_DISPLAY),
+                setting(SettingKind.RAISE_TO_WAKE),
+                setting(SettingKind.SLEEP_MODE),
+                SOS,
+                CAMERA_REMOTE,
+            ),
+        )
+
+        fun neverFor(model: String?): Set<String> {
+            val m = model?.trim().orEmpty()
+            return NEVER.entries.firstOrNull { m.startsWith(it.key) }?.value.orEmpty()
+        }
     }
 }

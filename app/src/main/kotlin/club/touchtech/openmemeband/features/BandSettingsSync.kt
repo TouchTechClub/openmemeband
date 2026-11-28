@@ -116,6 +116,10 @@ class BandSettingsSync(
     }
 
     private fun read(kind: SettingKind, attempt: Int, probing: Boolean = false) {
+        if (!probing && support.never(BandSupport.setting(kind))) {
+            refused.update { it + kind }
+            return
+        }
         if (!probing && kind == SettingKind.ALWAYS_ON_DISPLAY && capabilities()?.alwaysOnDisplay == false) {
             // Always-on display needs this bit (spec-display-layout.md §1).
             if (kind !in refused.value) LogBook.i("No always-on display bit in the band's capabilities; not reading it")

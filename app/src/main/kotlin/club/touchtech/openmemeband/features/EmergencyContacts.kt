@@ -59,7 +59,7 @@ class EmergencyContacts(private val connection: BandConnection, private val scop
     }
 
     fun refresh() {
-        if (connection.isReady) connection.send(EmergencySos.request(), "emergency SOS request")
+        if (connection.isReady && !support.never(BandSupport.SOS)) connection.send(EmergencySos.request(), "emergency SOS request")
     }
 
     /** Writes the switch and contacts over what the band last reported. False when there's nothing read to build on. */

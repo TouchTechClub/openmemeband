@@ -69,6 +69,7 @@ class CameraRemoteSwitch(private val connection: BandConnection, private val sco
     fun onReady() = refresh()
 
     private fun read(attempt: Int) {
+        if (support.never(BandSupport.CAMERA_REMOTE)) return
         if (!connection.send(CameraRemote.request(), "read camera remote" + if (attempt > 1) " (retry)" else "")) return
         reads++
         // Keep a known value on screen while re-reading.
