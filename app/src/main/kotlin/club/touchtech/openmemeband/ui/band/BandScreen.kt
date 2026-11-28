@@ -46,13 +46,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.FeatureHub
 import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.ui.lists.CycleBandRow
-import club.touchtech.openmemeband.ui.lists.TodoBandRow
 import club.touchtech.openmemeband.ui.components.ConnectionBanner
 import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.NavRow
@@ -128,7 +128,7 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
     val finding by vm.findingBand.collectAsStateWithLifecycle()
     val ringing by vm.phoneRinging.collectAsStateWithLifecycle()
     val alarms by vm.alarms.collectAsStateWithLifecycle()
-    val reminders by vm.reminders.collectAsStateWithLifecycle()
+    val tasks by vm.tasks.collectAsStateWithLifecycle()
     val clocks by vm.clocks.collectAsStateWithLifecycle()
     val faces by vm.faces.collectAsStateWithLifecycle()
     val apps by vm.apps.collectAsStateWithLifecycle()
@@ -209,20 +209,21 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
         item {
             val notReadSub = stringResource(if (connected) R.string.band_reading else R.string.band_connect_to_read)
             val alertsSub = alertsSubtitle(s.notificationsOn, s.allowedApps.size, s.quietHours.enabled, s.quietHours.startMinute, s.quietHours.endMinute)
-            val remindersSub = reminders?.let { remindersSubtitle(it.reminders) } ?: notReadSub
+            val tasksSub = tasks?.let { tasksSubtitle(it) } ?: notReadSub
+            // Cycle tracking is hidden when the profile says male.
+            val cycleShown = FeatureHub.cycleAllowed(s)
             val clocksSub = clocks?.let { clocksSubtitle(it, cities, now) } ?: notReadSub
             val displaySub = displaySubtitle(bandSettings[SettingKind.RAISE_TO_WAKE], SettingKind.RAISE_TO_WAKE in unsupported)
             val weatherSub = weatherSubtitle(s.weatherOn, weather?.place?.name ?: s.weatherPlace?.name, weather?.current?.temperatureC, s.fahrenheit, s.musicOn)
             RowGroup {
                 row { NavRow(stringResource(R.string.band_row_alerts), alertsSub, R.drawable.ic_notifications) { navigator.push(Route.Alerts) } }
-                row { NavRow(stringResource(R.string.rem_title), remindersSub, R.drawable.ic_event_note) { navigator.push(Route.Reminders) } }
-                row { TodoBandRow() }
+                row { NavRow(stringResource(R.string.band_tasks_title), tasksSub, R.drawable.ic_check_circle) { navigator.push(Route.Tasks) } }
                 row { NavRow(stringResource(R.string.wc_title), clocksSub, R.drawable.ic_public) { navigator.push(Route.WorldClocks) } }
                 row { NavRow(stringResource(R.string.band_row_faces), stringResource(R.string.band_row_faces_sub), R.drawable.ic_apps) { navigator.push(Route.FacesApps) } }
                 row { NavRow(stringResource(R.string.band_row_display), displaySub, R.drawable.ic_brightness_high) { navigator.push(Route.DisplayLock) } }
                 row { NavRow(stringResource(R.string.bandsettings_layout_title), stringResource(R.string.bandsettings_layout_row_sub), R.drawable.ic_tune) { navigator.push(Route.BandLayout) } }
                 row { NavRow(stringResource(R.string.band_row_weather), weatherSub, R.drawable.ic_cloud) { navigator.push(Route.WeatherMusic) } }
-                row { CycleBandRow() }
+                if (cycleShown) row { CycleBandRow() }
             }
         }
     }
@@ -550,12 +551,15 @@ private fun alertsSubtitle(on: Boolean, apps: Int, quiet: Boolean, quietStart: I
     return parts.joinToString(" · ")
 }
 
+/** "3 open · next Fri 16:00", "All done" or "None set". */
 @Composable
-private fun remindersSubtitle(list: List<club.touchtech.openmemeband.protocol.features.BandReminder>): String {
-    if (list.isEmpty()) return stringResource(R.string.band_none_set)
+private fun tasksSubtitle(book: club.touchtech.openmemeband.features.TaskBook): String {
+    if (book.tasks.isEmpty()) return stringResource(R.string.band_none_set)
+    val open = book.tasks.filter { !it.done }
+    if (open.isEmpty()) return stringResource(R.string.band_tasks_all_done)
     val now = ZonedDateTime.now()
-    val next = list.mapNotNull { r -> r.nextFire(now) }.minOrNull()
-    val count = pluralStringResource(R.plurals.band_reminders_set, list.size, list.size)
+    val next = open.mapNotNull { r -> r.nextFire(now) }.minOrNull()
+    val count = pluralStringResource(R.plurals.band_tasks_open, open.size, open.size)
     if (next == null) return count
     val clock = clockText(next.hour, next.minute, is24Hour(), locale()).toString()
     return count + " · " + stringResource(R.string.band_next_at, shortDate(next.toLocalDate()) + " " + clock)

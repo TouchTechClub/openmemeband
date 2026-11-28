@@ -12,9 +12,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** What the band said about emergency SOS on this connection. [setup] is null when it has none to offer. */
@@ -26,11 +29,19 @@ data class SosRead(val setup: EmergencySetup?)
  * detection and anything else set elsewhere stays. The band calls the contacts itself; when it
  * asks the phone to text them (21/10) we only count it. Logs counts only, never names or numbers.
  */
-class EmergencyContacts(private val connection: BandConnection, private val scope: CoroutineScope) {
+class EmergencyContacts(private val connection: BandConnection, private val scope: CoroutineScope, private val support: BandSupport) {
     private val _state = MutableStateFlow<SosRead?>(null)
 
     /** Null until the band has answered on this connection. */
     val state: StateFlow<SosRead?> = _state.asStateFlow()
+
+    /**
+     * Whether to show Emergency SOS at all: the band sent a setup on this connection, or (not read
+     * yet) it sent one in an earlier session. Unanswered or refused means hidden.
+     */
+    val visible: StateFlow<Boolean> = combine(_state, support.known) { read, known ->
+        if (read != null) read.setup != null else known[BandSupport.SOS] == true
+    }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private val _refused = MutableSharedFlow<Int>(extraBufferCapacity = 2)
 
@@ -70,6 +81,7 @@ class EmergencyContacts(private val connection: BandConnection, private val scop
         when (event) {
             is Incoming.EmergencyInfo -> {
                 _state.value = SosRead(event.setup)
+                support.record(BandSupport.SOS, offered = event.setup != null)
                 LogBook.i("Band SOS: ${event.setup ?: "not offered"}")
             }
             is Incoming.EmergencyChanged -> {

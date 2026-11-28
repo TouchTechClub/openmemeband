@@ -9,8 +9,8 @@ import androidx.compose.ui.res.stringResource
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.features.AlarmRepeat
 import club.touchtech.openmemeband.protocol.features.BandAlarm
-import club.touchtech.openmemeband.protocol.features.BandReminder
-import club.touchtech.openmemeband.protocol.features.ReminderRepeat
+import club.touchtech.openmemeband.protocol.features.BandTask
+import club.touchtech.openmemeband.protocol.features.TaskRepeat
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -147,23 +147,23 @@ internal fun daysText(mask: Int, locale: Locale): String =
 /** One-letter day labels, Monday first, in the phone's language. */
 internal fun dayLetters(locale: Locale): List<String> = DayOfWeek.entries.map { it.getDisplayName(TextStyle.NARROW, locale) }
 
-/** The next time a reminder fires at or after [now], or null if it is past and doesn't repeat. */
-internal fun BandReminder.nextFire(now: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime? {
-    val first = start.atZone(now.zone)
+/** The next time a task's reminder fires at or after [now], or null if it has no time, or is past and doesn't repeat. */
+internal fun BandTask.nextFire(now: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime? {
+    val first = start?.atZone(now.zone) ?: return null
     if (!first.isBefore(now)) return first
     val time = first.toLocalTime()
     return when (repeat) {
-        ReminderRepeat.ONCE, ReminderRepeat.OTHER -> null
-        ReminderRepeat.DAILY -> {
+        TaskRepeat.ONCE, TaskRepeat.OTHER, TaskRepeat.NO_TIME -> null
+        TaskRepeat.DAILY -> {
             val today = now.toLocalDate().atTime(time).atZone(now.zone)
             if (today.isBefore(now)) today.plusDays(1) else today
         }
-        ReminderRepeat.WEEKLY -> {
+        TaskRepeat.WEEKLY -> {
             val mask = if (days and ALL_DAYS == 0) first.dayOfWeek.bit() else days
             (0..7).map { now.toLocalDate().plusDays(it.toLong()).atTime(time).atZone(now.zone) }
                 .firstOrNull { !it.isBefore(now) && mask and it.dayOfWeek.bit() != 0 }
         }
-        ReminderRepeat.MONTHLY -> {
+        TaskRepeat.MONTHLY -> {
             var month = now.toLocalDate().withDayOfMonth(1)
             repeat(24) {
                 val day = first.dayOfMonth
@@ -175,7 +175,7 @@ internal fun BandReminder.nextFire(now: ZonedDateTime = ZonedDateTime.now()): Zo
             }
             null
         }
-        ReminderRepeat.YEARLY -> {
+        TaskRepeat.YEARLY -> {
             (0..8).asSequence().mapNotNull { y ->
                 runCatching { first.toLocalDate().withYear(now.year + y).atTime(time).atZone(now.zone) }.getOrNull()
             }.firstOrNull { !it.isBefore(now) && it.dayOfMonth == first.dayOfMonth }
@@ -197,17 +197,17 @@ internal fun shortDate(date: LocalDate): String {
     }
 }
 
-/** How a reminder repeats, as a list subtitle: "Weekly · Mon, Wed, Fri · 16:00". */
+/** When a task rings, as a list subtitle: "Weekly · Mon, Wed, Fri · 16:00". Null for a task without a time. */
 @Composable
-internal fun reminderWhen(r: BandReminder, longRepeat: Boolean = false): String {
+internal fun reminderWhen(r: BandTask, longRepeat: Boolean = false): String? {
     val zone = ZoneId.systemDefault()
-    val local = r.start.atZone(zone)
+    val local = r.start?.atZone(zone) ?: return null
     val clock = clockText(local.hour, local.minute, is24Hour(), locale()).toString()
     val loc = locale()
     return when (r.repeat) {
-        ReminderRepeat.ONCE -> shortDate(local.toLocalDate()) + " · " + clock
-        ReminderRepeat.DAILY -> stringResource(R.string.band_every_day) + " · " + clock
-        ReminderRepeat.WEEKLY -> {
+        TaskRepeat.ONCE, TaskRepeat.NO_TIME -> shortDate(local.toLocalDate()) + " · " + clock
+        TaskRepeat.DAILY -> stringResource(R.string.band_every_day) + " · " + clock
+        TaskRepeat.WEEKLY -> {
             val mask = if (r.days and ALL_DAYS == 0) local.dayOfWeek.bit() else r.days
             if (mask and ALL_DAYS == ALL_DAYS) {
                 stringResource(R.string.band_every_day) + " · " + clock
@@ -215,7 +215,7 @@ internal fun reminderWhen(r: BandReminder, longRepeat: Boolean = false): String 
                 stringResource(R.string.band_weekly) + " · " + daysText(mask, loc) + " · " + clock
             }
         }
-        ReminderRepeat.MONTHLY -> {
+        TaskRepeat.MONTHLY -> {
             if (longRepeat) {
                 (r.nextFire()?.let { shortDate(it.toLocalDate()) + " · " } ?: "") + clock + " · " +
                     stringResource(R.string.band_monthly_on_day, local.dayOfMonth)
@@ -223,8 +223,8 @@ internal fun reminderWhen(r: BandReminder, longRepeat: Boolean = false): String 
                 stringResource(R.string.band_monthly_on_day_cap, local.dayOfMonth) + " · " + clock
             }
         }
-        ReminderRepeat.YEARLY -> stringResource(R.string.band_yearly) + " · " +
+        TaskRepeat.YEARLY -> stringResource(R.string.band_yearly) + " · " +
             local.toLocalDate().format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(loc, "d MMM"), loc)) + " · " + clock
-        ReminderRepeat.OTHER -> shortDate(local.toLocalDate()) + " · " + clock
+        TaskRepeat.OTHER -> shortDate(local.toLocalDate()) + " · " + clock
     }
 }

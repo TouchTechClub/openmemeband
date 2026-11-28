@@ -52,6 +52,7 @@ import club.touchtech.openmemeband.ui.components.SwitchListRow
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
+import club.touchtech.openmemeband.ui.lists.ListsEntryViewModel
 import club.touchtech.openmemeband.ui.lists.SosAlertsRow
 import club.touchtech.openmemeband.ui.theme.Omb
 
@@ -84,6 +85,8 @@ fun AlertsScreen() {
     var picking by remember { mutableStateOf<Boolean?>(null) }
     var callPerms by remember { mutableStateOf(false) }
     val camera = rememberCameraRemote()
+    val entries: ListsEntryViewModel = viewModel()
+    val sosShown by entries.sosVisible.collectAsStateWithLifecycle()
 
     PermissionSheets(perms) { perm, ok ->
         permTick++
@@ -239,7 +242,7 @@ fun AlertsScreen() {
                     trailing = { Chevron() },
                 )
             }
-            row { SosAlertsRow() }
+            if (sosShown) row { SosAlertsRow(entries) }
         }
 
     }

@@ -44,6 +44,7 @@ class BandSessionTest {
             h.stages,
         )
         assertEquals(phone, h.band.phoneSeen)
+        assertEquals(listOf(BandEvent.Capabilities(0x30040, 5)), h.events.filterIsInstance<BandEvent.Capabilities>())
 
         h.session.requestBattery()
         h.session.requestDeviceInfo()
@@ -235,7 +236,7 @@ private class FakeBand(private val authKey: ByteArray, private val bound: Boolea
                     model = info.string(3)!!,
                     region = info.string(5)!!,
                 )
-                reply(1, 27, encrypt = false) { message(3, ProtoWriter().message(33, ProtoWriter().bool(1, true))) }
+                reply(1, 27, encrypt = false) { message(3, ProtoWriter().message(33, ProtoWriter().bool(1, true).uint(2, 0x30040).uint(3, 5))) }
             }
             2 to 3 -> {
                 val c = cmd.message(4)!!.message(4)!!

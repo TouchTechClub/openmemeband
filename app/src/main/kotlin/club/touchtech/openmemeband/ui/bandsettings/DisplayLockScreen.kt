@@ -62,6 +62,7 @@ fun DisplayLockScreen() {
     val setup: SetupViewModel = viewModel()
     val values by viewModel.bandSettings.collectAsStateWithLifecycle()
     val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
+    val noAnswer by viewModel.noAnswerSettings.collectAsStateWithLifecycle()
     val wearing by viewModel.wearingMode.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
@@ -70,9 +71,12 @@ fun DisplayLockScreen() {
     val locale = LocalConfiguration.current.locales[0]
     var picking by remember { mutableStateOf<Boolean?>(null) }
 
-    /** The state row for a setting that isn't on screen yet; [missing] is the state when the band never answered. */
+    /**
+     * The state row for a setting that isn't on screen yet. Settings the band doesn't offer (it
+     * refused them, or never answered them in any session) aren't shown at all.
+     */
     @Composable
-    fun StateRow(kind: SettingKind, missing: BandState) {
+    fun StateRow(kind: SettingKind) {
         when {
             !connected -> BandStateRow(
                 BandState.CONNECT_FIRST,
@@ -80,10 +84,11 @@ fun DisplayLockScreen() {
                 stringResource(R.string.alerts_state_connect_sub),
                 stringResource(R.string.conn_connect),
             ) { setup.connect() }
-            kind in unsupported -> BandStateRow(
-                missing,
-                stringResource(if (missing == BandState.NOT_OFFERED) R.string.alerts_state_not_offered else R.string.alerts_state_no_answer),
-                stringResource(if (missing == BandState.NOT_OFFERED) R.string.alerts_state_not_offered_sub else R.string.alerts_state_no_answer_sub),
+            // Answered in an earlier session, quiet in this one: the band is probably busy.
+            kind in noAnswer -> BandStateRow(
+                BandState.DIDNT_ANSWER,
+                stringResource(R.string.alerts_state_no_answer),
+                stringResource(R.string.alerts_state_no_answer_sub),
                 stringResource(R.string.set_try_again),
             ) { viewModel.retrySetting(kind) }
             else -> BandStateRow(BandState.LOADING, stringResource(R.string.alerts_state_reading), stringResource(R.string.alerts_state_reading_sub), null) {}
@@ -91,7 +96,7 @@ fun DisplayLockScreen() {
     }
 
     PushedScreen(stringResource(R.string.bandsettings_display_title), onBack = { navigator.back() }) {
-        item {
+        if (SettingKind.RAISE_TO_WAKE !in unsupported) item {
             val raw = values[SettingKind.RAISE_TO_WAKE]
             if (connected && raw != null) {
                 RaiseCard(
@@ -100,16 +105,16 @@ fun DisplayLockScreen() {
                     onPick = { picking = it },
                 )
             } else {
-                // The Band 10 never answers this read.
-                BandCard(stringResource(R.string.set_raise_title)) { StateRow(SettingKind.RAISE_TO_WAKE, BandState.NOT_OFFERED) }
+                BandCard(stringResource(R.string.set_raise_title)) { StateRow(SettingKind.RAISE_TO_WAKE) }
             }
         }
-        item {
+        // The Band 10 refuses this read: its always-on display is set on the band (spec-display-layout.md §1).
+        if (SettingKind.ALWAYS_ON_DISPLAY !in unsupported) item {
             val raw = values[SettingKind.ALWAYS_ON_DISPLAY]
             if (connected && raw != null) {
                 AodCard(AodSettings.read(raw)) { viewModel.writeSetting(SettingKind.ALWAYS_ON_DISPLAY, it.applyTo(raw)) }
             } else {
-                BandCard(stringResource(R.string.bandsettings_aod_title)) { StateRow(SettingKind.ALWAYS_ON_DISPLAY, BandState.NOT_OFFERED) }
+                BandCard(stringResource(R.string.bandsettings_aod_title)) { StateRow(SettingKind.ALWAYS_ON_DISPLAY) }
             }
         }
         item {
@@ -147,12 +152,12 @@ fun DisplayLockScreen() {
                 }
             }
         }
-        item {
+        if (SettingKind.OFF_WRIST_LOCK !in unsupported) item {
             val raw = values[SettingKind.OFF_WRIST_LOCK]
             if (connected && raw != null) {
                 LockCard(OffWristLock.read(raw)) { on -> viewModel.writeSetting(SettingKind.OFF_WRIST_LOCK, OffWristLock.read(raw).withEnabled(on)) }
             } else {
-                BandCard(stringResource(R.string.set_lock)) { StateRow(SettingKind.OFF_WRIST_LOCK, BandState.DIDNT_ANSWER) }
+                BandCard(stringResource(R.string.set_lock)) { StateRow(SettingKind.OFF_WRIST_LOCK) }
             }
         }
     }

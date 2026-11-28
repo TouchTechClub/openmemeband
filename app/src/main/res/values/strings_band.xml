@@ -62,9 +62,9 @@
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
     </plurals>
-    <plurals name="band_reminders_set">
-        <item quantity="one">%d set</item>
-        <item quantity="other">%d set</item>
+    <plurals name="band_tasks_open">
+        <item quantity="one">%d open</item>
+        <item quantity="other">%d open</item>
     </plurals>
     <plurals name="band_attempts">
         <item quantity="one">%d attempt</item>
@@ -133,31 +133,45 @@
     <string name="band_alarm_other_note">This alarm was set in another app. Saving keeps its repeat unless you pick a new one.</string>
     <string name="band_delete_alarm_q">Delete the %1$s alarm?</string>
 
-    <!-- Reminders -->
-    <string name="band_new_reminder">New reminder</string>
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">Tasks</string>
+    <string name="band_tasks_none">No tasks on the band yet.</string>
+    <string name="band_tasks_done">Done</string>
+    <string name="band_tasks_all_done">All done</string>
+    <string name="band_task_new">New task</string>
+    <string name="band_task_edit">Edit task</string>
+    <string name="band_task_field">What to do</string>
+    <string name="band_task_untitled">Untitled</string>
+    <string name="band_task_remind">Remind me</string>
+    <string name="band_task_remind_sub">The band buzzes at this time</string>
+    <string name="band_task_tick">Done</string>
+    <string name="band_task_state_done">Ticked</string>
+    <string name="band_task_state_open">Not ticked</string>
+    <string name="band_task_checklist">%d sub-items</string>
+    <string name="band_task_checklist_note">Its sub-items stay on the band as they are.</string>
     <string name="band_next_up">Next up</string>
-    <string name="band_reminder_saved">Reminder saved to the band</string>
-    <string name="band_reminder_deleted">Reminder deleted</string>
-    <string name="band_reminder_restored">Reminder put back</string>
-    <string name="band_reminder_other_note">This reminder was set in another app. Saving keeps its repeat unless you pick a new one.</string>
-    <string name="band_delete_reminder_q">Delete “%1$s”?</string>
+    <string name="band_task_saved">Task saved to the band</string>
+    <string name="band_task_deleted">Task deleted</string>
+    <string name="band_task_restored">Task put back</string>
+    <string name="band_task_other_note">This task’s repeat was set in another app. Saving keeps it unless you pick a new one.</string>
+    <string name="band_delete_task_q">Delete “%1$s”?</string>
     <string name="band_starts">Starts</string>
     <string name="band_at">At</string>
     <string name="band_weekly">Weekly</string>
     <string name="band_monthly_on_day">monthly on day %1$d</string>
     <string name="band_monthly_on_day_cap">Monthly on day %1$d</string>
     <string name="band_yearly">Yearly</string>
-    <string name="band_dupes_sub">Same title, time and repeat. One of each stays.</string>
+    <string name="band_dupes_sub">Same text, time and repeat. One of each stays.</string>
     <string name="band_dupes_remove">Remove</string>
     <string name="band_dupes_removing">Removing…</string>
-    <string name="band_dupes_explain">Reminders count as copies when their title, time and repeat match. For ones that repeat, the start date doesn’t matter: the copy that starts first stays, and it already rings on every day the others would.</string>
+    <string name="band_dupes_explain">Tasks count as copies when their text, time, repeat and done state match. For ones that repeat, the start date doesn’t matter: the copy that starts first stays, and it already rings on every day the others would.</string>
     <string name="band_dupes_group">%1$d copies → 1</string>
     <string name="band_dupes_more">and %1$d more</string>
     <string name="band_dupes_partial">Removed %1$d of %2$d duplicates. The rest are still on the band.</string>
     <string name="band_dupes_failed">Couldn’t remove the duplicates. The band didn’t answer.</string>
     <plurals name="band_dupes_title">
-        <item quantity="one">%d duplicate reminder</item>
-        <item quantity="other">%d duplicate reminders</item>
+        <item quantity="one">%d duplicate task</item>
+        <item quantity="other">%d duplicate tasks</item>
     </plurals>
     <plurals name="band_dupes_q">
         <item quantity="one">Remove %d duplicate from the band?</item>

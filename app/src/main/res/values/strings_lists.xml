@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Emergency SOS, To-do and Cycle tracking: data the phone keeps on the band. -->
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
 <resources>
     <string name="lists_less">Less</string>
     <string name="lists_more">More</string>
@@ -8,8 +8,6 @@
     <string name="sos_title">Emergency SOS</string>
     <string name="sos_row_sub">Who the band calls when you need help</string>
     <string name="sos_capacity">%1$d of %2$d</string>
-    <string name="sos_not_offered">Not on this band</string>
-    <string name="sos_not_offered_sub">The band didn’t report an emergency SOS setup.</string>
     <string name="sos_switch">Emergency SOS</string>
     <string name="sos_switch_sub">Press the band’s button three times to call your emergency contacts. The band must be connected to this phone.</string>
     <string name="sos_contacts">Emergency contacts</string>
@@ -41,49 +39,6 @@
     <string name="sos_full">The band takes up to %d emergency contacts.</string>
     <string name="sos_add_first">Add an emergency contact first.</string>
     <string name="sos_refused">The band didn’t take the change (code %d).</string>
-
-    <!-- To-do -->
-    <string name="todo_title">To-do</string>
-    <string name="todo_row_none">Nothing to do</string>
-    <plurals name="todo_row_open">
-        <item quantity="one">%d to do</item>
-        <item quantity="other">%d to do</item>
-    </plurals>
-    <string name="todo_capacity">%1$d of %2$d open</string>
-    <string name="todo_sync_later">Kept on this phone. Syncs with the band when it connects.</string>
-    <string name="todo_syncing">Syncing with the band…</string>
-    <string name="todo_synced">In sync with the band. Ticks on either side show up on both.</string>
-    <string name="todo_none">No to-dos yet.</string>
-    <string name="todo_done">Done</string>
-    <string name="todo_clear_done">Clear done</string>
-    <string name="todo_note">The band holds up to %d unfinished to-dos. To-dos from MIUI’s Notes app stay on the band and aren’t shown here.</string>
-    <string name="todo_new">New to-do</string>
-    <string name="todo_edit">Edit to-do</string>
-    <string name="todo_field">What to do</string>
-    <string name="todo_untitled">Untitled</string>
-    <string name="todo_remind">Remind me</string>
-    <string name="todo_remind_sub">The band buzzes at this time</string>
-    <string name="todo_date">Date</string>
-    <string name="todo_save">Save</string>
-    <string name="todo_repeats">Repeats</string>
-    <string name="todo_repeats_note">This to-do repeats as set in another app. Its time stays as it is.</string>
-    <string name="todo_checklist">%d sub-items</string>
-    <string name="todo_checklist_note">Its sub-items stay on the band as they are.</string>
-    <string name="todo_not_on_band">Not on band yet</string>
-    <string name="todo_tick">Done</string>
-    <string name="todo_state_done">Ticked</string>
-    <string name="todo_state_open">Not ticked</string>
-    <string name="todo_delete_q">Delete this to-do from the phone and the band?</string>
-    <string name="todo_deleted">To-do deleted</string>
-    <string name="todo_full">The band holds %d unfinished to-dos. This one waits until there’s room.</string>
-    <plurals name="todo_held_back">
-        <item quantity="one">%1$d to-do waits: the band already holds %2$d unfinished ones.</item>
-        <item quantity="other">%1$d to-dos wait: the band already holds %2$d unfinished ones.</item>
-    </plurals>
-    <plurals name="todo_cleared">
-        <item quantity="one">%d done to-do cleared</item>
-        <item quantity="other">%d done to-dos cleared</item>
-    </plurals>
 
     <!-- Cycle tracking -->
     <string name="cycle_title">Cycle tracking</string>

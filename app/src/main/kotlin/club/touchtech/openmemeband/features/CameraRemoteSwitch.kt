@@ -8,8 +8,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** What the app knows about the band's camera-remote (HID shutter) mode on this connection. */
@@ -18,35 +21,52 @@ sealed interface CameraRemoteStatus {
     data object Unknown : CameraRemoteStatus
     data object Reading : CameraRemoteStatus
 
-    /** The band refused the read or never answered it. */
-    data object Unsupported : CameraRemoteStatus
+    /** The band never answered the read on this connection. */
+    data object Silent : CameraRemoteStatus
+
+    /** The band refused the read. */
+    data object Refused : CameraRemoteStatus
 
     /** [saving]: a write is on its way and the band hasn't confirmed it yet. */
     data class Known(val enabled: Boolean, val saving: Boolean = false) : CameraRemoteStatus
 }
 
 /**
- * The band's Camera app as a remote shutter. The band keeps the setting itself; the phone only
- * reads it (2/7) when a screen shows the switch, and writes it (2/8) when the user flips it.
+ * The band's Camera app as a remote shutter. The band keeps the setting itself; the phone reads it
+ * (2/7) once after login and when a screen shows the switch, and writes it (2/8) when the user
+ * flips it. The switch shows only for a band that has answered the read, now or in an earlier
+ * session ([BandSupport]).
  * With it on, the band acts as a Bluetooth (HID) shutter button for whatever camera app is open
  * on the phone; no photo data or shutter event passes through this app.
  * See docs/protocol/spec-camera-remote.md.
  */
-class CameraRemoteSwitch(private val connection: BandConnection, private val scope: CoroutineScope) {
+class CameraRemoteSwitch(private val connection: BandConnection, private val scope: CoroutineScope, private val support: BandSupport) {
     private val _status = MutableStateFlow<CameraRemoteStatus>(CameraRemoteStatus.Unknown)
     val status: StateFlow<CameraRemoteStatus> = _status.asStateFlow()
+
+    /** Answered on this connection, or (not refused now) in an earlier session. */
+    val visible: StateFlow<Boolean> = combine(_status, support.known) { s, known ->
+        when (s) {
+            is CameraRemoteStatus.Known -> true
+            CameraRemoteStatus.Refused -> false
+            else -> known[BandSupport.CAMERA_REMOTE] == true
+        }
+    }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private var timer: Job? = null
     private var reads = 0
     private var writes = 0
     private var refusals = 0
 
-    /** Asks the band once per connection; [force] asks again (after a write, or "Try again"). */
+    /** Asks the band once per connection; [force] asks again (after a write). */
     fun refresh(force: Boolean = false) {
         val now = _status.value
         if (!force && now != CameraRemoteStatus.Unknown) return
         read(attempt = 1)
     }
+
+    /** After login: one quiet read, so the switch can show up for a band that offers it. */
+    fun onReady() = refresh()
 
     private fun read(attempt: Int) {
         if (!connection.send(CameraRemote.request(), "read camera remote" + if (attempt > 1) " (retry)" else "")) return
@@ -60,8 +80,9 @@ class CameraRemoteSwitch(private val connection: BandConnection, private val sco
                 // A write the band never confirmed: keep what the user picked, stop showing it as pending.
                 shown is CameraRemoteStatus.Known -> _status.value = shown.copy(saving = false)
                 else -> {
-                    LogBook.i("No camera remote answer after $attempt tries; treating it as not offered")
-                    _status.value = CameraRemoteStatus.Unsupported
+                    LogBook.i("No camera remote answer after $attempt tries")
+                    _status.value = CameraRemoteStatus.Silent
+                    if (support.known.value[BandSupport.CAMERA_REMOTE] != true) support.record(BandSupport.CAMERA_REMOTE, offered = false)
                 }
             }
         }
@@ -82,13 +103,15 @@ class CameraRemoteSwitch(private val connection: BandConnection, private val sco
             is Incoming.CameraRemoteState -> {
                 timer?.cancel()
                 _status.value = CameraRemoteStatus.Known(event.enabled)
+                support.record(BandSupport.CAMERA_REMOTE, offered = true)
             }
             is Incoming.Ack -> {
                 if (event.type != SYSTEM) return
                 when (event.subtype) {
                     SUB_GET -> if (event.status != null && event.status != 0) {
                         timer?.cancel()
-                        _status.value = CameraRemoteStatus.Unsupported
+                        _status.value = CameraRemoteStatus.Refused
+                        support.record(BandSupport.CAMERA_REMOTE, offered = false)
                     }
                     SUB_SET -> {
                         if (event.status != null && event.status != 0) {
@@ -124,7 +147,8 @@ class CameraRemoteSwitch(private val connection: BandConnection, private val sco
     private fun describe(s: CameraRemoteStatus): String = when (s) {
         CameraRemoteStatus.Unknown -> "not read"
         CameraRemoteStatus.Reading -> "reading"
-        CameraRemoteStatus.Unsupported -> "not offered"
+        CameraRemoteStatus.Silent -> "no answer"
+        CameraRemoteStatus.Refused -> "refused"
         is CameraRemoteStatus.Known -> (if (s.enabled) "on" else "off") + if (s.saving) " (saving)" else ""
     }
 

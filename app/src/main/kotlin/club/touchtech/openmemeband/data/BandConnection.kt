@@ -8,6 +8,7 @@ import androidx.annotation.RequiresPermission
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.WorkoutMessage
 import club.touchtech.openmemeband.protocol.auth.AuthKey
+import club.touchtech.openmemeband.protocol.features.BandCapabilities
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.messages.BatteryStatus
 import club.touchtech.openmemeband.protocol.messages.DeviceInfo
@@ -109,9 +110,15 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     val isReady: Boolean get() = session?.stage == Stage.READY
 
+    private val _capabilities = MutableStateFlow<BandCapabilities?>(null)
+
+    /** The capability word from this login, or null before login or when the band left it out. */
+    val capabilities: StateFlow<BandCapabilities?> = _capabilities.asStateFlow()
+
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
         _state.value = LinkState.Connecting
+        _capabilities.value = null
         val device = context.getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address)
             ?: return@withContext Outcome(LinkError.CANT_REACH, false).also { note("No Bluetooth adapter") }
         val sock = try {
@@ -374,6 +381,10 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             }
             is BandEvent.ActivityFileReceived, is BandEvent.ActivityChunk, is BandEvent.ActivityFileError -> {
                 if (!_activity.tryEmit(event)) note("Activity event dropped: $event")
+            }
+            is BandEvent.Capabilities -> {
+                note("Band capabilities: ${event.device?.let { "0x" + it.toString(16) } ?: "none"}, v2 ${event.v2?.let { "0x" + it.toString(16) } ?: "none"}")
+                _capabilities.value = event.device?.let(::BandCapabilities)
             }
             is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }

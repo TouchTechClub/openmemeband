@@ -181,7 +181,6 @@
     <string name="alerts_state_reading">Reading from the band…</string>
     <string name="alerts_state_reading_sub">Usually takes a second</string>
     <string name="alerts_state_not_offered">Not offered by this band</string>
-    <string name="alerts_state_not_offered_sub">Your firmware doesn’t have it</string>
     <string name="alerts_state_no_answer">The band didn’t answer</string>
     <string name="alerts_state_no_answer_sub">Busy or out of range</string>
 </resources>

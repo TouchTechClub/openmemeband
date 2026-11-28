@@ -31,33 +31,39 @@ import club.touchtech.openmemeband.ui.theme.Omb
 class CameraRemoteViewModel(application: Application) : AndroidViewModel(application) {
     private val camera = application.features.camera
     val status = camera.status
+    val visible = camera.visible
     val link = application.bandManager.link
 
-    fun refresh(force: Boolean = false) = camera.refresh(force)
+    fun refresh() = camera.refresh()
     fun set(enabled: Boolean) = camera.set(enabled)
 }
 
 /** What the camera-remote rows show; collected once by the screen so its row builder can branch on it. */
 class CameraRemoteUi(
     val connected: Boolean,
+    val visible: Boolean,
     val status: CameraRemoteStatus,
     val onSet: (Boolean) -> Unit,
-    val onRetry: () -> Unit,
 )
 
 @Composable
 fun rememberCameraRemote(): CameraRemoteUi {
     val vm: CameraRemoteViewModel = viewModel()
     val status by vm.status.collectAsStateWithLifecycle()
+    val visible by vm.visible.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
-    // Read the band's value only when this screen shows it, once per connection.
+    // Read once per connection (after login, or here if that hasn't happened yet).
     LaunchedEffect(connected) { if (connected) vm.refresh() }
-    return CameraRemoteUi(connected, status, onSet = { vm.set(it) }, onRetry = { vm.refresh(force = true) })
+    return CameraRemoteUi(connected, visible, status, onSet = { vm.set(it) })
 }
 
-/** "Camera remote" switch: lets the band's Camera app press the shutter of the phone's camera app. */
+/**
+ * "Camera remote" switch: lets the band's Camera app press the shutter of the phone's camera app.
+ * Nothing shows until the band has answered the read, now or in an earlier session.
+ */
 fun RowGroupScope.cameraRemoteRows(ui: CameraRemoteUi) {
+    if (!ui.visible) return
     val s = ui.status
     row {
         val known = s as? CameraRemoteStatus.Known
@@ -66,7 +72,6 @@ fun RowGroupScope.cameraRemoteRows(ui: CameraRemoteUi) {
             stringResource(
                 when {
                     !ui.connected -> R.string.camera_remote_offline
-                    s is CameraRemoteStatus.Unsupported -> R.string.camera_remote_unsupported
                     known == null -> R.string.camera_remote_reading
                     known.saving -> R.string.camera_remote_saving
                     else -> R.string.camera_remote_sub
@@ -75,9 +80,6 @@ fun RowGroupScope.cameraRemoteRows(ui: CameraRemoteUi) {
             checked = known?.enabled == true,
             enabled = ui.connected && known != null && !known.saving,
         ) { on -> ui.onSet(on) }
-    }
-    if (ui.connected && s is CameraRemoteStatus.Unsupported) {
-        row { HintRow(stringResource(R.string.camera_remote_no_answer), stringResource(R.string.camera_remote_retry), ui.onRetry) }
     }
     if ((s as? CameraRemoteStatus.Known)?.enabled == true) {
         row {

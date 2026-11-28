@@ -9,20 +9,16 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.CycleBandStatus
 import club.touchtech.openmemeband.features.CycleData
 import club.touchtech.openmemeband.features.SosRead
-import club.touchtech.openmemeband.features.TodoBook
 import club.touchtech.openmemeband.protocol.cycle.CycleSettings
 import club.touchtech.openmemeband.protocol.cycle.Period
 import club.touchtech.openmemeband.protocol.features.BandContact
 import club.touchtech.openmemeband.protocol.features.EmergencySos
-import club.touchtech.openmemeband.protocol.features.PhoneTodo
-import club.touchtech.openmemeband.protocol.features.Todos
 import club.touchtech.openmemeband.ui.band.BandMessage
 import club.touchtech.openmemeband.ui.band.BandScreenViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
 import java.time.LocalDate
 
 private fun undo(text: Int, args: List<Any> = emptyList(), onUndo: () -> Unit) =
@@ -93,42 +89,6 @@ class SosViewModel(application: Application) : BandScreenViewModel(application) 
             }
             if (picked == null) say(R.string.sos_no_number) else add(picked)
         }
-    }
-}
-
-/** The in-app to-do list; the band follows through [club.touchtech.openmemeband.features.TodoSync]. */
-class TodoViewModel(application: Application) : BandScreenViewModel(application) {
-    val book: StateFlow<TodoBook> = hub.todos.book
-
-    init {
-        viewModelScope.launch { hub.todos.full.collect { say(BandMessage(R.plurals.todo_held_back, listOf(it, Todos.MAX_OPEN), quantity = it)) } }
-    }
-
-    fun refresh() = hub.todos.refresh()
-
-    fun add(title: String, remindAt: Instant?) {
-        val open = book.value.items.count { !it.done }
-        if (open >= Todos.MAX_OPEN) say(BandMessage(R.string.todo_full, listOf(Todos.MAX_OPEN)))
-        hub.todos.add(title, remindAt)
-    }
-
-    fun edit(todo: PhoneTodo, title: String, done: Boolean, remindAt: Instant?) = hub.todos.edit(todo.key, title, done, remindAt)
-
-    fun setDone(todo: PhoneTodo, done: Boolean) = hub.todos.setDone(todo.key, done)
-
-    fun delete(todo: PhoneTodo) {
-        hub.todos.delete(todo.key)
-        say(undo(R.string.todo_deleted) { hub.todos.restore(todo) })
-    }
-
-    /** Deletes every finished to-do, with one Undo for all. */
-    fun clearDone() {
-        val done = book.value.items.filter { it.done }
-        if (done.isEmpty()) return
-        done.forEach { hub.todos.delete(it.key) }
-        say(BandMessage(R.plurals.todo_cleared, listOf(done.size), action = R.string.band_undo, quantity = done.size, long = true) {
-            done.forEach { hub.todos.restore(it) }
-        })
     }
 }
 

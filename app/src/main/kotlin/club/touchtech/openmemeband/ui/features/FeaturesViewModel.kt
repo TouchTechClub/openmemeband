@@ -12,7 +12,6 @@ import club.touchtech.openmemeband.features.WeatherFeed
 import club.touchtech.openmemeband.features.WeatherPlace
 import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.BandAlarm
-import club.touchtech.openmemeband.protocol.features.BandReminder
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.features.City
@@ -50,7 +49,6 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val weatherError = hub.weather.lastError
     val alarms = hub.alarms.book
     val worldClocks = hub.schedule.clocks
-    val reminders = hub.schedule.reminders
     val faces = hub.files.faces
     val bandApps = hub.files.apps
     val fileJob = hub.files.job
@@ -60,6 +58,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val quickReplies = hub.calls.quickReplies
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
+    val noAnswerSettings = hub.bandSettings.noAnswer
 
     private val _apps = MutableStateFlow<List<AppEntry>?>(null)
 
@@ -185,20 +184,13 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         if (!hub.schedule.removeClock(code)) _toast.value = "Not connected."
     }
 
-    fun saveReminder(reminder: BandReminder) {
-        if (!hub.schedule.saveReminder(reminder)) _toast.value = "Not connected."
-    }
-
-    fun deleteReminder(reminder: BandReminder) {
-        if (!hub.schedule.deleteReminder(reminder)) _toast.value = "Not connected."
-    }
-
     fun installFace(uri: android.net.Uri) = hub.files.installFace(uri)
     fun installApp(uri: android.net.Uri) = hub.files.installApp(uri)
     fun setFace(face: WatchFace) = hub.files.setCurrentFace(face)
     fun deleteFace(face: WatchFace) = hub.files.deleteFace(face)
     fun uninstallApp(app: BandApp) = hub.files.uninstallApp(app)
     fun clearFileResult() = hub.files.clearResult()
+    fun probeDisplay() = hub.probeDisplay()
     fun openProbe() = hub.bandApps.openProbe()
     fun sendProbeTest() = hub.bandApps.sendTest()
     fun endProbe() = hub.bandApps.endSession()

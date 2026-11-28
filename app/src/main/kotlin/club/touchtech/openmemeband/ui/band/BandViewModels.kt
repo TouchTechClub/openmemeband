@@ -19,15 +19,16 @@ import club.touchtech.openmemeband.features.BundledApps
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.City
-import club.touchtech.openmemeband.features.ReminderBook
-import club.touchtech.openmemeband.features.ReminderDuplicates
+import club.touchtech.openmemeband.features.TaskBook
+import club.touchtech.openmemeband.features.TaskDuplicates
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.WorldCities
 import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.BandAlarm
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.BandNotification
-import club.touchtech.openmemeband.protocol.features.BandReminder
+import club.touchtech.openmemeband.protocol.features.BandTask
+import club.touchtech.openmemeband.protocol.features.TaskDraft
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.protocol.features.WorldClocks
 import kotlinx.coroutines.CoroutineStart
@@ -140,7 +141,7 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
 
     /** The lists as last read on any connection, so the tiles keep their values while disconnected. */
     val alarms: StateFlow<AlarmBook?> = remembered(hub.alarms.book)
-    val reminders: StateFlow<ReminderBook?> = remembered(hub.schedule.reminders)
+    val tasks: StateFlow<TaskBook?> = remembered(hub.schedule.tasks)
     val clocks: StateFlow<List<String>?> = remembered(hub.schedule.clocks)
     val faces: StateFlow<List<WatchFace>?> = remembered(hub.files.faces)
     val apps: StateFlow<List<BandApp>?> = remembered(hub.files.apps)
@@ -221,22 +222,31 @@ class AlarmsViewModel(application: Application) : BandScreenViewModel(applicatio
     fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
 }
 
-class RemindersViewModel(application: Application) : BandScreenViewModel(application) {
-    val book = hub.schedule.reminders
+/**
+ * The Tasks screen: the band's own task list, read and changed directly (the band is the only
+ * store). Every change goes out, then the band's list is read back to confirm it.
+ */
+class TasksViewModel(application: Application) : BandScreenViewModel(application) {
+    val book: StateFlow<TaskBook?> = hub.schedule.tasks
 
     fun refresh() = hub.schedule.refresh()
 
-    fun save(reminder: BandReminder) =
-        sendAndConfirm(book, R.string.band_reminder_saved, R.string.band_save_no_answer) { hub.schedule.saveReminder(reminder) }
+    /** A new task ([task] null) or an edit of [task] as the band sent it. */
+    fun save(task: BandTask?, draft: TaskDraft) =
+        sendAndConfirm(book, R.string.band_task_saved, R.string.band_save_no_answer) { hub.schedule.saveTask(task, draft) }
 
-    /** Deletes [reminder]; the snackbar's Undo puts the same reminder back (under a new id). */
-    fun delete(reminder: BandReminder) =
-        sendAndConfirm(book, undoable(R.string.band_reminder_deleted) { restore(reminder) }, R.string.band_delete_no_answer) {
-            hub.schedule.deleteReminder(reminder)
+    /** Deletes [task]; the snackbar's Undo puts it back exactly as it was (under a new id). */
+    fun delete(task: BandTask) =
+        sendAndConfirm(book, undoable(R.string.band_task_deleted) { restore(task) }, R.string.band_delete_no_answer) {
+            hub.schedule.deleteTasks(listOf(task.id))
         }
 
-    private fun restore(reminder: BandReminder) =
-        sendAndConfirm(book, R.string.band_reminder_restored, R.string.band_restore_no_answer) { hub.schedule.saveReminder(reminder.copy(id = null)) }
+    private fun restore(task: BandTask) =
+        sendAndConfirm(book, R.string.band_task_restored, R.string.band_restore_no_answer) { hub.schedule.restoreTask(task) }
+
+    fun setDone(task: BandTask, done: Boolean) {
+        if (!hub.schedule.setDone(task, done)) say(R.string.band_not_connected)
+    }
 
     fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
 
@@ -246,13 +256,13 @@ class RemindersViewModel(application: Application) : BandScreenViewModel(applica
     val cleaning: StateFlow<Boolean> = _cleaning.asStateFlow()
 
     /**
-     * Deletes every extra copy of a reminder (see [ReminderDuplicates]) in one go, keeping one of
-     * each, then checks the band's list to see which went. Anything left gets a Retry.
+     * Deletes every extra copy of a task (see [TaskDuplicates]) in one go, keeping one of each,
+     * then checks the band's list to see which went. Anything left gets a Retry.
      */
     fun removeDuplicates() {
         if (_cleaning.value) return
         val before = book.value ?: return
-        val ids = ReminderDuplicates.extras(before.reminders, ZoneId.systemDefault()).mapNotNull { it.id }.toSet()
+        val ids = TaskDuplicates.extras(before.tasks, ZoneId.systemDefault()).map { it.id }.toSet()
         if (ids.isEmpty()) return
         _cleaning.value = true
         viewModelScope.launch {
@@ -260,7 +270,7 @@ class RemindersViewModel(application: Application) : BandScreenViewModel(applica
                 val changed = async(start = CoroutineStart.UNDISPATCHED) {
                     withTimeoutOrNull(CONFIRM_MS) { book.first { it != null && it != before } }
                 }
-                if (!hub.schedule.deleteReminders(ids.toList())) {
+                if (!hub.schedule.deleteTasks(ids.toList())) {
                     changed.cancel()
                     say(R.string.band_not_connected)
                     return@launch
@@ -274,9 +284,9 @@ class RemindersViewModel(application: Application) : BandScreenViewModel(applica
                     again.await()
                 }
                 val after = book.value
-                val left = after?.reminders?.count { it.id in ids } ?: ids.size
+                val left = after?.tasks?.count { it.id in ids } ?: ids.size
                 val removed = ids.size - left
-                LogBook.i("Duplicate reminders: asked to delete ${ids.size}, $removed gone")
+                LogBook.i("Duplicate tasks: asked to delete ${ids.size}, $removed gone")
                 when {
                     after == null -> say(BandMessage(R.string.band_dupes_failed, action = R.string.band_retry, onAction = ::removeDuplicates))
                     left == 0 -> say(BandMessage(R.plurals.band_dupes_removed, listOf(removed), quantity = removed))

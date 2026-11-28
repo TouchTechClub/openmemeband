@@ -3,7 +3,6 @@ package club.touchtech.openmemeband.ui.lists
 import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,19 +19,11 @@ import club.touchtech.openmemeband.ui.nav.nav
 /** Just what the entry rows on the Band tab and Alerts screen need for their subtitles. */
 class ListsEntryViewModel(application: Application) : AndroidViewModel(application) {
     private val hub = application.features
-    val todos = hub.todos.book
     val cycle = hub.cycle.data
     val sos = hub.sos.state
-}
 
-/** The Band tab's "To-do" row. */
-@Composable
-fun TodoBandRow(vm: ListsEntryViewModel = viewModel()) {
-    val navigator = nav
-    val book by vm.todos.collectAsStateWithLifecycle()
-    val open = book.items.count { !it.done }
-    val sub = if (open == 0) stringResource(R.string.todo_row_none) else pluralStringResource(R.plurals.todo_row_open, open, open)
-    NavRow(stringResource(R.string.todo_title), sub, R.drawable.ic_check_circle) { navigator.push(Route.Todos) }
+    /** Emergency SOS shows only once the band has answered its read, now or in an earlier session. */
+    val sosVisible = hub.sos.visible
 }
 
 /** The Band tab's "Cycle tracking" row. */

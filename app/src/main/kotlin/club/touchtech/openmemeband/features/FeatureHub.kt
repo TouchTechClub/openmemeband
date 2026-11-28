@@ -12,6 +12,7 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.health.HealthHub
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
 import club.touchtech.openmemeband.protocol.features.Incoming
+import club.touchtech.openmemeband.protocol.features.SettingKind
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,8 +22,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 
 /**
  * Owns every band feature beyond the link itself, routes what the band sends to the right one,
@@ -37,14 +40,17 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     private val current: () -> FeatureState = { state.value }
 
     private val connection = manager.connection
+
+    /** What the saved band has answered before, so features it doesn't offer stay hidden. */
+    val support = BandSupport(context, scope, manager.settings.settings.map { it.band?.address })
     val notifications = NotificationForwarder(context, connection, scope, current)
     val calls = CallAlerts(context, connection, current)
     val find = FindAndSilent(context, connection, scope, current)
     val weather = WeatherFeed(context, connection, scope, current, ::update)
     val music = MusicControl(context, connection, current)
     val alarms = BandAlarms(connection)
-    val schedule = BandSchedule(connection)
-    val bandSettings = BandSettingsSync(connection, scope)
+    val schedule = BandSchedule(connection, scope) { connection.capabilities.value?.tasks }
+    val bandSettings = BandSettingsSync(connection, scope, support) { connection.capabilities.value }
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
     val files = BandFiles(context, connection, scope) { icons.busy }
     val bandApps = BandAppLink(connection, scope, files.apps)
@@ -52,10 +58,9 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val health = HealthHub(context, connection, scope)
     val calendar = CalendarFeed(context, connection, scope, current)
     val contacts = BandContacts(context, connection, scope, current)
-    val sos = EmergencyContacts(connection, scope)
-    val todos = TodoSync(context, connection, scope) { (manager.link.value as? LinkState.Connected)?.info?.serialNumber }
-    val cycle = CycleTracker(context, connection, scope)
-    val camera = CameraRemoteSwitch(connection, scope)
+    val sos = EmergencyContacts(connection, scope, support)
+    val cycle = CycleTracker(context, connection, scope) { cycleAllowed(state.value) }
+    val camera = CameraRemoteSwitch(connection, scope, support)
 
     private var holidayAsks = 0
 
@@ -100,7 +105,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         health.start()
         calendar.start()
         contacts.start()
-        todos.start()
+        // 0.0.16 kept a phone copy of the band's to-dos; the band is the only store now.
+        scope.launch { listOf("todos.json", "todos.json.tmp").forEach { File(context.filesDir, it).delete() } }
 
         scope.launch {
             connection.incoming.collect { event ->
@@ -116,7 +122,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { alarms.refresh() }
                 runCatching { schedule.refresh() }
                 runCatching { files.refresh() }
-                runCatching { bandSettings.refreshAll() }
+                // The camera read goes after the settings reads: the band drops a second System request sent in a burst.
+                runCatching { bandSettings.refreshAll { runCatching { camera.onReady() } } }
                 runCatching { calls.onReady() }
                 runCatching { sendProfile() }
                 runCatching { syncLanguage() }
@@ -140,7 +147,6 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     calendar.onDisconnected()
                     contacts.onDisconnected()
                     sos.onDisconnected()
-                    todos.onDisconnected()
                     cycle.onDisconnected()
                     camera.onDisconnected()
                 }
@@ -173,6 +179,22 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             // Profile edited in the app: send it right away.
             state.distinctUntilChangedBy { it.profile }.drop(1).collect { if (connection.isReady) sendProfile() }
         }
+        scope.launch {
+            // Profile no longer male: cycle tracking may send again (it stops by itself the other way).
+            state.distinctUntilChangedBy { cycleAllowed(it) }.drop(1).collect { if (cycleAllowed(it) && connection.isReady) cycle.onReady() }
+        }
+    }
+
+    /**
+     * Developer probe for the display settings the Band 10 doesn't answer: logs the capability word
+     * and reads always-on display, raise to wake and sleep mode again, one at a time. Codes only.
+     */
+    fun probeDisplay(): Boolean {
+        if (!connection.isReady) return false
+        val caps = connection.capabilities.value
+        LogBook.i("Probe: capabilities ${caps ?: "none"}; always-on display bit ${caps?.alwaysOnDisplay ?: "unknown"}, tasks bit ${caps?.tasks ?: "unknown"}")
+        bandSettings.probe(listOf(SettingKind.ALWAYS_ON_DISPLAY, SettingKind.RAISE_TO_WAKE, SettingKind.SLEEP_MODE))
+        return true
     }
 
     fun update(change: (FeatureState) -> FeatureState) {
@@ -199,12 +221,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.WeatherRequest, is Incoming.WeatherLocations -> weather.onBand(event)
             Incoming.MusicRequest, is Incoming.MediaButton -> music.onBand(event)
             is Incoming.AlarmList, is Incoming.AlarmsChanged -> alarms.onBand(event)
-            is Incoming.WorldClockList, is Incoming.WorldClocksChanged, is Incoming.RemindersChanged -> schedule.onBand(event)
-            is Incoming.ReminderList -> {
+            is Incoming.WorldClockList, is Incoming.WorldClocksChanged, is Incoming.TaskList, is Incoming.TasksChanged, is Incoming.TaskMarked ->
                 schedule.onBand(event)
-                todos.onBand(event)
-            }
-            is Incoming.TodoMarked -> todos.onBand(event)
             is Incoming.EmergencyInfo, is Incoming.EmergencyChanged, is Incoming.SosHelp, Incoming.SosHelpEnded -> sos.onBand(event)
             is Incoming.CycleRecords -> cycle.onBand(event)
             is Incoming.Ignored -> Unit // read and left unanswered on purpose, see the specs
@@ -224,14 +242,18 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
 
     private fun report(): List<String> =
         notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandApps.report() + navigation.report() + bandSettings.report() + health.report() +
-            calendar.report() + contacts.report() + sos.report() + todos.report() + cycle.report() + camera.report() +
+            calendar.report() + contacts.report() + sos.report() + cycle.report() + camera.report() + support.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",
                 "Profile saved: ${state.value.profile != null}; band language last sent: ${state.value.bandLanguage ?: "never"}",
             )
 
-    private companion object {
-        const val POST_LOGIN_DELAY_MS = 1_500L
-        const val WEATHER_REFRESH_MS = 30 * 60_000L
+    companion object {
+        /** Cycle tracking shows and sends unless the saved profile says male (1). */
+        fun cycleAllowed(state: FeatureState): Boolean = state.profile?.sex != MALE
+
+        private const val MALE = 1
+        private const val POST_LOGIN_DELAY_MS = 1_500L
+        private const val WEATHER_REFRESH_MS = 30 * 60_000L
     }
 }

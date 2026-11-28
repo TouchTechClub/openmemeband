@@ -122,14 +122,14 @@ public sealed interface Incoming {
     /** Reply to 17/11 (add) or 17/13 (remove). [status] 0 OK, 1 failed, 2 full; null when missing. */
     public data class WorldClocksChanged(val subtype: Int, val status: Int?) : Incoming
 
-    /** Reply to 17/14. Event reminders and to-dos share the band's list; [todos] are the to-dos. */
-    public data class ReminderList(val reminders: List<BandReminder>, val max: Int, val todos: List<BandTodo> = emptyList()) : Incoming
+    /** Reply to 17/14: every entry of the band's task list (reminders and tasks share it). */
+    public data class TaskList(val tasks: List<BandTask>, val max: Int) : Incoming
 
-    /** 17/20 from the band: a to-do was ticked or unticked there. */
-    public data class TodoMarked(val mark: Todos.Mark) : Incoming
+    /** 17/20 from the band: a task was ticked or unticked there. */
+    public data class TaskMarked(val mark: Tasks.Mark) : Incoming
 
-    /** Reply to a reminder create (17/15: [newId] or [error]), edit (17/17) or delete (17/18). */
-    public data class RemindersChanged(val subtype: Int, val newId: Int?, val error: Int?) : Incoming
+    /** Reply to a task create (17/15: [newId] or [error]), edit (17/17) or delete (17/18). */
+    public data class TasksChanged(val subtype: Int, val newId: Int?, val error: Int?) : Incoming
 
     /**
      * Band messages we read and deliberately leave unanswered: 17/21 (send your MIUI to-dos), a 17/20
@@ -267,12 +267,12 @@ public sealed interface Incoming {
                     WorldClocks.SUB_LIST -> WorldClockList(WorldClocks.parseList(cmd.message(F_SCHEDULE)))
                     WorldClocks.SUB_ADD, WorldClocks.SUB_REMOVE ->
                         WorldClocksChanged(subtype, cmd.message(F_SCHEDULE)?.int(WorldClocks.F_STATUS) ?: cmd.int(STATUS))
-                    Reminders.SUB_LIST -> Reminders.parseList(cmd.message(F_SCHEDULE), java.time.ZoneId.systemDefault())
-                        .let { (list, max) -> ReminderList(list, max, Todos.parseList(cmd.message(F_SCHEDULE))) }
-                    Reminders.SUB_CREATE, Reminders.SUB_EDIT, Reminders.SUB_DELETE -> cmd.message(F_SCHEDULE).let {
-                        RemindersChanged(subtype, it?.int(Reminders.F_ACK_ID), it?.int(Reminders.F_ERROR) ?: cmd.int(STATUS))
+                    Tasks.SUB_LIST -> Tasks.parseList(cmd.message(F_SCHEDULE), java.time.ZoneId.systemDefault())
+                        .let { (list, max) -> TaskList(list, max) }
+                    Tasks.SUB_CREATE, Tasks.SUB_EDIT, Tasks.SUB_DELETE -> cmd.message(F_SCHEDULE).let {
+                        TasksChanged(subtype, it?.int(Tasks.F_ACK_ID), it?.int(Tasks.F_ERROR) ?: cmd.int(STATUS))
                     }
-                    SUB_TODO_MARK -> Todos.parseMark(cmd.message(F_SCHEDULE))?.let(::TodoMarked) ?: Ignored(type, subtype)
+                    Tasks.SUB_MARK -> Tasks.parseMark(cmd.message(F_SCHEDULE))?.let(::TaskMarked) ?: Ignored(type, subtype)
                     SUB_TODO_REQUEST -> Ignored(type, subtype)
                     else -> null
                 }
@@ -350,7 +350,6 @@ public sealed interface Incoming {
         private const val TYPE_SCHEDULE = 17
         private val ALARM_CHANGES = setOf(Alarms.SUB_CREATE, Alarms.SUB_EDIT, 3, Alarms.SUB_DELETE, Alarms.SUB_TOGGLE)
         private const val SUB_HOLIDAY = 7
-        private const val SUB_TODO_MARK = 20
         private const val SUB_TODO_REQUEST = 21
         private const val F_SCHEDULE = 19
         private const val F_HOLIDAY = 7

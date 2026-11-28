@@ -61,25 +61,6 @@ class BandLayoutTest {
         assertEquals(DayTime(22, 0), a.withStart(DayTime(9, 0)).end, "a long window is left alone")
     }
 
-    // ------------------------------------------------------------------ app layout
-
-    @Test
-    fun `app layout reads style and what's offered`() {
-        assertEquals(AppLayoutSettings(AppLayoutSettings.ICONS, false), AppLayoutSettings.read(ProtoWriter().uint(1, 2).toByteArray()))
-        assertEquals(AppLayoutSettings(AppLayoutSettings.LIST, true), AppLayoutSettings.read(ProtoWriter().uint(1, 1).uint(2, 3).toByteArray()))
-    }
-
-    @Test
-    fun `app layout write changes only the style`() {
-        val raw = ProtoWriter().uint(1, 2).uint(2, 1).uint(7, 42).toByteArray()
-        val s = AppLayoutSettings.read(raw)
-        assertContentEquals(raw, s.applyTo(raw))
-        val out = ProtoMessage.parse(s.withStyle(AppLayoutSettings.LIST).applyTo(raw))
-        assertEquals(1, out.int(1))
-        assertEquals(1, out.int(2))
-        assertEquals(42, out.int(7))
-    }
-
     // ------------------------------------------------------------------ app menu
 
     private fun app(code: String, name: String, hidden: Boolean = false, locked: Boolean = false, canMore: Boolean = false, inMore: Boolean = false, extra: Int? = null) =
@@ -252,8 +233,8 @@ class BandLayoutTest {
         val event = Incoming.parse(2, 29, reply) as Incoming.Setting
         assertEquals(SettingKind.APP_MENU, event.kind)
         assertContentEquals(menuRaw, event.raw)
-        val ack = Incoming.parse(2, 41, ProtoWriter().uint(1, 2).uint(2, 41).toByteArray())
-        assertEquals(Incoming.Ack(2, 41, 0), ack)
+        val ack = Incoming.parse(2, 30, ProtoWriter().uint(1, 2).uint(2, 30).toByteArray())
+        assertEquals(Incoming.Ack(2, 30, 0), ack)
         assertNull(SettingKind.forGet(2, 66))
     }
 }

@@ -43,9 +43,10 @@ import club.touchtech.openmemeband.ui.theme.Omb
 
 /** Unhandled band messages, decoded field by field, and a request sender. */
 @Composable
-internal fun InspectorPage(setup: SetupViewModel = viewModel()) {
+internal fun InspectorPage(setup: SetupViewModel = viewModel(), features: FeaturesViewModel = viewModel()) {
     val navigator = nav
     val state by setup.state.collectAsStateWithLifecycle()
+    var probing by remember { mutableStateOf<Boolean?>(null) }
     var type by rememberSaveable { mutableStateOf("") }
     var subtype by rememberSaveable { mutableStateOf("") }
     var notConnected by remember { mutableStateOf(false) }
@@ -85,6 +86,18 @@ internal fun InspectorPage(setup: SetupViewModel = viewModel()) {
                     if (state.inbox.isNotEmpty()) PillButton(stringResource(R.string.inspector_clear), setup::clearInbox, style = PillStyle.TEXT)
                 }
                 if (notConnected) BodyNote(stringResource(R.string.inspector_not_connected), error = true)
+            }
+        }
+        item {
+            // Read-only: asks for always-on display, raise to wake and sleep mode again and logs the answer codes.
+            SettingsCard(stringResource(R.string.settings_probe_display)) {
+                BodyNote(stringResource(R.string.settings_probe_display_sub))
+                PillButton(stringResource(R.string.settings_probe_display_run), { probing = features.probeDisplay() }, style = PillStyle.TONAL)
+                when (probing) {
+                    true -> BodyNote(stringResource(R.string.settings_probe_display_started))
+                    false -> BodyNote(stringResource(R.string.inspector_not_connected), error = true)
+                    null -> Unit
+                }
             }
         }
         item {

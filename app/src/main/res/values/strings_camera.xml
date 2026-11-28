@@ -6,9 +6,6 @@
     <string name="camera_remote_offline">Connect your band to change this</string>
     <string name="camera_remote_reading">Checking the band…</string>
     <string name="camera_remote_saving">Saving on the band…</string>
-    <string name="camera_remote_unsupported">Your band didn’t answer</string>
-    <string name="camera_remote_no_answer">The band didn’t say whether it offers this.</string>
-    <string name="camera_remote_retry">Try again</string>
     <string name="camera_remote_open">Open phone camera</string>
     <string name="camera_remote_open_sub">Then press the shutter on the band</string>
 </resources>

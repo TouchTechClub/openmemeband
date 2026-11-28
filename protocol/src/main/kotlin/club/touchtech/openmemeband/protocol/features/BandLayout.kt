@@ -7,7 +7,7 @@ import club.touchtech.openmemeband.protocol.wire.ProtoWriter
 import java.io.ByteArrayOutputStream
 
 /*
- * Always-on display, app layout, the band's app list and its workout list.
+ * Always-on display, the band's app list and its workout list.
  * See docs/protocol/spec-display-layout.md. Every write starts from the bytes the band sent and
  * changes only what the user changed; fields and items we don't model are kept as they were.
  */
@@ -54,29 +54,6 @@ public data class AodSettings(val mode: Int, val start: DayTime, val end: DayTim
         /** Minutes from [from] to [to], wrapping past midnight. */
         private fun gap(from: DayTime, to: DayTime): Int =
             ((to.hour * 60 + to.minute) - (from.hour * 60 + from.minute)).mod(24 * 60)
-    }
-}
-
-/**
- * System.18 (2/31 read, 2/41 write): how the band's app list looks. [style] is [LIST], [ICONS]
- * or [ICONS_AND_TEXT]; the last one is offered only when the band says so (field 2 non-zero).
- */
-public data class AppLayoutSettings(val style: Int, val iconsAndTextOffered: Boolean) {
-    public fun withStyle(style: Int): AppLayoutSettings = copy(style = style)
-
-    public fun applyTo(raw: ByteArray): ByteArray =
-        if (style == read(raw).style) raw else ProtoPatch(raw).uint(1, style).toByteArray()
-
-    public companion object {
-        public const val LIST: Int = 1
-        public const val ICONS: Int = 2
-        public const val ICONS_AND_TEXT: Int = 4
-
-        public fun read(raw: ByteArray): AppLayoutSettings {
-            val m = ProtoMessage.parse(raw)
-            val style = m.int(1) ?: 0
-            return AppLayoutSettings(style, (m.int(2) ?: 0) != 0 || style == ICONS_AND_TEXT)
-        }
     }
 }
 

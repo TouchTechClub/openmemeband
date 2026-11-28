@@ -27,7 +27,6 @@ public enum class SettingKind(
 
     // Display and layout: docs/protocol/spec-display-layout.md.
     ALWAYS_ON_DISPLAY(2, 65, 66, 4, 11),
-    APP_LAYOUT(2, 31, 41, 4, 18),
     APP_MENU(2, 29, 30, 4, 10),
     WORKOUT_LIST(2, 39, 40, 4, 14),
     ;

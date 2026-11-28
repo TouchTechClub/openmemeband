@@ -29,14 +29,13 @@ sealed interface Route {
 
     // Band
     data object Alarms : Route
-    data object Reminders : Route
+    data object Tasks : Route
     data object WorldClocks : Route
     data object FacesApps : Route
     data object Navigation : Route
     data object DisplayLock : Route
     data object BandLayout : Route
     data object WeatherMusic : Route
-    data object Todos : Route
     data object Cycle : Route
 
     // Alerts

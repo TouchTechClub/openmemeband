@@ -3,20 +3,27 @@ package club.touchtech.openmemeband.features
 import android.content.Context
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
-import club.touchtech.openmemeband.protocol.features.BandReminder
+import club.touchtech.openmemeband.protocol.features.BandTask
 import club.touchtech.openmemeband.protocol.features.Incoming
-import club.touchtech.openmemeband.protocol.features.ReminderRepeat
-import club.touchtech.openmemeband.protocol.features.Reminders
+import club.touchtech.openmemeband.protocol.features.TaskDraft
+import club.touchtech.openmemeband.protocol.features.TaskRepeat
+import club.touchtech.openmemeband.protocol.features.Tasks
 import club.touchtech.openmemeband.protocol.features.WorldClocks
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 /** A world clock city: a Xiaomi city code with its zone and name (spec-worldclock-reminders.md §2.5). */
 data class City(val code: String, val zone: ZoneId, val name: String)
@@ -50,72 +57,104 @@ object WorldCities {
     }
 }
 
-data class ReminderBook(val reminders: List<BandReminder>, val max: Int)
+/**
+ * The band's task list as it last sent it. [tickable] is true when the band keeps a done state for
+ * every entry: it has the to-do capability bit, or (no capability word) some entry already carries
+ * a done state. Otherwise only entries that carry one can be ticked.
+ */
+data class TaskBook(val tasks: List<BandTask>, val max: Int, val tickable: Boolean) {
+    fun canTick(t: BandTask): Boolean = tickable || t.hasStatus
+}
 
 /**
- * Reminders that are copies of one another: the same title (ignoring case and spacing), the same
- * time of day and the same repeat. What "the same date" means depends on the repeat:
+ * Tasks that are copies of one another: the same text (ignoring case and spacing), the same time
+ * of day and the same repeat. What "the same date" means depends on the repeat:
  * - once: the same date;
- * - daily: any start date;
+ * - daily: any date;
  * - weekly: the same weekdays, any start date;
  * - monthly: the same day of the month; yearly: the same day and month;
+ * - no time: the text alone;
  * - a repeat set in another app: the same date and raw repeat value, as we can't tell what it does.
  *
  * For repeating ones the start date only says when the first ring is. The copy that starts first
- * rings on every day a later copy would, so that's the one kept; the others can go.
+ * rings on every day a later copy would, so that's the one kept; the others can go. A copy that's
+ * done is only a copy of another done one.
  */
-object ReminderDuplicates {
+object TaskDuplicates {
     /** Each set of copies (two or more), the one to keep first. */
-    fun groups(list: List<BandReminder>, zone: ZoneId): List<List<BandReminder>> =
-        list.filter { it.id != null }
-            .groupBy { key(it, zone) }
+    fun groups(list: List<BandTask>, zone: ZoneId): List<List<BandTask>> =
+        list.groupBy { key(it, zone) }
             .values
             .filter { it.size > 1 }
-            .map { group -> group.sortedWith(compareBy<BandReminder>({ it.start }, { it.id })) }
+            .map { group -> group.sortedWith(compareBy<BandTask>({ it.start ?: Instant.MAX }, { it.id })) }
 
     /** The copies to delete: every one but the first of each group. */
-    fun extras(list: List<BandReminder>, zone: ZoneId): List<BandReminder> = groups(list, zone).flatMap { it.drop(1) }
+    fun extras(list: List<BandTask>, zone: ZoneId): List<BandTask> = groups(list, zone).flatMap { it.drop(1) }
 
     private val spaces = Regex("\\s+")
 
-    private fun key(r: BandReminder, zone: ZoneId): List<Any?> {
-        val t = r.start.atZone(zone)
+    private fun key(r: BandTask, zone: ZoneId): List<Any?> {
         val title = r.title.trim().replace(spaces, " ").lowercase(Locale.ROOT)
+        val t = r.start?.atZone(zone) ?: return listOf(title, r.repeat, r.rawRepeat, r.done)
         val day: Any? = when (r.repeat) {
-            ReminderRepeat.ONCE -> t.toLocalDate()
-            ReminderRepeat.DAILY -> null
-            ReminderRepeat.WEEKLY -> r.days and 0x7F
-            ReminderRepeat.MONTHLY -> t.dayOfMonth
-            ReminderRepeat.YEARLY -> t.monthValue * 100 + t.dayOfMonth
-            ReminderRepeat.OTHER -> listOf(t.toLocalDate(), r.days)
+            TaskRepeat.ONCE -> t.toLocalDate()
+            TaskRepeat.DAILY, TaskRepeat.NO_TIME -> null
+            TaskRepeat.WEEKLY -> r.days and 0x7F
+            TaskRepeat.MONTHLY -> t.dayOfMonth
+            TaskRepeat.YEARLY -> t.monthValue * 100 + t.dayOfMonth
+            TaskRepeat.OTHER -> listOf(t.toLocalDate(), r.days)
         }
-        return listOf(title, r.repeat, r.rawRepeat, t.hour, t.minute, day)
+        return listOf(title, r.repeat, r.rawRepeat, r.done, t.hour, t.minute, day)
     }
 }
 
-/** World clocks and event reminders as the band last reported them, plus the user's edits. */
-class BandSchedule(private val connection: BandConnection) {
+/**
+ * World clocks and the band's task list, as the band last reported them, plus the user's edits.
+ * The band is the only store: every change is sent, then the list is read back. Logs ids, counts
+ * and codes only, never task text.
+ */
+class BandSchedule(
+    private val connection: BandConnection,
+    private val scope: CoroutineScope,
+    /** The to-do capability bit, or null when the band didn't send its capabilities. */
+    private val tasksCapable: () -> Boolean?,
+) {
     private val _clocks = MutableStateFlow<List<String>?>(null)
 
     /** City codes on the band; null until read on this connection. */
     val clocks: StateFlow<List<String>?> = _clocks.asStateFlow()
 
-    private val _reminders = MutableStateFlow<ReminderBook?>(null)
-    val reminders: StateFlow<ReminderBook?> = _reminders.asStateFlow()
+    private val _tasks = MutableStateFlow<TaskBook?>(null)
+
+    /** Null until read on this connection. */
+    val tasks: StateFlow<TaskBook?> = _tasks.asStateFlow()
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
 
     /** Short user-facing notes, e.g. "the band's clock list is full". */
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
+    /** A tick sent and not yet seen in the band's list. */
+    private class PendingTick(val done: Boolean, val sentAt: Long, val viaEdit: Boolean)
+
+    private val ticks = ConcurrentHashMap<Int, PendingTick>()
+    private var reread: Job? = null
+    private var ticksByMark = 0
+    private var ticksByEdit = 0
+    private var bandTicks = 0
+
     fun refresh() {
         connection.send(WorldClocks.listRequest(), "world clock list request")
-        connection.send(Reminders.listRequest(), "reminder list request")
+        refreshTasks()
     }
+
+    private fun refreshTasks() = connection.send(Tasks.listRequest(), "task list request")
 
     fun onDisconnected() {
         _clocks.value = null
-        _reminders.value = null
+        _tasks.value = null
+        ticks.clear()
+        reread?.cancel()
     }
 
     fun addClock(code: String): Boolean {
@@ -125,23 +164,71 @@ class BandSchedule(private val connection: BandConnection) {
 
     fun removeClock(code: String): Boolean = connection.send(WorldClocks.remove(listOf(code)), "remove world clock")
 
-    fun saveReminder(r: BandReminder): Boolean {
+    /** A new entry ([task] null) or an edit of [task] as the band last sent it. */
+    fun saveTask(task: BandTask?, draft: TaskDraft): Boolean {
         val zone = ZoneId.systemDefault()
-        return connection.send(
-            if (r.id == null) Reminders.create(r, zone) else Reminders.edit(r, zone),
-            if (r.id == null) "new reminder" else "edit reminder ${r.id}",
-        )
+        val asTask = _tasks.value?.tickable ?: (tasksCapable() == true)
+        return if (task == null) {
+            connection.send(Tasks.create(draft, zone, asTask, now()), "new task")
+        } else {
+            connection.send(Tasks.edit(task, draft, zone, now(), stampIt = asTask), "edit task ${task.id}")
+        }
     }
 
-    fun deleteReminder(r: BandReminder): Boolean {
-        val id = r.id ?: return false
-        return connection.send(Reminders.delete(listOf(id)), "delete reminder $id")
-    }
+    /** Puts a just-deleted task back exactly as the band had it (under a new id). */
+    fun restoreTask(task: BandTask): Boolean = connection.send(Tasks.restore(task), "restore task")
 
-    /** Deletes several reminders in one 17/18 (the band takes a list of ids). */
-    fun deleteReminders(ids: List<Int>): Boolean {
+    /** Deletes several tasks in one 17/18 (the band takes a list of ids). */
+    fun deleteTasks(ids: List<Int>): Boolean {
         if (ids.isEmpty()) return true
-        return connection.send(Reminders.delete(ids), "delete ${ids.size} reminders")
+        return connection.send(Tasks.delete(ids), "delete ${ids.size} tasks")
+    }
+
+    /**
+     * Ticks or unticks [task] with 17/20, then reads the list back. If the band
+     * kept the old state, the same change goes once more as an edit (17/17 with only field 8 and
+     * the stamp changed).
+     */
+    fun setDone(task: BandTask, done: Boolean): Boolean {
+        if (!connection.send(Tasks.mark(task, done, now()), "tick task ${task.id} (${if (done) "done" else "open"})")) return false
+        ticksByMark++
+        ticks[task.id] = PendingTick(done, System.currentTimeMillis(), viaEdit = false)
+        rereadSoon()
+        return true
+    }
+
+    private fun rereadSoon() {
+        reread?.cancel()
+        reread = scope.launch {
+            delay(TICK_SETTLE_MS)
+            refreshTasks()
+        }
+    }
+
+    /** Matches pending ticks against a fresh list: done, retried as an edit, or given up. */
+    private fun checkTicks(book: TaskBook) {
+        val now = System.currentTimeMillis()
+        for ((id, tick) in ticks.entries.toList()) {
+            if (now - tick.sentAt < TICK_SETTLE_MS) continue
+            val task = book.tasks.firstOrNull { it.id == id }
+            when {
+                task == null || task.done == tick.done -> ticks.remove(id)
+                !tick.viaEdit -> {
+                    LogBook.i("Band kept task $id as it was after 17/20; sending the change as an edit")
+                    if (connection.send(Tasks.editDone(task, tick.done, now()), "tick task $id by edit")) {
+                        ticksByEdit++
+                        ticks[id] = PendingTick(tick.done, now, viaEdit = true)
+                    } else {
+                        ticks.remove(id)
+                    }
+                }
+                else -> {
+                    ticks.remove(id)
+                    LogBook.w("Band kept task $id as it was after 17/20 and 17/17")
+                    _messages.tryEmit("The band didn't take that change.")
+                }
+            }
+        }
     }
 
     fun onBand(event: Incoming) {
@@ -159,23 +246,45 @@ class BandSchedule(private val connection: BandConnection) {
                 if (event.status != WorldClocks.STATUS_OK) LogBook.w("World clock 17/${event.subtype} status ${event.status}")
                 connection.send(WorldClocks.listRequest(), "world clock list request")
             }
-            is Incoming.ReminderList -> {
-                _reminders.value = ReminderBook(event.reminders.sortedBy { it.start }, event.max)
-                LogBook.i("Band has ${event.reminders.size} reminders (max ${event.max})")
+            is Incoming.TaskList -> {
+                val book = TaskBook(event.tasks, event.max, tasksCapable() ?: event.tasks.any { it.hasStatus })
+                _tasks.value = book
+                LogBook.i(
+                    "Band has ${event.tasks.size} tasks (max ${event.max}): ${event.tasks.count { it.done }} done, " +
+                        "${event.tasks.count { it.status == null }} without a done state, sources ${event.tasks.groupingBy { it.source }.eachCount()}",
+                )
+                checkTicks(book)
+                if (ticks.isNotEmpty()) rereadSoon()
             }
-            is Incoming.RemindersChanged -> {
-                if (event.subtype == Reminders.SUB_CREATE && event.newId == null) {
-                    LogBook.w("Band refused a new reminder (error ${event.error})")
-                    _messages.tryEmit("The band didn't take the reminder.")
+            is Incoming.TasksChanged -> {
+                if (event.subtype == Tasks.SUB_CREATE && event.newId == null) {
+                    LogBook.w("Band refused a new task (error ${event.error})")
+                    _messages.tryEmit("The band didn't take the task.")
                 }
-                connection.send(Reminders.listRequest(), "reminder list request")
+                refreshTasks()
+            }
+            is Incoming.TaskMarked -> {
+                // Ticked on the band: its list has the new state, so just read it again.
+                bandTicks++
+                LogBook.i("Band ticked task ${event.mark.id} (${if (event.mark.done) "done" else "open"})")
+                rereadSoon()
             }
             else -> Unit
         }
     }
 
-    fun report(): List<String> = listOf(
-        "World clocks: ${_clocks.value?.size ?: "not read"}; reminders: ${_reminders.value?.reminders?.size ?: "not read"} " +
-            "(max ${_reminders.value?.max ?: "-"})",
-    )
+    private fun now() = System.currentTimeMillis() / 1000
+
+    fun report(): List<String> {
+        val book = _tasks.value
+        return listOf(
+            "World clocks: ${_clocks.value?.size ?: "not read"}; tasks: ${book?.tasks?.size ?: "not read"} (max ${book?.max ?: "-"}, " +
+                "done ${book?.tasks?.count { it.done } ?: "-"}, to-do bit: ${tasksCapable() ?: "unknown"}, tick for all: ${book?.tickable ?: "-"}); ticks sent $ticksByMark, " +
+                "by edit $ticksByEdit, from the band $bandTicks",
+        )
+    }
+
+    private companion object {
+        const val TICK_SETTLE_MS = 1_500L
+    }
 }

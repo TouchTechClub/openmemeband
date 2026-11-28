@@ -1,28 +1,28 @@
 package club.touchtech.openmemeband.ui.bandsettings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,7 +30,6 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.health.SportCodes
-import club.touchtech.openmemeband.protocol.features.AppLayoutSettings
 import club.touchtech.openmemeband.protocol.features.BandMenu
 import club.touchtech.openmemeband.protocol.features.BandMenu.Place
 import club.touchtech.openmemeband.protocol.features.SettingKind
@@ -52,8 +51,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * The band's app list (order, rarely used, hidden), its look, and the workout list. Reordering
- * and switches change a draft; Save writes each changed list once. The look is written at once.
+ * The band's app list (order, rarely used, hidden) and its workout list. Dragging rows and the
+ * switches change a draft; Save writes each changed list once, Undo drops the draft.
  */
 @Composable
 fun BandLayoutScreen() {
@@ -62,14 +61,15 @@ fun BandLayoutScreen() {
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
     val values by features.bandSettings.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val listState = rememberLazyListState()
 
     // Read the lists again on opening, so a save never writes back what was changed on the band
     // since login. One read at a time: the band drops a second request to the same service.
     val connected = link is LinkState.Connected
     LaunchedEffect(connected) {
         if (!connected) return@LaunchedEffect
-        listOf(SettingKind.APP_MENU, SettingKind.WORKOUT_LIST, SettingKind.APP_LAYOUT).forEach {
+        listOf(SettingKind.APP_MENU, SettingKind.WORKOUT_LIST).forEach {
             features.retrySetting(it)
             delay(READ_SPACING_MS)
         }
@@ -121,6 +121,7 @@ fun BandLayoutScreen() {
                 PillButton(stringResource(R.string.bandsettings_layout_save), ::save, enabled = connected)
             }
         },
+        state = listState,
     ) {
         item {
             Segmented(
@@ -131,33 +132,27 @@ fun BandLayoutScreen() {
         }
         if (menuDirty || sportsDirty) item { Footnote(stringResource(R.string.bandsettings_layout_unsaved)) }
         if (tab == 0) {
-            item {
-                BandSettingCard(stringResource(R.string.bandsettings_layout_style), SettingKind.APP_LAYOUT, features) { raw ->
-                    val layout = AppLayoutSettings.read(raw)
-                    val options = buildList {
-                        add(AppLayoutSettings.ICONS to stringResource(R.string.bandsettings_layout_icons))
-                        if (layout.iconsAndTextOffered) add(AppLayoutSettings.ICONS_AND_TEXT to stringResource(R.string.bandsettings_layout_icons_text))
-                        add(AppLayoutSettings.LIST to stringResource(R.string.bandsettings_layout_list))
+            item(key = APPS) {
+                val reorder = rememberReorderScroll(listState, APPS)
+                Box(reorder.itemModifier) {
+                    BandSettingCard(stringResource(R.string.bandsettings_layout_apps), SettingKind.APP_MENU, features) {
+                        val m = menu
+                        val d = menuDraft
+                        // Reads the state at call time: a drag can move several rows before the next frame.
+                        if (m != null && d != null) AppMenuEditor(m, d, reorder, { menuDraft }) { menuDraft = it }
                     }
-                    Segmented(options, layout.style, { style ->
-                        if (style != layout.style) features.writeSetting(SettingKind.APP_LAYOUT, layout.withStyle(style).applyTo(raw))
-                    })
-                }
-            }
-            item {
-                BandSettingCard(stringResource(R.string.bandsettings_layout_apps), SettingKind.APP_MENU, features) {
-                    val m = menu
-                    val d = menuDraft
-                    if (m != null && d != null) AppMenuEditor(m, d) { menuDraft = it }
                 }
             }
             item { Footnote(stringResource(R.string.bandsettings_layout_apps_note)) }
         } else {
-            item {
-                BandSettingCard(stringResource(R.string.bandsettings_layout_workouts), SettingKind.WORKOUT_LIST, features) {
-                    val s = sports
-                    val d = sportsDraft
-                    if (s != null && d != null) WorkoutEditor(s, d) { sportsDraft = it }
+            item(key = WORKOUTS) {
+                val reorder = rememberReorderScroll(listState, WORKOUTS)
+                Box(reorder.itemModifier) {
+                    BandSettingCard(stringResource(R.string.bandsettings_layout_workouts), SettingKind.WORKOUT_LIST, features) {
+                        val s = sports
+                        val d = sportsDraft
+                        if (s != null && d != null) WorkoutEditor(s, d, reorder) { sportsDraft = it }
+                    }
                 }
             }
         }
@@ -165,6 +160,8 @@ fun BandLayoutScreen() {
 }
 
 private const val READ_SPACING_MS = 400L
+private const val APPS = "apps"
+private const val WORKOUTS = "workouts"
 
 /** The band's items grouped main, rarely used, hidden, each group in the band's order. */
 private fun grouped(menu: BandMenu): List<Pair<Int, Place>> =
@@ -172,42 +169,94 @@ private fun grouped(menu: BandMenu): List<Pair<Int, Place>> =
 
 // ------------------------------------------------------------------ apps
 
-@Composable
-private fun AppMenuEditor(menu: BandMenu, draft: List<Pair<Int, Place>>, onChange: (List<Pair<Int, Place>>) -> Unit) {
-    val places = buildList {
-        add(Place.MAIN to R.string.bandsettings_layout_main)
-        if (menu.hasRarelyUsed) add(Place.RARELY_USED to R.string.bandsettings_layout_rare)
-        add(Place.HIDDEN to R.string.bandsettings_layout_hidden)
+/** A row of the app list being dragged: an app, or the "Rarely used" label between the two groups. */
+private sealed interface MenuRow {
+    data class App(val index: Int) : MenuRow
+    data object RareLabel : MenuRow
+}
+
+/** Shown apps (main, then the rarely-used label and folder) as rows to drag. */
+private fun rowsOf(menu: BandMenu, draft: List<Pair<Int, Place>>): List<MenuRow> = buildList {
+    draft.filter { it.second == Place.MAIN }.forEach { add(MenuRow.App(it.first)) }
+    if (menu.hasRarelyUsed) {
+        add(MenuRow.RareLabel)
+        draft.filter { it.second == Place.RARELY_USED }.forEach { add(MenuRow.App(it.first)) }
     }
+}
+
+/** Back from rows to the draft: above the label is the main list, below it the folder; hidden apps stay as they were. */
+private fun draftOf(rows: List<MenuRow>, draft: List<Pair<Int, Place>>): List<Pair<Int, Place>> {
+    var place = Place.MAIN
+    val shown = rows.mapNotNull { r ->
+        when (r) {
+            MenuRow.RareLabel -> {
+                place = Place.RARELY_USED
+                null
+            }
+            is MenuRow.App -> r.index to place
+        }
+    }
+    return shown + draft.filter { it.second == Place.HIDDEN }
+}
+
+/** [rows] with the app at [from] moved to [to]; passing the label changes its group, where the band allows it. */
+private fun moveApp(menu: BandMenu, rows: List<MenuRow>, from: Int, to: Int): List<MenuRow>? {
+    val app = rows[from] as? MenuRow.App ?: return null
+    val other = rows.getOrNull(to) ?: return null
+    if (other == MenuRow.RareLabel) {
+        val place = if (to > from) Place.RARELY_USED else Place.MAIN
+        if (!menu.allows(menu.items[app.index], place)) return null
+    }
+    return rows.toMutableList().apply { add(to, removeAt(from)) }
+}
+
+@Composable
+private fun AppMenuEditor(
+    menu: BandMenu,
+    draft: List<Pair<Int, Place>>,
+    reorder: ReorderScroll,
+    current: () -> List<Pair<Int, Place>>?,
+    onChange: (List<Pair<Int, Place>>) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        places.forEach { (place, title) ->
-            SectionTitle(stringResource(title))
-            val rows = draft.withIndex().filter { it.value.second == place }
-            if (rows.isEmpty()) {
-                Footnote(stringResource(R.string.bandsettings_layout_none))
-            } else {
-                RowGroup {
-                    rows.forEach { (pos, entry) ->
-                        row {
-                            val item = menu.items[entry.first]
-                            val name = item.name.ifEmpty { item.code }
-                            ListRow(
-                                title = name,
-                                subtitle = if (item.locked) stringResource(R.string.bandsettings_layout_locked) else null,
-                                trailing = {
-                                    if (place != Place.HIDDEN) {
-                                        MoveButtons(
-                                            name = name,
-                                            up = moveUp(draft, pos),
-                                            down = moveDown(menu, draft, pos),
-                                            onChange = onChange,
-                                        )
-                                    }
-                                    val canToggle = if (place == Place.HIDDEN) true else menu.allows(item, Place.HIDDEN)
-                                    OmbSwitch(place != Place.HIDDEN, { on -> onChange(toggle(draft, pos, on)) }, enabled = canToggle)
-                                },
-                            )
-                        }
+        SectionTitle(stringResource(R.string.bandsettings_layout_main))
+        ReorderColumn(
+            items = rowsOf(menu, draft),
+            key = { if (it is MenuRow.App) it.index else "rare" },
+            canDrag = { it is MenuRow.App },
+            move = { rows, from, to -> moveApp(menu, rows, from, to) },
+            onChange = { rows -> current()?.let { onChange(draftOf(rows, it)) } },
+            scroll = reorder,
+        ) { row, r ->
+            when (row) {
+                MenuRow.RareLabel -> SectionTitle(stringResource(R.string.bandsettings_layout_rare), Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+                is MenuRow.App -> {
+                    val item = menu.items[row.index]
+                    val name = item.name.ifEmpty { item.code }
+                    ListRow(
+                        title = name,
+                        subtitle = if (item.locked) stringResource(R.string.bandsettings_layout_locked) else null,
+                        leading = { DragHandle(name, r) },
+                        trailing = {
+                            OmbSwitch(true, { hide(current() ?: draft, row.index)?.let(onChange) }, enabled = menu.allows(item, Place.HIDDEN))
+                        },
+                    )
+                }
+            }
+        }
+        SectionTitle(stringResource(R.string.bandsettings_layout_hidden))
+        val hidden = draft.filter { it.second == Place.HIDDEN }
+        if (hidden.isEmpty()) {
+            Footnote(stringResource(R.string.bandsettings_layout_none))
+        } else {
+            RowGroup {
+                hidden.forEach { (index, _) ->
+                    row {
+                        val item = menu.items[index]
+                        ListRow(
+                            title = item.name.ifEmpty { item.code },
+                            trailing = { OmbSwitch(false, { onChange(show(current() ?: draft, index)) }) },
+                        )
                     }
                 }
             }
@@ -215,74 +264,47 @@ private fun AppMenuEditor(menu: BandMenu, draft: List<Pair<Int, Place>>, onChang
     }
 }
 
-/** The draft with the row at [pos] moved up, or null when it can't go further. */
-private fun moveUp(draft: List<Pair<Int, Place>>, pos: Int): List<Pair<Int, Place>>? {
-    if (pos == 0) return null
-    val (index, place) = draft[pos]
-    val above = draft[pos - 1].second
-    return when {
-        above == place -> draft.toMutableList().apply { add(pos - 1, removeAt(pos)) }
-        // Top of the rarely-used folder: back to the end of the main list.
-        place == Place.RARELY_USED && above == Place.MAIN -> draft.toMutableList().apply { this[pos] = index to Place.MAIN }
-        else -> null
-    }
-}
-
-/** The draft with the row at [pos] moved down, or null when it can't go further. */
-private fun moveDown(menu: BandMenu, draft: List<Pair<Int, Place>>, pos: Int): List<Pair<Int, Place>>? {
-    val (index, place) = draft[pos]
-    val below = draft.getOrNull(pos + 1)?.second
-    return when {
-        below == place -> draft.toMutableList().apply { add(pos + 1, removeAt(pos)) }
-        // End of the main list: into the rarely-used folder, if this app may go there.
-        place == Place.MAIN && menu.allows(menu.items[index], Place.RARELY_USED) ->
-            draft.toMutableList().apply { this[pos] = index to Place.RARELY_USED }
-        else -> null
-    }
-}
-
-/** Shown → top of the hidden group; hidden → end of the main list. */
-private fun toggle(draft: List<Pair<Int, Place>>, pos: Int, show: Boolean): List<Pair<Int, Place>> {
+/** Shown → top of the hidden group, or null when the app can't be hidden. */
+private fun hide(draft: List<Pair<Int, Place>>, index: Int): List<Pair<Int, Place>>? {
     val list = draft.toMutableList()
-    val (index, _) = list.removeAt(pos)
-    if (show) {
-        val at = list.indexOfLast { it.second == Place.MAIN } + 1
-        list.add(at, index to Place.MAIN)
-    } else {
-        val at = list.indexOfFirst { it.second == Place.HIDDEN }.let { if (it < 0) list.size else it }
-        list.add(at, index to Place.HIDDEN)
-    }
+    if (!list.removeIf { it.first == index }) return null
+    val at = list.indexOfFirst { it.second == Place.HIDDEN }.let { if (it < 0) list.size else it }
+    list.add(at, index to Place.HIDDEN)
+    return list
+}
+
+/** Hidden → end of the main list. */
+private fun show(draft: List<Pair<Int, Place>>, index: Int): List<Pair<Int, Place>> {
+    val list = draft.toMutableList()
+    list.removeIf { it.first == index }
+    list.add(list.indexOfLast { it.second == Place.MAIN } + 1, index to Place.MAIN)
     return list
 }
 
 // ------------------------------------------------------------------ workouts
 
 @Composable
-private fun WorkoutEditor(list: WorkoutList, shown: List<Int>, onChange: (List<Int>) -> Unit) {
+private fun WorkoutEditor(list: WorkoutList, shown: List<Int>, reorder: ReorderScroll, onChange: (List<Int>) -> Unit) {
     val names = list.items.associate { it.index to sportName(it.code) }
-    val full = shown.size >= maxOf(WorkoutList.MAX_SHOWN, list.shownCount)
+    val limit = maxOf(WorkoutList.MAX_SHOWN, list.shownCount)
+    val full = shown.size >= limit
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionTitle(stringResource(R.string.bandsettings_layout_shown, shown.size, maxOf(WorkoutList.MAX_SHOWN, list.shownCount)))
-        RowGroup {
-            shown.forEachIndexed { pos, index ->
-                row {
-                    val name = names.getValue(index)
-                    val canHide = shown.size > 1 && list.canHide(list.items[index])
-                    ListRow(
-                        title = name,
-                        subtitle = if (shown.size == 1) stringResource(R.string.bandsettings_layout_keep_one) else null,
-                        trailing = {
-                            MoveButtons(
-                                name = name,
-                                up = if (pos > 0) shown.toMutableList().apply { add(pos - 1, removeAt(pos)) } else null,
-                                down = if (pos < shown.lastIndex) shown.toMutableList().apply { add(pos + 1, removeAt(pos)) } else null,
-                                onChange = onChange,
-                            )
-                            OmbSwitch(true, { onChange(shown - index) }, enabled = canHide)
-                        },
-                    )
-                }
-            }
+        SectionTitle(stringResource(R.string.bandsettings_layout_shown, shown.size, limit))
+        ReorderColumn(
+            items = shown,
+            key = { it },
+            canDrag = { true },
+            move = { order, from, to -> order.toMutableList().apply { add(to, removeAt(from)) } },
+            onChange = onChange,
+            scroll = reorder,
+        ) { index, r ->
+            val name = names.getValue(index)
+            ListRow(
+                title = name,
+                subtitle = if (shown.size == 1) stringResource(R.string.bandsettings_layout_keep_one) else null,
+                leading = { DragHandle(name, r) },
+                trailing = { OmbSwitch(true, { onChange(shown - index) }, enabled = shown.size > 1 && list.canHide(list.items[index])) },
+            )
         }
         SectionTitle(stringResource(R.string.bandsettings_layout_not_shown))
         if (full) Footnote(stringResource(R.string.bandsettings_layout_full))
@@ -310,25 +332,27 @@ private fun sportName(code: Int): String = SportCodes.byCode(code)?.name ?: stri
 
 // ------------------------------------------------------------------ shared
 
-/** Up and down arrows; a null target disables that arrow. */
+/** The ⋮⋮ handle: drag it to move the row (or long-press anywhere on the row). Screen readers get Move up / Move down. */
 @Composable
-private fun <T> MoveButtons(name: String, up: T?, down: T?, onChange: (T) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        ArrowButton(R.drawable.ic_expand_less, stringResource(R.string.bandsettings_layout_move_up, name), up, onChange)
-        ArrowButton(R.drawable.ic_expand_more, stringResource(R.string.bandsettings_layout_move_down, name), down, onChange)
-    }
-}
-
-@Composable
-private fun <T> ArrowButton(icon: Int, label: String, target: T?, onChange: (T) -> Unit) {
+private fun DragHandle(name: String, r: ReorderRow) {
+    val up = stringResource(R.string.bandsettings_layout_move_up, name)
+    val down = stringResource(R.string.bandsettings_layout_move_down, name)
     Box(
-        Modifier
+        r.handle
             .size(40.dp)
-            .clip(CircleShape)
-            .clickable(enabled = target != null, role = Role.Button) { target?.let(onChange) }
-            .alpha(if (target != null) 1f else 0.3f),
+            .semantics {
+                customActions = listOfNotNull(
+                    r.moveUp?.let { f -> CustomAccessibilityAction(up) { f(); true } },
+                    r.moveDown?.let { f -> CustomAccessibilityAction(down) { f(); true } },
+                )
+            },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), label, Modifier.size(22.dp), tint = Omb.colors.textSecondary)
+        Icon(
+            painterResource(R.drawable.ic_drag_indicator),
+            null,
+            Modifier.size(22.dp),
+            tint = if (r.dragging) Omb.colors.primary else Omb.colors.textSecondary,
+        )
     }
 }

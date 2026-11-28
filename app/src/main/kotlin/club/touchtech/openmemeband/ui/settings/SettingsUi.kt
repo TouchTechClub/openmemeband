@@ -275,13 +275,14 @@ internal fun rememberBandSetting(kind: SettingKind, features: FeaturesViewModel)
     val link by context.bandManager.link.collectAsStateWithLifecycle()
     val values by features.bandSettings.collectAsStateWithLifecycle()
     val unsupported by features.unsupportedSettings.collectAsStateWithLifecycle()
+    val noAnswer by features.noAnswerSettings.collectAsStateWithLifecycle()
     val raw = values[kind]
     val state = when {
         link !is LinkState.Connected -> when (link) {
             LinkState.Connecting, is LinkState.LoggingIn -> BandValueState.CONNECTING
             else -> BandValueState.NOT_CONNECTED
         }
-        kind in unsupported -> BandValueState.NO_ANSWER
+        raw == null && (kind in unsupported || kind in noAnswer) -> BandValueState.NO_ANSWER
         raw == null -> BandValueState.READING
         else -> BandValueState.READY
     }

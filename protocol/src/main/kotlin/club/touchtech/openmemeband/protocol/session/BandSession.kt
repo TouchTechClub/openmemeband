@@ -63,6 +63,12 @@ public sealed interface BandEvent {
     public data class Battery(val status: BatteryStatus) : BandEvent
     public data class Info(val info: DeviceInfo) : BandEvent
 
+    /**
+     * The capability words from the band's login confirmation (account field 33, fields 2 and 3),
+     * sent just before [Stage.READY]. Null when the band left them out. See [BandCapabilities].
+     */
+    public data class Capabilities(val device: Long?, val v2: Long?) : BandEvent
+
     /** A whole activity file arrived on channel 5 and its CRC checks out. */
     public class ActivityFileReceived(public val file: ActivityFile) : BandEvent {
         override fun toString(): String = "ActivityFile(${file.id}, ${file.raw.size} bytes)"
@@ -290,8 +296,9 @@ public class BandSession(
     private fun onBandConfirm(cmd: Command) {
         if (stage != Stage.AUTH_CONFIRM) return
         val account = cmd.account
-        val ok = account?.message(Wire.DEVICE_CONFIRM)?.bool(1)
-        if (ok == false) return fail(Failure.Rejected(account.int(Wire.ACCOUNT_STATUS) ?: cmd.status))
+        val confirm = account?.message(Wire.DEVICE_CONFIRM)
+        if (confirm?.bool(1) == false) return fail(Failure.Rejected(account.int(Wire.ACCOUNT_STATUS) ?: cmd.status))
+        onEvent(BandEvent.Capabilities(confirm?.uint(2), confirm?.uint(3)))
         moveTo(Stage.READY)
     }
 

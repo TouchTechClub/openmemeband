@@ -43,9 +43,6 @@ import club.touchtech.openmemeband.ui.band.ListPhase
 import club.touchtech.openmemeband.ui.band.ListStateCard
 import club.touchtech.openmemeband.ui.band.rememberConnectAction
 import club.touchtech.openmemeband.ui.band.rememberListPhase
-import club.touchtech.openmemeband.ui.components.BandCard
-import club.touchtech.openmemeband.ui.components.BandState
-import club.touchtech.openmemeband.ui.components.BandStateRow
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
@@ -78,6 +75,8 @@ fun SosContactsScreen(vm: SosViewModel = viewModel(), setup: SetupViewModel = vi
     var removing by remember { mutableStateOf<BandContact?>(null) }
     CollectBandMessages(vm.messages)
     LaunchedEffect(Unit) { vm.refresh() }
+    // A band without an SOS setup: nothing to show here (the entry row is hidden too).
+    LaunchedEffect(read) { if (read != null && read?.setup == null) navigator.back() }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data
@@ -101,11 +100,7 @@ fun SosContactsScreen(vm: SosViewModel = viewModel(), setup: SetupViewModel = vi
                     retry()
                 }
             }
-            s == null -> item {
-                BandCard(stringResource(R.string.sos_title)) {
-                    BandStateRow(BandState.NOT_OFFERED, stringResource(R.string.sos_not_offered), stringResource(R.string.sos_not_offered_sub), null) {}
-                }
-            }
+            s == null -> Unit
             else -> {
                 item {
                     RowGroup {

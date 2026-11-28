@@ -46,8 +46,16 @@ enum class CycleBandStatus { NOT_SENT, READING, SENT_HISTORY, SENT_TABLE, TOOK_B
  * switched on (spec-sos-todo-cycle.md §3). Nothing goes to the band while it's off. Bands that keep
  * their own history are read first and merged; others get a day-by-day table.
  * Logs on/off, counts and status codes only.
+ *
+ * [allowed] is false when the saved profile says male: then nothing is sent at all, and the
+ * logged data stays on the phone untouched.
  */
-class CycleTracker(context: Context, private val connection: BandConnection, private val scope: CoroutineScope) {
+class CycleTracker(
+    context: Context,
+    private val connection: BandConnection,
+    private val scope: CoroutineScope,
+    private val allowed: () -> Boolean,
+) {
     private val file = File(context.filesDir, "cycle.json")
 
     private val _data = MutableStateFlow(load())
@@ -107,7 +115,7 @@ class CycleTracker(context: Context, private val connection: BandConnection, pri
         val after = _data.value
         if (after == before) return
         save(after)
-        if (!after.enabled) return
+        if (!after.enabled || !allowed()) return
         if (before.enabled && after.settings.predictions != before.settings.predictions && connection.isReady) {
             connection.send(CycleSync.setPredictions(after.settings.predictions), "cycle predictions ${if (after.settings.predictions) "on" else "off"}")
         }
@@ -119,7 +127,7 @@ class CycleTracker(context: Context, private val connection: BandConnection, pri
 
     private fun sync() {
         val d = _data.value
-        if (!d.enabled || !connection.isReady) return
+        if (!d.enabled || !allowed() || !connection.isReady) return
         if (keepsHistory == false) {
             sendTable(d)
             return
@@ -145,7 +153,7 @@ class CycleTracker(context: Context, private val connection: BandConnection, pri
         awaiting = false
         timeout?.cancel()
         val d = _data.value
-        if (!d.enabled) return
+        if (!d.enabled || !allowed()) return
         val band = event.periods
         if (band == null || (event.status != null && event.status != 0)) {
             keepsHistory = false
@@ -172,6 +180,7 @@ class CycleTracker(context: Context, private val connection: BandConnection, pri
     }
 
     private fun sendHistory(d: CycleData) {
+        if (!allowed()) return
         if (connection.send(CycleSync.configWithHistory(d.periods, d.settings, reminders(d), LocalDate.now()), "cycle settings and history")) {
             sends++
             _status.value = CycleBandStatus.SENT_HISTORY
@@ -179,6 +188,7 @@ class CycleTracker(context: Context, private val connection: BandConnection, pri
     }
 
     private fun sendTable(d: CycleData) {
+        if (!allowed()) return
         val msg = CycleSync.configWithTable(d.periods, d.settings, reminders(d), LocalDate.now(), ZoneId.systemDefault())
         if (connection.send(msg, "cycle day table")) {
             sends++
@@ -242,7 +252,7 @@ class CycleTracker(context: Context, private val connection: BandConnection, pri
     }
 
     fun report(): List<String> = listOf(
-        "Cycle tracking on: ${_data.value.enabled}; band: ${_status.value}, keeps its own history: ${keepsHistory ?: "unknown"}; " +
+        "Cycle tracking on: ${_data.value.enabled}; allowed by profile: ${allowed()}; band: ${_status.value}, keeps its own history: ${keepsHistory ?: "unknown"}; " +
             "sends since start: $sends, imports: $imports",
     )
 

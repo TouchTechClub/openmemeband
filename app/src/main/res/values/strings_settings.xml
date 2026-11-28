@@ -114,6 +114,10 @@
     </plurals>
     <string name="settings_inspector_send">Ask the band</string>
     <string name="settings_inspector_received">Received (%1$d)</string>
+    <string name="settings_probe_display">Display probe</string>
+    <string name="settings_probe_display_sub">Asks the band again for always-on display, raise to wake and sleep mode, one at a time, and writes only its answer codes to the log. Changes nothing on the band.</string>
+    <string name="settings_probe_display_run">Run probe</string>
+    <string name="settings_probe_display_started">Running. Share the log in about 40 seconds.</string>
     <string name="settings_probe_sub_running">Probe app · running</string>
     <string name="settings_probe_sub_idle">Probe app · not running</string>
     <string name="settings_probe_app">Probe app</string>

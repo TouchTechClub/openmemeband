@@ -56,12 +56,11 @@ import club.touchtech.openmemeband.ui.alerts.QuickRepliesScreen
 import club.touchtech.openmemeband.ui.band.AlarmsScreen
 import club.touchtech.openmemeband.ui.band.BandTab
 import club.touchtech.openmemeband.ui.band.FacesAppsScreen
-import club.touchtech.openmemeband.ui.band.RemindersScreen
+import club.touchtech.openmemeband.ui.band.TasksScreen
 import club.touchtech.openmemeband.ui.band.WorldClocksScreen
 import club.touchtech.openmemeband.ui.bandsettings.BandLayoutScreen
 import club.touchtech.openmemeband.ui.lists.CycleScreen
 import club.touchtech.openmemeband.ui.lists.SosContactsScreen
-import club.touchtech.openmemeband.ui.lists.TodoScreen
 import club.touchtech.openmemeband.ui.bandsettings.DisplayLockScreen
 import club.touchtech.openmemeband.ui.bandsettings.NavigationScreen
 import club.touchtech.openmemeband.ui.bandsettings.WeatherMusicScreen
@@ -169,14 +168,13 @@ private fun RouteScreen(route: Route) {
         is Route.MetricDetail -> MetricDetailScreen(route.metric)
         is Route.Workout -> WorkoutDetailScreen(route.start)
         Route.Alarms -> AlarmsScreen()
-        Route.Reminders -> RemindersScreen()
+        Route.Tasks -> TasksScreen()
         Route.WorldClocks -> WorldClocksScreen()
         Route.FacesApps -> FacesAppsScreen()
         Route.Navigation -> NavigationScreen()
         Route.DisplayLock -> DisplayLockScreen()
         Route.BandLayout -> BandLayoutScreen()
         Route.WeatherMusic -> WeatherMusicScreen()
-        Route.Todos -> TodoScreen()
         Route.Cycle -> CycleScreen()
         Route.Alerts -> AlertsScreen()
         Route.AppPicker -> AppPickerScreen()
