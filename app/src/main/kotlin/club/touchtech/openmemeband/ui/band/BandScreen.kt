@@ -130,7 +130,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
     val alarms by vm.alarms.collectAsStateWithLifecycle()
     val tasks by vm.tasks.collectAsStateWithLifecycle()
     val clocks by vm.clocks.collectAsStateWithLifecycle()
-    val qrCodes by vm.qrCodes.collectAsStateWithLifecycle()
     val faces by vm.faces.collectAsStateWithLifecycle()
     val apps by vm.apps.collectAsStateWithLifecycle()
     val facePreviews by vm.facePreviews.collectAsStateWithLifecycle()
@@ -220,10 +219,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 row { NavRow(stringResource(R.string.band_row_alerts), alertsSub, R.drawable.ic_notifications) { navigator.push(Route.Alerts) } }
                 row { NavRow(stringResource(R.string.band_tasks_title), tasksSub, R.drawable.ic_check_circle) { navigator.push(Route.Tasks) } }
                 row { NavRow(stringResource(R.string.wc_title), clocksSub, R.drawable.ic_public) { navigator.push(Route.WorldClocks) } }
-                row {
-                    val qrSub = if (qrCodes.isEmpty()) stringResource(R.string.qrc_row_empty) else pluralStringResource(R.plurals.qrc_row_count, qrCodes.size, qrCodes.size)
-                    NavRow(stringResource(R.string.qrc_title), qrSub, R.drawable.ic_qr_code) { navigator.push(Route.QrCodes) }
-                }
                 row { NavRow(stringResource(R.string.band_row_faces), stringResource(R.string.band_row_faces_sub), R.drawable.ic_apps) { navigator.push(Route.FacesApps) } }
                 row { NavRow(stringResource(R.string.band_row_display), displaySub, R.drawable.ic_brightness_high) { navigator.push(Route.DisplayLock) } }
                 row { NavRow(stringResource(R.string.bandsettings_layout_title), stringResource(R.string.bandsettings_layout_row_sub), R.drawable.ic_tune) { navigator.push(Route.BandLayout) } }

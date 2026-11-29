@@ -132,7 +132,6 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     val weather = hub.weather.snapshot
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
-    val qrCodes = hub.qrCodes.codes
 
     /** The last model, firmware and battery seen, kept across restarts (app-wide store). */
     val lastSeen: StateFlow<LastSeen> = application.lastSeen.value

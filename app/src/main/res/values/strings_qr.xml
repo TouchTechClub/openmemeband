@@ -2,7 +2,6 @@
 <resources>
     <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
     <string name="qrc_title">QR codes</string>
-    <string name="qrc_row_empty">Tickets, payment codes and Wi-Fi on your wrist</string>
     <plurals name="qrc_row_count">
         <item quantity="one">%1$d code</item>
         <item quantity="other">%1$d codes</item>
@@ -19,12 +18,6 @@
     <string name="qrc_synced_note">Changes reach the band the next time you open QR codes there.</string>
 
     <string name="qrc_add">Add code</string>
-    <string name="qrc_add_photo">From a photo or screenshot</string>
-    <string name="qrc_add_photo_sub">Reads QR codes and barcodes</string>
-    <string name="qrc_add_text">Text or link</string>
-    <string name="qrc_add_text_sub">Makes a QR code or a barcode</string>
-    <string name="qrc_add_wifi">Wi-Fi network</string>
-    <string name="qrc_add_wifi_sub">Guests scan it to join</string>
 
     <string name="qrc_reading">Looking for a code…</string>
     <string name="qrc_none_found">No code found in that picture. Try a sharper or closer one.</string>
@@ -37,14 +30,24 @@
 
     <string name="qrc_found_title">Code found</string>
     <string name="qrc_new_title">New code</string>
-    <string name="qrc_wifi_title">Wi-Fi network</string>
     <string name="qrc_edit_title">Edit code</string>
+    <string name="qrc_scan_picture">Scan a photo or screenshot</string>
+    <string name="qrc_or_make">Or make one</string>
+    <string name="qrc_field_address">Web address</string>
+    <string name="qrc_address_hint">example.com/page</string>
+    <string name="qrc_address_bad">A web address has no spaces.</string>
+    <string name="qrc_protocol">Protocol</string>
+    <string name="qrc_field_app">App link</string>
+    <string name="qrc_app_example">myapp://home</string>
+    <string name="qrc_app_hint">A link that opens an app, like myapp://home or intent://…</string>
+    <string name="qrc_app_bad">Start with the app\'s scheme, like myapp://</string>
+    <string name="qrc_password_hint">Leave empty for an open network</string>
+    <string name="qrc_field_number">Number on the card</string>
+    <string name="qrc_number_hint">13 digits make a shop barcode (EAN-13); anything else a Code 128.</string>
     <string name="qrc_field_name">Name on the band</string>
-    <string name="qrc_field_text">Text or link</string>
+    <string name="qrc_field_text">Text</string>
     <string name="qrc_field_ssid">Network name</string>
-    <string name="qrc_field_password">Password (empty if open)</string>
-    <string name="qrc_kind_qr">QR code</string>
-    <string name="qrc_kind_barcode">Barcode</string>
+    <string name="qrc_field_password">Password</string>
     <string name="qrc_save">Save</string>
     <string name="qrc_show_on_band">Show on band</string>
     <string name="qrc_shown">Opening it on the band</string>
@@ -52,7 +55,8 @@
     <string name="qrc_preview">Code preview</string>
     <string name="qrc_small_warning">Small on the band\'s screen: hold it close to the scanner.</string>
 
-    <string name="qrc_type_link">Link</string>
+    <string name="qrc_type_link">Web link</string>
+    <string name="qrc_type_app">App link</string>
     <string name="qrc_type_wifi">Wi-Fi</string>
     <string name="qrc_type_upi">UPI payment</string>
     <string name="qrc_type_contact">Contact</string>

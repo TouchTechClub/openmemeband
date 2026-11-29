@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,11 +78,8 @@ import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
-import club.touchtech.openmemeband.ui.lists.FilledField
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
-import java.net.URI
-import java.net.URLDecoder
 
 private const val CODES = "codes"
 
@@ -108,8 +107,8 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
     CollectBandMessages(files.messages)
 
     var adding by remember { mutableStateOf(false) }
-    var typing by remember { mutableStateOf<CodeDraft?>(null) }
-    var wifi by remember { mutableStateOf(false) }
+    // Text shared from another app, to start the add sheet with.
+    var sharedText by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<SavedCode?>(null) }
     var confirmRemove by remember { mutableStateOf(false) }
 
@@ -122,7 +121,10 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
     LaunchedEffect(shared) {
         when (val s = SharedToApp.consume()) {
             is Shared.Picture -> vm.readPicture(s.uri)
-            is Shared.Text -> typing = CodeDraft(s.text, QR, "")
+            is Shared.Text -> {
+                sharedText = s.text
+                adding = true
+            }
             null -> Unit
         }
     }
@@ -173,29 +175,21 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
     }
 
     if (adding) {
-        AddSheet(
+        AddCodeSheet(
+            initial = sharedText,
+            vm = vm,
             onPicture = {
                 adding = false
+                sharedText = null
                 pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
-            onText = {
+            onDone = {
                 adding = false
-                typing = CodeDraft("", QR, "")
+                sharedText = null
             },
-            onWifi = {
-                adding = false
-                wifi = true
-            },
-            onDismiss = { adding = false },
         )
     }
-    found?.let { draft ->
-        SaveSheet(R.string.qrc_found_title, draft, canEditText = false, vm = vm, onDone = { vm.dismissFound() })
-    }
-    typing?.let { draft ->
-        SaveSheet(R.string.qrc_new_title, draft, canEditText = true, vm = vm, onDone = { typing = null })
-    }
-    if (wifi) WifiSheet(vm, onDone = { wifi = false })
+    found?.let { draft -> FoundSheet(draft, vm, onDone = { vm.dismissFound() }) }
     editing?.let { code ->
         EditSheet(
             code = code,
@@ -219,64 +213,28 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
     }
 }
 
-private val QR = com.google.zxing.BarcodeFormat.QR_CODE.name
-private val CODE_128 = com.google.zxing.BarcodeFormat.CODE_128.name
-private val EAN_13 = com.google.zxing.BarcodeFormat.EAN_13.name
-
-/** A typed number with a valid EAN-13 check digit is most likely a shop barcode. */
-private fun barcodeFormat(text: String): String {
-    if (text.length == 13 && text.all { it.isDigit() }) {
-        val sum = text.take(12).mapIndexed { i, ch -> (ch - '0') * if (i % 2 == 0) 1 else 3 }.sum()
-        if ((10 - sum % 10) % 10 == text[12] - '0') return EAN_13
-    }
-    return CODE_128
-}
-
-// ------------------------------------------------------------------ What a code holds
-
-private class CodeType(@DrawableRes val icon: Int, val label: Int, val detail: String?)
-
-private fun typeOf(text: String, format: String): CodeType {
-    if (format != QR && format != "AZTEC" && format != "DATA_MATRIX") {
-        return CodeType(R.drawable.ic_credit_card, R.string.qrc_type_barcode, text)
-    }
-    val lower = text.lowercase()
-    return when {
-        lower.startsWith("http://") || lower.startsWith("https://") ->
-            CodeType(R.drawable.ic_link, R.string.qrc_type_link, runCatching { URI(text).host }.getOrNull()?.removePrefix("www.") ?: text)
-        lower.startsWith("wifi:") -> CodeType(R.drawable.ic_wifi, R.string.qrc_type_wifi, BandCodes.wifiName(text))
-        lower.startsWith("upi://") -> CodeType(R.drawable.ic_credit_card, R.string.qrc_type_upi, upiPayee(text))
-        lower.startsWith("begin:vcard") || lower.startsWith("mecard:") -> CodeType(R.drawable.ic_contacts, R.string.qrc_type_contact, null)
-        lower.startsWith("mailto:") -> CodeType(R.drawable.ic_send, R.string.qrc_type_email, text.drop(7).substringBefore('?'))
-        lower.startsWith("tel:") -> CodeType(R.drawable.ic_phone, R.string.qrc_type_phone, text.drop(4))
-        else -> CodeType(R.drawable.ic_qr_code, R.string.qrc_type_text, text.lineSequence().firstOrNull()?.take(60))
-    }
-}
-
-/** The payee's name in a UPI payment link (`pn=`). */
-private fun upiPayee(text: String): String? =
-    text.substringAfter('?', "").split('&').firstOrNull { it.startsWith("pn=", ignoreCase = true) }
-        ?.substring(3)?.let { runCatching { URLDecoder.decode(it, "UTF-8") }.getOrNull() }?.takeIf { it.isNotBlank() }
-
-/** A name to start from: the payee, the network, the site, or the start of the text. */
-private fun suggestedName(text: String, format: String): String {
-    val t = typeOf(text, format)
-    return (t.detail ?: text).trim().take(BandCodes.NAME_MAX)
-}
-
 // ------------------------------------------------------------------ Pieces
 
 @Composable
 private fun CodeRow(code: SavedCode, onClick: () -> Unit, handle: @Composable () -> Unit) {
-    val t = typeOf(code.text, code.format)
-    val kind = stringResource(t.label)
-    ListRow(
-        title = code.name.ifBlank { kind },
-        subtitle = listOfNotNull(kind, t.detail?.takeIf { it != code.name }).joinToString(" · "),
-        onClick = onClick,
-        leading = { CodeThumb(code.band, 44.dp) },
-        trailing = { handle() },
-    )
+    val c = Omb.colors
+    val type = CodeType.of(code.text, code.format)
+    val detail = codeDetail(type, code.text)?.takeIf { it != code.name }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 68.dp).clickable(onClick = onClick).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CodeThumb(code.band, 44.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(code.name.ifBlank { stringResource(type.label) }, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                TypeBadge(type)
+                if (detail != null) Text(detail, style = Omb.text.rowSub, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        handle()
+    }
 }
 
 /** The code on white, as the band shows it (barcodes upright, as on paper). */
@@ -401,96 +359,6 @@ private fun BandAppGroup(app: BandApp, bundled: BundledApp?, enabled: Boolean, o
 // ------------------------------------------------------------------ Sheets
 
 @Composable
-private fun AddSheet(onPicture: () -> Unit, onText: () -> Unit, onWifi: () -> Unit, onDismiss: () -> Unit) {
-    OmbSheet(onDismiss) {
-        Text(stringResource(R.string.qrc_add), style = BandType.sheetTitle, color = Omb.colors.text)
-        RowGroup {
-            row { AddRow(R.drawable.ic_image, R.string.qrc_add_photo, R.string.qrc_add_photo_sub, onPicture) }
-            row { AddRow(R.drawable.ic_edit, R.string.qrc_add_text, R.string.qrc_add_text_sub, onText) }
-            row { AddRow(R.drawable.ic_wifi, R.string.qrc_add_wifi, R.string.qrc_add_wifi_sub, onWifi) }
-        }
-        Spacer(Modifier.height(8.dp))
-    }
-}
-
-@Composable
-private fun AddRow(@DrawableRes icon: Int, title: Int, sub: Int, onClick: () -> Unit) {
-    ListRow(
-        title = stringResource(title),
-        subtitle = stringResource(sub),
-        onClick = onClick,
-        leading = { IconTile(icon) },
-    )
-}
-
-/** Name a code before it's kept: one read from a picture, or typed (then the text and kind too). */
-@Composable
-private fun SaveSheet(title: Int, draft: CodeDraft, canEditText: Boolean, vm: QrCodesViewModel, onDone: () -> Unit) {
-    val c = Omb.colors
-    var text by remember { mutableStateOf(draft.text) }
-    var barcode by remember { mutableStateOf(draft.format != QR && canEditText) }
-    val format = if (!canEditText) draft.format else if (barcode) barcodeFormat(text.trim()) else QR
-    var name by remember { mutableStateOf(draft.name) }
-    var named by remember { mutableStateOf(draft.name.isNotEmpty()) }
-    val shownName = if (named) name else suggestedName(text, format)
-    val preview = remember(text, format) { CodeImages.encode(text.trim(), format).getOrNull() }
-
-    OmbSheet(onDone) {
-        Text(stringResource(title), style = BandType.sheetTitle, color = c.text)
-        if (preview != null) PreviewPanel(preview)
-        if (canEditText) {
-            FilledField(stringResource(R.string.qrc_field_text), text, { text = it }, keyboardType = KeyboardType.Uri, capitalization = KeyboardCapitalization.None)
-            KindChoice(barcode) { barcode = it }
-        } else {
-            val t = typeOf(draft.text, draft.format)
-            Text(
-                listOfNotNull(stringResource(t.label), t.detail).joinToString(" · "),
-                style = Omb.text.rowSub,
-                color = c.textSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        FilledField(stringResource(R.string.qrc_field_name), shownName, {
-            named = true
-            name = it.take(BandCodes.NAME_MAX)
-        })
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Spacer(Modifier.weight(1f))
-            PillButton(stringResource(R.string.cancel), onDone, large = true, style = PillStyle.TEXT)
-            PillButton(
-                stringResource(R.string.qrc_save),
-                { if (vm.save(CodeDraft(text.trim(), format, shownName))) onDone() },
-                large = true,
-                enabled = text.isNotBlank(),
-            )
-        }
-    }
-}
-
-@Composable
-private fun WifiSheet(vm: QrCodesViewModel, onDone: () -> Unit) {
-    val c = Omb.colors
-    var ssid by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    OmbSheet(onDone) {
-        Text(stringResource(R.string.qrc_wifi_title), style = BandType.sheetTitle, color = c.text)
-        FilledField(stringResource(R.string.qrc_field_ssid), ssid, { ssid = it }, capitalization = KeyboardCapitalization.None)
-        FilledField(stringResource(R.string.qrc_field_password), password, { password = it }, keyboardType = KeyboardType.Password, capitalization = KeyboardCapitalization.None)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Spacer(Modifier.weight(1f))
-            PillButton(stringResource(R.string.cancel), onDone, large = true, style = PillStyle.TEXT)
-            PillButton(
-                stringResource(R.string.qrc_save),
-                { if (vm.save(CodeDraft(BandCodes.wifi(ssid, password), QR, ssid.trim().take(BandCodes.NAME_MAX)))) onDone() },
-                large = true,
-                enabled = ssid.isNotBlank(),
-            )
-        }
-    }
-}
-
-@Composable
 private fun EditSheet(code: SavedCode, canShow: Boolean, onShow: () -> Unit, onSave: (String) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
     val c = Omb.colors
     var name by remember { mutableStateOf(code.name) }
@@ -498,15 +366,8 @@ private fun EditSheet(code: SavedCode, canShow: Boolean, onShow: () -> Unit, onS
     OmbSheet(onDismiss) {
         Text(stringResource(R.string.qrc_edit_title), style = BandType.sheetTitle, color = c.text)
         code.band?.let { PreviewPanel(it) }
-        val t = typeOf(code.text, code.format)
-        Text(
-            listOfNotNull(stringResource(t.label), t.detail).joinToString(" · "),
-            style = Omb.text.rowSub,
-            color = c.textSecondary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        FilledField(stringResource(R.string.qrc_field_name), name, { name = it.take(BandCodes.NAME_MAX) })
+        TypeLine(code.text, code.format)
+        CodeField(stringResource(R.string.qrc_field_name), name, { name = it.take(BandCodes.NAME_MAX) }, capitalization = KeyboardCapitalization.Sentences)
         PillButton(
             stringResource(R.string.qrc_show_on_band),
             {
@@ -551,7 +412,7 @@ private fun EditSheet(code: SavedCode, canShow: Boolean, onShow: () -> Unit, onS
 
 /** The code at about the size and shape the band shows it, with a note when it'll be small there. */
 @Composable
-private fun PreviewPanel(code: BandCode) {
+internal fun PreviewPanel(code: BandCode) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val shape = RoundedCornerShape(20.dp)
         val mod = if (code.kind == CodeKind.MATRIX) Modifier.width(200.dp).aspectRatio(1f) else Modifier.fillMaxWidth().height(110.dp)
@@ -563,10 +424,31 @@ private fun PreviewPanel(code: BandCode) {
 /** Below this, scanning needs the band held close. */
 private const val SMALL_PX = 4
 
+/** The code's type badge and what it holds, under a preview. */
 @Composable
-private fun KindChoice(barcode: Boolean, onChange: (Boolean) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChoiceChip(stringResource(R.string.qrc_kind_qr), !barcode) { onChange(false) }
-        ChoiceChip(stringResource(R.string.qrc_kind_barcode), barcode) { onChange(true) }
+private fun TypeLine(text: String, format: String) {
+    val type = CodeType.of(text, format)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TypeBadge(type)
+        codeDetail(type, text)?.let { Text(it, style = Omb.text.rowSub, color = Omb.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    }
+}
+
+/** A code read from a picture: check it and give it a name. */
+@Composable
+private fun FoundSheet(draft: CodeDraft, vm: QrCodesViewModel, onDone: () -> Unit) {
+    val c = Omb.colors
+    var name by remember { mutableStateOf(suggestedName(draft.text, draft.format)) }
+    val preview = remember(draft) { CodeImages.encode(draft.text, draft.format).getOrNull() }
+    OmbSheet(onDone) {
+        Text(stringResource(R.string.qrc_found_title), style = BandType.sheetTitle, color = c.text)
+        preview?.let { PreviewPanel(it) }
+        TypeLine(draft.text, draft.format)
+        CodeField(stringResource(R.string.qrc_field_name), name, { name = it.take(BandCodes.NAME_MAX) }, capitalization = KeyboardCapitalization.Sentences)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.weight(1f))
+            PillButton(stringResource(R.string.cancel), onDone, large = true, style = PillStyle.TEXT)
+            PillButton(stringResource(R.string.qrc_save), { if (vm.save(draft.copy(name = name))) onDone() }, large = true)
+        }
     }
 }

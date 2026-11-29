@@ -1,6 +1,14 @@
 package club.touchtech.openmemeband.ui.band
 
 import androidx.annotation.DrawableRes
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Animatable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -255,7 +263,11 @@ private fun ListHeading(title: String, count: String?) {
     }
 }
 
-/** Install progress, or how the last install went, with an X to clear a finished result. */
+/**
+ * Install progress, or how the last install went. A finished result clears itself: its colour
+ * drains from right to left as the timer runs (longer for a failure, and as long as the phone's
+ * accessibility settings ask for), and the X clears it straight away.
+ */
 @Composable
 internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
     val c = Omb.colors
@@ -264,8 +276,32 @@ internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
         is FileJob.Done -> c.mintContainer to c.onMintContainer
         else -> c.primaryContainer to c.onPrimaryContainer
     }
+    val finished = job is FileJob.Done || job is FileJob.Failed
+    val left = remember(job) { Animatable(1f) }
+    val clear by rememberUpdatedState(onClear)
+    val a11y = LocalAccessibilityManager.current
+    LaunchedEffect(job) {
+        if (!finished) return@LaunchedEffect
+        val base = if (job is FileJob.Failed) FAILED_SHOWN_MS else DONE_SHOWN_MS
+        val ms = a11y?.calculateRecommendedTimeoutMillis(base, containsIcons = true, containsText = true, containsControls = true) ?: base
+        // A setting that asks for very long timeouts means: let me close it myself.
+        if (ms > MAX_AUTO_MS) return@LaunchedEffect
+        left.animateTo(0f, tween(ms.toInt(), easing = LinearEasing))
+        clear()
+    }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(bg).padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 16.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .drawBehind {
+                if (finished) {
+                    drawRect(bg.copy(alpha = DRAINED_ALPHA))
+                    drawRect(bg, size = Size(size.width * left.value, size.height))
+                } else {
+                    drawRect(bg)
+                }
+            }
+            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -298,6 +334,13 @@ internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
         if (job is FileJob.Working) ProgressBar(job.progress, c.primary, c.surface)
     }
 }
+
+private const val DONE_SHOWN_MS = 6_000L
+private const val FAILED_SHOWN_MS = 10_000L
+private const val MAX_AUTO_MS = 120_000L
+
+/** How much of a result card's colour stays once its timer has drained it. */
+private const val DRAINED_ALPHA = 0.4f
 
 /** A rounded progress bar; with no progress known it shows a short sliver. */
 @Composable
