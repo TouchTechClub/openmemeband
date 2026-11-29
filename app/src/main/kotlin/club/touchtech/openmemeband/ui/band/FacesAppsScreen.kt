@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.band
 
+import androidx.annotation.DrawableRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -45,6 +46,7 @@ import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.MapsNavigation
+import club.touchtech.openmemeband.features.QrCodes
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
@@ -70,6 +72,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val job by vm.job.collectAsStateWithLifecycle()
     val fileName by vm.fileName.collectAsStateWithLifecycle()
     val bundledNav by vm.bundledNav.collectAsStateWithLifecycle()
+    val bundledQr by vm.bundledQr.collectAsStateWithLifecycle()
     val previews by vm.facePreviews.collectAsStateWithLifecycle()
     val appIcons by vm.appIcons.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
@@ -85,7 +88,11 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val scope = rememberCoroutineScope()
     // The progress card is at the top; bring it into view when an install starts from further down.
     val installNav: () -> Unit = {
-        vm.installBundledNav()
+        vm.installBundled(bundledNav)
+        scope.launch { list.animateScrollToItem(0) }
+    }
+    val installQr: () -> Unit = {
+        vm.installBundled(bundledQr)
         scope.launch { list.animateScrollToItem(0) }
     }
     CollectBandMessages(vm.messages)
@@ -139,7 +146,23 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                     a.forEach { app ->
                         row {
                             if (app.packageName == MapsNavigation.NAV_APP) {
-                                NavAppRow(app, bundledNav, appIcons[app.packageName], enabled = !working, onOpen = { navigator.push(Route.Navigation) }, onUpdate = installNav)
+                                OurAppRow(
+                                    app, bundledNav, appIcons[app.packageName], R.drawable.ic_navigation,
+                                    name = stringResource(R.string.band_nav_app_name),
+                                    sub = stringResource(R.string.band_nav_app_settings),
+                                    enabled = !working,
+                                    onOpen = { navigator.push(Route.Navigation) },
+                                    onUpdate = installNav,
+                                )
+                            } else if (app.packageName == QrCodes.APP) {
+                                OurAppRow(
+                                    app, bundledQr, appIcons[app.packageName], R.drawable.ic_qr_code,
+                                    name = stringResource(R.string.qrc_title),
+                                    sub = stringResource(R.string.qrc_app_open),
+                                    enabled = !working,
+                                    onOpen = { navigator.push(Route.QrCodes) },
+                                    onUpdate = installQr,
+                                )
                             } else {
                                 AppRow(app, appIcons[app.packageName], enabled = !working) { confirmApp = app }
                             }
@@ -148,11 +171,25 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 }
             }
         }
-        val bundled = bundledNav
-        if (bundled != null && a.none { it.packageName == MapsNavigation.NAV_APP }) {
+        val suggestNav = bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP }
+        val suggestQr = bundledQr != null && a.none { it.packageName == QrCodes.APP }
+        if (suggestNav || suggestQr) {
             item(key = "suggested-head") { SectionTitle(stringResource(R.string.band_suggested)) }
             item(key = "suggested") {
-                RowGroup { row { SuggestedNavRow(appIcons[MapsNavigation.NAV_APP], enabled = !working, onInstall = installNav) } }
+                RowGroup {
+                    if (suggestNav) row {
+                        SuggestedAppRow(
+                            stringResource(R.string.band_nav_app_name), stringResource(R.string.band_nav_app_desc),
+                            appIcons[MapsNavigation.NAV_APP], R.drawable.ic_navigation, enabled = !working, onInstall = installNav,
+                        )
+                    }
+                    if (suggestQr) row {
+                        SuggestedAppRow(
+                            stringResource(R.string.qrc_title), stringResource(R.string.qrc_app_desc),
+                            appIcons[QrCodes.APP], R.drawable.ic_qr_code, enabled = !working, onInstall = installQr,
+                        )
+                    }
+                }
             }
         }
         item(key = "install") {
@@ -359,15 +396,25 @@ private fun AppRow(app: BandApp, icon: Picture?, enabled: Boolean, onRemove: () 
     }
 }
 
-/** True when the band's Navigate is older than the one inside this APK. */
+/** True when the band's copy of one of our apps is older than the one inside this APK. */
 internal fun navUpdateAvailable(installed: BandApp?, bundled: BundledApp?): Boolean {
     val have = installed?.versionCode ?: return false
     return bundled != null && have < bundled.manifest.versionCode
 }
 
-/** Navigate on the band: opens its settings; offers Update when this APK carries a newer one. */
+/** One of our own band apps: opens its screen; offers Update when this APK carries a newer one. */
 @Composable
-private fun NavAppRow(app: BandApp, bundled: BundledApp?, icon: Picture?, enabled: Boolean, onOpen: () -> Unit, onUpdate: () -> Unit) {
+private fun OurAppRow(
+    app: BandApp,
+    bundled: BundledApp?,
+    icon: Picture?,
+    @DrawableRes fallback: Int,
+    name: String,
+    sub: String,
+    enabled: Boolean,
+    onOpen: () -> Unit,
+    onUpdate: () -> Unit,
+) {
     val c = Omb.colors
     val update = navUpdateAvailable(app, bundled)
     Row(
@@ -379,11 +426,11 @@ private fun NavAppRow(app: BandApp, bundled: BundledApp?, icon: Picture?, enable
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        AppIcon(icon) { IconTile(R.drawable.ic_navigation) }
+        AppIcon(icon) { IconTile(fallback) }
         Column(Modifier.weight(1f)) {
-            Text(app.name.ifBlank { stringResource(R.string.band_nav_app_name) }, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(app.name.ifBlank { name }, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                if (update && bundled != null) stringResource(R.string.band_nav_app_update, bundled.manifest.versionName) else stringResource(R.string.band_nav_app_settings),
+                if (update && bundled != null) stringResource(R.string.band_nav_app_update, bundled.manifest.versionName) else sub,
                 style = Omb.text.rowSub,
                 color = c.textSecondary,
                 maxLines = 2,
@@ -400,11 +447,11 @@ private fun NavAppRow(app: BandApp, bundled: BundledApp?, icon: Picture?, enable
 
 /** "Suggested: Navigate" with Install, while the band doesn't have it. */
 @Composable
-private fun SuggestedNavRow(icon: Picture?, enabled: Boolean, onInstall: () -> Unit) {
+private fun SuggestedAppRow(name: String, desc: String, icon: Picture?, @DrawableRes fallback: Int, enabled: Boolean, onInstall: () -> Unit) {
     ListRow(
-        title = stringResource(R.string.band_nav_app_name),
-        subtitle = stringResource(R.string.band_nav_app_desc),
-        leading = { AppIcon(icon) { IconTile(R.drawable.ic_navigation) } },
+        title = name,
+        subtitle = desc,
+        leading = { AppIcon(icon) { IconTile(fallback) } },
         trailing = { PillButton(stringResource(R.string.band_install), onInstall, enabled = enabled, icon = R.drawable.ic_upload_file) },
     )
 }

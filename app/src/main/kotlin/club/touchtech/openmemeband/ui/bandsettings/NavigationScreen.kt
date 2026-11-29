@@ -120,7 +120,7 @@ fun NavigationScreen() {
                 busy = working,
                 onFix = {
                     when (state) {
-                        NavState.MISSING -> files.installBundledNav()
+                        NavState.MISSING -> files.installBundled(shipped)
                         NavState.NO_ACCESS -> perms.ask(Perm.NOTIFICATION_ACCESS)
                         else -> Unit
                     }
@@ -152,7 +152,7 @@ fun NavigationScreen() {
                     app = app,
                     bundled = shipped,
                     enabled = !working,
-                    onUpdate = files::installBundledNav,
+                    onUpdate = { files.installBundled(shipped) },
                     onRemove = { confirmRemove = true },
                 )
             }

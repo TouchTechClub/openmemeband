@@ -1,0 +1,607 @@
+<template>
+  <!-- Halo palette, like Navigate. One page: the list, no codes yet, or one code. -->
+  <div class="page">
+    <scroll if="{{ state === 'list' }}" class="listPage" scroll-y="true">
+      <text class="label">QR CODES</text>
+      <div for="{{ (n, row) in rows }}" class="row" onclick="openAt(n)">
+        <text class="rowText">{{ row.n }}</text>
+      </div>
+    </scroll>
+
+    <div if="{{ state === 'empty' }}" class="column">
+      <image class="emptyIcon" src="/common/logo.png"></image>
+      <text class="statusTitle">No codes yet</text>
+      <text class="statusDetail">Add them in OpenMemeBand on your phone</text>
+    </div>
+
+    <!-- A code: black blocks on a white panel. Only the dark areas are drawn, merged into
+         rectangles (see rectsFor). -->
+    <div if="{{ state === 'code' && ready }}" class="panel" style="left: {{ panel.l }}px; top: {{ panel.t }}px; width: {{ panel.w }}px; height: {{ panel.h }}px; border-radius: {{ panel.r }}px;">
+      <div for="{{ r in rects }}" class="mod" style="left: {{ r.l }}px; top: {{ r.t }}px; width: {{ r.w }}px; height: {{ r.h }}px;"></div>
+    </div>
+    <div if="{{ state === 'code' && !ready }}" class="wait" style="top: {{ panel.t }}px;">
+      <text class="waitText">Getting it from your phone…</text>
+    </div>
+    <text if="{{ state === 'code' }}" class="{{ nameClass }}" style="top: {{ nameTop }}px;">{{ curName }}</text>
+    <text if="{{ state === 'code' && ready && curX }}" class="xText" style="top: {{ xTop }}px;">{{ curX }}</text>
+  </div>
+</template>
+
+<style>
+.page {
+  width: 212px;
+  height: 520px;
+  background-color: #000000;
+}
+.listPage {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 212px;
+  height: 520px;
+  flex-direction: column;
+  padding: 40px 14px 90px 14px;
+}
+.label {
+  height: 28px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #8c8c8c;
+  text-align: center;
+}
+.row {
+  height: 56px;
+  margin-top: 8px;
+  padding: 0px 16px 0px 16px;
+  border-radius: 16px;
+  background-color: #1a1a1a;
+  flex-direction: row;
+  align-items: center;
+}
+.rowText {
+  width: 152px;
+  font-size: 20px;
+  color: #ffffff;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.column {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 212px;
+  height: 520px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0px 14px 0px 14px;
+}
+.emptyIcon {
+  width: 96px;
+  height: 96px;
+}
+.statusTitle {
+  width: 184px;
+  margin-top: 20px;
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+.statusDetail {
+  width: 184px;
+  margin-top: 8px;
+  font-size: 16px;
+  color: #8c8c8c;
+  text-align: center;
+}
+.panel {
+  position: absolute;
+  background-color: #ffffff;
+}
+.mod {
+  position: absolute;
+  background-color: #000000;
+}
+.wait {
+  position: absolute;
+  left: 14px;
+  width: 184px;
+  height: 184px;
+  border-radius: 24px;
+  background-color: #1a1a1a;
+  justify-content: center;
+  align-items: center;
+  padding: 0px 20px 0px 20px;
+}
+.waitText {
+  width: 144px;
+  font-size: 18px;
+  color: #8c8c8c;
+  text-align: center;
+}
+.nameM {
+  position: absolute;
+  left: 14px;
+  width: 184px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  lines: 2;
+  text-overflow: ellipsis;
+}
+.nameB {
+  position: absolute;
+  left: 24px;
+  width: 164px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.xText {
+  position: absolute;
+  left: 24px;
+  width: 164px;
+  font-size: 16px;
+  color: #d6d6d6;
+  text-align: center;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+</style>
+
+<script>
+import { createLink } from '../../../../shared/link.js'
+
+// Each module on its own: a missing one must not take the page down.
+let interconnect = null
+let brightness = null
+let storage = null
+try { interconnect = require('@system.interconnect') } catch (e) {}
+try { brightness = require('@system.brightness') } catch (e) {}
+try { storage = require('@system.storage') } catch (e) {}
+
+// Codes are drawn with plain blocks: loading a picture sent from the phone froze the band
+// (Navigate 0.1.0, bandapp/README.md).
+const SCREEN_W = 212
+const SCREEN_H = 520
+const MAX_CODES = 30
+const MAX_MODULES = 400
+
+// 2D codes ('m'): square modules on a panel up to 200 px wide. The phone adds the quiet zone.
+const M_PANEL = 200
+const M_MAX_H = 340
+const M_NAME_GAP = 10
+const M_NAME_H = 52 // two lines
+
+// Barcodes ('b'): one bar per row, 180 px wide, on a 196 px panel; the band adds the quiet
+// zone above and below (up to 10 modules, at least 16 px).
+const B_PANEL_W = 196
+const B_BAR_W = 180
+const B_MAX_H = 340
+const B_QUIET_MIN = 16
+const B_QUIET_MODULES = 10
+const B_NAME_GAP = 8
+const B_NAME_H = 28
+const B_X_H = 24
+const B_MIN_TOP = 52
+
+// Ask again for codes that haven't come NEED_EVERY_MS after asking, NEED_TRIES asks per list.
+const NEED_EVERY_MS = 4000
+const NEED_TRIES = 3
+const STORAGE_WAIT_MS = 1500
+
+// Storage keys: idx = the phone's list, have = {id: rev} of codes saved on the band,
+// c.<id> = one code.
+const K_INDEX = 'idx'
+const K_HAVE = 'have'
+const codeKey = (id) => 'c.' + id
+
+let link = null
+let index = [] // [{i, n, r}], the phone's order
+let saved = {} // id -> rev of codes saved in storage (persisted as K_HAVE)
+let got = {} // id -> rev of codes on the band this session (saved, or kept in memory)
+let mem = {} // id -> code, for codes storage couldn't keep
+let current = null // the code showing
+let needIds = []
+let needTries = 0
+let needTimer = null
+let pendingShow = null
+let firstShown = false
+let listSeen = false
+let bright = false
+let savedLevel = null
+let screenKept = false
+
+// ---- storage, all optional ----
+
+function sget(key, cb) {
+  if (!storage) { cb(null); return }
+  let done = false
+  const fin = (v) => {
+    if (done) return
+    done = true
+    if (v && typeof v === 'object' && typeof v.value === 'string') v = v.value
+    cb(typeof v === 'string' && v !== '' ? v : null)
+  }
+  try { storage.get({ key, success: fin, fail: () => fin(null) }) } catch (e) { fin(null) }
+}
+
+function sset(key, value, cb) {
+  if (!storage) { if (cb) cb(false); return }
+  let done = false
+  const fin = (ok) => { if (done) return; done = true; if (cb) cb(ok) }
+  try { storage.set({ key, value, success: () => fin(true), fail: () => fin(false) }) } catch (e) { fin(false) }
+}
+
+function sdel(key) {
+  if (!storage) return
+  try { storage.delete({ key, success: () => {}, fail: () => {} }) } catch (e) {}
+}
+
+function parse(text) {
+  if (!text) return null
+  try { return JSON.parse(text) } catch (e) { return null }
+}
+
+// ---- messages ----
+
+function cleanList(c) {
+  if (!Array.isArray(c)) return []
+  const seen = {}
+  const out = []
+  for (let k = 0; k < c.length && out.length < MAX_CODES; k++) {
+    const e = c[k]
+    if (!e || typeof e.i !== 'string' || !e.i || seen[e.i]) continue
+    seen[e.i] = true
+    out.push({ i: e.i, n: typeof e.n === 'string' ? e.n : '', r: typeof e.r === 'number' ? e.r : 0 })
+  }
+  return out
+}
+
+function isInt(v, max) {
+  return typeof v === 'number' && v >= 1 && v <= max && Math.floor(v) === v
+}
+
+// A code as sent by the phone (or saved), or null if it can't be drawn.
+function cleanCode(m) {
+  if (!m || typeof m.i !== 'string' || (m.k !== 'm' && m.k !== 'b')) return null
+  if (!isInt(m.w, MAX_MODULES) || !isInt(m.h, MAX_MODULES) || typeof m.g !== 'string') return null
+  const size = m.h * Math.ceil(m.w / 4)
+  if (m.g.length < size) return null
+  const code = { i: m.i, r: typeof m.r === 'number' ? m.r : 0, k: m.k, w: m.w, h: m.h, g: m.g.substr(0, size) }
+  if (typeof m.x === 'string' && m.x) code.x = m.x
+  return code
+}
+
+function entryFor(id) {
+  for (let k = 0; k < index.length; k++) if (index[k].i === id) return index[k]
+  return null
+}
+
+// ---- drawing ----
+
+// The dark areas as rectangles: each row's dark runs, and a run identical to one in the row
+// above (same x and width) extends that rectangle downwards. Module units.
+function darkRects(code) {
+  const digits = Math.ceil(code.w / 4)
+  const rects = []
+  let open = {}
+  for (let y = 0; y < code.h; y++) {
+    const nib = []
+    for (let d = 0; d < digits; d++) nib.push(parseInt(code.g[y * digits + d], 16) || 0)
+    const dark = (x) => (nib[x >> 2] >> (3 - (x & 3))) & 1
+    const next = {}
+    let x = 0
+    while (x < code.w) {
+      if (!dark(x)) { x++; continue }
+      let e = x + 1
+      while (e < code.w && dark(e)) e++
+      const key = x + ':' + (e - x)
+      const r = open[key]
+      if (r) { r.h++; next[key] = r } else {
+        const nr = { x, y, w: e - x, h: 1 }
+        rects.push(nr)
+        next[key] = nr
+      }
+      x = e
+    }
+    open = next
+  }
+  return rects
+}
+
+// Where everything goes for a code: the panel, its black blocks (px, inside the panel), and
+// the text below.
+function layoutFor(code) {
+  const rects = darkRects(code)
+  if (code.k === 'm') {
+    const s = Math.max(1, Math.min(Math.floor(M_PANEL / code.w), Math.floor(M_MAX_H / code.h)))
+    const pw = s * code.w
+    const ph = s * code.h
+    const top = Math.max(B_MIN_TOP, Math.round((SCREEN_H - (ph + M_NAME_GAP + M_NAME_H)) / 2))
+    return {
+      panel: { l: Math.round((SCREEN_W - pw) / 2), t: top, w: pw, h: ph, r: Math.min(14, 4 * s) },
+      rects: rects.map((r) => ({ l: r.x * s, t: r.y * s, w: r.w * s, h: r.h * s })),
+      nameClass: 'nameM',
+      nameTop: top + ph + M_NAME_GAP,
+      xTop: 0
+    }
+  }
+  // Already rotated by the phone: rows are bars, top to bottom.
+  const sx = Math.max(1, Math.floor(B_BAR_W / code.w))
+  const sy = Math.max(1, Math.floor((B_MAX_H - 2 * B_QUIET_MIN) / code.h))
+  const quiet = Math.max(0, Math.min(B_QUIET_MODULES * sy, Math.floor((B_MAX_H - sy * code.h) / 2)))
+  const ph = sy * code.h + 2 * quiet
+  const ox = Math.floor((B_PANEL_W - sx * code.w) / 2)
+  const block = ph + B_NAME_GAP + B_NAME_H + (code.x ? B_X_H : 0)
+  const top = Math.max(B_MIN_TOP, Math.round((SCREEN_H - block) / 2))
+  return {
+    panel: { l: Math.round((SCREEN_W - B_PANEL_W) / 2), t: top, w: B_PANEL_W, h: ph, r: 12 },
+    rects: rects.map((r) => ({ l: ox + r.x * sx, t: quiet + r.y * sy, w: r.w * sx, h: r.h * sy })),
+    nameClass: 'nameB',
+    nameTop: top + ph + B_NAME_GAP,
+    xTop: top + ph + B_NAME_GAP + B_NAME_H
+  }
+}
+
+const WAIT_TOP = Math.round((SCREEN_H - (184 + M_NAME_GAP + M_NAME_H)) / 2)
+
+export default {
+  private: {
+    state: 'start',
+    rows: [],
+    ready: false,
+    panel: { l: 0, t: WAIT_TOP, w: 0, h: 0, r: 0 },
+    rects: [],
+    nameClass: 'nameM',
+    nameTop: WAIT_TOP + 184 + M_NAME_GAP,
+    xTop: 0,
+    curName: '',
+    curX: ''
+  },
+
+  onInit() {
+    // Show what's saved straight away, then let the phone bring it up to date. Don't wait
+    // for storage for long: the link opens STORAGE_WAIT_MS in at the latest.
+    let started = false
+    const start = () => {
+      if (started) return
+      started = true
+      this.openLink()
+    }
+    setTimeout(start, STORAGE_WAIT_MS)
+    sget(K_HAVE, (haveText) => {
+      const h = parse(haveText)
+      if (!listSeen && h && typeof h === 'object') Object.keys(h).forEach((id) => {
+        if (typeof h[id] === 'number') { saved[id] = h[id]; got[id] = h[id] }
+      })
+      sget(K_INDEX, (idxText) => {
+        // A list from the phone may have come meanwhile: it's newer.
+        if (!listSeen) index = cleanList(parse(idxText))
+        this.showHome()
+        start()
+      })
+    })
+  },
+
+  onShow() {
+    if (this.state === 'code') this.raise()
+  },
+
+  onHide() {
+    this.lower()
+  },
+
+  onDestroy() {
+    this.lower()
+    if (needTimer) { clearTimeout(needTimer); needTimer = null }
+    if (link) link.stop()
+  },
+
+  onBackPress() {
+    if (this.state === 'code' && index.length > 1) {
+      this.closeCode()
+      return true
+    }
+    return false
+  },
+
+  openLink() {
+    // The hello makes the phone send the list (bandapp/shared/link.js).
+    link = createLink(interconnect, {
+      hello: { v: 1 },
+      onMessage: (msg) => this.onMessage(msg)
+    })
+  },
+
+  send(obj) {
+    if (link) link.send(obj)
+  },
+
+  onMessage(msg) {
+    if (msg.t === 'list') this.onList(msg)
+    else if (msg.t === 'code') this.onCode(msg)
+    else if (msg.t === 'show') this.onShowCode(msg)
+  },
+
+  onList(msg) {
+    listSeen = true
+    index = cleanList(msg.c)
+    const keep = {}
+    index.forEach((e) => { keep[e.i] = true })
+
+    // Drop codes the phone no longer has.
+    let dropped = false
+    Object.keys(got).forEach((id) => {
+      if (keep[id]) return
+      if (saved[id] !== undefined) { sdel(codeKey(id)); delete saved[id]; dropped = true }
+      delete got[id]
+      delete mem[id]
+    })
+    sset(K_INDEX, JSON.stringify(index))
+    if (dropped) sset(K_HAVE, JSON.stringify(saved))
+
+    // Ask for codes the band hasn't got, or has an older revision of.
+    needIds = index.filter((e) => got[e.i] !== e.r).map((e) => e.i)
+    needTries = 0
+    this.askNeeded()
+
+    if (this.state === 'code') {
+      const e = current ? entryFor(current.id) : null
+      if (!e) this.closeCode()
+      else if (this.curName !== e.n) this.curName = e.n
+    } else {
+      this.showHome()
+    }
+    if (pendingShow && entryFor(pendingShow)) this.openCode(pendingShow)
+  },
+
+  askNeeded() {
+    if (needTimer) { clearTimeout(needTimer); needTimer = null }
+    needIds = needIds.filter((id) => {
+      const e = entryFor(id)
+      return e && got[id] !== e.r
+    })
+    if (!needIds.length || needTries >= NEED_TRIES) return
+    needTries++
+    this.send({ t: 'need', i: needIds })
+    needTimer = setTimeout(() => {
+      needTimer = null
+      this.askNeeded()
+    }, NEED_EVERY_MS)
+  },
+
+  onCode(msg) {
+    const code = cleanCode(msg)
+    if (!code) return
+    const id = code.i
+    got[id] = code.r
+    // In memory until it's saved (or for this session, if it can't be).
+    mem[id] = code
+    sset(codeKey(id), JSON.stringify(code), (ok) => {
+      if (!ok || got[id] !== code.r) return // not saved, or dropped or replaced meanwhile
+      saved[id] = code.r
+      if (mem[id] === code) delete mem[id]
+      sset(K_HAVE, JSON.stringify(saved))
+    })
+    if (this.state === 'code' && current && current.id === id) this.drawCode(code)
+  },
+
+  onShowCode(msg) {
+    if (typeof msg.i !== 'string') return
+    if (entryFor(msg.i)) this.openCode(msg.i)
+    else pendingShow = msg.i // shown once the list with it comes
+  },
+
+  // The list, or "No codes yet". The first time there are codes, a single one opens directly.
+  showHome() {
+    if (this.state === 'code') return
+    this.rows = index.map((e) => ({ i: e.i, n: e.n }))
+    const state = index.length ? 'list' : 'empty'
+    if (this.state !== state) this.state = state
+    if (index.length && !firstShown) {
+      firstShown = true
+      if (index.length === 1 && !pendingShow) this.openCode(index[0].i)
+    }
+  },
+
+  openAt(n) {
+    const row = this.rows[n]
+    if (row) this.openCode(row.i)
+  },
+
+  openCode(id) {
+    const e = entryFor(id)
+    if (!e) return
+    firstShown = true
+    if (pendingShow === id) pendingShow = null
+    current = { id }
+    this.ready = false
+    this.rects = []
+    this.panel = { l: 0, t: WAIT_TOP, w: 0, h: 0, r: 0 }
+    this.nameClass = 'nameM'
+    this.nameTop = WAIT_TOP + 184 + M_NAME_GAP
+    this.curName = e.n
+    this.curX = ''
+    this.state = 'code'
+    this.raise()
+
+    if (mem[id]) { this.drawCode(mem[id]); return }
+    sget(codeKey(id), (text) => {
+      if (this.state !== 'code' || !current || current.id !== id || this.ready) return
+      const code = cleanCode(parse(text))
+      if (code && code.i === id) { this.drawCode(code); return }
+      // Not on the band (lost, or never came): ask the phone for it, unless it's being asked
+      // for right now.
+      if (saved[id] !== undefined) { delete saved[id]; sset(K_HAVE, JSON.stringify(saved)) }
+      if (got[id] !== undefined && !mem[id]) delete got[id]
+      if (needTimer && needIds.indexOf(id) >= 0) return
+      if (needIds.indexOf(id) < 0) needIds.push(id)
+      needTries = 0
+      this.askNeeded()
+    })
+  },
+
+  drawCode(code) {
+    const lay = layoutFor(code)
+    this.panel = lay.panel
+    this.rects = lay.rects
+    this.nameClass = lay.nameClass
+    this.nameTop = lay.nameTop
+    this.xTop = lay.xTop
+    this.curX = code.k === 'b' && code.x ? code.x : ''
+    this.ready = true
+  },
+
+  closeCode() {
+    current = null
+    this.lower()
+    this.ready = false
+    this.rects = []
+    this.state = 'start' // so showHome picks list or empty
+    this.showHome()
+  },
+
+  // While a code shows: screen on and as bright as it goes.
+  raise() {
+    if (bright) return
+    bright = true
+    this.keepOn(true)
+    if (!brightness) return
+    const setMax = () => {
+      if (!bright) return
+      try { brightness.setValue({ value: 255 }) } catch (e) {}
+    }
+    try {
+      brightness.getValue({
+        success: (d) => {
+          if (bright && savedLevel === null && d && typeof d.value === 'number') savedLevel = d.value
+          setMax()
+        },
+        fail: setMax
+      })
+    } catch (e) { setMax() }
+  },
+
+  lower() {
+    if (!bright) return
+    bright = false
+    this.keepOn(false)
+    if (brightness && savedLevel !== null) {
+      try { brightness.setValue({ value: savedLevel }) } catch (e) {}
+    }
+    savedLevel = null
+  },
+
+  keepOn(on) {
+    if (!brightness || screenKept === on) return
+    screenKept = on
+    try { brightness.setKeepScreenOn({ keepScreenOn: on }) } catch (e) {}
+  }
+}
+</script>

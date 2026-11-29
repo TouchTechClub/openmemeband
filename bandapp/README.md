@@ -6,12 +6,13 @@ Quick apps (`.rpk`) for the Xiaomi Smart Band 10, written for Xiaomi's Vela JS f
 |---|---|---|
 | `probe/` | OMB Probe (`club.touchtech.openmemeband.probe`) | Reports which system modules the band gives apps, and tests messages with the phone, keep-screen-on and screen-off behaviour |
 | `nav/` | Navigate (`club.touchtech.openmemeband.nav`) | Google Maps turn-by-turn directions. The phone opens it when directions start; it keeps the screen on and buzzes at each new turn |
+| `qr/` | QR codes (`club.touchtech.openmemeband.qr`) | QR codes and barcodes synced from the phone and kept on the band, so they work with the phone away. While one shows, the screen stays on at full brightness |
 
 ## Building
 
 CI builds every app on each push and attaches the `.rpk` to the pre-release next to the APK. On `main` it signs with our release key (repo secrets `RPK_SIGN_PRIVATE_PEM` and `RPK_SIGN_CERT_PEM`); elsewhere it uses the toolkit's debug key. Keep using the same key: the band may refuse to update an app whose certificate changed.
 
-CI builds the band apps before the APK and copies Navigate's `.rpk` into the APK's assets (`bandapps/omb-nav.rpk`, from the generated folder `app/build/generated/bandapps`, never committed). The app then suggests Navigate under Faces & apps and installs or updates it from there. A local build has no bundled copy, so it doesn't offer that.
+CI builds the band apps before the APK and copies Navigate's and QR codes' `.rpk` into the APK's assets (`bandapps/omb-nav.rpk` and `bandapps/omb-qr.rpk`, from the generated folder `app/build/generated/bandapps`, never committed). The app then suggests them under Faces & apps and installs or updates them from there (QR codes also from its own screen). A local build has no bundled copy, so it doesn't offer that.
 
 To check a change compiles: `npm ci --ignore-scripts && npx aiot build` inside the app's folder.
 
@@ -52,6 +53,20 @@ Navigate 0.3.0 uses the Halo design: the arrow on a 180 px round plate that turn
 The turn is always Maps' own arrow. Navigate 0.4.0–0.4.2 tried our own bundled turn icons chosen from the instruction text; they were removed in 0.5.0 because reading the text can pick the wrong turn, while Maps' picture can't.
 
 Bundled PNGs must be truecolour with an alpha channel (RGBA). The band draws a palette PNG's transparent pixels black (Navigate 0.4.0 showed black squares behind every icon). `nav/design/render-status-icons.mjs` writes RGBA. The band also seems to keep an image it has drawn by its path, even across a reinstall: after 0.4.1 replaced the palette PNGs, the start icon (seen under 0.4.0) still had its black box while new ones were fine. So when bundled images change, move them to a new path (0.4.2 renamed `icons/` to `status/`).
+
+### QR codes' messages
+
+| Direction | `t` | Fields |
+|---|---|---|
+| band → phone | `hello` | App opened (`v` 1, the protocol version); answered with `welcome`, then `list` |
+| phone → band | `list` | `c`: the whole list in order, at most 30 `{i id, n name, r revision}`. The band keeps it as its index, deletes saved codes whose id isn't in it, and asks for the rest with `need`. A rename only changes `n`, so it never makes the band refetch |
+| band → phone | `need` | `i`: ids the band has no code for, or an older revision of. Asked again 4 s later for those still missing, at most 3 times per `list`; also when a code that should be saved turns out to be missing as it's opened |
+| phone → band | `code` | `i`, `r`; `k` `m` (2D matrix, square modules) or `b` (1D barcode, turned so the bars run across: `w` 1, one row per module); `w` × `h` modules; `g` the bitmap, `h` rows of ceil(`w`/4) hex digits, most significant bit leftmost, 1 = dark, rows run together; `x` (optional) the text under a barcode. For `m` the phone includes the quiet zone; for `b` the band adds it above and below |
+| phone → band | `show` | `i`: open that code now (sent after the phone opens the app from "Show on band"); if its `code` hasn't come yet it shows "Getting it from your phone…" until it does |
+
+The band saves the index as `idx`, each code as `c.<id>` (the `code` message's fields as JSON) and `have`, `{id: revision}` of the codes it has saved, in `@system.storage`. Without storage it works from what the phone sends while it's open. Names and contents are only shown, never sent back.
+
+Codes are drawn like Navigate's arrow: black blocks on a white panel, one per run of dark modules, a run identical to the one in the row above merged into it. 2D codes get floor(200 / `w`) px modules; barcodes 180 px bars, floor(308 / `h`) px each. A random-looking QR needs about 100 blocks at version 3 (29 modules with the quiet zone) and about 770 at version 10 (65), so the phone keeps codes small: it refuses a 2D code whose modules would be under 4 px (anything bigger than a version 7 QR code, 45 modules) and a barcode whose bars would be under 2 px (more than 154 modules). It encodes QR codes at the lowest error correction, which gives the biggest modules.
 
 ### Google Maps' notification
 

@@ -333,26 +333,3 @@ private fun sportName(code: Int): String = SportCodes.byCode(code)?.name ?: stri
 // ------------------------------------------------------------------ shared
 
 /** The ⋮⋮ handle: drag it to move the row (or long-press anywhere on the row). Screen readers get Move up / Move down. */
-@Composable
-private fun DragHandle(name: String, r: ReorderRow) {
-    val up = stringResource(R.string.bandsettings_layout_move_up, name)
-    val down = stringResource(R.string.bandsettings_layout_move_down, name)
-    Box(
-        r.handle
-            .size(40.dp)
-            .semantics {
-                customActions = listOfNotNull(
-                    r.moveUp?.let { f -> CustomAccessibilityAction(up) { f(); true } },
-                    r.moveDown?.let { f -> CustomAccessibilityAction(down) { f(); true } },
-                )
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_drag_indicator),
-            null,
-            Modifier.size(22.dp),
-            tint = if (r.dragging) Omb.colors.primary else Omb.colors.textSecondary,
-        )
-    }
-}

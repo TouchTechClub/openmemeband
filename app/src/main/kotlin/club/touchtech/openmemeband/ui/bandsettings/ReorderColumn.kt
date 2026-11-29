@@ -1,6 +1,15 @@
 package club.touchtech.openmemeband.ui.bandsettings
 
 import androidx.compose.foundation.background
+import club.touchtech.openmemeband.R
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
@@ -237,5 +246,30 @@ internal fun <T> ReorderColumn(
                 }
             }
         }
+    }
+}
+
+/** A row's drag handle, with Move up / Move down for accessibility. */
+@Composable
+internal fun DragHandle(name: String, r: ReorderRow) {
+    val up = stringResource(R.string.bandsettings_layout_move_up, name)
+    val down = stringResource(R.string.bandsettings_layout_move_down, name)
+    Box(
+        r.handle
+            .size(40.dp)
+            .semantics {
+                customActions = listOfNotNull(
+                    r.moveUp?.let { f -> CustomAccessibilityAction(up) { f(); true } },
+                    r.moveDown?.let { f -> CustomAccessibilityAction(down) { f(); true } },
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_drag_indicator),
+            null,
+            Modifier.size(22.dp),
+            tint = if (r.dragging) Omb.colors.primary else Omb.colors.textSecondary,
+        )
     }
 }

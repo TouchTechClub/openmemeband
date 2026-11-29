@@ -18,12 +18,19 @@ object BundledApps {
     /** Navigate (bandapp/nav). */
     const val NAV_ASSET = "bandapps/omb-nav.rpk"
 
-    @Volatile private var nav: Result<BundledApp?>? = null
+    /** QR codes (bandapp/qr). */
+    const val QR_ASSET = "bandapps/omb-qr.rpk"
+
+    private val loaded = java.util.concurrent.ConcurrentHashMap<String, Result<BundledApp?>>()
 
     /** The bundled Navigate, or null when this build has none. Reads the asset once; call off the main thread. */
-    fun nav(context: Context): BundledApp? = (nav ?: synchronized(this) {
-        nav ?: runCatching { load(context, NAV_ASSET) }.also { nav = it }
-    }).getOrNull()
+    fun nav(context: Context): BundledApp? = get(context, NAV_ASSET)
+
+    /** The bundled QR codes app, or null when this build has none. Call off the main thread. */
+    fun qr(context: Context): BundledApp? = get(context, QR_ASSET)
+
+    private fun get(context: Context, asset: String): BundledApp? =
+        loaded.getOrPut(asset) { runCatching { load(context, asset) } }.getOrNull()
 
     private fun load(context: Context, asset: String): BundledApp? {
         val data = try {

@@ -87,6 +87,24 @@
             </intent-filter>
         </activity>
 
+        <!-- Share a ticket screenshot or a link from another app to keep it for the QR codes band app. -->
+        <activity-alias
+            android:name=".AddQrCode"
+            android:exported="true"
+            android:label="@string/qrc_share_label"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Health Connect asks apps to explain what they do with health data. -->
         <activity
             android:name=".ui.health.HealthPrivacyActivity"

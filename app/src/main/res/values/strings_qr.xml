@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">QR codes</string>
+    <string name="qrc_row_empty">Tickets, payment codes and Wi-Fi on your wrist</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d code</item>
+        <item quantity="other">%1$d codes</item>
+    </plurals>
+    <string name="qrc_app_desc">Show tickets, payment codes and Wi-Fi from your wrist</string>
+    <string name="qrc_app_open">Your codes · Manage</string>
+
+    <string name="qrc_install_title">Put QR codes on your band</string>
+    <string name="qrc_install_body">The band keeps a copy of your codes, so they show even when your phone is away.</string>
+    <string name="qrc_install_missing">This build doesn\'t carry the band app. Install it from Faces &amp; apps.</string>
+
+    <string name="qrc_empty_title">No codes yet</string>
+    <string name="qrc_empty_body">Add a ticket or payment code from a screenshot, or type a link or text.</string>
+    <string name="qrc_synced_note">Changes reach the band the next time you open QR codes there.</string>
+
+    <string name="qrc_add">Add code</string>
+    <string name="qrc_add_photo">From a photo or screenshot</string>
+    <string name="qrc_add_photo_sub">Reads QR codes and barcodes</string>
+    <string name="qrc_add_text">Text or link</string>
+    <string name="qrc_add_text_sub">Makes a QR code or a barcode</string>
+    <string name="qrc_add_wifi">Wi-Fi network</string>
+    <string name="qrc_add_wifi_sub">Guests scan it to join</string>
+
+    <string name="qrc_reading">Looking for a code…</string>
+    <string name="qrc_none_found">No code found in that picture. Try a sharper or closer one.</string>
+    <string name="qrc_unsupported">This kind of code can\'t be shown on the band.</string>
+    <string name="qrc_too_big">Too much in this code to scan from the band\'s small screen.</string>
+    <string name="qrc_invalid">That can\'t be made into this kind of code.</string>
+    <string name="qrc_full">The band has room for %1$d. Delete one first.</string>
+    <string name="qrc_saved">Saved. It reaches the band next time you open QR codes there.</string>
+    <string name="qrc_deleted">Code deleted</string>
+
+    <string name="qrc_found_title">Code found</string>
+    <string name="qrc_new_title">New code</string>
+    <string name="qrc_wifi_title">Wi-Fi network</string>
+    <string name="qrc_edit_title">Edit code</string>
+    <string name="qrc_field_name">Name on the band</string>
+    <string name="qrc_field_text">Text or link</string>
+    <string name="qrc_field_ssid">Network name</string>
+    <string name="qrc_field_password">Password (empty if open)</string>
+    <string name="qrc_kind_qr">QR code</string>
+    <string name="qrc_kind_barcode">Barcode</string>
+    <string name="qrc_save">Save</string>
+    <string name="qrc_show_on_band">Show on band</string>
+    <string name="qrc_shown">Opening it on the band</string>
+    <string name="qrc_delete_q">Delete “%1$s”? It leaves the band too.</string>
+    <string name="qrc_preview">Code preview</string>
+    <string name="qrc_small_warning">Small on the band\'s screen: hold it close to the scanner.</string>
+
+    <string name="qrc_type_link">Link</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">UPI payment</string>
+    <string name="qrc_type_contact">Contact</string>
+    <string name="qrc_type_email">Email</string>
+    <string name="qrc_type_phone">Phone</string>
+    <string name="qrc_type_text">Text</string>
+    <string name="qrc_type_barcode">Barcode</string>
+
+    <string name="qrc_on_band">On the band</string>
+    <string name="qrc_version">Version</string>
+    <string name="qrc_update">Update to %1$s</string>
+    <string name="qrc_update_sub">This app comes with a newer QR codes</string>
+    <string name="qrc_remove">Remove from band</string>
+    <string name="qrc_remove_sub">Your codes stay here; you can install it again</string>
+    <string name="qrc_remove_q">Remove QR codes from the band? Your codes stay on the phone.</string>
+
+    <string name="qrc_share_label">Add to band QR codes</string>
+</resources>

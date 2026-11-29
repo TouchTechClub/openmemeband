@@ -132,6 +132,7 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     val weather = hub.weather.snapshot
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
+    val qrCodes = hub.qrCodes.codes
 
     /** The last model, firmware and battery seen, kept across restarts (app-wide store). */
     val lastSeen: StateFlow<LastSeen> = application.lastSeen.value
@@ -361,28 +362,35 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     fun refresh() = hub.files.refresh()
 
     private val _bundledNav = MutableStateFlow<BundledApp?>(null)
+    private val _bundledQr = MutableStateFlow<BundledApp?>(null)
 
     /** The Navigate .rpk inside this APK; null until read, and in builds without it. */
     val bundledNav: StateFlow<BundledApp?> = _bundledNav.asStateFlow()
 
+    /** The QR codes .rpk inside this APK; null until read, and in builds without it. */
+    val bundledQr: StateFlow<BundledApp?> = _bundledQr.asStateFlow()
+
     init {
         viewModelScope.launch {
-            _bundledNav.value = withContext(Dispatchers.IO) {
-                BundledApps.nav(application)?.also { app ->
-                    // Navigate's icon is in the APK, so it can show even if it went on the band some other way.
-                    val previews = hub.files.previews
-                    if (!previews.hasAppIcon(app.manifest.packageName)) {
-                        runCatching { application.assets.open(app.asset).use { it.readBytes() } }.getOrNull()
-                            ?.let { previews.saveAppIcon(app.manifest.packageName, it) }
-                    }
-                }
+            withContext(Dispatchers.IO) {
+                _bundledNav.value = BundledApps.nav(application)?.also { keepIcon(it) }
+                _bundledQr.value = BundledApps.qr(application)?.also { keepIcon(it) }
             }
         }
     }
 
-    /** Installs (or updates) the bundled Navigate through the same path as a picked .rpk. */
-    fun installBundledNav() {
-        val app = _bundledNav.value ?: return
+    /** Our apps' icons are in the APK, so they can show even if the app went on the band some other way. */
+    private fun keepIcon(app: BundledApp) {
+        val previews = hub.files.previews
+        if (!previews.hasAppIcon(app.manifest.packageName)) {
+            runCatching { getApplication<Application>().assets.open(app.asset).use { it.readBytes() } }.getOrNull()
+                ?.let { previews.saveAppIcon(app.manifest.packageName, it) }
+        }
+    }
+
+    /** Installs (or updates) one of the apps bundled in this APK, through the same path as a picked .rpk. */
+    fun installBundled(app: BundledApp?) {
+        app ?: return
         if (job.value is FileJob.Working) return
         val context = getApplication<Application>()
         viewModelScope.launch {

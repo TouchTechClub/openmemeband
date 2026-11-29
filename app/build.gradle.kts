@@ -11,8 +11,8 @@ android {
         applicationId = "club.touchtech.openmemeband"
         minSdk = 29
         targetSdk = 37
-        versionCode = 43
-        versionName = "0.0.16-alpha3"
+        versionCode = 44
+        versionName = "0.0.17-alpha1"
     }
 
     signingConfigs {
@@ -69,4 +69,5 @@ dependencies {
     implementation(libs.health.connect)
     // Reads the password-protected Mi Fitness export (ZipCrypto or AES). Apache-2.0.
     implementation(libs.zip4j)
+    implementation(libs.zxing.core)
 }

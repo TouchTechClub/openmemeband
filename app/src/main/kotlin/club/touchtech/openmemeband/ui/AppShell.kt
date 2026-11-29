@@ -56,6 +56,9 @@ import club.touchtech.openmemeband.ui.alerts.QuickRepliesScreen
 import club.touchtech.openmemeband.ui.band.AlarmsScreen
 import club.touchtech.openmemeband.ui.band.BandTab
 import club.touchtech.openmemeband.ui.band.FacesAppsScreen
+import club.touchtech.openmemeband.ui.band.QrCodesScreen
+import club.touchtech.openmemeband.SharedToApp
+import androidx.compose.runtime.collectAsState
 import club.touchtech.openmemeband.ui.band.TasksScreen
 import club.touchtech.openmemeband.ui.band.WorldClocksScreen
 import club.touchtech.openmemeband.ui.bandsettings.BandLayoutScreen
@@ -107,6 +110,14 @@ fun AppShell(startOnSetup: Boolean) {
     val snackbar = remember { SnackbarHostState() }
     val saveable = rememberSaveableStateHolder()
     SnackbarBridge(snackbar)
+    // Shared from another app: open QR codes, which takes the picture or text.
+    val shared by SharedToApp.pending.collectAsState()
+    LaunchedEffect(shared, navigator.setupRoot) {
+        if (shared != null && !navigator.setupRoot && navigator.top != Route.QrCodes) {
+            navigator.select(Tab.BAND)
+            navigator.push(Route.QrCodes)
+        }
+    }
     BackHandler(enabled = navigator.stack.isNotEmpty()) { navigator.back() }
 
     CompositionLocalProvider(LocalNav provides navigator, LocalSnackbar provides snackbar) {
@@ -172,6 +183,7 @@ private fun RouteScreen(route: Route) {
         Route.WorldClocks -> WorldClocksScreen()
         Route.FacesApps -> FacesAppsScreen()
         Route.Navigation -> NavigationScreen()
+        Route.QrCodes -> QrCodesScreen()
         Route.DisplayLock -> DisplayLockScreen()
         Route.BandLayout -> BandLayoutScreen()
         Route.WeatherMusic -> WeatherMusicScreen()
