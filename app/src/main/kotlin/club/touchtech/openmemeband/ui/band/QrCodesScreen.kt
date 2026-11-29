@@ -439,11 +439,13 @@ private fun TypeLine(text: String, format: String) {
 private fun FoundSheet(draft: CodeDraft, vm: QrCodesViewModel, onDone: () -> Unit) {
     val c = Omb.colors
     var name by remember { mutableStateOf(suggestedName(draft.text, draft.format)) }
-    val preview = remember(draft) { CodeImages.encode(draft.text, draft.format).getOrNull() }
+    var showPreview by remember { mutableStateOf(false) }
+    val preview = remember(draft, showPreview) { if (showPreview) CodeImages.encode(draft.text, draft.format).getOrNull() else null }
     OmbSheet(onDone) {
         Text(stringResource(R.string.qrc_found_title), style = BandType.sheetTitle, color = c.text)
-        preview?.let { PreviewPanel(it) }
         TypeLine(draft.text, draft.format)
+        PreviewToggle(showPreview) { showPreview = it }
+        preview?.let { PreviewPanel(it) }
         CodeField(stringResource(R.string.qrc_field_name), name, { name = it.take(BandCodes.NAME_MAX) }, capitalization = KeyboardCapitalization.Sentences)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Spacer(Modifier.weight(1f))

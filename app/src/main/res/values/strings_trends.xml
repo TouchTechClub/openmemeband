@@ -96,6 +96,8 @@
     <string name="sleep_last_night">Last night</string>
     <string name="sleep_night_of">%1$s night → %2$s</string>
     <string name="sleep_night_of_dated">%1$s night → %2$s · %3$s</string>
+    <string name="sleep_naps">Naps</string>
+    <string name="sleep_nap">Nap</string>
     <string name="sleep_nap_on">Nap · %1$s</string>
     <string name="sleep_short_of_goal">%1$s short of your %2$d h goal</string>
     <string name="sleep_over_goal">%1$s over your %2$d h goal</string>

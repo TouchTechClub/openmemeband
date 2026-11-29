@@ -109,6 +109,7 @@ class MapsNavigation(
         val next = Step(parsed.first, parsed.second, parsed.third, progress, ic?.key ?: icon?.key)
         updates++
         val starting = navKey == null
+        if (starting) logProgressBar(e, n.actions?.size ?: 0)
         navKey = sbn.key
         if (next == step) return true
         step = next
@@ -141,14 +142,31 @@ class MapsNavigation(
     override fun onConnected() {
         iconSentKey = null
         lastSentJson = null
+        sendClock()
         sendNow()
+    }
+
+    /**
+     * The phone's UTC offset and 12/24-hour setting, so Navigate's clock matches the phone's
+     * without relying on the band app's own time zone.
+     */
+    private fun sendClock() {
+        val offsetMin = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000
+        val h24 = android.text.format.DateFormat.is24HourFormat(context)
+        link.send(NAV_APP, JSONObject().put("t", "clock").put("o", offsetMin).put("h24", h24).toString())
     }
 
     override fun onMessage(payload: ByteArray) {
         // Navigate only sends its own state, never the directions back.
         val json = runCatching { JSONObject(payload.decodeToString()) }.getOrNull() ?: return
         when (json.optString("t")) {
-            "hello", "need" -> {
+            "hello" -> {
+                iconSentKey = null
+                lastSentJson = null
+                sendClock()
+                sendNow()
+            }
+            "need" -> {
                 iconSentKey = null
                 lastSentJson = null
                 sendNow()
@@ -230,6 +248,32 @@ class MapsNavigation(
     private fun leadingDistance(s: String): Pair<String, String> {
         val m = LEADING_DISTANCE.find(s) ?: return "" to s
         return m.value.trim().trimEnd('·', '-', '–', ',').trim() to s.substring(m.range.last + 1).trim()
+    }
+
+    /**
+     * Once per trip: the shape of the live update's progress bar (Android 16 ProgressStyle), to
+     * learn what Maps puts there. Only numbers: how many segments and points, their lengths,
+     * positions and colours. Never places or text.
+     */
+    private fun logProgressBar(e: android.os.Bundle, actions: Int) {
+        fun describe(key: String): String {
+            @Suppress("DEPRECATION")
+            val list = e.get(key) as? List<*> ?: return "none"
+            val items = list.take(12).joinToString(",") { item ->
+                val b = item as? android.os.Bundle ?: return@joinToString "?"
+                b.keySet().sorted().joinToString("/") { k ->
+                    @Suppress("DEPRECATION")
+                    when (val v = b.get(k)) {
+                        is Int -> if (k.contains("color", ignoreCase = true)) "$k=#" + Integer.toHexString(v) else "$k=$v"
+                        is Number, is Boolean -> "$k=$v"
+                        else -> k
+                    }
+                }
+            }
+            return "${list.size} [$items]"
+        }
+        val max = e.getInt(Notification.EXTRA_PROGRESS_MAX, 0)
+        LogBook.i("Maps progress bar: max $max, segments ${describe("android.progressSegments")}, points ${describe("android.progressPoints")}, tracker icon ${e.containsKey("android.progressTrackerIcon")}, $actions actions")
     }
 
     /** Once per kind of Maps notification: its fields and their types, never values or text. */

@@ -89,8 +89,9 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
- * Sleep, one night per page: swipe or use the arrows for the sleeps before and after; the
- * "Last night" chip jumps back to the latest. It opens on the latest sleep.
+ * Sleep, one day per page: the night you woke up from, with that day's naps as small cards under
+ * it. Swipe or use the arrows for the days before and after; the "Last night" chip jumps back to
+ * the latest. It opens on the latest. A day with naps but no night opens on its first nap.
  */
 @Composable
 fun SleepScreen() {
@@ -113,8 +114,9 @@ fun SleepScreen() {
             if (all != null) SleepPage(rememberLazyListState()) { item(key = "empty") { EmptySleep() } }
             return@Column
         }
-        // Oldest first, so the latest is the last page and older nights sit to the left.
-        val pages = remember(all) { all.reversed() }
+        // Oldest first, so the latest is the last page and older days sit to the left.
+        val days = remember(all) { sleepDays(all) }
+        val pages = remember(days) { days.map { it.main } }
         val scores = remember(all) {
             val sessions = all.map { it.session }
             all.associate { it.session.start to SleepScores.of(it.session, it.stages, sessions) }
@@ -152,6 +154,63 @@ fun SleepScreen() {
                 item(key = "stageTiles") { StageTiles(night) }
                 val s = night.session
                 if (s.avgHr != null || s.avgSpo2 != null) item(key = "vitals") { Vitals(s) }
+                val naps = days[page].naps
+                if (naps.isNotEmpty()) item(key = "naps") { NapCards(naps) }
+            }
+        }
+    }
+}
+
+/** One page: the day's main sleep and its naps, earliest first. */
+private class SleepDay(val main: SleepNight, val naps: List<SleepNight>)
+
+/**
+ * Groups sleeps by the day you woke up: a night belongs to the morning it ended, a nap to the day
+ * it began. Each night is a page and takes that day's naps; a day with only naps is a page of its
+ * own, led by its first nap. Oldest first.
+ */
+private fun sleepDays(all: List<SleepNight>): List<SleepDay> {
+    val (naps, nights) = all.partition { it.session.nap }
+    val napsByDay = naps.groupBy { zoned(it.session.start).toLocalDate() }
+    // The last night that ended on each day takes the naps (two "nights" in a day are rare).
+    val takers = nights.groupBy { zoned(it.session.end).toLocalDate() }.mapValues { (_, n) -> n.maxBy { it.session.end } }
+    val days = nights.map { n ->
+        val day = zoned(n.session.end).toLocalDate()
+        SleepDay(n, if (takers[day] === n) napsByDay[day].orEmpty().sortedBy { it.session.start } else emptyList())
+    } + napsByDay.filterKeys { it !in takers }.values.map { list ->
+        val sorted = list.sortedBy { it.session.start }
+        SleepDay(sorted.first(), sorted.drop(1))
+    }
+    return days.sortedBy { it.main.session.start }
+}
+
+/** The day's naps as small cards: when, and how long asleep. */
+@Composable
+private fun NapCards(naps: List<SleepNight>) {
+    val c = Omb.colors
+    val locale = uiLocale()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.sleep_naps).uppercase(),
+            style = Omb.text.eyebrow,
+            color = c.primary,
+            modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+        )
+        naps.forEach { nap ->
+            val s = nap.session
+            Row(
+                Modifier.fillMaxWidth().clip(OmbShapes.group).background(c.surfaceContainer).padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.ic_bedtime), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.sleep_nap), style = Omb.text.rowTitle, color = c.text)
+                    Text("${clock(s.start, locale)} → ${clock(s.end, locale)}", style = Omb.text.rowSub, color = c.textSecondary)
+                }
+                Text(hm(s.asleepMin), style = Omb.text.cardTitle.copy(fontSize = 18.sp), color = c.text)
             }
         }
     }

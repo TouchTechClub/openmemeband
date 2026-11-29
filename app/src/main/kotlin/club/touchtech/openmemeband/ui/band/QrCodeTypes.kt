@@ -31,10 +31,9 @@ import club.touchtech.openmemeband.ui.theme.Omb
 import java.net.URI
 import java.net.URLDecoder
 
-/** What a saved code holds, for its badge; the first five are the kinds you can make. */
+/** What a saved code holds, for its badge; the first four are the kinds you can make. */
 internal enum class CodeType(@DrawableRes val icon: Int, @StringRes val label: Int) {
     LINK(R.drawable.ic_link, R.string.qrc_type_link),
-    APP_LINK(R.drawable.ic_open_in_new, R.string.qrc_type_app),
     TEXT(R.drawable.ic_edit, R.string.qrc_type_text),
     WIFI(R.drawable.ic_wifi, R.string.qrc_type_wifi),
     BARCODE(R.drawable.ic_credit_card, R.string.qrc_type_barcode),
@@ -46,10 +45,9 @@ internal enum class CodeType(@DrawableRes val icon: Int, @StringRes val label: I
 
     companion object {
         /** The kinds the add sheet makes, in its order. */
-        val makeable = listOf(LINK, APP_LINK, TEXT, WIFI, BARCODE)
+        val makeable = listOf(LINK, TEXT, WIFI, BARCODE)
 
         private val MATRIX = setOf("QR_CODE", "AZTEC", "DATA_MATRIX")
-        private val APP_SCHEME = Regex("^([a-zA-Z][a-zA-Z0-9+.\\-]*)://\\S+$")
 
         fun of(text: String, format: String): CodeType {
             if (format !in MATRIX) return BARCODE
@@ -61,18 +59,8 @@ internal enum class CodeType(@DrawableRes val icon: Int, @StringRes val label: I
                 lower.startsWith("begin:vcard") || lower.startsWith("mecard:") -> CONTACT
                 lower.startsWith("mailto:") -> EMAIL
                 lower.startsWith("tel:") -> PHONE
-                isAppLink(text) -> APP_LINK
                 else -> TEXT
             }
-        }
-
-        /** A link that opens an app: its own scheme (myapp://home), or an Android `intent:` link. */
-        fun isAppLink(text: String): Boolean {
-            val t = text.trim()
-            if (t.isEmpty() || t.any { it.isWhitespace() }) return false
-            if (t.startsWith("intent:", ignoreCase = true)) return true
-            val scheme = APP_SCHEME.find(t)?.groupValues?.get(1)?.lowercase() ?: return false
-            return scheme != "http" && scheme != "https"
         }
     }
 }
@@ -85,18 +73,14 @@ internal fun codeDetail(type: CodeType, text: String): String? = when (type) {
     CodeType.EMAIL -> text.drop(7).substringBefore('?')
     CodeType.PHONE -> text.drop(4)
     CodeType.CONTACT -> null
-    CodeType.APP_LINK, CodeType.BARCODE -> text.trim().take(60)
+    CodeType.BARCODE -> text.trim().take(60)
     CodeType.TEXT -> text.lineSequence().firstOrNull()?.take(60)
 }
 
 /** A name to start from: the payee, the network, the site, the app, or the start of the text. */
 internal fun suggestedName(text: String, format: String): String {
     val type = CodeType.of(text, format)
-    val base = when (type) {
-        CodeType.APP_LINK -> text.trim().substringBefore("://").substringBefore(':').replaceFirstChar { it.uppercase() }
-        else -> codeDetail(type, text) ?: text
-    }
-    return base.trim().take(BandCodes.NAME_MAX)
+    return (codeDetail(type, text) ?: text).trim().take(BandCodes.NAME_MAX)
 }
 
 /** The payee's name in a UPI payment link (`pn=`). */
@@ -109,7 +93,6 @@ private fun typeColours(type: CodeType): Pair<Color, Color> {
     val c = Omb.colors
     return when (type) {
         CodeType.LINK, CodeType.EMAIL, CodeType.PHONE, CodeType.CONTACT -> c.primaryContainer to c.onPrimaryContainer
-        CodeType.APP_LINK -> c.sunContainer to c.onSunContainer
         CodeType.WIFI -> c.mintContainer to c.onMintContainer
         CodeType.BARCODE, CodeType.UPI -> c.roseContainer to c.onRoseContainer
         CodeType.TEXT -> c.surfaceContainer to c.text

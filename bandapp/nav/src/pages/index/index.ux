@@ -1,6 +1,8 @@
 <template>
   <!-- Halo design. -->
   <div class="page">
+    <!-- The time, in the narrow top of the pill. -->
+    <text class="clock">{{ clock }}</text>
     <div class="column">
       <!-- Directions: the arrow on a round plate that lights up close to the turn. -->
       <div if="{{ state === 'step' }}" class="plate" style="background-color: {{ close ? accent : plateColor }};">
@@ -68,7 +70,18 @@
   width: 212px;
   flex-direction: column;
   align-items: center;
-  padding: 16px 14px 0px 14px;
+  padding: 36px 14px 0px 14px;
+}
+.clock {
+  position: absolute;
+  left: 0px;
+  top: 8px;
+  width: 212px;
+  height: 24px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #d6d6d6;
+  text-align: center;
 }
 .plate {
   width: 180px;
@@ -321,6 +334,7 @@ const DIMMED = '#5c5c5c'
 const CELL = 4
 const SIZE = 32
 const CLOSE_AFTER_END_MS = 8000
+const CLOCK_EVERY_MS = 5000
 
 // Where the 15 progress dots sit along the bottom end of the pill.
 const DOTS = [[18, 410], [20, 429], [26, 446], [36, 462], [50, 476], [66, 486], [83, 492], [102, 494],
@@ -331,6 +345,26 @@ let lastKey = null
 let screenKept = false
 let closeTimer = null
 let progress = -1
+let clockTimer = null
+// From the phone ('clock'): its UTC offset and 12/24-hour setting. Until then, the band's own zone.
+let offsetMin = null
+let h24 = true
+
+// "14:05", or "2:05" in 12-hour time.
+function clockText() {
+  const now = new Date()
+  let h, m
+  if (offsetMin === null) {
+    h = now.getHours()
+    m = now.getMinutes()
+  } else {
+    const local = new Date(now.getTime() + offsetMin * 60000)
+    h = local.getUTCHours()
+    m = local.getUTCMinutes()
+  }
+  if (!h24) h = h % 12 === 0 ? 12 : h % 12
+  return (h24 && h < 10 ? '0' + h : String(h)) + ':' + (m < 10 ? '0' + m : String(m))
+}
 
 function gridRuns(g) {
   const rows = []
@@ -389,11 +423,19 @@ export default {
     instrClass: 'instr',
     arrival: '',
     lastInstr: '',
+    clock: clockText(),
     dots: dotsFor(0, ACCENT)
   },
 
   onInit() {
     this.openLink()
+    this.tickClock()
+    clockTimer = setInterval(() => this.tickClock(), CLOCK_EVERY_MS)
+  },
+
+  tickClock() {
+    const t = clockText()
+    if (this.clock !== t) this.clock = t
   },
 
   onShow() {
@@ -401,6 +443,7 @@ export default {
   },
 
   onDestroy() {
+    if (clockTimer) clearInterval(clockTimer)
     this.keepOn(false)
     if (closeTimer) clearTimeout(closeTimer)
     if (link) link.stop()
@@ -440,6 +483,11 @@ export default {
     if (msg.t === 'nav') this.showStep(msg)
     else if (msg.t === 'end') this.showEnd()
     else if (msg.t === 'idle') this.showIdle()
+    else if (msg.t === 'clock') {
+      if (typeof msg.o === 'number') offsetMin = msg.o
+      h24 = msg.h24 !== false
+      this.tickClock()
+    }
   },
 
   showStep(m) {

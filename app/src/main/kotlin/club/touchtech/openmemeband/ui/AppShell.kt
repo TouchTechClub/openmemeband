@@ -88,6 +88,9 @@ import club.touchtech.openmemeband.ui.workouts.WorkoutsTab
 /** Shows a short message at the bottom of the app (the designs' snackbar). */
 val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("No snackbar host") }
 
+/** How many floating action buttons are on screen; while there's one, snackbars sit above it. */
+val LocalFabCount = staticCompositionLocalOf<androidx.compose.runtime.MutableIntState> { error("No FAB counter") }
+
 private val tabs = listOf(
     Triple(Tab.TODAY, R.string.tab_today, R.drawable.ic_nav_today),
     Triple(Tab.TRENDS, R.string.tab_trends, R.drawable.ic_nav_trends),
@@ -108,6 +111,7 @@ fun AppShell(startOnSetup: Boolean) {
         initialised[0] = true
     }
     val snackbar = remember { SnackbarHostState() }
+    val fabs = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val saveable = rememberSaveableStateHolder()
     SnackbarBridge(snackbar)
     // Shared from another app: open QR codes, which takes the picture or text.
@@ -120,7 +124,7 @@ fun AppShell(startOnSetup: Boolean) {
     }
     BackHandler(enabled = navigator.stack.isNotEmpty()) { navigator.back() }
 
-    CompositionLocalProvider(LocalNav provides navigator, LocalSnackbar provides snackbar) {
+    CompositionLocalProvider(LocalNav provides navigator, LocalSnackbar provides snackbar, LocalFabCount provides fabs) {
         Box(Modifier.fillMaxSize().background(Omb.colors.surface)) {
             val top = navigator.top
             // The tab stays composed under a pushed screen, so its scroll position survives Back.
@@ -166,7 +170,16 @@ fun AppShell(startOnSetup: Boolean) {
             }
             SnackbarHost(
                 snackbar,
-                Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(start = 16.dp, end = 16.dp, bottom = if (top == null) 88.dp else 16.dp),
+                Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    // Above the bottom bar on a tab, above the add button where there is one.
+                    bottom = when {
+                        top == null -> 88.dp
+                        fabs.intValue > 0 -> 96.dp
+                        else -> 16.dp
+                    },
+                ),
             ) { OmbSnackbar(it) }
         }
     }

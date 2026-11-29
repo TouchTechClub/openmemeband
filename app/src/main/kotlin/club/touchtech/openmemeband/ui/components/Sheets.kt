@@ -121,15 +121,3 @@ fun PermissionSheet(spec: PermissionSpec, onAllow: () -> Unit, onDismiss: () -> 
     OmbSheet(onDismiss) { PermissionSheetContent(spec, onAllow = onAllow, onLater = onDismiss) }
 }
 
-/** The designs' snackbar: inverse surface, 16 dp corners, action in the inverse primary. */
-@Composable
-fun OmbSnackbar(data: SnackbarData) {
-    Snackbar(
-        snackbarData = data,
-        shape = OmbShapes.small,
-        containerColor = Omb.colors.inverseSurface,
-        contentColor = Omb.colors.inverseOnSurface,
-        actionColor = Omb.colors.inversePrimary,
-        dismissActionContentColor = Omb.colors.inverseOnSurface,
-    )
-}

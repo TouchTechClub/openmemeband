@@ -77,8 +77,9 @@ private fun splitProtocol(text: String): Pair<String, String>? {
 }
 
 /**
- * Make a code: pick its kind (web link, app link, text, Wi-Fi, barcode) and fill in just what
- * that kind needs, or scan one from a picture. [initial] is text shared from another app.
+ * Make a code: pick its kind (web link, text, Wi-Fi, barcode) and fill in just what that kind
+ * needs, or scan one from a picture. [initial] is text shared from another app. The preview is
+ * there on request.
  */
 @Composable
 internal fun AddCodeSheet(initial: String?, vm: QrCodesViewModel, onPicture: () -> Unit, onDone: () -> Unit) {
@@ -88,14 +89,12 @@ internal fun AddCodeSheet(initial: String?, vm: QrCodesViewModel, onPicture: () 
         when {
             t.isEmpty() -> CodeType.LINK
             splitProtocol(t) != null -> CodeType.LINK
-            CodeType.isAppLink(t) -> CodeType.APP_LINK
             else -> CodeType.TEXT
         }
     }
     var type by remember { mutableStateOf(start) }
     var protocol by remember { mutableStateOf(initial?.let(::splitProtocol)?.first ?: PROTOCOLS.first()) }
     var address by remember { mutableStateOf(initial?.let(::splitProtocol)?.second.orEmpty()) }
-    var appLink by remember { mutableStateOf(if (start == CodeType.APP_LINK) initial.orEmpty().trim() else "") }
     var text by remember { mutableStateOf(if (start == CodeType.TEXT) initial.orEmpty() else "") }
     var number by remember { mutableStateOf("") }
     var ssid by remember { mutableStateOf("") }
@@ -105,16 +104,15 @@ internal fun AddCodeSheet(initial: String?, vm: QrCodesViewModel, onPicture: () 
 
     val content = when (type) {
         CodeType.LINK -> address.trim().takeIf { it.isNotEmpty() }?.let { protocol + it }.orEmpty()
-        CodeType.APP_LINK -> appLink.trim()
         CodeType.WIFI -> if (ssid.isBlank()) "" else BandCodes.wifi(ssid.trim(), password)
         CodeType.BARCODE -> number.trim()
         else -> text.trim()
     }
     val format = if (type == CodeType.BARCODE) barcodeFormat(content) else QR
-    val appLinkBad = type == CodeType.APP_LINK && appLink.isNotBlank() && !CodeType.isAppLink(appLink)
     val linkBad = type == CodeType.LINK && address.trim().any { it.isWhitespace() }
-    val ok = content.isNotEmpty() && !appLinkBad && !linkBad
-    val preview = remember(content, format, ok) { if (ok) CodeImages.encode(content, format).getOrNull() else null }
+    val ok = content.isNotEmpty() && !linkBad
+    var showPreview by remember { mutableStateOf(false) }
+    val preview = remember(content, format, ok, showPreview) { if (ok && showPreview) CodeImages.encode(content, format).getOrNull() else null }
     val suggested = if (type == CodeType.WIFI) ssid.trim().take(BandCodes.NAME_MAX) else if (ok) suggestedName(content, format) else ""
     val shownName = if (named) name else suggested
 
@@ -154,15 +152,6 @@ internal fun AddCodeSheet(initial: String?, vm: QrCodesViewModel, onPicture: () 
                 error = if (linkBad) stringResource(R.string.qrc_address_bad) else null,
                 leading = { ProtocolMenu(protocol) { protocol = it } },
             )
-            CodeType.APP_LINK -> CodeField(
-                stringResource(R.string.qrc_field_app),
-                appLink,
-                { appLink = it },
-                placeholder = stringResource(R.string.qrc_app_example),
-                keyboardType = KeyboardType.Uri,
-                hint = stringResource(R.string.qrc_app_hint),
-                error = if (appLinkBad) stringResource(R.string.qrc_app_bad) else null,
-            )
             CodeType.WIFI -> {
                 CodeField(stringResource(R.string.qrc_field_ssid), ssid, { ssid = it })
                 CodeField(stringResource(R.string.qrc_field_password), password, { password = it }, keyboardType = KeyboardType.Password, hint = stringResource(R.string.qrc_password_hint), secret = true)
@@ -181,6 +170,7 @@ internal fun AddCodeSheet(initial: String?, vm: QrCodesViewModel, onPicture: () 
                 capitalization = KeyboardCapitalization.Sentences,
             )
         }
+        if (ok) PreviewToggle(showPreview) { showPreview = it }
         preview?.let { PreviewPanel(it) }
         CodeField(
             stringResource(R.string.qrc_field_name),
@@ -202,6 +192,17 @@ internal fun AddCodeSheet(initial: String?, vm: QrCodesViewModel, onPicture: () 
             )
         }
     }
+}
+
+/** "Show preview" / "Hide preview": the code is checked either way; this is only to look at it. */
+@Composable
+internal fun PreviewToggle(shown: Boolean, onChange: (Boolean) -> Unit) {
+    PillButton(
+        stringResource(if (shown) R.string.qrc_preview_hide else R.string.qrc_preview_show),
+        { onChange(!shown) },
+        style = PillStyle.TEXT,
+        icon = if (shown) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
+    )
 }
 
 /** "https:// ▾": the web link's protocol, with a menu for the others. */

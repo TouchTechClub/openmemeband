@@ -196,6 +196,12 @@ internal fun ListStateCard(title: String, phase: ListPhase, onConnect: () -> Uni
 /** The designs' extended FAB: 56 high, 18 corners, primary, with a shadow. */
 @Composable
 internal fun ExtendedFab(text: String, @DrawableRes icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier, dimmed: Boolean = false) {
+    // Tell the shell, so snackbars show above this button rather than over it.
+    val fabs = club.touchtech.openmemeband.ui.LocalFabCount.current
+    androidx.compose.runtime.DisposableEffect(fabs) {
+        fabs.intValue++
+        onDispose { fabs.intValue-- }
+    }
     val shape = RoundedCornerShape(18.dp)
     Row(
         modifier

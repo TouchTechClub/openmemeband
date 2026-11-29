@@ -37,10 +37,6 @@
     <string name="qrc_address_hint">example.com/page</string>
     <string name="qrc_address_bad">A web address has no spaces.</string>
     <string name="qrc_protocol">Protocol</string>
-    <string name="qrc_field_app">App link</string>
-    <string name="qrc_app_example">myapp://home</string>
-    <string name="qrc_app_hint">A link that opens an app, like myapp://home or intent://…</string>
-    <string name="qrc_app_bad">Start with the app\'s scheme, like myapp://</string>
     <string name="qrc_password_hint">Leave empty for an open network</string>
     <string name="qrc_field_number">Number on the card</string>
     <string name="qrc_number_hint">13 digits make a shop barcode (EAN-13); anything else a Code 128.</string>
@@ -48,6 +44,8 @@
     <string name="qrc_field_text">Text</string>
     <string name="qrc_field_ssid">Network name</string>
     <string name="qrc_field_password">Password</string>
+    <string name="qrc_preview_show">Show preview</string>
+    <string name="qrc_preview_hide">Hide preview</string>
     <string name="qrc_save">Save</string>
     <string name="qrc_show_on_band">Show on band</string>
     <string name="qrc_shown">Opening it on the band</string>
@@ -56,7 +54,6 @@
     <string name="qrc_small_warning">Small on the band\'s screen: hold it close to the scanner.</string>
 
     <string name="qrc_type_link">Web link</string>
-    <string name="qrc_type_app">App link</string>
     <string name="qrc_type_wifi">Wi-Fi</string>
     <string name="qrc_type_upi">UPI payment</string>
     <string name="qrc_type_contact">Contact</string>
