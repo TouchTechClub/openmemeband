@@ -32,6 +32,7 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
     fun start() {
         syncer.start()
         syncer.backfillOnce()
+        syncer.hrvBackfillOnce()
         gps.start()
         scope.launch {
             while (true) {

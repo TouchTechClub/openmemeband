@@ -1,9 +1,12 @@
 package club.touchtech.openmemeband.health
 
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.ActivityFile
 import club.touchtech.openmemeband.protocol.activity.ActivityKind
+import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Parsed
 import club.touchtech.openmemeband.protocol.activity.SleepParsers
+import club.touchtech.openmemeband.protocol.activity.SleepSession
 import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
 import club.touchtech.openmemeband.protocol.activity.WorkoutSummary
 
@@ -30,7 +33,26 @@ internal object SleepIngest {
                 file.id.key(),
             )
         }
+        hrv(store, file, parsed.value)
         return parsed
+    }
+
+    /**
+     * Computes and stores the nightly HRV of each main sleep (not naps) from the file's RR intervals.
+     * Logs counts only, never the value. Returns how many nights got a value.
+     */
+    fun hrv(store: HealthStore, file: ActivityFile, sessions: List<SleepSession>): Int = runCatching {
+        val rr = SleepParsers.rrIntervals(file)?.takeIf { it.size > 0 } ?: return@runCatching 0
+        sessions.filter { !it.nap }.count { s ->
+            val night = NightlyHrv.compute(rr, s.start, s.end, s.segments)
+            LogBook.i("HRV: night beats ${night.beats} of ${rr.size}, clean ${night.clean}; windows ${night.windows} used ${night.used}")
+            val value = night.rmssdMs ?: return@count false
+            store.putHrv(HealthStore.Hrv(s.start, s.end, s.zoneOffsetSeconds, value, night.windows, night.used), file.id.key())
+            true
+        }
+    }.getOrElse {
+        LogBook.w("HRV: computing failed", it)
+        0
     }
 }
 

@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.SectionTitle
@@ -75,12 +76,13 @@ private fun Training.Vo2Rating.label(): Int = when (this) {
 
 // ------------------------------------------------------------------ Section
 
-/** The Training section: load, Vitality, then recovery and VO₂ max side by side. Each card hides without data. */
+/** The Training section: load, Vitality, overnight HRV, then recovery and VO₂ max side by side. Each card hides without data. */
 internal fun LazyListScope.trainingSection(t: Trends, training: TrainingPage) {
     if (training.isEmpty) return
     item(key = "training_title") { SectionTitle(stringResource(R.string.trends_training)) }
     training.load?.let { load -> item(key = "training_load") { LoadCard(t, training.loadDays, load) } }
     training.vitality?.let { v -> item(key = "training_vitality") { VitalityCard(t, training.vitalityDays, v) } }
+    training.hrv?.let { h -> item(key = "training_hrv") { HrvCard(t, h) } }
     val recovery = training.recovery
     val vo2 = training.vo2
     if (recovery != null || vo2 != null) {
@@ -178,6 +180,63 @@ private fun VitalityCard(t: Trends, days: List<Int?>, v: VitalitySnapshot) {
         if (v.low != null || v.medium != null || v.high != null) {
             Meta(stringResource(R.string.trends_vitality_split, v.low ?: 0, v.medium ?: 0, v.high ?: 0), on)
         }
+    }
+}
+
+@Composable
+private fun HrvCard(t: Trends, h: HrvSnapshot) {
+    val c = Omb.colors
+    val locale = uiLocale()
+    val week = t.range == TrendRange.WEEK
+    val max = (h.days.filterNotNull().maxOrNull() ?: 0).coerceAtLeast(1).toFloat()
+    Card(c.surfaceContainer, shape = corners(64.dp, 32.dp, 32.dp, 32.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                TileTitle(R.drawable.ic_monitor_heart, stringResource(R.string.trends_hrv_title), iconTint = c.primary, labelColor = c.text)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(h.last.toString(), style = tileFigure, color = c.text, modifier = Modifier.alignByBaseline())
+                    Text(
+                        stringResource(R.string.trends_hrv_unit),
+                        style = Omb.text.meta.copy(fontWeight = FontWeight.Bold),
+                        color = c.textSecondary,
+                        modifier = Modifier.alignByBaseline(),
+                    )
+                }
+            }
+            when (h.position) {
+                NightlyHrv.Position.WITHIN -> LevelChip(stringResource(R.string.trends_hrv_within), c.primaryContainer, c.onPrimaryContainer)
+                NightlyHrv.Position.BELOW -> LevelChip(stringResource(R.string.trends_hrv_below), c.roseContainer, c.onRoseContainer)
+                NightlyHrv.Position.ABOVE -> LevelChip(stringResource(R.string.trends_hrv_above), c.mintContainer, c.onMintContainer)
+                null -> Unit
+            }
+        }
+        if (h.days.count { it != null } > 1) {
+            DayBars(
+                values = h.days,
+                height = 48.dp,
+                gap = if (week) 6.dp else 2.dp,
+                corner = if (week) 6.dp else 2.dp,
+                scale = { it / max },
+                color = { c.primary },
+                stub = c.primary.copy(alpha = 0.15f),
+            )
+        }
+        val night = if (h.date == LocalDate.now()) {
+            stringResource(R.string.sleep_last_night)
+        } else {
+            stringResource(R.string.trends_hrv_night, dayWord(h.date.minusDays(1), locale))
+        }
+        Meta(night + (h.weekAvg?.let { " · " + stringResource(R.string.trends_hrv_week, it) } ?: ""), c.textSecondary)
+        val b = h.baseline
+        if (b != null) {
+            Meta(stringResource(R.string.trends_hrv_range, Math.round(b.low).toInt(), Math.round(b.high).toInt()), c.textSecondary)
+        } else {
+            Meta(
+                pluralStringResource(R.plurals.trends_hrv_range_pending, h.baselineNights, h.baselineNights, NightlyHrv.MIN_BASELINE_NIGHTS),
+                c.textSecondary,
+            )
+        }
+        Meta(stringResource(R.string.trends_hrv_note), c.textSecondary)
     }
 }
 

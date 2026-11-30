@@ -9,6 +9,7 @@ import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.SleepScores
+import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.ui.health.TrendDay
 import club.touchtech.openmemeband.ui.health.TrendRange
@@ -51,8 +52,9 @@ data class TrainingPage(
     val vitality: VitalitySnapshot? = null,
     val recovery: RecoverySnapshot? = null,
     val vo2: Vo2Snapshot? = null,
+    val hrv: HrvSnapshot? = null,
 ) {
-    val isEmpty: Boolean get() = load == null && vitality == null && recovery == null && vo2 == null
+    val isEmpty: Boolean get() = load == null && vitality == null && recovery == null && vo2 == null && hrv == null
 }
 
 data class LoadSnapshot(val date: LocalDate, val week: Int?, val day: Int?, val level: Int?)
@@ -61,6 +63,25 @@ data class VitalitySnapshot(val date: LocalDate, val total: Int?, val today: Int
 
 /** [asOf] is when the band's copy arrived (Unix s), or null when unknown. */
 data class RecoverySnapshot(val hours: Int, val asOf: Long?)
+
+/**
+ * Overnight HRV (RMSSD, ms) for the newest night in the window, which ended on [date]. [weekAvg]
+ * averages the nights of the 7 days up to it (needs [HRV_WEEK_MIN] of them); [baseline] is the
+ * usual range from the 30 days before it (needs 14 nights), with [position] of this night in it.
+ * [days] is index for index with the window: each day's night, rounded.
+ */
+data class HrvSnapshot(
+    val date: LocalDate,
+    val last: Int,
+    val weekAvg: Int?,
+    val baseline: NightlyHrv.Baseline?,
+    val position: NightlyHrv.Position?,
+    val baselineNights: Int,
+    val days: List<Int?>,
+)
+
+private const val HRV_WEEK_MIN = 3
+private const val HRV_BASELINE_DAYS = 30L
 
 /** [rating] needs a profile with a birthday and sex. */
 data class Vo2Snapshot(val value: Int, val time: Long, val rating: Training.Vo2Rating?)
@@ -128,7 +149,7 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             nights[date]?.maxByOrNull { it.end - it.start }?.let { SleepScores.of(it, store.stages(it.start), sleeps) }
         }
         val previous = (1..range.days).mapNotNull { summary(first.minusDays(it.toLong()))?.restingHr }
-        val training = training(days, summaries, to, zone)
+        val training = training(days, summaries, to, zone).copy(hrv = hrv(days, to, zone))
         return TrendPage(
             trends = Trends(range, end, trendDays),
             workouts = days.map { perDayWorkouts[it] ?: 0 },
@@ -158,6 +179,27 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             vitality = vitality,
             recovery = recovery,
             vo2 = vo2,
+        )
+    }
+
+    private fun hrv(days: List<LocalDate>, to: Long, zone: ZoneId): HrvSnapshot? {
+        val first = days.first()
+        val since = first.minusDays(HRV_BASELINE_DAYS + 1).atStartOfDay(zone).toEpochSecond()
+        // One value per morning: the last night that ended that day.
+        val byDay = store.hrv(since, to).associate { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() to it.rmssd }
+        val date = days.lastOrNull { it in byDay } ?: return null
+        val last = byDay.getValue(date)
+        val week = byDay.filterKeys { it in date.minusDays(6)..date }.values
+        val before = byDay.filterKeys { it >= date.minusDays(HRV_BASELINE_DAYS) && it < date }.values.toList()
+        val baseline = NightlyHrv.baseline(before)
+        return HrvSnapshot(
+            date = date,
+            last = Math.round(last).toInt(),
+            weekAvg = week.takeIf { it.size >= HRV_WEEK_MIN }?.average()?.let { Math.round(it).toInt() },
+            baseline = baseline,
+            position = baseline?.let { NightlyHrv.position(last, it) },
+            baselineNights = before.size,
+            days = days.map { d -> byDay[d]?.let { Math.round(it).toInt() } },
         )
     }
 

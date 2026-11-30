@@ -154,6 +154,7 @@ fun SleepScreen() {
                 item(key = "stageTiles") { StageTiles(night) }
                 val s = night.session
                 if (s.avgHr != null || s.avgSpo2 != null) item(key = "vitals") { Vitals(s) }
+                night.hrv?.let { hrv -> item(key = "hrv") { HrvStat(hrv) } }
                 val naps = days[page].naps
                 if (naps.isNotEmpty()) item(key = "naps") { NapCards(naps) }
             }
@@ -572,6 +573,21 @@ private fun Vitals(s: HealthStore.Sleep) {
             modifier = Modifier.weight(1f),
         )
     }
+}
+
+/** The night's overnight HRV (RMSSD), worked out from the band's beat-to-beat intervals. */
+@Composable
+private fun HrvStat(rmssd: Double) {
+    val c = Omb.colors
+    VitalTile(
+        icon = R.drawable.ic_monitor_heart,
+        value = stringResource(R.string.sleep_hrv_value, Math.round(rmssd).toInt()),
+        label = stringResource(R.string.sleep_hrv),
+        container = c.primaryContainer,
+        content = c.onPrimaryContainer,
+        end = false,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable

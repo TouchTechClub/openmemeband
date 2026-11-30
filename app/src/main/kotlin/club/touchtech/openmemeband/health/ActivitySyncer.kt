@@ -129,6 +129,29 @@ class ActivitySyncer(
         }
     }
 
+    /**
+     * Once after the schema-3 upgrade: computes nightly HRV from the stored all-day sleep files, so
+     * past nights show it without a sync. Sleep rows are left alone. New files get theirs on ingest.
+     */
+    fun hrvBackfillOnce() = scope.launch(Dispatchers.IO) {
+        if (prefs.getInt("hrv_backfill", 0) >= 1) return@launch
+        var files = 0
+        var nights = 0
+        val result = runCatching {
+            store.allDaySleepRawFiles().forEach { file ->
+                val sessions = runCatching { SleepParsers.parse(file)?.value }.getOrNull() ?: return@forEach
+                files++
+                nights += SleepIngest.hrv(store, file, sessions)
+            }
+        }
+        result.onFailure { LogBook.w("Activity: HRV backfill failed", it) }
+        if (result.isSuccess) {
+            prefs.edit { putInt("hrv_backfill", 1) }
+            LogBook.i("Activity: HRV backfill: $files sleep files, $nights nights")
+            store.notifyChanged()
+        }
+    }
+
     private suspend fun run(background: Boolean) {
         while (inbox.tryReceive().isSuccess) Unit
         _status.update { it.copy(running = true, step = "Listing files", done = 0, total = 0) }

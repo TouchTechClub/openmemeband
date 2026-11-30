@@ -10,6 +10,7 @@ import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseRoute
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RestingHeartRateRecord
@@ -230,6 +231,13 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                 )
             }
         }
+        if (can(HeartRateVariabilityRmssdRecord::class)) {
+            // One RMSSD per night, timed at the end of the sleep. Health Connect takes 1–200 ms.
+            store.hrv(from, to).forEach { h ->
+                if (h.rmssd !in 1.0..200.0) return@forEach
+                add("HRV", HeartRateVariabilityRmssdRecord(Instant.ofEpochSecond(h.end), offset(h.tz), h.rmssd, meta("hrv-${h.start}")))
+            }
+        }
         val client = client()
         records.chunked(CHUNK).forEach { client.insertRecords(it) }
         return counts
@@ -266,6 +274,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             HealthPermission.getWritePermission(ExerciseSessionRecord::class),
             HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE,
             HealthPermission.getWritePermission(Vo2MaxRecord::class),
+            HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class),
         )
 
         fun permissionContract() = PermissionController.createRequestPermissionResultContract()

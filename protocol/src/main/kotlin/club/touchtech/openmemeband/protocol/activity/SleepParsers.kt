@@ -28,6 +28,25 @@ public data class SleepSession(
     public fun minutes(stage: SleepStage): Int = segments.filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
 }
 
+/**
+ * Beat-to-beat (RR) intervals from the all-day sleep file's 0x01 packets, one entry per beat, oldest
+ * first. Only beats that could be placed in time are included.
+ */
+public class RrIntervals(
+    /** When each beat ended (its interval's end), Unix milliseconds. */
+    public val timesMs: LongArray,
+    /** Each beat's interval in milliseconds (the band sends 10 ms units). */
+    public val intervalsMs: IntArray,
+) {
+    init {
+        require(timesMs.size == intervalsMs.size)
+    }
+
+    public val size: Int get() = intervalsMs.size
+}
+
+private typealias Packet = Triple<Int, Long, ByteArray>
+
 /** Sleep files: docs/protocol/spec-activity-sleep-workouts.md §2. */
 public object SleepParsers {
     public const val SUB_NAP: Int = 2
@@ -139,7 +158,17 @@ public object SleepParsers {
 
     private val MAGIC = byteArrayOf(0xFB.toByte(), 0xFA.toByte(), 0xFC.toByte(), 0xFF.toByte())
 
-    private fun allDay(file: ActivityFile): Parsed<List<SleepSession>>? {
+    /** The parts of an all-day sleep file the parsers use; [packets] are the sleep-algorithm packets (§2.5). */
+    private class AllDay(
+        val finished: Int,
+        val bed: Long,
+        val wake: Long,
+        val series: List<Series>?,
+        val packets: List<Packet>,
+        val notes: List<String>,
+    )
+
+    private fun readAllDay(file: ActivityFile): AllDay? {
         val v = file.id.version
         if (v !in 1..5) return null
         val p = file.payload
@@ -171,13 +200,25 @@ public object SleepParsers {
             notes += "all-day sleep v$v: series layout not recognised"
             packetsAt = indexOf(p, MAGIC, seriesStart)
         }
+        val packets = if (packetsAt >= 0) packets(p, packetsAt) else emptyList()
+        return AllDay(finished, bed, wake, series, packets, notes)
+    }
+
+    private fun allDay(file: ActivityFile): Parsed<List<SleepSession>>? {
+        val v = file.id.version
+        val d = readAllDay(file) ?: return null
+        val series = d.series
+        val notes = d.notes
+        val finished = d.finished
+        val bed = d.bed
+        val wake = d.wake
         val hr = series?.firstOrNull { it.kind == 0 }?.values?.filter { it in 25..230 }
         val spo2 = series?.firstOrNull { it.kind == 1 }?.values?.filter { it in 50..100 }
         val avgHr = hr?.takeIf { it.isNotEmpty() }?.average()?.toInt()
         val avgSpo2 = spo2?.takeIf { it.isNotEmpty() }?.average()?.toInt()
 
         val sessions = ArrayList<SleepSession>()
-        val all = if (packetsAt >= 0) packets(p, packetsAt) else emptyList()
+        val all = d.packets
         if (all.isNotEmpty()) {
             all.forEach { (type, ts, payload) ->
                 if (type != 0x11) return@forEach
@@ -222,13 +263,60 @@ public object SleepParsers {
      * Packet counts per type and, for RR packets (0x01: one u8 per beat, 10 ms units), the number of
      * beats and their summed length in minutes. No intervals or other values (spec-hrv-vo2-load.md §8.2).
      */
-    private fun census(v: Int, packets: List<Triple<Int, Long, ByteArray>>): String {
+    private fun census(v: Int, packets: List<Packet>): String {
         val counts = packets.groupingBy { it.first }.eachCount().toSortedMap()
         val rr = packets.filter { it.first == 0x01 }.map { it.third }
         val beats = rr.sumOf { it.size }
         val minutes = rr.sumOf { b -> b.sumOf { it.toLong() and 0xFF } } * 10 / 60_000
         val types = if (counts.isEmpty()) "none" else counts.entries.joinToString(" ") { "0x%02x:%d".format(it.key, it.value) }
         return "all-day sleep v$v census: packets $types; rr ${if (rr.isEmpty()) "none" else "$beats beats, $minutes min"}"
+    }
+
+    /**
+     * The RR intervals in an all-day sleep file (spec-hrv-vo2-load.md §2.1), or null for other files.
+     * Each 0x01 packet holds one u8 per beat in 10 ms units; its header time (nanoseconds) marks about
+     * where the group starts. Beat times come from a running clock that adds each interval, resynced
+     * to the header when the two drift apart by more than [RR_RESYNC_MS], so short header jitter
+     * doesn't break up a continuous run of beats. Beats before the first usable header time are dropped.
+     */
+    public fun rrIntervals(file: ActivityFile): RrIntervals? {
+        if (file.id.subtype != SUB_ALL_DAY && file.id.subtype != 7) return null
+        val packets = readAllDay(file)?.packets ?: return null
+        val rr = packets.filter { it.first == 0x01 }
+        val times = LongArray(rr.sumOf { it.third.size })
+        val intervals = IntArray(times.size)
+        var n = 0
+        var clock: Long? = null
+        for ((_, ts, payload) in rr) {
+            val header = epochMillis(ts)
+            if (header != null && (clock == null || kotlin.math.abs(header - clock) > RR_RESYNC_MS)) clock = header
+            var t = clock ?: continue
+            for (b in payload) {
+                val ms = (b.toInt() and 0xFF) * 10
+                t += ms
+                times[n] = t
+                intervals[n] = ms
+                n++
+            }
+            clock = t
+        }
+        return RrIntervals(times.copyOf(n), intervals.copyOf(n))
+    }
+
+    /** Header drift beyond which the running beat clock jumps to the packet time. */
+    public const val RR_RESYNC_MS: Long = 30_000
+
+    /**
+     * A packet time as Unix ms. The spec says nanoseconds for RR packets; the unit is picked by size
+     * (ns, µs, ms or s since 1970) so another firmware's choice still lands on the right day.
+     */
+    internal fun epochMillis(ts: Long): Long? = when {
+        ts <= 0 -> null
+        ts >= 100_000_000_000_000_000L -> ts / 1_000_000
+        ts >= 100_000_000_000_000L -> ts / 1_000
+        ts >= 100_000_000_000L -> ts
+        ts >= 100_000_000L -> ts * 1000
+        else -> null
     }
 
     private fun List<SleepSegment>.minutesOf(stage: SleepStage) = filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
@@ -264,8 +352,8 @@ public object SleepParsers {
     private val MARKERS = setOf(0x02, 0x03, 0x09, 0x0C, 0x0D, 0x0E, 0x0F, 0x12)
 
     /** Reads packets from [from], skipping to the next magic when the bytes in between don't line up. */
-    private fun packets(p: ByteArray, from: Int): List<Triple<Int, Long, ByteArray>> {
-        val out = ArrayList<Triple<Int, Long, ByteArray>>()
+    private fun packets(p: ByteArray, from: Int): List<Packet> {
+        val out = ArrayList<Packet>()
         var at = indexOf(p, MAGIC, from)
         while (at >= 0 && at + 17 <= p.size) {
             val headerLength = Bytes.u8(p, at + 4).coerceAtLeast(17)

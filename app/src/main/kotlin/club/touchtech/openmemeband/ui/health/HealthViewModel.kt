@@ -78,7 +78,8 @@ data class Trends(val range: TrendRange, val end: LocalDate, val days: List<Tren
     fun total(pick: (TrendDay) -> Int?): Int? = days.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
 }
 
-data class SleepNight(val session: HealthStore.Sleep, val stages: List<HealthStore.Stage>)
+/** [hrv] is the night's overnight RMSSD in ms, when one could be worked out (never for naps). */
+data class SleepNight(val session: HealthStore.Sleep, val stages: List<HealthStore.Stage>, val hrv: Double? = null)
 
 class HealthViewModel(application: Application) : AndroidViewModel(application) {
     private val hub = application.features.health
@@ -101,7 +102,9 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
 
     val nights: StateFlow<List<SleepNight>?> = store.changes.map {
         val now = System.currentTimeMillis() / 1000
-        store.sleeps(now - 30 * 86_400L, now + 86_400).map { SleepNight(it, store.stages(it.start)) }
+        store.sleeps(now - 30 * 86_400L, now + 86_400).map {
+            SleepNight(it, store.stages(it.start), if (it.nap) null else store.hrvFor(it.start, it.end))
+        }
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _trendRange = MutableStateFlow(TrendRange.WEEK)

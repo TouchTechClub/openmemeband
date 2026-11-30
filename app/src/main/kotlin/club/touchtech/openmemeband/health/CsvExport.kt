@@ -36,6 +36,7 @@ object CsvExport {
         Table("workout_samples", "workout, ts", "ts", null),
         Table("route", "workout, ts", "ts", null),
         Table("vo2max", "ts", "ts", null),
+        Table("hrv", "start", "start", "tz"),
     )
 
     private val iso = DateTimeFormatter.ISO_OFFSET_DATE_TIME

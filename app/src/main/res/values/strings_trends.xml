@@ -118,6 +118,25 @@
     <!-- "Good for your age" -->
     <string name="trends_vo2_rating">%1$s for your age</string>
     <string name="trends_vo2_measured">Measured %1$s</string>
+    <string name="trends_hrv_title">Overnight HRV</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">Within usual range</string>
+    <string name="trends_hrv_below">Below usual range</string>
+    <string name="trends_hrv_above">Above usual range</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">%1$s night</string>
+    <string name="trends_hrv_week">7-day average %1$d ms</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">Your usual range %1$d–%2$d ms</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="one">%1$d night so far; your usual range shows after %2$d</item>
+        <item quantity="other">%1$d nights so far; your usual range shows after %2$d</item>
+    </plurals>
+    <string name="trends_hrv_note">RMSSD from your wrist pulse while asleep</string>
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">Overnight HRV</string>
 
     <!-- Durations -->
     <string name="trends_dur_hm">%1$dh %2$02dm</string>

@@ -64,6 +64,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 "PRIMARY KEY (workout, ts, source))",
         )
         db.execSQL(VO2_TABLE)
+        db.execSQL(HRV_TABLE)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -72,6 +73,10 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             SUMMARY_V2.split(", ").forEach { db.execSQL("ALTER TABLE summaries ADD COLUMN $it") }
             WORKOUT_V2.split(", ").forEach { db.execSQL("ALTER TABLE workouts ADD COLUMN $it") }
             db.execSQL(VO2_TABLE)
+        }
+        if (oldVersion < 3) {
+            // Nightly HRV computed from the sleep files' RR intervals; ActivitySyncer backfills it from raw files.
+            db.execSQL(HRV_TABLE)
         }
     }
 
@@ -119,6 +124,11 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             "SELECT bytes FROM raw_files ${if (onlyUnparsed) "WHERE parsed != 1" else ""} ORDER BY ts, detail DESC",
             null,
         ).use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+
+    /** Raw all-day sleep files (the ones with RR intervals), oldest first. */
+    fun allDaySleepRawFiles(): List<ActivityFile> =
+        readableDatabase.rawQuery("SELECT bytes FROM raw_files WHERE type = 0 AND subtype = 8 ORDER BY ts", null)
+            .use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
 
     /** Raw daily summaries, workout summaries and all-day sleep files, oldest first, with when each arrived (Unix s). */
     fun trainingRawFiles(): List<Pair<ActivityFile, Long>> =
@@ -274,7 +284,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         null,
     ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
 
-    fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route", "vo2max").associateWith { t ->
+    fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route", "vo2max", "hrv").associateWith { t ->
         readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
     }
 
@@ -561,6 +571,45 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         arrayOf(session.toString()),
     ).use { c -> c.map { Stage(it.getLong(0), it.getLong(1), SleepStage.entries[it.getInt(2)]) } }
 
+    // --- nightly HRV ---
+
+    /**
+     * One night's RMSSD (ms) over the sleep [start]–[end] it was computed for. Kept apart from the
+     * sleep row: a night file can replace the all-day file's session the RR intervals came from.
+     */
+    data class Hrv(val start: Long, val end: Long, val tz: Int, val rmssd: Double, val windows: Int, val used: Int)
+
+    /** Stores a night's HRV, replacing any computed for an overlapping sleep (a re-synced, longer file). */
+    fun putHrv(h: Hrv, file: String) = tx { db ->
+        db.delete("hrv", "start < ? AND end_ts > ?", arrayOf(h.end.toString(), h.start.toString()))
+        db.insert(
+            "hrv",
+            null,
+            ContentValues().apply {
+                put("start", h.start)
+                put("end_ts", h.end)
+                put("tz", h.tz)
+                put("rmssd", h.rmssd)
+                put("windows", h.windows)
+                put("used", h.used)
+                put("file", file)
+            },
+        )
+    }
+
+    /** Nights whose sleep ended in [from, to), oldest first. */
+    fun hrv(from: Long, to: Long): List<Hrv> = readableDatabase.rawQuery(
+        "SELECT start, end_ts, tz, rmssd, windows, used FROM hrv WHERE end_ts >= ? AND end_ts < ? ORDER BY end_ts",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c -> c.map { Hrv(it.getLong(0), it.getLong(1), it.getInt(2), it.getDouble(3), it.getInt(4), it.getInt(5)) } }
+
+    /** The HRV of the night overlapping [start, end) the most, if any. */
+    fun hrvFor(start: Long, end: Long): Double? = readableDatabase.rawQuery(
+        "SELECT start, end_ts, rmssd FROM hrv WHERE start < ? AND end_ts > ?",
+        arrayOf(end.toString(), start.toString()),
+    ).use { c -> c.map { Triple(it.getLong(0), it.getLong(1), it.getDouble(2)) } }
+        .maxByOrNull { (s, e, _) -> minOf(e, end) - maxOf(s, start) }?.third
+
     // --- workouts ---
 
     data class Workout(
@@ -729,7 +778,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     }
 
     fun clearDerived() = tx { db ->
-        listOf("minutes", "summaries", "manual", "sleep", "sleep_stages", "workout_samples").forEach { db.delete(it, null, null) }
+        listOf("minutes", "summaries", "manual", "sleep", "sleep_stages", "workout_samples", "hrv").forEach { db.delete(it, null, null) }
         db.delete("route", "source = 0", null)
         db.execSQL("UPDATE raw_files SET parsed = 0, note = NULL")
     }
@@ -753,7 +802,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     }
 
     companion object {
-        private const val VERSION = 2
+        private const val VERSION = 3
         private const val WORKOUT_COLUMNS = "start, end_ts, tz, sport, file_subtype, duration_s, distance_m, kcal, avg_hr, max_hr, " +
             "min_hr, steps, avg_pace_s, avg_cadence, ascent_m, descent_m, load, effect, phone_gps, vo2_max, vo2_max_level, " +
             "recovery_hours, anaerobic_effect, aerobic_level, anaerobic_level, load_level, vitality_gain"
@@ -768,12 +817,16 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         /** VO₂ max estimates imported from Mi Fitness (band values live on their workouts). */
         private const val VO2_TABLE = "CREATE TABLE IF NOT EXISTS vo2max (ts INTEGER PRIMARY KEY, value INTEGER, level INTEGER)"
 
+        /** Schema 3: nightly HRV, one row per sleep it was computed for (keyed by that sleep's start). */
+        private const val HRV_TABLE = "CREATE TABLE IF NOT EXISTS hrv (start INTEGER PRIMARY KEY, end_ts INTEGER, tz INTEGER, " +
+            "rmssd REAL, windows INTEGER, used INTEGER, file TEXT)"
+
         @Volatile private var instance: HealthStore? = null
 
         /** The `file` value on sleeps and workouts that came from a Mi Fitness export. */
         const val IMPORT_FILE = "mifitness-export"
 
-        val EXPORT_TABLES = setOf("summaries", "minutes", "manual", "sleep", "sleep_stages", "workouts", "workout_samples", "route", "vo2max")
+        val EXPORT_TABLES = setOf("summaries", "minutes", "manual", "sleep", "sleep_stages", "workouts", "workout_samples", "route", "vo2max", "hrv")
 
         fun get(context: Context): HealthStore = instance ?: synchronized(this) {
             instance ?: HealthStore(context.applicationContext).also { instance = it }
