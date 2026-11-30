@@ -194,6 +194,7 @@ const B_MIN_TOP = 52
 const NEED_EVERY_MS = 4000
 const NEED_TRIES = 3
 const STORAGE_WAIT_MS = 1500
+const RAISE_AFTER_MS = 400
 
 // Storage keys: idx = the phone's list, have = {id: rev} of codes saved on the band,
 // c.<id> = one code.
@@ -206,8 +207,10 @@ let index = [] // [{i, n, r}], the phone's order
 let saved = {} // id -> rev of codes saved in storage (persisted as K_HAVE)
 let got = {} // id -> rev of codes on the band this session (saved, or kept in memory)
 let mem = {} // id -> code, for codes storage couldn't keep
-// id -> {code, lay}: saved codes read and laid out at launch, so opening one draws at once.
+// id -> code: saved codes read at launch, so opening one doesn't wait for storage. Only the
+// codes: laying them all out up front used up the band's memory and crashed it (0.2.0).
 let cache = {}
+let preloading = false
 let current = null // the code showing
 let needIds = []
 let needTries = 0
@@ -389,28 +392,28 @@ export default {
         if (!listSeen) index = cleanList(parse(idxText))
         this.showHome()
         start()
-        this.preload()
+        // A code opened straight away: read the rest once it's closed.
+        if (this.state !== 'code') this.preload()
       })
     })
   },
 
   onShow() {
-    if (this.state === 'code') this.raise()
+    if (this.state === 'code' && this.ready) this.raise()
   },
 
-  // Reads every saved code into memory, one at a time, and works out its blocks.
+  // Reads saved codes into memory, one at a time. Stops while a code is showing, so drawing
+  // it has the band to itself; closeCode carries on.
   preload() {
+    if (preloading) return
     const ids = index.map((e) => e.i).filter((id) => saved[id] !== undefined && !cache[id])
+    preloading = true
     const next = (k) => {
-      if (k >= ids.length) return
+      if (k >= ids.length || this.state === 'code') { preloading = false; return }
       const id = ids[k]
       sget(codeKey(id), (text) => {
         const code = cleanCode(parse(text))
-        if (code && code.i === id && saved[id] === code.r && !cache[id]) {
-          cache[id] = { code, lay: layoutFor(code) }
-          // Opened while it was loading: show it now.
-          if (this.state === 'code' && current && current.id === id && !this.ready) this.drawCode(code)
-        }
+        if (code && code.i === id && saved[id] === code.r && !cache[id]) cache[id] = code
         next(k + 1)
       })
     }
@@ -506,7 +509,7 @@ export default {
     if (!code) return
     const id = code.i
     got[id] = code.r
-    cache[id] = { code, lay: layoutFor(code) }
+    cache[id] = code
     // In memory until it's saved (or for this session, if it can't be).
     mem[id] = code
     sset(codeKey(id), JSON.stringify(code), (ok) => {
@@ -556,15 +559,19 @@ export default {
     this.curX = ''
     this.waitText = ''
     this.state = 'code'
-    this.raise()
+    this.keepOn(true)
 
     const hit = cache[id]
-    if (hit && hit.code.r === e.r) { this.drawCode(hit.code, hit.lay); return }
+    if (hit && hit.r === e.r) { this.drawCode(hit); return }
     if (mem[id]) { this.drawCode(mem[id]); return }
     sget(codeKey(id), (text) => {
       if (this.state !== 'code' || !current || current.id !== id || this.ready) return
       const code = cleanCode(parse(text))
-      if (code && code.i === id) { this.drawCode(code); return }
+      if (code && code.i === id) {
+        if (saved[id] === code.r) cache[id] = code
+        this.drawCode(code)
+        return
+      }
       // Not on the band (lost, or never came): ask the phone for it, unless it's being asked
       // for right now.
       if (saved[id] !== undefined) { delete saved[id]; sset(K_HAVE, JSON.stringify(saved)) }
@@ -577,8 +584,8 @@ export default {
     })
   },
 
-  drawCode(code, laid) {
-    const lay = laid || layoutFor(code)
+  drawCode(code) {
+    const lay = layoutFor(code)
     this.panel = lay.panel
     this.rects = lay.rects
     this.nameClass = lay.nameClass
@@ -586,6 +593,8 @@ export default {
     this.xTop = lay.xTop
     this.curX = code.k === 'b' && code.x ? code.x : ''
     this.ready = true
+    // Brightness once the blocks are up, not while they're being drawn.
+    setTimeout(() => { if (this.state === 'code' && this.ready) this.raise() }, RAISE_AFTER_MS)
   },
 
   closeCode() {
@@ -595,6 +604,7 @@ export default {
     this.rects = []
     this.state = 'start' // so showHome picks list or empty
     this.showHome()
+    this.preload()
   },
 
   // While a code shows: screen on and as bright as it goes. Auto brightness would ignore a
@@ -632,9 +642,9 @@ export default {
   },
 
   lower() {
+    this.keepOn(false)
     if (!bright) return
     bright = false
-    this.keepOn(false)
     if (brightness && savedLevel !== null) {
       try { brightness.setValue({ value: savedLevel, success: () => {}, fail: () => {} }) } catch (e) {}
     }

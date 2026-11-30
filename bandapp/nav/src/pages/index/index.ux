@@ -386,9 +386,15 @@ function gridRuns(g) {
   return rows
 }
 
-// Dots still ahead take the traffic colour Maps gives that part of the trip (yellow, red), if any.
+// Dots take the traffic colour Maps gives that part of the trip (yellow, red), if any: the ones
+// still ahead, and the one you're on. The rest of the way behind stays lit.
 function dotsFor(lit, litColour) {
-  return DOTS.map((p, i) => ({ l: p[0], t: p[1], c: i < lit ? litColour : ((traffic && traffic[i]) || TRACK) }))
+  const tint = (i) => traffic && traffic[i]
+  return DOTS.map((p, i) => ({
+    l: p[0],
+    t: p[1],
+    c: i < lit - 1 ? litColour : i === lit - 1 ? (tint(i) || litColour) : (tint(i) || TRACK)
+  }))
 }
 
 function litCount(p) {
