@@ -1,14 +1,20 @@
 package club.touchtech.openmemeband.health
 
 import android.content.Context
+import androidx.core.content.edit
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.ActivityFile
 import club.touchtech.openmemeband.protocol.activity.ActivityFileId
+import club.touchtech.openmemeband.protocol.activity.ActivityKind
 import club.touchtech.openmemeband.protocol.activity.ActivitySync
+import club.touchtech.openmemeband.protocol.activity.DailySummaryParser
+import club.touchtech.openmemeband.protocol.activity.SleepParsers
+import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.session.BandEvent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -85,6 +91,42 @@ class ActivitySyncer(
         files.forEach(ingest::ingest)
         store.notifyChanged()
         LogBook.i("Activity: re-parsed ${files.size} files")
+    }
+
+    /**
+     * Once after the schema-2 upgrade: fills the new training columns (recovery, load level, Vitality
+     * by intensity, VO₂ max, training effect levels) from the stored raw files, so history shows them
+     * without a sync, and logs each file's census. Other columns are left alone.
+     */
+    fun backfillOnce() = scope.launch(Dispatchers.IO) {
+        if (prefs.getInt("training_backfill", 0) >= 1) return@launch
+        var days = 0
+        var workouts = 0
+        val result = runCatching {
+            store.trainingRawFiles().forEach { (file, receivedAt) ->
+                val parsed = runCatching {
+                    when (file.id.kind) {
+                        ActivityKind.DAILY_SUMMARY -> DailySummaryParser.parse(file)?.also {
+                            store.backfillSummary(it.value, receivedAt)
+                            days++
+                        }
+                        ActivityKind.WORKOUT_SUMMARY -> WorkoutParsers.summary(file)?.also {
+                            store.backfillWorkout(WorkoutIngest.run { it.value.toStore(file.id.timestamp) })
+                            workouts++
+                        }
+                        ActivityKind.SLEEP_DETAILS -> SleepParsers.parse(file)
+                        else -> null
+                    }
+                }.getOrNull()
+                parsed?.census?.let { LogBook.i("Activity: $it") }
+            }
+        }
+        result.onFailure { LogBook.w("Activity: training backfill failed", it) }
+        if (result.isSuccess) {
+            prefs.edit { putInt("training_backfill", 1) }
+            LogBook.i("Activity: training backfill: $days daily summaries, $workouts workouts")
+            store.notifyChanged()
+        }
     }
 
     private suspend fun run(background: Boolean) {

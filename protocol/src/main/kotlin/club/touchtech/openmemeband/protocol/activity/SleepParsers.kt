@@ -177,8 +177,9 @@ public object SleepParsers {
         val avgSpo2 = spo2?.takeIf { it.isNotEmpty() }?.average()?.toInt()
 
         val sessions = ArrayList<SleepSession>()
-        if (packetsAt >= 0) {
-            packets(p, packetsAt).forEach { (type, ts, payload) ->
+        val all = if (packetsAt >= 0) packets(p, packetsAt) else emptyList()
+        if (all.isNotEmpty()) {
+            all.forEach { (type, ts, payload) ->
                 if (type != 0x11) return@forEach
                 var t = ts
                 val segs = ArrayList<SleepSegment>()
@@ -214,7 +215,20 @@ public object SleepParsers {
         if (sessions.isEmpty() && finished == 1 && bed > 0 && wake > bed && wake - bed < 20 * 3600) {
             sessions += SleepSession(bed, wake, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap = false, segments = emptyList(), avgHr = avgHr, avgSpo2 = avgSpo2)
         }
-        return Parsed(sessions, notes)
+        return Parsed(sessions, notes, census(v, all))
+    }
+
+    /**
+     * Packet counts per type and, for RR packets (0x01: one u8 per beat, 10 ms units), the number of
+     * beats and their summed length in minutes. No intervals or other values (spec-hrv-vo2-load.md §8.2).
+     */
+    private fun census(v: Int, packets: List<Triple<Int, Long, ByteArray>>): String {
+        val counts = packets.groupingBy { it.first }.eachCount().toSortedMap()
+        val rr = packets.filter { it.first == 0x01 }.map { it.third }
+        val beats = rr.sumOf { it.size }
+        val minutes = rr.sumOf { b -> b.sumOf { it.toLong() and 0xFF } } * 10 / 60_000
+        val types = if (counts.isEmpty()) "none" else counts.entries.joinToString(" ") { "0x%02x:%d".format(it.key, it.value) }
+        return "all-day sleep v$v census: packets $types; rr ${if (rr.isEmpty()) "none" else "$beats beats, $minutes min"}"
     }
 
     private fun List<SleepSegment>.minutesOf(stage: SleepStage) = filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60

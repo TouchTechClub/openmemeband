@@ -33,6 +33,17 @@ public data class WorkoutSummary(
     val hrZoneLowerLimits: List<Int>? = null,
     /** How the band set its HR zones (field 91): 0 % of max HR, 1 HR reserve, 2 custom, 3 lactate threshold. */
     val hrZoneMethod: Int? = null,
+    /** Field 26, 0.0–5.0. */
+    val anaerobicEffect: Float? = null,
+    /** Fields 107 and 108; 0 (not set) is null. */
+    val aerobicLevel: Int? = null,
+    val anaerobicLevel: Int? = null,
+    /** Field 109; 0 is null. */
+    val vo2maxLevel: Int? = null,
+    /** Field 111; 0 is null. */
+    val trainingLoadLevel: Int? = null,
+    /** Field 117: Vitality points earned in this workout. */
+    val vitalityGain: Int? = null,
 )
 
 public data class WorkoutSample(
@@ -167,6 +178,8 @@ public object WorkoutParsers {
         )
     }
 
+    private val CENSUS_FIELDS = listOf(25, 26, 27, 29, 107, 108, 109, 110, 111, 117, 152)
+
     private val parsedFamilies = HashMap<Int, List<Field>>()
 
     private fun fields(subtype: Int): List<Field>? = synchronized(parsedFamilies) {
@@ -211,6 +224,7 @@ public object WorkoutParsers {
         val validity = p.copyOfRange(0, validitySize)
         val r = Reader(p, validitySize)
         val values = HashMap<Int, Number>()
+        val invalid = HashSet<Int>()
         var bit = 0
         var field90 = 0L
         for (f in present) {
@@ -230,7 +244,7 @@ public object WorkoutParsers {
                         }
                     }
                     if (f.id == 90) field90 = raw.toLong()
-                    if (SleepParsers.bit(validity, bit)) values[f.id] = raw
+                    if (SleepParsers.bit(validity, bit)) values[f.id] = raw else invalid += f.id
                     bit++
                 }
             }
@@ -244,6 +258,9 @@ public object WorkoutParsers {
         val zones = listOf(30, 31, 32, 33, 34).map { int(it) }
         val limits = listOf(158, 159, 160, 161, 162).map { int(it)?.takeIf { bpm -> bpm in 25..250 } }
         val distance = (if (id.subtype == 3) int(100) else null) ?: int(5)
+        // Census of the training fields (spec-hrv-vo2-load.md §8.2): validity only, never values.
+        val census = "workout summary ${id.subtype} v$v census: valid ${CENSUS_FIELDS.filter { it in values }.ids()}; " +
+            "invalid ${CENSUS_FIELDS.filter { it in invalid }.ids()}; absent ${CENSUS_FIELDS.filter { it !in values && it !in invalid }.ids()}"
         return Parsed(
             WorkoutSummary(
                 fileTime = id.timestamp,
@@ -273,8 +290,15 @@ public object WorkoutParsers {
                 hrZones = zones.takeIf { z -> z.any { it != null } }?.map { it ?: 0 },
                 hrZoneLowerLimits = limits.takeIf { l -> l.all { it != null } }?.map { it ?: 0 },
                 hrZoneMethod = int(91),
+                anaerobicEffect = float(26)?.takeIf { it in 0f..5.5f },
+                aerobicLevel = int(107)?.takeIf { it > 0 },
+                anaerobicLevel = int(108)?.takeIf { it > 0 },
+                vo2maxLevel = int(109)?.takeIf { it > 0 },
+                trainingLoadLevel = int(111)?.takeIf { it > 0 },
+                vitalityGain = int(117),
             ),
             notes,
+            census,
         )
     }
 

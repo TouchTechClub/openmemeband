@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +42,7 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.PushedScreen
@@ -48,6 +50,8 @@ import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Bricolage
 import club.touchtech.openmemeband.ui.theme.Omb
+import club.touchtech.openmemeband.ui.trends.effectLevelLabel
+import club.touchtech.openmemeband.ui.trends.loadLevelLabel
 import kotlin.math.roundToInt
 
 /** What the screen has read: the workout (null when it's gone) and, once loaded, its extras. */
@@ -84,6 +88,7 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
         if (hr.size > 1) item(key = "heart") { HeartCard(w, hr, extras?.zones) }
         val splits = extras?.splits.orEmpty()
         if (splits.isNotEmpty()) item(key = "splits") { SplitsCard(splits) }
+        item(key = "training") { TrainingCard(w) }
         item(key = "stats") { MoreStats(w) }
         if (extras != null) item(key = "export") { ExportCard(w, hasRoute = route.size > 1, saved = extras.savedToHealthConnect, onShare = health::shareRoute) }
     }
@@ -296,9 +301,33 @@ private fun SplitsCard(splits: List<Split>) {
     }
 }
 
+/** What the band worked out about the effort: training effect, load, recovery, Vitality and VO₂ max. */
+@Composable
+private fun TrainingCard(w: HealthStore.Workout) {
+    @Composable
+    fun withLevel(value: String, label: Int?) = if (label != null) stringResource(R.string.workouts_value_level, value, stringResource(label)) else value
+    val cells = listOfNotNull(
+        w.effect?.takeIf { it > 0 }?.let {
+            stringResource(R.string.workouts_aerobic) to withLevel(oneDecimal(it), effectLevelLabel(Training.effectLevel(it, w.aerobicLevel)))
+        },
+        w.anaerobicEffect?.let {
+            stringResource(R.string.workouts_anaerobic) to withLevel(oneDecimal(it), effectLevelLabel(Training.effectLevel(it, w.anaerobicLevel)))
+        },
+        w.load?.takeIf { it > 0 }?.let { stringResource(R.string.h_load) to withLevel(count(it), loadLevelLabel(w.loadLevel)) },
+        w.recoveryHours?.let { stringResource(R.string.workouts_recovery) to stringResource(R.string.workouts_value_hours, it) },
+        w.vitalityGain?.let { stringResource(R.string.workouts_vitality) to pluralStringResource(R.plurals.workouts_value_points, it, it) },
+        w.vo2max?.let { stringResource(R.string.trends_vo2) to stringResource(R.string.workouts_value_vo2, it) },
+    )
+    if (cells.isEmpty()) return
+    Card {
+        CardHead(stringResource(R.string.trends_training), null, R.drawable.ic_fitness_center, Omb.colors.primary)
+        StatGrid(cells, columns = 2, labelColor = Omb.colors.textSecondary, valueColor = Omb.colors.text, rowGap = 14.dp)
+    }
+}
+
 @Composable
 private fun MoreStats(w: HealthStore.Workout) {
-    val stats = workoutStats(w, listOf(Stat.CADENCE, Stat.STEPS, Stat.STRIDE, Stat.EFFECT, Stat.LOAD, Stat.ASCENT))
+    val stats = workoutStats(w, listOf(Stat.CADENCE, Stat.STEPS, Stat.STRIDE, Stat.ASCENT))
     if (stats.isEmpty()) return
     Box(Modifier.fillMaxWidth().clip(OmbShapes.group).background(Omb.colors.surfaceContainer).padding(18.dp)) {
         StatGrid(stats, columns = 3, labelColor = Omb.colors.textSecondary, valueColor = Omb.colors.text, rowGap = 14.dp)

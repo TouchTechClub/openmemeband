@@ -42,7 +42,20 @@ public sealed interface ExportRecord {
         val minSpo2: Int? = null,
         val maxSpo2: Int? = null,
         val standHours: Int? = null,
+        val loadDay: Int? = null,
+        val loadWeek: Int? = null,
+        /** 1 low, 2 optimal, 3 high, 4 very high. */
+        val loadLevel: Int? = null,
+        val vitalityTotal: Int? = null,
+        val vitalityLow: Int? = null,
+        val vitalityMedium: Int? = null,
+        val vitalityHigh: Int? = null,
+        val vitalitySuggestedType: Int? = null,
+        val vitalitySuggestedMin: Int? = null,
     ) : ExportRecord
+
+    /** One VO₂ max estimate (mL/kg/min) from the `vo2_max` key. */
+    public data class Vo2Max(val time: Long, val value: Int, val level: Int?) : ExportRecord
 
     /** [zoneKnown] is false when the row had no time zone; the session's offset is then 0. */
     public data class Sleep(val session: SleepSession, val zoneKnown: Boolean) : ExportRecord
@@ -66,6 +79,11 @@ public sealed interface ExportRecord {
         val descentM: Int?,
         val load: Int?,
         val effect: Double?,
+        val vo2max: Int? = null,
+        val vo2maxLevel: Int? = null,
+        val recoveryHours: Int? = null,
+        val anaerobicEffect: Double? = null,
+        val loadLevel: Int? = null,
     ) : ExportRecord
 }
 
@@ -159,6 +177,7 @@ public object MiFitnessExport {
         is ExportRecord.SleepScore -> r.bedtime
         is ExportRecord.Sleep -> r.session.start
         is ExportRecord.Workout -> r.start
+        is ExportRecord.Vo2Max -> r.time
     }
 
     // --- value helpers ---
@@ -173,6 +192,9 @@ public object MiFitnessExport {
 
     private fun Map<String, Any?>.long(k: String): Long? = num(k)?.toLong()
 
+    /** A count that may be 0 (a rest day's load); negatives are "no value". */
+    private fun Map<String, Any?>.count(k: String): Int? = int(k)?.takeIf { it >= 0 }
+
     /** A positive reading; 0 and negatives are the export's "no value". */
     private fun Map<String, Any?>.pos(k: String): Int? = int(k)?.takeIf { it > 0 }
 
@@ -183,7 +205,7 @@ public object MiFitnessExport {
 
     private val FITNESS_KEYS = setOf(
         "heart_rate", "single_heart_rate", "resting_heart_rate", "steps", "calories", "spo2", "single_spo2",
-        "stress", "single_stress", "sleep", "watch_night_sleep", "watch_daytime_sleep",
+        "stress", "single_stress", "sleep", "watch_night_sleep", "watch_daytime_sleep", "training_load", "vitality", "vo2_max",
     )
 
     private fun fitness(key: String, rowTime: Long?, text: String, out: MutableList<ExportRecord>, stats: Stats): Boolean {
@@ -207,6 +229,27 @@ public object MiFitnessExport {
             "single_spo2" -> v.int("spo2")?.takeIf { it in 50..100 }?.let { if (t != null) out += ExportRecord.Manual(t, ManualKind.SPO2, it) }
             "stress" -> v.int("stress")?.takeIf { it in 1..100 }?.let { if (t != null) out += ExportRecord.Minute(minute(t), stress = it) }
             "single_stress" -> v.int("stress")?.takeIf { it in 1..100 }?.let { if (t != null) out += ExportRecord.Manual(t, ManualKind.STRESS, it) }
+            // One row per day, keyed by date_time (UTC midnight in the user's export).
+            "training_load" -> (v.long("date_time") ?: rowTime)?.let { day ->
+                out += ExportRecord.Daily(
+                    day,
+                    loadDay = v.count("current_day_train_load"),
+                    loadWeek = v.count("wtl_sum"),
+                    loadLevel = v.int("current_train_load_level")?.takeIf { it in 1..4 },
+                )
+            }
+            "vitality" -> (v.long("date_time") ?: rowTime)?.let { day ->
+                out += ExportRecord.Daily(
+                    day,
+                    vitalityTotal = v.count("latest_accumulated_vitality"),
+                    vitalityLow = v.count("daily_low_intensity_vitality"),
+                    vitalityMedium = v.count("daily_medium_intensity_vitality"),
+                    vitalityHigh = v.count("daily_high_intensity_vitality"),
+                    vitalitySuggestedType = v.count("suggested_activity_type"),
+                    vitalitySuggestedMin = v.count("suggested_activity_duration"),
+                )
+            }
+            "vo2_max" -> v.int("vo2_max")?.takeIf { it in 10..100 }?.let { if (t != null) out += ExportRecord.Vo2Max(t, it, v.pos("vo2_max_level")) }
             else -> {
                 // Sleep: one flat session, or an all-day aggregate with the sessions in segment_details.
                 @Suppress("UNCHECKED_CAST")
@@ -321,6 +364,11 @@ public object MiFitnessExport {
             descentM = v.int("fall_height"),
             load = v.pos("train_load"),
             effect = v.num("train_effect")?.takeIf { it > 0 },
+            vo2max = v.int("vo2_max")?.takeIf { it in 10..100 },
+            vo2maxLevel = v.pos("vo2_max_level"),
+            recoveryHours = v.pos("recover_time"),
+            anaerobicEffect = v.num("anaerobic_train_effect")?.takeIf { it > 0 && it <= 5.5 },
+            loadLevel = v.pos("train_load_level"),
         )
         return true
     }

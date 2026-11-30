@@ -100,4 +100,25 @@
     <string name="workouts_notif_text">Only while the workout runs</string>
     <string name="workouts_notif_sub">workout GPS</string>
     <string name="workouts_notif_open">Open</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">Aerobic effect</string>
+    <string name="workouts_anaerobic">Anaerobic effect</string>
+    <string name="workouts_recovery">Recovery</string>
+    <string name="workouts_vitality">Vitality</string>
+    <!-- A value and its level: "3.2 · Improving" -->
+    <string name="workouts_value_level">%1$s · %2$s</string>
+    <string name="workouts_value_hours">%1$d h</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d point</item>
+        <item quantity="other">+%1$d points</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">No effect</string>
+    <string name="workouts_te_minor">Minor</string>
+    <string name="workouts_te_maintaining">Maintaining</string>
+    <string name="workouts_te_improving">Improving</string>
+    <string name="workouts_te_highly_improving">Highly improving</string>
+    <string name="workouts_te_overreaching">Overreaching</string>
 </resources>

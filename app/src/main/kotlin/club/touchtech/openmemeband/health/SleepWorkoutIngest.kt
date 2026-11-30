@@ -5,6 +5,7 @@ import club.touchtech.openmemeband.protocol.activity.ActivityKind
 import club.touchtech.openmemeband.protocol.activity.Parsed
 import club.touchtech.openmemeband.protocol.activity.SleepParsers
 import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
+import club.touchtech.openmemeband.protocol.activity.WorkoutSummary
 
 internal object SleepIngest {
     fun ingest(store: HealthStore, file: ActivityFile): Parsed<*>? {
@@ -35,33 +36,41 @@ internal object SleepIngest {
 
 /** Workout files are keyed by the file timestamp, which the summary, details and GPS files share. */
 internal object WorkoutIngest {
+    /** The table row for a parsed summary; [start] is the file timestamp the workout's files share. */
+    fun WorkoutSummary.toStore(start: Long) = HealthStore.Workout(
+        start = start,
+        end = end,
+        tz = zoneOffsetSeconds,
+        sport = sport,
+        fileSubtype = fileSubtype,
+        durationS = durationS,
+        distanceM = distanceM,
+        kcal = totalKcal ?: activeKcal,
+        avgHr = avgHr,
+        maxHr = maxHr,
+        minHr = minHr,
+        steps = steps,
+        avgPaceS = avgPaceS,
+        avgCadence = avgCadence,
+        ascentM = ascentM?.toInt(),
+        descentM = descentM?.toInt(),
+        load = trainingLoad,
+        effect = aerobicEffect?.toDouble(),
+        vo2max = vo2max,
+        vo2maxLevel = vo2maxLevel,
+        recoveryHours = recoveryHours,
+        anaerobicEffect = anaerobicEffect?.toDouble(),
+        aerobicLevel = aerobicLevel,
+        anaerobicLevel = anaerobicLevel,
+        loadLevel = trainingLoadLevel,
+        vitalityGain = vitalityGain,
+    )
+
     fun ingest(store: HealthStore, file: ActivityFile): Parsed<*>? {
         val key = file.id.timestamp
         return when (file.id.kind) {
             ActivityKind.WORKOUT_SUMMARY -> WorkoutParsers.summary(file)?.also { (w, _) ->
-                store.putWorkout(
-                    HealthStore.Workout(
-                        start = key,
-                        end = w.end,
-                        tz = w.zoneOffsetSeconds,
-                        sport = w.sport,
-                        fileSubtype = w.fileSubtype,
-                        durationS = w.durationS,
-                        distanceM = w.distanceM,
-                        kcal = w.totalKcal ?: w.activeKcal,
-                        avgHr = w.avgHr,
-                        maxHr = w.maxHr,
-                        minHr = w.minHr,
-                        steps = w.steps,
-                        avgPaceS = w.avgPaceS,
-                        avgCadence = w.avgCadence,
-                        ascentM = w.ascentM?.toInt(),
-                        descentM = w.descentM?.toInt(),
-                        load = w.trainingLoad,
-                        effect = w.aerobicEffect?.toDouble(),
-                    ),
-                    file.id.key(),
-                )
+                store.putWorkout(w.toStore(key), file.id.key())
                 // A phone-recorded route made while the band ran this workout belongs to it, but
                 // only if it is a GPS sport: a strength workout overlapping a walk gets nothing.
                 if (Sports.hasRoute(w.fileSubtype, w.sport)) store.attachPhoneRoute(key, w.end)

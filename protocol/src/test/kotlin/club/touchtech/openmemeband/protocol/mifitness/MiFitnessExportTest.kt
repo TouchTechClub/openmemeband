@@ -90,6 +90,30 @@ class MiFitnessExportTest {
     }
 
     @Test
+    fun `training load, vitality and vo2 max`() {
+        val (records, stats) = read(
+            MiFitnessExport.Table.FITNESS_DATA,
+            """
+            Uid,Sid,Key,Time,Value,UpdateTime
+            100,200,training_load,1767225600,"{""date_time"":1767225600,""current_day_train_load"":0,""current_train_load_level"":2,""wtl_sum"":310}",1767258000
+            100,200,vitality,1767225600,"{""date_time"":1767225600,""latest_accumulated_vitality"":64,""daily_low_intensity_vitality"":2,""daily_medium_intensity_vitality"":5,""daily_high_intensity_vitality"":0,""suggested_activity_type"":1,""suggested_activity_duration"":30}",1767258000
+            100,200,vo2_max,1767254400,"{""time"":1767254400,""vo2_max"":44,""vo2_max_level"":3}",1767258000
+            """,
+        )
+        assertTrue(stats.unknownKeys.isEmpty())
+        val (load, vitality) = records.filterIsInstance<ExportRecord.Daily>()
+        assertEquals(1767225600, load.dayAnchor)
+        assertEquals(0, load.loadDay, "a rest day's load is 0, not missing")
+        assertEquals(310, load.loadWeek)
+        assertEquals(2, load.loadLevel)
+        assertEquals(64, vitality.vitalityTotal)
+        assertEquals(5, vitality.vitalityMedium)
+        assertEquals(0, vitality.vitalityHigh)
+        assertEquals(30, vitality.vitalitySuggestedMin)
+        assertEquals(ExportRecord.Vo2Max(1767254400, 44, 3), records.filterIsInstance<ExportRecord.Vo2Max>().single())
+    }
+
+    @Test
     fun `daily aggregates`() {
         val (records, _) = read(
             MiFitnessExport.Table.DAILY,
@@ -118,7 +142,7 @@ class MiFitnessExportTest {
             MiFitnessExport.Table.WORKOUTS,
             """
             Uid,Sid,Key,Time,Category,Value,UpdateTime
-            100,200,outdoor_running,1767276000,running,"{""time"":1767276000,""timezone"":4,""version"":4,""sport_type"":1,""proto_type"":1,""start_time"":1767276000,""end_time"":1767278100,""duration"":2040,""distance"":5230,""calories"":356,""total_cal"":402,""avg_hrm"":148,""max_hrm"":171,""min_hrm"":98,""max_pace"":330,""min_pace"":450,""steps"":5400}",1767278500
+            100,200,outdoor_running,1767276000,running,"{""time"":1767276000,""timezone"":4,""version"":4,""sport_type"":1,""proto_type"":1,""start_time"":1767276000,""end_time"":1767278100,""duration"":2040,""distance"":5230,""calories"":356,""total_cal"":402,""avg_hrm"":148,""max_hrm"":171,""min_hrm"":98,""max_pace"":330,""min_pace"":450,""steps"":5400,""train_effect"":3.1,""anaerobic_train_effect"":1.2,""train_load"":96,""train_load_level"":3,""recover_time"":28,""vo2_max"":46,""vo2_max_level"":4}",1767278500
             100,200,dumbbell_training,1767283200,dumbbell_training,"{""time"":1767283200,""timezone"":4,""sport_type"":313,""proto_type"":8,""start_time"":1767283200,""end_time"":1767285000,""duration"":1800,""calories"":150,""avg_hrm"":112}",1767285500
             """,
         )
@@ -128,6 +152,12 @@ class MiFitnessExportTest {
         assertEquals(3600, run.zoneOffsetSeconds)
         assertEquals(5230, run.distanceM)
         assertEquals(171, run.maxHr)
+        assertEquals(1.2, run.anaerobicEffect)
+        assertEquals(3, run.loadLevel)
+        assertEquals(28, run.recoveryHours)
+        assertEquals(46, run.vo2max)
+        assertEquals(4, run.vo2maxLevel)
+        assertNull(dumbbell.vo2max)
         assertEquals(313, dumbbell.sport)
         assertNull(dumbbell.distanceM)
     }
