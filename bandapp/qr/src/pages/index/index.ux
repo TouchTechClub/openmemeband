@@ -220,7 +220,6 @@ let firstShown = false
 let listSeen = false
 let bright = false
 let savedLevel = null
-let savedMode = null
 let screenKept = false
 
 // ---- storage, all optional ----
@@ -607,8 +606,9 @@ export default {
     this.preload()
   },
 
-  // While a code shows: screen on and as bright as it goes. Auto brightness would ignore a
-  // level, so the mode goes to manual (0) for the time and back afterwards.
+  // While a code shows: screen on, and as bright as the band lets an app set it. Never touch
+  // the brightness mode: switching auto brightness off (getMode/setMode) hung the band and
+  // made it restart (0.2.0, 0.2.1). With auto brightness on, the level may not change.
   raise() {
     if (bright) return
     bright = true
@@ -616,29 +616,17 @@ export default {
     if (!brightness) return
     const setMax = () => {
       if (!bright) return
-      try { brightness.setMode({ mode: 0, success: () => {}, fail: () => {} }) } catch (e) {}
       try { brightness.setValue({ value: 255, success: () => {}, fail: () => {} }) } catch (e) {}
     }
-    const readLevel = () => {
-      try {
-        brightness.getValue({
-          success: (d) => {
-            if (bright && savedLevel === null && d && typeof d.value === 'number') savedLevel = d.value
-            setMax()
-          },
-          fail: setMax
-        })
-      } catch (e) { setMax() }
-    }
     try {
-      brightness.getMode({
+      brightness.getValue({
         success: (d) => {
-          if (bright && savedMode === null && d && typeof d.mode === 'number') savedMode = d.mode
-          readLevel()
+          if (bright && savedLevel === null && d && typeof d.value === 'number') savedLevel = d.value
+          setMax()
         },
-        fail: readLevel
+        fail: setMax
       })
-    } catch (e) { readLevel() }
+    } catch (e) { setMax() }
   },
 
   lower() {
@@ -648,11 +636,7 @@ export default {
     if (brightness && savedLevel !== null) {
       try { brightness.setValue({ value: savedLevel, success: () => {}, fail: () => {} }) } catch (e) {}
     }
-    if (brightness && savedMode !== null) {
-      try { brightness.setMode({ mode: savedMode, success: () => {}, fail: () => {} }) } catch (e) {}
-    }
     savedLevel = null
-    savedMode = null
   },
 
   keepOn(on) {

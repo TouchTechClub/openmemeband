@@ -1,6 +1,6 @@
 {
   "name": "omb-qr",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "OpenMemeBand QR codes: QR codes and barcodes from the phone, kept on the Band 10",
   "license": "MIT",
