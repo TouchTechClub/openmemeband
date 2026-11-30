@@ -24,6 +24,9 @@
     </div>
     <text if="{{ state === 'code' }}" class="{{ nameClass }}" style="top: {{ nameTop }}px;">{{ curName }}</text>
     <text if="{{ state === 'code' && ready && curX }}" class="xText" style="top: {{ xTop }}px;">{{ curX }}</text>
+    <div if="{{ state === 'code' }}" class="back" style="top: {{ backTop }}px;" onclick="closeCode">
+      <text class="backText">Back</text>
+    </div>
   </div>
 </template>
 
@@ -142,6 +145,21 @@
   lines: 1;
   text-overflow: ellipsis;
 }
+.back {
+  position: absolute;
+  left: 46px;
+  width: 120px;
+  height: 44px;
+  border-radius: 22px;
+  background-color: #1a1a1a;
+  justify-content: center;
+  align-items: center;
+}
+.backText {
+  font-size: 18px;
+  color: #ffffff;
+  text-align: center;
+}
 .xText {
   position: absolute;
   left: 24px;
@@ -174,7 +192,7 @@ const MAX_MODULES = 400
 
 // 2D codes ('m'): square modules on a panel up to 200 px wide. The phone adds the quiet zone.
 const M_PANEL = 200
-const M_MAX_H = 340
+const M_MAX_H = 300
 const M_NAME_GAP = 10
 const M_NAME_H = 52 // two lines
 
@@ -182,13 +200,17 @@ const M_NAME_H = 52 // two lines
 // zone above and below (up to 10 modules, at least 16 px).
 const B_PANEL_W = 196
 const B_BAR_W = 180
-const B_MAX_H = 340
+const B_MAX_H = 320
 const B_QUIET_MIN = 16
 const B_QUIET_MODULES = 10
 const B_NAME_GAP = 8
 const B_NAME_H = 28
 const B_X_H = 24
 const B_MIN_TOP = 52
+
+// The Back button under the text.
+const BACK_GAP = 12
+const BACK_H = 44
 
 // Ask again for codes that haven't come NEED_EVERY_MS after asking, NEED_TRIES asks per list.
 const NEED_EVERY_MS = 4000
@@ -328,13 +350,14 @@ function layoutFor(code) {
     const s = Math.max(1, Math.min(Math.floor(M_PANEL / code.w), Math.floor(M_MAX_H / code.h)))
     const pw = s * code.w
     const ph = s * code.h
-    const top = Math.max(B_MIN_TOP, Math.round((SCREEN_H - (ph + M_NAME_GAP + M_NAME_H)) / 2))
+    const top = Math.max(B_MIN_TOP, Math.round((SCREEN_H - (ph + M_NAME_GAP + M_NAME_H + BACK_GAP + BACK_H)) / 2))
     return {
       panel: { l: Math.round((SCREEN_W - pw) / 2), t: top, w: pw, h: ph, r: Math.min(14, 4 * s) },
       rects: rects.map((r) => ({ l: r.x * s, t: r.y * s, w: r.w * s, h: r.h * s })),
       nameClass: 'nameM',
       nameTop: top + ph + M_NAME_GAP,
-      xTop: 0
+      xTop: 0,
+      backTop: top + ph + M_NAME_GAP + M_NAME_H + BACK_GAP
     }
   }
   // Already rotated by the phone: rows are bars, top to bottom.
@@ -343,18 +366,21 @@ function layoutFor(code) {
   const quiet = Math.max(0, Math.min(B_QUIET_MODULES * sy, Math.floor((B_MAX_H - sy * code.h) / 2)))
   const ph = sy * code.h + 2 * quiet
   const ox = Math.floor((B_PANEL_W - sx * code.w) / 2)
-  const block = ph + B_NAME_GAP + B_NAME_H + (code.x ? B_X_H : 0)
+  const text = B_NAME_H + (code.x ? B_X_H : 0)
+  const block = ph + B_NAME_GAP + text + BACK_GAP + BACK_H
   const top = Math.max(B_MIN_TOP, Math.round((SCREEN_H - block) / 2))
   return {
     panel: { l: Math.round((SCREEN_W - B_PANEL_W) / 2), t: top, w: B_PANEL_W, h: ph, r: 12 },
     rects: rects.map((r) => ({ l: ox + r.x * sx, t: quiet + r.y * sy, w: r.w * sx, h: r.h * sy })),
     nameClass: 'nameB',
     nameTop: top + ph + B_NAME_GAP,
-    xTop: top + ph + B_NAME_GAP + B_NAME_H
+    xTop: top + ph + B_NAME_GAP + B_NAME_H,
+    backTop: top + ph + B_NAME_GAP + text + BACK_GAP
   }
 }
 
-const WAIT_TOP = Math.round((SCREEN_H - (184 + M_NAME_GAP + M_NAME_H)) / 2)
+const WAIT_TOP = Math.round((SCREEN_H - (184 + M_NAME_GAP + M_NAME_H + BACK_GAP + BACK_H)) / 2)
+const WAIT_BACK_TOP = WAIT_TOP + 184 + M_NAME_GAP + M_NAME_H + BACK_GAP
 
 export default {
   private: {
@@ -366,6 +392,7 @@ export default {
     nameClass: 'nameM',
     nameTop: WAIT_TOP + 184 + M_NAME_GAP,
     xTop: 0,
+    backTop: WAIT_BACK_TOP,
     curName: '',
     curX: '',
     waitText: ''
@@ -554,6 +581,7 @@ export default {
     this.panel = { l: 0, t: WAIT_TOP, w: 0, h: 0, r: 0 }
     this.nameClass = 'nameM'
     this.nameTop = WAIT_TOP + 184 + M_NAME_GAP
+    this.backTop = WAIT_BACK_TOP
     this.curName = e.n
     this.curX = ''
     this.waitText = ''
@@ -590,6 +618,7 @@ export default {
     this.nameClass = lay.nameClass
     this.nameTop = lay.nameTop
     this.xTop = lay.xTop
+    this.backTop = lay.backTop
     this.curX = code.k === 'b' && code.x ? code.x : ''
     this.ready = true
     // Brightness once the blocks are up, not while they're being drawn.
