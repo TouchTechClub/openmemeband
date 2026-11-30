@@ -345,6 +345,7 @@ let lastKey = null
 let screenKept = false
 let closeTimer = null
 let progress = -1
+let traffic = null // 15 colours from the phone ('tc'), '' where traffic is normal
 let clockTimer = null
 // From the phone ('clock'): its UTC offset and 12/24-hour setting. Until then, the band's own zone.
 let offsetMin = null
@@ -385,8 +386,9 @@ function gridRuns(g) {
   return rows
 }
 
+// Dots still ahead take the traffic colour Maps gives that part of the trip (yellow, red), if any.
 function dotsFor(lit, litColour) {
-  return DOTS.map((p, i) => ({ l: p[0], t: p[1], c: i < lit ? litColour : TRACK }))
+  return DOTS.map((p, i) => ({ l: p[0], t: p[1], c: i < lit ? litColour : ((traffic && traffic[i]) || TRACK) }))
 }
 
 function litCount(p) {
@@ -507,7 +509,10 @@ export default {
     const a = (m.e || []).map((s) => String(s).replace(/\s*ETA$/, '')).join(' · ')
     if (this.arrival !== a) this.arrival = a
     const p = typeof m.p === 'number' ? m.p : -1
-    if (p !== progress) { progress = p; this.updateDots() }
+    const tc = Array.isArray(m.tc) && m.tc.length === DOTS.length ? m.tc : null
+    const trafficChanged = String(tc) !== String(traffic)
+    if (trafficChanged) traffic = tc
+    if (p !== progress || trafficChanged) { progress = p; this.updateDots() }
     this.keepOn(true)
 
     if (m.k && m.k !== lastKey) {
@@ -531,6 +536,7 @@ export default {
     this.rows = []
     lastKey = null
     progress = -1
+    traffic = null
     this.updateDots()
     this.keepOn(false)
     if (closeTimer) clearTimeout(closeTimer)

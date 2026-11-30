@@ -41,7 +41,7 @@ Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
 
 | Direction | `t` | Fields |
 |---|---|---|
-| phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key; plus `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
+| phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key, `tc` (0.7.0, when Maps colours its trip bar by traffic) 15 colours, one per progress dot, `""` where traffic is normal; plus `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
 | phone → band | `end` / `idle` | Directions finished (Navigate closes 8 s later) / none running |
 | phone → band | `clock` | `o` the phone's UTC offset in minutes, `h24` its 12/24-hour setting; sent with each hello, for the clock at the top (0.6.0) |
 | band → phone | `hello` | App opened: send the current step (answered with `welcome`, see above) |

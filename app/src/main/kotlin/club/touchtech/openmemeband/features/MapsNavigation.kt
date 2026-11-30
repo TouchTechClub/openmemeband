@@ -46,6 +46,8 @@ class MapsNavigation(
         val eta: List<String>,
         val progress: Int,
         val iconKey: String?,
+        /** Traffic ahead for each of Navigate's progress dots ("" where it flows normally); null if Maps gives none. */
+        val traffic: List<String>? = null,
     )
 
     private class Icon(val key: String, val grid: String)
@@ -106,7 +108,7 @@ class MapsNavigation(
 
         val ic = runCatching { renderIcon(n) }.onFailure { LogBook.w("Navigation icon failed", it) }.getOrNull()
         if (ic != null) icon = ic
-        val next = Step(parsed.first, parsed.second, parsed.third, progress, ic?.key ?: icon?.key)
+        val next = Step(parsed.first, parsed.second, parsed.third, progress, ic?.key ?: icon?.key, runCatching { traffic(e) }.getOrNull())
         updates++
         val starting = navKey == null
         if (starting) logProgressBar(e, n.actions?.size ?: 0)
@@ -198,6 +200,7 @@ class MapsNavigation(
             .put("e", JSONArray(s.eta))
             .put("p", s.progress)
             .put("k", s.iconKey ?: "")
+        s.traffic?.let { msg.put("tc", JSONArray(it)) }
         val ic = icon
         val withIcon = ic != null && ic.key == s.iconKey && ic.key != iconSentKey
         val core = msg.toString()
@@ -251,6 +254,37 @@ class MapsNavigation(
     }
 
     /**
+     * The live update's progress bar is split into segments coloured by traffic (the user saw
+     * yellow and red). For each of Navigate's [DOTS] progress dots: the colour of the segment
+     * under it, or "" where it's the bar's usual colour (the one covering most of the trip).
+     * Null when there are no segments or they're all one colour.
+     */
+    private fun traffic(e: android.os.Bundle): List<String>? {
+        @Suppress("DEPRECATION")
+        val list = e.get("android.progressSegments") as? List<*> ?: return null
+        val segs = list.mapNotNull { item ->
+            val b = item as? android.os.Bundle ?: return@mapNotNull null
+            fun int(part: String): Int? = b.keySet().firstOrNull { it.contains(part, ignoreCase = true) }?.let { k ->
+                @Suppress("DEPRECATION")
+                b.get(k) as? Int
+            }
+            val length = int("length") ?: return@mapNotNull null
+            val color = int("color") ?: return@mapNotNull null
+            if (length > 0) length to color else null
+        }
+        if (segs.size < 2) return null
+        val usual = segs.groupBy { it.second }.maxBy { (_, s) -> s.sumOf { it.first } }.key
+        if (segs.all { it.second == usual }) return null
+        val total = segs.sumOf { it.first }.toDouble()
+        return List(DOTS) { i ->
+            val at = (i + 0.5) / DOTS * total
+            var end = 0.0
+            val seg = segs.firstOrNull { end += it.first; at < end } ?: segs.last()
+            if (seg.second == usual) "" else String.format(java.util.Locale.ROOT, "#%06x", seg.second and 0xffffff)
+        }
+    }
+
+    /**
      * Once per trip: the shape of the live update's progress bar (Android 16 ProgressStyle), to
      * learn what Maps puts there. Only numbers: how many segments and points, their lengths,
      * positions and colours. Never places or text.
@@ -301,6 +335,8 @@ class MapsNavigation(
     companion object {
         const val NAV_APP = "${BandAppLink.OUR_PREFIX}.nav"
         private const val MAPS = "com.google.android.apps.maps"
+        /** Navigate's progress dots (bandapp/nav). */
+        private const val DOTS = 15
         /** Notification.EXTRA_SHORT_CRITICAL_TEXT (API 36): the status-bar chip text. */
         private const val EXTRA_CHIP = "android.shortCriticalText"
         private const val MIN_GAP_MS = 1_500L

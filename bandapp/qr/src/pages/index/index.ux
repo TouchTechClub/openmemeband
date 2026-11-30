@@ -20,7 +20,7 @@
       <div for="{{ r in rects }}" class="mod" style="left: {{ r.l }}px; top: {{ r.t }}px; width: {{ r.w }}px; height: {{ r.h }}px;"></div>
     </div>
     <div if="{{ state === 'code' && !ready }}" class="wait" style="top: {{ panel.t }}px;">
-      <text class="waitText">Getting it from your phone…</text>
+      <text class="waitText">{{ waitText }}</text>
     </div>
     <text if="{{ state === 'code' }}" class="{{ nameClass }}" style="top: {{ nameTop }}px;">{{ curName }}</text>
     <text if="{{ state === 'code' && ready && curX }}" class="xText" style="top: {{ xTop }}px;">{{ curX }}</text>
@@ -206,6 +206,8 @@ let index = [] // [{i, n, r}], the phone's order
 let saved = {} // id -> rev of codes saved in storage (persisted as K_HAVE)
 let got = {} // id -> rev of codes on the band this session (saved, or kept in memory)
 let mem = {} // id -> code, for codes storage couldn't keep
+// id -> {code, lay}: saved codes read and laid out at launch, so opening one draws at once.
+let cache = {}
 let current = null // the code showing
 let needIds = []
 let needTries = 0
@@ -215,6 +217,7 @@ let firstShown = false
 let listSeen = false
 let bright = false
 let savedLevel = null
+let savedMode = null
 let screenKept = false
 
 // ---- storage, all optional ----
@@ -362,7 +365,8 @@ export default {
     nameTop: WAIT_TOP + 184 + M_NAME_GAP,
     xTop: 0,
     curName: '',
-    curX: ''
+    curX: '',
+    waitText: ''
   },
 
   onInit() {
@@ -385,12 +389,32 @@ export default {
         if (!listSeen) index = cleanList(parse(idxText))
         this.showHome()
         start()
+        this.preload()
       })
     })
   },
 
   onShow() {
     if (this.state === 'code') this.raise()
+  },
+
+  // Reads every saved code into memory, one at a time, and works out its blocks.
+  preload() {
+    const ids = index.map((e) => e.i).filter((id) => saved[id] !== undefined && !cache[id])
+    const next = (k) => {
+      if (k >= ids.length) return
+      const id = ids[k]
+      sget(codeKey(id), (text) => {
+        const code = cleanCode(parse(text))
+        if (code && code.i === id && saved[id] === code.r && !cache[id]) {
+          cache[id] = { code, lay: layoutFor(code) }
+          // Opened while it was loading: show it now.
+          if (this.state === 'code' && current && current.id === id && !this.ready) this.drawCode(code)
+        }
+        next(k + 1)
+      })
+    }
+    next(0)
   },
 
   onHide() {
@@ -442,6 +466,7 @@ export default {
       if (saved[id] !== undefined) { sdel(codeKey(id)); delete saved[id]; dropped = true }
       delete got[id]
       delete mem[id]
+      delete cache[id]
     })
     sset(K_INDEX, JSON.stringify(index))
     if (dropped) sset(K_HAVE, JSON.stringify(saved))
@@ -481,6 +506,7 @@ export default {
     if (!code) return
     const id = code.i
     got[id] = code.r
+    cache[id] = { code, lay: layoutFor(code) }
     // In memory until it's saved (or for this session, if it can't be).
     mem[id] = code
     sset(codeKey(id), JSON.stringify(code), (ok) => {
@@ -528,9 +554,12 @@ export default {
     this.nameTop = WAIT_TOP + 184 + M_NAME_GAP
     this.curName = e.n
     this.curX = ''
+    this.waitText = ''
     this.state = 'code'
     this.raise()
 
+    const hit = cache[id]
+    if (hit && hit.code.r === e.r) { this.drawCode(hit.code, hit.lay); return }
     if (mem[id]) { this.drawCode(mem[id]); return }
     sget(codeKey(id), (text) => {
       if (this.state !== 'code' || !current || current.id !== id || this.ready) return
@@ -540,6 +569,7 @@ export default {
       // for right now.
       if (saved[id] !== undefined) { delete saved[id]; sset(K_HAVE, JSON.stringify(saved)) }
       if (got[id] !== undefined && !mem[id]) delete got[id]
+      this.waitText = 'Getting it from your phone…'
       if (needTimer && needIds.indexOf(id) >= 0) return
       if (needIds.indexOf(id) < 0) needIds.push(id)
       needTries = 0
@@ -547,8 +577,8 @@ export default {
     })
   },
 
-  drawCode(code) {
-    const lay = layoutFor(code)
+  drawCode(code, laid) {
+    const lay = laid || layoutFor(code)
     this.panel = lay.panel
     this.rects = lay.rects
     this.nameClass = lay.nameClass
@@ -567,7 +597,8 @@ export default {
     this.showHome()
   },
 
-  // While a code shows: screen on and as bright as it goes.
+  // While a code shows: screen on and as bright as it goes. Auto brightness would ignore a
+  // level, so the mode goes to manual (0) for the time and back afterwards.
   raise() {
     if (bright) return
     bright = true
@@ -575,17 +606,29 @@ export default {
     if (!brightness) return
     const setMax = () => {
       if (!bright) return
-      try { brightness.setValue({ value: 255 }) } catch (e) {}
+      try { brightness.setMode({ mode: 0, success: () => {}, fail: () => {} }) } catch (e) {}
+      try { brightness.setValue({ value: 255, success: () => {}, fail: () => {} }) } catch (e) {}
+    }
+    const readLevel = () => {
+      try {
+        brightness.getValue({
+          success: (d) => {
+            if (bright && savedLevel === null && d && typeof d.value === 'number') savedLevel = d.value
+            setMax()
+          },
+          fail: setMax
+        })
+      } catch (e) { setMax() }
     }
     try {
-      brightness.getValue({
+      brightness.getMode({
         success: (d) => {
-          if (bright && savedLevel === null && d && typeof d.value === 'number') savedLevel = d.value
-          setMax()
+          if (bright && savedMode === null && d && typeof d.mode === 'number') savedMode = d.mode
+          readLevel()
         },
-        fail: setMax
+        fail: readLevel
       })
-    } catch (e) { setMax() }
+    } catch (e) { readLevel() }
   },
 
   lower() {
@@ -593,9 +636,13 @@ export default {
     bright = false
     this.keepOn(false)
     if (brightness && savedLevel !== null) {
-      try { brightness.setValue({ value: savedLevel }) } catch (e) {}
+      try { brightness.setValue({ value: savedLevel, success: () => {}, fail: () => {} }) } catch (e) {}
+    }
+    if (brightness && savedMode !== null) {
+      try { brightness.setMode({ mode: savedMode, success: () => {}, fail: () => {} }) } catch (e) {}
     }
     savedLevel = null
+    savedMode = null
   },
 
   keepOn(on) {
