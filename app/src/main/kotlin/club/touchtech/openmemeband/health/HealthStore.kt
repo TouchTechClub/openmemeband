@@ -44,7 +44,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             "CREATE TABLE summaries (ts INTEGER PRIMARY KEY, tz INTEGER, steps INTEGER, active_kcal INTEGER, total_kcal INTEGER, " +
                 "resting_hr INTEGER, max_hr INTEGER, min_hr INTEGER, avg_hr INTEGER, avg_stress INTEGER, max_stress INTEGER, " +
                 "min_stress INTEGER, standing_mask INTEGER, max_spo2 INTEGER, min_spo2 INTEGER, avg_spo2 INTEGER, " +
-                "vitality_total INTEGER, vitality_today INTEGER, load_day INTEGER, load_week INTEGER)",
+                "vitality_total INTEGER, vitality_today INTEGER, load_day INTEGER, load_week INTEGER, $SUMMARY_V2)",
         )
         db.execSQL("CREATE TABLE manual (ts INTEGER, kind INTEGER, value INTEGER, value2 INTEGER, PRIMARY KEY (ts, kind))")
         db.execSQL(
@@ -56,16 +56,24 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             "CREATE TABLE workouts (start INTEGER PRIMARY KEY, end_ts INTEGER, tz INTEGER, sport INTEGER, file_subtype INTEGER, " +
                 "duration_s INTEGER, distance_m INTEGER, kcal INTEGER, avg_hr INTEGER, max_hr INTEGER, min_hr INTEGER, " +
                 "steps INTEGER, avg_pace_s INTEGER, avg_cadence INTEGER, ascent_m INTEGER, descent_m INTEGER, " +
-                "load INTEGER, effect REAL, file TEXT, phone_gps INTEGER DEFAULT 0)",
+                "load INTEGER, effect REAL, file TEXT, phone_gps INTEGER DEFAULT 0, $WORKOUT_V2)",
         )
         db.execSQL("CREATE TABLE workout_samples (workout INTEGER, ts INTEGER, hr INTEGER, speed REAL, cadence INTEGER, PRIMARY KEY (workout, ts))")
         db.execSQL(
             "CREATE TABLE route (workout INTEGER, ts INTEGER, lat REAL, lon REAL, alt REAL, accuracy REAL, source INTEGER, " +
                 "PRIMARY KEY (workout, ts, source))",
         )
+        db.execSQL(VO2_TABLE)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            // Training metrics the parsers read but the tables dropped; ActivitySyncer backfills them from raw files.
+            SUMMARY_V2.split(", ").forEach { db.execSQL("ALTER TABLE summaries ADD COLUMN $it") }
+            WORKOUT_V2.split(", ").forEach { db.execSQL("ALTER TABLE workouts ADD COLUMN $it") }
+            db.execSQL(VO2_TABLE)
+        }
+    }
 
     // --- raw files ---
 
@@ -112,6 +120,20 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             null,
         ).use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
 
+    /** Raw daily summaries, workout summaries and all-day sleep files, oldest first, with when each arrived (Unix s). */
+    fun trainingRawFiles(): List<Pair<ActivityFile, Long>> =
+        readableDatabase.rawQuery(
+            "SELECT bytes, received_at FROM raw_files WHERE (type = 0 AND subtype = 0 AND detail = 1) OR (type = 1 AND detail = 1) " +
+                "OR (type = 0 AND subtype = 8) ORDER BY ts",
+            null,
+        ).use { c -> c.map { ActivityFile.parse(it.getBlob(0)) to it.getLong(1) / 1000 } }
+
+    /** When a raw file arrived (Unix s), or null if it isn't stored. */
+    fun receivedAt(id: ActivityFileId): Long? =
+        readableDatabase.rawQuery("SELECT received_at FROM raw_files WHERE key = ?", arrayOf(id.key())).use { c ->
+            if (c.moveToFirst()) c.getLong(0) / 1000 else null
+        }
+
     /** The band's summary file for a workout, for fields the workouts table doesn't keep (HR zones). */
     fun workoutSummaryFile(start: Long): ActivityFile? = readableDatabase.rawQuery(
         "SELECT r.bytes FROM workouts w JOIN raw_files r ON r.key = w.file WHERE w.start = ?",
@@ -149,7 +171,15 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 "avg_spo2 = COALESCE(avg_spo2, ?11), min_spo2 = COALESCE(min_spo2, ?12), max_spo2 = COALESCE(max_spo2, ?13), " +
                 "standing_mask = COALESCE(standing_mask, ?14) WHERE ts = ?1",
         )
+        private val trainingUpdate = db.compileStatement(
+            "UPDATE summaries SET load_day = COALESCE(load_day, ?2), load_week = COALESCE(load_week, ?3), load_level = COALESCE(load_level, ?4), " +
+                "vitality_total = COALESCE(vitality_total, ?5), vitality_low = COALESCE(vitality_low, ?6), " +
+                "vitality_medium = COALESCE(vitality_medium, ?7), vitality_high = COALESCE(vitality_high, ?8), " +
+                "vitality_today = COALESCE(vitality_today, ?9), vitality_suggest_type = COALESCE(vitality_suggest_type, ?10), " +
+                "vitality_suggest_min = COALESCE(vitality_suggest_min, ?11) WHERE ts = ?1",
+        )
         private val manualInsert = db.compileStatement("INSERT OR IGNORE INTO manual (ts, kind, value, value2) VALUES (?, ?, ?, NULL)")
+        private val vo2Insert = db.compileStatement("INSERT OR IGNORE INTO vo2max (ts, value, level) VALUES (?, ?, ?)")
 
         private fun android.database.sqlite.SQLiteStatement.bind(i: Int, v: Int?) = if (v == null) bindNull(i) else bindLong(i, v.toLong())
 
@@ -176,6 +206,30 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             dayUpdate.bindLong(1, ts)
             values.forEachIndexed { i, v -> dayUpdate.bind(i + 2, v) }
             dayUpdate.executeUpdateDelete()
+        }
+
+        /**
+         * A day's training load and Vitality, filling only what the band left empty. [values] is load day,
+         * load week, load level, Vitality total, low, medium, high, suggested type and minutes.
+         */
+        fun dayTraining(ts: Long, tz: Int, values: List<Int?>) {
+            require(values.size == 9)
+            if (values.all { it == null }) return
+            dayInsert.bindLong(1, ts)
+            dayInsert.bindLong(2, tz.toLong())
+            dayInsert.executeInsert()
+            trainingUpdate.bindLong(1, ts)
+            val today = values.subList(4, 7).filterNotNull().takeIf { it.isNotEmpty() }?.sum()
+            (values.take(7) + today + values.drop(7)).forEachIndexed { i, v -> trainingUpdate.bind(i + 2, v) }
+            trainingUpdate.executeUpdateDelete()
+        }
+
+        /** An imported VO₂ max estimate. Returns whether it was new. */
+        fun vo2(ts: Long, value: Int, level: Int?): Boolean {
+            vo2Insert.bindLong(1, ts)
+            vo2Insert.bindLong(2, value.toLong())
+            vo2Insert.bind(3, level)
+            return vo2Insert.executeInsert() != -1L
         }
 
         fun manual(ts: Long, kind: ManualKind, value: Int) {
@@ -220,7 +274,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         null,
     ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
 
-    fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route").associateWith { t ->
+    fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route", "vo2max").associateWith { t ->
         readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
     }
 
@@ -250,7 +304,8 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
-    fun putSummary(s: DailySummary) {
+    /** [receivedAt] is when this copy came off the band (Unix s): the time its recovery hours are "as of". */
+    fun putSummary(s: DailySummary, receivedAt: Long) {
         val today = listOfNotNull(s.vitalityLow, s.vitalityMedium, s.vitalityHigh).takeIf { it.isNotEmpty() }?.sum()
         writableDatabase.insertWithOnConflict(
             "summaries",
@@ -276,9 +331,32 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 putOrNull("vitality_today", today)
                 putOrNull("load_day", s.trainingLoadDay)
                 putOrNull("load_week", s.trainingLoadWeek)
+                putAll(trainingValues(s, receivedAt))
             },
             SQLiteDatabase.CONFLICT_REPLACE,
         )
+    }
+
+    /** Only the columns added in schema 2, so a backfill keeps what an import filled in. */
+    private fun trainingValues(s: DailySummary, receivedAt: Long) = ContentValues().apply {
+        putOrNull("recovery_hours", s.recoveryHours)
+        // A past day's copy is final at the end of that day.
+        put("updated_at", minOf(receivedAt, s.time + 86_400))
+        putOrNull("load_level", s.trainingLoadLevel)
+        putOrNull("vitality_low", s.vitalityLow)
+        putOrNull("vitality_medium", s.vitalityMedium)
+        putOrNull("vitality_high", s.vitalityHigh)
+        putOrNull("vitality_suggest_type", s.vitalitySuggestedType)
+        putOrNull("vitality_suggest_min", s.vitalitySuggestedMin)
+        putOrNull("fitness_status", s.fitnessStatus)
+        putOrNull("fitness_level", s.fitnessLevel)
+        putOrNull("fatigue_level", s.fatigueLevel)
+        putOrNull("training_stress", s.trainingStress)
+    }
+
+    /** Fills the schema-2 columns of a stored day from its raw summary. */
+    fun backfillSummary(s: DailySummary, receivedAt: Long) {
+        writableDatabase.update("summaries", trainingValues(s, receivedAt), "ts = ?", arrayOf(s.time.toString()))
     }
 
     fun putManual(samples: List<ManualSample>) = tx { db ->
@@ -334,21 +412,42 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         val avgSpo2: Int?,
         val vitalityTotal: Int?,
         val vitalityToday: Int?,
+        val loadDay: Int? = null,
+        val loadWeek: Int? = null,
+        /** 1 low, 2 optimal, 3 high, 4 very high. */
+        val loadLevel: Int? = null,
+        val recoveryHours: Int? = null,
+        /** When the band's copy with [recoveryHours] arrived (Unix s). */
+        val updatedAt: Long? = null,
+        val vitalityLow: Int? = null,
+        val vitalityMedium: Int? = null,
+        val vitalityHigh: Int? = null,
     )
 
     /** The summary whose day starts in [from, to). */
     fun summary(from: Long, to: Long): Summary? = readableDatabase.rawQuery(
         "SELECT ts, tz, steps, active_kcal, total_kcal, resting_hr, max_hr, min_hr, avg_hr, avg_stress, standing_mask, avg_spo2, " +
-            "vitality_total, vitality_today FROM summaries WHERE ts >= ? AND ts < ? ORDER BY ts DESC LIMIT 1",
+            "vitality_total, vitality_today, load_day, load_week, load_level, recovery_hours, updated_at, vitality_low, vitality_medium, " +
+            "vitality_high FROM summaries WHERE ts >= ? AND ts < ? ORDER BY ts DESC LIMIT 1",
         arrayOf(from.toString(), to.toString()),
     ).use { c ->
         c.map {
             Summary(
                 it.getLong(0), it.getInt(1), it.int(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8), it.int(9),
-                it.int(10)?.let(Integer::bitCount), it.int(11), it.int(12), it.int(13),
+                it.int(10)?.let(Integer::bitCount), it.int(11), it.int(12), it.int(13), it.int(14), it.int(15), it.int(16), it.int(17),
+                if (it.isNull(18)) null else it.getLong(18), it.int(19), it.int(20), it.int(21),
             )
         }.firstOrNull()
     }
+
+    data class Vo2(val time: Long, val value: Int)
+
+    /** The latest VO₂ max at or before [before]: from a band workout or an imported estimate. */
+    fun latestVo2(before: Long): Vo2? = readableDatabase.rawQuery(
+        "SELECT t, v FROM (SELECT end_ts AS t, vo2_max AS v FROM workouts WHERE vo2_max IS NOT NULL " +
+            "UNION ALL SELECT ts, value FROM vo2max) WHERE t <= ? ORDER BY t DESC LIMIT 1",
+        arrayOf(before.toString()),
+    ).use { c -> c.map { Vo2(it.getLong(0), it.getInt(1)) }.firstOrNull() }
 
     data class Manual(val time: Long, val kind: ManualKind, val value: Int, val value2: Int?)
 
@@ -484,6 +583,14 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         val load: Int?,
         val effect: Double?,
         val phoneGps: Boolean = false,
+        val vo2max: Int? = null,
+        val vo2maxLevel: Int? = null,
+        val recoveryHours: Int? = null,
+        val anaerobicEffect: Double? = null,
+        val aerobicLevel: Int? = null,
+        val anaerobicLevel: Int? = null,
+        val loadLevel: Int? = null,
+        val vitalityGain: Int? = null,
     )
 
     fun putWorkout(w: Workout, file: String?) {
@@ -512,9 +619,26 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 w.effect?.let { put("effect", it) } ?: putNull("effect")
                 put("file", file)
                 put("phone_gps", if (phoneGps) 1 else 0)
+                putAll(trainingValues(w))
             },
             SQLiteDatabase.CONFLICT_REPLACE,
         )
+    }
+
+    private fun trainingValues(w: Workout) = ContentValues().apply {
+        putOrNull("vo2_max", w.vo2max)
+        putOrNull("vo2_max_level", w.vo2maxLevel)
+        putOrNull("recovery_hours", w.recoveryHours)
+        w.anaerobicEffect?.let { put("anaerobic_effect", it) } ?: putNull("anaerobic_effect")
+        putOrNull("aerobic_level", w.aerobicLevel)
+        putOrNull("anaerobic_level", w.anaerobicLevel)
+        putOrNull("load_level", w.loadLevel)
+        putOrNull("vitality_gain", w.vitalityGain)
+    }
+
+    /** Fills the schema-2 columns of a stored workout from its raw summary. */
+    fun backfillWorkout(w: Workout) {
+        writableDatabase.update("workouts", trainingValues(w), "start = ?", arrayOf(w.start.toString()))
     }
 
     fun workouts(limit: Int = 100): List<Workout> = readableDatabase.rawQuery(
@@ -529,7 +653,8 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     private fun readWorkout(c: Cursor) = Workout(
         c.getLong(0), c.getLong(1), c.getInt(2), c.getInt(3), c.getInt(4), c.int(5), c.int(6), c.int(7), c.int(8), c.int(9), c.int(10),
-        c.int(11), c.int(12), c.int(13), c.int(14), c.int(15), c.int(16), if (c.isNull(17)) null else c.getDouble(17), c.getInt(18) == 1,
+        c.int(11), c.int(12), c.int(13), c.int(14), c.int(15), c.int(16), c.dbl(17), c.getInt(18) == 1,
+        c.int(19), c.int(20), c.int(21), c.dbl(22), c.int(23), c.int(24), c.int(25), c.int(26),
     )
 
     data class Sample(val time: Long, val hr: Int?, val speed: Double?, val cadence: Int?)
@@ -628,16 +753,27 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     }
 
     companion object {
-        private const val VERSION = 1
+        private const val VERSION = 2
         private const val WORKOUT_COLUMNS = "start, end_ts, tz, sport, file_subtype, duration_s, distance_m, kcal, avg_hr, max_hr, " +
-            "min_hr, steps, avg_pace_s, avg_cadence, ascent_m, descent_m, load, effect, phone_gps"
+            "min_hr, steps, avg_pace_s, avg_cadence, ascent_m, descent_m, load, effect, phone_gps, vo2_max, vo2_max_level, " +
+            "recovery_hours, anaerobic_effect, aerobic_level, anaerobic_level, load_level, vitality_gain"
+
+        /** Columns added in schema 2 (spec-hrv-vo2-load.md §8.1). */
+        private const val SUMMARY_V2 = "recovery_hours INTEGER, updated_at INTEGER, load_level INTEGER, vitality_low INTEGER, " +
+            "vitality_medium INTEGER, vitality_high INTEGER, vitality_suggest_type INTEGER, vitality_suggest_min INTEGER, " +
+            "fitness_status INTEGER, fitness_level INTEGER, fatigue_level INTEGER, training_stress INTEGER"
+        private const val WORKOUT_V2 = "vo2_max INTEGER, vo2_max_level INTEGER, recovery_hours INTEGER, anaerobic_effect REAL, " +
+            "aerobic_level INTEGER, anaerobic_level INTEGER, load_level INTEGER, vitality_gain INTEGER"
+
+        /** VO₂ max estimates imported from Mi Fitness (band values live on their workouts). */
+        private const val VO2_TABLE = "CREATE TABLE IF NOT EXISTS vo2max (ts INTEGER PRIMARY KEY, value INTEGER, level INTEGER)"
 
         @Volatile private var instance: HealthStore? = null
 
         /** The `file` value on sleeps and workouts that came from a Mi Fitness export. */
         const val IMPORT_FILE = "mifitness-export"
 
-        val EXPORT_TABLES = setOf("summaries", "minutes", "manual", "sleep", "sleep_stages", "workouts", "workout_samples", "route")
+        val EXPORT_TABLES = setOf("summaries", "minutes", "manual", "sleep", "sleep_stages", "workouts", "workout_samples", "route", "vo2max")
 
         fun get(context: Context): HealthStore = instance ?: synchronized(this) {
             instance ?: HealthStore(context.applicationContext).also { instance = it }

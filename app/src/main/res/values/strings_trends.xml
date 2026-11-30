@@ -85,6 +85,40 @@
     <string name="trends_no_data">No data yet</string>
     <string name="trends_none">—</string>
 
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">Training</string>
+    <string name="trends_today">Today</string>
+    <string name="trends_today_lower">today</string>
+    <string name="trends_load_title">Training load · 7 days</string>
+    <string name="trends_load_low">Low</string>
+    <string name="trends_load_optimal">Optimal</string>
+    <string name="trends_load_high">High</string>
+    <string name="trends_load_very_high">Very high</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s: load %2$d</string>
+    <string name="trends_vitality_title">Vitality · 7-day score</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="one">%1$s: +%2$d point</item>
+        <item quantity="other">%1$s: +%2$d points</item>
+    </plurals>
+    <string name="trends_vitality_split">Low %1$d · medium %2$d · high intensity %3$d</string>
+    <string name="trends_recovery">Recovery</string>
+    <string name="trends_hours">%1$d h</string>
+    <string name="trends_as_of">As of %1$s</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">As of %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/min</string>
+    <string name="trends_vo2_poor">Poor</string>
+    <string name="trends_vo2_fair">Fair</string>
+    <string name="trends_vo2_good">Good</string>
+    <string name="trends_vo2_excellent">Excellent</string>
+    <string name="trends_vo2_superior">Superior</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">%1$s for your age</string>
+    <string name="trends_vo2_measured">Measured %1$s</string>
+
     <!-- Durations -->
     <string name="trends_dur_hm">%1$dh %2$02dm</string>
     <string name="trends_dur_m">%1$dm</string>

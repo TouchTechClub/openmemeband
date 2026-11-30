@@ -15,6 +15,7 @@ import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Energy
@@ -192,11 +193,14 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                 )
             }
         }
+        val workouts = store.workouts().filter { it.end > from && it.start < to }
         if (can(ExerciseSessionRecord::class)) {
             val routeOk = HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE in granted
-            store.workouts().filter { it.end > from && it.start < to }.forEach { w ->
+            workouts.forEach { w ->
                 val zone = offset(w.tz)
-                val points = if (routeOk && Sports.hasRoute(w)) store.route(w.start).filter { it.time in w.start..w.end } else emptyList()
+                val end = w.end.coerceAtLeast(w.start + 1)
+                // Health Connect refuses a route with a point before the start or at/after the end.
+                val points = if (routeOk && Sports.hasRoute(w)) store.route(w.start).filter { it.time >= w.start && it.time < end } else emptyList()
                 val route = points.takeIf { it.size >= 2 }?.let { pts ->
                     ExerciseRoute(
                         pts.map {
@@ -208,12 +212,21 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                     )
                 }
                 val sport = Sports.of(w)
-                add(
-                    "workout",
+                // One bad record must not sink the whole export.
+                runCatching {
                     ExerciseSessionRecord(
-                        Instant.ofEpochSecond(w.start), zone, Instant.ofEpochSecond(w.end.coerceAtLeast(w.start + 1)), zone,
+                        Instant.ofEpochSecond(w.start), zone, Instant.ofEpochSecond(end), zone,
                         meta("workout-${w.start}"), sport.healthConnect, sport.name, null, emptyList(), emptyList(), route,
-                    ),
+                    )
+                }.onSuccess { add("workout", it) }.onFailure { LogBook.w("Health Connect: skipped a workout", it) }
+            }
+        }
+        if (can(Vo2MaxRecord::class)) {
+            workouts.forEach { w ->
+                val vo2 = w.vo2max ?: return@forEach
+                add(
+                    "VO₂ max",
+                    Vo2MaxRecord(Instant.ofEpochSecond(w.end), offset(w.tz), meta("vo2-${w.start}"), vo2.toDouble(), Vo2MaxRecord.MEASUREMENT_METHOD_OTHER),
                 )
             }
         }
@@ -252,6 +265,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             HealthPermission.getWritePermission(SleepSessionRecord::class),
             HealthPermission.getWritePermission(ExerciseSessionRecord::class),
             HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE,
+            HealthPermission.getWritePermission(Vo2MaxRecord::class),
         )
 
         fun permissionContract() = PermissionController.createRequestPermissionResultContract()

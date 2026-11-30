@@ -58,6 +58,15 @@ public data class DailySummary(
     val vitalityMedium: Int? = null,
     val vitalityHigh: Int? = null,
     val vitalityTotal: Int? = null,
+    /** Slot 28: 0 none, 1 running. */
+    val vitalitySuggestedType: Int? = null,
+    /** Slot 29, probably minutes. */
+    val vitalitySuggestedMin: Int? = null,
+    /** v6 slots 30–33 (spec-hrv-vo2-load.md §4.3); 30 is signed. Mapping unconfirmed. */
+    val fitnessStatus: Int? = null,
+    val fitnessLevel: Int? = null,
+    val fatigueLevel: Int? = null,
+    val trainingStress: Int? = null,
 ) {
     val standingHours: Int? get() = standingMask?.let(Integer::bitCount)
 }
@@ -70,8 +79,14 @@ public enum class ManualKind { HEART_RATE, SPO2, STRESS, TEMPERATURE, BLOOD_PRES
  */
 public data class ManualSample(val time: Long, val kind: ManualKind, val value: Int, val value2: Int? = null)
 
-/** A parse result plus anything worth logging (never personal data, only shapes and counts). */
-public data class Parsed<T>(val value: T, val notes: List<String> = emptyList())
+/**
+ * A parse result plus anything worth logging (never personal data, only shapes and counts).
+ * [census] is one short info line: which fields the band marked valid, packet counts and the like.
+ */
+public data class Parsed<T>(val value: T, val notes: List<String> = emptyList(), val census: String? = null)
+
+/** "14 21 23" or "-" for the census lines. */
+internal fun List<Int>.ids(): String = if (isEmpty()) "-" else joinToString(" ")
 
 public object DailyDetailsParser {
     private val HEADER = intArrayOf(0, 4, 4, 5, 6)
@@ -181,6 +196,7 @@ public object DailyDetailsParser {
 public object DailySummaryParser {
     private val HEADER = intArrayOf(0, 2, 2, 3, 3, 4, 5)
     private val SLOTS_BY_VERSION = intArrayOf(0, 13, 15, 21, 24, 30, 34)
+    private val CENSUS_SLOTS = listOf(14, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33)
     private val SLOT_SIZE = intArrayOf(4, 2, 1, 1, 1, 4, 1, 4, 1, 1, 1, 1, 3, 2, 2, 1, 1, 4, 1, 4, 1, 2, 2, 1, 1, 1, 1, 2, 1, 1, 2, 2, 2, 2)
 
     public fun supports(version: Int): Boolean = version in 1..6
@@ -193,6 +209,7 @@ public object DailySummaryParser {
         if (p.size < headerSize) return null
         val r = Reader(p, headerSize)
         val values = arrayOfNulls<Long>(SLOTS_BY_VERSION[v])
+        val validSlots = BooleanArray(values.size)
         var decoded = 0
         for (i in values.indices) {
             val size = SLOT_SIZE[i]
@@ -205,6 +222,7 @@ public object DailySummaryParser {
             }
             val valid = Bytes.u8(p, i / 8) shr (7 - i % 8) and 1 == 1
             if (valid) values[i] = raw
+            validSlots[i] = valid
             decoded++
         }
         val notes = buildList {
@@ -215,6 +233,11 @@ public object DailySummaryParser {
         fun reading(i: Int) = int(i)?.takeIf { it in 1..254 }
         fun pct(i: Int) = int(i)?.takeIf { it in 1..100 }
         fun time(i: Int) = values.getOrNull(i)?.takeIf { it > 0 }
+        // Census of the training slots (spec-hrv-vo2-load.md §8.2): validity only, never values.
+        val watched = CENSUS_SLOTS.filter { it < values.size }
+        val census = "summary v$v census: valid ${watched.filter { it < decoded && validSlots[it] }.ids()}; " +
+            "invalid ${watched.filter { it < decoded && !validSlots[it] }.ids()}" +
+            watched.filter { it >= decoded }.let { if (it.isEmpty()) "" else "; absent ${it.ids()}" }
         return Parsed(
             DailySummary(
                 time = file.id.timestamp,
@@ -242,13 +265,21 @@ public object DailySummaryParser {
                 avgSpo2 = pct(20),
                 trainingLoadDay = int(21),
                 trainingLoadWeek = int(22),
-                trainingLoadLevel = int(23),
+                // 0 is "unknown": keep it null.
+                trainingLoadLevel = int(23)?.takeIf { it in 1..4 },
                 vitalityLow = int(24),
                 vitalityMedium = int(25),
                 vitalityHigh = int(26),
                 vitalityTotal = int(27),
+                vitalitySuggestedType = int(28),
+                vitalitySuggestedMin = int(29),
+                fitnessStatus = values.getOrNull(30)?.toInt()?.toShort()?.toInt(),
+                fitnessLevel = int(31),
+                fatigueLevel = int(32),
+                trainingStress = int(33),
             ),
             notes,
+            census,
         )
     }
 }

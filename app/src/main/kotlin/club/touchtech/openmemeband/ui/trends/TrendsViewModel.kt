@@ -9,6 +9,7 @@ import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.SleepScores
+import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.ui.health.TrendDay
 import club.touchtech.openmemeband.ui.health.TrendRange
 import club.touchtech.openmemeband.ui.health.Trends
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.Instant
 import java.time.LocalDate
+import java.time.Period
 import java.time.ZoneId
 
 /**
@@ -34,7 +36,34 @@ data class TrendPage(
     val sleepScores: List<NightScore?>,
     /** Average resting heart rate over the period just before this one. */
     val previousRestingHr: Int?,
+    val training: TrainingPage = TrainingPage(),
 )
+
+/**
+ * The Training section of a Trends page. Each card's "latest" figures come from the newest day in
+ * the window that has them; null means that card is hidden.
+ */
+data class TrainingPage(
+    /** Per day, index for index with the window: the day's load and the 7-day Vitality score. */
+    val loadDays: List<Int?> = emptyList(),
+    val vitalityDays: List<Int?> = emptyList(),
+    val load: LoadSnapshot? = null,
+    val vitality: VitalitySnapshot? = null,
+    val recovery: RecoverySnapshot? = null,
+    val vo2: Vo2Snapshot? = null,
+) {
+    val isEmpty: Boolean get() = load == null && vitality == null && recovery == null && vo2 == null
+}
+
+data class LoadSnapshot(val date: LocalDate, val week: Int?, val day: Int?, val level: Int?)
+
+data class VitalitySnapshot(val date: LocalDate, val total: Int?, val today: Int?, val low: Int?, val medium: Int?, val high: Int?)
+
+/** [asOf] is when the band's copy arrived (Unix s), or null when unknown. */
+data class RecoverySnapshot(val hours: Int, val asOf: Long?)
+
+/** [rating] needs a profile with a birthday and sex. */
+data class Vo2Snapshot(val value: Int, val time: Long, val rating: Training.Vo2Rating?)
 
 /**
  * Loads Trends pages. Each swipeable page asks for its own window, so the pages either side of
@@ -42,7 +71,8 @@ data class TrendPage(
  * one whole range (7 or 30 days), as HealthViewModel's single window did.
  */
 class TrendsViewModel(application: Application) : AndroidViewModel(application) {
-    private val store = application.features.health.store
+    private val hub = application.features
+    private val store = hub.health.store
 
     /** Recent windows, so swiping back and forth doesn't reload; the oldest are dropped. */
     private val pages = object : LinkedHashMap<Pair<TrendRange, LocalDate>, StateFlow<TrendPage?>>(16, 0.75f, true) {
@@ -98,12 +128,36 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             nights[date]?.maxByOrNull { it.end - it.start }?.let { SleepScores.of(it, store.stages(it.start), sleeps) }
         }
         val previous = (1..range.days).mapNotNull { summary(first.minusDays(it.toLong()))?.restingHr }
+        val training = training(days, summaries, to, zone)
         return TrendPage(
             trends = Trends(range, end, trendDays),
             workouts = days.map { perDayWorkouts[it] ?: 0 },
             standingHours = days.map { summaries[it]?.standingHours },
             sleepScores = scores,
             previousRestingHr = previous.takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() },
+            training = training,
+        )
+    }
+
+    private fun training(days: List<LocalDate>, summaries: Map<LocalDate, HealthStore.Summary?>, to: Long, zone: ZoneId): TrainingPage {
+        val newestFirst = days.reversed().mapNotNull { d -> summaries[d]?.let { d to it } }
+        val load = newestFirst.firstOrNull { (_, s) -> s.loadWeek != null || s.loadDay != null || s.loadLevel != null }
+            ?.let { (d, s) -> LoadSnapshot(d, s.loadWeek, s.loadDay, s.loadLevel) }
+        val vitality = newestFirst.firstOrNull { (_, s) -> s.vitalityTotal != null || s.vitalityToday != null }
+            ?.let { (d, s) -> VitalitySnapshot(d, s.vitalityTotal, s.vitalityToday, s.vitalityLow, s.vitalityMedium, s.vitalityHigh) }
+        val recovery = newestFirst.firstOrNull { it.second.recoveryHours != null }?.second?.let { RecoverySnapshot(it.recoveryHours!!, it.updatedAt) }
+        val vo2 = store.latestVo2(before = to)?.let { v ->
+            val profile = hub.state.value.profile
+            val age = profile?.let { Period.between(it.birthday, Instant.ofEpochSecond(v.time).atZone(zone).toLocalDate()).years }
+            Vo2Snapshot(v.value, v.time, if (profile != null && age != null) Training.vo2Rating(v.value, age, profile.sex) else null)
+        }
+        return TrainingPage(
+            loadDays = days.map { summaries[it]?.loadDay },
+            vitalityDays = days.map { summaries[it]?.vitalityTotal },
+            load = load,
+            vitality = vitality,
+            recovery = recovery,
+            vo2 = vo2,
         )
     }
 

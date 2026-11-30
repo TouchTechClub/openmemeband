@@ -52,6 +52,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
         var workouts = 0
         var workoutsSkipped = 0
         var scores = 0
+        var vo2 = 0
         var tables = 0
     }
 
@@ -88,6 +89,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                     if (counts.sleeps > 0) add("${counts.sleeps} sleeps" + if (counts.scores > 0) " (${counts.scores} with scores)" else "")
                     if (counts.workouts > 0) add("${counts.workouts} workouts")
                     if (counts.manual > 0) add("${counts.manual} measurements")
+                    if (counts.vo2 > 0) add("${counts.vo2} VO₂ max readings")
                 }
                 val result = when {
                     counts.tables == 0 -> "No Mi Fitness health tables found in the chosen files"
@@ -181,6 +183,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                 counts.manual++
             }
             is ExportRecord.SleepScore -> if (w.sleepScore(r.bedtime, r.score)) counts.scores++
+            is ExportRecord.Vo2Max -> if (w.vo2(r.time, r.value, r.level)) counts.vo2++
             is ExportRecord.Daily -> {
                 val start = dayStart(r.dayAnchor, zone)
                 val standing = r.standHours?.let { if (it >= 24) 0xFFFFFF else (1 shl it) - 1 }
@@ -190,6 +193,14 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                     listOf(
                         r.steps, r.kcal, r.restingHr, r.avgHr, r.minHr, r.maxHr, r.avgStress, r.minStress, r.maxStress,
                         r.avgSpo2, r.minSpo2, r.maxSpo2, standing,
+                    ),
+                )
+                w.dayTraining(
+                    start,
+                    offset(zone, start),
+                    listOf(
+                        r.loadDay, r.loadWeek, r.loadLevel, r.vitalityTotal, r.vitalityLow, r.vitalityMedium, r.vitalityHigh,
+                        r.vitalitySuggestedType, r.vitalitySuggestedMin,
                     ),
                 )
                 counts.days++
@@ -237,6 +248,11 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                         descentM = r.descentM,
                         load = r.load,
                         effect = r.effect,
+                        vo2max = r.vo2max,
+                        vo2maxLevel = r.vo2maxLevel,
+                        recoveryHours = r.recoveryHours,
+                        anaerobicEffect = r.anaerobicEffect,
+                        loadLevel = r.loadLevel,
                     ),
                 )
                 if (added) counts.workouts++ else counts.workoutsSkipped++

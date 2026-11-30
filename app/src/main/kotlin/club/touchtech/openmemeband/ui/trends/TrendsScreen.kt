@@ -172,6 +172,7 @@ private fun TrendsPage(range: TrendRange, end: LocalDate, back: Int, syncLine: S
                 Spo2Tile(t, Modifier.weight(1f)) { navigator.push(Route.MetricDetail(Metric.SPO2)) }
             }
         }
+        trainingSection(t, page.training)
     }
 }
 
