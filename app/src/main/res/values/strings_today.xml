@@ -215,4 +215,27 @@
     <string name="today_lowest_value">Lowest %1$d%%</string>
     <string name="today_kcal_active">active kcal</string>
     <string name="today_kcal_per_day">Active calories per day</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">Readiness</string>
+    <string name="readiness_ready">Ready</string>
+    <string name="readiness_steady">Steady</string>
+    <string name="readiness_take_it_easy">Take it easy</string>
+    <string name="readiness_reason_hrv">HRV lower than usual</string>
+    <string name="readiness_reason_sleep">Short or restless night</string>
+    <string name="readiness_reason_resting_hr">Resting heart rate up</string>
+    <string name="readiness_reason_load">Heavy recent training</string>
+    <string name="readiness_reason_none">Everything near your usual</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · usual %2$d</string>
+    <string name="readiness_chip_sleep">Sleep score %1$d</string>
+    <string name="readiness_chip_resting_hr">Resting HR %1$d · usual %2$d</string>
+    <string name="readiness_chip_form">Form: %1$s</string>
+    <string name="readiness_chip_recovery">Recovery %1$d h left</string>
+    <!-- "Readiness starts after 14 nights of HRV (9 so far)" -->
+    <plurals name="readiness_pending">
+        <item quantity="one">Readiness starts after %2$d nights of HRV (%1$d so far)</item>
+        <item quantity="other">Readiness starts after %2$d nights of HRV (%1$d so far)</item>
+    </plurals>
+    <string name="readiness_no_hrv">No overnight HRV for this morning, so no score.</string>
 </resources>

@@ -12,6 +12,8 @@ import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.health.HealthStore
+import club.touchtech.openmemeband.health.ReadinessCalc
+import club.touchtech.openmemeband.health.ReadinessDay
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
@@ -48,6 +50,8 @@ data class DayExtras(
     val nightScore: club.touchtech.openmemeband.health.NightScore? = null,
     /** The calendar week holding [date], first day per the phone's locale. */
     val week: List<WeekDay>,
+    /** That morning's readiness, or how far the HRV baseline has got. */
+    val readiness: ReadinessDay? = null,
 )
 
 /** One day of a detail screen's week chart; values are null for days still to come. */
@@ -224,6 +228,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
             night = nightData,
             nightScore = nightData?.let { club.touchtech.openmemeband.health.SleepScores.of(store, it.session, it.stages) },
             week = week,
+            readiness = ReadinessCalc.days(store, listOf(date), zone).firstOrNull(),
         )
     }
 

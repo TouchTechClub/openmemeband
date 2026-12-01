@@ -136,6 +136,8 @@
         <item quantity="other">%1$d days of history. Fitness settles after %2$d.</item>
     </plurals>
     <string name="trends_form_note">From the band\'s daily training load. Fitness looks back about 6 weeks, fatigue about 1.</string>
+    <string name="trends_readiness_week">7-day average %1$d</string>
+    <string name="trends_readiness_note">From overnight HRV, sleep, resting heart rate and recent training, each against your own usual.</string>
     <string name="trends_hrv_title">Overnight HRV</string>
     <string name="trends_hrv_unit">ms</string>
     <string name="trends_hrv_within">Within usual range</string>

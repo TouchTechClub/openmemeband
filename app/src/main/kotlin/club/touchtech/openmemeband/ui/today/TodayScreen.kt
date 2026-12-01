@@ -119,6 +119,7 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
                     val progress = inputs.progress(settings.dailyGoals)
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         GoalCard(progress, goalHeadline(progress, isToday, inputs.hasData || dayLive != null), onEdit = { editing = true })
+                        dayExtras?.readiness?.takeIf { it.hasHrv }?.let { ReadinessCard(it) }
                         when {
                             d == null -> Unit
                             !d.hasData && dayLive == null && dayExtras?.night == null -> EmptyDay()

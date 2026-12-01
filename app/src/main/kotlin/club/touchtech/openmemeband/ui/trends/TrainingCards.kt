@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
+import club.touchtech.openmemeband.protocol.activity.Readiness
 import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.SectionTitle
@@ -42,6 +43,9 @@ import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.health.TrendRange
 import club.touchtech.openmemeband.ui.health.Trends
 import club.touchtech.openmemeband.ui.theme.Omb
+import club.touchtech.openmemeband.ui.today.ReadinessLevelChip
+import club.touchtech.openmemeband.ui.today.readinessColor
+import club.touchtech.openmemeband.ui.today.readinessReason
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -84,10 +88,14 @@ private fun Training.Vo2Rating.label(): Int = when (this) {
 
 // ------------------------------------------------------------------ Section
 
-/** The Training section: load, Vitality, overnight HRV, then recovery and VO₂ max side by side. Each card hides without data. */
+/**
+ * The Training section: readiness, load, form, Vitality, overnight HRV, then recovery and VO₂ max
+ * side by side. Each card hides without data.
+ */
 internal fun LazyListScope.trainingSection(t: Trends, training: TrainingPage) {
     if (training.isEmpty) return
     item(key = "training_title") { SectionTitle(stringResource(R.string.trends_training)) }
+    training.readiness?.let { r -> item(key = "training_readiness") { ReadinessTrendCard(t, r) } }
     training.load?.let { load -> item(key = "training_load") { LoadCard(t, training.loadDays, load) } }
     training.fitness?.let { f -> item(key = "training_fitness") { FitnessCard(f) } }
     training.vitality?.let { v -> item(key = "training_vitality") { VitalityCard(t, training.vitalityDays, v) } }
@@ -132,6 +140,38 @@ private fun dayWord(date: LocalDate, locale: Locale, lower: Boolean = false): St
     date == LocalDate.now() -> stringResource(if (lower) R.string.trends_today_lower else R.string.trends_today)
     date.isAfter(LocalDate.now().minusDays(7)) -> date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
     else -> DateTimeFormatter.ofPattern("d MMM", locale).format(date)
+}
+
+@Composable
+private fun ReadinessTrendCard(t: Trends, r: ReadinessSnapshot) {
+    val c = Omb.colors
+    val locale = uiLocale()
+    val week = t.range == TrendRange.WEEK
+    val score = r.latest.score ?: return
+    Card(c.surfaceContainer, shape = corners(32.dp, 64.dp, 32.dp, 32.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                TileTitle(R.drawable.ic_self_improvement, stringResource(R.string.readiness_title), iconTint = c.primary, labelColor = c.text)
+                Text(score.value.toString(), style = tileFigure, color = c.text)
+            }
+            ReadinessLevelChip(score.level)
+        }
+        val colors = Readiness.Level.entries.associateWith { readinessColor(it) }
+        if (r.days.count { it != null } > 1) {
+            DayBars(
+                values = r.days,
+                height = 48.dp,
+                gap = if (week) 6.dp else 2.dp,
+                corner = if (week) 6.dp else 2.dp,
+                scale = { it / 100f },
+                color = { colors.getValue(Readiness.level(it)) },
+                stub = c.primary.copy(alpha = 0.15f),
+            )
+        }
+        Meta(dayWord(r.latest.date, locale) + (r.weekAvg?.let { " · " + stringResource(R.string.trends_readiness_week, it) } ?: ""), c.textSecondary)
+        Meta(readinessReason(score.reason), c.text)
+        Meta(stringResource(R.string.trends_readiness_note), c.textSecondary)
+    }
 }
 
 @Composable

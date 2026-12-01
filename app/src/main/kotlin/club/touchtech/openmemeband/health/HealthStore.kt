@@ -454,6 +454,12 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     fun dayLoads(): List<Pair<Long, Int?>> = readableDatabase.rawQuery("SELECT ts, load_day FROM summaries ORDER BY ts", null)
         .use { c -> c.map { it.getLong(0) to it.int(1) } }
 
+    /** Each daily summary's time and resting heart rate for days that have one, with ts in [from, to), oldest first. */
+    fun restingHrs(from: Long, to: Long): List<Pair<Long, Int>> = readableDatabase.rawQuery(
+        "SELECT ts, resting_hr FROM summaries WHERE ts >= ? AND ts < ? AND resting_hr > 0 ORDER BY ts",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c -> c.map { it.getLong(0) to it.getInt(1) } }
+
     /** Each workout's start and its own training load, for days whose summary has none. */
     fun workoutLoads(): List<Pair<Long, Int>> = readableDatabase.rawQuery("SELECT start, load FROM workouts WHERE load IS NOT NULL", null)
         .use { c -> c.map { it.getLong(0) to it.getInt(1) } }

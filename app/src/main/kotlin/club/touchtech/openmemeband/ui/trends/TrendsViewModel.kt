@@ -8,6 +8,8 @@ import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
+import club.touchtech.openmemeband.health.ReadinessCalc
+import club.touchtech.openmemeband.health.ReadinessDay
 import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
@@ -56,9 +58,17 @@ data class TrainingPage(
     val vo2: Vo2Snapshot? = null,
     val hrv: HrvSnapshot? = null,
     val fitness: FitnessSnapshot? = null,
+    val readiness: ReadinessSnapshot? = null,
 ) {
-    val isEmpty: Boolean get() = load == null && vitality == null && recovery == null && vo2 == null && hrv == null && fitness == null
+    val isEmpty: Boolean get() =
+        load == null && vitality == null && recovery == null && vo2 == null && hrv == null && fitness == null && readiness == null
 }
+
+/**
+ * Readiness for the newest scored morning in the window ([latest]). [days] is index for index with
+ * the window; [weekAvg] averages the scores of the 7 days up to [latest] (needs [READINESS_WEEK_MIN] of them).
+ */
+data class ReadinessSnapshot(val latest: ReadinessDay, val weekAvg: Int?, val days: List<Int?>)
 
 /**
  * Fitness, fatigue and form at the end of [date] (the window's last day, or today), worked out
@@ -101,6 +111,7 @@ data class HrvSnapshot(
 )
 
 private const val HRV_WEEK_MIN = 3
+private const val READINESS_WEEK_MIN = 3
 private const val HRV_BASELINE_DAYS = 30L
 
 /** [rating] needs a profile with a birthday and sex. */
@@ -169,7 +180,10 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             nights[date]?.maxByOrNull { it.end - it.start }?.let { SleepScores.of(it, store.stages(it.start), sleeps) }
         }
         val previous = (1..range.days).mapNotNull { summary(first.minusDays(it.toLong()))?.restingHr }
-        val training = training(days, summaries, to, zone).copy(hrv = hrv(days, to, zone), fitness = fitness(days, zone))
+        val loads = ReadinessCalc.dailyLoads(store, zone)
+        val readiness = ReadinessCalc.days(store, days, zone, loads, sleepScores = days.zip(scores).toMap())
+        val training = training(days, summaries, to, zone)
+            .copy(hrv = hrv(days, to, zone), fitness = fitness(days, loads), readiness = readinessSnapshot(readiness))
         return TrendPage(
             trends = Trends(range, end, trendDays),
             workouts = days.map { perDayWorkouts[it] ?: 0 },
@@ -202,17 +216,19 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         )
     }
 
-    private fun fitness(days: List<LocalDate>, zone: ZoneId): FitnessSnapshot? {
-        // A day's load: the band's daily figure, else the sum of that day's workouts. Days with
-        // neither are rest days (0), from the first day with a load. Earlier days (steps-only
-        // history, say) don't count: they'd pass as rest and drag fitness down.
-        val loads = HashMap<LocalDate, Int>()
-        store.dayLoads().forEach { (ts, load) ->
-            if (load != null) Instant.ofEpochSecond(ts + 3 * 3600).atZone(zone).toLocalDate().let { d -> loads[d] = maxOf(loads[d] ?: 0, load) }
-        }
-        store.workoutLoads()
-            .groupBy({ Instant.ofEpochSecond(it.first).atZone(zone).toLocalDate() }, { it.second })
-            .forEach { (d, l) -> if (d !in loads) loads[d] = l.sum() }
+    private fun readinessSnapshot(days: List<ReadinessDay>): ReadinessSnapshot? {
+        val latest = days.lastOrNull { it.score != null } ?: return null
+        val week = days.filter { it.date in latest.date.minusDays(6)..latest.date }.mapNotNull { it.score?.value }
+        return ReadinessSnapshot(
+            latest = latest,
+            weekAvg = week.takeIf { it.size >= READINESS_WEEK_MIN }?.average()?.let { Math.round(it).toInt() },
+            days = days.map { it.score?.value },
+        )
+    }
+
+    private fun fitness(days: List<LocalDate>, loads: Map<LocalDate, Int>): FitnessSnapshot? {
+        // Days without a load are rest days (0), from the first day with a load. Earlier days
+        // (steps-only history, say) don't count: they'd pass as rest and drag fitness down.
         val start = loads.filterValues { it > 0 }.keys.minOrNull() ?: return null
         val last = minOf(days.last(), LocalDate.now())
         if (last < start || days.first() > last) return null
