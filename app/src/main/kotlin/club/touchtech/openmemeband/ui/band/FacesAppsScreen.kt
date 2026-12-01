@@ -54,6 +54,7 @@ import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.MapsNavigation
+import club.touchtech.openmemeband.features.MessageReplies
 import club.touchtech.openmemeband.features.QrCodes
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.WatchFace
@@ -81,6 +82,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val fileName by vm.fileName.collectAsStateWithLifecycle()
     val bundledNav by vm.bundledNav.collectAsStateWithLifecycle()
     val bundledQr by vm.bundledQr.collectAsStateWithLifecycle()
+    val bundledMsg by vm.bundledMsg.collectAsStateWithLifecycle()
     val previews by vm.facePreviews.collectAsStateWithLifecycle()
     val appIcons by vm.appIcons.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
@@ -101,6 +103,10 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     }
     val installQr: () -> Unit = {
         vm.installBundled(bundledQr)
+        scope.launch { list.animateScrollToItem(0) }
+    }
+    val installMsg: () -> Unit = {
+        vm.installBundled(bundledMsg)
         scope.launch { list.animateScrollToItem(0) }
     }
     CollectBandMessages(vm.messages)
@@ -171,6 +177,15 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                     onOpen = { navigator.push(Route.QrCodes) },
                                     onUpdate = installQr,
                                 )
+                            } else if (app.packageName == MessageReplies.APP) {
+                                OurAppRow(
+                                    app, bundledMsg, appIcons[app.packageName], R.drawable.ic_sms,
+                                    name = stringResource(R.string.msg_title),
+                                    sub = stringResource(R.string.msg_app_open),
+                                    enabled = !working,
+                                    onOpen = { navigator.push(Route.Messages) },
+                                    onUpdate = installMsg,
+                                )
                             } else {
                                 AppRow(app, appIcons[app.packageName], enabled = !working) { confirmApp = app }
                             }
@@ -181,7 +196,8 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         }
         val suggestNav = bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP }
         val suggestQr = bundledQr != null && a.none { it.packageName == QrCodes.APP }
-        if (suggestNav || suggestQr) {
+        val suggestMsg = bundledMsg != null && a.none { it.packageName == MessageReplies.APP }
+        if (suggestNav || suggestQr || suggestMsg) {
             item(key = "suggested-head") { SectionTitle(stringResource(R.string.band_suggested)) }
             item(key = "suggested") {
                 RowGroup {
@@ -195,6 +211,12 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                         SuggestedAppRow(
                             stringResource(R.string.qrc_title), stringResource(R.string.qrc_app_desc),
                             appIcons[QrCodes.APP], R.drawable.ic_qr_code, enabled = !working, onInstall = installQr,
+                        )
+                    }
+                    if (suggestMsg) row {
+                        SuggestedAppRow(
+                            stringResource(R.string.msg_title), stringResource(R.string.msg_app_desc),
+                            appIcons[MessageReplies.APP], R.drawable.ic_sms, enabled = !working, onInstall = installMsg,
                         )
                     }
                 }

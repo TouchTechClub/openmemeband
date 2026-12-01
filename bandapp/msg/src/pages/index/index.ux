@@ -1,0 +1,578 @@
+<template>
+  <!-- Halo palette, like QR codes. One page: the chats, one chat, its replies, and sending. -->
+  <div class="page">
+    <scroll if="{{ state === 'list' }}" class="scrollPage" scroll-y="true">
+      <text class="label">MESSAGES</text>
+      <div for="{{ (n, row) in rows }}" class="row" onclick="openAt(n)">
+        <text class="rowTitle">{{ row.n }}</text>
+        <text class="rowPreview">{{ row.p }}</text>
+        <text class="rowMeta">{{ row.m }}</text>
+      </div>
+    </scroll>
+
+    <!-- One chat: its last few messages, then Reply. -->
+    <scroll if="{{ state === 'chat' }}" class="scrollPage" scroll-y="true">
+      <text class="chatTitle">{{ chatTitle }}</text>
+      <text class="chatApp">{{ chatApp }}</text>
+      <text if="{{ !lines.length }}" class="waitText">{{ chatWait }}</text>
+      <div for="{{ line in lines }}" class="{{ line.o ? 'bubbleOwn' : 'bubble' }}">
+        <text if="{{ line.s }}" class="{{ line.o ? 'senderOwn' : 'sender' }}">{{ line.s }}</text>
+        <text class="lineText">{{ line.x }}</text>
+      </div>
+      <div if="{{ lines.length && replies.length }}" class="primary" onclick="showReplies">
+        <text class="primaryText">Reply</text>
+      </div>
+      <text if="{{ lines.length && !replies.length }}" class="note">No suggested replies</text>
+      <div class="secondary" onclick="goBack">
+        <text class="secondaryText">Back</text>
+      </div>
+    </scroll>
+
+    <!-- The suggestions: tapping one sends it. -->
+    <scroll if="{{ state === 'replies' }}" class="scrollPage" scroll-y="true">
+      <text class="label">REPLY</text>
+      <div for="{{ (n, r) in replies }}" class="pill" onclick="sendAt(n)">
+        <text class="pillText">{{ r }}</text>
+      </div>
+      <div class="secondary" onclick="goBack">
+        <text class="secondaryText">Back</text>
+      </div>
+    </scroll>
+
+    <!-- Waiting, not connected, no chats, and sending. -->
+    <div if="{{ state !== 'list' && state !== 'chat' && state !== 'replies' }}" class="column">
+      <image if="{{ state === 'start' || state === 'off' || state === 'empty' }}" class="icon" src="/common/logo.png"></image>
+      <text class="{{ state === 'sent' ? 'sentTitle' : 'statusTitle' }}">{{ statusTitle }}</text>
+      <text if="{{ statusDetail }}" class="statusDetail">{{ statusDetail }}</text>
+      <div if="{{ state === 'off' || state === 'failed' }}" class="primary" onclick="tryAgain">
+        <text class="primaryText">Try again</text>
+      </div>
+      <div if="{{ state === 'failed' }}" class="secondary" onclick="goBack">
+        <text class="secondaryText">Back</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style>
+.page {
+  width: 212px;
+  height: 520px;
+  background-color: #000000;
+}
+.scrollPage {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 212px;
+  height: 520px;
+  flex-direction: column;
+  padding: 40px 14px 90px 14px;
+}
+.label {
+  height: 28px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #8c8c8c;
+  text-align: center;
+}
+.row {
+  height: 84px;
+  margin-top: 8px;
+  padding: 10px 14px 10px 14px;
+  border-radius: 16px;
+  background-color: #1a1a1a;
+  flex-direction: column;
+}
+.rowTitle {
+  width: 156px;
+  height: 24px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffffff;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.rowPreview {
+  width: 156px;
+  height: 22px;
+  font-size: 15px;
+  color: #d6d6d6;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.rowMeta {
+  width: 156px;
+  height: 18px;
+  font-size: 13px;
+  color: #8c8c8c;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.chatTitle {
+  width: 184px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+  lines: 2;
+  text-overflow: ellipsis;
+}
+.chatApp {
+  width: 184px;
+  height: 22px;
+  margin-top: 2px;
+  font-size: 14px;
+  color: #8c8c8c;
+  text-align: center;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.waitText {
+  width: 184px;
+  margin-top: 24px;
+  font-size: 16px;
+  color: #8c8c8c;
+  text-align: center;
+}
+.bubble {
+  width: 184px;
+  margin-top: 8px;
+  padding: 8px 12px 10px 12px;
+  border-radius: 16px;
+  background-color: #1a1a1a;
+  flex-direction: column;
+}
+.bubbleOwn {
+  width: 184px;
+  margin-top: 8px;
+  padding: 8px 12px 10px 12px;
+  border-radius: 16px;
+  background-color: #123d28;
+  flex-direction: column;
+}
+.sender {
+  width: 160px;
+  height: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #8c8c8c;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.senderOwn {
+  width: 160px;
+  height: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #3ee08f;
+  lines: 1;
+  text-overflow: ellipsis;
+}
+.lineText {
+  width: 160px;
+  font-size: 16px;
+  color: #ffffff;
+  lines: 12;
+  text-overflow: ellipsis;
+}
+.note {
+  width: 184px;
+  margin-top: 16px;
+  font-size: 14px;
+  color: #8c8c8c;
+  text-align: center;
+}
+.pill {
+  width: 184px;
+  margin-top: 8px;
+  padding: 10px 16px 10px 16px;
+  border-radius: 24px;
+  background-color: #1a1a1a;
+  justify-content: center;
+  align-items: center;
+}
+.pillText {
+  width: 152px;
+  font-size: 17px;
+  color: #ffffff;
+  text-align: center;
+  lines: 3;
+  text-overflow: ellipsis;
+}
+.primary {
+  width: 184px;
+  height: 48px;
+  margin-top: 14px;
+  border-radius: 24px;
+  background-color: #3ee08f;
+  justify-content: center;
+  align-items: center;
+}
+.primaryText {
+  font-size: 18px;
+  font-weight: bold;
+  color: #000000;
+  text-align: center;
+}
+.secondary {
+  width: 184px;
+  height: 44px;
+  margin-top: 8px;
+  border-radius: 22px;
+  background-color: #1a1a1a;
+  justify-content: center;
+  align-items: center;
+}
+.secondaryText {
+  font-size: 18px;
+  color: #ffffff;
+  text-align: center;
+}
+.column {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 212px;
+  height: 520px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0px 14px 0px 14px;
+}
+.icon {
+  width: 96px;
+  height: 96px;
+}
+.statusTitle {
+  width: 184px;
+  margin-top: 20px;
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+.sentTitle {
+  width: 184px;
+  margin-top: 20px;
+  font-size: 28px;
+  font-weight: bold;
+  color: #3ee08f;
+  text-align: center;
+}
+.statusDetail {
+  width: 184px;
+  margin-top: 8px;
+  font-size: 16px;
+  color: #8c8c8c;
+  text-align: center;
+  lines: 4;
+  text-overflow: ellipsis;
+}
+</style>
+
+<script>
+import { createLink } from '../../../../shared/link.js'
+
+let interconnect = null
+try { interconnect = require('@system.interconnect') } catch (e) {}
+
+// Privacy: chats live in this page's memory only, never in band storage, and go when the app
+// closes. The phone sends at most MAX_CHATS rows and one chat at a time (bandapp/README.md).
+const MAX_CHATS = 10
+const MAX_LINES = 5
+const MAX_REPLIES = 10
+
+// No list from the phone this long after starting: "Phone not connected".
+const CONNECT_WAIT_MS = 6000
+// No chat this long after opening one: ask once more, then give up.
+const CHAT_WAIT_MS = 5000
+const CHAT_TRIES = 2
+// No answer to a reply this long after sending it: "Couldn't send".
+const SEND_WAIT_MS = 10000
+// "Sent" shows this long, then the list.
+const SENT_SHOWN_MS = 1500
+
+let link = null
+let chats = [] // [{i, a, n, p, w}], newest first
+let current = null // id of the open chat
+let reply = null // the reply being sent
+let connectTimer = null
+let chatTimer = null
+let chatTries = 0
+let sendTimer = null
+let sentTimer = null
+
+function str(v, max) {
+  return typeof v === 'string' ? v.substr(0, max) : ''
+}
+
+function cleanList(c) {
+  if (!Array.isArray(c)) return []
+  const out = []
+  for (let k = 0; k < c.length && out.length < MAX_CHATS; k++) {
+    const e = c[k]
+    if (!e || typeof e.i !== 'number') continue
+    out.push({ i: e.i, a: str(e.a, 40), n: str(e.n, 80), p: str(e.p, 80), w: typeof e.w === 'number' ? e.w : -1 })
+  }
+  return out
+}
+
+// "now", "5m", "2h", "3d".
+function age(w) {
+  if (w < 0) return ''
+  if (w < 1) return 'now'
+  if (w < 60) return w + 'm'
+  if (w < 24 * 60) return Math.floor(w / 60) + 'h'
+  return Math.floor(w / (24 * 60)) + 'd'
+}
+
+function rowFor(e) {
+  const when = age(e.w)
+  return { i: e.i, n: e.n || e.a, p: e.p, m: when ? e.a + ' · ' + when : e.a }
+}
+
+function cleanLines(m) {
+  if (!Array.isArray(m)) return []
+  const out = []
+  for (let k = Math.max(0, m.length - MAX_LINES); k < m.length; k++) {
+    const e = m[k]
+    if (!e || typeof e.x !== 'string') continue
+    out.push({ s: e.o ? 'You' : str(e.s, 60), x: str(e.x, 240), o: !!e.o })
+  }
+  return out
+}
+
+function cleanReplies(r) {
+  if (!Array.isArray(r)) return []
+  const out = []
+  for (let k = 0; k < r.length && out.length < MAX_REPLIES; k++) {
+    if (typeof r[k] === 'string' && r[k]) out.push(r[k].substr(0, 80))
+  }
+  return out
+}
+
+function clear(t) {
+  if (t) clearTimeout(t)
+  return null
+}
+
+export default {
+  private: {
+    state: 'start',
+    rows: [],
+    chatTitle: '',
+    chatApp: '',
+    chatWait: '',
+    lines: [],
+    replies: [],
+    statusTitle: 'Connecting…',
+    statusDetail: ''
+  },
+
+  onInit() {
+    link = createLink(interconnect, {
+      hello: { v: 1 },
+      onMessage: (msg) => this.onMessage(msg),
+      onClose: () => this.onPhoneGone()
+    })
+    this.waitForPhone()
+  },
+
+  onDestroy() {
+    connectTimer = clear(connectTimer)
+    chatTimer = clear(chatTimer)
+    sendTimer = clear(sendTimer)
+    sentTimer = clear(sentTimer)
+    if (link) link.stop()
+    chats = []
+    current = null
+    reply = null
+  },
+
+  onBackPress() {
+    const s = this.state
+    if (s === 'sending') return true // the answer comes within SEND_WAIT_MS
+    if (s === 'chat' || s === 'replies' || s === 'failed' || s === 'sent') {
+      this.goBack()
+      return true
+    }
+    return false
+  },
+
+  send(obj) {
+    if (link) link.send(obj)
+  },
+
+  // "Connecting…" until the phone's list comes; "Phone not connected" if it doesn't.
+  waitForPhone() {
+    connectTimer = clear(connectTimer)
+    connectTimer = setTimeout(() => {
+      connectTimer = null
+      if (this.state === 'start') this.showStatus('off')
+    }, CONNECT_WAIT_MS)
+  },
+
+  onPhoneGone() {
+    if (this.state === 'sending') this.sendFailed()
+    else if (this.state !== 'failed' && this.state !== 'sent') this.showStatus('off')
+  },
+
+  onMessage(msg) {
+    if (msg.t === 'list') this.onList(msg)
+    else if (msg.t === 'chat') this.onChat(msg)
+    else if (msg.t === 'sent') this.onSent(msg)
+  },
+
+  onList(msg) {
+    connectTimer = clear(connectTimer)
+    chats = cleanList(msg.c)
+    this.rows = chats.map(rowFor)
+    const s = this.state
+    if (s === 'chat' || s === 'replies') {
+      // The chat went (read or dismissed on the phone): back to the list.
+      if (!chats.some((e) => e.i === current)) this.showHome()
+      return
+    }
+    if (s === 'sending' || s === 'sent' || s === 'failed') return
+    this.showHome()
+  },
+
+  showHome() {
+    chatTimer = clear(chatTimer)
+    sentTimer = clear(sentTimer)
+    current = null
+    reply = null
+    this.lines = []
+    this.replies = []
+    if (chats.length) {
+      this.state = 'list'
+    } else {
+      this.showStatus('empty')
+    }
+  },
+
+  showStatus(state) {
+    if (state === 'start') {
+      this.statusTitle = 'Connecting…'
+      this.statusDetail = ''
+    } else if (state === 'off') {
+      this.statusTitle = 'Phone not connected'
+      this.statusDetail = 'Keep OpenMemeBand running on your phone'
+    } else if (state === 'empty') {
+      this.statusTitle = 'No chats to answer'
+      this.statusDetail = 'New messages you can reply to show up here'
+    } else if (state === 'sending') {
+      this.statusTitle = 'Sending…'
+      this.statusDetail = reply || ''
+    } else if (state === 'sent') {
+      this.statusTitle = 'Sent'
+      this.statusDetail = reply || ''
+    } else if (state === 'failed') {
+      this.statusTitle = "Couldn't send"
+      this.statusDetail = 'Check that your phone is nearby'
+    }
+    this.state = state
+  },
+
+  openAt(n) {
+    const row = this.rows[n]
+    if (!row) return
+    current = row.i
+    this.chatTitle = row.n
+    const e = chats.filter((c) => c.i === row.i)[0]
+    this.chatApp = e ? e.a : ''
+    this.lines = []
+    this.replies = []
+    this.chatWait = 'Getting messages…'
+    this.state = 'chat'
+    chatTries = 0
+    this.askChat()
+  },
+
+  askChat() {
+    chatTimer = clear(chatTimer)
+    if (current === null) return
+    chatTries++
+    this.send({ t: 'open', i: current })
+    chatTimer = setTimeout(() => {
+      chatTimer = null
+      if (this.state !== 'chat' || this.lines.length) return
+      if (chatTries < CHAT_TRIES) this.askChat()
+      else this.chatWait = "Couldn't reach your phone"
+    }, CHAT_WAIT_MS)
+  },
+
+  onChat(msg) {
+    if (msg.i !== current) return
+    chatTimer = clear(chatTimer)
+    const lines = cleanLines(msg.m)
+    if (!lines.length) {
+      if (this.state === 'chat') this.chatWait = 'Nothing to show'
+      return
+    }
+    this.lines = lines
+    // Leave the suggestions alone while they're on screen, so none moves under a finger.
+    if (this.state !== 'replies') this.replies = cleanReplies(msg.r)
+  },
+
+  showReplies() {
+    if (this.replies.length) this.state = 'replies'
+  },
+
+  sendAt(n) {
+    const text = this.replies[n]
+    if (text) this.sendReply(text)
+  },
+
+  sendReply(text) {
+    if (current === null) return
+    reply = text
+    this.showStatus('sending')
+    this.send({ t: 'send', i: current, r: text })
+    sendTimer = clear(sendTimer)
+    sendTimer = setTimeout(() => {
+      sendTimer = null
+      if (this.state === 'sending') this.sendFailed()
+    }, SEND_WAIT_MS)
+  },
+
+  onSent(msg) {
+    if (this.state !== 'sending' || msg.i !== current) return
+    sendTimer = clear(sendTimer)
+    if (!msg.ok) {
+      this.sendFailed()
+      return
+    }
+    this.showStatus('sent')
+    sentTimer = clear(sentTimer)
+    sentTimer = setTimeout(() => {
+      sentTimer = null
+      if (this.state === 'sent') this.showHome()
+    }, SENT_SHOWN_MS)
+  },
+
+  sendFailed() {
+    sendTimer = clear(sendTimer)
+    this.showStatus('failed')
+  },
+
+  tryAgain() {
+    if (this.state === 'failed' && reply) {
+      this.sendReply(reply)
+      return
+    }
+    // Not connected: hello again; the phone answers with the list.
+    this.showStatus('start')
+    this.send({ t: 'hello', v: 1 })
+    this.waitForPhone()
+  },
+
+  goBack() {
+    const s = this.state
+    if (s === 'replies') this.state = 'chat'
+    else if (s === 'failed') this.state = this.replies.length ? 'replies' : 'chat'
+    else if (s === 'chat' || s === 'sent') this.showHome()
+  }
+}
+</script>
