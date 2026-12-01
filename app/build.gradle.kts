@@ -5,7 +5,10 @@ plugins {
 
 android {
     namespace = "club.touchtech.openmemeband"
-    compileSdk = 37
+    // 37.1: Compose 1.13 needs the API 37 minor release to compile against. targetSdk stays 37.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "club.touchtech.openmemeband"
@@ -48,7 +51,7 @@ android {
         // CI puts the signed band apps here (bandapps/omb-nav.rpk) before assembling; local builds
         // without them just don't offer the bundled install.
         getByName("main") {
-            assets.srcDir("build/generated/bandapps")
+            assets.directories.add("build/generated/bandapps")
         }
     }
 }
