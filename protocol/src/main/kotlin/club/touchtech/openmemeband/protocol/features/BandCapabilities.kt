@@ -13,11 +13,15 @@ public data class BandCapabilities(val device: Long) {
     /** The task list has done state: it is "Tasks" instead of "Event reminders". */
     public val tasks: Boolean get() = has(TODO)
 
+    /** Vibration patterns (2/46 and friends) need this bit. Set on a test Band 10 (0xf7efff3f). */
+    public val vibrationPatterns: Boolean get() = has(VIBRATE_MODE)
+
     public fun has(bit: Long): Boolean = device and bit != 0L
 
     override fun toString(): String = "0x" + device.toString(16)
 
     public companion object {
+        public const val VIBRATE_MODE: Long = 0x800
         public const val AOD: Long = 0x10000
         public const val TODO: Long = 0x20000
     }

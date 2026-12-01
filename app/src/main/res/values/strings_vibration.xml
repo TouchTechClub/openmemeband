@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vibration test: reads the band's vibration settings and plays test patterns without storing them. -->
+<resources>
+    <string name="vib_title">Vibration test</string>
+    <string name="vib_row_sub">Feel test patterns on the band</string>
+    <string name="vib_intro">Plays patterns on the band to feel them. Nothing on the band changes.</string>
+
+    <string name="vib_reported">What the band reported</string>
+    <string name="vib_reading_sub">Usually takes a second</string>
+    <string name="vib_connect_sub">The band keeps one buzz per kind of alert</string>
+    <string name="vib_refused_sub">Status %1$s</string>
+    <string name="vib_none">The band listed no alert types</string>
+    <string name="vib_stored">Stored patterns</string>
+    <string name="vib_stored_sub">%1$d of %2$s · built-in %3$d · yours %4$d</string>
+    <string name="vib_max_unknown">?</string>
+
+    <string name="vib_type_1">Incoming calls</string>
+    <string name="vib_type_2">Tasks</string>
+    <string name="vib_type_3">Alarms</string>
+    <string name="vib_type_4">App notifications</string>
+    <string name="vib_type_5">Move reminders</string>
+    <string name="vib_type_6">Text messages</string>
+    <string name="vib_type_7">Goal reached</string>
+    <string name="vib_type_8">Events</string>
+    <string name="vib_type_n">Alert type %1$d</string>
+
+    <string name="vib_pattern_default">Band default</string>
+    <string name="vib_pattern_named">%1$s · pattern %2$d</string>
+    <string name="vib_pattern_n">Pattern %1$d</string>
+    <string name="vib_builtin_250">Good day</string>
+    <string name="vib_builtin_251">Beeper</string>
+    <string name="vib_builtin_252">Toybox</string>
+    <string name="vib_builtin_253">Iced latte</string>
+    <string name="vib_builtin_254">Jump</string>
+    <string name="vib_builtin_255">Wave</string>
+
+    <string name="vib_presets">Try a pattern</string>
+    <string name="vib_try">Try on band</string>
+    <string name="vib_preset_short">Short tick</string>
+    <string name="vib_preset_short_sub">One 80 ms pulse</string>
+    <string name="vib_preset_double">Double</string>
+    <string name="vib_preset_double_sub">Two 120 ms pulses, 120 ms apart</string>
+    <string name="vib_preset_long">Long</string>
+    <string name="vib_preset_long_sub">One 600 ms pulse</string>
+    <string name="vib_preset_sos">SOS-like</string>
+    <string name="vib_preset_sos_sub">3 short, 3 long, 3 short · 5 s</string>
+    <string name="vib_result_waiting">%1$s · sent</string>
+    <string name="vib_result_code">%1$s · band answered %2$s</string>
+    <string name="vib_result_silent">%1$s · no answer</string>
+
+    <string name="vib_with_notification_hint">Send yourself a WhatsApp message, then tap Try right after to feel both together.</string>
+</resources>

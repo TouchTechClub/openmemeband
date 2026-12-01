@@ -178,6 +178,12 @@ public sealed interface Incoming {
     /** Reply to 2/7: whether the band's camera app works as a Bluetooth (HID) shutter for the phone. */
     public data class CameraRemoteState(val enabled: Boolean) : Incoming
 
+    /** Reply to 2/46. [settings] is null when it carried no System.38 (e.g. a status-only refusal, then [status] says why). */
+    public data class VibrationList(val settings: VibrationSettings?, val status: Int?) : Incoming
+
+    /** Reply to 2/59 (play now): the command [status] and the System.43 [ack], whichever the band sent. */
+    public data class VibrationPlayed(val status: Int?, val ack: Int?) : Incoming
+
     public companion object {
         /** Returns null for commands no feature handles yet, or ones that don't carry what we expect. */
         public fun parse(type: Int, subtype: Int, command: ByteArray): Incoming? = runCatching {
@@ -217,6 +223,12 @@ public sealed interface Incoming {
                     LiveWorkout.SUB_OPEN, LiveWorkout.SUB_STATUS, LiveWorkout.SUB_STATS -> return@run LiveWorkout.parse(subtype, cmd)?.let(::Workout)
                     CycleSync.SUB_RECORDS -> return@run CycleRecords(CycleSync.parseRecords(cmd.message(ActivitySync.F_HEALTH)), cmd.int(STATUS))
                     CycleSync.SUB_CONFIG, CycleSync.SUB_PREDICT, CycleSync.SUB_REMINDERS -> return@run Ack(type, subtype, cmd.int(STATUS) ?: 0)
+                }
+            }
+            if (type == Alerts.TYPE_SYSTEM) {
+                when (subtype) {
+                    Vibration.SUB_LIST -> return@run VibrationList(Vibration.parse(cmd.message(Alerts.F_COMMAND_SYSTEM)), cmd.int(STATUS))
+                    Vibration.SUB_PLAY -> return@run VibrationPlayed(cmd.int(STATUS), Vibration.ack(cmd.message(Alerts.F_COMMAND_SYSTEM)))
                 }
             }
             when (type) {
