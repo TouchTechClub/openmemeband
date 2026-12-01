@@ -69,9 +69,6 @@ import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
-import club.touchtech.openmemeband.ui.health.TrendDay
-import club.touchtech.openmemeband.ui.health.TrendRange
-import club.touchtech.openmemeband.ui.health.Trends
 import club.touchtech.openmemeband.ui.nav.Metric
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav

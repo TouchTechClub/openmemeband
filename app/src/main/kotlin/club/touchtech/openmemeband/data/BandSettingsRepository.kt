@@ -46,10 +46,6 @@ class BandSettingsRepository(private val context: Context) {
         context.bandDataStore.edit { it[KEEP_CONNECTED] = on }
     }
 
-    suspend fun clearAuthKey() {
-        context.bandDataStore.edit { it.remove(SEALED_KEY) }
-    }
-
     private companion object {
         val ADDRESS = stringPreferencesKey("address")
         val NAME = stringPreferencesKey("name")

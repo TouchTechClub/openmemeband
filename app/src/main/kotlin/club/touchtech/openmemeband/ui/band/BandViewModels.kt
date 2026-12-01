@@ -110,12 +110,6 @@ abstract class BandScreenViewModel(application: Application) : AndroidViewModel(
         }
     }
 
-    fun refreshLists() {
-        hub.alarms.refresh()
-        hub.schedule.refresh()
-        hub.files.refresh()
-    }
-
     protected companion object {
         const val CONFIRM_MS = 8_000L
     }

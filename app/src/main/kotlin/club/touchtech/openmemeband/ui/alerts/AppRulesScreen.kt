@@ -25,19 +25,22 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -287,15 +290,25 @@ private fun StepButton(icon: Int, description: String, onClick: () -> Unit) {
 @Composable
 private fun WordsField(label: String, words: List<String>, onAdd: (List<String>) -> Unit, onRemove: (String) -> Unit) {
     val c = Omb.colors
-    var text by rememberSaveable { mutableStateOf("") }
+    val text = rememberTextFieldState()
     val add by rememberUpdatedState(onAdd)
     fun commit(raw: String) {
         val found = NotificationRules.words(raw)
         if (found.isNotEmpty()) add(found)
     }
+
+    /** Turns what's typed into chips and empties the field. */
+    fun commitTyped() {
+        val typed = text.text.toString()
+        text.clearText()
+        if (typed.isNotBlank()) commit(typed)
+    }
+    // A comma or a pasted line break ends a word.
+    LaunchedEffect(text) {
+        snapshotFlow { text.text.toString() }.collect { if (it.contains(',') || it.contains('\n')) commitTyped() }
+    }
     // Leaving the screen with a word still typed keeps it, as if Done was pressed.
-    val pending by rememberUpdatedState(text)
-    DisposableEffect(Unit) { onDispose { if (pending.isNotBlank()) commit(pending) } }
+    DisposableEffect(text) { onDispose { text.text.toString().let { if (it.isNotBlank()) commit(it) } } }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = Omb.text.chip, color = c.text)
@@ -320,35 +333,19 @@ private fun WordsField(label: String, words: List<String>, onAdd: (List<String>)
                 }
             }
             BasicTextField(
-                value = text,
-                onValueChange = { v ->
-                    if (v.contains(',') || v.contains('\n')) {
-                        commit(v)
-                        text = ""
-                    } else {
-                        text = v
-                    }
-                },
-                singleLine = true,
+                state = text,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = Omb.text.chip.copy(fontWeight = Omb.text.rowSub.fontWeight, color = c.text),
                 cursorBrush = SolidColor(c.primary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = {
-                    commit(text)
-                    text = ""
-                }),
+                onKeyboardAction = { commitTyped() },
                 modifier = Modifier
                     .widthIn(min = 160.dp)
                     .padding(vertical = 6.dp)
-                    .onFocusChanged {
-                        if (!it.isFocused && text.isNotBlank()) {
-                            commit(text)
-                            text = ""
-                        }
-                    },
-                decorationBox = { inner ->
+                    .onFocusChanged { if (!it.isFocused) commitTyped() },
+                decorator = { inner ->
                     Box {
-                        if (text.isEmpty()) {
+                        if (text.text.isEmpty()) {
                             Text(stringResource(R.string.alerts_rules_add_word), style = Omb.text.chip.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
                         }
                         inner()

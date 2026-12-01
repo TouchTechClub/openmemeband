@@ -6,7 +6,6 @@
     <string name="tab_trends">Trends</string>
     <string name="tab_workouts">Workouts</string>
     <string name="stored_on_band">Stored on band</string>
-    <string name="coming_soon">This screen is being rebuilt.</string>
 
     <!-- Connection banners -->
     <string name="bn_not_set_up">Band not set up</string>

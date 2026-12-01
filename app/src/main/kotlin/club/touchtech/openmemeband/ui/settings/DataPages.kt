@@ -15,8 +15,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.HealthConnectClient
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -285,29 +287,27 @@ internal fun ImportMiFitnessPage(health: HealthViewModel = viewModel()) {
 @Composable
 private fun ImportPasswordSheet(onStart: (CharArray) -> Unit, onDismiss: () -> Unit) {
     // Plain remember, not rememberSaveable: the password must not end up in saved state.
-    var password by remember { mutableStateOf("") }
-    OmbSheet(onDismiss = { password = ""; onDismiss() }) {
+    val password = remember { TextFieldState() }
+    OmbSheet(onDismiss = { password.clearText(); onDismiss() }) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.h_import_password_title), style = Omb.text.sheetTitle, color = Omb.colors.text)
             Text(stringResource(R.string.h_import_password_body), style = Omb.text.body, color = Omb.colors.textSecondary)
         }
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            singleLine = true,
+        OutlinedSecureTextField(
+            state = password,
             label = { Text(stringResource(R.string.h_import_password)) },
-            visualTransformation = PasswordVisualTransformation(),
+            textObfuscationMode = TextObfuscationMode.Hidden,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             shape = OmbShapes.small,
             modifier = Modifier.fillMaxWidth(),
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton(stringResource(R.string.h_import_start), {
-                val chars = password.toCharArray()
-                password = ""
+                val chars = password.text.toString().toCharArray()
+                password.clearText()
                 onStart(chars)
             }, Modifier.fillMaxWidth(), large = true)
-            PillButton(stringResource(R.string.cancel), { password = ""; onDismiss() }, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
+            PillButton(stringResource(R.string.cancel), { password.clearText(); onDismiss() }, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
         }
     }
 }

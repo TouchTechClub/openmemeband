@@ -39,8 +39,6 @@ object Sports {
 
     fun of(w: HealthStore.Workout): Sport = SportCodes.byCode(w.sport) ?: SportCodes.byCode(w.fileSubtype) ?: OTHER
 
-    fun bySubtype(subtype: Int): Sport = SportCodes.byCode(subtype) ?: OTHER
-
     /** Whether the band's 8/30 for [sport] (a file subtype or sport code) needs the phone's location. */
     fun wantsGps(sport: Int): Boolean = sport in GPS_SUBTYPES || sport == OUTDOOR_ROCK_CLIMBING
 

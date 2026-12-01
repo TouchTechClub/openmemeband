@@ -14,7 +14,6 @@ import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.ReadinessCalc
 import club.touchtech.openmemeband.health.ReadinessDay
-import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
@@ -235,8 +234,5 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
         fun asleep(s: HealthStore.Sleep): Int =
             listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
-
-        /** Minutes in [stage] from the stage list, for nights the band didn't total. */
-        fun minutesIn(stages: List<HealthStore.Stage>, stage: SleepStage): Int = stages.filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
     }
 }

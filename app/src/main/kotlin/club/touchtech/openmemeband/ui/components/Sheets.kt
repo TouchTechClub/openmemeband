@@ -19,10 +19,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,14 +43,15 @@ fun SheetHandle() {
 
 /**
  * A modal bottom sheet in the designs' style: surface colour, 32 dp top corners, our handle,
- * 24 dp side padding. The content scrolls when it is taller than the screen.
+ * 24 dp side padding. Opens fully (no half-open stop); the content scrolls when it is taller than
+ * the screen.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OmbSheet(onDismiss: () -> Unit, skipPartiallyExpanded: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun OmbSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
         shape = OmbShapes.sheet,
         containerColor = Omb.colors.surface,
         contentColor = Omb.colors.text,

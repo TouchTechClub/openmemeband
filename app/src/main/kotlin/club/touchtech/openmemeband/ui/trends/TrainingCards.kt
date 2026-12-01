@@ -40,8 +40,6 @@ import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.corners
-import club.touchtech.openmemeband.ui.health.TrendRange
-import club.touchtech.openmemeband.ui.health.Trends
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.today.ReadinessLevelChip
 import club.touchtech.openmemeband.ui.today.readinessColor

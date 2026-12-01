@@ -5,18 +5,10 @@ import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.bandManager
-import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.WeatherFeed
 import club.touchtech.openmemeband.features.WeatherPlace
-import club.touchtech.openmemeband.protocol.features.Alerts
-import club.touchtech.openmemeband.protocol.features.BandAlarm
-import club.touchtech.openmemeband.protocol.features.BandApp
-import club.touchtech.openmemeband.protocol.features.WatchFace
-import club.touchtech.openmemeband.features.City
-import club.touchtech.openmemeband.features.WorldCities
-import club.touchtech.openmemeband.protocol.features.BandNotification
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +17,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDateTime
 
 data class AppEntry(val packageName: String, val label: String)
 
@@ -42,16 +33,10 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     val settings: StateFlow<FeatureState> = hub.state
     val recentApps = hub.notifications.recentApps
-    val findingBand = hub.find.findingBand
-    val phoneRinging = hub.find.phoneRinging
     val wearingMode = hub.find.wearingMode
     val weather = hub.weather.snapshot
     val weatherError = hub.weather.lastError
-    val alarms = hub.alarms.book
-    val worldClocks = hub.schedule.clocks
-    val faces = hub.files.faces
     val bandApps = hub.files.apps
-    val fileJob = hub.files.job
     val probeLines = hub.bandApps.lines
     val probeRunning = hub.bandApps.launched
     val navigation = hub.navigation.status
@@ -70,7 +55,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     private val _toast = MutableStateFlow<String?>(null)
 
-    /** One-shot result messages for buttons like "Send test". */
+    /** One-shot result messages. */
     val toast: StateFlow<String?> = _toast.asStateFlow()
 
     fun update(change: (FeatureState) -> FeatureState) = hub.update(change)
@@ -97,29 +82,6 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     fun setAppAllowed(packageName: String, allowed: Boolean) =
         update { it.copy(allowedApps = if (allowed) it.allowedApps + packageName else it.allowedApps - packageName) }
 
-    fun sendTestNotification() {
-        val ok = connection.send(
-            Alerts.notify(
-                BandNotification(
-                    id = TEST_ID,
-                    packageName = getApplication<Application>().packageName,
-                    appName = "OpenMemeBand",
-                    title = "Test notification",
-                    body = "If you can read this on the band, notifications work.",
-                    postedAt = LocalDateTime.now(),
-                ),
-            ),
-            "test notification",
-        )
-        _toast.value = if (ok) "Sent. Check the band." else "Not connected."
-    }
-
-    fun findBand(start: Boolean) {
-        if (!hub.find.findBand(start)) _toast.value = "Not connected."
-    }
-
-    fun stopRinging() = hub.find.stopRinging(tellBand = true)
-
     fun searchPlaces(query: String) {
         if (query.isBlank()) return
         _search.value = PlaceSearch.Searching
@@ -127,12 +89,6 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
             _search.value = runCatching { WeatherFeed.search(query) }
                 .fold({ PlaceSearch.Results(it) }, { PlaceSearch.Error(it.message ?: it.javaClass.simpleName) })
         }
-    }
-
-    fun choosePlace(place: WeatherPlace) {
-        _search.value = PlaceSearch.Idle
-        LogBook.i("Weather place chosen")
-        update { it.copy(weatherPlace = place, weatherOn = true) }
     }
 
     fun clearSearch() {
@@ -150,46 +106,6 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun saveAlarm(alarm: BandAlarm) {
-        if (!hub.alarms.save(alarm)) _toast.value = "Not connected."
-    }
-
-    fun setAlarmEnabled(alarm: BandAlarm, enabled: Boolean) {
-        if (!hub.alarms.setEnabled(alarm, enabled)) _toast.value = "Not connected."
-    }
-
-    fun deleteAlarm(alarm: BandAlarm) {
-        if (!hub.alarms.delete(alarm)) _toast.value = "Not connected."
-    }
-
-    private val _cities = MutableStateFlow<List<City>>(emptyList())
-
-    /** The world clock city table, loaded on first use. */
-    val cities: StateFlow<List<City>> = _cities.asStateFlow()
-
-    fun loadCities() {
-        if (_cities.value.isNotEmpty()) return
-        viewModelScope.launch {
-            _cities.value = withContext(Dispatchers.IO) {
-                runCatching { WorldCities.all(getApplication()) }.onFailure { LogBook.w("City table failed to load", it) }.getOrDefault(emptyList())
-            }
-        }
-    }
-
-    fun addWorldClock(city: City) {
-        if (!hub.schedule.addClock(city.code)) _toast.value = "Not connected."
-    }
-
-    fun removeWorldClock(code: String) {
-        if (!hub.schedule.removeClock(code)) _toast.value = "Not connected."
-    }
-
-    fun installFace(uri: android.net.Uri) = hub.files.installFace(uri)
-    fun installApp(uri: android.net.Uri) = hub.files.installApp(uri)
-    fun setFace(face: WatchFace) = hub.files.setCurrentFace(face)
-    fun deleteFace(face: WatchFace) = hub.files.deleteFace(face)
-    fun uninstallApp(app: BandApp) = hub.files.uninstallApp(app)
-    fun clearFileResult() = hub.files.clearResult()
     fun probeDisplay() = hub.probeDisplay()
     fun openProbe() = hub.bandApps.openProbe()
     fun sendProbeTest() = hub.bandApps.sendTest()
@@ -230,9 +146,5 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     fun toastShown() {
         _toast.value = null
-    }
-
-    private companion object {
-        const val TEST_ID = 1
     }
 }
