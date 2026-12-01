@@ -34,6 +34,7 @@ import club.touchtech.openmemeband.protocol.features.WorldClocks
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -195,8 +196,25 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
         say(if (ok) R.string.band_test_sent else R.string.band_not_connected)
     }
 
+    /**
+     * Erases the band and its pairing. The saved key stops working
+     * once the band is erased, so the background connection is switched off and the key cleared.
+     */
+    fun eraseAndUnpair() {
+        if (!hub.bandSettings.eraseAndUnpair()) return say(R.string.band_not_connected)
+        viewModelScope.launch {
+            // Give the command time to leave the phone before the link goes down.
+            delay(ERASE_SETTLE_MS)
+            manager.setKeepConnected(false)
+            manager.settings.clearAuthKey()
+            LogBook.i("Erase and unpair sent; background connection off, key cleared")
+            say(BandMessage(R.string.band_erase_done, long = true))
+        }
+    }
+
     private companion object {
         const val TEST_ID = 1
+        const val ERASE_SETTLE_MS = 2_000L
     }
 }
 

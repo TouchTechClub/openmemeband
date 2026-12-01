@@ -29,6 +29,15 @@
     <string name="band_no_alarms_on">No alarms on</string>
     <string name="band_reading">Reading…</string>
     <string name="band_connect_to_read">Connect to see</string>
+    <string name="band_erase_row">Erase and unpair band</string>
+    <string name="band_erase_row_sub">Factory reset. You’ll need Mi Fitness to pair it again.</string>
+    <string name="band_connect_to_erase">Connect to erase</string>
+    <string name="band_erase_title">Erase and unpair the band?</string>
+    <string name="band_erase_body">This is a factory reset. The band deletes everything on it: data that hasn’t synced yet, watch faces, apps, alarms, tasks and settings. It also unpairs, so this app’s key stops working and the band disconnects.\n\nTo use it again, pair it in Mi Fitness, then give this app the new key. This can’t be undone.</string>
+    <string name="band_erase_type">Type %1$s to confirm</string>
+    <string name="band_erase_word">ERASE</string>
+    <string name="band_erase_button">Erase band</string>
+    <string name="band_erase_done">Erase sent. Forget the band in Android’s Bluetooth settings, then pair it again in Mi Fitness.</string>
     <string name="band_watch_face">Watch face</string>
     <string name="band_face_unnamed">Face 0x%1$s</string>
     <string name="band_on_your_band">On your band</string>

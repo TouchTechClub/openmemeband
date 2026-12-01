@@ -226,6 +226,7 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 if (cycleShown) row { CycleBandRow() }
             }
         }
+        if (mode != CardMode.NotSetUp) item { EraseBandGroup(connected, vm::eraseAndUnpair) }
     }
 
     if (showErrors) {

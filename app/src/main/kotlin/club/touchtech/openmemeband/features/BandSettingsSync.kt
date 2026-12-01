@@ -10,6 +10,7 @@ import club.touchtech.openmemeband.protocol.features.WorkoutList
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.OffWristLock
 import club.touchtech.openmemeband.protocol.features.HeartRateSettings
+import club.touchtech.openmemeband.protocol.features.NightModeSettings
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SleepModeSettings
 import club.touchtech.openmemeband.protocol.features.SpO2Settings
@@ -162,6 +163,11 @@ class BandSettingsSync(
         return ok
     }
 
+    /**
+     * Erases the band, pairing included (spec-band-settings-extra.md §4). Returns false when not connected.
+     */
+    fun eraseAndUnpair(): Boolean = connection.send(DeviceSettings.eraseAndUnpair(), "erase and unpair")
+
     /** Sends the phone's language; returns the code sent, or null when not connected. */
     fun matchPhoneLanguage(): String? {
         val code = phoneLanguage()
@@ -225,6 +231,7 @@ class BandSettingsSync(
             SettingKind.ALWAYS_ON_DISPLAY -> AodSettings.read(raw)
             SettingKind.APP_MENU -> BandMenu.read(raw)
             SettingKind.WORKOUT_LIST -> WorkoutList.read(raw)
+            SettingKind.NIGHT_MODE -> NightModeSettings.read(raw)
         }
     }.isSuccess
 

@@ -148,6 +148,76 @@ class DeviceSettingsTest {
     }
 
     @Test
+    fun `workout heart-rate alert is Health 8 field 6`() {
+        assertNull(WorkoutHeartRateAlert.read(hrRaw), "no field 6: the band doesn't offer it")
+
+        val withWorkout = ProtoPatch(hrRaw).message(6) { bool(1, false).uint(2, 170).uint(3, 9) }.toByteArray()
+        val alert = WorkoutHeartRateAlert.read(withWorkout)
+        assertEquals(WorkoutHeartRateAlert(enabled = false, threshold = 170), alert)
+
+        val out = ProtoMessage.parse(alert!!.copy(enabled = true, threshold = 185).applyTo(withWorkout))
+        assertEquals(true, out.message(6)!!.bool(1))
+        assertEquals(185, out.message(6)!!.int(2))
+        assertEquals(9, out.message(6)!!.int(3), "unknown field inside the workout alert survives")
+        assertEquals(true, out.bool(3), "resting high alert untouched")
+        assertEquals(130, out.int(4))
+        assertEquals(45, out.message(8)!!.int(2), "low alert untouched")
+        assertEquals("keep me", out.string(99))
+
+        // An empty field 6 still means "offered"; the threshold falls back to the lowest choice.
+        val empty = ProtoPatch(hrRaw).bytes(6, ByteArray(0)).toByteArray()
+        assertEquals(WorkoutHeartRateAlert(false, 160), WorkoutHeartRateAlert.read(empty))
+    }
+
+    @Test
+    fun `night mode is System 23 read with 2-10 and written with 2-11`() {
+        val get = ProtoMessage.parse(DeviceSettings.request(SettingKind.NIGHT_MODE))
+        assertEquals(2, get.int(1))
+        assertEquals(10, get.int(2))
+
+        // A reply as the documented layout describes it: 1 mode, 2 start, 3 end, plus a field we don't know.
+        val body = ProtoWriter()
+            .uint(1, 3)
+            .message(2, ProtoWriter().uint(1, 21).uint(2, 15))
+            .message(3, ProtoWriter().uint(1, 6).uint(2, 45))
+            .uint(7, 5)
+            .toByteArray()
+        val reply = ProtoWriter().uint(1, 2).uint(2, 10).message(4, ProtoWriter().bytes(23, body)).toByteArray()
+        val setting = Incoming.parse(2, 10, reply) as Incoming.Setting
+        assertEquals(SettingKind.NIGHT_MODE, setting.kind)
+        val night = NightModeSettings.read(setting.raw)
+        assertEquals(NightModeSettings(NightModeSettings.SCHEDULED, DayTime(21, 15), DayTime(6, 45)), night)
+
+        val raw = night.copy(mode = NightModeSettings.OFF).applyTo(setting.raw)
+        val set = ProtoMessage.parse(DeviceSettings.write(SettingKind.NIGHT_MODE, raw))
+        assertEquals(2, set.int(1))
+        assertEquals(11, set.int(2))
+        val written = set.message(4)!!.message(23)!!
+        assertEquals(1, written.int(1))
+        assertEquals(21, written.message(2)!!.int(1))
+        assertEquals(5, written.int(7), "unknown field survives")
+        assertEquals(Incoming.Ack(2, 11, 0), Incoming.parse(2, 11, ProtoWriter().uint(1, 2).uint(2, 11).toByteArray()))
+        // A band without night mode refuses the read.
+        assertEquals(Incoming.Ack(2, 10, 1), Incoming.parse(2, 10, ProtoWriter().uint(1, 2).uint(2, 10).uint(100, 1).toByteArray()))
+    }
+
+    @Test
+    fun `night mode defaults when the band sends no times`() {
+        assertEquals(NightModeSettings(NightModeSettings.OFF, DayTime(22, 0), DayTime(7, 0)), NightModeSettings.read(ByteArray(0)))
+        val sunset = ProtoWriter().uint(1, 2).toByteArray()
+        assertEquals(NightModeSettings(NightModeSettings.SUNSET, DayTime(19, 30), DayTime(6, 30)), NightModeSettings.read(sunset))
+    }
+
+    @Test
+    fun `erase and unpair is 2-0 with System 1 = 1`() {
+        val cmd = ProtoMessage.parse(DeviceSettings.eraseAndUnpair())
+        assertEquals(2, cmd.int(1))
+        assertEquals(0, cmd.int(2))
+        assertEquals(1, cmd.message(4)!!.int(1))
+        assertEquals(setOf(1), cmd.message(4)!!.fieldNumbers, "nothing else in the System message")
+    }
+
+    @Test
     fun `goal alert`() {
         val raw = ProtoWriter().bool(1, false).uint(2, 1).toByteArray()
         assertEquals(GoalAlertSettings(false), GoalAlertSettings.read(raw))

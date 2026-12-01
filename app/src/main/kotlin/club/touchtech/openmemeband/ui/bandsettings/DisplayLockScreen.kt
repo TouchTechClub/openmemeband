@@ -37,6 +37,7 @@ import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.protocol.features.AodSettings
 import club.touchtech.openmemeband.protocol.features.DayTime
+import club.touchtech.openmemeband.protocol.features.NightModeSettings
 import club.touchtech.openmemeband.protocol.features.OffWristLock
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
@@ -55,7 +56,7 @@ import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 
-/** Raise to wake, always-on display, band language, how it's worn, and the off-wrist lock. */
+/** Raise to wake, always-on display, night mode, band language, how it’s worn, and the off-wrist lock. */
 @Composable
 fun DisplayLockScreen() {
     val viewModel: FeaturesViewModel = viewModel()
@@ -115,6 +116,15 @@ fun DisplayLockScreen() {
                 AodCard(AodSettings.read(raw)) { viewModel.writeSetting(SettingKind.ALWAYS_ON_DISPLAY, it.applyTo(raw)) }
             } else {
                 BandCard(stringResource(R.string.bandsettings_aod_title)) { StateRow(SettingKind.ALWAYS_ON_DISPLAY) }
+            }
+        }
+        // Hidden once the band refuses or never answers 2/10 (spec-band-settings-extra.md §2).
+        if (SettingKind.NIGHT_MODE !in unsupported) item {
+            val raw = values[SettingKind.NIGHT_MODE]
+            if (connected && raw != null) {
+                NightModeCard(NightModeSettings.read(raw)) { viewModel.writeSetting(SettingKind.NIGHT_MODE, it.applyTo(raw)) }
+            } else {
+                BandCard(stringResource(R.string.bandsettings_night_title)) { StateRow(SettingKind.NIGHT_MODE) }
             }
         }
         item {

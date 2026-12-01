@@ -29,6 +29,9 @@ public enum class SettingKind(
     ALWAYS_ON_DISPLAY(2, 65, 66, 4, 11),
     APP_MENU(2, 29, 30, 4, 10),
     WORKOUT_LIST(2, 39, 40, 4, 14),
+
+    // Night mode (screen dimming): docs/protocol/spec-band-settings-extra.md §2.
+    NIGHT_MODE(2, 10, 11, 4, 23),
     ;
 
     public companion object {
@@ -72,6 +75,19 @@ public object DeviceSettings {
             .uint(11, profile.goalMovingMinutes)
         return ProtoWriter().uint(1, 8).uint(2, 0).message(10, ProtoWriter().message(1, info)).toByteArray()
     }
+
+    /**
+     * 2/0 with System.1 = 1: erase and unpair a connected band. The band erases everything,
+     * including its pairing.
+     * See docs/protocol/spec-band-settings-extra.md §4.
+     */
+    public fun eraseAndUnpair(): ByteArray = ProtoWriter()
+        .uint(1, 2)
+        .uint(2, 0)
+        .message(4, ProtoWriter().uint(1, RESET_ERASE_ALL))
+        .toByteArray()
+
+    private const val RESET_ERASE_ALL = 1
 
     internal fun parse(kind: SettingKind, cmd: ProtoMessage): ByteArray? {
         val body = cmd.message(kind.commandField)?.bytes(kind.bodyField) ?: return null
@@ -175,6 +191,27 @@ public data class HeartRateSettings(
 }
 
 /**
+ * The workout high-heart-rate alert, Health.8 field 6 {1 on, 2 bpm}. It's separate from the
+ * resting alert (fields 3 and 4). A band that has it always sends field 6; [read] returns null
+ * when it's missing, and the switch is hidden then (spec-band-settings-extra.md §1).
+ */
+public data class WorkoutHeartRateAlert(val enabled: Boolean, val threshold: Int) {
+    public fun applyTo(raw: ByteArray): ByteArray = ProtoPatch(raw).message(FIELD) { bool(1, enabled).uint(2, threshold) }.toByteArray()
+
+    public companion object {
+        private const val FIELD = 6
+
+        /** 160 to 200 bpm. */
+        public val THRESHOLDS: List<Int> = (160..200 step 5).toList()
+
+        public fun read(raw: ByteArray): WorkoutHeartRateAlert? {
+            val m = ProtoMessage.parse(raw).message(FIELD) ?: return null
+            return WorkoutHeartRateAlert(enabled = m.bool(1) ?: false, threshold = m.int(2)?.takeIf { it > 0 } ?: THRESHOLDS.first())
+        }
+    }
+}
+
+/**
  * Sleep tracking, which lives inside the heart-rate settings (Health.8): 5 {1 advanced sleep
  * monitoring}, 9 sleep breathing quality and 11 sleep respiratory rate (0 = not offered, 1 on,
  * 2 off). A null value means this band doesn't offer that switch; [applyTo] leaves it alone.
@@ -267,6 +304,32 @@ public data class RaiseToWakeSettings(val mode: Int, val start: DayTime, val end
                 mode = m.int(1) ?: 0,
                 start = DayTime.of(m.message(2), DayTime(7, 0)),
                 end = DayTime.of(m.message(3), DayTime(23, 0)),
+            )
+        }
+    }
+}
+
+/**
+ * System.23: night mode, which dims the screen. [mode] 1 off, 2 from sunset to sunrise, 3 on a
+ * schedule between [start] and [end]. Read with 2/10, written with 2/11.
+ */
+public data class NightModeSettings(val mode: Int, val start: DayTime, val end: DayTime) {
+    public fun applyTo(raw: ByteArray): ByteArray = ProtoPatch(raw).uint(1, mode).time(2, start).time(3, end).toByteArray()
+
+    public companion object {
+        public const val OFF: Int = 1
+        public const val SUNSET: Int = 2
+        public const val SCHEDULED: Int = 3
+
+        public fun read(raw: ByteArray): NightModeSettings {
+            val m = ProtoMessage.parse(raw)
+            val mode = m.int(1) ?: OFF
+            // Defaults when the band sends no times: 19:30–06:30 for sunset, 22:00–07:00 otherwise.
+            val sunset = mode == SUNSET
+            return NightModeSettings(
+                mode = mode,
+                start = DayTime.of(m.message(2), if (sunset) DayTime(19, 30) else DayTime(22, 0)),
+                end = DayTime.of(m.message(3), if (sunset) DayTime(6, 30) else DayTime(7, 0)),
             )
         }
     }

@@ -24,10 +24,14 @@ import club.touchtech.openmemeband.protocol.features.SleepTrackingSettings
 import club.touchtech.openmemeband.protocol.features.SpO2Settings
 import club.touchtech.openmemeband.protocol.features.StandingSettings
 import club.touchtech.openmemeband.protocol.features.StressSettings
+import club.touchtech.openmemeband.protocol.features.WorkoutHeartRateAlert
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
+import club.touchtech.openmemeband.ui.components.IconTile
+import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
+import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -114,7 +118,40 @@ internal fun HeartRatePage(features: FeaturesViewModel = viewModel()) {
                     val options = (HeartRateSettings.LOW_THRESHOLDS + hr.lowThreshold).distinct().sorted()
                     ChoicePills(options.map { it to stringResource(R.string.set_bpm, it) }, hr.lowThreshold) { save(hr.copy(lowThreshold = it)) }
                 }
+                // Only bands that send the workout alert (Health.8 field 6) get the switch.
+                WorkoutHeartRateAlert.read(raw)?.let { workout ->
+                    fun saveWorkout(v: WorkoutHeartRateAlert) = features.writeSetting(SettingKind.HEART_RATE, v.applyTo(raw))
+                    InnerGroup {
+                        InnerSwitch(
+                            stringResource(R.string.settings_hr_workout),
+                            stringResource(R.string.settings_hr_workout_sub),
+                            checked = workout.enabled,
+                        ) { saveWorkout(workout.copy(enabled = it)) }
+                    }
+                    if (workout.enabled) {
+                        val options = (WorkoutHeartRateAlert.THRESHOLDS + workout.threshold).distinct().sorted()
+                        ChoicePills(options.map { it to stringResource(R.string.set_bpm, it) }, workout.threshold) { saveWorkout(workout.copy(threshold = it)) }
+                    }
+                }
             }
+        }
+        item { HeartRateBroadcastRow() }
+    }
+}
+
+/**
+ * The band can broadcast heart rate as a standard Bluetooth sensor, but only from its own
+ * settings: no phone command for it is known (spec-band-settings-extra.md §5).
+ */
+@Composable
+private fun HeartRateBroadcastRow() {
+    RowGroup {
+        row {
+            ListRow(
+                title = stringResource(R.string.settings_hr_broadcast),
+                subtitle = stringResource(R.string.settings_hr_broadcast_sub),
+                leading = { IconTile(R.drawable.ic_bluetooth) },
+            )
         }
     }
 }

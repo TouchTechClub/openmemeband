@@ -58,6 +58,10 @@
     <string name="settings_hr_smart_summary">Smart interval</string>
     <string name="settings_hr_summary_alert">%1$s · alert above %2$d bpm</string>
     <string name="settings_hr_alerts">Alerts</string>
+    <string name="settings_hr_workout">Alert on high heart rate in workouts</string>
+    <string name="settings_hr_workout_sub">During exercise, above the limit below.</string>
+    <string name="settings_hr_broadcast">Heart-rate broadcast</string>
+    <string name="settings_hr_broadcast_sub">Switched on in the band’s own settings; this app can’t change it. Gym machines and apps like Strava or Zwift can pair with the band as a heart-rate sensor while it’s on: look for a Bluetooth heart-rate sensor in that app.</string>
     <string name="settings_sleep_advanced_short">Advanced</string>
     <string name="settings_sleep_standard_short">Standard</string>
     <string name="settings_sleep_breathing_on">breathing quality on</string>
