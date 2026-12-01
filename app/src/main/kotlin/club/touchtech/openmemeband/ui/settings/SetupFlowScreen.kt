@@ -29,8 +29,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.delete
+import androidx.compose.foundation.text.input.insert
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -62,15 +66,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -88,6 +88,7 @@ import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.components.nearbyPermissionSpec
+import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.ImportStatus
@@ -465,24 +466,25 @@ private fun KeyStep(state: SetupUiState, setup: SetupViewModel) {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.key_card_title), style = Omb.text.meta, color = if (bad) c.error else c.primary)
+                    val key = rememberHoistedTextFieldState(state.keyInput, setup::onKeyInputChanged)
                     BasicTextField(
-                        value = state.keyInput,
-                        onValueChange = { v -> setup.onKeyInputChanged(v.filterNot { it.isWhitespace() }.lowercase()) },
+                        state = key,
+                        inputTransformation = KeyInput,
                         textStyle = Omb.text.chip.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 16.sp, letterSpacing = 0.4.sp, color = c.text),
                         cursorBrush = SolidColor(c.primary),
-                        visualTransformation = KeyGroups(visible),
+                        outputTransformation = keyGroups(visible),
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.None,
                             autoCorrectEnabled = false,
                             keyboardType = KeyboardType.Password,
                             imeAction = ImeAction.Done,
                         ),
-                        keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-                        maxLines = 3,
+                        onKeyboardAction = { focus.clearFocus() },
+                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 3),
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = keyDescription },
-                        decorationBox = { inner ->
+                        decorator = { inner ->
                             Box {
-                                if (state.keyInput.isEmpty()) {
+                                if (key.text.isEmpty()) {
                                     Text(
                                         stringResource(R.string.settings_setup_key_placeholder),
                                         style = Omb.text.chip.copy(fontFamily = FontFamily.Monospace, fontSize = 16.sp),
@@ -569,32 +571,27 @@ private fun ValidationLine(state: SetupUiState) {
     }
 }
 
-/** Shows the key in groups of 8 ("8e1d47c2 b90a3f61 …"), as dots when hidden. */
-private class KeyGroups(private val visible: Boolean) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val raw = text.text
-        val shown = if (visible) raw else "•".repeat(raw.length)
-        val out = buildString {
-            shown.forEachIndexed { i, ch ->
-                if (i > 0 && i % GROUP == 0) append(' ')
-                append(ch)
-            }
+/** What's typed into the key field: no whitespace, lower case. Edits character by character so the cursor stays put. */
+private val KeyInput = InputTransformation {
+    for (i in length - 1 downTo 0) {
+        val ch = asCharSequence()[i]
+        when {
+            ch.isWhitespace() -> delete(i, i + 1)
+            ch.isUpperCase() -> replace(i, i + 1, ch.lowercase())
         }
-        val spaces = if (raw.isEmpty()) 0 else (raw.length - 1) / GROUP
-        val mapping = object : OffsetMapping {
-            override fun originalToTransformed(offset: Int): Int = offset + minOf(offset / GROUP, spaces)
-            override fun transformedToOriginal(offset: Int): Int = (offset - minOf(offset / (GROUP + 1), spaces)).coerceIn(0, raw.length)
-        }
-        return TransformedText(AnnotatedString(out), mapping)
-    }
-
-    override fun equals(other: Any?): Boolean = other is KeyGroups && other.visible == visible
-    override fun hashCode(): Int = visible.hashCode()
-
-    private companion object {
-        const val GROUP = 8
     }
 }
+
+/** Shows the key in groups of 8 ("8e1d47c2 b90a3f61 …"), as dots when hidden. */
+private fun keyGroups(visible: Boolean) = OutputTransformation {
+    if (!visible) {
+        for (i in 0 until length) replace(i, i + 1, "•")
+    }
+    // From the end, so the offsets still to come don't move.
+    for (i in (length - 1) / KEY_GROUP * KEY_GROUP downTo KEY_GROUP step KEY_GROUP) insert(i, " ")
+}
+
+private const val KEY_GROUP = 8
 
 @Composable
 private fun HelpCard(title: String, body: String) {

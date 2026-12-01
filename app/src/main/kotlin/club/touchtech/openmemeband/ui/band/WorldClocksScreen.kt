@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +49,7 @@ import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
+import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -236,9 +238,8 @@ private fun SearchField(value: String, onValue: (String) -> Unit) {
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) Text(stringResource(R.string.band_search_city), style = Omb.text.body.copy(fontSize = 17.sp), color = c.textSecondary)
             BasicTextField(
-                value = value,
-                onValueChange = onValue,
-                singleLine = true,
+                state = rememberHoistedTextFieldState(value, onValue),
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = Omb.text.body.copy(fontSize = 17.sp, fontWeight = Omb.text.rowTitle.fontWeight, color = c.text),
                 cursorBrush = SolidColor(c.primary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

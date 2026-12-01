@@ -14,8 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -40,8 +44,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
@@ -51,6 +53,7 @@ import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
 import club.touchtech.openmemeband.ui.theme.Omb
 
 internal val QR = com.google.zxing.BarcodeFormat.QR_CODE.name
@@ -281,31 +284,44 @@ internal fun CodeField(
             Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 leading?.invoke()
                 val style = Omb.text.body.copy(fontSize = 17.sp, fontWeight = Omb.text.rowTitle.fontWeight, color = c.text)
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValue,
-                    singleLine = singleLine,
-                    minLines = if (singleLine) 1 else 3,
-                    textStyle = style,
-                    cursorBrush = SolidColor(c.primary),
-                    visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = capitalization,
-                        keyboardType = keyboardType,
-                        autoCorrectEnabled = keyboardType == KeyboardType.Text && capitalization != KeyboardCapitalization.None,
-                        imeAction = if (singleLine) ImeAction.Done else ImeAction.Default,
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { contentDescription = label }
-                        .onFocusChanged { focused = it.isFocused },
-                    decorationBox = { inner ->
-                        Box {
-                            if (value.isEmpty() && placeholder != null) Text(placeholder, style = style, color = c.textSecondary.copy(alpha = 0.6f))
-                            inner()
-                        }
-                    },
+                val state = rememberHoistedTextFieldState(value, onValue)
+                val keyboard = KeyboardOptions(
+                    capitalization = capitalization,
+                    keyboardType = keyboardType,
+                    autoCorrectEnabled = keyboardType == KeyboardType.Text && capitalization != KeyboardCapitalization.None,
+                    imeAction = if (singleLine) ImeAction.Done else ImeAction.Default,
                 )
+                val fieldModifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = label }
+                    .onFocusChanged { focused = it.isFocused }
+                val decorator = TextFieldDecorator { inner ->
+                    Box {
+                        if (state.text.isEmpty() && placeholder != null) Text(placeholder, style = style, color = c.textSecondary.copy(alpha = 0.6f))
+                        inner()
+                    }
+                }
+                if (secret) {
+                    BasicSecureTextField(
+                        state = state,
+                        textStyle = style,
+                        cursorBrush = SolidColor(c.primary),
+                        textObfuscationMode = TextObfuscationMode.Hidden,
+                        keyboardOptions = keyboard,
+                        modifier = fieldModifier,
+                        decorator = decorator,
+                    )
+                } else {
+                    BasicTextField(
+                        state = state,
+                        lineLimits = if (singleLine) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
+                        textStyle = style,
+                        cursorBrush = SolidColor(c.primary),
+                        keyboardOptions = keyboard,
+                        modifier = fieldModifier,
+                        decorator = decorator,
+                    )
+                }
             }
         }
         val note = error ?: hint

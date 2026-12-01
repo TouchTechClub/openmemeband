@@ -23,13 +23,21 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.placeCursorAtEnd
+import androidx.compose.foundation.text.input.selectAll
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,10 +46,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -278,7 +284,16 @@ private fun AlarmEditorSheet(alarm: BandAlarm, onSave: (BandAlarm) -> Unit, onDe
 internal fun TimeBox(value: Int, range: IntRange, label: String, onValue: (Int) -> Unit) {
     val c = Omb.colors
     var focused by remember { mutableStateOf(false) }
-    var field by remember(value) { mutableStateOf("%02d".format(value).let { TextFieldValue(it, TextRange(it.length)) }) }
+    val field = remember { TextFieldState("%02d".format(value)) }
+    val current by rememberUpdatedState(value)
+    val report by rememberUpdatedState(onValue)
+    // Shown as two digits again whenever the value changes, typed or from outside.
+    LaunchedEffect(value) { field.setTextAndPlaceCursorAtEnd("%02d".format(value)) }
+    LaunchedEffect(field) {
+        snapshotFlow { field.text.toString() }.collect { typed ->
+            typed.toIntOrNull()?.takeIf { it in range && it != current }?.let(report)
+        }
+    }
     val shape = RoundedCornerShape(20.dp)
     Box(
         Modifier
@@ -290,13 +305,14 @@ internal fun TimeBox(value: Int, range: IntRange, label: String, onValue: (Int) 
         contentAlignment = Alignment.Center,
     ) {
         BasicTextField(
-            value = field,
-            onValueChange = { new ->
-                val digits = new.text.filter(Char::isDigit).takeLast(2)
-                field = TextFieldValue(digits, TextRange(digits.length))
-                digits.toIntOrNull()?.takeIf { it in range }?.let(onValue)
+            state = field,
+            // Digits only, the last two typed, cursor kept at the end.
+            inputTransformation = {
+                val digits = asCharSequence().filter(Char::isDigit).takeLast(2).toString()
+                if (digits != asCharSequence().toString()) replace(0, length, digits)
+                placeCursorAtEnd()
             },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = BandType.editorTime.copy(color = if (focused) c.onPrimaryContainer else c.text, textAlign = TextAlign.Center),
             cursorBrush = SolidColor(c.primary),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Next),
@@ -305,11 +321,7 @@ internal fun TimeBox(value: Int, range: IntRange, label: String, onValue: (Int) 
                 .semantics { contentDescription = label }
                 .onFocusChanged {
                     focused = it.isFocused
-                    field = if (it.isFocused) {
-                        TextFieldValue(field.text, TextRange(0, field.text.length))
-                    } else {
-                        TextFieldValue("%02d".format(value))
-                    }
+                    if (it.isFocused) field.edit { selectAll() } else field.setTextAndPlaceCursorAtEnd("%02d".format(value))
                 },
         )
     }

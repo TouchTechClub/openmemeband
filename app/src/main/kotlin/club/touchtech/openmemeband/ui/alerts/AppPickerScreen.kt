@@ -26,8 +26,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -54,6 +55,7 @@ import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.corners
+import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
 import club.touchtech.openmemeband.ui.features.AppEntry
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.Route
@@ -134,18 +136,18 @@ internal fun SearchField(
     ) {
         Icon(painterResource(R.drawable.ic_search), null, Modifier.size(22.dp), tint = c.textSecondary)
         val style = Omb.text.body.copy(fontSize = 16.sp, lineHeight = 22.sp, color = c.text)
+        val state = rememberHoistedTextFieldState(value, onChange)
         BasicTextField(
-            value = value,
-            onValueChange = onChange,
-            singleLine = true,
+            state = state,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = style,
             cursorBrush = SolidColor(c.primary),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke() }),
+            onKeyboardAction = onSearch?.let { search -> KeyboardActionHandler { search() } },
             modifier = Modifier.weight(1f),
-            decorationBox = { inner ->
+            decorator = { inner ->
                 Box {
-                    if (value.isEmpty()) Text(placeholder, style = style, color = c.textSecondary)
+                    if (state.text.isEmpty()) Text(placeholder, style = style, color = c.textSecondary)
                     inner()
                 }
             },

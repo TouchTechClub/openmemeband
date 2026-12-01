@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +44,7 @@ import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
+import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
@@ -130,17 +132,17 @@ private fun Editor(current: QuickReplies, connected: Boolean, smsGranted: Boolea
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text("${i + 1}", style = Omb.text.figureS, color = c.primary, modifier = Modifier.width(28.dp))
+                        val state = rememberHoistedTextFieldState(value) { fields[i] = it.replace('\n', ' ') }
                         BasicTextField(
-                            value = value,
-                            onValueChange = { fields[i] = it.replace('\n', ' ') },
-                            singleLine = true,
+                            state = state,
+                            lineLimits = TextFieldLineLimits.SingleLine,
                             textStyle = Omb.text.rowTitle.copy(color = c.text),
                             cursorBrush = SolidColor(c.primary),
                             keyboardOptions = KeyboardOptions(imeAction = if (i < fields.lastIndex) ImeAction.Next else ImeAction.Done),
                             modifier = Modifier.weight(1f),
-                            decorationBox = { inner ->
+                            decorator = { inner ->
                                 Box {
-                                    if (value.isEmpty()) Text(stringResource(R.string.alerts_qr_reply_n, i + 1), style = Omb.text.rowTitle, color = c.textSecondary)
+                                    if (state.text.isEmpty()) Text(stringResource(R.string.alerts_qr_reply_n, i + 1), style = Omb.text.rowTitle, color = c.textSecondary)
                                     inner()
                                 }
                             },
