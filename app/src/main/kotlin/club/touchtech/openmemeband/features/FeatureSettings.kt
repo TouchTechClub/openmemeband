@@ -45,8 +45,6 @@ data class FeatureState(
     val navOn: Boolean = true,
     /** Navigate opens on the band by itself when directions start. */
     val navAutoOpen: Boolean = true,
-    /** After a reply from the Messages band app, the chat is also marked as read (when its app offers that). */
-    val msgMarkRead: Boolean = true,
     /** Null until the user saves a profile; we never send defaults over what another app set. */
     val profile: UserProfile? = null,
     /** The language code last sent to the band, so it's re-sent only when the phone's changes. */
@@ -100,7 +98,6 @@ class FeatureSettings(private val context: Context) {
             p[FAHRENHEIT] = new.fahrenheit
             p[NAV_ON] = new.navOn
             p[NAV_AUTO_OPEN] = new.navAutoOpen
-            p[MSG_MARK_READ] = new.msgMarkRead
             if (new.profile != null) p[PROFILE] = encodeProfile(new.profile) else p.remove(PROFILE)
             if (new.bandLanguage != null) p[BAND_LANGUAGE] = new.bandLanguage else p.remove(BAND_LANGUAGE)
             p[CALENDAR] = new.calendarOn
@@ -132,7 +129,6 @@ class FeatureSettings(private val context: Context) {
         fahrenheit = p[FAHRENHEIT] == true,
         navOn = p[NAV_ON] != false,
         navAutoOpen = p[NAV_AUTO_OPEN] != false,
-        msgMarkRead = p[MSG_MARK_READ] != false,
         profile = p[PROFILE]?.let(::decodeProfile),
         bandLanguage = p[BAND_LANGUAGE],
         calendarOn = p[CALENDAR] == true,
@@ -191,7 +187,6 @@ class FeatureSettings(private val context: Context) {
         val FAHRENHEIT = booleanPreferencesKey("fahrenheit")
         val NAV_ON = booleanPreferencesKey("nav_on")
         val NAV_AUTO_OPEN = booleanPreferencesKey("nav_auto_open")
-        val MSG_MARK_READ = booleanPreferencesKey("msg_mark_read")
         val PROFILE = stringPreferencesKey("profile")
         val BAND_LANGUAGE = stringPreferencesKey("band_language")
         val QUIET_ON = booleanPreferencesKey("quiet_on")

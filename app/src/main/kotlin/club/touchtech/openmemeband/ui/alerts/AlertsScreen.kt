@@ -168,17 +168,6 @@ fun AlertsScreen() {
             }
         }
 
-        section(R.string.msg_replies_section) {
-            row {
-                ListRow(
-                    title = stringResource(R.string.msg_row),
-                    subtitle = stringResource(R.string.msg_row_sub),
-                    onClick = { navigator.push(Route.Messages) },
-                    trailing = { Chevron() },
-                )
-            }
-        }
-
         section(R.string.alerts_calls) {
             row {
                 SwitchListRow(stringResource(R.string.alerts_calls_on), stringResource(R.string.alerts_calls_on_sub), checked = s.callsOn && callsGranted) { on ->

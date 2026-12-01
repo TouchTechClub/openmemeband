@@ -56,9 +56,6 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val probeRunning = hub.bandApps.launched
     val navigation = hub.navigation.status
     val quickReplies = hub.calls.quickReplies
-
-    /** How many chats the Messages band app can answer right now. */
-    val messageChats = hub.messages.count
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
     val noAnswerSettings = hub.bandSettings.noAnswer
@@ -77,9 +74,6 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val toast: StateFlow<String?> = _toast.asStateFlow()
 
     fun update(change: (FeatureState) -> FeatureState) = hub.update(change)
-
-    /** Re-reads the chats from the phone's notifications, for the Messages page's count. */
-    fun refreshMessages() = hub.messages.refresh()
 
     /** Starred contacts with a number: what "favourite contacts" would send. */
     suspend fun starredCount(): Int = withContext(Dispatchers.IO) { hub.contacts.starredCount() }

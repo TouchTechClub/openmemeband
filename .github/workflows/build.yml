@@ -39,7 +39,7 @@ jobs:
           cache: npm
           cache-dependency-path: bandapp/*/package-lock.json
 
-      # Band apps first, so the APK can bundle Navigate, QR codes and Messages. Signed with our own key when the secret is
+      # Band apps first, so the APK can bundle Navigate and QR codes. Signed with our own key when the secret is
       # there (main), the toolkit's debug key otherwise.
       - name: Build band apps
         env:
@@ -65,8 +65,8 @@ jobs:
               version=$(node -p "require('./src/manifest.json').versionName")
               rpk="$(ls dist/*.rpk | head -n 1)"
               cp "$rpk" "$GITHUB_WORKSPACE/rpk-out/${app}-${version}-${GITHUB_SHA::7}.rpk"
-              # Navigate, QR codes and Messages ship inside the APK too (the app offers to install them); generated, never committed.
-              if [ "$app" = "omb-nav" ] || [ "$app" = "omb-qr" ] || [ "$app" = "omb-msg" ]; then
+              # Navigate and QR codes ship inside the APK too (the app offers to install them); generated, never committed.
+              if [ "$app" = "omb-nav" ] || [ "$app" = "omb-qr" ]; then
                 mkdir -p "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps"
                 cp "$rpk" "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps/$app.rpk"
               fi
@@ -75,7 +75,6 @@ jobs:
           ls rpk-out
           test -f app/build/generated/bandapps/bandapps/omb-nav.rpk
           test -f app/build/generated/bandapps/bandapps/omb-qr.rpk
-          test -f app/build/generated/bandapps/bandapps/omb-msg.rpk
 
       - name: Test, lint and build
         run: ./gradlew --no-configuration-cache :protocol:test :app:lintDebug :app:assembleDebug
