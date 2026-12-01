@@ -118,6 +118,24 @@
     <!-- "Good for your age" -->
     <string name="trends_vo2_rating">%1$s for your age</string>
     <string name="trends_vo2_measured">Measured %1$s</string>
+    <string name="trends_form_title">Form</string>
+    <string name="trends_form_fitness">Fitness %1$d</string>
+    <string name="trends_form_fatigue">Fatigue %1$d</string>
+    <string name="trends_form_very_fresh">Very fresh</string>
+    <string name="trends_form_fresh">Fresh</string>
+    <string name="trends_form_neutral">Neutral</string>
+    <string name="trends_form_building">Building</string>
+    <string name="trends_form_overreaching">Overreaching</string>
+    <string name="trends_form_very_fresh_about">Well rested for a while: fitness slowly fades if this lasts.</string>
+    <string name="trends_form_fresh_about">Rested and ready for a hard day.</string>
+    <string name="trends_form_neutral_about">Training about as much as you\'re used to.</string>
+    <string name="trends_form_building_about">Training harder than usual, which is how fitness grows.</string>
+    <string name="trends_form_overreaching_about">Much harder than usual for your fitness. Take a few easy days.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="one">%1$d day of history. Fitness settles after %2$d.</item>
+        <item quantity="other">%1$d days of history. Fitness settles after %2$d.</item>
+    </plurals>
+    <string name="trends_form_note">From the band\'s daily training load. Fitness looks back about 6 weeks, fatigue about 1.</string>
     <string name="trends_hrv_title">Overnight HRV</string>
     <string name="trends_hrv_unit">ms</string>
     <string name="trends_hrv_within">Within usual range</string>

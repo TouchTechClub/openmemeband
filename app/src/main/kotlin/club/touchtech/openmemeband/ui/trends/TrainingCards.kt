@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.ui.trends
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -19,13 +21,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.ui.components.OmbShapes
@@ -81,6 +89,7 @@ internal fun LazyListScope.trainingSection(t: Trends, training: TrainingPage) {
     if (training.isEmpty) return
     item(key = "training_title") { SectionTitle(stringResource(R.string.trends_training)) }
     training.load?.let { load -> item(key = "training_load") { LoadCard(t, training.loadDays, load) } }
+    training.fitness?.let { f -> item(key = "training_fitness") { FitnessCard(f) } }
     training.vitality?.let { v -> item(key = "training_vitality") { VitalityCard(t, training.vitalityDays, v) } }
     training.hrv?.let { h -> item(key = "training_hrv") { HrvCard(t, h) } }
     val recovery = training.recovery
@@ -151,6 +160,86 @@ private fun LoadCard(t: Trends, days: List<Int?>, load: LoadSnapshot) {
             )
         }
         load.day?.let { Meta(stringResource(R.string.trends_load_day, dayWord(load.date, locale), it), c.textSecondary) }
+    }
+}
+
+@Composable
+private fun FitnessCard(f: FitnessSnapshot) {
+    val c = Omb.colors
+    val fatigueColor = c.onRoseContainer
+    Card(c.surfaceContainer, shape = corners(32.dp, 32.dp, 64.dp, 32.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                TileTitle(R.drawable.ic_nav_trends, stringResource(R.string.trends_form_title), iconTint = c.primary, labelColor = c.text)
+                Text(if (f.form > 0) "+${f.form}" else f.form.toString(), style = tileFigure, color = c.text)
+            }
+            f.zone?.let { z ->
+                val (label, container, content) = when (z) {
+                    FitnessFatigue.Zone.FRESH_DETRAINING -> Triple(R.string.trends_form_very_fresh, c.sunContainer, c.onSunContainer)
+                    FitnessFatigue.Zone.FRESH -> Triple(R.string.trends_form_fresh, c.mintContainer, c.onMintContainer)
+                    FitnessFatigue.Zone.NEUTRAL -> Triple(R.string.trends_form_neutral, c.primaryContainer, c.onPrimaryContainer)
+                    FitnessFatigue.Zone.BUILDING -> Triple(R.string.trends_form_building, c.primaryContainer, c.onPrimaryContainer)
+                    FitnessFatigue.Zone.OVERREACHING -> Triple(R.string.trends_form_overreaching, c.roseContainer, c.onRoseContainer)
+                }
+                LevelChip(stringResource(label), container, content)
+            }
+        }
+        if (f.fitnessDays.count { it != null } > 1) {
+            TwoLines(f.fitnessDays, f.fatigueDays, c.primary, fatigueColor, Modifier.fillMaxWidth().height(64.dp))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Legend(c.primary, stringResource(R.string.trends_form_fitness, f.fitness))
+            Legend(fatigueColor, stringResource(R.string.trends_form_fatigue, f.fatigue))
+        }
+        val zoneText = when (f.zone) {
+            FitnessFatigue.Zone.FRESH_DETRAINING -> R.string.trends_form_very_fresh_about
+            FitnessFatigue.Zone.FRESH -> R.string.trends_form_fresh_about
+            FitnessFatigue.Zone.NEUTRAL -> R.string.trends_form_neutral_about
+            FitnessFatigue.Zone.BUILDING -> R.string.trends_form_building_about
+            FitnessFatigue.Zone.OVERREACHING -> R.string.trends_form_overreaching_about
+            null -> null
+        }
+        if (zoneText != null) {
+            Meta(stringResource(zoneText), c.textSecondary)
+        } else {
+            Meta(
+                pluralStringResource(R.plurals.trends_form_pending, f.historyDays, f.historyDays, FitnessFatigue.SETTLED_DAYS),
+                c.textSecondary,
+            )
+        }
+        Meta(stringResource(R.string.trends_form_note), c.textSecondary)
+    }
+}
+
+@Composable
+private fun Legend(color: Color, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+        Text(text, style = Omb.text.meta, color = Omb.colors.text)
+    }
+}
+
+/** Two lines on one scale from 0, through the days that have values. */
+@Composable
+private fun TwoLines(a: List<Float?>, b: List<Float?>, colorA: Color, colorB: Color, modifier: Modifier) {
+    Canvas(modifier) {
+        val hi = (a.filterNotNull() + b.filterNotNull()).maxOrNull()?.coerceAtLeast(1f) ?: return@Canvas
+        val pad = 4.dp.toPx()
+        fun x(i: Int) = if (a.size <= 1) size.width / 2 else size.width * i / (a.size - 1)
+        fun y(v: Float) = pad + (size.height - 2 * pad) * (1f - v / hi)
+        fun line(values: List<Float?>, color: Color) {
+            val pts = values.withIndex().filter { it.value != null }
+            if (pts.isEmpty()) return
+            if (pts.size == 1) {
+                drawCircle(color, radius = 3.dp.toPx(), center = Offset(x(pts[0].index), y(pts[0].value!!)))
+                return
+            }
+            val path = Path()
+            pts.forEachIndexed { k, p -> if (k == 0) path.moveTo(x(p.index), y(p.value!!)) else path.lineTo(x(p.index), y(p.value!!)) }
+            drawPath(path, color, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        line(b, colorB)
+        line(a, colorA)
     }
 }
 

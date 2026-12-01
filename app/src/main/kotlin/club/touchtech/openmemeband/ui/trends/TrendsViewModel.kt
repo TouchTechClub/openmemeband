@@ -9,6 +9,7 @@ import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.SleepScores
+import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.ui.health.TrendDay
@@ -24,6 +25,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 /**
  * Everything one Trends page shows: the days of its window ([trends]) and, index for index,
@@ -53,9 +55,27 @@ data class TrainingPage(
     val recovery: RecoverySnapshot? = null,
     val vo2: Vo2Snapshot? = null,
     val hrv: HrvSnapshot? = null,
+    val fitness: FitnessSnapshot? = null,
 ) {
-    val isEmpty: Boolean get() = load == null && vitality == null && recovery == null && vo2 == null && hrv == null
+    val isEmpty: Boolean get() = load == null && vitality == null && recovery == null && vo2 == null && hrv == null && fitness == null
 }
+
+/**
+ * Fitness, fatigue and form at the end of [date] (the window's last day, or today), worked out
+ * from all the load history. [historyDays] counts days since the first one with data; [zone] is
+ * only given once there are [FitnessFatigue.SETTLED_DAYS] of them. [fitnessDays] and
+ * [fatigueDays] are index for index with the window, null before the history starts.
+ */
+data class FitnessSnapshot(
+    val date: LocalDate,
+    val fitness: Int,
+    val fatigue: Int,
+    val form: Int,
+    val zone: FitnessFatigue.Zone?,
+    val historyDays: Int,
+    val fitnessDays: List<Float?>,
+    val fatigueDays: List<Float?>,
+)
 
 data class LoadSnapshot(val date: LocalDate, val week: Int?, val day: Int?, val level: Int?)
 
@@ -149,7 +169,7 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             nights[date]?.maxByOrNull { it.end - it.start }?.let { SleepScores.of(it, store.stages(it.start), sleeps) }
         }
         val previous = (1..range.days).mapNotNull { summary(first.minusDays(it.toLong()))?.restingHr }
-        val training = training(days, summaries, to, zone).copy(hrv = hrv(days, to, zone))
+        val training = training(days, summaries, to, zone).copy(hrv = hrv(days, to, zone), fitness = fitness(days, zone))
         return TrendPage(
             trends = Trends(range, end, trendDays),
             workouts = days.map { perDayWorkouts[it] ?: 0 },
@@ -179,6 +199,35 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             vitality = vitality,
             recovery = recovery,
             vo2 = vo2,
+        )
+    }
+
+    private fun fitness(days: List<LocalDate>, zone: ZoneId): FitnessSnapshot? {
+        // A day's load: the band's daily figure, else the sum of that day's workouts. Days with
+        // neither are rest days (0), from the first day there's any data.
+        val summaryDays = store.dayLoads().map { (ts, load) -> Instant.ofEpochSecond(ts + 3 * 3600).atZone(zone).toLocalDate() to load }
+        val loads = HashMap<LocalDate, Int>()
+        summaryDays.forEach { (d, load) -> if (load != null) loads[d] = maxOf(loads[d] ?: 0, load) }
+        store.workoutLoads()
+            .groupBy({ Instant.ofEpochSecond(it.first).atZone(zone).toLocalDate() }, { it.second })
+            .forEach { (d, l) -> if (d !in loads) loads[d] = l.sum() }
+        if (loads.values.none { it > 0 }) return null
+        val start = (summaryDays.map { it.first } + loads.keys).min()
+        val last = minOf(days.last(), LocalDate.now())
+        if (last < start || days.first() > last) return null
+        val count = ChronoUnit.DAYS.between(start, last).toInt() + 1
+        val series = FitnessFatigue.series(List(count) { loads[start.plusDays(it.toLong())] ?: 0 })
+        fun at(d: LocalDate) = ChronoUnit.DAYS.between(start, d).toInt().takeIf { it in series.indices }?.let(series::get)
+        val end = series.last()
+        return FitnessSnapshot(
+            date = last,
+            fitness = Math.round(end.fitness).toInt(),
+            fatigue = Math.round(end.fatigue).toInt(),
+            form = Math.round(end.form).toInt(),
+            zone = if (count >= FitnessFatigue.SETTLED_DAYS) FitnessFatigue.zone(end.fitness, end.form) else null,
+            historyDays = count,
+            fitnessDays = days.map { at(it)?.fitness?.toFloat() },
+            fatigueDays = days.map { at(it)?.fatigue?.toFloat() },
         )
     }
 

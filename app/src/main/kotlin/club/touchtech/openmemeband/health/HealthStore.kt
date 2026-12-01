@@ -450,6 +450,14 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }.firstOrNull()
     }
 
+    /** Every daily summary's time and the day's training load (null when the band didn't give one), oldest first. */
+    fun dayLoads(): List<Pair<Long, Int?>> = readableDatabase.rawQuery("SELECT ts, load_day FROM summaries ORDER BY ts", null)
+        .use { c -> c.map { it.getLong(0) to it.int(1) } }
+
+    /** Each workout's start and its own training load, for days whose summary has none. */
+    fun workoutLoads(): List<Pair<Long, Int>> = readableDatabase.rawQuery("SELECT start, load FROM workouts WHERE load IS NOT NULL", null)
+        .use { c -> c.map { it.getLong(0) to it.getInt(1) } }
+
     data class Vo2(val time: Long, val value: Int)
 
     /** The latest VO₂ max at or before [before]: from a band workout or an imported estimate. */
