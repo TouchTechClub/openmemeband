@@ -204,15 +204,16 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun fitness(days: List<LocalDate>, zone: ZoneId): FitnessSnapshot? {
         // A day's load: the band's daily figure, else the sum of that day's workouts. Days with
-        // neither are rest days (0), from the first day there's any data.
-        val summaryDays = store.dayLoads().map { (ts, load) -> Instant.ofEpochSecond(ts + 3 * 3600).atZone(zone).toLocalDate() to load }
+        // neither are rest days (0), from the first day with a load. Earlier days (steps-only
+        // history, say) don't count: they'd pass as rest and drag fitness down.
         val loads = HashMap<LocalDate, Int>()
-        summaryDays.forEach { (d, load) -> if (load != null) loads[d] = maxOf(loads[d] ?: 0, load) }
+        store.dayLoads().forEach { (ts, load) ->
+            if (load != null) Instant.ofEpochSecond(ts + 3 * 3600).atZone(zone).toLocalDate().let { d -> loads[d] = maxOf(loads[d] ?: 0, load) }
+        }
         store.workoutLoads()
             .groupBy({ Instant.ofEpochSecond(it.first).atZone(zone).toLocalDate() }, { it.second })
             .forEach { (d, l) -> if (d !in loads) loads[d] = l.sum() }
-        if (loads.values.none { it > 0 }) return null
-        val start = (summaryDays.map { it.first } + loads.keys).min()
+        val start = loads.filterValues { it > 0 }.keys.minOrNull() ?: return null
         val last = minOf(days.last(), LocalDate.now())
         if (last < start || days.first() > last) return null
         val count = ChronoUnit.DAYS.between(start, last).toInt() + 1
