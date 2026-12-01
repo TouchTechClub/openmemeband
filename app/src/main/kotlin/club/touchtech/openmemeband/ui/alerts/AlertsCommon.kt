@@ -71,7 +71,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.BandNotificationListener
-import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.protocol.features.CalendarSync
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PermissionSheet
@@ -304,7 +303,7 @@ fun TimePickerDialog(minute: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) 
 // ------------------------------------------------------------------ Permissions
 
 /** The permissions these screens ask for, each with its own sheet. */
-enum class Perm { NOTIFICATION_ACCESS, POST_NOTIFICATIONS, CALLS, SMS, CONTACTS, CALENDAR, DND }
+enum class Perm { NOTIFICATION_ACCESS, POST_NOTIFICATIONS, CONTACTS, CALENDAR, DND }
 
 /** Which sheet is open; [ask] opens one. Show the sheets with [PermissionSheets]. */
 class PermissionFlow {
@@ -321,7 +320,7 @@ fun rememberPermissionFlow(): PermissionFlow = remember { PermissionFlow() }
 
 /**
  * Shows the open permission sheet and, on Allow, the system prompt or settings page.
- * [onResult] gets runtime-permission answers (true when the main one was granted).
+ * [onResult] gets runtime-permission answers (true when it was granted).
  */
 @Composable
 fun PermissionSheets(flow: PermissionFlow, onResult: (Perm, Boolean) -> Unit = { _, _ -> }) {
@@ -329,10 +328,6 @@ fun PermissionSheets(flow: PermissionFlow, onResult: (Perm, Boolean) -> Unit = {
     val result by rememberUpdatedState(onResult)
     val single = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         flow.pending?.let { result(it, ok) }
-        flow.pending = null
-    }
-    val multi = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        flow.pending?.let { result(it, r[Manifest.permission.READ_PHONE_STATE] == true) }
         flow.pending = null
     }
     val perm = flow.showing ?: return
@@ -354,8 +349,6 @@ fun PermissionSheets(flow: PermissionFlow, onResult: (Perm, Boolean) -> Unit = {
             close()
             flow.pending = perm
             when (perm) {
-                Perm.CALLS -> multi.launch(CallAlerts.PERMISSIONS)
-                Perm.SMS -> single.launch(Manifest.permission.SEND_SMS)
                 Perm.CONTACTS -> single.launch(Manifest.permission.READ_CONTACTS)
                 Perm.CALENDAR -> single.launch(Manifest.permission.READ_CALENDAR)
                 Perm.POST_NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -378,14 +371,6 @@ private fun permissionSpec(perm: Perm): PermissionSpec {
         Perm.POST_NOTIFICATIONS -> listOf(
             R.string.alerts_perm_pn_eyebrow, R.string.alerts_perm_pn_title, R.string.alerts_perm_pn_body,
             R.string.alerts_perm_pn_why1, R.string.alerts_perm_pn_why2, R.string.alerts_perm_pn_privacy,
-        )
-        Perm.CALLS -> listOf(
-            R.string.alerts_perm_calls_eyebrow, R.string.alerts_perm_calls_title, R.string.alerts_perm_calls_body,
-            R.string.alerts_perm_calls_why1, R.string.alerts_perm_calls_why2, R.string.alerts_perm_calls_privacy,
-        )
-        Perm.SMS -> listOf(
-            R.string.alerts_perm_sms_eyebrow, R.string.alerts_perm_sms_title, R.string.alerts_perm_sms_body,
-            R.string.alerts_perm_sms_why1, R.string.alerts_perm_sms_why2, R.string.alerts_perm_sms_privacy,
         )
         Perm.CONTACTS -> listOf(
             R.string.alerts_perm_contacts_eyebrow, R.string.alerts_perm_contacts_title, R.string.alerts_perm_contacts_body,

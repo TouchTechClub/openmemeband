@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
@@ -49,12 +48,6 @@ object WorldCities {
                 City(parts[0], zone, parts[2])
             }.toList()
         }
-
-    /** "+5:30" style offset from UTC right now. */
-    fun offsetLabel(zone: ZoneId): String {
-        val offset = zone.rules.getOffset(java.time.Instant.now())
-        return if (offset == ZoneOffset.UTC) "UTC" else "UTC" + offset.id
-    }
 }
 
 /**

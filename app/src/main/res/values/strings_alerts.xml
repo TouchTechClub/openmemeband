@@ -145,17 +145,8 @@
     <string name="alerts_perm_pn_why2">Optional connection status</string>
     <string name="alerts_perm_pn_privacy">You can hide the connection notification</string>
     <string name="alerts_perm_calls_eyebrow">Needed for calls</string>
-    <string name="alerts_perm_calls_title">Allow calls and call log</string>
-    <string name="alerts_perm_calls_body">Shows who is calling on the band and lets you reject, mute or answer.</string>
-    <string name="alerts_perm_calls_why1">Caller name instead of “?”</string>
-    <string name="alerts_perm_calls_why2">Answer from the band</string>
     <string name="alerts_perm_calls_privacy">Call history stays on your phone</string>
     <string name="alerts_perm_sms_eyebrow">Needed for quick replies</string>
-    <string name="alerts_perm_sms_title">Allow sending SMS</string>
-    <string name="alerts_perm_sms_body">Lets the band send your quick replies as text messages.</string>
-    <string name="alerts_perm_sms_why1">Reply from your wrist</string>
-    <string name="alerts_perm_sms_why2">Only the replies you set up</string>
-    <string name="alerts_perm_sms_privacy">The app never reads your messages</string>
     <string name="alerts_perm_contacts_eyebrow">For favourites</string>
     <string name="alerts_perm_contacts_title">Allow contacts</string>
     <string name="alerts_perm_contacts_body">Your starred contacts with numbers become favourites on the band.</string>

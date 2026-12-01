@@ -136,10 +136,6 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun clearKey() {
-        viewModelScope.launch { repository.clearAuthKey() }
-    }
-
     /** Caller must hold BLUETOOTH_CONNECT on Android 12+ (checked in the UI). */
     @SuppressLint("MissingPermission")
     fun openPicker() {

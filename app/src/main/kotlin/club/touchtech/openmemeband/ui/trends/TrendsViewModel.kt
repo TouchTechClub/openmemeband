@@ -14,9 +14,6 @@ import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Training
-import club.touchtech.openmemeband.ui.health.TrendDay
-import club.touchtech.openmemeband.ui.health.TrendRange
-import club.touchtech.openmemeband.ui.health.Trends
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +25,30 @@ import java.time.LocalDate
 import java.time.Period
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+
+enum class TrendRange(val days: Int) { WEEK(7), MONTH(30) }
+
+/** One day in the trends view. Sleep is the night that ended that morning. */
+data class TrendDay(
+    val date: LocalDate,
+    val steps: Int?,
+    val activeKcal: Int?,
+    val distanceM: Int?,
+    val restingHr: Int?,
+    val avgStress: Int?,
+    val avgSpo2: Int?,
+    val sleepMin: Int?,
+    val deepMin: Int?,
+    val remMin: Int?,
+)
+
+data class Trends(val range: TrendRange, val end: LocalDate, val days: List<TrendDay>) {
+    val start: LocalDate get() = days.firstOrNull()?.date ?: end
+
+    fun average(pick: (TrendDay) -> Int?): Int? = days.mapNotNull(pick).takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() }
+
+    fun total(pick: (TrendDay) -> Int?): Int? = days.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
+}
 
 /**
  * Everything one Trends page shows: the days of its window ([trends]) and, index for index,
@@ -120,7 +141,7 @@ data class Vo2Snapshot(val value: Int, val time: Long, val rating: Training.Vo2R
 /**
  * Loads Trends pages. Each swipeable page asks for its own window, so the pages either side of
  * the one on screen are ready while you drag. Windows end on [TrendPage.trends] `end` and run back
- * one whole range (7 or 30 days), as HealthViewModel's single window did.
+ * one whole range (7 or 30 days).
  */
 class TrendsViewModel(application: Application) : AndroidViewModel(application) {
     private val hub = application.features
@@ -147,7 +168,7 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         val from = startOf(first)
         val to = startOf(end.plusDays(1))
         val days = (0 until range.days).map { first.plusDays(it.toLong()) }
-        // The band dates its summary at local midnight in its own zone; allow some slack (as HealthViewModel does).
+        // The band dates its summary at local midnight in its own zone; allow some slack (as the Today page does).
         fun summary(d: LocalDate) = startOf(d).let { s -> store.summary(s - 3 * 3600, s + 3 * 3600) }
         // Nights are filed under the day they end on; naps don't count. Two extra days for the
         // first night's predecessor (sleep score regularity).

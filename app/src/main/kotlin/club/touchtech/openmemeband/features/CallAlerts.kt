@@ -321,13 +321,6 @@ class CallAlerts(
     )
 
     companion object {
-        val PERMISSIONS = arrayOf(
-            Manifest.permission.READ_PHONE_STATE,
-            Manifest.permission.READ_CALL_LOG,
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.ANSWER_PHONE_CALLS,
-        )
-
         private const val ACTION_SMS_SENT = "club.touchtech.openmemeband.QUICK_REPLY_SENT"
         private const val EXTRA_REPLY_ID = "reply"
         private const val SMS_TIMEOUT_MS = 20_000L

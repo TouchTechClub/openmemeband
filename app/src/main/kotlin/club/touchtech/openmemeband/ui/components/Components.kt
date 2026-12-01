@@ -506,13 +506,3 @@ fun BandCard(title: String, modifier: Modifier = Modifier, where: String? = stri
 fun Footnote(text: String, modifier: Modifier = Modifier) {
     Text(text, style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = Omb.colors.textSecondary, modifier = modifier.padding(horizontal = 4.dp))
 }
-
-/** A stand-in for a screen that isn't built yet. */
-@Composable
-fun PlaceholderScreen(title: String, onBack: (() -> Unit)?) {
-    if (onBack != null) {
-        PushedScreen(title, onBack) { item { Footnote(stringResource(R.string.coming_soon)) } }
-    } else {
-        TabScreen { item { TabHeader(title) }; item { Footnote(stringResource(R.string.coming_soon)) } }
-    }
-}

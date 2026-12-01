@@ -66,8 +66,6 @@ object LogBook {
             .joinToString("") { runCatching { it.readText() }.getOrDefault("") }
     }
 
-    fun clearTail() = _tail.update { emptyList() }
-
     private fun installCrashHandler() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->

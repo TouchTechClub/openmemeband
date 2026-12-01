@@ -82,9 +82,6 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     // --- raw files ---
 
-    fun hasRaw(id: ActivityFileId): Boolean =
-        readableDatabase.rawQuery("SELECT 1 FROM raw_files WHERE key = ?", arrayOf(id.key())).use { it.moveToFirst() }
-
     fun putRaw(file: ActivityFile) {
         val id = file.id
         writableDatabase.insertWithOnConflict(
@@ -149,16 +146,6 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         "SELECT r.bytes FROM workouts w JOIN raw_files r ON r.key = w.file WHERE w.start = ?",
         arrayOf(start.toString()),
     ).use { c -> if (c.moveToFirst()) runCatching { ActivityFile.parse(c.getBlob(0)) }.getOrNull() else null }
-
-    data class RawInfo(val key: String, val kind: String, val version: Int, val size: Int, val parsed: Int, val note: String?)
-
-    fun rawInfo(limit: Int = 200): List<RawInfo> =
-        readableDatabase.rawQuery("SELECT bytes, parsed, note FROM raw_files ORDER BY ts DESC LIMIT $limit", null).use { c ->
-            c.map {
-                val f = ActivityFile.parse(it.getBlob(0))
-                RawInfo(f.id.key(), f.id.kind.label, f.id.version, f.raw.size, it.getInt(1), it.getStringOrNull(2))
-            }
-        }
 
     /**
      * Writes imported history in one transaction. Band data always wins: imported values only fill
@@ -860,8 +847,6 @@ private fun ContentValues.putOrNull(key: String, value: Int?) = if (value == nul
 private fun Cursor.int(i: Int): Int? = if (isNull(i)) null else getInt(i)
 
 private fun Cursor.dbl(i: Int): Double? = if (isNull(i)) null else getDouble(i)
-
-private fun Cursor.getStringOrNull(i: Int): String? = if (isNull(i)) null else getString(i)
 
 private inline fun <T> Cursor.map(read: (Cursor) -> T): List<T> {
     val out = ArrayList<T>(count.coerceAtLeast(0))

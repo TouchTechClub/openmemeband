@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -54,30 +53,6 @@ data class DayData(
     val week: List<Int?>,
 )
 
-enum class TrendRange(val days: Int) { WEEK(7), MONTH(30) }
-
-/** One day in the trends view. Sleep is the night that ended that morning. */
-data class TrendDay(
-    val date: LocalDate,
-    val steps: Int?,
-    val activeKcal: Int?,
-    val distanceM: Int?,
-    val restingHr: Int?,
-    val avgStress: Int?,
-    val avgSpo2: Int?,
-    val sleepMin: Int?,
-    val deepMin: Int?,
-    val remMin: Int?,
-)
-
-data class Trends(val range: TrendRange, val end: LocalDate, val days: List<TrendDay>) {
-    val start: LocalDate get() = days.firstOrNull()?.date ?: end
-
-    fun average(pick: (TrendDay) -> Int?): Int? = days.mapNotNull(pick).takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() }
-
-    fun total(pick: (TrendDay) -> Int?): Int? = days.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
-}
-
 /** [hrv] is the night's overnight RMSSD in ms, when one could be worked out (never for naps). */
 data class SleepNight(val session: HealthStore.Sleep, val stages: List<HealthStore.Stage>, val hrv: Double? = null)
 
@@ -107,24 +82,6 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         }
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val _trendRange = MutableStateFlow(TrendRange.WEEK)
-    private val _trendEnd = MutableStateFlow(LocalDate.now())
-
-    val trends: StateFlow<Trends?> = combine(store.changes, _trendRange, _trendEnd) { _, r, end -> loadTrends(r, end) }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    fun setTrendRange(range: TrendRange) {
-        _trendRange.value = range
-        _trendEnd.value = LocalDate.now()
-    }
-
-    /** Moves the trends window by one whole range; never past today. */
-    fun shiftTrends(direction: Int) {
-        val next = _trendEnd.value.plusDays(direction.toLong() * _trendRange.value.days)
-        _trendEnd.value = if (next.isAfter(LocalDate.now())) LocalDate.now() else next
-    }
-
     val workouts: StateFlow<List<HealthStore.Workout>?> = store.changes.map { store.workouts() }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -132,10 +89,6 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
     fun shiftDay(days: Long) {
         val next = _day.value.plusDays(days)
         if (!next.isAfter(LocalDate.now())) _day.value = next
-    }
-
-    fun syncNow() {
-        if (!hub.syncer.sync(background = false)) _toast.value = if (hub.syncer.status.value.running) "Already syncing" else "Band not connected"
     }
 
     fun syncIfStale() {
@@ -203,42 +156,9 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun counts(): Map<String, Int> = withContext(Dispatchers.IO) { store.counts() }
 
-    suspend fun workoutDetail(start: Long): Pair<List<HealthStore.Sample>, List<HealthStore.Point>> = withContext(Dispatchers.IO) {
-        store.samples(start) to store.route(start)
-    }
-
     fun setPhoneGps(on: Boolean) = hub.gps.setEnabled(on)
 
     val phoneGpsEnabled: Boolean get() = hub.gps.enabled
-
-    private fun loadTrends(range: TrendRange, end: LocalDate): Trends {
-        val first = end.minusDays(range.days - 1L)
-        val from = first.atStartOfDay(zone).toEpochSecond()
-        val to = end.plusDays(1).atStartOfDay(zone).toEpochSecond()
-        // Nights are filed under the day they end on; naps don't count.
-        val nights = store.sleeps(from - 86_400, to).filter { !it.nap }.groupBy { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() }
-        val days = (0 until range.days).map { i ->
-            val date = first.plusDays(i.toLong())
-            val start = date.atStartOfDay(zone).toEpochSecond()
-            val a = store.aggregate(start, start + 86_400)
-            val summary = store.summary(start - 3 * 3600, start + 3 * 3600)
-            val sleep = nights[date].orEmpty()
-            fun asleep(s: HealthStore.Sleep) = listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
-            TrendDay(
-                date = date,
-                steps = listOfNotNull(a.steps, summary?.steps).maxOrNull(),
-                activeKcal = listOfNotNull(a.activeKcal, summary?.activeKcal).maxOrNull(),
-                distanceM = a.distance,
-                restingHr = summary?.restingHr,
-                avgStress = summary?.avgStress ?: a.avgStress,
-                avgSpo2 = summary?.avgSpo2 ?: a.avgSpo2,
-                sleepMin = sleep.takeIf { it.isNotEmpty() }?.sumOf { asleep(it) },
-                deepMin = sleep.mapNotNull { it.deepMin }.takeIf { it.isNotEmpty() }?.sum(),
-                remMin = sleep.mapNotNull { it.remMin }.takeIf { it.isNotEmpty() }?.sum(),
-            )
-        }
-        return Trends(range, end, days)
-    }
 
     private fun load(date: LocalDate): DayData {
         val start = date.atStartOfDay(zone).toEpochSecond()
