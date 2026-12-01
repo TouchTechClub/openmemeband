@@ -89,13 +89,12 @@ private fun Training.Vo2Rating.label(): Int = when (this) {
 // ------------------------------------------------------------------ Section
 
 /**
- * The Training section: readiness, load, form, Vitality, overnight HRV, then recovery and VO₂ max
- * side by side. Each card hides without data.
+ * The Training section: load, form, Vitality, overnight HRV, recovery and VO₂ max side by side,
+ * then readiness last. Each card hides without data.
  */
 internal fun LazyListScope.trainingSection(t: Trends, training: TrainingPage) {
     if (training.isEmpty) return
     item(key = "training_title") { SectionTitle(stringResource(R.string.trends_training)) }
-    training.readiness?.let { r -> item(key = "training_readiness") { ReadinessTrendCard(t, r) } }
     training.load?.let { load -> item(key = "training_load") { LoadCard(t, training.loadDays, load) } }
     training.fitness?.let { f -> item(key = "training_fitness") { FitnessCard(f) } }
     training.vitality?.let { v -> item(key = "training_vitality") { VitalityCard(t, training.vitalityDays, v) } }
@@ -110,6 +109,7 @@ internal fun LazyListScope.trainingSection(t: Trends, training: TrainingPage) {
             }
         }
     }
+    training.readiness?.let { r -> item(key = "training_readiness") { ReadinessTrendCard(t, r) } }
 }
 
 // ------------------------------------------------------------------ Cards
