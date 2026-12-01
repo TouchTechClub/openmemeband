@@ -23,9 +23,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 /**
@@ -68,6 +70,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val sos = EmergencyContacts(connection, scope, support)
     val cycle = CycleTracker(context, connection, scope) { cycleAllowed(state.value) }
     val camera = CameraRemoteSwitch(connection, scope, support)
+    val vibration = VibrationProbe(connection, scope) { connection.capabilities.value }
 
     private var holidayAsks = 0
 
@@ -130,7 +133,12 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { schedule.refresh() }
                 runCatching { files.refresh() }
                 // The camera read goes after the settings reads: the band drops a second System request sent in a burst.
-                runCatching { bandSettings.refreshAll { runCatching { camera.onReady() } } }
+                runCatching {
+                    bandSettings.refreshAll {
+                        runCatching { camera.onReady() }
+                        scope.launch { readVibrationAfterCamera() }
+                    }
+                }
                 runCatching { calls.onReady() }
                 runCatching { sendProfile() }
                 runCatching { syncLanguage() }
@@ -156,6 +164,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     sos.onDisconnected()
                     cycle.onDisconnected()
                     camera.onDisconnected()
+                    vibration.onDisconnected()
                 }
             }
         }
@@ -204,6 +213,13 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         return true
     }
 
+    /** The band drops a second System request sent in a burst, so the vibration read waits for the camera answer (or its give-up). */
+    private suspend fun readVibrationAfterCamera() {
+        withTimeoutOrNull(CAMERA_WAIT_MS) { camera.status.first { it != CameraRemoteStatus.Reading } }
+        delay(SYSTEM_READ_GAP_MS)
+        if (connection.isReady) vibration.onReady()
+    }
+
     fun update(change: (FeatureState) -> FeatureState) {
         scope.launch { store.update(change) }
     }
@@ -244,12 +260,13 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.ActivityFileIds, is Incoming.Realtime, is Incoming.Workout -> health.onBand(event)
             is Incoming.ContactLookup -> contacts.onBand(event)
             is Incoming.CameraRemoteState -> camera.onBand(event)
+            is Incoming.VibrationList, is Incoming.VibrationPlayed -> vibration.onBand(event)
         }
     }
 
     private fun report(): List<String> =
         notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandApps.report() + navigation.report() + qrCodes.report() + bandSettings.report() + health.report() +
-            calendar.report() + contacts.report() + sos.report() + cycle.report() + camera.report() + support.report() +
+            calendar.report() + contacts.report() + sos.report() + cycle.report() + camera.report() + vibration.report() + support.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",
                 "Profile saved: ${state.value.profile != null}; band language last sent: ${state.value.bandLanguage ?: "never"}",
@@ -261,6 +278,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
 
         private const val MALE = 1
         private const val POST_LOGIN_DELAY_MS = 1_500L
+        private const val CAMERA_WAIT_MS = 12_000L
+        private const val SYSTEM_READ_GAP_MS = 400L
         private const val WEATHER_REFRESH_MS = 30 * 60_000L
     }
 }

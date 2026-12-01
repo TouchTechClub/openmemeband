@@ -146,6 +146,14 @@ fun AlertsScreen() {
                     viewModel.update { it.copy(followPhoneDnd = on) }
                 }
             }
+            row {
+                ListRow(
+                    title = stringResource(R.string.vib_title),
+                    subtitle = stringResource(R.string.vib_row_sub),
+                    onClick = { navigator.push(Route.VibrationTest) },
+                    trailing = { Chevron() },
+                )
+            }
         }
 
         val rulePackages = (s.allowedApps + s.appRules.keys).toList()
