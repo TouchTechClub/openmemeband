@@ -581,7 +581,14 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     /** Stores a night's HRV, replacing any computed for an overlapping sleep (a re-synced, longer file). */
     fun putHrv(h: Hrv, file: String) = tx { db ->
-        db.delete("hrv", "start < ? AND end_ts > ?", arrayOf(h.end.toString(), h.start.toString()))
+        val overlap = arrayOf(h.end.toString(), h.start.toString())
+        // A broken-up night can come as several overlapping sessions: keep the one with the most
+        // usable windows, whichever order they come in.
+        val best = db.rawQuery("SELECT MAX(used) FROM hrv WHERE start < ? AND end_ts > ?", overlap).use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getInt(0) else null
+        }
+        if (best != null && best > h.used) return@tx
+        db.delete("hrv", "start < ? AND end_ts > ?", overlap)
         db.insert(
             "hrv",
             null,

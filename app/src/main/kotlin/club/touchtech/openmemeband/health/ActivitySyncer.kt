@@ -132,9 +132,10 @@ class ActivitySyncer(
     /**
      * Once after the schema-3 upgrade: computes nightly HRV from the stored all-day sleep files, so
      * past nights show it without a sync. Sleep rows are left alone. New files get theirs on ingest.
+     * Version 2 runs it again so overlapping sessions keep the most complete night.
      */
     fun hrvBackfillOnce() = scope.launch(Dispatchers.IO) {
-        if (prefs.getInt("hrv_backfill", 0) >= 1) return@launch
+        if (prefs.getInt("hrv_backfill", 0) >= HRV_BACKFILL) return@launch
         var files = 0
         var nights = 0
         val result = runCatching {
@@ -146,7 +147,7 @@ class ActivitySyncer(
         }
         result.onFailure { LogBook.w("Activity: HRV backfill failed", it) }
         if (result.isSuccess) {
-            prefs.edit { putInt("hrv_backfill", 1) }
+            prefs.edit { putInt("hrv_backfill", HRV_BACKFILL) }
             LogBook.i("Activity: HRV backfill: $files sleep files, $nights nights")
             store.notifyChanged()
         }
@@ -251,6 +252,7 @@ class ActivitySyncer(
     )
 
     private companion object {
+        const val HRV_BACKFILL = 2
         const val LIST_TIMEOUT_MS = 20_000L
         const val FILE_TIMEOUT_MS = 10_000L
         const val SUBTYPE_PROFILE = 5
