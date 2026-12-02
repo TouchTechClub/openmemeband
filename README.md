@@ -11,14 +11,19 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 - **Phone alerts**: notifications with app icons, calls, find band and find phone, silent mode.
 - **On the band**: weather, music control, alarms, tasks, world clocks, calendar and favourite contacts, watch faces and band apps.
 - **Health**: activity, heart rate, sleep and workouts synced from the band, with trends such as training load, HRV and a daily readiness score.
-- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, analytics or ads. Weather is the only feature that goes online: it sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com).
+- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, analytics or ads. Only two things go online: weather, which sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com), and the update check, which downloads the latest release's details and APK from GitHub (once a day while the app is open; it can be turned off).
 - **Band apps**: Navigate (turn-by-turn directions on the band) and QR codes, installed from the app.
 
 ## Getting started
 
 The band must already be paired with Mi Fitness once. OpenMemeBand then needs the band's auth key, which it can read from Mi Fitness's log export; the setup screens walk you through it. After that, Mi Fitness and a Xiaomi account are no longer needed.
 
-APKs are on the [Releases](../../releases) page.
+APKs are on the [Releases](../../releases) page, in two channels:
+
+- **Stable**: the [latest release](../../releases/latest). Install `openmemeband-<version>.apk`.
+- **Nightly**: the [nightly pre-release](../../releases/tag/nightly), rebuilt from every change on `main`. It may have bugs. It installs as a separate app, **OMB Nightly**, next to the stable one, and is signed with a different key, so neither can update the other.
+
+Each app updates itself from its own channel: Settings → Updates checks GitHub, downloads the new APK, checks it and opens Android's install prompt. The first time, Android asks you to allow the app to install updates.
 
 ## Docs
 

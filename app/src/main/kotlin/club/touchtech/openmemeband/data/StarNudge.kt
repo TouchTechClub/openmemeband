@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.data
 
 import android.content.Context
+import club.touchtech.openmemeband.update.AppUpdater
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +47,7 @@ class StarNudge(context: Context, link: StateFlow<LinkState>) {
     private fun shouldShow() = !prefs.getBoolean(K_DONE, false) && prefs.getInt(K_DAYS, 0) >= DAYS
 
     companion object {
-        const val REPO_URL = "https://github.com/TouchTechClub/openmemeband"
+        const val REPO_URL = AppUpdater.REPO
         private const val DAYS = 5
         private const val K_DAYS = "connected_days"
         private const val K_LAST_DAY = "last_counted_day"

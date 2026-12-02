@@ -17,6 +17,9 @@ permissions:
 # can start up to 24 hours later at a lower price). Pull requests from forks use GitHub's free
 # runners. Signing keys reach only pushes to main; every pull request is built with throwaway debug
 # keys, and only the publish job, which runs on main, can write.
+#
+# Every push to main is a nightly build: debug-signed, numbered by commit count, and published to
+# the rolling "nightly" pre-release with an update.json the app's updater reads.
 
 jobs:
   lint:
@@ -52,10 +55,12 @@ jobs:
     runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     outputs:
-      version: ${{ steps.apk.outputs.version }}
+      build: ${{ steps.apk.outputs.build }}
       apk: ${{ steps.apk.outputs.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the build number is the commit count
 
       - uses: ./.github/actions/setup
         with:
@@ -76,28 +81,43 @@ jobs:
             printf '%s' "$APK_DEBUG_KEYSTORE_B64" | base64 -d > app/debug.keystore
           fi
 
+      # Only nightly builds from main turn the in-app updater on.
+      - name: Build number and channel
+        env:
+          NIGHTLY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: |
+          echo "OMB_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+          if [ "$NIGHTLY" = "true" ]; then echo "OMB_UPDATE_CHANNEL=nightly" >> "$GITHUB_ENV"; fi
+
       - name: Test and build
         run: ./gradlew --no-configuration-cache :protocol:test :app:assembleDebug
 
-      - name: Name the APK after its version
+      - name: Name the APK and write update.json
         id: apk
         run: |
           version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          name="openmemeband-${version}-debug-${GITHUB_SHA::7}.apk"
+          name="openmemeband-${version}-nightly.${OMB_VERSION_CODE}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$name"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          jq -n --arg name "${version}-nightly.${OMB_VERSION_CODE}" --argjson code "$OMB_VERSION_CODE" \
+            --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/nightly/${name}" \
+            --arg sha "$(sha256sum "$name" | cut -d' ' -f1)" --argjson size "$(stat -c %s "$name")" \
+            '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size}' > update.json
+          cat update.json
+          echo "build=$OMB_VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: band-apps-${{ steps.apk.outputs.version }}
+          name: band-apps
           path: rpk-out/*.rpk
           if-no-files-found: error
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.apk.outputs.name }}
-          path: ${{ steps.apk.outputs.name }}
+          path: |
+            ${{ steps.apk.outputs.name }}
+            update.json
           if-no-files-found: error
 
       - name: Upload test reports
@@ -109,10 +129,10 @@ jobs:
             protocol/build/reports/
             app/build/reports/
 
-  # One test pre-release per versionName; later pushes with the same version replace its files.
-  # Once a version has a real release (release.yml), test builds leave it alone.
+  # The rolling "nightly" pre-release: its tag moves to the newest build, the new files go up first
+  # and update.json last (so the updater never points at a missing APK), then older files go.
   publish:
-    name: Publish test build
+    name: Publish nightly
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: blacksmith-4vcpu-ubuntu-2404
@@ -125,24 +145,25 @@ jobs:
           path: out
           merge-multiple: true
 
-      - name: Publish test pre-release
+      - name: Publish nightly pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.build.outputs.version }}
+          BUILD: ${{ needs.build.outputs.build }}
           APK: ${{ needs.build.outputs.apk }}
+          MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          tag="v${VERSION}"
-          if [ "$(gh release view "$tag" --json isPrerelease --jq .isPrerelease 2>/dev/null)" = "false" ]; then
-            echo "::notice::$tag is already released; bump versionName for new test builds"
-            exit 0
+          tag=nightly
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/${tag}" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+          else
+            gh release create "$tag" --prerelease --target "$GITHUB_SHA" --title "Nightly" --notes "Nightly build."
           fi
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
-              --title "OpenMemeBand ${VERSION} (test build)" \
-              --notes "Debug build for testing. Installs next to the release app and over earlier test builds."
-          fi
-          gh release view "$tag" --json assets --jq '.assets[].name' | grep -E '\.(apk|rpk)$' | while read -r old; do
-            gh release delete-asset "$tag" "$old" --yes
+          gh release upload "$tag" "out/$APK" out/*.rpk --clobber
+          gh release upload "$tag" out/update.json --clobber
+          gh release view "$tag" --json assets --jq '.assets[].name' | while read -r old; do
+            [ -e "out/$old" ] || gh release delete-asset "$tag" "$old" --yes
           done
-          gh release upload "$tag" "out/$APK" out/*.rpk
+          printf 'Build %s from %s: %s\n\nDebug-signed test build of the latest change. It installs as a separate app, OMB Nightly, next to the stable release, and updates itself from here.\n' \
+            "$BUILD" "${GITHUB_SHA::7}" "${MESSAGE%%$'\n'*}" > notes.md
+          gh release edit "$tag" --prerelease --title "Nightly ${BUILD}" --notes-file notes.md

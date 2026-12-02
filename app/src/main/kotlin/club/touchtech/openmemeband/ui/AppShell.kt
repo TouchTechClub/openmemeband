@@ -82,6 +82,7 @@ import club.touchtech.openmemeband.ui.today.MetricDetailScreen
 import club.touchtech.openmemeband.ui.today.TodayTab
 import club.touchtech.openmemeband.ui.trends.SleepScreen
 import club.touchtech.openmemeband.ui.trends.TrendsTab
+import club.touchtech.openmemeband.ui.update.UpdateHost
 import club.touchtech.openmemeband.ui.workouts.WorkoutDetailScreen
 import club.touchtech.openmemeband.ui.workouts.WorkoutsTab
 
@@ -114,6 +115,7 @@ fun AppShell(startOnSetup: Boolean) {
     val fabs = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val saveable = rememberSaveableStateHolder()
     SnackbarBridge(snackbar)
+    UpdateHost()
     // Shared from another app: open QR codes, which takes the picture or text.
     val shared by SharedToApp.pending.collectAsState()
     LaunchedEffect(shared, navigator.setupRoot) {

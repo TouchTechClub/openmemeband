@@ -7,12 +7,14 @@ import club.touchtech.openmemeband.data.LastSeenStore
 import club.touchtech.openmemeband.data.StarNudge
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.FeatureHub
+import club.touchtech.openmemeband.update.AppUpdater
 
 class OpenMemeBandApp : Application() {
     val manager: BandManager by lazy { BandManager(this) }
     val features: FeatureHub by lazy { FeatureHub(this, manager) }
     val lastSeen: LastSeenStore by lazy { LastSeenStore(this, manager.link) }
     val starNudge: StarNudge by lazy { StarNudge(this, manager.link) }
+    val updater: AppUpdater by lazy { AppUpdater(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -36,3 +38,6 @@ val android.content.Context.lastSeen: LastSeenStore
 
 val android.content.Context.starNudge: StarNudge
     get() = (applicationContext as OpenMemeBandApp).starNudge
+
+val android.content.Context.updater: AppUpdater
+    get() = (applicationContext as OpenMemeBandApp).updater

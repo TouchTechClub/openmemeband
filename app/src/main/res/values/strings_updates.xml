@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">Updates</string>
+    <string name="upd_row_title">OpenMemeBand %1$s</string>
+    <string name="upd_channel_stable">Stable</string>
+    <string name="upd_channel_nightly">Nightly, build %1$d</string>
+    <string name="upd_checking">Checking for updates…</string>
+    <string name="upd_up_to_date">Up to date</string>
+    <string name="upd_not_checked">Not checked yet</string>
+    <string name="upd_no_release">No release on this channel yet</string>
+    <string name="upd_available">%1$s is available</string>
+    <string name="upd_downloading">Downloading %1$s… %2$d%%</string>
+    <string name="upd_downloading_unknown">Downloading %1$s…</string>
+    <string name="upd_ready">%1$s is ready to install</string>
+    <string name="upd_installing">Installing %1$s…</string>
+    <string name="upd_err_check">Couldn’t check for updates</string>
+    <string name="upd_err_download">The download didn’t finish</string>
+    <string name="upd_err_bad_file">The download didn’t pass its checks</string>
+    <string name="upd_err_install">Couldn’t install the update</string>
+    <string name="upd_check">Check</string>
+    <string name="upd_update">Update</string>
+    <string name="upd_install">Install</string>
+    <string name="upd_retry">Try again</string>
+    <string name="upd_auto_title">Check automatically</string>
+    <string name="upd_auto_sub">Once a day while the app is open, it asks GitHub for the latest version. Nothing about you or your band is sent.</string>
+    <string name="upd_note_stable">You get each release. Nightly builds, made from every change, are on GitHub and install as a separate app, OMB Nightly.</string>
+    <string name="upd_note_nightly">Nightly builds are made from every change and may have bugs. This app installs next to the stable OpenMemeBand, which updates on its own.</string>
+
+    <!-- Today: update card -->
+    <string name="upd_card_title">Update available</string>
+    <string name="upd_card_close">Hide until the next version</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">Needed to update</string>
+    <string name="upd_perm_title">Allow installing updates</string>
+    <string name="upd_perm_body">Android asks once before an app can install its own updates. You still confirm every update.</string>
+    <string name="upd_perm_why1">Download new versions from the project’s GitHub releases</string>
+    <string name="upd_perm_why2">Open Android’s install prompt when the download is ready</string>
+    <string name="upd_perm_privacy">Android only installs an update signed with the same key as this app.</string>
+    <string name="upd_perm_allow">Open settings</string>
+</resources>

@@ -55,6 +55,7 @@ import club.touchtech.openmemeband.protocol.features.SleepModeSettings
 import club.touchtech.openmemeband.protocol.features.StandingSettings
 import club.touchtech.openmemeband.service.BandService
 import club.touchtech.openmemeband.ui.LocalSnackbar
+import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
@@ -70,6 +71,9 @@ import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.today.DailyGoalsSheet
 import club.touchtech.openmemeband.ui.today.TodayViewModel
+import club.touchtech.openmemeband.ui.update.UpdateStatusRow
+import club.touchtech.openmemeband.update.UpdateChannel
+import club.touchtech.openmemeband.updater
 import kotlinx.coroutines.launch
 
 /** Settings: theme, goals and profile, band health settings, Health Connect, data, connection, developer. */
@@ -81,6 +85,7 @@ fun SettingsScreen(
     settingsVm: SettingsViewModel = viewModel(),
 ) {
     val navigator = nav
+    val updater = LocalContext.current.updater
     val s by features.settings.collectAsStateWithLifecycle()
     val setupState by setup.state.collectAsStateWithLifecycle()
     val unsupported by features.unsupportedSettings.collectAsStateWithLifecycle()
@@ -153,6 +158,19 @@ fun SettingsScreen(
             row { CompanionRow(setupState.band?.address) }
             row { HideNotificationRow() }
             row { ShareLogsRow() }
+        }
+
+        if (updater.enabled) {
+            section(R.string.upd_section) {
+                row { UpdateStatusRow() }
+                row {
+                    val auto by updater.autoCheck.collectAsStateWithLifecycle()
+                    SettingsSwitchRow(stringResource(R.string.upd_auto_title), stringResource(R.string.upd_auto_sub), auto) { updater.setAutoCheck(it) }
+                }
+            }
+            item {
+                Footnote(stringResource(if (updater.channel == UpdateChannel.NIGHTLY) R.string.upd_note_nightly else R.string.upd_note_stable))
+            }
         }
 
         section(R.string.settings_section_developer) {

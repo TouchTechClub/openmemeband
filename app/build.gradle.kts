@@ -14,8 +14,12 @@ android {
         applicationId = "club.touchtech.openmemeband"
         minSdk = 29
         targetSdk = 37
-        versionCode = 62
-        versionName = "0.0.21-alpha5"
+        // CI numbers nightly builds by commit count, so each one updates the last.
+        versionCode = System.getenv("OMB_VERSION_CODE")?.toIntOrNull() ?: 63
+        versionName = "0.0.21-alpha6"
+        // "stable" or "nightly" in CI builds (see .github/workflows); empty turns the in-app updater off.
+        val channel = System.getenv("OMB_UPDATE_CHANNEL").orEmpty().filter { it in 'a'..'z' }
+        buildConfigField("String", "UPDATE_CHANNEL", "\"$channel\"")
     }
 
     signingConfigs {
@@ -59,6 +63,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     sourceSets {

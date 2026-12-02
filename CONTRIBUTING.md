@@ -61,7 +61,7 @@ You need JDK 17 and the Android SDK (platform 37.1). Node 22 is only needed for 
 - `bandapp/` holds the apps that run on the band. Build one with `npm ci && npx aiot build` in its folder.
 - `docs/protocol/` describes the band's protocol. Update it when you change how a message is read or written.
 
-Debug builds use your machine's own debug key. CI signs test builds with the project's key, so a test build from CI can't install over one you built yourself (uninstall first).
+Debug builds use your machine's own debug key. CI signs nightly builds with the project's key, so a nightly from CI can't install over one you built yourself (uninstall first). Builds you make yourself have no update channel, so the in-app updater is off in them; CI turns it on with `OMB_UPDATE_CHANNEL` (`nightly` for pushes to `main`, `stable` in the release workflow).
 
 ## Pull requests and CI
 
