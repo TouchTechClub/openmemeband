@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband
 
 import android.app.Application
+import club.touchtech.openmemeband.backup.AppBackup
 import club.touchtech.openmemeband.data.BandManager
 import club.touchtech.openmemeband.data.CompanionLink
 import club.touchtech.openmemeband.data.LastSeenStore
@@ -19,6 +20,8 @@ class OpenMemeBandApp : Application() {
     override fun onCreate() {
         super.onCreate()
         LogBook.init(this)
+        // Before anything opens the database or reads settings.
+        AppBackup.applyPending(this)
         features.start()
         lastSeen
         starNudge

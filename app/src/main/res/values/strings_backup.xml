@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Back up</string>
+    <string name="backup_sub">Health data, QR codes and settings in one file. It isn’t encrypted, so keep it private.</string>
+    <string name="backup_saving">Saving…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Backup saved (%d file)</item>
+        <item quantity="other">Backup saved (%d files)</item>
+    </plurals>
+    <string name="backup_failed">Couldn’t save the backup</string>
+
+    <string name="restore_title">Restore</string>
+    <string name="restore_sub">Replace this app’s data with a backup</string>
+    <string name="restore_reading">Reading the backup…</string>
+    <string name="restore_not_a_backup">That file isn’t an OpenMemeBand backup</string>
+    <string name="restore_too_new">This backup is from a newer version. Update the app, then restore it.</string>
+    <string name="restore_confirm_title">Restore this backup?</string>
+    <string name="restore_confirm_from">Made %1$s with version %2$s.</string>
+    <string name="restore_confirm_body">It replaces the health data, QR codes, cycle data and settings in this app, then the app restarts. The band isn’t in a backup: set it up again afterwards with its auth key.</string>
+    <string name="restore_confirm_button">Restore and restart</string>
+</resources>

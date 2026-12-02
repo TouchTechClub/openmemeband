@@ -136,6 +136,8 @@ fun SettingsScreen(
                 ) { navigator.push(Route.SettingsSub(SettingsPage.SYNCED_DATA)) }
             }
             row { SettingsNavRow(stringResource(R.string.h_data_csv), stringResource(R.string.settings_csv_sub)) { health.shareCsv() } }
+            row { BackupRow() }
+            row { RestoreRow() }
             row {
                 val importState by health.importState.collectAsStateWithLifecycle()
                 SettingsNavRow(

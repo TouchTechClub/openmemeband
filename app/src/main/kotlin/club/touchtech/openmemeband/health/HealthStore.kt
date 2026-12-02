@@ -13,6 +13,7 @@ import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
+import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +30,26 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     fun notifyChanged() {
         _changes.value = System.currentTimeMillis()
+    }
+
+    /**
+     * Copies the database file (and its write-ahead log, if any) into [dir] as a consistent
+     * snapshot for a backup: the log is folded in first, then the copy is made inside an exclusive
+     * transaction, so no other write can land halfway through.
+     */
+    fun snapshotTo(dir: File) {
+        val db = writableDatabase
+        runCatching { db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() } }
+        dir.mkdirs()
+        db.beginTransaction()
+        try {
+            val main = File(db.path)
+            main.copyTo(File(dir, "health.db"), overwrite = true)
+            val wal = File(db.path + "-wal")
+            if (wal.isFile && wal.length() > 0) wal.copyTo(File(dir, "health.db-wal"), overwrite = true)
+        } finally {
+            db.endTransaction()
+        }
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -811,6 +832,9 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     companion object {
         private const val VERSION = 3
+
+        /** The database schema this build reads; a backup from a newer one can't be restored. */
+        const val SCHEMA_VERSION = VERSION
         private const val WORKOUT_COLUMNS = "start, end_ts, tz, sport, file_subtype, duration_s, distance_m, kcal, avg_hr, max_hr, " +
             "min_hr, steps, avg_pace_s, avg_cadence, ascent_m, descent_m, load, effect, phone_gps, vo2_max, vo2_max_level, " +
             "recovery_hours, anaerobic_effect, aerobic_level, anaerobic_level, load_level, vitality_gain"
