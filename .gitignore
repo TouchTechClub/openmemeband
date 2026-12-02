@@ -21,3 +21,7 @@ captures/
 *.xapk
 
 # Shared debug-only signing key, so debug APKs from any machine update in place.
+
+# Local only
+.claude/
+docs/testing/
