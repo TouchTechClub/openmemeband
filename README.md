@@ -20,10 +20,12 @@ The band must already be paired with Mi Fitness once. OpenMemeBand then needs th
 
 APKs are on the [Releases](../../releases) page, in two channels:
 
-- **Stable**: the [latest release](../../releases/latest). Install `openmemeband-<version>.apk`.
-- **Nightly**: the [nightly pre-release](../../releases/tag/nightly), rebuilt from every change on `main`. It may have bugs. It installs as a separate app, **OMB Nightly**, next to the stable one, and is signed with a different key, so neither can update the other.
+- **Stable**: the [latest release](../../releases/latest).
+- **Nightly**: the [nightly pre-release](../../releases/tag/nightly), rebuilt from every change on `main`. It may have bugs.
 
-Each app updates itself from its own channel: Settings → Updates checks GitHub, downloads the new APK, checks it and opens Android's install prompt. The first time, Android asks you to allow the app to install updates.
+Both are the same app, so install either one and switch any time in Settings → Updates; your data and settings stay. Switching to Nightly updates straight away. Switching back to Stable keeps the nightly you have until the next release, because Android can't go back to an older version without erasing the app's data.
+
+The app updates itself: Settings → Updates checks GitHub, downloads the new APK, checks it and opens Android's install prompt. The first time, Android asks you to allow the app to install updates.
 
 ## Docs
 

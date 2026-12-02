@@ -14,18 +14,19 @@ android {
         applicationId = "club.touchtech.openmemeband"
         minSdk = 29
         targetSdk = 37
-        // CI numbers nightly builds by commit count, so each one updates the last.
+        // CI numbers nightly and stable builds alike by commit count, so either channel updates the other.
         versionCode = System.getenv("OMB_VERSION_CODE")?.toIntOrNull() ?: 63
-        versionName = "0.0.21-alpha6"
-        // "stable" or "nightly" in CI builds (see .github/workflows); empty turns the in-app updater off.
+        versionName = "0.0.21-alpha7"
+        // The channel a CI build is published on, "stable" or "nightly" (see .github/workflows). It is
+        // the updater's starting channel; empty (local and pull-request builds) turns the updater off.
         val channel = System.getenv("OMB_UPDATE_CHANNEL").orEmpty().filter { it in 'a'..'z' }
         buildConfigField("String", "UPDATE_CHANNEL", "\"$channel\"")
     }
 
     signingConfigs {
         getByName("debug") {
-            // CI writes the project's shared debug key here from a secret, so its APKs update in
-            // place. Without it, local builds use the machine's own default debug key.
+            // A shared debug key here (gitignored) lets your debug builds update each other across
+            // machines. Without it, debug builds use the machine's own default debug key.
             val shared = file("debug.keystore")
             if (shared.isFile) {
                 storeFile = shared
@@ -34,7 +35,8 @@ android {
                 keyPassword = "android"
             }
         }
-        // The release key exists only as CI secrets (release.yml). Without it, release builds are unsigned.
+        // The release key exists only as CI secrets (nightly builds in ci.yml, releases in release.yml).
+        // Without it, release builds are unsigned.
         System.getenv("OMB_RELEASE_KEYSTORE")?.let { path ->
             create("release") {
                 storeFile = file(path)
@@ -51,6 +53,8 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
+            // Nightly builds add "-nightly.<build>".
+            versionNameSuffix = System.getenv("OMB_VERSION_SUFFIX")
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
         }

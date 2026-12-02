@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nightly (debug) builds install next to the stable app; the name tells them apart. -->
-    <string name="app_name">OMB Nightly</string>
+    <!-- Debug builds (local and pull requests) are a separate app, installed next to OpenMemeBand. -->
+    <string name="app_name">OMB Dev</string>
 </resources>

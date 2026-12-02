@@ -18,8 +18,9 @@ permissions:
 # runners. Signing keys reach only pushes to main; every pull request is built with throwaway debug
 # keys, and only the publish job, which runs on main, can write.
 #
-# Every push to main is a nightly build: debug-signed, numbered by commit count, and published to
-# the rolling "nightly" pre-release with an update.json the app's updater reads.
+# Every push to main is a nightly build: the same app as a stable release (release key, same
+# package), numbered by commit count, and published to the rolling "nightly" pre-release with an
+# update.json the app's updater reads. Pull requests build a separate debug app instead.
 
 jobs:
   lint:
@@ -72,33 +73,52 @@ jobs:
           key: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.RPK_SIGN_PRIVATE_PEM || '' }}
           cert: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.RPK_SIGN_CERT_PEM || '' }}
 
-      # The shared debug key lets test builds install over each other.
-      - name: Debug signing key
-        env:
-          APK_DEBUG_KEYSTORE_B64: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_DEBUG_KEYSTORE_B64 || '' }}
-        run: |
-          if [ -n "$APK_DEBUG_KEYSTORE_B64" ]; then
-            printf '%s' "$APK_DEBUG_KEYSTORE_B64" | base64 -d > app/debug.keystore
-          fi
-
-      # Only nightly builds from main turn the in-app updater on.
-      - name: Build number and channel
+      # Nightly (push to main): release build, release key, updater on. Pull requests: debug build.
+      - name: Build number, variant and key
         env:
           NIGHTLY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          KEYSTORE_B64: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_KEYSTORE_B64 || '' }}
         run: |
-          echo "OMB_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
-          if [ "$NIGHTLY" = "true" ]; then echo "OMB_UPDATE_CHANNEL=nightly" >> "$GITHUB_ENV"; fi
+          build=$(git rev-list --count HEAD)
+          echo "OMB_VERSION_CODE=$build" >> "$GITHUB_ENV"
+          if [ "$NIGHTLY" = "true" ]; then
+            if [ -z "$KEYSTORE_B64" ]; then
+              echo "::error::The release signing key is missing"
+              exit 1
+            fi
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            {
+              echo "OMB_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore"
+              echo "OMB_UPDATE_CHANNEL=nightly"
+              echo "OMB_VERSION_SUFFIX=-nightly.$build"
+              echo "VARIANT=release"
+            } >> "$GITHUB_ENV"
+          else
+            echo "VARIANT=debug" >> "$GITHUB_ENV"
+          fi
 
       - name: Test and build
-        run: ./gradlew --no-configuration-cache :protocol:test :app:assembleDebug
+        env:
+          OMB_RELEASE_STORE_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_STORE_PASSWORD || '' }}
+          OMB_RELEASE_KEY_ALIAS: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_KEY_ALIAS || '' }}
+          OMB_RELEASE_KEY_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_KEY_PASSWORD || '' }}
+        run: ./gradlew --no-configuration-cache :protocol:test ":app:assemble${VARIANT^}"
 
       - name: Name the APK and write update.json
         id: apk
         run: |
           version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          name="openmemeband-${version}-nightly.${OMB_VERSION_CODE}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$name"
-          jq -n --arg name "${version}-nightly.${OMB_VERSION_CODE}" --argjson code "$OMB_VERSION_CODE" \
+          apk="app/build/outputs/apk/${VARIANT}/app-${VARIANT}.apk"
+          if [ "$VARIANT" = release ]; then
+            tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+            "$tools/apksigner" verify --print-certs "$apk" | grep -i 'SHA-256'
+            full="${version}-nightly.${OMB_VERSION_CODE}"
+          else
+            full="${version}-debug.${OMB_VERSION_CODE}"
+          fi
+          name="openmemeband-${full}.apk"
+          cp "$apk" "$name"
+          jq -n --arg name "$full" --argjson code "$OMB_VERSION_CODE" \
             --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/nightly/${name}" \
             --arg sha "$(sha256sum "$name" | cut -d' ' -f1)" --argjson size "$(stat -c %s "$name")" \
             '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size}' > update.json
@@ -164,6 +184,6 @@ jobs:
           gh release view "$tag" --json assets --jq '.assets[].name' | while read -r old; do
             [ -e "out/$old" ] || gh release delete-asset "$tag" "$old" --yes
           done
-          printf 'Build %s from %s: %s\n\nDebug-signed test build of the latest change. It installs as a separate app, OMB Nightly, next to the stable release, and updates itself from here.\n' \
+          printf 'Build %s from %s: %s\n\nA build of the latest change, which may have bugs. It is the same app as the stable release: to follow nightly builds, pick Nightly in Settings → Updates.\n' \
             "$BUILD" "${GITHUB_SHA::7}" "${MESSAGE%%$'\n'*}" > notes.md
           gh release edit "$tag" --prerelease --title "Nightly ${BUILD}" --notes-file notes.md

@@ -2,8 +2,8 @@ name: Release
 
 # Run by hand from the Actions tab on main. Builds the release APK for the current versionName,
 # signed with the release key, and publishes it as the latest release v<versionName>, with the
-# update.json the stable app's updater reads. Bump versionName and versionCode first; a version is
-# released only once, and its versionCode must be higher than the last release's.
+# update.json the updater reads. Bump versionName first; a version is released only once. Like
+# nightly builds, the versionCode is the commit count.
 on:
   workflow_dispatch:
 
@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the versionCode is the commit count
 
       - name: Version
         id: version
@@ -57,6 +59,7 @@ jobs:
           fi
           printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           echo "OMB_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          echo "OMB_VERSION_CODE=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
 
       - name: Test and build
         env:
@@ -78,7 +81,7 @@ jobs:
           code=$("$tools/aapt2" dump badging "$apk" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
           last=$(curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/update.json" | jq -r .versionCode || echo 0)
           if [ "$code" -le "${last:-0}" ]; then
-            echo "::error::versionCode $code isn't higher than the last release's ($last); bump it first"
+            echo "::error::versionCode $code isn't higher than the last release's ($last)"
             exit 1
           fi
           name="openmemeband-${VERSION}.apk"

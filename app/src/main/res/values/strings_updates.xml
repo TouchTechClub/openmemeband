@@ -3,8 +3,10 @@
     <!-- Settings: updates -->
     <string name="upd_section">Updates</string>
     <string name="upd_row_title">OpenMemeBand %1$s</string>
+    <string name="upd_channel">Channel</string>
     <string name="upd_channel_stable">Stable</string>
-    <string name="upd_channel_nightly">Nightly, build %1$d</string>
+    <string name="upd_channel_nightly">Nightly</string>
+    <string name="upd_waiting_for_stable">On a nightly build. You’ll move to Stable with the next release.</string>
     <string name="upd_checking">Checking for updates…</string>
     <string name="upd_up_to_date">Up to date</string>
     <string name="upd_not_checked">Not checked yet</string>
@@ -24,8 +26,9 @@
     <string name="upd_retry">Try again</string>
     <string name="upd_auto_title">Check automatically</string>
     <string name="upd_auto_sub">Once a day while the app is open, it asks GitHub for the latest version. Nothing about you or your band is sent.</string>
-    <string name="upd_note_stable">You get each release. Nightly builds, made from every change, are on GitHub and install as a separate app, OMB Nightly.</string>
-    <string name="upd_note_nightly">Nightly builds are made from every change and may have bugs. This app installs next to the stable OpenMemeBand, which updates on its own.</string>
+    <string name="upd_note_stable">Stable gets each release.</string>
+    <string name="upd_note_nightly">Nightly gets a build of every change as soon as it’s made. It may have bugs.</string>
+    <string name="upd_note_switch">Your data and settings stay when you switch. Moving back from Nightly to Stable waits for the next release, because Android can’t go back to an older version without erasing the app’s data.</string>
 
     <!-- Today: update card -->
     <string name="upd_card_title">Update available</string>

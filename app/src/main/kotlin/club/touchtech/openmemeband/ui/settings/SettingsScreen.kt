@@ -73,6 +73,7 @@ import club.touchtech.openmemeband.ui.today.DailyGoalsSheet
 import club.touchtech.openmemeband.ui.today.TodayViewModel
 import club.touchtech.openmemeband.ui.update.UpdateStatusRow
 import club.touchtech.openmemeband.update.UpdateChannel
+import club.touchtech.openmemeband.update.UpdateState
 import club.touchtech.openmemeband.updater
 import kotlinx.coroutines.launch
 
@@ -164,13 +165,25 @@ fun SettingsScreen(
             section(R.string.upd_section) {
                 row { UpdateStatusRow() }
                 row {
+                    val channel by updater.channel.collectAsStateWithLifecycle()
+                    val state by updater.state.collectAsStateWithLifecycle()
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ChoiceLabel(stringResource(R.string.upd_channel))
+                        ChoicePills(
+                            listOf(UpdateChannel.STABLE to stringResource(R.string.upd_channel_stable), UpdateChannel.NIGHTLY to stringResource(R.string.upd_channel_nightly)),
+                            selected = channel,
+                            // No switching mid-download or mid-install.
+                            enabled = state !is UpdateState.Downloading && state !is UpdateState.Installing,
+                        ) { updater.setChannel(it) }
+                        Footnote(stringResource(if (channel == UpdateChannel.NIGHTLY) R.string.upd_note_nightly else R.string.upd_note_stable))
+                    }
+                }
+                row {
                     val auto by updater.autoCheck.collectAsStateWithLifecycle()
                     SettingsSwitchRow(stringResource(R.string.upd_auto_title), stringResource(R.string.upd_auto_sub), auto) { updater.setAutoCheck(it) }
                 }
             }
-            item {
-                Footnote(stringResource(if (updater.channel == UpdateChannel.NIGHTLY) R.string.upd_note_nightly else R.string.upd_note_stable))
-            }
+            item { Footnote(stringResource(R.string.upd_note_switch)) }
         }
 
         section(R.string.settings_section_developer) {

@@ -24,7 +24,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-/** The update channel a build follows, set by CI. Local, pull-request and store builds have none. */
+/**
+ * Where updates come from. Both channels are the same app, signed with the same key and numbered
+ * by commit count, so moving to Nightly is an ordinary update; moving back to Stable waits for the
+ * next release numbered above the installed nightly (Android won't downgrade without wiping data).
+ */
 enum class UpdateChannel { STABLE, NIGHTLY }
 
 /** One build on the channel, from its release's update.json. */
@@ -67,16 +71,18 @@ val UpdateState.info: UpdateInfo?
  * system installer, which asks the user. Only GitHub is contacted, and only to fetch those files.
  */
 class AppUpdater(private val context: Context) {
-    val channel: UpdateChannel? = when (BuildConfig.UPDATE_CHANNEL) {
-        "stable" -> UpdateChannel.STABLE
-        "nightly" -> UpdateChannel.NIGHTLY
-        else -> null
-    }
+    /** The channel this build was published on, set by CI. Local, pull-request and store builds have none. */
+    val builtFor: UpdateChannel? = channelOf(BuildConfig.UPDATE_CHANNEL)
 
     /** False for builds without a channel; the UI then hides everything about updates. */
-    val enabled = channel != null
+    val enabled = builtFor != null
 
     private val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+
+    private val _channel = MutableStateFlow(channelOf(prefs.getString(K_CHANNEL, null)) ?: builtFor ?: UpdateChannel.STABLE)
+
+    /** The channel the user follows; starts as the one the installed build came from. */
+    val channel: StateFlow<UpdateChannel> = _channel.asStateFlow()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val dir = File(context.cacheDir, "updates")
     private var job: Job? = null
@@ -100,6 +106,22 @@ class AppUpdater(private val context: Context) {
         if (enabled) scope.launch { restoreDownload() }
     }
 
+    /** Follows [to] from now on and checks it straight away. */
+    fun setChannel(to: UpdateChannel) {
+        if (to == _channel.value || busy) return
+        job?.cancel()
+        prefs.edit().putString(K_CHANNEL, to.name.lowercase()).remove(K_DISMISSED).apply()
+        _channel.value = to
+        dismissed.value = 0L
+        dir.listFiles()?.forEach { it.delete() }
+        _state.value = UpdateState.Idle
+        check()
+    }
+
+    /** Downloading or installing: the channel can't change until that's done. */
+    val busy: Boolean
+        get() = _state.value is UpdateState.Downloading || _state.value is UpdateState.Installing
+
     fun setAutoCheck(on: Boolean) {
         prefs.edit().putBoolean(K_AUTO, on).apply()
         _autoCheck.value = on
@@ -121,9 +143,13 @@ class AppUpdater(private val context: Context) {
         if (!enabled || job?.isActive == true) return
         val before = _state.value
         if (before is UpdateState.Ready || before is UpdateState.Installing) return
+        val following = _channel.value
         job = scope.launch {
             _state.value = UpdateState.Checking
-            _state.value = runCatching { fetchLatest() }.fold(
+            val result = runCatching { fetchLatest(following) }
+            // The answer is for the channel asked about; a switch meanwhile starts its own check.
+            if (_channel.value != following) return@launch
+            _state.value = result.fold(
                 onSuccess = { info ->
                     prefs.edit().putLong(K_LAST_CHECK, System.currentTimeMillis()).apply()
                     when {
@@ -185,16 +211,16 @@ class AppUpdater(private val context: Context) {
     // ------------------------------------------------------------------ Network
 
     /** The channel's newest build, or null when it has no release yet. */
-    private fun fetchLatest(): UpdateInfo? {
+    private fun fetchLatest(channel: UpdateChannel): UpdateInfo? {
         val text = try {
-            get(manifestUrl()).use { it.inputStream.bufferedReader().readText() }
+            get(manifestUrl(channel)).use { it.inputStream.bufferedReader().readText() }
         } catch (_: FileNotFoundException) {
             return null
         }
         return parse(text)
     }
 
-    private fun manifestUrl() = when (channel) {
+    private fun manifestUrl(channel: UpdateChannel) = when (channel) {
         UpdateChannel.STABLE -> "$REPO/releases/latest/download/update.json"
         else -> "$REPO/releases/download/nightly/update.json"
     }
@@ -328,6 +354,13 @@ class AppUpdater(private val context: Context) {
         private const val K_AUTO = "auto_check"
         private const val K_LAST_CHECK = "last_check"
         private const val K_DISMISSED = "dismissed_version"
+        private const val K_CHANNEL = "channel"
+
+        private fun channelOf(name: String?) = when (name) {
+            "stable" -> UpdateChannel.STABLE
+            "nightly" -> UpdateChannel.NIGHTLY
+            else -> null
+        }
 
         internal fun parse(text: String): UpdateInfo {
             val j = JSONObject(text)

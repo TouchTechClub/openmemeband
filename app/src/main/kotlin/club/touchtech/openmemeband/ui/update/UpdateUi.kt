@@ -147,19 +147,19 @@ fun UpdateCard(modifier: Modifier = Modifier) {
     )
 }
 
-/** Settings: the installed version and channel, where updates stand, and the matching button. */
+/** Settings: the installed version, where updates stand, and the matching button. */
 @Composable
 fun UpdateStatusRow() {
     val updater = LocalContext.current.updater
     val state by updater.state.collectAsStateWithLifecycle()
+    val channel by updater.channel.collectAsStateWithLifecycle()
     val start = rememberStartUpdate()
-    val channel = when (updater.channel) {
-        UpdateChannel.NIGHTLY -> stringResource(R.string.upd_channel_nightly, BuildConfig.VERSION_CODE)
-        else -> stringResource(R.string.upd_channel_stable)
-    }
+    // A nightly build following Stable stays put until a release is numbered above it.
+    val waitingForStable = channel == UpdateChannel.STABLE && updater.builtFor == UpdateChannel.NIGHTLY &&
+        (state is UpdateState.UpToDate || state is UpdateState.NoRelease)
     ListRow(
         title = stringResource(R.string.upd_row_title, BuildConfig.VERSION_NAME),
-        subtitle = listOfNotNull(channel, statusLine(state)).joinToString(" · "),
+        subtitle = if (waitingForStable) stringResource(R.string.upd_waiting_for_stable) else statusLine(state),
         trailing = {
             val label = actionLabel(state)
             when {
