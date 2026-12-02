@@ -77,6 +77,14 @@ jobs:
           test -f app/build/generated/bandapps/bandapps/omb-nav.rpk
           test -f app/build/generated/bandapps/bandapps/omb-qr.rpk
 
+      - name: Debug signing key
+        env:
+          APK_DEBUG_KEYSTORE_B64: ${{ secrets.APK_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$APK_DEBUG_KEYSTORE_B64" ]; then
+            printf '%s' "$APK_DEBUG_KEYSTORE_B64" | base64 -d > app/debug.keystore
+          fi
+
       - name: Test, lint and build
         run: ./gradlew --no-configuration-cache :protocol:test :app:lintDebug :app:assembleDebug
 

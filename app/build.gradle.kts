@@ -20,11 +20,15 @@ android {
 
     signingConfigs {
         getByName("debug") {
-            // Shared debug-only key (see .gitignore) so debug APKs from any machine update in place.
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+            // CI writes the project's shared debug key here from a secret, so its APKs update in
+            // place. Without it, local builds use the machine's own default debug key.
+            val shared = file("debug.keystore")
+            if (shared.isFile) {
+                storeFile = shared
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
         }
     }
 
