@@ -1,16 +1,11 @@
 package club.touchtech.openmemeband.ui.band
 
-import androidx.annotation.DrawableRes
-import androidx.compose.ui.platform.LocalAccessibilityManager
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Animatable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,22 +17,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -49,12 +49,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
-import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.FileJob
-import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.MapsNavigation
+import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.QrCodes
+import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
@@ -69,8 +69,8 @@ import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel = viewModel()) {

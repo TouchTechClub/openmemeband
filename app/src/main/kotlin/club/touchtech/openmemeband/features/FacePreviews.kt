@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.BandFilesFormat
 import club.touchtech.openmemeband.protocol.features.FacePreview
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,7 +13,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.File
 
 /** A saved PNG; [version] changes whenever it is rewritten. */
 data class Picture(val file: File, val version: Long = System.nanoTime())
@@ -104,6 +104,6 @@ class FacePreviews(context: Context, scope: CoroutineScope) {
     private companion object {
         // Keys become file names: only plain digits for faces and a Java-style package for apps.
         fun isFaceId(id: String) = id.length in 1..24 && id.all { it in '0'..'9' }
-        fun isPackage(p: String) = p.length in 1..128 && !p.startsWith('.') && p.all { it.isLetterOrDigit() && it.code < 128 || it == '.' || it == '_' || it == '-' }
+        fun isPackage(p: String) = p.length in 1..128 && !p.startsWith('.') && p.all { (it.isLetterOrDigit() && it.code < 128) || it == '.' || it == '_' || it == '-' }
     }
 }

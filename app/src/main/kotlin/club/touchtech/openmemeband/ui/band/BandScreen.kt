@@ -46,13 +46,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
-import club.touchtech.openmemeband.features.FeatureHub
-import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LastSeen
+import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.features.FeatureHub
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
-import club.touchtech.openmemeband.ui.lists.CycleBandRow
 import club.touchtech.openmemeband.ui.components.ConnectionBanner
 import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.NavRow
@@ -63,15 +62,16 @@ import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.TabScreen
 import club.touchtech.openmemeband.ui.components.Tone
 import club.touchtech.openmemeband.ui.components.corners
+import club.touchtech.openmemeband.ui.lists.CycleBandRow
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupUiState
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
-import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /** What the device card shows, from the link and setup state. */
 internal sealed interface CardMode {

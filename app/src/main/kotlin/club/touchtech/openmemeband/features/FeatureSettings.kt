@@ -9,15 +9,15 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import club.touchtech.openmemeband.protocol.features.UserProfile
 import club.touchtech.openmemeband.protocol.rules.AppRule
 import club.touchtech.openmemeband.protocol.rules.GlobalRules
 import club.touchtech.openmemeband.protocol.rules.NotificationRules
 import club.touchtech.openmemeband.protocol.rules.QuietHours
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 /** Where the weather comes from. */
 data class WeatherPlace(val name: String, val latitude: Double, val longitude: Double)

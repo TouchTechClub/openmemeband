@@ -122,4 +122,3 @@ fun PermissionSheetContent(spec: PermissionSpec, onAllow: () -> Unit, onLater: (
 fun PermissionSheet(spec: PermissionSpec, onAllow: () -> Unit, onDismiss: () -> Unit) {
     OmbSheet(onDismiss) { PermissionSheetContent(spec, onAllow = onAllow, onLater = onDismiss) }
 }
-

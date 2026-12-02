@@ -314,6 +314,7 @@ public object MiFitnessExport {
         if (key == "sleep") {
             // The score is per day; the sleep rows in fitness_data carry none. Give it to the day's longest session.
             val score = v.int("sleep_score")?.takeIf { it in 1..100 } ?: return true
+
             @Suppress("UNCHECKED_CAST")
             val longest = (v["segment_details"] as? List<*>)?.mapNotNull { it as? Map<String, Any?> }?.maxByOrNull { it.int("duration") ?: 0 }
             longest?.long("bedtime")?.let { out += ExportRecord.SleepScore(it, score) }

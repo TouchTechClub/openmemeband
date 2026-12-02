@@ -25,11 +25,11 @@ import androidx.health.connect.client.units.Percentage
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.SleepStage
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * Writes synced band data to Health Connect (write-only; we never read other apps' data). Every

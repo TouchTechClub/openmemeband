@@ -23,11 +23,11 @@ import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.Incoming
+import java.time.LocalDateTime
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.LocalDateTime
-import java.util.concurrent.atomic.AtomicInteger
 
 /** The band's quick SMS replies for calls, and how many it takes. */
 data class QuickReplies(val replies: List<String>, val min: Int, val max: Int) {
@@ -328,6 +328,7 @@ class CallAlerts(
         /** The quick reply that answers the call instead of texting. */
         const val ANSWER_REPLY = "Answer call"
         private const val IGNORE_REJECT_MS = 5_000L
+
         /** The SMS replies among what the band has: not padding, not "Answer call". */
         fun smsReplies(replies: List<String>): List<String> = replies.filter { it != "-" && it != ANSWER_REPLY }
     }

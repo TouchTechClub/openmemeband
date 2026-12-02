@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.bandManager
-import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.features
@@ -14,10 +13,18 @@ import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.ReadinessCalc
 import club.touchtech.openmemeband.health.ReadinessDay
+import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
 import club.touchtech.openmemeband.ui.health.SleepNight
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
+import java.time.temporal.WeekFields
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,13 +34,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
-import java.time.temporal.TemporalAdjusters
-import java.time.temporal.WeekFields
-import java.util.Locale
 
 /** What the Today screen and the metric details need beyond [club.touchtech.openmemeband.ui.health.DayData]. */
 data class DayExtras(
@@ -79,22 +79,22 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun batteryOf(link: LinkState, seen: LastSeen): Int? = (link as? LinkState.Connected)?.battery?.levelPercent ?: seen.battery
 
-    private val _day = MutableStateFlow(LocalDate.now())
+    private val shownDay = MutableStateFlow(LocalDate.now())
 
     /** Mirrors the day the health view model shows, so both screens agree. */
     fun setDay(day: LocalDate) {
-        _day.value = day
+        shownDay.value = day
     }
 
     /**
      * Seven days, oldest first, for the week strip: the last seven ending today, or, once the
      * selected day is older than that, the seven-day block holding it (blocks step back from today).
      */
-    val strip: StateFlow<List<StripDay>?> = combine(store.changes, _day.map { stripEnd(it) }.distinctUntilChanged()) { _, end -> loadStrip(end) }
+    val strip: StateFlow<List<StripDay>?> = combine(store.changes, shownDay.map { stripEnd(it) }.distinctUntilChanged()) { _, end -> loadStrip(end) }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val extras: StateFlow<DayExtras?> = combine(store.changes, _day) { _, d -> loadExtras(d) }
+    val extras: StateFlow<DayExtras?> = combine(store.changes, shownDay) { _, d -> loadExtras(d) }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

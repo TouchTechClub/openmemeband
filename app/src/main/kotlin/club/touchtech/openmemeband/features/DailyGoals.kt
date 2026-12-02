@@ -7,12 +7,15 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 enum class GoalKind(val step: Int, val min: Int, val max: Int) {
     /** Active kcal burnt. */
     CALORIES(step = 50, min = 50, max = 5_000),
+
     /** Hours slept (the night ending that morning). */
     SLEEP(step = 1, min = 4, max = 12),
+
     /** Workouts recorded that day. */
     WORKOUT(step = 1, min = 1, max = 10),
     STEPS(step = 500, min = 1_000, max = 50_000),
     STANDING(step = 1, min = 1, max = 16),
+
     /** Kilometres. */
     DISTANCE(step = 1, min = 1, max = 50),
 }

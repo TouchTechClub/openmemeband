@@ -6,12 +6,12 @@ import android.os.Build
 import androidx.core.content.FileProvider
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Builds one text file with everything needed to debug a test run and opens the share sheet.

@@ -6,6 +6,8 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.BandCode
 import club.touchtech.openmemeband.protocol.features.BandCodes
+import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -18,8 +20,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
-import java.util.UUID
 
 /** A code kept for the band: its text and kind (a zxing format name), and the name shown for it. */
 data class SavedCode(val id: String, val name: String, val text: String, val format: String, val rev: Int = 1) {
@@ -43,7 +43,9 @@ class QrCodes(context: Context, private val link: BandAppLink, private val scope
 
     /** A code to open once the band app says hello. */
     @Volatile private var pendingShow: String? = null
+
     @Volatile private var lastHello = 0L
+
     @Volatile private var lastList = 0L
 
     private var lists = 0

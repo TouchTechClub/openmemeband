@@ -65,16 +65,22 @@ fun corners(topStart: Dp, topEnd: Dp, bottomEnd: Dp, bottomStart: Dp): Shape =
 object OmbShapes {
     /** Big hero cards (goal card, live workout): 36. */
     val hero = RoundedCornerShape(36.dp)
+
     /** Health tiles: 32. */
     val tile = RoundedCornerShape(32.dp)
+
     /** Grouped list sections and state cards: 28. */
     val group = RoundedCornerShape(28.dp)
+
     /** Banners: 24. */
     val banner = RoundedCornerShape(24.dp)
+
     /** Inner state rows: 20. */
     val inner = RoundedCornerShape(20.dp)
+
     /** Snackbars and square icon buttons: 16. */
     val small = RoundedCornerShape(16.dp)
+
     /** Bottom sheets: 32 on top. */
     val sheet = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
 }

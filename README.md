@@ -1,17 +1,29 @@
 # OpenMemeBand
 
-An open-source Android companion app for the **Xiaomi Smart Band 10**.
+An open-source Android companion app for the **Xiaomi Smart Band 10**. It talks to the band directly over Bluetooth and keeps your data on your phone.
 
-> Status: alpha. Built and tested against one Band 10; expect rough edges.
+> Status: alpha. Built and tested against one Band 10; expect rough edges. Other bands are not supported yet ([help add one](CONTRIBUTING.md#new-device-support)).
 
-## Goals
+OpenMemeBand is an independent project. It is not made by, endorsed by or affiliated with Xiaomi.
 
-- Talk to the band directly over Bluetooth, with no Xiaomi app or account needed once the band is paired.
-- Keep health data on the device, with export to Health Connect and GPX/TCX.
-- Native Kotlin, Jetpack Compose, Material 3 Expressive.
+## What it does
+
+- **Phone alerts**: notifications with app icons, calls, find band and find phone, silent mode.
+- **On the band**: weather, music control, alarms, tasks, world clocks, calendar and favourite contacts, watch faces and band apps.
+- **Health**: activity, heart rate, sleep and workouts synced from the band, with trends such as training load, HRV and a daily readiness score.
+- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export.
+- **Band apps**: Navigate (turn-by-turn directions on the band) and QR codes, installed from the app.
+
+## Getting started
+
+The band must already be paired with Mi Fitness once. OpenMemeBand then needs the band's auth key, which it can read from Mi Fitness's log export; the setup screens walk you through it. After that, Mi Fitness and a Xiaomi account are no longer needed.
+
+APKs are on the [Releases](../../releases) page.
 
 ## Docs
 
+- [Band protocol and file formats](docs/protocol/README.md)
+- [Contributing](CONTRIBUTING.md)
 
 ## Building
 
@@ -23,4 +35,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#development-setup) for tests and lint. The
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). Fonts are under the SIL Open Font License ([docs/licenses](docs/licenses/fonts-OFL.txt)). Xiaomi, Mi and Smart Band are trademarks of their owners and are used here only to say which device the app works with.

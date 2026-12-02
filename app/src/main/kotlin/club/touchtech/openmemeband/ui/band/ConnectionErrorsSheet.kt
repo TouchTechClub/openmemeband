@@ -52,9 +52,9 @@ import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 
 /** Every way a connection can fail, in the order the sheet lists them. */
 private val ALL_ERRORS = listOf(

@@ -4,15 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import club.touchtech.openmemeband.ui.AppShell
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import club.touchtech.openmemeband.ui.theme.OpenMemeBandTheme
-import club.touchtech.openmemeband.ui.theme.isAppDark
-import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import club.touchtech.openmemeband.ui.AppShell
+import club.touchtech.openmemeband.ui.features.FeaturesViewModel
+import club.touchtech.openmemeband.ui.theme.OpenMemeBandTheme
+import club.touchtech.openmemeband.ui.theme.isAppDark
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

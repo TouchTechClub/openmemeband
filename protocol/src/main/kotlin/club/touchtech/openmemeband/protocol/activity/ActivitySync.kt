@@ -86,7 +86,7 @@ public class ActivityFileAssembler {
             reset()
             this.total = total
         } else if (this.total == 0 || total != this.total || index != last + 1 || index > total) {
-            val why = "chunk $index/$total after ${last}/${this.total}"
+            val why = "chunk $index/$total after $last/${this.total}"
             reset()
             return Result.Error(why)
         }

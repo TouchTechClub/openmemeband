@@ -15,11 +15,11 @@ import club.touchtech.openmemeband.protocol.features.BandContact
 import club.touchtech.openmemeband.protocol.features.EmergencySos
 import club.touchtech.openmemeband.ui.band.BandMessage
 import club.touchtech.openmemeband.ui.band.BandScreenViewModel
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 private fun undo(text: Int, args: List<Any> = emptyList(), onUndo: () -> Unit) =
     BandMessage(text, args, action = R.string.band_undo, long = true, onAction = onUndo)

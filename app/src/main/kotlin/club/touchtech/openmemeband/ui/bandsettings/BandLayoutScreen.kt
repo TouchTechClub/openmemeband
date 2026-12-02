@@ -329,7 +329,3 @@ private fun WorkoutEditor(list: WorkoutList, shown: List<Int>, reorder: ReorderS
 
 @Composable
 private fun sportName(code: Int): String = SportCodes.byCode(code)?.name ?: stringResource(R.string.bandsettings_layout_sport_code, code)
-
-// ------------------------------------------------------------------ shared
-
-/** The ⋮⋮ handle: drag it to move the row (or long-press anywhere on the row). Screen readers get Move up / Move down. */

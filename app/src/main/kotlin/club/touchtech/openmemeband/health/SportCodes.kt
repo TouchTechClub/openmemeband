@@ -1,7 +1,7 @@
 package club.touchtech.openmemeband.health
 
-import club.touchtech.openmemeband.health.Sports.Category
 import androidx.health.connect.client.records.ExerciseSessionRecord as E
+import club.touchtech.openmemeband.health.Sports.Category
 
 /**
  * Every sport code the band knows (summary field 65, and the file subtypes 1–25), with an

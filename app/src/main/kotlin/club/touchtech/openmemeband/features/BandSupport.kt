@@ -25,6 +25,7 @@ class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?
     private val _known = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
     @Volatile private var band: String? = null
+
     @Volatile private var bandModel: String? = null
 
     /** Features this band's model never offers: hidden, and never asked for. */

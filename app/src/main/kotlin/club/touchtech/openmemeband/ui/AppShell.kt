@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.SharedToApp
 import club.touchtech.openmemeband.ui.alerts.AlertsScreen
 import club.touchtech.openmemeband.ui.alerts.AppPickerScreen
 import club.touchtech.openmemeband.ui.alerts.AppRulesScreen
@@ -57,19 +59,17 @@ import club.touchtech.openmemeband.ui.band.AlarmsScreen
 import club.touchtech.openmemeband.ui.band.BandTab
 import club.touchtech.openmemeband.ui.band.FacesAppsScreen
 import club.touchtech.openmemeband.ui.band.QrCodesScreen
-import club.touchtech.openmemeband.SharedToApp
-import androidx.compose.runtime.collectAsState
 import club.touchtech.openmemeband.ui.band.TasksScreen
 import club.touchtech.openmemeband.ui.band.WorldClocksScreen
 import club.touchtech.openmemeband.ui.bandsettings.BandLayoutScreen
-import club.touchtech.openmemeband.ui.lists.CycleScreen
-import club.touchtech.openmemeband.ui.lists.SosContactsScreen
 import club.touchtech.openmemeband.ui.bandsettings.DisplayLockScreen
 import club.touchtech.openmemeband.ui.bandsettings.NavigationScreen
 import club.touchtech.openmemeband.ui.bandsettings.WeatherMusicScreen
 import club.touchtech.openmemeband.ui.components.OmbSnackbar
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
+import club.touchtech.openmemeband.ui.lists.CycleScreen
+import club.touchtech.openmemeband.ui.lists.SosContactsScreen
 import club.touchtech.openmemeband.ui.nav.LocalNav
 import club.touchtech.openmemeband.ui.nav.Navigator
 import club.touchtech.openmemeband.ui.nav.Route

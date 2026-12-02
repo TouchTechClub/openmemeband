@@ -1,6 +1,5 @@
 package club.touchtech.openmemeband.protocol.features
 
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
@@ -10,6 +9,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import org.junit.jupiter.api.Assumptions.assumeTrue
 
 class FacePreviewTest {
     /** A minimal 5AA5 face whose header at 0x20 points at one image block. */

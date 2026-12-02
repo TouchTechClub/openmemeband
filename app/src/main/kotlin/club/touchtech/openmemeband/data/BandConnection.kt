@@ -18,6 +18,13 @@ import club.touchtech.openmemeband.protocol.session.BandSession
 import club.touchtech.openmemeband.protocol.session.Failure
 import club.touchtech.openmemeband.protocol.session.Stage
 import club.touchtech.openmemeband.protocol.wire.ProtoDump
+import java.io.IOException
+import java.time.LocalTime
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.UUID
+import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
@@ -26,19 +33,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
-import java.time.LocalTime
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import java.util.UUID
-import java.util.concurrent.Executors
 
 sealed interface LinkState {
     data object Idle : LinkState
@@ -235,9 +235,9 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     /**
      * Sends an encoded command built by a feature. [label] goes in the log, so it must never
-     * contain message text. Returns false when not logged in.
+     * contain message text. Returns false when not logged in. [quiet] skips the "Sent" log line,
+     * for once-a-second traffic.
      */
-    /** [quiet] skips the "Sent" log line, for once-a-second traffic. */
     fun send(bytes: ByteArray, label: String, quiet: Boolean = false): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
         // Socket writes can block when the link degrades; never do them on the caller's (often main) thread.

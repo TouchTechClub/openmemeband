@@ -5,6 +5,9 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.QuickApps
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,9 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.util.concurrent.ConcurrentHashMap
 
 /** One message to or from a band app, for the test card. */
 data class AppLine(val time: String, val fromBand: Boolean, val text: String)
@@ -60,6 +60,7 @@ class BandAppLink(
     private var pongs = 0
     private var asks = 0
     private var hellos = 0
+
     @Volatile private var announced = false
 
     fun register(packageName: String, handler: Handler) {

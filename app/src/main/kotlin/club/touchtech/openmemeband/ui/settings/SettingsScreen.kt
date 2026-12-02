@@ -42,8 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import club.touchtech.openmemeband.ui.today.DailyGoalsSheet
-import club.touchtech.openmemeband.ui.today.TodayViewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.CompanionLink
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -70,6 +68,8 @@ import club.touchtech.openmemeband.ui.nav.SettingsPage
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
+import club.touchtech.openmemeband.ui.today.DailyGoalsSheet
+import club.touchtech.openmemeband.ui.today.TodayViewModel
 import kotlinx.coroutines.launch
 
 /** Settings: theme, goals and profile, band health settings, Health Connect, data, connection, developer. */

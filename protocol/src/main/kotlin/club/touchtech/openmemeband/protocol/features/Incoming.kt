@@ -3,8 +3,8 @@ package club.touchtech.openmemeband.protocol.features
 import club.touchtech.openmemeband.protocol.activity.ActivityFileId
 import club.touchtech.openmemeband.protocol.activity.ActivitySync
 import club.touchtech.openmemeband.protocol.activity.LiveWorkout
-import club.touchtech.openmemeband.protocol.activity.WorkoutMessage
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
+import club.touchtech.openmemeband.protocol.activity.WorkoutMessage
 import club.touchtech.openmemeband.protocol.wire.ProtoDump
 import club.touchtech.openmemeband.protocol.wire.ProtoMessage
 
@@ -18,6 +18,7 @@ public sealed interface Incoming {
     public data class OpenOnPhone(val ref: NotificationRef) : Incoming
     public data object RejectCall : Incoming
     public data object MuteCall : Incoming
+
     /**
      * 7/13: a quick reply chosen on the band, for a call or (being tested) a notification.
      * [values] and [texts] are every number and every text field of the reply, by field number,
@@ -52,6 +53,7 @@ public sealed interface Incoming {
     public data object UploadCancelled : Incoming
 
     // Watch faces and quick apps
+
     /** Reply to 4/0. */
     public data class FaceList(val faces: List<WatchFace>) : Incoming
 
@@ -98,6 +100,7 @@ public sealed interface Incoming {
     public data class SilentModeSet(val silent: Boolean) : Incoming
 
     // Weather and music
+
     /** The band wants weather for this location (10/3). */
     public data class WeatherRequest(val location: WeatherLocation) : Incoming
 
@@ -107,6 +110,7 @@ public sealed interface Incoming {
     public data class MediaButton(val key: Int, val volume: Int?) : Incoming
 
     // Schedule and misc
+
     /** 17/7: the band asks for the public-holiday calendar of [year]. We don't answer (spec §3.2). */
     public data class HolidayCalendarRequest(val year: Int) : Incoming
 
@@ -144,6 +148,7 @@ public sealed interface Incoming {
     public data class Ack(val type: Int, val subtype: Int, val status: Int?) : Incoming
 
     // Activity sync
+
     /** Reply to 8/1 ([today]) or 8/2. [ids] is null when the list was malformed. */
     public data class ActivityFileIds(val today: Boolean, val ids: List<ActivityFileId>?) : Incoming
     public data class Realtime(val stats: RealtimeStats) : Incoming

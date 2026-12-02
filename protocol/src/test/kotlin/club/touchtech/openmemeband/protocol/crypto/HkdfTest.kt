@@ -2,12 +2,12 @@ package club.touchtech.openmemeband.protocol.crypto
 
 import club.touchtech.openmemeband.protocol.hex
 import club.touchtech.openmemeband.protocol.toHex
-import org.bouncycastle.crypto.digests.SHA256Digest
-import org.bouncycastle.crypto.generators.HKDFBytesGenerator
-import org.bouncycastle.crypto.params.HKDFParameters
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.bouncycastle.crypto.digests.SHA256Digest
+import org.bouncycastle.crypto.generators.HKDFBytesGenerator
+import org.bouncycastle.crypto.params.HKDFParameters
 
 class HkdfTest {
 

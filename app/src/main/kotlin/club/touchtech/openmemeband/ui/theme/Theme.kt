@@ -100,7 +100,8 @@ val LocalOmbColors = staticCompositionLocalOf { LightOmbColors }
 /** Shorthand: `Omb.colors.primary`, `Omb.text.title`. */
 object Omb {
     val colors: OmbColors
-        @Composable @ReadOnlyComposable get() = LocalOmbColors.current
+        @Composable @ReadOnlyComposable
+        get() = LocalOmbColors.current
     val text: OmbType get() = OmbType
 }
 
@@ -138,41 +139,58 @@ private fun style(size: Int, weight: Int, lineHeight: TextUnit = TextUnit.Unspec
 object OmbType {
     /** Screen titles on tab roots ("Thursday", "Band"): 30 / 800. */
     val screenTitle = style(30, 800, 1.2.em, -0.75f)
+
     /** Titles in a top app bar with a back arrow ("Sleep", "Alerts & calls"): 22 / 800. */
     val barTitle = style(22, 800, 1.2.em, -0.3f)
+
     /** Hero sentences on primary cards: 24 / 800. */
     val hero = style(24, 800, 1.21.em, -0.6f)
+
     /** Sheet and permission titles: 26 / 800. */
     val sheetTitle = style(26, 800, 1.19.em, -0.65f)
+
     /** Card titles: 16 / 800. */
     val cardTitle = style(16, 800)
+
     /** Tile labels ("Steps", "Heart"): 15 / 800. */
     val tileLabel = style(15, 800)
+
     /** List row titles: 15 / 800. */
     val rowTitle = style(15, 800)
+
     /** List row subtitles: 13 / 600. */
     val rowSub = style(13, 600)
+
     /** Body copy: 15 / 600. */
     val body = style(15, 600, 1.47.em)
+
     /** Small meta lines under figures: 12 / 700. */
     val meta = style(12, 700)
+
     /** Section eyebrows ("WHEN TO BUZZ"): 13 / 800, tracked, upper-case at the call site. */
     val eyebrow = style(13, 800, tracking = 1.2f)
+
     /** Button labels: 15 / 800. */
     val button = style(15, 800)
+
     /** Small button / chip labels: 14 / 800. */
     val chip = style(14, 800)
+
     /** Navigation bar labels: 12 / 700 (800 when selected). */
     val navLabel = style(12, 700)
 
     /** Hero figure (steps on Today): 40 / Bricolage 800. */
     val figureXL = style(40, 800, 1.05.em, -1f, Bricolage)
+
     /** Large figure (sleep duration hero): 48 / Bricolage 800. */
     val figureHero = style(48, 800, 1.0.em, -1.4f, Bricolage)
+
     /** Tile figure ("72", "97%"): 30 / Bricolage 800. */
     val figureL = style(30, 800, 1.07.em, -0.75f, Bricolage)
+
     /** Row figure ("6h 43m"): 20 / Bricolage 800. */
     val figureM = style(20, 800, 1.1.em, -0.4f, Bricolage)
+
     /** Small figures in stat grids: 17 / Bricolage 800. */
     val figureS = style(17, 800, 1.15.em, -0.2f, Bricolage)
 }

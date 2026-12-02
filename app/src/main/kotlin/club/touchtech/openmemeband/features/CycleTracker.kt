@@ -9,6 +9,9 @@ import club.touchtech.openmemeband.protocol.features.CycleMerge
 import club.touchtech.openmemeband.protocol.features.CycleReminders
 import club.touchtech.openmemeband.protocol.features.CycleSync
 import club.touchtech.openmemeband.protocol.features.Incoming
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -19,9 +22,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
-import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * Everything the cycle screen keeps. Off by default. [modified] is when the logged periods last

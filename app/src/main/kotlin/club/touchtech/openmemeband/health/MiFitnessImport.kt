@@ -7,6 +7,13 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.mifitness.ExportRecord
 import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
+import java.io.BufferedInputStream
+import java.io.FilterInputStream
+import java.io.InputStream
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,13 +24,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.lingala.zip4j.exception.ZipException
 import net.lingala.zip4j.io.inputstream.ZipInputStream
-import java.io.BufferedInputStream
-import java.io.FilterInputStream
-import java.io.InputStream
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZoneOffset
 
 /**
  * Imports history from a Mi Fitness personal-data export (docs/protocol/spec-mi-fitness-export.md):

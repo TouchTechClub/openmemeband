@@ -1,7 +1,7 @@
 package club.touchtech.openmemeband.features
 
-import android.annotation.SuppressLint
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Address
@@ -14,13 +14,13 @@ import android.os.CancellationSignal
 import android.os.Looper
 import android.os.SystemClock
 import club.touchtech.openmemeband.R
+import java.util.Locale
+import kotlin.coroutines.resume
+import kotlin.math.roundToLong
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.Locale
-import kotlin.coroutines.resume
-import kotlin.math.roundToLong
 
 /**
  * The phone's rough position, for the weather place only. Coordinates are rounded to about a

@@ -2,15 +2,15 @@ package club.touchtech.openmemeband.protocol.crypto
 
 import club.touchtech.openmemeband.protocol.hex
 import club.touchtech.openmemeband.protocol.toHex
-import org.bouncycastle.crypto.engines.AESEngine
-import org.bouncycastle.crypto.modes.CCMBlockCipher
-import org.bouncycastle.crypto.params.AEADParameters
-import org.bouncycastle.crypto.params.KeyParameter
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import org.bouncycastle.crypto.engines.AESEngine
+import org.bouncycastle.crypto.modes.CCMBlockCipher
+import org.bouncycastle.crypto.params.AEADParameters
+import org.bouncycastle.crypto.params.KeyParameter
 
 class AesCcmTest {
     private val nistKey = hex("404142434445464748494a4b4c4d4e4f")

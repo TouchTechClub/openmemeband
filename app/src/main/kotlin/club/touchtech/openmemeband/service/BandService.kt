@@ -207,6 +207,7 @@ class BandService : Service() {
 
     companion object {
         private const val TAG = "OpenMemeBand"
+
         /** Public so the app can open this channel's settings for the user to hide it. */
         const val CHANNEL_ID = "band_link"
         private const val OLD_CHANNEL_ID = "connection"

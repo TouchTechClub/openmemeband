@@ -14,17 +14,17 @@ import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Training
+import java.time.Instant
+import java.time.LocalDate
+import java.time.Period
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import java.time.Instant
-import java.time.LocalDate
-import java.time.Period
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 
 enum class TrendRange(val days: Int) { WEEK(7), MONTH(30) }
 
@@ -168,6 +168,7 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         val from = startOf(first)
         val to = startOf(end.plusDays(1))
         val days = (0 until range.days).map { first.plusDays(it.toLong()) }
+
         // The band dates its summary at local midnight in its own zone; allow some slack (as the Today page does).
         fun summary(d: LocalDate) = startOf(d).let { s -> store.summary(s - 3 * 3600, s + 3 * 3600) }
         // Nights are filed under the day they end on; naps don't count. Two extra days for the

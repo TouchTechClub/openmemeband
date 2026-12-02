@@ -11,10 +11,10 @@ import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.AndroidViewModel
 import club.touchtech.openmemeband.features.BandNotificationListener
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlin.math.roundToInt
 
 /** What the phone is playing, for the Weather & music screen. Shown on screen only; never logged. */
 data class NowPlayingUi(val title: String, val artist: String, val playing: Boolean, val volumePercent: Int)

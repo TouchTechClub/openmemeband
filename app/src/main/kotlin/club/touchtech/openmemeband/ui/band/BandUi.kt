@@ -1,6 +1,5 @@
 package club.touchtech.openmemeband.ui.band
 
-import androidx.compose.ui.platform.LocalResources
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -38,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -64,10 +64,10 @@ import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 // ------------------------------------------------------------------ Type
 
@@ -75,12 +75,16 @@ import java.util.Locale
 internal object BandType {
     /** Alarm times in the list: 44 / Bricolage 800. */
     val alarmTime = Omb.text.figureXL.copy(fontSize = 44.sp, lineHeight = 1.045.em, letterSpacing = (-1.1).sp)
+
     /** The home clock on World clocks: 56. */
     val homeTime = Omb.text.figureXL.copy(fontSize = 56.sp, lineHeight = 1.036.em, letterSpacing = (-1.4).sp)
+
     /** The hour and minute boxes of the alarm editor: 64. */
     val editorTime = Omb.text.figureXL.copy(fontSize = 64.sp, lineHeight = 1.2.em, letterSpacing = 0.sp)
+
     /** List titles such as "On your band": 18 / 800. */
     val listTitle = Omb.text.cardTitle.copy(fontSize = 18.sp)
+
     /** Sheet titles: 24 / 800. */
     val sheetTitle = Omb.text.sheetTitle.copy(fontSize = 24.sp, letterSpacing = 0.sp)
 }

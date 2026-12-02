@@ -56,7 +56,9 @@ class MapsNavigation(
     val status: StateFlow<Status> = _status.asStateFlow()
 
     @Volatile private var step: Step? = null
+
     @Volatile private var icon: Icon? = null
+
     @Volatile private var navKey: String? = null
 
     /** Icon key the band app has had in this session, so the arrow goes once per turn. */
@@ -335,8 +337,10 @@ class MapsNavigation(
     companion object {
         const val NAV_APP = "${BandAppLink.OUR_PREFIX}.nav"
         private const val MAPS = "com.google.android.apps.maps"
+
         /** Navigate's progress dots (bandapp/nav). */
         private const val DOTS = 15
+
         /** Notification.EXTRA_SHORT_CRITICAL_TEXT (API 36): the status-bar chip text. */
         private const val EXTRA_CHIP = "android.shortCriticalText"
         private const val MIN_GAP_MS = 1_500L

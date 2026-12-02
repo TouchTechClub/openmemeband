@@ -4,11 +4,11 @@ import android.content.Context
 import android.net.Uri
 import club.touchtech.openmemeband.protocol.keyimport.FoundKey
 import club.touchtech.openmemeband.protocol.keyimport.MiFitnessLogs
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
 import java.io.InputStream
 import java.util.zip.ZipInputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Pulls auth keys out of a Mi Fitness log export the user picked: the "Share logs" zip, a zip inside
