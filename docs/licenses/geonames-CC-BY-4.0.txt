@@ -1,0 +1,6 @@
+The world clock city names and time zones in app/src/main/assets/worldclock_cities.tsv come
+in part from GeoNames (https://www.geonames.org/), licensed under the Creative Commons
+Attribution 4.0 International licence (https://creativecommons.org/licenses/by/4.0/).
+
+Changes: places were selected and matched to the band's city codes, and a few names were
+changed (see tools/worldclock/codes.tsv).

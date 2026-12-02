@@ -1,6 +1,6 @@
 # Sleep score (Band 10)
 
-Why sleeps from a Band 10 arrive without a score, and how OpenMemeBand estimates one on the phone.
+Why sleeps from a Band 10 arrive without a score, and how OpenMemeBand estimates one on the phone. The estimate is built to give the same score Mi Fitness shows for the same night.
 
 The implementation is `protocol/.../activity/SleepScore.kt`, with tests in `SleepScoreTest.kt`. The app side is `app/.../health/SleepScores.kt`.
 

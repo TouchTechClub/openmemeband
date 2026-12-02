@@ -6,8 +6,8 @@ import kotlin.math.abs
 
 /**
  * A 0–100 sleep score worked out on the phone, for nights the band doesn't score (the Band 10
- * sends only all-day sleep files, which carry no score). docs/protocol/sleep-score.md has the
- * method and every constant.
+ * sends only all-day sleep files, which carry no score). It is built to give the same score Mi
+ * Fitness shows for the same night. docs/protocol/sleep-score.md has the method and every constant.
  *
  * Points for deep, light and REM shares, bedtime, wake-ups, the stage you woke from, how close
  * bedtime was to the night before and minutes awake add up to at most 100; the total is then

@@ -1,0 +1,318 @@
+code	source	name
+C1	geonames:2293538	
+C2	geonames:2306104	
+C3	geonames:344979	
+C4	geonames:2507480	
+C5	geonames:931755	
+C6	geonames:2260535	
+C7	geonames:360630	
+C8	geonames:2553604	
+C9	geonames:2422465	
+C10	geonames:2253354	
+C11	geonames:160263	
+C12	geonames:223817	
+C13	geonames:2409306	
+C14	geonames:933773	
+C15	geonames:890299	
+C16	geonames:993800	
+C17	geonames:232422	
+C19	geonames:202061	
+C20	geonames:2314302	
+C21	geonames:2332459	
+C22	geonames:932505	
+C23	geonames:53654	
+C25	geonames:2410763	
+C26	geonames:2449067	
+C27	geonames:2210247	
+C28	geonames:2464470	
+C29	geonames:5879400	
+C30	geonames:3844421	
+C31	tz:America/Aruba	Aruba
+C32	geonames:3439389	
+C33	tz:America/Barbados	Barbados
+C34	geonames:3582677	
+C35	geonames:3688689	
+C36	geonames:3435910	
+C37	geonames:3531673	
+C38	geonames:3646738	
+C39	tz:America/Cayman	Cayman Islands
+C40	geonames:4887398	
+C41	tz:America/Costa_Rica	Costa Rica
+C42	tz:America/Curacao	Curaçao
+C43	geonames:5935804	
+C44	geonames:5419384	
+C45	geonames:4990729	
+C46	tz:America/Santo_Domingo	Dominican Republic
+C47	geonames:5946768	
+C48	tz:America/El_Salvador	El Salvador
+C49	geonames:3399415	
+C50	tz:America/Grand_Turk	Grand Turk
+C51	tz:America/Grenada	Grenada
+C52	geonames:3598132	
+C53	tz:America/Guyana	Guyana
+C54	geonames:6324729	
+C55	geonames:3553478	
+C56	geonames:4259418	
+C57	geonames:4922418	
+C58	geonames:4260962	
+C59	geonames:4262968	
+C60	geonames:4265717	
+C61	geonames:4266278	
+C62	tz:America/Indiana/Vincennes	Vincennes
+C63	geonames:4928313	
+C64	geonames:3489854	
+C65	geonames:3911925	
+C66	geonames:3936456	
+C67	geonames:5368361	
+C68	geonames:4299276	
+C69	geonames:3617763	
+C70	tz:America/Martinique	Martinique
+C71	geonames:5555695	
+C72	geonames:3530597	
+C73	geonames:3995465	
+C74	geonames:3441575	
+C75	geonames:6077243	
+C76	geonames:3571824	
+C77	geonames:5128581	
+C78	geonames:5688003	
+C79	geonames:5688397	
+C80	geonames:5690709	
+C81	geonames:3703443	
+C82	geonames:5308655	
+C83	geonames:3573890	
+C84	geonames:3718426	
+C85	geonames:4568127	Puerto Rico
+C86	geonames:3492908	
+C87	geonames:3448439	
+C88	geonames:6324733	
+C89	tz:America/St_Kitts	St. Kitts
+C90	tz:America/St_Lucia	Saint Lucia
+C91	tz:America/St_Thomas	St. Thomas
+C92	geonames:3981609	
+C93	geonames:6167865	
+C94	geonames:6173331	
+C95	geonames:6183235	
+C96	tz:Antarctica/McMurdo	South Pole
+C97	geonames:2729907	
+C98	geonames:1526384	
+C99	geonames:250441	
+C100	geonames:2127202	
+C101	geonames:610612	
+C102	geonames:98182	
+C103	tz:Asia/Bahrain	Bahrain
+C104	geonames:587084	
+C105	geonames:1609350	
+C106	geonames:276781	
+C107	geonames:1275004	
+C108	geonames:170654	
+C109	geonames:1185241	
+C110	geonames:292223	
+C111	geonames:281133	
+C112	geonames:285066	
+C113	geonames:1566083	
+C114	geonames:1819729	
+C115	geonames:1642911	
+C116	geonames:281184	
+C117	geonames:1138958	
+C118	geonames:1174872	
+C119	geonames:1283240	
+C120	geonames:1735161	
+C122	geonames:1821274	
+C123	geonames:1701668	
+C124	geonames:287286	
+C125	geonames:1821306	
+C126	geonames:1871859	
+C127	tz:Asia/Qatar	Qatar
+C128	geonames:1298824	
+C129	geonames:108410	
+C130	geonames:1835848	
+C131	geonames:1796236	
+C132	geonames:1880252	
+C133	geonames:1668341	
+C134	geonames:112931	
+C135	geonames:293397	
+C136	geonames:1850147	
+C137	geonames:2028462	Ulaanbaatar
+C138	tz:Atlantic/Bermuda	Bermuda
+C139	tz:Atlantic/Canary	Canary Islands
+C140	tz:Atlantic/Cape_Verde	Cape Verde
+C141	geonames:3413829	
+C142	geonames:3426691	
+C143	geonames:2078025	
+C144	geonames:2174003	
+C145	geonames:2172517	
+C146	geonames:2073124	
+C147	geonames:2158177	
+C148	tz:Australia/Sydney	New South Wales
+C149	geonames:2063523	
+C150	tz:Australia/Brisbane	Queensland
+C151	geonames:2147714	
+C152	tz:Australia/Melbourne	Victoria
+C153	tz:America/St_Johns	Newfoundland
+C154	tz:America/Regina	Saskatchewan
+C155	tz:Pacific/Easter	Easter Island
+C156	geonames:2759794	
+C157	geonames:3041563	
+C159	geonames:2655984	
+C160	geonames:792680	
+C161	geonames:2950159	
+C162	geonames:3060972	
+C163	geonames:2800866	
+C164	geonames:683506	
+C165	geonames:3054643	
+C166	geonames:618426	
+C167	geonames:2618425	
+C168	geonames:2964574	
+C169	geonames:2411585	
+C170	geonames:658225	
+C171	tz:Europe/Isle_of_Man	Isle of Man
+C172	geonames:745044	
+C173	geonames:2267057	
+C174	geonames:2643743	
+C175	geonames:2960316	
+C176	geonames:3117735	
+C177	tz:Europe/Malta	Malta
+C178	geonames:625144	
+C179	geonames:2993458	
+C180	geonames:524901	
+C181	geonames:3143244	
+C182	geonames:2988507	
+C183	geonames:3067696	
+C184	geonames:456172	
+C185	geonames:3169070	
+C186	geonames:3168070	
+C187	geonames:3191281	
+C188	geonames:693805	
+C189	geonames:785842	
+C190	geonames:727011	
+C191	geonames:2673730	
+C192	geonames:588409	
+C193	geonames:6691831	
+C194	geonames:2761369	
+C195	geonames:593116	
+C197	geonames:756135	
+C198	geonames:3186886	
+C199	geonames:2657896	
+C200	tz:Indian/Maldives	Maldives
+C201	tz:Indian/Mauritius	Mauritius
+C202	geonames:2193733	
+C203	tz:Pacific/Fiji	Fiji
+C204	tz:Pacific/Guam	Guam
+C205	geonames:5856195	
+C206	tz:Pacific/Kiritimati	Kiritimati
+C207	geonames:2139521	
+C208	tz:Pacific/Apia	Samoa
+C209	tz:Pacific/Tahiti	Tahiti
+C210	tz:America/Antigua	Antigua
+C211	geonames:4671654	
+C212	geonames:4930956	
+C213	geonames:5913490	
+C214	geonames:4509177	
+C215	geonames:4684888	
+C216	geonames:4634946	
+C217	geonames:4641239	
+C218	geonames:4164138	
+C219	geonames:5037649	
+C220	geonames:5165801	
+C221	geonames:4560349	
+C222	geonames:5746545	
+C223	geonames:5391811	
+C224	geonames:5391959	
+C225	geonames:5780993	
+C226	geonames:5392171	
+C227	geonames:3583361	
+C228	geonames:5809844	
+C229	geonames:4407066	
+C230	geonames:4140963	Washington, D.C.
+C231	geonames:4699066	
+C232	geonames:4726206	
+C233	geonames:4160021	
+C234	geonames:4347778	
+C235	geonames:4644585	
+C236	geonames:5263045	
+C237	geonames:4544349	
+C238	geonames:5506956	
+C239	geonames:5454711	
+C240	geonames:5318313	
+C241	geonames:5389489	
+C242	geonames:4180439	
+C243	geonames:5150529	
+C244	geonames:4335045	
+C245	geonames:4174757	
+C246	geonames:5206379	
+C247	geonames:4508722	
+C248	geonames:5375480	
+C249	geonames:5511077	
+C250	tz:America/Los_Angeles	Black Rock City
+C251	geonames:290030	
+C252	geonames:1816670	
+C253	geonames:1275339	
+C254	geonames:1273294	
+C255	geonames:1853909	
+C256	geonames:1172451	
+C257	geonames:71137	
+C258	geonames:3128760	
+C259	geonames:2867714	
+C260	geonames:3173435	
+C261	geonames:2925533	
+C262	geonames:1581130	
+C263	geonames:323786	
+C264	geonames:1277333	
+C265	geonames:3469058	
+C266	geonames:3369157	
+C267	geonames:1176615	
+C268	geonames:3451190	
+C269	geonames:4984247	
+C270	geonames:5574991	
+C271	geonames:2653941	
+C272	geonames:5799841	
+C273	geonames:5261457	
+C274	geonames:1809858	
+C275	geonames:1269843	
+C276	geonames:4781530	
+C277	geonames:3470127	
+C278	geonames:3871336	
+C279	geonames:2274895	
+C280	geonames:1248991	
+C281	geonames:4014338	
+C282	geonames:1270642	
+C283	geonames:2643123	
+C284	geonames:703448	
+C285	geonames:498817	
+C286	geonames:3094802	
+C287	geonames:3081368	
+C288	geonames:2911298	
+C289	geonames:643492	
+C290	geonames:294801	
+C291	geonames:4568127	
+C292	geonames:3600949	
+C293	geonames:3383330	
+C294	geonames:3652462	
+C295	tz:Pacific/Honolulu	Hawaii
+C296	tz:America/Anchorage	Alaska
+C297	geonames:5308655	
+C299	geonames:3489854	
+C300	geonames:3374333	
+C301	geonames:3413829	
+C302	geonames:2660646	
+C303	geonames:3352136	
+C304	geonames:727011	
+C305	geonames:264371	
+C306	geonames:554234	
+C307	geonames:379252	
+C308	geonames:184745	
+C309	geonames:415189	
+C310	geonames:1070940	
+C311	geonames:285787	
+C312	geonames:292968	
+C313	geonames:499099	
+C314	geonames:1261481	
+C315	geonames:1496747	
+C316	geonames:1668341	
+C317	geonames:2023469	
+C318	geonames:2025339	
+C319	geonames:2013348	
+C321	geonames:2123628	
+C322	tz:Asia/Kamchatka	Kamchatka
+C323	geonames:2198148	
+C325	geonames:2179537	

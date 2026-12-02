@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** A world clock city: a Xiaomi city code with its zone and name (spec-worldclock-reminders.md §2.5). */
+/** A world clock city: the band's city code with its zone and name (spec-worldclock-reminders.md §2.5). */
 data class City(val code: String, val zone: ZoneId, val name: String)
 
 /** The city table in assets, loaded once. */
@@ -42,12 +42,15 @@ object WorldCities {
             lines.drop(1).mapNotNull { line ->
                 val parts = line.split('\t')
                 if (parts.size < 3) return@mapNotNull null
-                // The source has one zone id that doesn't exist.
-                val zoneId = if (parts[1] == "Australia/Kiritimati") "Pacific/Kiritimati" else parts[1]
-                val zone = runCatching { ZoneId.of(zoneId) }.getOrNull() ?: return@mapNotNull null
+                // Phones with tz data older than 2022 know Kyiv only by its old ID.
+                val zone = runCatching { ZoneId.of(parts[1]) }.getOrNull()
+                    ?: OLD_IDS[parts[1]]?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+                    ?: return@mapNotNull null
                 City(parts[0], zone, parts[2])
             }.toList()
         }
+
+    private val OLD_IDS = mapOf("Europe/Kyiv" to "Europe/Kiev")
 }
 
 /**
