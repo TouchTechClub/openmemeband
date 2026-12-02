@@ -63,13 +63,6 @@
     <string name="bandsettings_aod_scheduled">Scheduled</string>
     <string name="bandsettings_aod_smart_note">Turns off while you sleep or aren’t wearing the band</string>
     <string name="bandsettings_aod_unknown">Set to an option this app doesn’t know (%1$d). Pick one to change it.</string>
-    <string name="bandsettings_night_title">Night mode</string>
-    <string name="bandsettings_night_sub">Dim the screen at night</string>
-    <string name="bandsettings_night_off">Off</string>
-    <string name="bandsettings_night_sunset">Sunset</string>
-    <string name="bandsettings_night_scheduled">Scheduled</string>
-    <string name="bandsettings_night_sunset_note">Dims from sunset to sunrise</string>
-    <string name="bandsettings_night_unknown">Set to an option this app doesn’t know (%1$d). Pick one to change it.</string>
 
     <!-- Band layout -->
     <string name="bandsettings_layout_title">Band layout</string>
