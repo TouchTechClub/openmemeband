@@ -65,7 +65,7 @@ jobs:
         env:
           OMB_UPDATE_CHANNEL: stable
           OMB_RELEASE_STORE_PASSWORD: ${{ secrets.APK_RELEASE_STORE_PASSWORD }}
-          OMB_RELEASE_KEY_ALIAS: ${{ secrets.APK_RELEASE_KEY_ALIAS }}
+          OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
           OMB_RELEASE_KEY_PASSWORD: ${{ secrets.APK_RELEASE_KEY_PASSWORD }}
         run: ./gradlew --no-configuration-cache :protocol:test :app:assembleRelease
 

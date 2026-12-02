@@ -100,7 +100,7 @@ jobs:
       - name: Test and build
         env:
           OMB_RELEASE_STORE_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_STORE_PASSWORD || '' }}
-          OMB_RELEASE_KEY_ALIAS: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_KEY_ALIAS || '' }}
+          OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
           OMB_RELEASE_KEY_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_KEY_PASSWORD || '' }}
         run: ./gradlew --no-configuration-cache :protocol:test ":app:assemble${VARIANT^}"
 
