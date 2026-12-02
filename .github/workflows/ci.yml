@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Runners: our own pushes and same-repo pull requests use Blacksmith (lint on flex scheduling, which
+# can start up to 24 hours later at a lower price). Pull requests from forks use GitHub's free
+# runners and get no secrets, so their builds are signed with throwaway debug keys.
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404;scheduling=flex' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      - name: Workflow files
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
+
+      - name: Kotlin style and Android lint
+        run: ./gradlew --no-configuration-cache ktlintCheck :app:lintDebug
+
+      - name: Upload lint reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-reports
+          path: app/build/reports/
+
+  build:
+    name: Test and build
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    timeout-minutes: 30
+    permissions:
+      contents: write # publishes the test APK as a pre-release on main
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+        with:
+          node: "true"
+
+      - uses: ./.github/actions/band-apps
+        with:
+          key: ${{ secrets.RPK_SIGN_PRIVATE_PEM }}
+          cert: ${{ secrets.RPK_SIGN_CERT_PEM }}
+
+      # The shared debug key lets test builds install over each other. Without it (forks), Gradle
+      # uses the runner's own debug key.
+      - name: Debug signing key
+        env:
+          APK_DEBUG_KEYSTORE_B64: ${{ secrets.APK_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$APK_DEBUG_KEYSTORE_B64" ]; then
+            printf '%s' "$APK_DEBUG_KEYSTORE_B64" | base64 -d > app/debug.keystore
+          fi
+
+      - name: Test and build
+        run: ./gradlew --no-configuration-cache :protocol:test :app:assembleDebug
+
+      - name: Name the APK after its version
+        id: apk
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          name="openmemeband-${version}-debug-${GITHUB_SHA::7}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$name"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: band-apps-${{ steps.apk.outputs.version }}
+          path: rpk-out/*.rpk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            protocol/build/reports/
+            app/build/reports/
+
+      # One test pre-release per versionName; later pushes with the same version replace its files.
+      # Once a version has a real release (release.yml), test builds leave it alone.
+      - name: Publish test pre-release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          APK: ${{ steps.apk.outputs.name }}
+        run: |
+          tag="v${VERSION}"
+          if [ "$(gh release view "$tag" --json isPrerelease --jq .isPrerelease 2>/dev/null)" = "false" ]; then
+            echo "::notice::$tag is already released; bump versionName for new test builds"
+            exit 0
+          fi
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --prerelease --target "$GITHUB_SHA" \
+              --title "OpenMemeBand ${VERSION} (test build)" \
+              --notes "Debug build for testing. Installs next to the release app and over earlier test builds."
+          fi
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -E '\.(apk|rpk)$' | while read -r old; do
+            gh release delete-asset "$tag" "$old" --yes
+          done
+          gh release upload "$tag" "$APK" rpk-out/*.rpk

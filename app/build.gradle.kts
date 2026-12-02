@@ -30,6 +30,15 @@ android {
                 keyPassword = "android"
             }
         }
+        // The release key exists only as CI secrets (release.yml). Without it, release builds are unsigned.
+        System.getenv("OMB_RELEASE_KEYSTORE")?.let { path ->
+            create("release") {
+                storeFile = file(path)
+                storePassword = System.getenv("OMB_RELEASE_STORE_PASSWORD")
+                keyAlias = System.getenv("OMB_RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("OMB_RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -39,6 +48,7 @@ android {
         }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

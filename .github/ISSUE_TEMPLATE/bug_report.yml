@@ -1,0 +1,56 @@
+name: Bug report
+description: Something doesn't work. Include steps anyone can follow to see it.
+labels: [bug]
+body:
+  - type: input
+    id: band
+    attributes:
+      label: Band model and firmware
+      description: The firmware version is shown on the Band tab.
+      placeholder: Xiaomi Smart Band 10 (M2459B1), firmware 3.2.7
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 9, Android 17
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: OpenMemeBand version
+      placeholder: 0.0.21-alpha2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps from a state anyone can reach. Say how often it happens.
+      placeholder: |
+        1. App connected, Band tab open
+        2. Tap …
+        3. …
+        Happens every time.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Settings → Share logs, then attach the file. Look through it first, and never post your band's auth key.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report has no auth key, health data, contacts, messages or locations in it.
+          required: true

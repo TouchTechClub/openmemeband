@@ -1,0 +1,36 @@
+name: New device support
+description: Track support for another band or watch. See CONTRIBUTING.md → New device support.
+labels: [device]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: Exact model name and number, region, and firmware version.
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: Feature table
+      description: Every feature in the app with ✅ works, ❌ not supported by the device, or ⚠️ partly works (and what's missing).
+      value: |
+        | Feature | Status | Notes |
+        | --- | --- | --- |
+        | Pairing and connection | | |
+        | Notifications | | |
+        | Health sync | | |
+    validations:
+      required: true
+  - type: textarea
+    id: demo
+    attributes:
+      label: Demo
+      description: Links to screen recordings or photos showing each ✅ feature on the real device.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Settings → Share logs after a full sync. Never post the device's auth key.

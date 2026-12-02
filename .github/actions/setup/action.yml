@@ -1,0 +1,31 @@
+name: Set up toolchain
+description: JDK 17, the Android SDK, Gradle and (optionally) Node for the band apps.
+
+inputs:
+  node:
+    description: Also set up Node for the band apps.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: 17
+
+    # Runner images already have the SDK; this accepts licences so Gradle can fetch platform 37.1.
+    # The default package list includes the removed 'tools' package, so name one that exists.
+    - uses: android-actions/setup-android@v4
+      with:
+        packages: platform-tools
+
+    # v6 asks us to accept Gradle's terms of use for its caching component; v5 doesn't.
+    - uses: gradle/actions/setup-gradle@v5
+
+    - if: inputs.node == 'true'
+      uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: bandapp/*/package-lock.json

@@ -1,0 +1,91 @@
+name: Release
+
+# Run by hand from the Actions tab on main. Builds the release APK for the current versionName,
+# signed with the release key, and publishes it as the latest release v<versionName> (replacing that
+# version's test pre-release, if any). Bump versionName first; a version is released only once.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release
+    if: github.ref == 'refs/heads/main'
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          tag="v${version}"
+          if [ "$(gh release view "$tag" --json isPrerelease --jq .isPrerelease 2>/dev/null)" = "false" ]; then
+            echo "::error::$tag is already released; bump versionName first"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/setup
+        with:
+          node: "true"
+
+      - uses: ./.github/actions/band-apps
+        with:
+          key: ${{ secrets.RPK_SIGN_PRIVATE_PEM }}
+          cert: ${{ secrets.RPK_SIGN_CERT_PEM }}
+          require-key: "true"
+
+      - name: Release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.APK_RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::The release signing key is missing"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "OMB_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Test and build
+        env:
+          OMB_RELEASE_STORE_PASSWORD: ${{ secrets.APK_RELEASE_STORE_PASSWORD }}
+          OMB_RELEASE_KEY_ALIAS: ${{ secrets.APK_RELEASE_KEY_ALIAS }}
+          OMB_RELEASE_KEY_PASSWORD: ${{ secrets.APK_RELEASE_KEY_PASSWORD }}
+        run: ./gradlew --no-configuration-cache :protocol:test :app:assembleRelease
+
+      - name: Check the signature
+        id: apk
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -i 'SHA-256'
+          name="openmemeband-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          APK: ${{ steps.apk.outputs.name }}
+        run: |
+          # The test pre-release for this version (if any) gives way to the real one.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag
+          fi
+          gh release create "$TAG" --latest --target "$GITHUB_SHA" \
+            --title "OpenMemeBand ${VERSION}" --generate-notes \
+            "$APK" rpk-out/*.rpk

@@ -1,0 +1,58 @@
+name: Build band apps
+description: >
+  Builds every band app under bandapp/ into rpk-out/, and puts Navigate and QR codes where the APK
+  build bundles them. Signed with the project key when one is given, the toolkit's debug key otherwise.
+
+inputs:
+  key:
+    description: RPK signing private key (PEM). Empty for a debug-signed build.
+    default: ""
+  cert:
+    description: RPK signing certificate (PEM).
+    default: ""
+  require-key:
+    description: Fail instead of falling back to the debug key.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        RPK_KEY: ${{ inputs.key }}
+        RPK_CERT: ${{ inputs.cert }}
+        REQUIRE_KEY: ${{ inputs.require-key }}
+      run: |
+        if [ "$REQUIRE_KEY" = "true" ] && [ -z "$RPK_KEY" ]; then
+          echo "::error::The RPK signing key is missing"
+          exit 1
+        fi
+        mkdir -p rpk-out
+        for dir in bandapp/*/; do
+          [ -f "$dir/package.json" ] || continue
+          (
+            cd "$dir"
+            npm ci --ignore-scripts
+            if [ -n "$RPK_KEY" ]; then
+              mkdir -p sign/release
+              printf '%s\n' "$RPK_KEY" > sign/release/private.pem
+              printf '%s\n' "$RPK_CERT" > sign/release/certificate.pem
+              npx aiot release
+              rm -rf sign
+            else
+              npx aiot build
+            fi
+            app=$(node -p "require('./package.json').name")
+            version=$(node -p "require('./src/manifest.json').versionName")
+            rpk="$(ls dist/*.rpk | head -n 1)"
+            cp "$rpk" "$GITHUB_WORKSPACE/rpk-out/${app}-${version}-${GITHUB_SHA::7}.rpk"
+            # Navigate and QR codes ship inside the APK too (the app offers to install them); generated, never committed.
+            if [ "$app" = "omb-nav" ] || [ "$app" = "omb-qr" ]; then
+              mkdir -p "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps"
+              cp "$rpk" "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps/$app.rpk"
+            fi
+          )
+        done
+        ls rpk-out
+        test -f app/build/generated/bandapps/bandapps/omb-nav.rpk
+        test -f app/build/generated/bandapps/bandapps/omb-qr.rpk
