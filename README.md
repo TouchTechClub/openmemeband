@@ -11,7 +11,7 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 - **Phone alerts**: notifications with app icons, calls, find band and find phone, silent mode.
 - **On the band**: weather, music control, alarms, tasks, world clocks, calendar and favourite contacts, watch faces and band apps.
 - **Health**: activity, heart rate, sleep and workouts synced from the band, with trends such as training load, HRV and a daily readiness score.
-- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export.
+- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, analytics or ads. Weather is the only feature that goes online: it sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com).
 - **Band apps**: Navigate (turn-by-turn directions on the band) and QR codes, installed from the app.
 
 ## Getting started
@@ -35,4 +35,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#development-setup) for tests and lint. The
 
 ## Licence
 
-[MIT](LICENSE). Fonts are under the SIL Open Font License ([docs/licenses](docs/licenses/fonts-OFL.txt)). Xiaomi, Mi and Smart Band are trademarks of their owners and are used here only to say which device the app works with.
+[MIT](LICENSE). Fonts are under the SIL Open Font License ([licence](docs/licenses/fonts-OFL.txt)), and the app's icons are Material Symbols by Google under the Apache License 2.0 ([licence](docs/licenses/material-symbols-Apache-2.0.txt)). Xiaomi, Mi and Smart Band are trademarks of their owners and are used here only to say which device the app works with.

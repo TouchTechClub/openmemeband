@@ -17,8 +17,9 @@ package club.touchtech.openmemeband.protocol.wire
 public object ProtoDump {
 
     /**
-     * With [redact], strings and raw bytes are replaced by their length, so the tree can go in a
-     * shared log without leaking names, numbers or passwords. Numbers and structure stay.
+     * With [redact], strings and raw bytes are replaced by their length and numbers above
+     * [REDACT_ABOVE] by their kind, so the tree can go in a shared log without leaking names,
+     * passwords or health values. Structure, field numbers and small codes stay.
      */
     public fun describe(bytes: ByteArray, maxDepth: Int = 8, redact: Boolean = false): String =
         buildString { render(bytes, 0, maxDepth, redact) }.trimEnd()
@@ -31,8 +32,8 @@ public object ProtoDump {
         }
         for ((field, value) in fields) {
             when (value) {
-                is Long -> line(depth, "$field: $value")
-                is Fixed -> line(depth, "$field: 0x${hex(value.bytes)} (fixed${value.bytes.size * 8})")
+                is Long -> line(depth, if (redact && value !in 0..REDACT_ABOVE) "$field: <number>" else "$field: $value")
+                is Fixed -> line(depth, if (redact) "$field: <fixed${value.bytes.size * 8}>" else "$field: 0x${hex(value.bytes)} (fixed${value.bytes.size * 8})")
                 is ByteArray -> {
                     val text = printable(value)
                     val nested = if (depth < maxDepth && value.isNotEmpty()) parseOrNull(value) else null
@@ -53,6 +54,9 @@ public object ProtoDump {
             }
         }
     }
+
+    /** Redacted dumps keep numbers up to this (flags, enums, small codes). */
+    private const val REDACT_ABOVE = 15L
 
     private class Fixed(val bytes: ByteArray)
 

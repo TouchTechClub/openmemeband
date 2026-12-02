@@ -38,9 +38,9 @@ class ProtoDumpTest {
     }
 
     @Test
-    fun `redacted dumps keep structure and numbers but not text`() {
-        val bytes = ProtoWriter().uint(1, 2).message(4, ProtoWriter().string(2, "secret-1234")).toByteArray()
+    fun `redacted dumps keep structure and small codes but not text or values`() {
+        val bytes = ProtoWriter().uint(1, 2).uint(3, 72).message(4, ProtoWriter().string(2, "secret-1234")).toByteArray()
         val out = ProtoDump.describe(bytes, redact = true)
-        assertEquals("1: 2\n4 {\n  2: <text, 11 bytes>\n}", out)
+        assertEquals("1: 2\n3: <number>\n4 {\n  2: <text, 11 bytes>\n}", out)
     }
 }

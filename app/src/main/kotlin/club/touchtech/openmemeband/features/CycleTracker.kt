@@ -252,8 +252,8 @@ class CycleTracker(
     }
 
     fun report(): List<String> = listOf(
-        "Cycle tracking on: ${_data.value.enabled}; allowed by profile: ${allowed()}; band: ${_status.value}, keeps its own history: ${keepsHistory ?: "unknown"}; " +
-            "sends since start: $sends, imports: $imports",
+        // Whether cycle tracking is used is health data: shared logs only say what the band supports.
+        "Cycle tracking: band keeps its own history: ${keepsHistory ?: "unknown"}",
     )
 
     private companion object {

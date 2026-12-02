@@ -107,7 +107,7 @@
     <string name="bandsettings_weather_f">Show °F on the band</string>
     <string name="bandsettings_weather_f_on">On · the band shows °F</string>
     <string name="bandsettings_weather_f_off">Off · the band shows °C</string>
-    <string name="bandsettings_weather_privacy_short">Only the place’s coordinates are sent. Other weather places on the band are removed.</string>
+    <string name="bandsettings_weather_privacy_short">Weather data by Open-Meteo.com (CC BY 4.0), air quality from CAMS. Only the place’s coordinates, rounded to about 1 km, go to Open-Meteo, and city searches send the typed text. Other weather places on the band are removed.</string>
     <string name="bandsettings_weather_send">Send now</string>
     <string name="bandsettings_place_sheet_title">Weather place</string>
     <string name="bandsettings_place_search">Search a city</string>
