@@ -12,7 +12,7 @@ class BundledApp(val asset: String, val manifest: AppFile)
 
 /**
  * Band apps that come inside the APK. CI builds them first and copies the signed .rpk into the
- * app's assets (see .github/workflows/build.yml); a local build without them simply has none.
+ * app's assets (see .github/workflows/ci.yml); a local build without them simply has none.
  */
 object BundledApps {
     /** Navigate (bandapp/nav). */

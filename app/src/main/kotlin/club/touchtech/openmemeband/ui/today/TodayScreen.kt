@@ -83,6 +83,7 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
     val strip by vm.strip.collectAsStateWithLifecycle()
     val extras by vm.extras.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val showStarNudge by vm.showStarNudge.collectAsStateWithLifecycle()
     LaunchedEffect(day) { vm.setDay(day) }
     LaunchedEffect(connected) { if (connected) health.syncIfStale() }
     val today = LocalDate.now()
@@ -100,6 +101,7 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
                 Spacer14()
                 WeekStrip(strip, day, settings.dailyGoals, live) { health.shiftDay(ChronoUnit.DAYS.between(day, it)) }
                 ConnectionBanner(Modifier.padding(top = 14.dp))
+                if (showStarNudge) StarNudgeCard(onDone = vm::starNudgeDone, modifier = Modifier.padding(top = 14.dp))
             }
         }
         item(key = "days") {

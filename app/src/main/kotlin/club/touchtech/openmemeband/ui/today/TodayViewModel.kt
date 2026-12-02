@@ -17,6 +17,7 @@ import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
+import club.touchtech.openmemeband.starNudge
 import club.touchtech.openmemeband.ui.health.SleepNight
 import java.time.Instant
 import java.time.LocalDate
@@ -72,6 +73,11 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
 
     val link: StateFlow<LinkState> = application.bandManager.link
     private val lastSeen = application.lastSeen.value
+    private val starNudge = application.starNudge
+
+    /** Whether to show the one-time GitHub star card. */
+    val showStarNudge: StateFlow<Boolean> = starNudge.show
+    fun starNudgeDone() = starNudge.done()
 
     /** Live battery while connected, else the last level seen (the app-wide store keeps it across restarts). */
     val battery: StateFlow<Int?> = combine(link, lastSeen) { l, seen -> batteryOf(l, seen) }

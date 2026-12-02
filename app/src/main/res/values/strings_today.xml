@@ -15,6 +15,12 @@
     <string name="today_edit_goals">Edit goals</string>
     <string name="today_reading_at">%1$s, %2$s</string>
 
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">Enjoying OpenMemeBand?</string>
+    <string name="star_nudge_sub">A star on GitHub helps others find it.</string>
+    <string name="star_nudge_action">Star</string>
+    <string name="star_nudge_close">Don’t show again</string>
+
     <!-- Goals -->
     <string name="today_goal_calories">Calories</string>
     <string name="today_goal_sleep">Sleep</string>
