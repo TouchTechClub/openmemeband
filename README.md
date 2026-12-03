@@ -14,18 +14,37 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 - **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, analytics or ads. Only two things go online: weather, which sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com), and the update check, which downloads the latest release's details and APK from GitHub (once a day while the app is open; it can be turned off).
 - **Band apps**: Navigate (turn-by-turn directions on the band) and QR codes, installed from the app.
 
-## Getting started
+## Install
 
-The band must already be paired with Mi Fitness once. OpenMemeBand then needs the band's auth key, which it can read from Mi Fitness's log export; the setup screens walk you through it. After that, Mi Fitness and a Xiaomi account are no longer needed.
+Download `openmemeband-<version>.apk` from the [latest release](../../releases/latest) and open it on your phone.
 
-APKs are on the [Releases](../../releases) page, in two channels:
+### If Android says "App blocked to protect your device"
+
+On many phones, Google Play Protect blocks apps opened from a browser, a messaging app or a file manager when they ask to read notifications, which OpenMemeBand needs in order to forward them to the band. The app isn't flagged as harmful, but the dialog has no way past it. Two ways around it:
+
+- **Pause Play Protect for the install.** Open the Play Store, tap your profile picture → **Play Protect** → the settings icon, turn off **Scan apps with Play Protect**, install the APK, then turn it back on.
+- **Install over adb** from a computer: `adb install openmemeband-<version>.apk`.
+
+Updates are installed by the app itself, so this only comes up the first time.
+
+### Stable and nightly
 
 - **Stable**: the [latest release](../../releases/latest).
 - **Nightly**: the [nightly pre-release](../../releases/tag/nightly), rebuilt from every change on `main`. It may have bugs.
 
 Both are the same app, so install either one and switch any time in Settings → Updates; your data and settings stay. Switching to Nightly updates straight away. Switching back to Stable keeps the nightly you have until the next release, because Android can't go back to an older version without erasing the app's data.
 
+### Updates
+
 The app updates itself: Settings → Updates checks GitHub, downloads the new APK, checks it and opens Android's install prompt. The first time, Android asks you to allow the app to install updates.
+
+## Set up
+
+1. Pair the band with Mi Fitness once, if you haven't already.
+2. Install OpenMemeBand and follow its setup screens. It needs the band's auth key, which it reads from Mi Fitness's log export; the screens walk you through it.
+3. After that, Mi Fitness and a Xiaomi account are no longer needed. Only one app can be connected to the band at a time, so close or uninstall Mi Fitness once OpenMemeBand is connected.
+
+To move to a new phone or reinstall, use Settings → Data → **Back up** and **Restore**. The band isn't part of a backup, so set it up again afterwards.
 
 ## Docs
 
