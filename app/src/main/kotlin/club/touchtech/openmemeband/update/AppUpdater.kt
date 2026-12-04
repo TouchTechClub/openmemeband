@@ -32,7 +32,14 @@ import org.json.JSONObject
 enum class UpdateChannel { STABLE, NIGHTLY }
 
 /** One build on the channel, from its release's update.json. */
-data class UpdateInfo(val versionCode: Long, val versionName: String, val url: String, val sha256: String, val size: Long)
+data class UpdateInfo(
+    val versionCode: Long,
+    val versionName: String,
+    val url: String,
+    val sha256: String,
+    val size: Long,
+    val changelog: String? = null,
+)
 
 enum class UpdateError { CHECK_FAILED, DOWNLOAD_FAILED, BAD_FILE, INSTALL_FAILED }
 
@@ -370,6 +377,7 @@ class AppUpdater(private val context: Context) {
                 url = j.getString("url"),
                 sha256 = j.getString("sha256"),
                 size = j.optLong("size", 0L),
+                changelog = j.optString("changelog", "").trim().ifEmpty { null },
             )
             // Only this repository's release files.
             require(info.url.startsWith(ASSET_PREFIX) && ".." !in info.url) { "unexpected URL" }
@@ -383,6 +391,7 @@ class AppUpdater(private val context: Context) {
             .put("url", url)
             .put("sha256", sha256)
             .put("size", size)
+            .apply { if (changelog != null) put("changelog", changelog) }
             .toString()
     }
 }

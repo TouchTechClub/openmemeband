@@ -202,9 +202,7 @@
     <string name="h_average">Average</string>
     <string name="h_range">Range</string>
     <string name="h_lowest">Lowest</string>
-    <string name="h_stress_energy">Stress and body energy</string>
     <string name="h_stress">Stress</string>
-    <string name="h_body_energy">Body energy</string>
     <string name="h_manual">Measured on the band</string>
     <string name="h_skin_temp">Skin temperature</string>
     <string name="h_bp">Blood pressure</string>

@@ -16,7 +16,7 @@ android {
         targetSdk = 37
         // CI numbers nightly and stable builds alike by commit count, so either channel updates the other.
         versionCode = System.getenv("OMB_VERSION_CODE")?.toIntOrNull() ?: 63
-        versionName = "0.0.21"
+        versionName = "0.0.22-alpha1"
         // The channel a CI build is published on, "stable" or "nightly" (see .github/workflows). It is
         // the updater's starting channel; empty (local and pull-request builds) turns the updater off.
         val channel = System.getenv("OMB_UPDATE_CHANNEL").orEmpty().filter { it in 'a'..'z' }

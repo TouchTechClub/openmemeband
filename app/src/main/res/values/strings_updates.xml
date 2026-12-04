@@ -30,9 +30,16 @@
     <string name="upd_note_nightly">Nightly gets a build of every change as soon as it’s made. It may have bugs.</string>
     <string name="upd_note_switch">Your data and settings stay when you switch. Moving back from Nightly to Stable waits for the next release, because Android can’t go back to an older version without erasing the app’s data.</string>
 
-    <!-- Today: update card -->
+    <!-- Today: update card & prompt dialog -->
     <string name="upd_card_title">Update available</string>
+    <string name="upd_dialog_ready">Ready to install</string>
     <string name="upd_card_close">Hide until the next version</string>
+    <string name="upd_whats_new">What’s new</string>
+    <string name="upd_no_changelog">Bug fixes and improvements.</string>
+    <string name="upd_download_install">Download &amp; install</string>
+    <string name="upd_later">Later</string>
+    <string name="upd_close">Close</string>
+    <string name="upd_size_mb">%1$s MB</string>
 
     <!-- Install permission -->
     <string name="upd_perm_eyebrow">Needed to update</string>

@@ -19,16 +19,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
@@ -192,20 +190,16 @@ internal fun PickDateDialog(initial: LocalDate, onPick: (LocalDate) -> Unit, onD
     ) { DatePicker(state = state) }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PickTimeDialog(initial: LocalTime, is24: Boolean, onPick: (LocalTime) -> Unit, onDismiss: () -> Unit) {
-    val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = is24)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Omb.colors.surface,
-        text = { TimePicker(state = state) },
-        confirmButton = {
-            PillButton(stringResource(R.string.ok), {
-                onPick(LocalTime.of(state.hour, state.minute))
-                onDismiss()
-            }, style = PillStyle.TEXT)
+    OmbTimePickerDialog(
+        hour = initial.hour,
+        minute = initial.minute,
+        is24Hour = is24,
+        onPick = { h, m ->
+            onPick(LocalTime.of(h, m))
+            onDismiss()
         },
-        dismissButton = { PillButton(stringResource(R.string.cancel), onDismiss, style = PillStyle.TEXT) },
+        onDismiss = onDismiss,
     )
 }

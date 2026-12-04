@@ -53,7 +53,7 @@ fun HealthTiles(d: DayData, extras: DayExtras?, live: RealtimeStats?, isToday: B
     StepsTile(d, if (isToday) live else null, isToday, vm.target(GoalKind.STANDING))
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         HeartTile(d, if (isToday) live?.heartRate else null, isToday, connected, Modifier.weight(1f))
-        EnergyTile(d, Modifier.weight(1f))
+        StressTile(d, Modifier.weight(1f))
     }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         SleepTile(extras?.night, extras?.nightScore, Modifier.weight(1f))
@@ -172,24 +172,30 @@ fun stressLevel(value: Int): String = stringResource(
 )
 
 @Composable
-private fun EnergyTile(d: DayData, modifier: Modifier) {
+private fun StressTile(d: DayData, modifier: Modifier) {
     val c = Omb.colors
     val navigator = nav
-    Tile(c.sunContainer, corners(32.dp, 32.dp, 32.dp, 64.dp), modifier, end = true, onClick = { navigator.push(Route.MetricDetail(Metric.STRESS_ENERGY)) }) {
+    val avg = d.avgStress
+    val last = d.stress.lastOrNull()?.second
+    val value = avg ?: last
+    Tile(c.sunContainer, corners(32.dp, 32.dp, 32.dp, 64.dp), modifier, end = true, onClick = { navigator.push(Route.MetricDetail(Metric.STRESS)) }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TileChevron(c.onSunContainer)
             Spacer(Modifier.weight(1f))
-            TileTitle(R.drawable.ic_bolt, stringResource(R.string.h_body_energy), c.onSunContainer)
+            TileTitle(R.drawable.ic_bolt, stringResource(R.string.h_stress), c.onSunContainer)
         }
-        Text(d.bodyEnergy.lastOrNull()?.second?.toString() ?: "—", style = OmbType.figureL, color = c.onSunContainer)
-        Sparkline(d.bodyEnergy, c.onSunContainer, stringResource(R.string.h_body_energy))
+        Text(value?.toString() ?: "—", style = OmbType.figureL, color = c.onSunContainer)
+        Sparkline(d.stress, c.onSunContainer, stringResource(R.string.h_stress))
         Spacer(Modifier.weight(1f))
-        val stress = d.avgStress
-        Text(
-            if (stress != null) stringResource(R.string.today_stress_meta, stress, stressLevel(stress)) else stringResource(R.string.today_no_readings),
-            style = Omb.text.meta,
-            color = c.onSunContainer,
-        )
+        val min = d.stress.minOfOrNull { it.second }
+        val max = d.stress.maxOfOrNull { it.second }
+        val meta = when {
+            value != null && min != null && max != null && min != max ->
+                stringResource(R.string.today_stress_range_meta, stressLevel(value).replaceFirstChar { it.titlecase() }, min, max)
+            value != null -> stressLevel(value).replaceFirstChar { it.titlecase() }
+            else -> stringResource(R.string.today_no_readings)
+        }
+        Text(meta, style = Omb.text.meta, color = c.onSunContainer)
     }
 }
 

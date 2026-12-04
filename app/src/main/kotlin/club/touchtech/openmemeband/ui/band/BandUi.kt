@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
@@ -56,6 +55,7 @@ import club.touchtech.openmemeband.ui.LocalSnackbar
 import club.touchtech.openmemeband.ui.components.BandCard
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
+import club.touchtech.openmemeband.ui.components.OmbDialog
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
@@ -82,11 +82,8 @@ internal object BandType {
     /** The hour and minute boxes of the alarm editor: 64. */
     val editorTime = Omb.text.figureXL.copy(fontSize = 64.sp, lineHeight = 1.2.em, letterSpacing = 0.sp)
 
-    /** List titles such as "On your band": 18 / 800. */
-    val listTitle = Omb.text.cardTitle.copy(fontSize = 18.sp)
-
-    /** Sheet titles: 24 / 800. */
-    val sheetTitle = Omb.text.sheetTitle.copy(fontSize = 24.sp, letterSpacing = 0.sp)
+    /** Sheet titles: shared scale (26 / 800). */
+    val sheetTitle = Omb.text.sheetTitle
 }
 
 // ------------------------------------------------------------------ Messages
@@ -306,13 +303,13 @@ internal fun SheetActions(onDelete: (() -> Unit)?, onCancel: () -> Unit, onSave:
 /** "Delete this alarm?" and friends. */
 @Composable
 internal fun ConfirmDialog(question: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Omb.colors.surface,
-        text = { Text(question, style = Omb.text.body, color = Omb.colors.text) },
+    OmbDialog(
+        onDismiss = onDismiss,
         confirmButton = { PillButton(confirm, onConfirm, style = PillStyle.TEXT, content = Omb.colors.onRoseContainer) },
         dismissButton = { PillButton(stringResource(R.string.cancel), onDismiss, style = PillStyle.TEXT) },
-    )
+    ) {
+        Text(question, style = Omb.text.body, color = Omb.colors.text)
+    }
 }
 
 /** A small rounded chip with an icon (Smart wake, Built in). */

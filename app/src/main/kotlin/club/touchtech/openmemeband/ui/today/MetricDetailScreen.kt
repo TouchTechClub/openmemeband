@@ -130,7 +130,7 @@ fun MetricDetailScreen(
         when (metric) {
             Metric.STEPS -> R.string.h_steps
             Metric.HEART_RATE -> R.string.h_heart_rate
-            Metric.STRESS_ENERGY -> R.string.today_stress_energy
+            Metric.STRESS -> R.string.h_stress
             Metric.SPO2 -> R.string.today_blood_oxygen
             Metric.CALORIES -> R.string.today_calories
         },
@@ -188,7 +188,7 @@ fun MetricDetailScreen(
                         when (metric) {
                             Metric.STEPS -> stepsDetail(ctx)
                             Metric.HEART_RATE -> heartDetail(ctx)
-                            Metric.STRESS_ENERGY -> stressDetail(ctx)
+                            Metric.STRESS -> stressDetail(ctx)
                             Metric.SPO2 -> spo2Detail(ctx)
                             Metric.CALORIES -> caloriesDetail(ctx, onEditGoals = { editing = true })
                         }
@@ -203,7 +203,7 @@ fun MetricDetailScreen(
                         when (metric) {
                             Metric.STEPS -> stepsPeriod(x)
                             Metric.HEART_RATE -> heartPeriod(x)
-                            Metric.STRESS_ENERGY -> stressPeriod(x)
+                            Metric.STRESS -> stressPeriod(x)
                             Metric.SPO2 -> spo2Period(x)
                             Metric.CALORIES -> caloriesPeriod(x)
                         }
@@ -238,7 +238,7 @@ private fun periodSubtitle(metric: Metric, period: Period, start: LocalDate, con
             val what = when (metric) {
                 Metric.STEPS -> if (isToday) stringResource(R.string.today_sub_steps_live) else null
                 Metric.HEART_RATE -> if (isToday && connected) stringResource(R.string.today_sub_heart_live) else null
-                Metric.STRESS_ENERGY -> stringResource(R.string.today_sub_stress)
+                Metric.STRESS -> stringResource(R.string.today_sub_stress)
                 Metric.SPO2 -> stringResource(R.string.today_spo2)
                 Metric.CALORIES -> stringResource(R.string.today_sub_calories)
             }
@@ -427,11 +427,11 @@ private fun LivePill() {
 }
 
 @Composable
-internal fun HeroStat(label: String, value: String?, modifier: Modifier) {
+internal fun HeroStat(label: String, value: String?, modifier: Modifier, color: Color = Omb.colors.onRoseContainer) {
     val c = Omb.colors
     Column(modifier.fillMaxHeight().clip(RoundedCornerShape(18.dp)).background(c.surface.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 10.dp)) {
-        Text(label, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.onRoseContainer, maxLines = 1)
-        Text(value ?: "—", style = OmbType.figureM, color = c.onRoseContainer, maxLines = 1)
+        Text(label, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = color, maxLines = 1)
+        Text(value ?: "—", style = OmbType.figureM, color = color, maxLines = 1)
     }
 }
 
@@ -510,7 +510,7 @@ private fun heartSettingsLine(s: HeartRateSettings?): String {
     return stringResource(R.string.today_sub, every, alerts)
 }
 
-// ------------------------------------------------------------------ Stress and energy
+// ------------------------------------------------------------------ Stress
 
 internal enum class StressBand(val label: Int) {
     RELAXED(R.string.today_stress_relaxed_cap),
@@ -540,31 +540,34 @@ internal fun StressBand.color(): Color = when (this) {
 private fun LazyListScope.stressDetail(x: DetailContext) {
     val d = x.d
     val spot = d.manual.lastOrNull { it.kind == ManualKind.STRESS }
-    if (d.stress.isEmpty() && d.bodyEnergy.isEmpty() && spot == null) {
+    if (d.stress.isEmpty() && d.avgStress == null && spot == null) {
         item(key = "empty") { NoDataCard() }
     } else {
-        item(key = "heroes") {
+        item(key = "hero") {
             val c = Omb.colors
-            val clock = rememberClock()
-            val energy = d.bodyEnergy.lastOrNull()
-            val peak = d.bodyEnergy.maxByOrNull { it.second }
-            val stress = d.avgStress
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HeroTile(
-                    c.sunContainer, c.onSunContainer, R.drawable.ic_bolt, stringResource(R.string.h_body_energy),
-                    energy?.second?.toString() ?: "—",
-                    peak?.let { stringResource(R.string.today_energy_meta, it.second, clock.ofDay(d.date, it.first)) } ?: stringResource(R.string.today_no_readings),
-                    end = false, modifier = Modifier.weight(1f).fillMaxHeight(),
+            val avg = d.avgStress
+            val latest = d.stress.lastOrNull()?.second ?: spot?.value
+            val min = d.stress.minOfOrNull { it.second }
+            val max = d.stress.maxOfOrNull { it.second }
+            val headline = avg ?: latest
+            Column(
+                Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.sunContainer).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                FigureOf(
+                    headline?.toString() ?: "—",
+                    headline?.let { stressLevel(it) } ?: stringResource(R.string.h_stress),
+                    c.onSunContainer,
+                    size = 64,
                 )
-                HeroTile(
-                    c.mintContainer, c.onMintContainer, R.drawable.ic_self_improvement, stringResource(R.string.h_stress),
-                    stress?.toString() ?: "—",
-                    stress?.let { stringResource(R.string.today_stress_avg_meta, stressLevel(it)) } ?: stringResource(R.string.today_no_readings),
-                    end = true, modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HeroStat(stringResource(R.string.today_stress_latest), latest?.toString(), Modifier.weight(1f), color = c.onSunContainer)
+                    HeroStat(stringResource(R.string.h_lowest), min?.toString(), Modifier.weight(1f), color = c.onSunContainer)
+                    HeroStat(stringResource(R.string.today_stress_highest), max?.toString(), Modifier.weight(1f), color = c.onSunContainer)
+                }
             }
         }
-        if (d.stress.isNotEmpty() || d.bodyEnergy.isNotEmpty()) item(key = "chart") { StressChartCard(d) }
+        if (d.stress.isNotEmpty()) item(key = "chart") { StressChartCard(d) }
         if (d.stress.isNotEmpty()) item(key = "zones") { ZonesCard(d.stress.map { it.second }) }
         if (spot != null) {
             item(key = "spot") {
@@ -610,13 +613,13 @@ internal fun HeroTile(bg: Color, fg: Color, icon: Int, label: String, value: Str
 @Composable
 private fun StressChartCard(d: DayData) {
     val c = Omb.colors
+    val clock = rememberClock()
+    val peak = d.stress.maxByOrNull { it.second }
     DetailCard {
-        CardHeader(stringResource(R.string.today_through_day)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                LegendItem(c.onSunContainer, stringResource(R.string.today_energy), line = true)
-                LegendItem(c.onRoseContainer, stringResource(R.string.h_stress), line = true)
-            }
-        }
+        CardHeader(
+            stringResource(R.string.today_through_day),
+            peak?.let { stringResource(R.string.today_max_at, it.second, clock.ofDay(d.date, it.first)) },
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.height(140.dp).width(26.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 listOf("100", "50", "0").forEach { Text(it, style = Omb.text.meta, color = c.textSecondary) }
@@ -624,11 +627,8 @@ private fun StressChartCard(d: DayData) {
             Column(Modifier.weight(1f)) {
                 ChartWithAxis(c.textSecondary) {
                     DayLine(
-                        listOf(
-                            LineSeries(d.bodyEnergy, c.onSunContainer, width = 3.dp),
-                            LineSeries(d.stress, c.onRoseContainer, dashed = true),
-                        ),
-                        0f, 100f, 140.dp, stringResource(R.string.h_stress_energy),
+                        listOf(LineSeries(d.stress, c.onSunContainer, width = 3.dp, fill = c.sunContainer.copy(alpha = 0.7f))),
+                        0f, 100f, 140.dp, stringResource(R.string.h_stress),
                         grid = c.textSecondary.copy(alpha = 0.2f),
                     )
                 }

@@ -35,13 +35,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -73,6 +68,7 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.BandNotificationListener
 import club.touchtech.openmemeband.protocol.features.CalendarSync
 import club.touchtech.openmemeband.ui.components.OmbSheet
+import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PermissionSpec
 import club.touchtech.openmemeband.ui.components.PillButton
@@ -285,18 +281,13 @@ fun TimeField(label: String, time: String, modifier: Modifier = Modifier, enable
 }
 
 /** A Material time picker in a dialog; [minute] is minutes after midnight. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimePickerDialog(minute: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val state = rememberTimePickerState(minute / 60 % 24, minute % 60, is24Hour = DateFormat.is24HourFormat(context))
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Omb.colors.surface,
-        title = { Text(stringResource(R.string.set_pick_time), style = Omb.text.cardTitle, color = Omb.colors.text) },
-        text = { TimePicker(state = state) },
-        confirmButton = { TextButton(onClick = { onPick(state.hour * 60 + state.minute) }) { Text(stringResource(R.string.ok), style = Omb.text.chip) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), style = Omb.text.chip) } },
+    OmbTimePickerDialog(
+        hour = minute / 60 % 24,
+        minute = minute % 60,
+        onPick = { h, m -> onPick(h * 60 + m) },
+        onDismiss = onDismiss,
     )
 }
 

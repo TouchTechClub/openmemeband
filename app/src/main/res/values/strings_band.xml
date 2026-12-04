@@ -60,8 +60,8 @@
     <string name="band_music_off">music off</string>
 
     <plurals name="band_alarms_on">
-        <item quantity="one">%d alarm on</item>
-        <item quantity="other">%d alarms on</item>
+        <item quantity="one">%d&#160;alarm&#160;on</item>
+        <item quantity="other">%d&#160;alarms&#160;on</item>
     </plurals>
     <plurals name="band_faces">
         <item quantity="one">%d face</item>

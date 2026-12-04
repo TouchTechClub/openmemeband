@@ -7,7 +7,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
-import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,12 +25,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,6 +59,7 @@ import club.touchtech.openmemeband.ui.components.BandStateRow
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSwitch
+import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.nearbyPermissionSpec
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
@@ -215,7 +211,6 @@ internal fun <T> ChoicePills(options: List<Pair<T, String>>, selected: T, enable
 }
 
 /** A "From 09:00" row that opens the time picker. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TimePickRow(label: String, time: DayTime, enabled: Boolean = true, onChange: (DayTime) -> Unit) {
     var picking by remember { mutableStateOf(false) }
@@ -232,33 +227,15 @@ internal fun TimePickRow(label: String, time: DayTime, enabled: Boolean = true, 
         Text(formatDayTime(time), style = Omb.text.figureS, color = Omb.colors.primary.copy(alpha = alpha))
     }
     if (picking) {
-        val context = LocalContext.current
-        val state = rememberTimePickerState(time.hour, time.minute, is24Hour = DateFormat.is24HourFormat(context))
-        AlertDialog(
-            onDismissRequest = { picking = false },
-            containerColor = Omb.colors.surface,
-            title = { Text(stringResource(R.string.set_pick_time), style = Omb.text.cardTitle, color = Omb.colors.text) },
-            text = { TimePicker(state = state) },
-            confirmButton = {
-                Text(
-                    stringResource(R.string.ok),
-                    style = Omb.text.button,
-                    color = Omb.colors.primary,
-                    modifier = Modifier.clip(CircleShape).clickable {
-                        picking = false
-                        val picked = DayTime(state.hour, state.minute)
-                        if (picked != time) onChange(picked)
-                    }.padding(horizontal = 14.dp, vertical = 10.dp),
-                )
+        OmbTimePickerDialog(
+            hour = time.hour,
+            minute = time.minute,
+            onPick = { h, m ->
+                picking = false
+                val picked = DayTime(h, m)
+                if (picked != time) onChange(picked)
             },
-            dismissButton = {
-                Text(
-                    stringResource(R.string.cancel),
-                    style = Omb.text.button,
-                    color = Omb.colors.primary,
-                    modifier = Modifier.clip(CircleShape).clickable { picking = false }.padding(horizontal = 14.dp, vertical = 10.dp),
-                )
-            },
+            onDismiss = { picking = false },
         )
     }
 }

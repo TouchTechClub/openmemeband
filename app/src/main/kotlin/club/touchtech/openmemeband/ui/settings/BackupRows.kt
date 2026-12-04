@@ -98,7 +98,7 @@ internal fun RestoreRow() {
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PillButton(stringResource(R.string.restore_confirm_button), { AppBackup.confirmAndRestart(context) }, Modifier.fillMaxWidth(), large = true)
-                PillButton(stringResource(R.string.perm_not_now), cancel, Modifier.fillMaxWidth(), style = PillStyle.TEXT, large = true)
+                PillButton(stringResource(R.string.perm_not_now), cancel, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
             }
         }
     }

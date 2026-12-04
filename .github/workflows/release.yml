@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the versionCode is the commit count
+          fetch-tags: true
 
       - name: Version
         id: version
@@ -86,10 +87,19 @@ jobs:
           fi
           name="openmemeband-${VERSION}.apk"
           cp "$apk" "$name"
+          prev=$(git tag --list 'v*' --sort=-v:refname | awk -v cur="$TAG" '$0 != cur && !found { print; found = 1 }')
+          changelog=""
+          if [ -n "$prev" ] && git merge-base --is-ancestor "$prev" HEAD 2>/dev/null; then
+            changelog=$(git log -n 30 --no-merges --pretty=format:'• %s' "${prev}..HEAD")
+          fi
+          if [ -z "$changelog" ]; then
+            changelog=$(git log -n 20 --no-merges --pretty=format:'• %s')
+          fi
           jq -n --arg name "$VERSION" --argjson code "$code" \
             --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${name}" \
             --arg sha "$(sha256sum "$name" | cut -d' ' -f1)" --argjson size "$(stat -c %s "$name")" \
-            '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size}' > update.json
+            --arg changelog "$changelog" \
+            '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size, changelog: $changelog}' > update.json
           cat update.json
           echo "name=$name" >> "$GITHUB_OUTPUT"
 

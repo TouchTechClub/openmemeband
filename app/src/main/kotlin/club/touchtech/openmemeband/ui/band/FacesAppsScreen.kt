@@ -258,8 +258,8 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
 @Composable
 private fun ListHeading(title: String, count: String?) {
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = Omb.text.cardTitle.copy(fontSize = 20.sp), color = Omb.colors.text, modifier = Modifier.weight(1f))
-        if (count != null) Text(count, style = Omb.text.rowSub, color = Omb.colors.textSecondary)
+        Text(title.uppercase(), style = Omb.text.eyebrow, color = Omb.colors.primary, modifier = Modifier.weight(1f))
+        if (count != null) Text(count, style = Omb.text.meta, color = Omb.colors.textSecondary)
     }
 }
 

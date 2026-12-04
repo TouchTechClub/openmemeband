@@ -131,7 +131,7 @@ fun WorkoutsTab(health: HealthViewModel = viewModel(), vm: WorkoutsViewModel = v
 
     if (picking) {
         OmbSheet(onDismiss = { picking = false }) {
-            Text(stringResource(R.string.workouts_filter_title), style = Omb.text.barTitle, color = Omb.colors.text)
+            Text(stringResource(R.string.workouts_filter_title), style = Omb.text.sheetTitle, color = Omb.colors.text)
             RowGroup {
                 row {
                     TypeOption(stringResource(R.string.workouts_filter_all), null, selected = active == null) {

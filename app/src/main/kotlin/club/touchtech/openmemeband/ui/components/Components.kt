@@ -197,13 +197,19 @@ class RowGroupScope internal constructor() {
     }
 }
 
-/** A rounded group of rows on the container colour (the designs' "Section Group"). */
+/** A rounded group of rows on [container] colour (the designs' "Section Group"). */
 @Composable
-fun RowGroup(modifier: Modifier = Modifier, build: RowGroupScope.() -> Unit) {
+fun RowGroup(
+    modifier: Modifier = Modifier,
+    container: Color = Omb.colors.surfaceContainer,
+    divider: Color = Omb.colors.surface,
+    shape: Shape = OmbShapes.group,
+    build: RowGroupScope.() -> Unit,
+) {
     val scope = RowGroupScope().apply(build)
-    Column(modifier.fillMaxWidth().clip(OmbShapes.group).background(Omb.colors.surfaceContainer)) {
+    Column(modifier.fillMaxWidth().clip(shape).background(container)) {
         scope.rows.forEachIndexed { i, row ->
-            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Omb.colors.surface))
+            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
             row()
         }
     }

@@ -36,6 +36,7 @@ import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.WorkoutList
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.ListRow
+import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSwitch
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
@@ -227,6 +228,9 @@ private fun AppMenuEditor(
             move = { rows, from, to -> moveApp(menu, rows, from, to) },
             onChange = { rows -> current()?.let { onChange(draftOf(rows, it)) } },
             scroll = reorder,
+            container = Omb.colors.surface,
+            divider = Omb.colors.surfaceContainer,
+            shape = OmbShapes.inner,
         ) { row, r ->
             when (row) {
                 MenuRow.RareLabel -> SectionTitle(stringResource(R.string.bandsettings_layout_rare), Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
@@ -249,7 +253,7 @@ private fun AppMenuEditor(
         if (hidden.isEmpty()) {
             Footnote(stringResource(R.string.bandsettings_layout_none))
         } else {
-            RowGroup {
+            RowGroup(container = Omb.colors.surface, divider = Omb.colors.surfaceContainer, shape = OmbShapes.inner) {
                 hidden.forEach { (index, _) ->
                     row {
                         val item = menu.items[index]
@@ -297,6 +301,9 @@ private fun WorkoutEditor(list: WorkoutList, shown: List<Int>, reorder: ReorderS
             move = { order, from, to -> order.toMutableList().apply { add(to, removeAt(from)) } },
             onChange = onChange,
             scroll = reorder,
+            container = Omb.colors.surface,
+            divider = Omb.colors.surfaceContainer,
+            shape = OmbShapes.inner,
         ) { index, r ->
             val name = names.getValue(index)
             ListRow(
@@ -312,7 +319,7 @@ private fun WorkoutEditor(list: WorkoutList, shown: List<Int>, reorder: ReorderS
         if (rest.isEmpty()) {
             Footnote(stringResource(R.string.bandsettings_layout_none))
         } else {
-            RowGroup {
+            RowGroup(container = Omb.colors.surface, divider = Omb.colors.surfaceContainer, shape = OmbShapes.inner) {
                 rest.forEach { item ->
                     row {
                         ListRow(

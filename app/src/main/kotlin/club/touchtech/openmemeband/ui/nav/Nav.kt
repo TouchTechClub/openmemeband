@@ -12,7 +12,7 @@ import androidx.lifecycle.ViewModel
 enum class Tab { TODAY, TRENDS, WORKOUTS, BAND }
 
 /** What a metric detail screen shows. */
-enum class Metric { STEPS, HEART_RATE, STRESS_ENERGY, SPO2, CALORIES }
+enum class Metric { STEPS, HEART_RATE, STRESS, SPO2, CALORIES }
 
 /** The band-side health settings and other Settings sub-pages. */
 enum class SettingsPage {

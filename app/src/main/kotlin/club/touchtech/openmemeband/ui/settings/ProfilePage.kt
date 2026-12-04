@@ -37,6 +37,7 @@ import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
+import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.nav
@@ -101,14 +102,11 @@ internal fun ProfilePage(features: FeaturesViewModel = viewModel()) {
         if (p != null) {
             item { SectionTitle(stringResource(R.string.settings_profile_band_goals)) }
             item {
-                Column(Modifier.fillMaxWidth().clip(OmbShapes.group).background(Omb.colors.surfaceContainer)) {
-                    ValueRow(stringResource(R.string.prof_steps), "%,d".format(p.goalSteps))
-                    InnerDivider()
-                    ValueRow(stringResource(R.string.prof_calories), p.goalCalories.toString())
-                    InnerDivider()
-                    ValueRow(stringResource(R.string.prof_standing), p.goalStandingHours.toString())
-                    InnerDivider()
-                    ValueRow(stringResource(R.string.prof_moving), p.goalMovingMinutes.toString())
+                RowGroup {
+                    row { ValueRow(stringResource(R.string.prof_steps), "%,d".format(p.goalSteps)) }
+                    row { ValueRow(stringResource(R.string.prof_calories), p.goalCalories.toString()) }
+                    row { ValueRow(stringResource(R.string.prof_standing), p.goalStandingHours.toString()) }
+                    row { ValueRow(stringResource(R.string.prof_moving), p.goalMovingMinutes.toString()) }
                 }
             }
         }

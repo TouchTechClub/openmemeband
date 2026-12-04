@@ -16,6 +16,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,10 +34,13 @@ import club.touchtech.openmemeband.health.ReadinessDay
 import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Readiness
+import club.touchtech.openmemeband.ui.components.InfoButton
 import club.touchtech.openmemeband.ui.components.InfoChip
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.theme.OmbType
+import club.touchtech.openmemeband.ui.trends.MetricInfo
+import club.touchtech.openmemeband.ui.trends.MetricInfoDialog
 import kotlin.math.roundToInt
 
 /**
@@ -46,19 +53,24 @@ import kotlin.math.roundToInt
 fun ReadinessCard(r: ReadinessDay) {
     val c = Omb.colors
     val score = r.score
+    val title = stringResource(R.string.readiness_title)
+    var showInfo by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.surfaceContainer).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(painterResource(R.drawable.ic_self_improvement), null, Modifier.size(18.dp), tint = c.primary)
-                    Text(stringResource(R.string.readiness_title), style = Omb.text.tileLabel, color = c.text)
+                    Text(title, style = Omb.text.tileLabel, color = c.text)
                 }
                 if (score != null) Text(score.value.toString(), style = OmbType.figureXL, color = c.text)
             }
-            if (score != null) ReadinessLevelChip(score.level)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (score != null) ReadinessLevelChip(score.level)
+                InfoButton(stringResource(R.string.info_about, title), c.textSecondary, onClick = { showInfo = true })
+            }
         }
         if (score == null) {
             val text = if (r.hrvBaseline == null) {
@@ -75,11 +87,12 @@ fun ReadinessCard(r: ReadinessDay) {
                 score.parts.forEach { part ->
                     val text = chipText(r, part.factor)
                     val low = part.score < Readiness.LOW_PART
-                    if (text != null) InfoChip(text, container = if (low) c.roseContainer else c.surface, content = if (low) c.onRoseContainer else c.text)
+                    if (text != null) InfoChip(text, container = if (low) c.sunContainer else c.surface, content = if (low) c.onSunContainer else c.text)
                 }
             }
         }
     }
+    if (showInfo) MetricInfoDialog(MetricInfo.READINESS) { showInfo = false }
 }
 
 @Composable
@@ -120,25 +133,25 @@ internal fun readinessReason(reason: Readiness.Factor?): String = stringResource
     },
 )
 
-/** A level's colour for charts: primary when ready, faded when steady, rose to take it easy. */
+/** A level's colour for charts: primary when high, faded when typical, warm neutral when lower. */
 @Composable
 internal fun readinessColor(level: Readiness.Level): Color {
     val c = Omb.colors
     return when (level) {
         Readiness.Level.READY -> c.primary
         Readiness.Level.STEADY -> c.primary.copy(alpha = 0.55f)
-        Readiness.Level.TAKE_IT_EASY -> c.onRoseContainer
+        Readiness.Level.TAKE_IT_EASY -> c.onSunContainer.copy(alpha = 0.7f)
     }
 }
 
-/** "Ready" / "Steady" / "Take it easy" as a pill, in mint, primary or rose. */
+/** "High" / "Typical" / "Lower" as a calm pill, in mint, primary or sun. */
 @Composable
 internal fun ReadinessLevelChip(level: Readiness.Level) {
     val c = Omb.colors
     val (label, container, content) = when (level) {
         Readiness.Level.READY -> Triple(R.string.readiness_ready, c.mintContainer, c.onMintContainer)
         Readiness.Level.STEADY -> Triple(R.string.readiness_steady, c.primaryContainer, c.onPrimaryContainer)
-        Readiness.Level.TAKE_IT_EASY -> Triple(R.string.readiness_take_it_easy, c.roseContainer, c.onRoseContainer)
+        Readiness.Level.TAKE_IT_EASY -> Triple(R.string.readiness_take_it_easy, c.sunContainer, c.onSunContainer)
     }
     Box(Modifier.height(28.dp).clip(CircleShape).background(container).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
         Text(stringResource(label), style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold), color = content, maxLines = 1)

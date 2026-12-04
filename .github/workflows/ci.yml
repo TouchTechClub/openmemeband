@@ -18,9 +18,10 @@ permissions:
 # runners. Signing keys reach only pushes to main; every pull request is built with throwaway debug
 # keys, and only the publish job, which runs on main, can write.
 #
-# Every push to main is a nightly build: the same app as a stable release (release key, same
-# package), numbered by commit count, and published to the rolling "nightly" pre-release with an
-# update.json the app's updater reads. Pull requests build a separate debug app instead.
+# Pushes to main with app/code commits since the last nightly build a release APK (same app as a
+# stable release, release key, numbered by commit count) and publish it to the rolling "nightly"
+# pre-release with an update.json (including a changelog) the app's updater reads. Docs-only pushes
+# and pull requests build a debug APK without publishing a new nightly.
 
 jobs:
   lint:
@@ -58,26 +59,51 @@ jobs:
     outputs:
       build: ${{ steps.apk.outputs.build }}
       apk: ${{ steps.apk.outputs.name }}
+      publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the build number is the commit count
+          fetch-tags: true
+
+      - name: Decide whether to publish nightly
+        id: plan
+        env:
+          ON_MAIN: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: |
+          publish=false
+          if [ "$ON_MAIN" = "true" ]; then
+            prev=$(git rev-parse --verify refs/tags/nightly 2>/dev/null || true)
+            if [ -z "$prev" ]; then
+              publish=true
+            elif [ "$prev" != "$GITHUB_SHA" ]; then
+              # Only cut a nightly when app, protocol, band-app or build files actually changed.
+              if git diff --quiet "$prev" HEAD -- app protocol bandapp gradle build.gradle.kts settings.gradle.kts gradle.properties .github/actions/band-apps; then
+                echo "No app or build changes since nightly ($prev); skipping nightly publish."
+              else
+                publish=true
+              fi
+            else
+              echo "HEAD already matches nightly ($prev); skipping nightly publish."
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/setup
         with:
           node: "true"
 
-      # Project keys only for pushes to main; pull requests use the toolkit's and the runner's debug keys.
+      # Project keys only when publishing a nightly; other runs use the toolkit's and runner's debug keys.
       - uses: ./.github/actions/band-apps
         with:
-          key: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.RPK_SIGN_PRIVATE_PEM || '' }}
-          cert: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.RPK_SIGN_CERT_PEM || '' }}
+          key: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_PRIVATE_PEM || '' }}
+          cert: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_CERT_PEM || '' }}
 
-      # Nightly (push to main): release build, release key, updater on. Pull requests: debug build.
+      # Nightly (push to main with app changes): release build, release key, updater on. Otherwise: debug build.
       - name: Build number, variant and key
         env:
-          NIGHTLY: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-          KEYSTORE_B64: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_KEYSTORE_B64 || '' }}
+          NIGHTLY: ${{ steps.plan.outputs.publish }}
+          KEYSTORE_B64: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_KEYSTORE_B64 || '' }}
         run: |
           build=$(git rev-list --count HEAD)
           echo "OMB_VERSION_CODE=$build" >> "$GITHUB_ENV"
@@ -99,9 +125,9 @@ jobs:
 
       - name: Test and build
         env:
-          OMB_RELEASE_STORE_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_STORE_PASSWORD || '' }}
+          OMB_RELEASE_STORE_PASSWORD: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_STORE_PASSWORD || '' }}
           OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
-          OMB_RELEASE_KEY_PASSWORD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.APK_RELEASE_KEY_PASSWORD || '' }}
+          OMB_RELEASE_KEY_PASSWORD: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_KEY_PASSWORD || '' }}
         run: ./gradlew --no-configuration-cache :protocol:test ":app:assemble${VARIANT^}"
 
       - name: Name the APK and write update.json
@@ -118,10 +144,20 @@ jobs:
           fi
           name="openmemeband-${full}.apk"
           cp "$apk" "$name"
+          # Changelog: recent app-affecting commits since the latest stable tag (or last 10 commits).
+          base=$(git tag --list 'v*' --sort=-v:refname | sed -n '1p')
+          changelog=""
+          if [ -n "$base" ] && git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then
+            changelog=$(git log -n 15 --no-merges --pretty=format:'• %s' "${base}..HEAD" -- app protocol bandapp gradle build.gradle.kts settings.gradle.kts gradle.properties)
+          fi
+          if [ -z "$changelog" ]; then
+            changelog=$(git log -n 10 --no-merges --pretty=format:'• %s')
+          fi
           jq -n --arg name "$full" --argjson code "$OMB_VERSION_CODE" \
             --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/nightly/${name}" \
             --arg sha "$(sha256sum "$name" | cut -d' ' -f1)" --argjson size "$(stat -c %s "$name")" \
-            '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size}' > update.json
+            --arg changelog "$changelog" \
+            '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size, changelog: $changelog}' > update.json
           cat update.json
           echo "build=$OMB_VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "name=$name" >> "$GITHUB_OUTPUT"
@@ -154,7 +190,7 @@ jobs:
   publish:
     name: Publish nightly
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
@@ -184,6 +220,12 @@ jobs:
           gh release view "$tag" --json assets --jq '.assets[].name' | while read -r old; do
             [ -e "out/$old" ] || gh release delete-asset "$tag" "$old" --yes
           done
-          printf 'Build %s from %s: %s\n\nA build of the latest change, which may have bugs. It is the same app as the stable release: to follow nightly builds, pick Nightly in Settings → Updates.\n' \
-            "$BUILD" "${GITHUB_SHA::7}" "${MESSAGE%%$'\n'*}" > notes.md
+          changelog=$(jq -r '.changelog // ""' out/update.json)
+          {
+            printf 'Build %s from %s: %s\n\n' "$BUILD" "${GITHUB_SHA::7}" "${MESSAGE%%$'\n'*}"
+            if [ -n "$changelog" ]; then
+              printf '### Changes\n%s\n\n' "$changelog"
+            fi
+            printf 'A build of the latest change, which may have bugs. It is the same app as the stable release: to follow nightly builds, pick Nightly in Settings → Updates.\n'
+          } > notes.md
           gh release edit "$tag" --prerelease --title "Nightly ${BUILD}" --notes-file notes.md

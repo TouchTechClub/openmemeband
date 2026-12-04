@@ -1,8 +1,8 @@
 package club.touchtech.openmemeband.ui.trends
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,7 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -68,17 +69,23 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
-import club.touchtech.openmemeband.health.SleepScores
+import club.touchtech.openmemeband.protocol.activity.SleepDays
 import club.touchtech.openmemeband.protocol.activity.SleepStage
+import club.touchtech.openmemeband.ui.components.InfoButton
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbTopBar
+import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.Segmented
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.health.SleepNight
-import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
+import club.touchtech.openmemeband.ui.today.Period
+import club.touchtech.openmemeband.ui.today.PeriodArrows
+import club.touchtech.openmemeband.ui.today.dateRange
+import club.touchtech.openmemeband.ui.today.monthName
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -89,15 +96,17 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
- * Sleep, one day per page: the night you woke up from, with that day's naps as small cards under
- * it. Swipe or use the arrows for the days before and after; the "Last night" chip jumps back to
- * the latest. It opens on the latest. A day with naps but no night opens on its first nap.
+ * Sleep: Day, Week and Month views.
+ *
+ * In Day view each page is one wake-up day with the main sleep in focus and any naps or secondary
+ * sleep stretches from that same night/day shown as cards inside it. Week and Month views match
+ * the metric detail screens' period views; tapping any bar or night opens that day in Day view.
  */
 @Composable
-fun SleepScreen() {
+fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
     val health: HealthViewModel = viewModel()
     val features: FeaturesViewModel = viewModel()
-    val nights by health.nights.collectAsStateWithLifecycle()
+    val days by sleepVm.days.collectAsStateWithLifecycle()
     val sync by health.sync.collectAsStateWithLifecycle()
     val settings by features.settings.collectAsStateWithLifecycle()
     val connected = bandConnected()
@@ -105,113 +114,200 @@ fun SleepScreen() {
     val navigator = nav
     val goalHours = settings.dailyGoals.firstOrNull { it.kind == GoalKind.SLEEP }?.target ?: 8
     val title = stringResource(R.string.sleep_title)
-    val subtitle = syncText(sync, lower = false)
+    val syncSubtitle = syncText(sync, lower = false)
+    var period by rememberSaveable { mutableStateOf(Period.DAY) }
+    // The wake-up date shown in Day view (as epochDay); null follows the latest day.
+    var shownDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showHrvInfo by rememberSaveable { mutableStateOf(false) }
+    val today = LocalDate.now()
+    val firstDay = remember { Period.firstDayOfWeek() }
 
     Column(Modifier.fillMaxSize().background(Omb.colors.surface).windowInsetsPadding(WindowInsets.statusBars)) {
-        val all = nights
-        if (all.isNullOrEmpty()) {
-            OmbTopBar(title, onBack = { navigator.back() }, subtitle = subtitle)
-            if (all != null) SleepPage(rememberLazyListState()) { item(key = "empty") { EmptySleep() } }
+        val allDays = days
+        if (allDays.isNullOrEmpty()) {
+            OmbTopBar(title, onBack = { navigator.back() }, subtitle = syncSubtitle)
+            if (allDays != null) SleepPage(rememberLazyListState()) { item(key = "empty") { EmptySleep() } }
             return@Column
         }
-        // Oldest first, so the latest is the last page and older days sit to the left.
-        val days = remember(all) { sleepDays(all) }
-        val pages = remember(days) { days.map { it.main } }
-        val scores = remember(all) {
-            val sessions = all.map { it.session }
-            all.associate { it.session.start to SleepScores.of(it.session, it.stages, sessions) }
-        }
-        // The night on screen; null follows the latest, so a newly synced night comes into view.
-        var shown by rememberSaveable { mutableStateOf<Long?>(null) }
-        val pager = rememberPagerState(initialPage = pages.indexOfStart(shown)) { pages.size }
-        LaunchedEffect(pages) {
-            val target = pages.indexOfStart(shown)
-            if (target != pager.currentPage) pager.scrollToPage(target)
-            snapshotFlow { pager.settledPage }.collect { p -> shown = if (p >= pages.lastIndex) null else pages[p].session.start }
-        }
-        val scope = rememberCoroutineScope()
-        val latest = pages.last()
-        val onLatest = pager.currentPage == pages.lastIndex
 
-        OmbTopBar(title, onBack = { navigator.back() }, subtitle = subtitle) {
-            if (!onLatest) {
-                LatestChip(stringResource(if (latest.session.nap) R.string.h_last_nap else R.string.sleep_last_night)) {
-                    scope.launch { pager.animateScrollToPage(pages.lastIndex) }
+        val selectedDate = shownDay?.let(LocalDate::ofEpochDay) ?: allDays.last().date
+
+        if (period == Period.DAY) {
+            val pager = rememberPagerState(initialPage = allDays.indexOfDate(shownDay)) { allDays.size }
+            LaunchedEffect(allDays, shownDay) {
+                val target = allDays.indexOfDate(shownDay)
+                if (target != pager.currentPage) pager.scrollToPage(target)
+            }
+            LaunchedEffect(allDays) {
+                snapshotFlow { pager.settledPage }.collect { p ->
+                    val clamped = p.coerceIn(0, allDays.lastIndex)
+                    shownDay = if (clamped >= allDays.lastIndex) null else allDays[clamped].date.toEpochDay()
+                }
+            }
+            val scope = rememberCoroutineScope()
+            val latest = allDays.last()
+            val onLatest = pager.currentPage == allDays.lastIndex
+
+            OmbTopBar(title, onBack = { navigator.back() }, subtitle = syncSubtitle) {
+                if (!onLatest) {
+                    LatestChip(stringResource(if (latest.main.nap) R.string.h_last_nap else R.string.sleep_last_night)) {
+                        scope.launch { pager.animateScrollToPage(allDays.lastIndex) }
+                    }
+                }
+            }
+            SleepPeriodSwitcher(period) { period = it }
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.fillMaxSize(),
+                key = { allDays[it].date.toEpochDay() },
+                verticalAlignment = Alignment.Top,
+            ) { page ->
+                val day = allDays[page]
+                val loaded by produceState<LoadedSleepDay?>(null, day) { value = sleepVm.loadDay(day) }
+                val mainNight = loaded?.main ?: SleepNight(day.main, emptyList(), null)
+                val extras = loaded?.extras ?: day.extras.map { SleepNight(it, emptyList(), null) }
+                SleepPage(rememberLazyListState()) {
+                    item(key = "nav") { NightNav(mainNight, page, allDays.lastIndex) { scope.launch { pager.animateScrollToPage(it) } } }
+                    item(key = "hero") { SleepHero(mainNight, loaded?.score, extras, goalHours) }
+                    item(key = "stages") { StageTimeline(mainNight) }
+                    item(key = "stageTiles") { StageTiles(mainNight) }
+                    val s = mainNight.session
+                    if (s.avgHr != null || s.avgSpo2 != null) item(key = "vitals") { Vitals(s) }
+                    mainNight.hrv?.let { hrv -> item(key = "hrv") { HrvStat(hrv) { showHrvInfo = true } } }
+                    if (extras.isNotEmpty()) item(key = "naps") { NapCards(extras) }
+                }
+            }
+        } else {
+            key(period, today) {
+                val pager = rememberPagerState(initialPage = period.pageOf(selectedDate, today, firstDay)) { period.pages }
+                val scope = rememberCoroutineScope()
+                val shownStart = period.startAt(pager.currentPage, today, firstDay)
+                val subtitle = sleepPeriodSubtitle(period, shownStart, today)
+
+                OmbTopBar(
+                    title = title,
+                    onBack = { navigator.back() },
+                    subtitle = subtitle,
+                    actions = {
+                        PeriodArrows(period, canPrevious = pager.currentPage > 0, canNext = pager.currentPage < period.last) { step ->
+                            scope.launch { pager.animateScrollToPage((pager.currentPage + step).coerceIn(0, period.last)) }
+                        }
+                    },
+                )
+                SleepPeriodSwitcher(period) { period = it }
+                HorizontalPager(
+                    state = pager,
+                    modifier = Modifier.fillMaxSize(),
+                    key = { it },
+                    verticalAlignment = Alignment.Top,
+                ) { page ->
+                    val start = period.startAt(page, today, firstDay)
+                    val flow = remember(period, start) { sleepVm.period(period, start) }
+                    val initial = remember(period, start) { sleepVm.cachedPeriod(period, start) }
+                    val pd by flow.collectAsStateWithLifecycle(initial)
+                    SleepPage(rememberLazyListState()) {
+                        val p = pd ?: return@SleepPage
+                        sleepPeriod(p, goalHours, today, selectedDate) { picked ->
+                            shownDay = picked.toEpochDay()
+                            period = Period.DAY
+                        }
+                    }
                 }
             }
         }
-        HorizontalPager(
-            state = pager,
-            modifier = Modifier.fillMaxSize(),
-            key = { pages[it].session.start },
-            verticalAlignment = Alignment.Top,
-        ) { page ->
-            val night = pages[page]
-            SleepPage(rememberLazyListState()) {
-                item(key = "nav") { NightNav(night, page, pages.lastIndex) { scope.launch { pager.animateScrollToPage(it) } } }
-                item(key = "hero") { SleepHero(night, scores[night.session.start], goalHours) }
-                item(key = "stages") { StageTimeline(night) }
-                item(key = "stageTiles") { StageTiles(night) }
-                val s = night.session
-                if (s.avgHr != null || s.avgSpo2 != null) item(key = "vitals") { Vitals(s) }
-                night.hrv?.let { hrv -> item(key = "hrv") { HrvStat(hrv) } }
-                val naps = days[page].naps
-                if (naps.isNotEmpty()) item(key = "naps") { NapCards(naps) }
-            }
-        }
+    }
+
+    if (showHrvInfo) {
+        MetricInfoDialog(MetricInfo.HRV) { showHrvInfo = false }
     }
 }
 
-/** One page: the day's main sleep and its naps, earliest first. */
-private class SleepDay(val main: SleepNight, val naps: List<SleepNight>)
-
-/**
- * Groups sleeps by the day you woke up: a night belongs to the morning it ended, a nap to the day
- * it began. Each night is a page and takes that day's naps; a day with only naps is a page of its
- * own, led by its first nap. Oldest first.
- */
-private fun sleepDays(all: List<SleepNight>): List<SleepDay> {
-    val (naps, nights) = all.partition { it.session.nap }
-    val napsByDay = naps.groupBy { zoned(it.session.start).toLocalDate() }
-    // The last night that ended on each day takes the naps (two "nights" in a day are rare).
-    val takers = nights.groupBy { zoned(it.session.end).toLocalDate() }.mapValues { (_, n) -> n.maxBy { it.session.end } }
-    val days = nights.map { n ->
-        val day = zoned(n.session.end).toLocalDate()
-        SleepDay(n, if (takers[day] === n) napsByDay[day].orEmpty().sortedBy { it.session.start } else emptyList())
-    } + napsByDay.filterKeys { it !in takers }.values.map { list ->
-        val sorted = list.sortedBy { it.session.start }
-        SleepDay(sorted.first(), sorted.drop(1))
+@Composable
+private fun SleepPeriodSwitcher(period: Period, onSelect: (Period) -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+        Segmented(
+            options = listOf(
+                Period.DAY to stringResource(R.string.today_period_day),
+                Period.WEEK to stringResource(R.string.today_period_week),
+                Period.MONTH to stringResource(R.string.today_period_month),
+            ),
+            selected = period,
+            onSelect = onSelect,
+        )
     }
-    return days.sortedBy { it.main.session.start }
 }
 
-/** The day's naps as small cards: when, and how long asleep. */
+@Composable
+private fun sleepPeriodSubtitle(period: Period, start: LocalDate, today: LocalDate): String = when (period) {
+    Period.WEEK -> {
+        val range = dateRange(start, period.endOf(start))
+        if (period.startOf(today) == start) stringResource(R.string.today_sub, stringResource(R.string.today_this_week), range) else range
+    }
+    Period.MONTH -> if (period.startOf(today) == start) stringResource(R.string.today_this_month) else monthName(start)
+    Period.DAY -> ""
+}
+
+/** The day's naps and secondary sleep stretches as cards under the main sleep. */
 @Composable
 private fun NapCards(naps: List<SleepNight>) {
     val c = Omb.colors
     val locale = uiLocale()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.sleep_naps).uppercase(),
-            style = Omb.text.eyebrow,
-            color = c.primary,
-            modifier = Modifier.padding(start = 4.dp, top = 4.dp),
-        )
+        SectionTitle(stringResource(R.string.sleep_naps))
         naps.forEach { nap ->
             val s = nap.session
-            Row(
-                Modifier.fillMaxWidth().clip(OmbShapes.group).background(c.surfaceContainer).padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            var expanded by remember(s.start) { mutableStateOf(false) }
+            val hasDetails = nap.stages.isNotEmpty()
+            val label = stringResource(if (s.nap || s.asleepMin < 180) R.string.sleep_nap else R.string.sleep_extra)
+            val metaParts = buildList {
+                add("${clock(s.start, locale)} → ${clock(s.end, locale)}")
+                s.avgHr?.let { add(stringResource(R.string.sleep_nap_hr, it)) }
+            }.joinToString(" · ")
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(OmbShapes.group)
+                    .background(c.surfaceContainer)
+                    .then(if (hasDetails) Modifier.clickable { expanded = !expanded } else Modifier)
+                    .animateContentSize()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Box(Modifier.size(36.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_bedtime), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(36.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_bedtime), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(label, style = Omb.text.rowTitle, color = c.text)
+                        Text(metaParts, style = Omb.text.rowSub, color = c.textSecondary)
+                    }
+                    Text(hm(s.asleepMin), style = Omb.text.cardTitle.copy(fontSize = 18.sp), color = c.text)
+                    if (hasDetails) {
+                        Icon(
+                            painterResource(if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
+                            null,
+                            Modifier.size(20.dp),
+                            tint = c.textSecondary,
+                        )
+                    }
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.sleep_nap), style = Omb.text.rowTitle, color = c.text)
-                    Text("${clock(s.start, locale)} → ${clock(s.end, locale)}", style = Omb.text.rowSub, color = c.textSecondary)
+                if (expanded && hasDetails) {
+                    val looks = sleepStageLooks().associateBy { it.stage }
+                    val parts = listOf(SleepStage.DEEP, SleepStage.LIGHT, SleepStage.REM, SleepStage.AWAKE)
+                        .map { it to nap.minutes(it) }
+                        .filter { it.second > 0 }
+                    if (parts.isNotEmpty()) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            parts.forEach { (stage, min) ->
+                                val look = looks.getValue(stage)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Box(Modifier.size(8.dp).clip(CircleShape).background(look.color))
+                                    Text("${stringResource(look.label)} ${hm(min)}", style = Omb.text.meta, color = c.textSecondary)
+                                }
+                            }
+                        }
+                    }
                 }
-                Text(hm(s.asleepMin), style = Omb.text.cardTitle.copy(fontSize = 18.sp), color = c.text)
             }
         }
     }
@@ -235,15 +331,18 @@ private fun SleepPage(state: LazyListState, content: androidx.compose.foundation
 // ------------------------------------------------------------------ Helpers
 
 private val HealthStore.Sleep.asleepMin: Int
-    get() = listOfNotNull(deepMin, lightMin, remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((end - start) / 60).toInt()
+    get() = SleepViewModel.asleepMinutes(this)
 
 private fun zoned(seconds: Long): ZonedDateTime = Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault())
 
 /** A night is named after the evening it began (sleep that starts after midnight still counts). */
 private fun HealthStore.Sleep.nightDate(): LocalDate = if (nap) zoned(start).toLocalDate() else zoned(end).toLocalDate().minusDays(1)
 
-/** The page showing the sleep that started at [start]; the latest when it's null or gone. */
-private fun List<SleepNight>.indexOfStart(start: Long?): Int = indexOfFirst { it.session.start == start }.takeIf { it >= 0 } ?: lastIndex
+/** The page for [epochDay]; the latest when it's null or not present. */
+private fun List<SleepDays.Day<HealthStore.Sleep>>.indexOfDate(epochDay: Long?): Int {
+    if (epochDay == null) return lastIndex
+    return indexOfFirst { it.date.toEpochDay() == epochDay }.takeIf { it >= 0 } ?: lastIndex
+}
 
 private fun SleepNight.minutes(stage: SleepStage): Int {
     val s = session
@@ -317,12 +416,13 @@ private fun NightNav(n: SleepNight, index: Int, lastIndex: Int, go: (Int) -> Uni
 
 /** Time asleep (deep + light + REM) as the headline; time in bed, the goal and the score with it. */
 @Composable
-private fun SleepHero(n: SleepNight, score: NightScore?, goalHours: Int) {
+private fun SleepHero(n: SleepNight, score: NightScore?, extras: List<SleepNight>, goalHours: Int) {
     val c = Omb.colors
     val on = c.onPrimaryContainer
     val locale = uiLocale()
     val s = n.session
     val asleep = s.asleepMin
+    val extrasMin = extras.sumOf { it.session.asleepMin }
     Row(
         Modifier.fillMaxWidth().clip(OmbShapes.hero).background(c.primaryContainer).padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -346,6 +446,13 @@ private fun SleepHero(n: SleepNight, score: NightScore?, goalHours: Int) {
                     },
                     style = Omb.text.rowSub,
                     color = on,
+                )
+            }
+            if (extrasMin > 0) {
+                Text(
+                    stringResource(R.string.sleep_total_with_naps, hm(asleep + extrasMin)),
+                    style = Omb.text.meta,
+                    color = on.copy(alpha = 0.85f),
                 )
             }
         }
@@ -379,10 +486,10 @@ private fun ScoreCookie(score: NightScore) {
 
 // ------------------------------------------------------------------ Stages
 
-private data class StageLook(val stage: SleepStage, val label: Int, val color: Color)
+internal data class StageLook(val stage: SleepStage, val label: Int, val color: Color)
 
 @Composable
-private fun stageLooks(): List<StageLook> {
+internal fun sleepStageLooks(): List<StageLook> {
     val c = Omb.colors
     return listOf(
         StageLook(SleepStage.DEEP, R.string.sleep_deep, c.primary),
@@ -404,7 +511,7 @@ private fun lane(stage: SleepStage): Int = when (stage) {
 private fun StageTimeline(n: SleepNight) {
     val c = Omb.colors
     val locale = uiLocale()
-    val looks = stageLooks().associateBy { it.stage }
+    val looks = sleepStageLooks().associateBy { it.stage }
     fun colorOf(stage: SleepStage) = when (stage) {
         SleepStage.OUT_OF_BED -> looks.getValue(SleepStage.AWAKE).color
         SleepStage.SLEEPING -> looks.getValue(SleepStage.LIGHT).color
@@ -492,7 +599,7 @@ private fun TimeAxis(start: Long, end: Long, locale: Locale, modifier: Modifier)
 
 @Composable
 private fun StageTiles(n: SleepNight) {
-    val looks = stageLooks()
+    val looks = sleepStageLooks()
     val minutes = looks.associate { it.stage to n.minutes(it.stage) }
     val total = minutes.values.sum()
     if (total <= 0) return
@@ -577,23 +684,30 @@ private fun Vitals(s: HealthStore.Sleep) {
 
 /** The night's overnight HRV (RMSSD), worked out from the band's beat-to-beat intervals. */
 @Composable
-private fun HrvStat(rmssd: Double) {
+private fun HrvStat(rmssd: Double, onInfo: () -> Unit) {
     val c = Omb.colors
-    VitalTile(
-        icon = R.drawable.ic_monitor_heart,
-        value = stringResource(R.string.sleep_hrv_value, Math.round(rmssd).toInt()),
-        label = stringResource(R.string.sleep_hrv),
-        container = c.primaryContainer,
-        content = c.onPrimaryContainer,
-        end = false,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    Row(
+        Modifier.fillMaxWidth().clip(OmbShapes.group).background(c.primaryContainer).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_monitor_heart), null, Modifier.size(22.dp), tint = c.onPrimaryContainer)
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.sleep_hrv_value, Math.round(rmssd).toInt()),
+                style = Omb.text.figureM.copy(fontSize = 22.sp, lineHeight = 24.sp, letterSpacing = 0.sp),
+                color = c.onPrimaryContainer,
+            )
+            Text(stringResource(R.string.sleep_hrv), style = Omb.text.meta, color = c.onPrimaryContainer)
+        }
+        InfoButton(stringResource(R.string.info_about, stringResource(R.string.sleep_hrv)), c.onPrimaryContainer, onInfo)
+    }
 }
 
 @Composable
 private fun VitalTile(icon: Int, value: String, label: String, container: Color, content: Color, end: Boolean, modifier: Modifier) {
     Row(
-        modifier.fillMaxHeight().clip(RoundedCornerShape(28.dp)).background(container).padding(16.dp),
+        modifier.fillMaxHeight().clip(OmbShapes.group).background(container).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp, if (end) Alignment.End else Alignment.Start),
     ) {

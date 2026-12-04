@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -98,6 +100,9 @@ internal fun <T> ReorderColumn(
     move: (list: List<T>, from: Int, to: Int) -> List<T>?,
     onChange: (List<T>) -> Unit,
     scroll: ReorderScroll?,
+    container: Color = Omb.colors.surfaceContainer,
+    divider: Color = Omb.colors.surface,
+    shape: Shape = OmbShapes.group,
     row: @Composable (item: T, r: ReorderRow) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -201,8 +206,8 @@ internal fun <T> ReorderColumn(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(OmbShapes.group)
-            .background(Omb.colors.surfaceContainer)
+            .clip(shape)
+            .background(container)
             .onGloballyPositioned { drag.columnTop = it.positionInRoot().y },
     ) {
         shown.forEachIndexed { i, item ->
@@ -236,11 +241,11 @@ internal fun <T> ReorderColumn(
                             translationY = if (dragging) drag.offset else 0f
                             shadowElevation = if (dragging) 8.dp.toPx() else 0f
                         }
-                        .background(Omb.colors.surfaceContainer)
+                        .background(container)
                         .then(gesture),
                 ) {
                     Column {
-                        if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Omb.colors.surface))
+                        if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
                         row(item, ReorderRow(handle, dragging, if (draggable && drag.key == null) step(i, i - 1) else null, if (draggable && drag.key == null) step(i, i + 1) else null))
                     }
                 }

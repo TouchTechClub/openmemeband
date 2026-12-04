@@ -141,6 +141,7 @@ private fun TrendsPage(range: TrendRange, end: LocalDate, back: Int, syncLine: S
     val vm: TrendsViewModel = viewModel()
     val navigator = nav
     val data by remember(range, end) { vm.page(range, end) }.collectAsStateWithLifecycle()
+    var info by remember { mutableStateOf<MetricInfo?>(null) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
@@ -165,12 +166,13 @@ private fun TrendsPage(range: TrendRange, end: LocalDate, back: Int, syncLine: S
         }
         item(key = "row2") {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StressTile(t, Modifier.weight(1f)) { navigator.push(Route.MetricDetail(Metric.STRESS_ENERGY)) }
+                StressTile(t, Modifier.weight(1f)) { navigator.push(Route.MetricDetail(Metric.STRESS)) }
                 Spo2Tile(t, Modifier.weight(1f)) { navigator.push(Route.MetricDetail(Metric.SPO2)) }
             }
         }
-        trainingSection(t, page.training)
+        trainingSection(t, page.training) { info = it }
     }
+    info?.let { MetricInfoDialog(it) { info = null } }
 }
 
 // ------------------------------------------------------------------ Period

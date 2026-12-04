@@ -40,10 +40,16 @@ fun NudgeCard(
     modifier: Modifier = Modifier,
     disc: Color = Omb.colors.primaryContainer,
     mark: Color = Omb.colors.onPrimaryContainer,
+    onClick: (() -> Unit)? = null,
 ) {
     val c = Omb.colors
     Row(
-        modifier.fillMaxWidth().clip(OmbShapes.banner).background(c.surfaceContainer).padding(12.dp),
+        modifier
+            .fillMaxWidth()
+            .clip(OmbShapes.banner)
+            .background(c.surfaceContainer)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

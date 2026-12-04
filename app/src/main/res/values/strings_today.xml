@@ -75,7 +75,7 @@
     <string name="today_resting">Resting %1$d</string>
     <string name="today_range">%1$d–%2$d bpm</string>
     <string name="today_no_readings">No readings</string>
-    <string name="today_stress_meta">Stress %1$d · %2$s</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
     <string name="today_stress_relaxed">relaxed</string>
     <string name="today_stress_normal">normal</string>
     <string name="today_stress_medium">medium</string>
@@ -114,7 +114,6 @@
     <string name="today_prev_day">Previous day</string>
     <string name="today_next_day">Next day</string>
     <string name="today_sub">%1$s · %2$s</string>
-    <string name="today_stress_energy">Stress &amp; energy</string>
     <string name="today_blood_oxygen">Blood oxygen</string>
     <string name="today_calories">Calories</string>
     <string name="today_sub_steps_live">updates live</string>
@@ -158,9 +157,8 @@
     <string name="today_stress_normal_cap">Normal</string>
     <string name="today_stress_medium_cap">Medium</string>
     <string name="today_stress_high_cap">High</string>
-    <string name="today_energy">Energy</string>
-    <string name="today_energy_meta">Latest · peak %1$d at %2$s</string>
-    <string name="today_stress_avg_meta">Average · %1$s</string>
+    <string name="today_stress_latest">Latest</string>
+    <string name="today_stress_highest">Highest</string>
     <string name="today_stress_levels">Time in each stress level</string>
     <string name="today_stress_spot">Stress check on the band</string>
     <string name="today_stress_settings">Stress measuring</string>
@@ -224,14 +222,14 @@
 
     <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
     <string name="readiness_title">Readiness</string>
-    <string name="readiness_ready">Ready</string>
-    <string name="readiness_steady">Steady</string>
-    <string name="readiness_take_it_easy">Take it easy</string>
-    <string name="readiness_reason_hrv">HRV lower than usual</string>
-    <string name="readiness_reason_sleep">Short or restless night</string>
-    <string name="readiness_reason_resting_hr">Resting heart rate up</string>
-    <string name="readiness_reason_load">Heavy recent training</string>
-    <string name="readiness_reason_none">Everything near your usual</string>
+    <string name="readiness_ready">High</string>
+    <string name="readiness_steady">Typical</string>
+    <string name="readiness_take_it_easy">Lower</string>
+    <string name="readiness_reason_hrv">Overnight HRV was below your usual</string>
+    <string name="readiness_reason_sleep">Sleep score was lower than usual</string>
+    <string name="readiness_reason_resting_hr">Resting heart rate was slightly higher</string>
+    <string name="readiness_reason_load">Recent training load has been higher</string>
+    <string name="readiness_reason_none">Inputs are near your recent baseline</string>
     <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
     <string name="readiness_chip_hrv">HRV %1$d ms · usual %2$d</string>
     <string name="readiness_chip_sleep">Sleep score %1$d</string>

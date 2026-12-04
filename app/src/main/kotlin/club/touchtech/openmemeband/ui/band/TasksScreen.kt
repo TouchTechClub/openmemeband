@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,6 +56,8 @@ import club.touchtech.openmemeband.protocol.features.TaskRepeat
 import club.touchtech.openmemeband.protocol.features.Tasks
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.IconTile
+import club.touchtech.openmemeband.ui.components.OmbDialog
+import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
@@ -211,34 +212,30 @@ private fun DuplicatesDialog(groups: List<List<BandTask>>, onConfirm: () -> Unit
     val c = Omb.colors
     val count = groups.sumOf { it.size - 1 }
     val shown = 6
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = c.surface,
+    OmbDialog(
+        onDismiss = onDismiss,
         title = { Text(pluralStringResource(R.plurals.band_dupes_q, count, count), style = Omb.text.cardTitle, color = c.text) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surfaceContainer).padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    groups.take(shown).forEach { group ->
-                        val r = group.first()
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(Modifier.weight(1f)) {
-                                TaskTitle(r, Omb.text.chip, if (r.title.isBlank()) c.textSecondary else c.text)
-                                taskSubtitle(r)?.let { Text(it, style = Omb.text.meta, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                            }
-                            Text(stringResource(R.string.band_dupes_group, group.size), style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight), color = c.textSecondary)
-                        }
-                    }
-                    if (groups.size > shown) Text(stringResource(R.string.band_dupes_more, groups.size - shown), style = Omb.text.meta, color = c.textSecondary)
-                }
-                Text(stringResource(R.string.band_dupes_explain), style = Omb.text.rowSub, color = c.textSecondary)
-            }
-        },
         confirmButton = { PillButton(pluralStringResource(R.plurals.band_dupes_confirm, count, count), onConfirm, style = PillStyle.TEXT, content = c.onRoseContainer) },
         dismissButton = { PillButton(stringResource(R.string.cancel), onDismiss, style = PillStyle.TEXT) },
-    )
+    ) {
+        Column(
+            Modifier.fillMaxWidth().clip(OmbShapes.inner).background(c.surfaceContainer).padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            groups.take(shown).forEach { group ->
+                val r = group.first()
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        TaskTitle(r, Omb.text.chip, if (r.title.isBlank()) c.textSecondary else c.text)
+                        taskSubtitle(r)?.let { Text(it, style = Omb.text.meta, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    }
+                    Text(stringResource(R.string.band_dupes_group, group.size), style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight), color = c.textSecondary)
+                }
+            }
+            if (groups.size > shown) Text(stringResource(R.string.band_dupes_more, groups.size - shown), style = Omb.text.meta, color = c.textSecondary)
+        }
+        Text(stringResource(R.string.band_dupes_explain), style = Omb.text.rowSub, color = c.textSecondary)
+    }
 }
 
 @Composable

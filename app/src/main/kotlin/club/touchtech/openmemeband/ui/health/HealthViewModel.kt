@@ -46,7 +46,6 @@ data class DayData(
     /** (seconds since local midnight, value) */
     val heartRate: List<Pair<Int, Int>>,
     val stress: List<Pair<Int, Int>>,
-    val bodyEnergy: List<Pair<Int, Int>>,
     val spo2: List<Pair<Int, Int>>,
     val manual: List<HealthStore.Manual>,
     /** Steps for the 7 days ending on [date], oldest first. */
@@ -198,7 +197,6 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             hourlySteps = hourly,
             heartRate = hrs.sortedBy { it.first },
             stress = stress.sortedBy { it.first },
-            bodyEnergy = minutes.mapNotNull { m -> m.energy?.let { rel(m.time) to it } },
             spo2 = spo2.sortedBy { it.first },
             manual = manual,
             week = store.dailySteps(dayStarts),
