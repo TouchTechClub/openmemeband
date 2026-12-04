@@ -186,13 +186,17 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val summary = store.summary(s - 3 * 3600, s + 3 * 3600)
         fun sumOf(pick: (HealthStore.Minute) -> Int?) = minutes.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
         val nights = nightsEnding(date, sleeps)
+        val minuteKcal = sumOf { it.activeKcal }
+        val summaryKcal = summary?.activeKcal
         return GoalInputs(
-            activeKcal = listOfNotNull(sumOf { it.activeKcal }, summary?.activeKcal).maxOrNull(),
+            // Per-minute active_kcal is rounded per minute, so prefer the band's daily summary.
+            activeKcal = summaryKcal ?: minuteKcal,
             sleepMin = nights.takeIf { it.isNotEmpty() }?.sumOf { asleep(it) },
             workouts = workouts.count { it.start in s until e },
             steps = listOfNotNull(sumOf { it.steps }, summary?.steps).maxOrNull(),
             standingHours = summary?.standingHours,
             distanceM = sumOf { it.distance },
+            activeKcalEstimated = summaryKcal == null && minuteKcal != null,
         )
     }
 
@@ -221,7 +225,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
                 val ds = start(d)
                 val a = store.aggregate(ds, ds + 86_400)
                 val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
-                WeekDay(d, listOfNotNull(a.steps, summary?.steps).maxOrNull() ?: 0, listOfNotNull(a.activeKcal, summary?.activeKcal).maxOrNull() ?: 0)
+                WeekDay(d, listOfNotNull(a.steps, summary?.steps).maxOrNull() ?: 0, summary?.activeKcal ?: a.activeKcal ?: 0)
             }
         }
         val nightData = night?.let { SleepNight(it, store.stages(it.start)) }

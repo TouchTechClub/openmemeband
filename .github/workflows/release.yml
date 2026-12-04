@@ -31,10 +31,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          version=$(sed -n 's/.*baseVersionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          if [ -z "$version" ]; then
+            version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          fi
+          if [ -z "$version" ] || [[ "$version" == *-* ]]; then
+            echo "::error::baseVersionName must be a stable version without a suffix (got '$version')"
+            exit 1
+          fi
           tag="v${version}"
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "::error::$tag is already released; bump versionName first"
+            echo "::error::$tag is already released; bump baseVersionName first"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"

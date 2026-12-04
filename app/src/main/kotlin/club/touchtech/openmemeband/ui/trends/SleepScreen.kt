@@ -54,13 +54,11 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -145,16 +143,24 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                 }
             }
             val scope = rememberCoroutineScope()
-            val latest = allDays.last()
-            val onLatest = pager.currentPage == allDays.lastIndex
+            val currentIdx = pager.currentPage.coerceIn(0, allDays.lastIndex)
+            val currentDay = allDays[currentIdx]
+            val subtitle = sleepDaySubtitle(currentDay.main, isLatest = currentIdx == allDays.lastIndex)
 
-            OmbTopBar(title, onBack = { navigator.back() }, subtitle = syncSubtitle) {
-                if (!onLatest) {
-                    LatestChip(stringResource(if (latest.main.nap) R.string.h_last_nap else R.string.sleep_last_night)) {
-                        scope.launch { pager.animateScrollToPage(allDays.lastIndex) }
+            OmbTopBar(
+                title = title,
+                onBack = { navigator.back() },
+                subtitle = subtitle,
+                actions = {
+                    PeriodArrows(
+                        Period.DAY,
+                        canPrevious = currentIdx > 0,
+                        canNext = currentIdx < allDays.lastIndex,
+                    ) { step ->
+                        scope.launch { pager.animateScrollToPage((currentIdx + step).coerceIn(0, allDays.lastIndex)) }
                     }
-                }
-            }
+                },
+            )
             SleepPeriodSwitcher(period) { period = it }
             HorizontalPager(
                 state = pager,
@@ -167,7 +173,6 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                 val mainNight = loaded?.main ?: SleepNight(day.main, emptyList(), null)
                 val extras = loaded?.extras ?: day.extras.map { SleepNight(it, emptyList(), null) }
                 SleepPage(rememberLazyListState()) {
-                    item(key = "nav") { NightNav(mainNight, page, allDays.lastIndex) { scope.launch { pager.animateScrollToPage(it) } } }
                     item(key = "hero") { SleepHero(mainNight, loaded?.score, extras, goalHours) }
                     item(key = "stages") { StageTimeline(mainNight) }
                     item(key = "stageTiles") { StageTiles(mainNight) }
@@ -357,22 +362,6 @@ private fun SleepNight.minutes(stage: SleepStage): Int {
 }
 
 @Composable
-private fun LatestChip(text: String, onClick: () -> Unit) {
-    val c = Omb.colors
-    Box(
-        Modifier
-            .height(36.dp)
-            .clip(CircleShape)
-            .background(c.primary)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, style = Omb.text.chip, color = c.onPrimary, maxLines = 1)
-    }
-}
-
-@Composable
 private fun EmptySleep() {
     Column(
         Modifier.fillMaxWidth().clip(OmbShapes.group).background(Omb.colors.surfaceContainer).padding(20.dp),
@@ -383,32 +372,24 @@ private fun EmptySleep() {
     }
 }
 
-// ------------------------------------------------------------------ Night switcher
-
-/** Which night this is, with arrows to the one before and after (as Trends switches periods). */
 @Composable
-private fun NightNav(n: SleepNight, index: Int, lastIndex: Int, go: (Int) -> Unit) {
+private fun sleepDaySubtitle(s: HealthStore.Sleep, isLatest: Boolean): String {
     val locale = uiLocale()
-    val s = n.session
-    val back = lastIndex - index
     val day = DateTimeFormatter.ofPattern("EEE", locale)
-    val label = when {
+    return when {
+        s.nap && isLatest -> stringResource(R.string.h_last_nap)
         s.nap -> stringResource(R.string.sleep_nap_on, DateTimeFormatter.ofPattern("EEE d MMM", locale).format(s.nightDate()))
-        back > 0 -> stringResource(R.string.sleep_night_of_dated, day.format(s.nightDate()), day.format(zoned(s.end)), DateTimeFormatter.ofPattern("d MMM", locale).format(s.nightDate()))
-        else -> stringResource(R.string.sleep_night_of, day.format(s.nightDate()), day.format(zoned(s.end)))
-    }
-    val sub = if (back == 0) {
-        stringResource(if (s.nap) R.string.h_last_nap else R.string.sleep_last_night)
-    } else {
-        pluralStringResource(R.plurals.sleep_back, back, back)
-    }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundNav(R.drawable.ic_chevron_left, stringResource(R.string.sleep_prev_night), enabled = index > 0) { go(index - 1) }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, style = Omb.text.cardTitle.copy(fontSize = 17.sp), color = Omb.colors.text, textAlign = TextAlign.Center)
-            Text(sub, style = Omb.text.meta, color = Omb.colors.textSecondary, textAlign = TextAlign.Center)
-        }
-        RoundNav(R.drawable.ic_chevron_right, stringResource(R.string.sleep_next_night), enabled = back > 0) { go(index + 1) }
+        isLatest -> stringResource(
+            R.string.today_sub,
+            stringResource(R.string.sleep_last_night),
+            stringResource(R.string.sleep_night_of, day.format(s.nightDate()), day.format(zoned(s.end))),
+        )
+        else -> stringResource(
+            R.string.sleep_night_of_dated,
+            day.format(s.nightDate()),
+            day.format(zoned(s.end)),
+            DateTimeFormatter.ofPattern("d MMM", locale).format(s.nightDate()),
+        )
     }
 }
 

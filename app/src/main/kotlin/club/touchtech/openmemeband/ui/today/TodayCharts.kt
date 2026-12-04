@@ -161,7 +161,13 @@ fun DayLine(
         val range = (hi - lo).takeIf { it > 0 } ?: 1f
         fun x(t: Int) = size.width * t / 86_400f
         fun y(v: Float) = size.height * (1 - (v - lo) / range)
-        if (grid != null) drawLine(grid, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.dp.toPx())
+        if (grid != null) {
+            val stroke = 1.dp.toPx()
+            val half = stroke / 2f
+            drawLine(grid, Offset(0f, half), Offset(size.width, half), stroke)
+            drawLine(grid, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), stroke)
+            drawLine(grid, Offset(0f, size.height - half), Offset(size.width, size.height - half), stroke)
+        }
         if (reference != null) {
             drawLine(
                 referenceColor, Offset(0f, y(reference)), Offset(size.width, y(reference)), 2.dp.toPx(),

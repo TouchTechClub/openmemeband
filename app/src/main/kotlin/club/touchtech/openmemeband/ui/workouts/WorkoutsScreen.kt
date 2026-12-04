@@ -406,14 +406,24 @@ private fun ExpandedCard(
                     }
                 }
             }
-        } else if (extras != null) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                ShareButtons(w.start, hasRoute = false, color = fg, onShare = onShare)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                PillButton(stringResource(R.string.workouts_details), onOpen, style = PillStyle.TEXT, content = fg)
             }
-        }
-
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            PillButton(stringResource(R.string.workouts_details), onOpen, style = PillStyle.TEXT, content = fg)
+        } else {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.weight(1f)) {
+                    if (extras != null) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ShareButtons(w.start, hasRoute = false, color = fg, onShare = onShare)
+                        }
+                    }
+                }
+                PillButton(stringResource(R.string.workouts_details), onOpen, style = PillStyle.TEXT, content = fg)
+            }
         }
     }
 }

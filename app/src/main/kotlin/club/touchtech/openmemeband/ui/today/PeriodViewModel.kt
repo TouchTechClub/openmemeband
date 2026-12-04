@@ -84,6 +84,8 @@ data class PeriodDay(
     val avgStress: Int?,
     val avgSpo2: Int?,
     val minSpo2: Int?,
+    /** True when [activeKcal] fell back to the coarse per-minute sum instead of the daily summary. */
+    val activeKcalEstimated: Boolean = false,
 )
 
 /** A week or a month of [PeriodDay]s, first day first. */
@@ -218,11 +220,14 @@ class PeriodViewModel(application: Application) : AndroidViewModel(application) 
             val ds = starts[i]
             // The band dates its summary at local midnight in its own zone; allow some slack.
             val s: HealthStore.Summary? = store.summary(ds - 3 * 3600, ds + 3 * 3600)
+            val minuteKcal = a.kcal.takeIf { a.kcalN > 0 }
+            val summaryKcal = s?.activeKcal
             PeriodDay(
                 date = date,
                 future = false,
                 steps = listOfNotNull(a.steps.takeIf { a.stepsN > 0 }, s?.steps).maxOrNull(),
-                activeKcal = listOfNotNull(a.kcal.takeIf { a.kcalN > 0 }, s?.activeKcal).maxOrNull(),
+                // Per-minute active_kcal is rounded per minute, so prefer the band's daily summary.
+                activeKcal = summaryKcal ?: minuteKcal,
                 distanceM = a.distance.takeIf { a.distanceN > 0 },
                 restingHr = s?.restingHr,
                 avgHr = s?.avgHr ?: avg(a.hr, a.hrN),
@@ -231,6 +236,7 @@ class PeriodViewModel(application: Application) : AndroidViewModel(application) 
                 avgStress = s?.avgStress ?: avg(a.stress, a.stressN),
                 avgSpo2 = s?.avgSpo2 ?: avg(a.spo2, a.spo2N),
                 minSpo2 = a.spo2Min.takeIf { a.spo2N > 0 },
+                activeKcalEstimated = summaryKcal == null && minuteKcal != null,
             )
         }
         return PeriodData(period, first, days)

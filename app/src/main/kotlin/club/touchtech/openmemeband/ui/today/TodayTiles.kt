@@ -205,19 +205,17 @@ private fun SleepTile(night: club.touchtech.openmemeband.ui.health.SleepNight?, 
     val navigator = nav
     val clock = rememberClock()
     Tile(c.primaryContainer, corners(32.dp, 64.dp, 32.dp, 32.dp), modifier, onClick = { navigator.push(Route.Sleep) }) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TileTitle(R.drawable.ic_bedtime, stringResource(R.string.h_sleep), c.onPrimaryContainer)
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                night?.let { formatMinutes(TodayViewModel.asleep(it.session)) } ?: "—",
-                style = OmbType.figureL,
-                color = c.onPrimaryContainer,
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-            )
+            Spacer(Modifier.weight(1f))
             TileChevron(c.onPrimaryContainer)
         }
+        Text(
+            night?.let { formatMinutes(TodayViewModel.asleep(it.session)) } ?: "—",
+            style = OmbType.figureL,
+            color = c.onPrimaryContainer,
+            maxLines = 1,
+        )
         if (night != null) MiniHypnogram(night.stages, night.session.start, night.session.end, stringResource(R.string.h_stages))
         Spacer(Modifier.weight(1f))
         val meta = when {
@@ -241,14 +239,12 @@ private fun Spo2Tile(d: DayData, modifier: Modifier) {
     val clock = rememberClock()
     val value = d.avgSpo2
     Tile(c.surfaceContainer, corners(64.dp, 32.dp, 32.dp, 32.dp), modifier, end = true, onClick = { navigator.push(Route.MetricDetail(Metric.SPO2)) }) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-            TileTitle(R.drawable.ic_water_drop, stringResource(R.string.today_spo2), c.primary, c.text)
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TileChevron(c.primary, solid = true)
             Spacer(Modifier.weight(1f))
-            Text(value?.let { stringResource(R.string.today_percent, it) } ?: "—", style = OmbType.figureL, color = c.text)
+            TileTitle(R.drawable.ic_water_drop, stringResource(R.string.today_spo2), c.primary, c.text)
         }
+        Text(value?.let { stringResource(R.string.today_percent, it) } ?: "—", style = OmbType.figureL, color = c.text)
         // The last ten hours with readings, as dots scaled 85–100 %.
         val hours = d.spo2.groupBy { it.first / 3600 }.toSortedMap().values.map { v -> v.map { it.second }.average() }.takeLast(10)
         if (hours.isNotEmpty()) {

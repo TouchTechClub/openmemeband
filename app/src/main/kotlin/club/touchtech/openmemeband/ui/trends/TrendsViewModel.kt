@@ -188,7 +188,8 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             TrendDay(
                 date = date,
                 steps = listOfNotNull(a.steps, sm?.steps).maxOrNull(),
-                activeKcal = listOfNotNull(a.activeKcal, sm?.activeKcal).maxOrNull(),
+                // Per-minute active_kcal is rounded per minute, so prefer the band's daily summary.
+                activeKcal = sm?.activeKcal ?: a.activeKcal,
                 distanceM = a.distance,
                 restingHr = sm?.restingHr,
                 avgStress = sm?.avgStress ?: a.avgStress,

@@ -58,6 +58,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       build: ${{ steps.apk.outputs.build }}
+      version: ${{ steps.apk.outputs.version }}
       apk: ${{ steps.apk.outputs.name }}
       publish: ${{ steps.plan.outputs.publish }}
     steps:
@@ -100,13 +101,38 @@ jobs:
           cert: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_CERT_PEM || '' }}
 
       # Nightly (push to main with app changes): release build, release key, updater on. Otherwise: debug build.
-      - name: Build number, variant and key
+      - name: Build number, version, variant and key
         env:
           NIGHTLY: ${{ steps.plan.outputs.publish }}
           KEYSTORE_B64: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_KEYSTORE_B64 || '' }}
         run: |
           build=$(git rev-list --count HEAD)
-          echo "OMB_VERSION_CODE=$build" >> "$GITHUB_ENV"
+          code_ver=$(sed -n 's/.*baseVersionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          if [ -z "$code_ver" ]; then
+            code_ver=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          fi
+          code_ver="${code_ver%%-*}"
+          latest_tag=$(git tag --list 'v*' --sort=-v:refname | sed -n '1p')
+          latest_ver="${latest_tag#v}"
+          latest_ver="${latest_ver%%-*}"
+          target_ver="$code_ver"
+          if [ -n "$latest_ver" ] && [ "$(printf '%s\n%s\n' "$latest_ver" "$code_ver" | sort -V | tail -n 1)" = "$latest_ver" ]; then
+            IFS='.' read -r maj min pat <<< "$latest_ver"
+            target_ver="${maj}.${min}.$((pat + 1))"
+          fi
+          if [ -n "$latest_tag" ] && git merge-base --is-ancestor "$latest_tag" HEAD 2>/dev/null; then
+            alpha_n=$(git rev-list --count "${latest_tag}..HEAD" -- app protocol bandapp gradle build.gradle.kts settings.gradle.kts gradle.properties .github/actions/band-apps)
+          else
+            alpha_n="$build"
+          fi
+          if [ "${alpha_n:-0}" -lt 1 ]; then
+            alpha_n=1
+          fi
+          nightly_ver="${target_ver}-alpha${alpha_n}"
+          {
+            echo "OMB_VERSION_CODE=$build"
+            echo "OMB_VERSION_NAME=$nightly_ver"
+          } >> "$GITHUB_ENV"
           if [ "$NIGHTLY" = "true" ]; then
             if [ -z "$KEYSTORE_B64" ]; then
               echo "::error::The release signing key is missing"
@@ -116,7 +142,6 @@ jobs:
             {
               echo "OMB_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore"
               echo "OMB_UPDATE_CHANNEL=nightly"
-              echo "OMB_VERSION_SUFFIX=-nightly.$build"
               echo "VARIANT=release"
             } >> "$GITHUB_ENV"
           else
@@ -133,14 +158,13 @@ jobs:
       - name: Name the APK and write update.json
         id: apk
         run: |
-          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           apk="app/build/outputs/apk/${VARIANT}/app-${VARIANT}.apk"
           if [ "$VARIANT" = release ]; then
             tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
             "$tools/apksigner" verify --print-certs "$apk" | grep -i 'SHA-256'
-            full="${version}-nightly.${OMB_VERSION_CODE}"
+            full="${OMB_VERSION_NAME}"
           else
-            full="${version}-debug.${OMB_VERSION_CODE}"
+            full="${OMB_VERSION_NAME}-debug.${OMB_VERSION_CODE}"
           fi
           name="openmemeband-${full}.apk"
           cp "$apk" "$name"
@@ -160,6 +184,7 @@ jobs:
             '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size, changelog: $changelog}' > update.json
           cat update.json
           echo "build=$OMB_VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "version=$full" >> "$GITHUB_OUTPUT"
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -206,6 +231,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           BUILD: ${{ needs.build.outputs.build }}
+          VERSION: ${{ needs.build.outputs.version }}
           APK: ${{ needs.build.outputs.apk }}
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
@@ -222,10 +248,10 @@ jobs:
           done
           changelog=$(jq -r '.changelog // ""' out/update.json)
           {
-            printf 'Build %s from %s: %s\n\n' "$BUILD" "${GITHUB_SHA::7}" "${MESSAGE%%$'\n'*}"
+            printf '%s (build %s from %s): %s\n\n' "$VERSION" "$BUILD" "${GITHUB_SHA::7}" "${MESSAGE%%$'\n'*}"
             if [ -n "$changelog" ]; then
               printf '### Changes\n%s\n\n' "$changelog"
             fi
             printf 'A build of the latest change, which may have bugs. It is the same app as the stable release: to follow nightly builds, pick Nightly in Settings → Updates.\n'
           } > notes.md
-          gh release edit "$tag" --prerelease --title "Nightly ${BUILD}" --notes-file notes.md
+          gh release edit "$tag" --prerelease --title "Nightly ${VERSION}" --notes-file notes.md

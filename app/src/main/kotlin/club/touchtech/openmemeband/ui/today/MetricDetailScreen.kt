@@ -621,8 +621,13 @@ private fun StressChartCard(d: DayData) {
             peak?.let { stringResource(R.string.today_max_at, it.second, clock.ofDay(d.date, it.first)) },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.height(140.dp).width(26.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                listOf("100", "50", "0").forEach { Text(it, style = Omb.text.meta, color = c.textSecondary) }
+            Column(
+                Modifier.height(140.dp).width(26.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.End,
+            ) {
+                val axisStyle = Omb.text.meta.copy(lineHeight = Omb.text.meta.fontSize)
+                listOf("100", "50", "0").forEach { Text(it, style = axisStyle, color = c.textSecondary) }
             }
             Column(Modifier.weight(1f)) {
                 ChartWithAxis(c.textSecondary) {
@@ -807,7 +812,13 @@ private fun Spo2HoursCard(d: DayData, nowHour: Int?, sleepSpan: Pair<Int, Int>?)
 private fun LazyListScope.caloriesDetail(x: DetailContext, onEditGoals: () -> Unit) {
     val d = x.d
     val inputs = x.extras?.inputs?.let { if (x.isToday) it.withLive(x.live) else it }
-    val active = inputs?.activeKcal ?: listOfNotNull(d.activeKcal, x.live?.calories).maxOrNull()
+    val liveKcal = x.live?.calories.takeIf { x.isToday }
+    val dayKcal = when {
+        liveKcal == null -> d.activeKcal
+        d.activeKcal == null || d.activeKcalEstimated -> liveKcal
+        else -> maxOf(d.activeKcal, liveKcal)
+    }
+    val active = inputs?.activeKcal ?: dayKcal
     val ex = x.extras
     if (active == null) {
         item(key = "empty") { NoDataCard() }

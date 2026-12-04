@@ -26,6 +26,8 @@ data class GoalInputs(
     val steps: Int?,
     val standingHours: Int?,
     val distanceM: Int?,
+    /** True when [activeKcal] came from the coarse per-minute sum instead of the daily summary. */
+    val activeKcalEstimated: Boolean = false,
 ) {
     val hasData: Boolean
         get() = activeKcal != null || sleepMin != null || workouts > 0 || steps != null || standingHours != null || distanceM != null
@@ -43,8 +45,15 @@ data class GoalInputs(
     /** Today's stored numbers topped up with the band's live counters. */
     fun withLive(live: RealtimeStats?): GoalInputs {
         if (live == null) return this
+        val liveKcal = live.calories
+        val kcal = when {
+            liveKcal == null -> activeKcal
+            activeKcal == null || activeKcalEstimated -> liveKcal
+            else -> maxOf(activeKcal, liveKcal)
+        }
         return copy(
-            activeKcal = listOfNotNull(activeKcal, live.calories).maxOrNull(),
+            activeKcal = kcal,
+            activeKcalEstimated = if (liveKcal != null) false else activeKcalEstimated,
             steps = listOfNotNull(steps, live.steps).maxOrNull(),
             standingHours = listOfNotNull(standingHours, live.standingHours).maxOrNull(),
         )

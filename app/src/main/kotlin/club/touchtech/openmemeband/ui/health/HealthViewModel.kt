@@ -31,6 +31,8 @@ data class DayData(
     val steps: Int?,
     val distanceM: Int?,
     val activeKcal: Int?,
+    /** True when [activeKcal] fell back to the coarse per-minute sum instead of the daily summary. */
+    val activeKcalEstimated: Boolean = false,
     val totalKcal: Int?,
     val standingHours: Int?,
     val restingHr: Int?,
@@ -178,12 +180,16 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             manual.filter { it.kind == ManualKind.SPO2 }.map { rel(it.time) to it.value }
         val dayStarts = (6 downTo 0).map { date.minusDays(it.toLong()).atStartOfDay(zone).toEpochSecond() }
         fun avg(list: List<Pair<Int, Int>>) = list.takeIf { it.isNotEmpty() }?.map { it.second }?.average()?.toInt()
+        val minuteKcal = minutes.mapNotNull { it.activeKcal }.takeIf { it.isNotEmpty() }?.sum()
+        val summaryKcal = summary?.activeKcal
         return DayData(
             date = date,
             hasData = minutes.isNotEmpty() || summary != null || manual.isNotEmpty(),
             steps = listOfNotNull(minuteSteps, summary?.steps).maxOrNull(),
             distanceM = minutes.mapNotNull { it.distance }.takeIf { it.isNotEmpty() }?.sum(),
-            activeKcal = listOfNotNull(minutes.mapNotNull { it.activeKcal }.takeIf { it.isNotEmpty() }?.sum(), summary?.activeKcal).maxOrNull(),
+            // Per-minute active_kcal is rounded per minute, so prefer the band's daily summary.
+            activeKcal = summaryKcal ?: minuteKcal,
+            activeKcalEstimated = summaryKcal == null && minuteKcal != null,
             totalKcal = summary?.totalKcal,
             standingHours = summary?.standingHours,
             restingHr = summary?.restingHr,

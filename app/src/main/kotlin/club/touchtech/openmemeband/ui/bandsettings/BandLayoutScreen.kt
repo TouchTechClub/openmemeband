@@ -3,6 +3,7 @@ package club.touchtech.openmemeband.ui.bandsettings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -125,11 +126,13 @@ fun BandLayoutScreen() {
         state = listState,
     ) {
         item {
-            Segmented(
-                listOf(0 to stringResource(R.string.bandsettings_layout_tab_apps), 1 to stringResource(R.string.bandsettings_layout_tab_workouts)),
-                tab,
-                { tab = it },
-            )
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Segmented(
+                    listOf(0 to stringResource(R.string.bandsettings_layout_tab_apps), 1 to stringResource(R.string.bandsettings_layout_tab_workouts)),
+                    tab,
+                    { tab = it },
+                )
+            }
         }
         if (menuDirty || sportsDirty) item { Footnote(stringResource(R.string.bandsettings_layout_unsaved)) }
         if (tab == 0) {

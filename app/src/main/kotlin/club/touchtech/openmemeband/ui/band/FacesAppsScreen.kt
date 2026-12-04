@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -127,6 +128,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             if (f.isEmpty()) {
                 Footnote(stringResource(R.string.fa_none))
             } else {
+                val anyRemovable = f.any { it.canRemove }
                 RowGroup {
                     f.forEachIndexed { i, face ->
                         row {
@@ -135,6 +137,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                 index = i,
                                 preview = previews[face.id],
                                 enabled = !working,
+                                reserveDelete = anyRemovable,
                                 onUse = { vm.setFace(face) },
                                 onDelete = { confirmFace = face },
                             )
@@ -365,6 +368,7 @@ private fun FaceRow(
     index: Int,
     preview: Picture?,
     enabled: Boolean,
+    reserveDelete: Boolean,
     onUse: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -404,7 +408,11 @@ private fun FaceRow(
             }
         } else {
             PillButton(stringResource(R.string.fa_use), onUse, Modifier.height(32.dp), style = PillStyle.OUTLINED, enabled = enabled, content = c.primary)
-            if (face.canRemove) TrashButton(stringResource(R.string.alarms_delete), enabled, onDelete)
+            if (face.canRemove) {
+                TrashButton(stringResource(R.string.alarms_delete), enabled, onDelete)
+            } else if (reserveDelete) {
+                Spacer(Modifier.size(44.dp))
+            }
         }
     }
 }

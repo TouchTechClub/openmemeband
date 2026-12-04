@@ -223,12 +223,6 @@
     <string name="sleep_score_desc">Sleep score %1$d</string>
     <string name="sleep_asleep">Asleep</string>
     <string name="sleep_in_bed">In bed %1$s → %2$s · %3$s</string>
-    <string name="sleep_prev_night">Earlier sleep</string>
-    <string name="sleep_next_night">Later sleep</string>
-    <plurals name="sleep_back">
-        <item quantity="one">%1$d sleep back</item>
-        <item quantity="other">%1$d sleeps back</item>
-    </plurals>
     <string name="sleep_stages_title">Stages through the night</string>
     <string name="sleep_no_stages">The band didn’t record stages for this sleep.</string>
     <string name="sleep_deep">Deep</string>

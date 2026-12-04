@@ -271,9 +271,9 @@ fun UpdateStatusRow() {
         trailing = {
             val label = actionLabel(state)
             when {
-                label != null -> PillButton(label, { showDialog = true })
+                label != null -> PillButton(label, { showDialog = true }, modifier = Modifier.padding(start = 4.dp))
                 state !is UpdateState.Checking && state !is UpdateState.Downloading && state !is UpdateState.Installing ->
-                    PillButton(stringResource(R.string.upd_check), { updater.check() }, style = PillStyle.TONAL)
+                    PillButton(stringResource(R.string.upd_check), { updater.check() }, modifier = Modifier.padding(start = 4.dp), style = PillStyle.TONAL)
             }
         },
     )
