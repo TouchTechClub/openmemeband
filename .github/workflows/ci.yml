@@ -183,9 +183,11 @@ jobs:
             --arg changelog "$changelog" \
             '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size, changelog: $changelog}' > update.json
           cat update.json
-          echo "build=$OMB_VERSION_CODE" >> "$GITHUB_OUTPUT"
-          echo "version=$full" >> "$GITHUB_OUTPUT"
-          echo "name=$name" >> "$GITHUB_OUTPUT"
+          {
+            echo "build=$OMB_VERSION_CODE"
+            echo "version=$full"
+            echo "name=$name"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
