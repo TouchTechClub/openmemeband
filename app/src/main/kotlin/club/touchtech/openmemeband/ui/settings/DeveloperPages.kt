@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,10 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
-import club.touchtech.openmemeband.features.BandAppLink
-import club.touchtech.openmemeband.ui.components.BandCard
-import club.touchtech.openmemeband.ui.components.BandState
-import club.touchtech.openmemeband.ui.components.BandStateRow
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.PillButton
@@ -119,50 +113,5 @@ internal fun InspectorPage(setup: SetupViewModel = viewModel(), features: Featur
                 }
             }
         }
-    }
-}
-
-/** Talks to the OMB Probe app on the band. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun ProbePage(features: FeaturesViewModel = viewModel()) {
-    val navigator = nav
-    val connected = bandConnected()
-    val apps by features.bandApps.collectAsStateWithLifecycle()
-    val lines by features.probeLines.collectAsStateWithLifecycle()
-    val running by features.probeRunning.collectAsStateWithLifecycle()
-    val mono = Omb.text.meta.copy(fontFamily = FontFamily.Monospace)
-    PushedScreen(stringResource(R.string.probe_title), onBack = { navigator.back() }) {
-        item {
-            BandCard(stringResource(R.string.settings_probe_app), where = stringResource(if (running) R.string.settings_probe_running else R.string.settings_probe_not_running)) {
-                when {
-                    !connected -> ConnectFirstRow()
-                    apps?.none { it.packageName == BandAppLink.PROBE } != false ->
-                        BandStateRow(BandState.NOT_OFFERED, stringResource(R.string.settings_probe_missing), stringResource(R.string.settings_probe_missing_sub), null) {}
-                    else -> {
-                        if (running) Text(stringResource(R.string.probe_running), style = Omb.text.rowSub, color = Omb.colors.primary)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PillButton(stringResource(R.string.probe_open), { features.openProbe() })
-                            PillButton(stringResource(R.string.probe_send), { features.sendProbeTest() }, style = PillStyle.TONAL)
-                            PillButton(stringResource(R.string.probe_end), { features.endProbe() }, style = PillStyle.TEXT)
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            SettingsCard(stringResource(R.string.settings_probe_messages)) {
-                if (lines.isEmpty()) BodyNote(stringResource(R.string.probe_none))
-                lines.forEach { line ->
-                    Text(
-                        "${line.time}  ${line.text}",
-                        style = mono,
-                        color = if (line.fromBand) Omb.colors.text else Omb.colors.textSecondary,
-                    )
-                }
-                if (lines.isNotEmpty()) PillButton(stringResource(R.string.probe_clear), { features.clearProbe() }, style = PillStyle.TEXT)
-            }
-        }
-        item { Footnote(stringResource(R.string.probe_note)) }
     }
 }

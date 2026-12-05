@@ -90,14 +90,6 @@
     <string name="fa_remove">Remove</string>
     <string name="fa_delete_face_q">Delete the face \"%1$s\" from the band?</string>
     <string name="fa_remove_app_q">Remove \"%1$s\" from the band?</string>
-    <string name="probe_title">Band app test</string>
-    <string name="probe_running">Probe started on the band and was told the phone is here</string>
-    <string name="probe_open">Open on band</string>
-    <string name="probe_send">Send test</string>
-    <string name="probe_end">Say phone is gone</string>
-    <string name="probe_clear">Clear</string>
-    <string name="probe_none">No messages yet.</string>
-    <string name="probe_note">Shows what the probe and the phone send each other. The probe only sends its own diagnostics, so its messages go into the shared log.</string>
     <string name="nr_no_rules">No rules</string>
     <string name="nr_off">Off</string>
     <string name="wc_title">World clocks</string>

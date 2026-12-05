@@ -196,13 +196,6 @@ fun SettingsScreen(
                     if (n == 0) stringResource(R.string.settings_inspector_sub) else pluralStringResource(R.plurals.settings_inspector_count, n, n),
                 ) { navigator.push(Route.SettingsSub(SettingsPage.INSPECTOR)) }
             }
-            row {
-                val running by features.probeRunning.collectAsStateWithLifecycle()
-                SettingsNavRow(
-                    stringResource(R.string.probe_title),
-                    stringResource(if (running) R.string.settings_probe_sub_running else R.string.settings_probe_sub_idle),
-                ) { navigator.push(Route.SettingsSub(SettingsPage.PROBE)) }
-            }
         }
 
         item {

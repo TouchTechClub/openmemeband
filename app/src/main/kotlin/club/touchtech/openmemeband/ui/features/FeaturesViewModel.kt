@@ -37,8 +37,6 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val weather = hub.weather.snapshot
     val weatherError = hub.weather.lastError
     val bandApps = hub.files.apps
-    val probeLines = hub.bandApps.lines
-    val probeRunning = hub.bandApps.launched
     val navigation = hub.navigation.status
     val quickReplies = hub.calls.quickReplies
     val bandSettings = hub.bandSettings.values
@@ -107,10 +105,6 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun probeDisplay() = hub.probeDisplay()
-    fun openProbe() = hub.bandApps.openProbe()
-    fun sendProbeTest() = hub.bandApps.sendTest()
-    fun endProbe() = hub.bandApps.endSession()
-    fun clearProbe() = hub.bandApps.clear()
 
     init {
         viewModelScope.launch { hub.schedule.messages.collect { _toast.value = it } }

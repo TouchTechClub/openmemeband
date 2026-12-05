@@ -17,7 +17,7 @@ enum class Metric { STEPS, HEART_RATE, STRESS, SPO2, CALORIES }
 /** The band-side health settings and other Settings sub-pages. */
 enum class SettingsPage {
     HEART_RATE, SLEEP_TRACKING, BLOOD_OXYGEN, STRESS, PROFILE,
-    HEALTH_CONNECT, SYNCED_DATA, IMPORT_MI_FITNESS, INSPECTOR, PROBE,
+    HEALTH_CONNECT, SYNCED_DATA, IMPORT_MI_FITNESS, INSPECTOR,
 }
 
 /** Screens pushed over the tabs (no bottom bar). */
