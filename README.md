@@ -13,6 +13,10 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
   <img src="docs/screenshots/band.png" width="24%" alt="Band: battery, alarms, watch face and band settings">
 </p>
 
+<p>
+  <img src="docs/screenshots/navigate.png" width="100%" alt="Navigate band app: Google Maps turn-by-turn directions, 50 m green halo alert with traffic arc, and arrived screen">
+</p>
+
 ## What it does
 
 - **Phone alerts**: notifications with app icons, calls, find band and find phone, silent mode.
