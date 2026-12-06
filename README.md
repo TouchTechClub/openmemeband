@@ -7,10 +7,11 @@ An open-source Android companion app for the **Xiaomi Smart Band 10**. It talks 
 OpenMemeBand is an independent project. It is not made by, endorsed by or affiliated with Xiaomi.
 
 <p>
-  <img src="docs/screenshots/today.png" width="24%" alt="Today: daily goals, steps and heart rate">
-  <img src="docs/screenshots/sleep.png" width="24%" alt="Sleep: score, stages through the night and HRV">
-  <img src="docs/screenshots/workout.png" width="24%" alt="A workout: heart rate zones and training effect">
-  <img src="docs/screenshots/band.png" width="24%" alt="Band: battery, alarms, watch face and band settings">
+  <img src="docs/screenshots/today.png" width="19%" alt="Today: daily goals, steps, heart rate and stress">
+  <img src="docs/screenshots/trends.png" width="19%" alt="Trends: steps, resting heart rate, stress, training load and form">
+  <img src="docs/screenshots/sleep.png" width="19%" alt="Sleep: score, stages through the night and HRV">
+  <img src="docs/screenshots/workout.png" width="19%" alt="A workout: heart rate zones and training effect">
+  <img src="docs/screenshots/band.png" width="19%" alt="Band: battery, alarms, watch face and band settings">
 </p>
 
 <p>
