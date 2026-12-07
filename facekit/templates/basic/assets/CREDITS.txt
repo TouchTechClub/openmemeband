@@ -1,0 +1,2 @@
+Fonts: Barlow and Barlow Condensed, Copyright 2017 The Barlow Project Authors,
+SIL Open Font License 1.1 (fonts/OFL.txt).

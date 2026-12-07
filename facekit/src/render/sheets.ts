@@ -1,0 +1,87 @@
+// Contact sheet (sheet.png) and every-image grid (frames.png) for a built face.
+import { createHash } from 'node:crypto'
+import sharp from 'sharp'
+import type { Browser } from 'playwright-core'
+import type { RgbaImage } from '../format/image.ts'
+import { DEFAULT_SIMULATION, type Simulation } from '../format/sources.ts'
+import { maskToDisplay, toPng } from '../compile/colours.ts'
+import { drawElements } from './draw.ts'
+import type { DecodedFace } from './decode.ts'
+import { assetPath } from '../paths.ts'
+import { readFile } from 'node:fs/promises'
+
+export interface SheetCase { label: string; sim: Simulation }
+
+export const SHEET_CASES: SheetCase[] = [
+  { label: '12-hour, 7:16 PM', sim: { ...DEFAULT_SIMULATION, time: '2026-07-14T19:16:00', hour12: true } },
+  { label: '24-hour, 19:16', sim: { ...DEFAULT_SIMULATION, time: '2026-07-14T19:16:00', hour12: false } },
+  { label: '12-hour, 0:05 AM', sim: { ...DEFAULT_SIMULATION, time: '2026-07-14T00:05:00', hour12: true, battery: 9, steps: 0, calories: 0, sleepHours: 0, weather: 7, temperature: 3 } },
+  { label: 'Big values', sim: { ...DEFAULT_SIMULATION, time: '2026-12-31T23:59:00', steps: 18432, heartRate: 142, temperature: -12, battery: 100, calories: 1234, sleepHours: 11, weather: 4 } },
+]
+
+/** One style or case as the band shows it: drawn on black and masked to the display shape. */
+export async function renderTile(face: DecodedFace, styleIndex: number, kind: 'normal' | 'aod', sim: Simulation = DEFAULT_SIMULATION): Promise<RgbaImage> {
+  const style = face.styles[styleIndex]!
+  const elements = kind === 'aod' ? style.aod ?? [] : style.normal
+  return maskToDisplay(drawElements(elements, sim))
+}
+
+export async function sheetPng(browser: Browser, face: DecodedFace, hasAod: boolean): Promise<Buffer> {
+  const tiles: { label: string; png: Buffer }[] = []
+  for (const [i, s] of face.styles.entries()) tiles.push({ label: face.styles.length > 1 ? s.name : 'Default', png: await toPng(await renderTile(face, i, 'normal')) })
+  if (hasAod) for (const [i, s] of face.styles.entries()) tiles.push({ label: `Always-on${face.styles.length > 1 ? ` · ${s.name}` : ''}`, png: await toPng(await renderTile(face, i, 'aod')) })
+  for (const c of SHEET_CASES) tiles.push({ label: c.label, png: await toPng(await renderTile(face, 0, 'normal', c.sim)) })
+  const font = (await readFile(assetPath('fonts/Barlow-SemiBold.woff2'))).toString('base64')
+  const perRow = Math.min(6, tiles.length)
+  const html = `<!doctype html><html><head><style>
+@font-face{font-family:Label;src:url(data:font/woff2;base64,${font}) format('woff2')}
+body{margin:0;background:#16171b;font-family:Label,sans-serif;color:#d7dae0}
+.h{padding:14px 18px 0;font-size:18px;color:#fff}
+.g{display:grid;grid-template-columns:repeat(${perRow},212px);gap:18px;padding:14px 18px 18px}
+.t{display:flex;flex-direction:column;gap:6px;font-size:13px}
+img{display:block;width:212px;height:520px;outline:1px solid #2b2d33;border-radius:106px}
+</style></head><body><div class="h">${escapeHtml(face.name)} · ID ${face.id}</div><div class="g">${tiles.map((t) => `<div class="t"><div>${escapeHtml(t.label)}</div><img src="data:image/png;base64,${t.png.toString('base64')}"></div>`).join('')}</div></body></html>`
+  const page = await browser.newPage({ viewport: { width: 18 + perRow * 230, height: 800 }, deviceScaleFactor: 1 })
+  try {
+    await page.setContent(html, { waitUntil: 'load' })
+    await page.evaluate(async () => { await document.fonts.ready })
+    return await page.screenshot({ fullPage: true })
+  } finally {
+    await page.close()
+  }
+}
+
+function escapeHtml(s: string): string {
+  return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+}
+
+/** Every distinct image in the file on one grid, on mid-grey so dark and light art both show. */
+export async function framesPng(images: RgbaImage[]): Promise<Buffer> {
+  const seen = new Set<string>()
+  const unique: RgbaImage[] = []
+  for (const img of images) {
+    const key = createHash('sha1').update(img.rgba).update(`${img.width}x${img.height}`).digest('hex')
+    if (seen.has(key)) continue
+    seen.add(key)
+    unique.push(img)
+  }
+  const maxWidth = 1280
+  const gap = 6
+  let x = gap
+  let y = gap
+  let rowH = 0
+  const placed: { img: RgbaImage; left: number; top: number }[] = []
+  for (const img of unique) {
+    if (x + img.width + gap > maxWidth && x > gap) { x = gap; y += rowH + gap; rowH = 0 }
+    placed.push({ img, left: x, top: y })
+    x += img.width + gap
+    rowH = Math.max(rowH, img.height)
+  }
+  const width = maxWidth
+  const height = Math.max(1, y + rowH + gap)
+  const composites = await Promise.all(placed.map(async (p) => ({ input: await toPng(p.img), left: p.left, top: p.top })))
+  let out = sharp({ create: { width, height, channels: 4, background: { r: 110, g: 112, b: 118, alpha: 1 } } }).composite(composites).png()
+  const buf = await out.toBuffer()
+  if (height > 8000) out = sharp(buf).resize({ height: 8000 }).png()
+  return height > 8000 ? out.toBuffer() : buf
+}

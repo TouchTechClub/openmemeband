@@ -1,0 +1,52 @@
+{
+  "name": "@openmemeband/facekit",
+  "version": "0.1.0",
+  "description": "Make Xiaomi Smart Band 10 watch faces from HTML and CSS, preview them exactly, and publish them to the OpenMemeBand community store",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "facekit": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "skill",
+    "templates",
+    "fonts",
+    "AGENTS.md",
+    "README.md",
+    "LICENSE",
+    "LICENSE-THIRD-PARTY"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "facekit": "node src/cli.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "schema": "node scripts/schema.ts",
+    "prepack": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TouchTechClub/openmemeband",
+    "directory": "facekit"
+  },
+  "dependencies": {
+    "commander": "^14.0.3",
+    "fflate": "^0.8.3",
+    "playwright-core": "^1.65.2",
+    "sharp": "^0.34.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url(assets/fonts/BarlowCondensed-Bold.woff2) format('woff2'); }
+  @font-face { font-family: Barlow; font-weight: 600; src: url(assets/fonts/Barlow-SemiBold.woff2) format('woff2'); }
+  body { width: 212px; height: 520px; position: relative; overflow: hidden; background: #000; color: #fff; font-family: Barlow; font-weight: 600; }
+  .time { position: absolute; top: 40px; width: 212px; text-align: center; font: 700 52px/1 'Barlow Condensed'; font-variant-numeric: tabular-nums; }
+  .ring { position: absolute; left: 46px; top: 110px; width: 120px; height: 120px; }
+  .ring > div { position: absolute; inset: 0; border-radius: 50%; border: 10px solid #5ef2c0; box-sizing: border-box; }
+  .ring > [data-omb-track] { border-color: #1d3b33; }
+  .pct { position: absolute; top: 152px; left: 46px; width: 120px; height: 36px; display: flex; justify-content: center; align-items: center; font: 700 32px/1 'Barlow Condensed'; }
+  .bar { position: absolute; left: 26px; top: 256px; width: 160px; height: 12px; }
+  .bar > div { position: absolute; inset: 0; border-radius: 6px; background: #ffb454; }
+  .bar > [data-omb-track] { background: #3a2a12; }
+  .row { position: absolute; left: 20px; width: 172px; height: 24px; display: flex; align-items: center; gap: 4px; font-size: 18px; line-height: 1; }
+  .steps { top: 278px; justify-content: center; }
+  .hr { top: 306px; justify-content: flex-start; }
+  .dim { color: #8a949a; font-size: 14px; }
+  .tap { position: absolute; width: 80px; height: 52px; border: 2px solid #44505a; border-radius: 14px; box-sizing: border-box;
+         display: flex; align-items: center; justify-content: center; font-size: 15px; }
+</style>
+</head>
+<body>
+  <div class="time"><span data-omb="hour" data-omb-as="number">{v:02}</span>:<span data-omb="minute" data-omb-as="number">{v:02}</span></div>
+  <div class="ring" data-omb="battery" data-omb-as="arc" data-omb-values="0..100" data-omb-tap="settings" id="battery-ring">
+    <div data-omb-track></div>
+    <div></div>
+  </div>
+  <div class="pct" data-omb-row id="battery-row"><span data-omb="battery" data-omb-as="number">{v}</span><span>%</span></div>
+  <div class="bar" data-omb="steps" data-omb-as="bar" data-omb-values="0..10000" id="steps-bar">
+    <div data-omb-track></div>
+    <div></div>
+  </div>
+  <div class="row steps" data-omb-row id="steps-row">
+    <span class="dim">STEPS</span>
+    <span data-omb="steps" data-omb-as="number">{v}</span>
+    <span class="dim">/10k</span>
+  </div>
+  <div class="row hr" data-omb-row id="hr-row">
+    <span style="color:#ff5a6e">♥</span>
+    <span data-omb="heartRate" data-omb-as="number">{v}</span>
+    <span class="dim">bpm</span>
+  </div>
+  <div class="tap" style="left: 22px; top: 350px" data-omb-tap="heartRate">Heart</div>
+  <div class="tap" style="left: 110px; top: 350px" data-omb-tap="weather">Weather</div>
+  <div class="tap" style="left: 22px; top: 410px" data-omb-tap="alarm">Alarm</div>
+  <div class="tap" style="left: 110px; top: 410px" data-omb-tap="stopwatch">Timer</div>
+</body>
+</html>

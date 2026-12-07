@@ -1,0 +1,133 @@
+// End-to-end: build the examples and the starter template in Chromium, then check the built files.
+// Needs Chromium: set FACEKIT_CHROMIUM, or run `facekit install-browser`. Skipped when neither is there.
+import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { cp, mkdtemp, readFile, rm } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { chromium, type Browser } from 'playwright-core'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { buildProject, type BuildResult } from '../src/build.ts'
+import { launchBrowser } from '../src/compile/html.ts'
+import { inspectFace } from '../src/format/binary.ts'
+import type { RgbaImage } from '../src/format/image.ts'
+import { readPng } from '../src/compile/colours.ts'
+
+const ROOT = path.resolve(import.meta.dirname, '..')
+const haveChromium = !!process.env.FACEKIT_CHROMIUM || existsSync(chromium.executablePath())
+
+const alpha = (img: RgbaImage, x: number, y: number) => img.rgba[(y * img.width + x) * 4 + 3]!
+/** The pill shape at full size (212×520), or at the small embedded preview's 106×260. */
+const pillMasked = (img: RgbaImage, size: [number, number] = [212, 520]) => {
+  expect([img.width, img.height]).toEqual(size)
+  const [w, h] = size
+  const k = w / 212
+  for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [Math.round(5 * k), Math.round(30 * k)]]) expect(alpha(img, x!, y!)).toBe(0)
+  expect(alpha(img, w >> 1, h >> 1)).toBe(255)
+}
+
+const CASES = [
+  { dir: 'examples/glacier-classic', id: '918407665', styles: ['Blue', 'Ember', 'Aurora', 'Sakura', 'Midnight'] },
+  { dir: 'examples/orbit-bands', id: '918407662', styles: ['Green', 'Ember', 'Ice', 'Synthwave', 'Graphite'] },
+  { dir: 'templates/basic', id: '712345678', styles: ['Mint', 'Coral'] },
+]
+
+describe.skipIf(!haveChromium)('facekit build', () => {
+  let browser: Browser
+  let tmp: string
+  const results = new Map<string, BuildResult>()
+
+  beforeAll(async () => {
+    browser = await launchBrowser()
+    tmp = await mkdtemp(path.join(os.tmpdir(), 'facekit-test-'))
+    for (const c of CASES) results.set(c.dir, await buildProject(path.join(ROOT, c.dir), { id: c.id, out: path.join(tmp, c.dir), browser }))
+  })
+  afterAll(async () => {
+    await browser?.close()
+    if (tmp) await rm(tmp, { recursive: true, force: true })
+  })
+
+  for (const c of CASES) {
+    describe(c.dir, () => {
+      it('builds without errors', () => {
+        const r = results.get(c.dir)!
+        expect(r.report.errors).toEqual([])
+        expect(r.ok).toBe(true)
+        expect(r.report.styles).toEqual(c.styles)
+        expect(r.report.hasAod).toBe(true)
+        expect(r.report.files).toEqual(['face.face', ...c.styles.map((_, i) => `preview-${i}.png`), 'preview-aod.png', 'sheet.png', 'frames.png'])
+      })
+
+      it('writes the face file the report describes', async () => {
+        const r = results.get(c.dir)!
+        const face = await readFile(path.join(r.outDir, 'face.face'))
+        expect(face.length).toBe(r.report.size)
+        expect(face.length).toBeLessThanOrEqual(6 * 1024 * 1024)
+        expect(createHash('sha256').update(face).digest('hex')).toBe(r.report.sha256)
+      })
+
+      it('has the ID, the styles and the style-picker header', async () => {
+        const r = results.get(c.dir)!
+        const face = r.face!
+        const view = new DataView(face.buffer, face.byteOffset, face.byteLength)
+        expect(view.getUint16(0x1e, true)).toBe(Math.max(14, 2 * c.styles.length + 2))
+        const inspection = inspectFace(face)
+        expect(inspection.warnings).toEqual([])
+        expect(r.decoded!.id).toBe(c.id)
+        expect(r.decoded!.styles.map((s) => s.name)).toEqual(c.styles)
+        expect(r.decoded!.warnings).toEqual([])
+      })
+
+      it('decodes every image', () => {
+        const d = results.get(c.dir)!.decoded!
+        expect(d.images.length).toBeGreaterThan(10)
+        for (const img of d.images) {
+          expect(img.width).toBeGreaterThan(0)
+          expect(img.height).toBeGreaterThan(0)
+          expect(img.rgba.length).toBe(img.width * img.height * 4)
+        }
+        for (const s of d.styles) {
+          expect(s.normal.length).toBeGreaterThan(1)
+          expect(s.aod?.length).toBeGreaterThan(0)
+        }
+      })
+
+      it('masks full-screen layers and previews to the pill', async () => {
+        const r = results.get(c.dir)!
+        for (const s of r.decoded!.styles) {
+          pillMasked(s.preview!, [106, 260])
+          const bg = s.normal[0]!
+          expect(bg.kind).toBe('image')
+          if (bg.kind === 'image') pillMasked(bg.image)
+        }
+        pillMasked(await readPng(path.join(r.outDir, 'preview-0.png')))
+      })
+    })
+  }
+
+  it('builds tap areas, flex rows, arc and bar progress from data-omb attributes', async () => {
+    const dir = path.join(tmp, 'widgets-src')
+    await cp(path.join(ROOT, 'test/fixtures/widgets'), dir, { recursive: true })
+    await cp(path.join(ROOT, 'templates/basic/assets'), path.join(dir, 'assets'), { recursive: true })
+    const result = await buildProject(dir, { id: '712345679', out: path.join(tmp, 'widgets'), browser })
+    expect(result.report.errors).toEqual([])
+    expect(result.report.warnings).toEqual([])
+    const els = result.decoded!.styles[0]!.normal
+    const groups = els.filter((e) => e.kind === 'group')
+    expect(groups.filter((g) => g.tapApp !== undefined).map((g) => g.tapApp)).toEqual([0x16, 0x05, 0x21, 0x28, 0x20])
+    expect(groups.find((g) => g.tapApp === 0x05)).toMatchObject({ x: 22, y: 350, width: 80, height: 52 })
+    const rows = groups.filter((g) => g.flex)
+    expect(rows.map((r) => r.flex!.justify)).toEqual(['center', 'center', 'start'])
+    expect(rows.map((r) => r.children.map((c) => c.kind))).toEqual([['number', 'image'], ['image', 'number', 'image'], ['image', 'number', 'image']])
+    const arc = els.find((e) => e.kind === 'arc')!
+    expect(arc).toMatchObject({ source: 'battery', valueStart: 0, valueEnd: 100, angleStart: 0, angleEnd: 360, pivotX: 60, pivotY: 60, width: 10 })
+    expect(arc.kind === 'arc' && Math.abs(arc.radius - 55)).toBeLessThanOrEqual(1)
+    expect(els.find((e) => e.kind === 'bar')).toMatchObject({ source: 'steps', valueStart: 0, valueEnd: 10000, startX: 0, startY: 6, endX: 160, endY: 6, width: 12 })
+  })
+
+  it('is deterministic: the same source and ID give the same bytes', async () => {
+    const c = CASES[2]!
+    const again = await buildProject(path.join(ROOT, c.dir), { id: c.id, out: path.join(tmp, 'again'), browser })
+    expect(again.report.sha256).toBe(results.get(c.dir)!.report.sha256)
+  })
+})

@@ -1,0 +1,191 @@
+// Turns a built face file back into drawable elements, so previews show exactly what was packed.
+import { inspectFace, type Definition, type ParsedFace } from '../format/binary.ts'
+import { readI16LE, readI32LE, readU16LE, readU24LE, readU32LE } from '../format/bytes.ts'
+import { decodeImageBlock, decodeImageListBlock, type RgbaImage } from '../format/image.ts'
+import { SOURCE_BY_CODE } from '../format/sources.ts'
+import type { Align, DrawElement } from './draw.ts'
+
+export interface DecodedStyle {
+  name: string
+  normal: DrawElement[]
+  aod: DrawElement[] | null
+  preview: RgbaImage | null
+}
+
+export interface DecodedFace {
+  id: string
+  name: string
+  styles: DecodedStyle[]
+  /** Every image and frame stored in the file (deduplicated by the caller if needed). */
+  images: RgbaImage[]
+  warnings: string[]
+}
+
+const ALIGN: Record<number, Align> = { 0: 'right', 1: 'left', 2: 'center' }
+
+function sourceName(buf: Uint8Array, at: number): string {
+  const code = [buf[at]!, buf[at + 1]!].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase()
+  return SOURCE_BY_CODE.get(code)?.name ?? `0x${code}`
+}
+
+function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], warnings: string[]): DrawElement[] {
+  const defs = new Map<string, Definition>(face.definitions.map((d) => [`${d.type}:${d.index}`, d]))
+  const singles = new Map<number, RgbaImage>()
+  const lists = new Map<number, RgbaImage[]>()
+  const single = (i: number): RgbaImage | undefined => {
+    if (singles.has(i)) return singles.get(i)
+    const d = defs.get(`2:${i}`)
+    if (!d) return undefined
+    const img = decodeImageBlock(buf, d.offset)
+    singles.set(i, img)
+    images.push(img)
+    return img
+  }
+  const list = (i: number): RgbaImage[] | undefined => {
+    if (lists.has(i)) return lists.get(i)
+    const d = defs.get(`3:${i}`)
+    if (!d) return undefined
+    const frames = decodeImageListBlock(buf, d.offset)
+    lists.set(i, frames)
+    images.push(...frames)
+    return frames
+  }
+  /** The drawable for a reference placed at (x, y); null (with a warning) when it can't be drawn. */
+  const element = (refType: number, refIndex: number, x: number, y: number, depth = 0): DrawElement | null => {
+    if (refType === 2) {
+      const image = single(refIndex)
+      if (!image) warnings.push(`image ${refIndex} is missing`)
+      return image ? { kind: 'image', x, y, image } : null
+    }
+    if (refType === 4) {
+      const anim = defs.get(`4:${refIndex}`)
+      const frames = anim ? list(readU24LE(buf, anim.offset)) : undefined
+      return frames?.[0] ? { kind: 'image', x, y, image: frames[0] } : null
+    }
+    if (refType === 9) {
+      const g = defs.get(`9:${refIndex}`)
+      if (!g || depth > 0) return null
+      const p = g.offset
+      const n = buf[p + 40]!
+      const kind = readU16LE(buf, p + 42)
+      const layout = kind >> 12
+      const flags = kind & 0xf
+      if (flags & 4) return null // an editable-slot option, drawn through its slot
+      const children: DrawElement[] = []
+      for (let i = 0; i < n; i++) {
+        const at = p + 44 + i * 8
+        const c = element(buf[at + 7]!, readU24LE(buf, at + 4), x + readI16LE(buf, at), y + readI16LE(buf, at + 2), depth + 1)
+        if (c) children.push(c)
+      }
+      const trailer = p + 44 + n * 8
+      const height = layout ? readU16LE(buf, trailer) : 0
+      const width = layout ? readU16LE(buf, trailer + 2) : 0
+      let flex: { justify: 'start' | 'center' | 'end'; gap: number } | undefined
+      if (layout === 5) {
+        const a = buf[trailer + 4]!
+        const b = buf[trailer + 5]!
+        const negative = (buf[trailer + 6]! & 0x10) !== 0
+        const j = (a >> 2) & 3
+        flex = { justify: j === 1 ? 'center' : j === 2 ? 'end' : 'start', gap: (negative ? -1 : 1) * (b >> 3) }
+      }
+      return { kind: 'group', x, y, width, height, ...(flags & 3 ? { tapApp: (kind >> 4) & 0xff } : {}), ...(flex ? { flex } : {}), children }
+    }
+    if (refType !== 7) return null
+    const w = defs.get(`7:${refIndex}`)
+    if (!w) { warnings.push(`widget ${refIndex} is missing`); return null }
+    const p = w.offset
+    const kind = buf[p + 3]! & 0xf0
+    const source = sourceName(buf, p)
+    if (kind === 0x10) {
+      const glyphs = list(readU24LE(buf, p + 8))
+      if (!glyphs) { warnings.push(`digits for widget ${refIndex} are missing`); return null }
+      const spacingByte = buf[p + 13]!
+      const unit = buf[p + 19] === 2 ? single(readU24LE(buf, p + 16)) : undefined
+      return {
+        kind: 'number', x, y, source, digits: Math.max(1, buf[p + 2]!), align: ALIGN[buf[p + 3]! & 3] ?? 'left',
+        leadingZero: ((buf[p + 3]! >> 2) & 1) === 1, spacing: spacingByte >= 128 ? spacingByte - 256 : spacingByte, glyphs, unit,
+      }
+    }
+    if (kind === 0x20) {
+      const frames = list(readU24LE(buf, p + 8))
+      if (!frames) { warnings.push(`frames for widget ${refIndex} are missing`); return null }
+      const count = Math.max(0, Math.floor((w.length - 16) / 4))
+      const values = Array.from({ length: count }, (_, i) => readU16LE(buf, p + 16 + i * 4))
+      return { kind: 'list', x, y, source, values: values.length ? values : frames.map((_, i) => i), frames }
+    }
+    if (kind === 0x30) {
+      const image = buf[p + 11] === 2 ? single(readU24LE(buf, p + 8)) : undefined
+      if (!image) { warnings.push(`hand image for widget ${refIndex} is missing`); return null }
+      const valueStart = readI32LE(buf, p + 12) / 256
+      const angleStart = readI16LE(buf, p + 24) / 10
+      return {
+        kind: 'hand', x, y, source, image, pivotX: readU16LE(buf, p + 20), pivotY: readU16LE(buf, p + 22),
+        valueStart, valueEnd: valueStart + readI32LE(buf, p + 16) / 256, angleStart, angleEnd: angleStart + readI16LE(buf, p + 26) / 10,
+      }
+    }
+    if ((kind === 0x40 || kind === 0x50) && w.length >= 40) {
+      const image = single(readU24LE(buf, p + 8))
+      const background = single(readU24LE(buf, p + 12))
+      if (!image || !background) { warnings.push(`images for progress widget ${refIndex} are missing`); return null }
+      const valueStart = readI32LE(buf, p + 20) / 256
+      const valueEnd = valueStart + readI32LE(buf, p + 24) / 256
+      const width = readU16LE(buf, p + 38)
+      if (kind === 0x40) {
+        const angleStart = readI16LE(buf, p + 32) / 10
+        return {
+          kind: 'arc', x, y, source, image, background, pivotX: readU16LE(buf, p + 28), pivotY: readU16LE(buf, p + 30),
+          valueStart, valueEnd, angleStart, angleEnd: angleStart + readI16LE(buf, p + 34) / 10, radius: readU16LE(buf, p + 36), width,
+        }
+      }
+      return {
+        kind: 'bar', x, y, source, image, background, valueStart, valueEnd,
+        startX: readU16LE(buf, p + 28), startY: readU16LE(buf, p + 30), endX: readU16LE(buf, p + 32), endY: readU16LE(buf, p + 34), width,
+      }
+    }
+    warnings.push(`widget kind 0x${kind.toString(16)} isn't drawn in previews`)
+    return null
+  }
+
+  const out: DrawElement[] = []
+  for (const base of face.definitions.filter((d) => d.type === 0)) {
+    const el = element(buf[base.offset + 3]!, readU24LE(buf, base.offset), readI16LE(buf, base.offset + 4), readI16LE(buf, base.offset + 6))
+    if (el) out.push(el)
+  }
+  return out
+}
+
+export function decodeFaceFile(buf: Uint8Array): DecodedFace {
+  const info = inspectFace(buf)
+  const warnings = [...info.warnings]
+  const images: RgbaImage[] = []
+  const styles: DecodedStyle[] = []
+  const previewAt = (offset: number): RgbaImage | null => {
+    if (!offset || offset === 0xffffffff || offset >= buf.length) return null
+    try { return decodeImageBlock(buf, offset) } catch { return null }
+  }
+  if (info.header.namedFaces) {
+    for (let i = 0; i < info.faces.length; i++) {
+      const face = info.faces[i]!
+      const kind = readU32LE(buf, face.header.offset + 0x58 + 0x44)
+      if (kind === 1) continue
+      const aodFace = info.faces[i + 1]
+      const aodIsAod = aodFace ? readU32LE(buf, aodFace.header.offset + 0x58 + 0x44) === 1 : false
+      styles.push({
+        name: face.header.name ?? `Style ${styles.length + 1}`,
+        normal: decodeFace(buf, face, images, warnings),
+        aod: aodFace && aodIsAod ? decodeFace(buf, aodFace, images, warnings) : null,
+        preview: previewAt(face.header.previewOffset),
+      })
+    }
+  } else {
+    const [normal, aod] = info.faces
+    if (!normal) throw new Error('The face file has no faces')
+    styles.push({
+      name: 'Default',
+      normal: decodeFace(buf, normal, images, warnings),
+      aod: aod ? decodeFace(buf, aod, images, warnings) : null,
+      preview: previewAt(info.header.previewOffset),
+    })
+  }
+  return { id: info.header.id, name: info.header.name, styles, images, warnings }
+}

@@ -1,0 +1,270 @@
+// `facekit build`: HTML project → face.face + previews decoded from it + report.json (docs/community-store.md §2).
+import { createHash } from 'node:crypto'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import type { Browser } from 'playwright-core'
+import { packFace, packMultiStyle, type FaceDefinition, type FaceElement, type StyleInput } from './format/pack.ts'
+import type { RgbaImage } from './format/image.ts'
+import { DEFAULT_SIMULATION } from './format/sources.ts'
+import { reduceForBand, toPng, isFullScreen } from './compile/colours.ts'
+import { launchBrowser, lintHtml, openFacePage, renderScreen, type Layer } from './compile/html.ts'
+import { loadProject, MAX_FACE_BYTES, MAX_STYLES, randomFaceId, stylesOf, WARN_FACE_BYTES, type Project } from './project.ts'
+import { decodeFaceFile, type DecodedFace } from './render/decode.ts'
+import { drawElements, type DrawElement } from './render/draw.ts'
+import { framesPng, renderTile, sheetPng } from './render/sheets.ts'
+
+export interface Report {
+  formatVersion: 1
+  id: string | null
+  name: string | null
+  version: string | null
+  styles: string[]
+  hasAod: boolean
+  size: number
+  sha256: string | null
+  files: string[]
+  warnings: string[]
+  errors: string[]
+}
+
+export interface BuildOptions {
+  id?: string
+  out?: string
+  log?: (line: string) => void
+  /** Reuse a running browser (tests, preview). */
+  browser?: Browser
+  /** Size savings; both are on unless set to false, and both are checked on a Band 10. */
+  size?: {
+    /** Embed a 106×260, 256-colour preview instead of a full-size one (saves ~80 KB per style). Default true. */
+    smallPreview?: boolean
+    /** Store identical images and records once across styles (file offsets shared between face records). Default true. */
+    shareAcrossStyles?: boolean
+  }
+}
+
+export interface BuildResult {
+  ok: boolean
+  outDir: string
+  report: Report
+  face?: Uint8Array
+  decoded?: DecodedFace
+}
+
+const AOD_LIT_WARN = 0.3
+
+interface PackedScreen { elements: FaceElement[]; images: Map<string, RgbaImage>; draw: DrawElement[] }
+
+async function packScreen(layers: Layer[], prefix: string): Promise<PackedScreen> {
+  const elements: FaceElement[] = []
+  const images = new Map<string, RgbaImage>()
+  const draw: DrawElement[] = []
+  // Images are named by their content, so identical images and identical lists (a digit set used by two numbers,
+  // say) are stored once: the packer shares lists and singles with the same names.
+  const named = (image: RgbaImage): string => {
+    const hash = createHash('sha256').update(`${image.width}x${image.height}:`).update(image.rgba).digest('hex').slice(0, 24)
+    const name = `${prefix}${hash}`
+    images.set(name, image)
+    return name
+  }
+  const packLayer = async (layer: Layer): Promise<{ element: FaceElement; draw: DrawElement }> => {
+    if (layer.kind === 'image') {
+      const { image } = await reduceForBand(layer.image, isFullScreen(layer.image) ? 'full' : 'part', { smooth: layer.smooth })
+      return { element: { type: 'image', x: layer.x, y: layer.y, image: named(image) }, draw: { kind: 'image', x: layer.x, y: layer.y, image } }
+    }
+    if (layer.kind === 'hand') {
+      const { image } = await reduceForBand(layer.image, 'part', { smooth: layer.smooth })
+      return {
+        element: {
+          type: 'pointer', x: layer.x, y: layer.y, dataSrc: layer.source.code, image: named(image), pivotX: layer.pivotX, pivotY: layer.pivotY,
+          valueStart: layer.valueStart, valueEnd: layer.valueEnd, angleStart: layer.angleStart, angleEnd: layer.angleEnd,
+        },
+        draw: {
+          kind: 'hand', x: layer.x, y: layer.y, source: layer.source.name, image, pivotX: layer.pivotX, pivotY: layer.pivotY,
+          valueStart: layer.valueStart, valueEnd: layer.valueEnd, angleStart: layer.angleStart, angleEnd: layer.angleEnd,
+        },
+      }
+    }
+    if (layer.kind === 'arc' || layer.kind === 'bar') {
+      const { image, smooth } = await reduceForBand(layer.image, 'part', { smooth: layer.smooth })
+      const background = (await reduceForBand(layer.background, 'part', { smooth })).image
+      const common = { x: layer.x, y: layer.y, valueStart: layer.valueStart, valueEnd: layer.valueEnd }
+      if (layer.kind === 'arc') {
+        const geo = { pivotX: layer.pivotX, pivotY: layer.pivotY, angleStart: layer.angleStart, angleEnd: layer.angleEnd }
+        return {
+          element: { type: 'arc', ...common, ...geo, dataSrc: layer.source.code, image: named(image), background: named(background), barRadius: layer.radius, barWidth: layer.width },
+          draw: { kind: 'arc', ...common, ...geo, source: layer.source.name, image, background, radius: layer.radius, width: layer.width },
+        }
+      }
+      const geo = { startX: layer.startX, startY: layer.startY, endX: layer.endX, endY: layer.endY }
+      return {
+        element: { type: 'bar', ...common, ...geo, dataSrc: layer.source.code, image: named(image), background: named(background), barWidth: layer.width },
+        draw: { kind: 'bar', ...common, ...geo, source: layer.source.name, image, background, width: layer.width },
+      }
+    }
+    if (layer.kind === 'tap') {
+      // The band needs something in a group; a clear picture the size of the box costs a few bytes.
+      const clear = { width: layer.width, height: layer.height, rgba: new Uint8Array(layer.width * layer.height * 4) }
+      const box = { x: layer.x, y: layer.y, width: layer.width, height: layer.height, tapApp: layer.app }
+      return {
+        element: { type: 'group', ...box, children: [{ type: 'image', x: 0, y: 0, image: named(clear) }] },
+        draw: { kind: 'group', ...box, children: [{ kind: 'image', x: layer.x, y: layer.y, image: clear }] },
+      }
+    }
+    if (layer.kind === 'row') {
+      const items = await Promise.all(layer.items.map(packLayer))
+      const box = { x: layer.x, y: layer.y, width: layer.width, height: layer.height, flex: { justify: layer.justify, gap: layer.gap } }
+      return {
+        element: { type: 'group', ...box, children: items.map((i) => ({ ...i.element, x: 0, y: 0 })) },
+        draw: { kind: 'group', ...box, children: items.map((i) => i.draw) },
+      }
+    }
+    if (layer.kind === 'list') {
+      const smooth = layer.smooth ?? (await reduceForBand(layer.frames[Math.floor(layer.frames.length / 2)]!, 'part')).smooth
+      const frames = await Promise.all(layer.frames.map(async (f) => (await reduceForBand(f, isFullScreen(f) ? 'full' : 'part', { smooth })).image))
+      const names = frames.map(named)
+      return {
+        element: { type: 'list', x: layer.x, y: layer.y, dataSrc: layer.source.code, imageList: names, imageIndexList: layer.values },
+        draw: { kind: 'list', x: layer.x, y: layer.y, source: layer.source.name, values: layer.values, frames },
+      }
+    }
+    const smooth = layer.smooth ?? (await reduceForBand(layer.glyphs[8]!, 'part')).smooth
+    const glyphs = await Promise.all(layer.glyphs.map(async (g) => (await reduceForBand(g, 'part', { smooth })).image))
+    const names = glyphs.map(named)
+    const unit = layer.unit ? (await reduceForBand(layer.unit, 'part', { smooth })).image : undefined
+    return {
+      element: {
+        type: 'number', x: layer.x, y: layer.y, dataSrc: layer.source.code, imageList: names, showCount: layer.digits,
+        align: { right: 0, left: 1, center: 2 }[layer.align], spacing: layer.spacing, showZero: layer.leadingZero, ...(unit ? { image: named(unit) } : {}),
+      },
+      draw: { kind: 'number', x: layer.x, y: layer.y, source: layer.source.name, digits: layer.digits, align: layer.align, leadingZero: layer.leadingZero, spacing: layer.spacing, glyphs, unit },
+    }
+  }
+  for (const layer of layers) {
+    const packed = await packLayer(layer)
+    elements.push(packed.element)
+    draw.push(packed.draw)
+  }
+  return { elements, images, draw }
+}
+
+const BLANK: RgbaImage = { rgba: Uint8Array.of(0, 0, 0, 255), width: 1, height: 1 }
+
+export async function buildProject(dir: string, options: BuildOptions = {}): Promise<BuildResult> {
+  const log = options.log ?? (() => undefined)
+  const outDir = path.resolve(options.out ?? path.join(dir, 'dist'))
+  const report: Report = { formatVersion: 1, id: null, name: null, version: null, styles: [], hasAod: false, size: 0, sha256: null, files: [], warnings: [], errors: [] }
+  await mkdir(outDir, { recursive: true })
+  for (const f of ['face.face', 'sheet.png', 'frames.png', 'preview-aod.png', ...Array.from({ length: MAX_STYLES }, (_, i) => `preview-${i}.png`)]) await rm(path.join(outDir, f), { force: true })
+  const finish = async (result: Omit<BuildResult, 'outDir' | 'report'>): Promise<BuildResult> => {
+    report.files.sort((a, b) => order(a) - order(b))
+    await writeFile(path.join(outDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`)
+    return { ...result, outDir, report }
+  }
+  let project: Project
+  try {
+    project = await loadProject(dir)
+  } catch (error) {
+    report.errors.push((error as Error).message)
+    return finish({ ok: false })
+  }
+  const { face } = project
+  report.name = face.name
+  report.version = face.version
+  const styles = stylesOf(face)
+  report.styles = styles.map((s) => s.name)
+  report.hasAod = !!project.aod
+  if (styles.length > MAX_STYLES) report.errors.push(`${styles.length} styles; at most ${MAX_STYLES}`)
+  const id = options.id ?? face.id ?? randomFaceId()
+  if (!/^[1-9]\d{8}$/.test(id)) report.errors.push(`ID "${id}" must be 9 digits, not starting with 0`)
+  report.id = id
+  if (!options.id && face.id) report.warnings.push(`Using the fixed ID ${face.id} from face.json. The band won't replace a face it already has with the same ID: delete the old copy first, or remove "id" so each build gets a fresh one.`)
+  for (const file of [project.main, project.aod].filter((f): f is string => !!f)) {
+    const lint = lintHtml(await readFile(file, 'utf8'), path.basename(file))
+    report.errors.push(...lint.errors)
+    report.warnings.push(...lint.warnings)
+  }
+  if (report.errors.length) return finish({ ok: false })
+
+  const browser = options.browser ?? await launchBrowser()
+  try {
+    const page = await openFacePage(browser, project.dir)
+    const inputs: StyleInput[] = []
+    for (const [si, style] of styles.entries()) {
+      log(`Rendering ${style.name}…`)
+      const main = await renderScreen(page, project.dir, project.main, style.vars, styles.length > 1 ? `${style.name}/main` : 'main')
+      report.warnings.push(...main.warnings)
+      const normal = await packScreen(main.layers, `s${si}n`)
+      let aod: PackedScreen = { elements: [], images: new Map(), draw: [] }
+      if (project.aod) {
+        const screen = await renderScreen(page, project.dir, project.aod, style.vars, styles.length > 1 ? `${style.name}/aod` : 'aod')
+        report.warnings.push(...screen.warnings)
+        if (si === 0 && screen.litShare > AOD_LIT_WARN) report.warnings.push(`The always-on screen lights ${(screen.litShare * 100).toFixed(0)}% of the display; keep it mostly black (under ${AOD_LIT_WARN * 100}%) to save battery and avoid burn-in`)
+        aod = await packScreen(screen.layers, `s${si}a`)
+      } else if (styles.length > 1) {
+        // Every style record needs an always-on record; without aod.html it is a blank (black) screen.
+        aod.images.set('blank', BLANK)
+        aod.elements.push({ type: 'image', x: 0, y: 0, image: 'blank' })
+      }
+      const preview = (await reduceForBand(drawElements(normal.draw, DEFAULT_SIMULATION), 'preview')).image
+      const definition: FaceDefinition = { name: face.name, id, previewImg: 'preview', elementsNormal: normal.elements, elementsAod: aod.elements }
+      const lookup = (map: Map<string, RgbaImage>) => async (key: string) => {
+        if (key === 'preview') return preview
+        const img = map.get(key)
+        if (!img) throw new Error(`internal: image ${key} missing`)
+        return img
+      }
+      inputs.push({ name: style.name, definition, images: { normal: lookup(normal.images), aod: lookup(aod.images) } })
+    }
+    await page.close()
+
+    log('Packing…')
+    const size = options.size ?? {}
+    const packExtras = {
+      ...(size.smallPreview !== false ? { preview: { width: 106, height: 260, colors: 256, dither: true } } : {}),
+      ...(size.shareAcrossStyles !== false ? { dedupeAcrossRecords: true } : {}),
+    }
+    const binary = inputs.length > 1
+      ? await packMultiStyle(id, face.name, inputs, true, undefined, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, ...packExtras })
+      : await packFace(inputs[0]!.definition, inputs[0]!.images, true, packExtras)
+    report.size = binary.length
+    report.sha256 = createHash('sha256').update(binary).digest('hex')
+    if (binary.length > MAX_FACE_BYTES) report.errors.push(`The face is ${mb(binary.length)}; the limit is ${mb(MAX_FACE_BYTES)}. Use fewer styles or frames, smaller images, or flatter colours.`)
+    else if (binary.length > WARN_FACE_BYTES) report.warnings.push(`The face is ${mb(binary.length)}; aim for under ${mb(WARN_FACE_BYTES)}, because the band's face storage is small. Use data-omb-as="number" for times and counters instead of frames, fewer frames (data-omb-values with a step), and fewer styles`)
+    // A face over the limit isn't written (it can't be installed or published), but its previews still are, to help trim it.
+    if (report.errors.length === 0) {
+      await writeFile(path.join(outDir, 'face.face'), binary)
+      report.files.push('face.face')
+    }
+
+    log('Rendering previews from the built file…')
+    const decoded = decodeFaceFile(binary)
+    report.warnings.push(...decoded.warnings.map((w) => `built file: ${w}`))
+    for (const [i] of decoded.styles.entries()) {
+      await writeFile(path.join(outDir, `preview-${i}.png`), await toPng(await renderTile(decoded, i, 'normal')))
+      report.files.push(`preview-${i}.png`)
+    }
+    if (project.aod) {
+      await writeFile(path.join(outDir, 'preview-aod.png'), await toPng(await renderTile(decoded, 0, 'aod')))
+      report.files.push('preview-aod.png')
+    }
+    await writeFile(path.join(outDir, 'sheet.png'), await sheetPng(browser, decoded, !!project.aod))
+    await writeFile(path.join(outDir, 'frames.png'), await framesPng(decoded.images))
+    report.files.push('sheet.png', 'frames.png')
+    return finish({ ok: report.errors.length === 0, face: binary, decoded })
+  } catch (error) {
+    report.errors.push((error as Error).message)
+    return finish({ ok: false })
+  } finally {
+    if (!options.browser) await browser.close()
+  }
+}
+
+const mb = (n: number) => `${(n / 1024 / 1024).toFixed(2)} MB`
+
+function order(file: string): number {
+  if (file === 'face.face') return 0
+  const m = /^preview-(\d+)\.png$/.exec(file)
+  if (m) return 1 + Number(m[1])
+  return { 'preview-aod.png': 20, 'sheet.png': 21, 'frames.png': 22 }[file] ?? 30
+}
+

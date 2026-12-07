@@ -1,0 +1,12 @@
+Orbit Bands: credits
+====================
+
+Face design: OpenMemeBand, CC BY 4.0.
+
+Fonts: Urbanist, Copyright 2021 The Urbanist Project Authors, SIL Open Font
+License 1.1 (fonts/OFL-Urbanist.txt). Barlow, Copyright 2017 The Barlow Project
+Authors, SIL Open Font License 1.1 (fonts/OFL-Barlow.txt).
+
+Icons (bolt, heart, flame, shoe prints and the weather icons): Font Awesome Free
+6.7.2 by Fonticons, Inc. (https://fontawesome.com), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Paths used unchanged.
