@@ -77,8 +77,10 @@ internal fun FaceThumb(
     val c = Omb.colors
     val image = rememberPicture(picture)
     val bezel = if (current) 3.dp else 2.dp
-    val outer = RoundedCornerShape(screenWidth * 0.45f)
-    val inner = RoundedCornerShape(screenWidth * 0.45f - bezel)
+    // The band's screen is a full pill, and face previews are masked to it; a tighter corner shows
+    // the preview's transparent corners as dark slivers.
+    val outer = RoundedCornerShape(percent = 50)
+    val inner = RoundedCornerShape(percent = 50)
     Box(
         modifier
             .size(screenWidth + bezel * 2, screenWidth / BAND_ASPECT + bezel * 2)

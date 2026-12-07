@@ -23,7 +23,7 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 - **Phone alerts**: notifications with app icons, calls, find band and find phone, silent mode.
 - **On the band**: weather, music control, alarms, tasks, world clocks, calendar and favourite contacts, watch faces and band apps.
 - **Health**: activity, heart rate, sleep and workouts synced from the band, with trends such as training load, HRV and a daily readiness score.
-- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, analytics or ads. Only two things go online: weather, which sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com), and the update check, which downloads the latest release's details and APK from GitHub (once a day while the app is open; it can be turned off).
+- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, analytics or ads. Only three things go online: weather, which sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com); the update check, which downloads the latest release's details and APK from GitHub (once a day while the app is open; it can be turned off); and, only if you turn it on, Community faces, which loads the face catalogue, previews and the faces you install from store.omb.touchtech.club without sending anything about you (a report you choose to send names only the face, a reason and your note).
 - **Band apps**: Navigate (turn-by-turn directions on the band) and QR codes, installed from the app.
 
 ## Install

@@ -15,14 +15,19 @@ sealed interface Shared {
 
 /**
  * Holds what was shared until the QR codes screen takes it. MainActivity puts it here, AppShell
- * opens the screen, and the screen consumes it.
+ * opens the screen, and the screen consumes it. A watch face file opened or shared from another
+ * app waits in [faceFile] for Faces & apps instead.
  */
 object SharedToApp {
     private val _pending = MutableStateFlow<Shared?>(null)
     val pending: StateFlow<Shared?> = _pending.asStateFlow()
 
-    /** Reads a share intent; false when [intent] isn't one. */
+    private val _faceFile = MutableStateFlow<Uri?>(null)
+    val faceFile: StateFlow<Uri?> = _faceFile.asStateFlow()
+
+    /** Reads a share or open intent; false when [intent] isn't one. */
     fun take(intent: Intent?): Boolean {
+        if (takeFaceFile(intent)) return true
         if (intent?.action != Intent.ACTION_SEND) return false
         val type = intent.type.orEmpty()
         val shared = when {
@@ -35,6 +40,21 @@ object SharedToApp {
     }
 
     fun consume(): Shared? = _pending.value.also { _pending.value = null }
+
+    fun consumeFaceFile(): Uri? = _faceFile.value.also { _faceFile.value = null }
+
+    /** A .face/.bin opened with, or shared to, "Install on band" (any binary file; Faces & apps checks it). */
+    private fun takeFaceFile(intent: Intent?): Boolean {
+        val uri = when (intent?.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> if (intent.type == FACE_MIME) stream(intent) else null
+            else -> null
+        } ?: return false
+        _faceFile.value = uri
+        return true
+    }
+
+    private const val FACE_MIME = "application/octet-stream"
 
     private fun stream(intent: Intent): Uri? =
         if (Build.VERSION.SDK_INT >= 33) {

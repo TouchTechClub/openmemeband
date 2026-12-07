@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.communityStore
 import club.touchtech.openmemeband.data.CompanionLink
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.diagnostics.LogExport
@@ -87,6 +88,7 @@ fun SettingsScreen(
 ) {
     val navigator = nav
     val updater = LocalContext.current.updater
+    val store = LocalContext.current.communityStore
     val s by features.settings.collectAsStateWithLifecycle()
     val setupState by setup.state.collectAsStateWithLifecycle()
     val unsupported by features.unsupportedSettings.collectAsStateWithLifecycle()
@@ -161,6 +163,13 @@ fun SettingsScreen(
             row { CompanionRow(setupState.band?.address) }
             row { HideNotificationRow() }
             row { ShareLogsRow() }
+        }
+
+        section(R.string.store_settings_section) {
+            row {
+                val on by store.enabled.collectAsStateWithLifecycle()
+                SettingsSwitchRow(stringResource(R.string.store_settings_title), stringResource(R.string.store_settings_sub), on) { store.setEnabled(it) }
+            }
         }
 
         if (updater.enabled) {

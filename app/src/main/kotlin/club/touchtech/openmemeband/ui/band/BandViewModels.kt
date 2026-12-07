@@ -9,6 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.communityStore
 import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -357,6 +358,9 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     val apps = hub.files.apps
     val job = hub.files.job
     val settings = hub.state
+
+    /** Whether the community face store is turned on, for its row's subtitle. */
+    val storeEnabled: StateFlow<Boolean> = application.communityStore.enabled
 
     /** Face ID → preview, and package → icon, from files that went through this app. */
     val facePreviews: StateFlow<Map<String, Picture>> = hub.files.previews.faces

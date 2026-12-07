@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.SharedToApp
 import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.MapsNavigation
@@ -61,6 +62,7 @@ import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
+import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
@@ -106,11 +108,29 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     }
     CollectBandMessages(vm.messages)
 
+    val storeOn by vm.storeEnabled.collectAsStateWithLifecycle()
+    // A face file opened from another app: install it once the band's list is ready.
+    val openedFace by SharedToApp.faceFile.collectAsStateWithLifecycle()
+    LaunchedEffect(openedFace, phase, working) {
+        if (openedFace != null && phase == ListPhase.READY && !working) SharedToApp.consumeFaceFile()?.let(vm::installFace)
+    }
+
     val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installFace) }
     val pickApp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installApp) }
 
     PushedScreen(title = stringResource(R.string.band_row_faces), onBack = { navigator.back() }, state = list) {
         if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
+        item(key = "community") {
+            RowGroup {
+                row {
+                    NavRow(
+                        stringResource(R.string.store_title),
+                        stringResource(if (storeOn) R.string.store_row_sub else R.string.store_row_off),
+                        icon = R.drawable.ic_public,
+                    ) { navigator.push(Route.Community) }
+                }
+            }
+        }
         val f = faces
         val a = apps
         if (phase != ListPhase.READY || f == null || a == null) {
