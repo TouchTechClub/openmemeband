@@ -165,6 +165,8 @@ program.command('publish')
   .description('upload the face source to the community store; the store rebuilds, checks and lists it')
   .action(async (dir: string, opts: { name?: string; wait: boolean }) => {
     const project = await loadProject(dir)
+    // Scripts can read and write files on the band, so the store doesn't take them until that's understood.
+    if (project.face.lua) throw new Error('The store doesn\'t take Lua faces yet. Share the built face.face directly instead.')
     let creds = await loadCredentials()
     if (!creds) {
       const displayName = opts.name ?? project.face.author

@@ -48,10 +48,19 @@ export interface FaceDefinition {
   previewImg: string
   elementsNormal: FaceElement[]
   elementsAod: FaceElement[]
+  /** Files packed with the normal face (type 5): Lua scripts, their LVGL images and seed data. The band unpacks them
+   * next to each other, so a script finds the others at SCRIPT_PATH .. name. */
+  files?: PackedFile[]
+}
+
+/** A file packed into the face: `name` is its path relative to the face root (e.g. "_lua/main.lua"). */
+export interface PackedFile {
+  name: string
+  body: Uint8Array
 }
 
 export interface FaceElement {
-  type: 'image' | 'animation' | 'number' | 'list' | 'progress' | 'pointer' | 'arc' | 'bar' | 'group' | 'slot'
+  type: 'image' | 'animation' | 'number' | 'list' | 'progress' | 'pointer' | 'arc' | 'bar' | 'group' | 'slot' | 'lua'
   x: number
   y: number
   image?: string
@@ -93,6 +102,9 @@ export interface FaceElement {
   tapApp?: number
   /** Group: lay the parts out left to right, like a CSS flex row with align-items: center. */
   flex?: { justify: 'start' | 'center' | 'end'; gap: number }
+  /** Lua (the face's script, drawn in place) or group (tapping the box runs the script as a full-screen app): a
+   * packed file's name. */
+  script?: string
   /** Slot: what the user can pick from in the band's face editor; the first is the default. Box = width × height. */
   options?: SlotOption[]
 }
@@ -124,7 +136,7 @@ interface BinaryResource {
 
 interface PreparedElement {
   source: FaceElement
-  referenceType: 2 | 4 | 7 | 8 | 9
+  referenceType: 2 | 4 | 5 | 7 | 8 | 9
   referenceIndex: number
 }
 
@@ -139,6 +151,8 @@ interface PreparedGroup {
   name?: string
   icon?: number
   editFrame?: number
+  /** Lua app launcher: the script (type-5 index) the band's Lua app runs. */
+  script?: number
 }
 
 interface PreparedAnimation {
@@ -162,6 +176,8 @@ interface PreparedFace {
   singles: BinaryResource[]
   lists: BinaryResource[]
   animations: PreparedAnimation[]
+  /** Packed files (type 5), each already laid out as its record. */
+  files: BinaryResource[]
   widgets: PreparedWidget[]
   /** Groups (type 9): tap areas, flex rows and slot options. */
   groups: PreparedGroup[]
@@ -189,7 +205,23 @@ function widgetPropertySize(widget: PreparedWidget): number {
 
 function groupPropertySize(group: PreparedGroup): number {
   const layout = group.kind >> 12
-  return 44 + group.children.length * 8 + (group.editFrame !== undefined ? 4 : 0) + (layout ? 4 : 0) + (group.flexWord !== undefined ? 4 : 0)
+  return 44 + group.children.length * 8 + (group.editFrame !== undefined ? 4 : 0) + (layout ? 4 : 0) + (group.flexWord !== undefined ? 4 : 0) + (group.script !== undefined ? 4 : 0)
+}
+
+/** The band's Lua app; a tap box with this app passes its script to it. */
+export const LUA_APP_ID = 0x38
+
+/** A type-5 file record: u24 body length, u8 name length, 16 zero bytes, the name, the body. */
+export function fileRecord(file: PackedFile): Uint8Array {
+  const name = new TextEncoder().encode(file.name)
+  if (name.length === 0 || name.length > 255) throw new Error(`Packed file names must be 1–255 bytes: "${file.name}"`)
+  if (file.body.length > 0xffffff) throw new Error(`${file.name} is too big to pack (at most 16 MB)`)
+  const record = new Uint8Array(20 + name.length + file.body.length)
+  writeU24LE(record, 0, file.body.length)
+  record[3] = name.length
+  record.set(name, 20)
+  record.set(file.body, 20 + name.length)
+  return record
 }
 
 function flexWord(flex: { justify: 'start' | 'center' | 'end'; gap: number }): number {
@@ -285,7 +317,18 @@ async function preparePreviewBlock(
   return encodeRgbaBlock(img, compress, trueColor, options.image).block
 }
 
-async function prepareFace(elements: FaceElement[], load: ImageLoader, compress: boolean, options: PackOptions = {}): Promise<PreparedFace> {
+async function prepareFace(elements: FaceElement[], load: ImageLoader, compress: boolean, options: PackOptions = {}, packedFiles: PackedFile[] = []): Promise<PreparedFace> {
+  const fileIndex = new Map<string, number>()
+  const files: BinaryResource[] = packedFiles.map((file, index) => {
+    if (fileIndex.has(file.name)) throw new Error(`Two packed files are named "${file.name}"`)
+    fileIndex.set(file.name, index)
+    return { key: file.name, index, block: fileRecord(file) }
+  })
+  const useFile = (name: string | undefined): number => {
+    const index = name === undefined ? undefined : fileIndex.get(name)
+    if (index === undefined) throw new Error(`No packed file is named "${name}"`)
+    return index
+  }
   const singleNames: string[] = []
   const listNames: string[][] = []
   const singleIndex = new Map<string, number>()
@@ -318,7 +361,11 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
   const editables: { options: number[] }[] = []
 
   /** Adds an element's resources and widget; returns what a base element or group child points at. */
-  const prepare = (element: FaceElement, inGroup: boolean): { referenceType: 2 | 4 | 7 | 8 | 9; referenceIndex: number } => {
+  const prepare = (element: FaceElement, inGroup: boolean): { referenceType: 2 | 4 | 5 | 7 | 8 | 9; referenceIndex: number } => {
+    if (element.type === 'lua') {
+      if (inGroup) throw new Error('A Lua script can\'t sit inside a group')
+      return { referenceType: 5, referenceIndex: useFile(element.script) }
+    }
     if (element.type === 'image') {
       if (!element.image) throw new Error('Static element is missing its image')
       const index = useSingle(element.image)
@@ -344,6 +391,12 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
         if (ref.referenceType !== 2 && ref.referenceType !== 7) throw new Error('A group can only hold images and widgets')
         return { x: element.flex ? 0 : child.x, y: element.flex ? 0 : child.y, referenceType: ref.referenceType, referenceIndex: ref.referenceIndex }
       })
+      if (element.script !== undefined) {
+        // Layout 3: tapping the box opens the band's Lua app with the script.
+        if (element.flex || element.tapApp !== undefined) throw new Error('A Lua launcher can\'t also be a row or open another app')
+        groups.push({ kind: (3 << 12) | (LUA_APP_ID << 4) | 3, children, width: element.width ?? 0, height: element.height ?? 0, script: useFile(element.script) })
+        return { referenceType: 9, referenceIndex: groups.length - 1 }
+      }
       const app = element.tapApp
       const layout = element.flex ? 5 : 1
       groups.push({
@@ -526,7 +579,7 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
     }
   }
 
-  const definitionCount = preparedElements.length + singles.length + lists.length + animations.length + widgets.length + editables.length + groups.length
+  const definitionCount = preparedElements.length + singles.length + lists.length + animations.length + files.length + widgets.length + editables.length + groups.length
   const propertySize = preparedElements.length * 16 + animations.length * 12 + widgets.reduce((total, widget) => total + widgetPropertySize(widget), 0)
     + editables.reduce((total, e) => total + 4 + 4 * e.options.length, 0) + groups.reduce((total, group) => total + groupPropertySize(group), 0)
   return {
@@ -534,6 +587,7 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
     singles,
     lists,
     animations,
+    files,
     widgets,
     groups,
     editables,
@@ -560,7 +614,8 @@ function makeFaceHeader(face: PreparedFace, definitionStart: number, previewOffs
   offset += face.lists.length * DEFINITION_SIZE
   writeSection(header, 0x28, face.animations.length, offset)
   offset += face.animations.length * DEFINITION_SIZE
-  writeSection(header, 0x30, 0, offset)
+  writeSection(header, 0x30, face.files.length, offset)
+  offset += face.files.length * DEFINITION_SIZE
   writeSection(header, 0x38, 0, offset)
   writeSection(header, 0x40, face.widgets.length, offset)
   offset += face.widgets.length * DEFINITION_SIZE
@@ -672,9 +727,10 @@ function makeWidgetProperty(widget: PreparedWidget): Uint8Array {
 }
 
 type OffsetPool = ReturnType<typeof createByteMap<number>>
+type ResourceOffsets = { singles: number[]; lists: number[]; files: number[] }
 
 interface AllocatedResources {
-  offsets: { singles: number[]; lists: number[] }
+  offsets: ResourceOffsets
   emitted: Uint8Array[]
   nextOffset: number
 }
@@ -711,7 +767,19 @@ function allocateFaceResources(
       offset += resource.block.length
     }
   }
-  return { offsets: { singles, lists }, emitted, nextOffset: offset }
+  const files: number[] = []
+  for (const resource of face.files) {
+    const existing = pool?.get(resource.block)
+    if (existing !== undefined) {
+      files[resource.index] = existing
+    } else {
+      files[resource.index] = offset
+      pool?.set(resource.block, offset)
+      emitted.push(resource.block)
+      offset += resource.block.length
+    }
+  }
+  return { offsets: { singles, lists, files }, emitted, nextOffset: offset }
 }
 
 function allocateBlock(block: Uint8Array, start: number, pool: OffsetPool | undefined): { offset: number; emitted: Uint8Array | undefined; nextOffset: number } {
@@ -721,9 +789,9 @@ function allocateBlock(block: Uint8Array, start: number, pool: OffsetPool | unde
   return { offset: start, emitted: block, nextOffset: start + block.length }
 }
 
-function faceSignature(face: PreparedFace, resolvedOffsets: { singles: number[]; lists: number[] }): Uint8Array {
+function faceSignature(face: PreparedFace, resolvedOffsets: ResourceOffsets): Uint8Array {
   const canonicalData = makeFaceData(face, 0, resolvedOffsets)
-  const header = new Uint8Array(28)
+  const header = new Uint8Array(32)
   writeU32LE(header, 0, face.elements.length)
   writeU32LE(header, 4, face.singles.length)
   writeU32LE(header, 8, face.lists.length)
@@ -731,6 +799,7 @@ function faceSignature(face: PreparedFace, resolvedOffsets: { singles: number[];
   writeU32LE(header, 16, face.widgets.length)
   writeU32LE(header, 20, face.editables.length)
   writeU32LE(header, 24, face.groups.length)
+  writeU32LE(header, 28, face.files.length)
   return concatenate([header, canonicalData])
 }
 
@@ -752,10 +821,16 @@ function findReusableFace(
     if (existing === undefined) return undefined
     lists[resource.index] = existing
   }
-  return facePool.get(faceSignature(face, { singles, lists }))
+  const files: number[] = []
+  for (const resource of face.files) {
+    const existing = blockPool.get(resource.block)
+    if (existing === undefined) return undefined
+    files[resource.index] = existing
+  }
+  return facePool.get(faceSignature(face, { singles, lists, files }))
 }
 
-function makeFaceData(face: PreparedFace, propertyStart: number, resources: { singles: number[]; lists: number[] }): Uint8Array {
+function makeFaceData(face: PreparedFace, propertyStart: number, resources: ResourceOffsets): Uint8Array {
   const output = new Uint8Array(face.definitionSize + face.propertySize)
   let definitionOffset = 0
   let propertyOffset = face.definitionSize
@@ -778,6 +853,10 @@ function makeFaceData(face: PreparedFace, propertyStart: number, resources: { si
     writeDefinition(output, definitionOffset, index, 4, absolutePropertyOffset, 12)
     definitionOffset += DEFINITION_SIZE
     absolutePropertyOffset += 12
+  }
+  for (const resource of face.files) {
+    writeDefinition(output, definitionOffset, resource.index, 5, resources.files[resource.index] ?? 0, resource.block.length)
+    definitionOffset += DEFINITION_SIZE
   }
   for (const [index, widget] of face.widgets.entries()) {
     const size = widgetPropertySize(widget)
@@ -848,7 +927,11 @@ function makeFaceData(face: PreparedFace, propertyStart: number, resources: { si
       writeU16LE(output, at + 2, group.width)
       at += 4
     }
-    if (group.flexWord !== undefined) writeU32LE(output, at, group.flexWord)
+    if (group.flexWord !== undefined) {
+      writeU32LE(output, at, group.flexWord)
+      at += 4
+    }
+    if (group.script !== undefined) ref(at, group.script, 5)
     propertyOffset += groupPropertySize(group)
   }
   return output
@@ -891,7 +974,7 @@ export async function packFace(
   if (!Array.isArray(definition.elementsNormal) || !Array.isArray(definition.elementsAod)) throw new Error('A face needs normal and AOD element arrays')
   if (!/^\d{9}$/.test(definition.id)) throw new Error('Face IDs must be exactly 9 digits')
 
-  const normal = await prepareFace(definition.elementsNormal, images.normal, compress, options)
+  const normal = await prepareFace(definition.elementsNormal, images.normal, compress, options, definition.files)
   const hasAod = definition.elementsAod.length > 0
   const aod = hasAod ? await prepareFace(definition.elementsAod, images.aod, compress, options) : undefined
   const faceCount = hasAod ? 2 : 1
@@ -989,7 +1072,7 @@ export async function packMultiStyle(id: string, name: string, styles: StyleInpu
   const oneBasedSingles = Boolean(options.oneBasedSingles)
   const prepared = []
   for (const style of styles) {
-    const normal = await prepareFace(style.definition.elementsNormal, style.images.normal, compress, options)
+    const normal = await prepareFace(style.definition.elementsNormal, style.images.normal, compress, options, style.definition.files)
     const aod = await prepareFace(style.definition.elementsAod, style.images.aod, compress, options)
     if (oneBasedSingles) { shiftSingles(normal); shiftSingles(aod) }
     const preview = await preparePreviewBlock(style.images.normal, style.definition.previewImg || 'preview', compress, !options.indexedPreviews, options)

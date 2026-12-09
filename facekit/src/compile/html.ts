@@ -5,7 +5,7 @@ import path from 'node:path'
 import sharp from 'sharp'
 import type { Browser, Page } from 'playwright-core'
 import { resizeRgba, type RgbaImage } from '../format/image.ts'
-import { APP_IDS } from '../format/pack.ts'
+import { APP_IDS, LUA_APP_ID } from '../format/pack.ts'
 import { DEFAULT_SIMULATION, SOURCE_BY_NAME, SOURCES, sourceValue, sourceValues, type DataSource } from '../format/sources.ts'
 import { formatNumber, type Align } from '../render/draw.ts'
 import { compileTemplate, compileWhen, hasPlaceholder, parseValues, plainNumber } from './template.ts'
@@ -529,8 +529,9 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
   for (const tap of taps) {
     const name = `${label} ${tap.label}`
     if (tap.inSlot) throw new FaceHtmlError(`${name}: inside a slot, put data-omb-tap on the data-omb-option itself`)
-    const app = APP_IDS[tap.app]
-    if (app === undefined) throw new FaceHtmlError(`${name}: data-omb-tap="${tap.app}" isn't a band app. Known: ${Object.keys(APP_IDS).join(', ')}`)
+    // "lua" runs the face's Lua script as a full-screen app (face.json "lua": { "mode": "app" }).
+    const app = tap.app === 'lua' ? LUA_APP_ID : APP_IDS[tap.app]
+    if (app === undefined) throw new FaceHtmlError(`${name}: data-omb-tap="${tap.app}" isn't a band app. Known: ${Object.keys(APP_IDS).join(', ')}, lua`)
     const l = Math.max(0, Math.round(tap.box.l))
     const t = Math.max(0, Math.round(tap.box.t))
     const r = Math.min(212, Math.round(tap.box.r))

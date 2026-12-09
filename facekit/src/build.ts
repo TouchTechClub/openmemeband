@@ -3,10 +3,11 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Browser } from 'playwright-core'
-import { packFace, packMultiStyle, type FaceDefinition, type FaceElement, type StyleInput } from './format/pack.ts'
-import type { RgbaImage } from './format/image.ts'
+import { LUA_APP_ID, packFace, packMultiStyle, type FaceDefinition, type FaceElement, type PackedFile, type StyleInput } from './format/pack.ts'
+import { encodeLvglImage } from './format/lvgl.ts'
+import { quantizeRgba, type RgbaImage } from './format/image.ts'
 import { DEFAULT_SIMULATION } from './format/sources.ts'
-import { reduceForBand, toPng, isFullScreen } from './compile/colours.ts'
+import { readPng, reduceForBand, toPng, isFullScreen } from './compile/colours.ts'
 import { launchBrowser, lintHtml, openFacePage, renderScreen, type Layer } from './compile/html.ts'
 import { loadProject, MAX_FACE_BYTES, MAX_STYLES, randomFaceId, stylesOf, WARN_FACE_BYTES, type Project } from './project.ts'
 import { decodeFaceFile, type DecodedFace } from './render/decode.ts'
@@ -54,7 +55,7 @@ const AOD_LIT_WARN = 0.3
 
 interface PackedScreen { elements: FaceElement[]; images: Map<string, RgbaImage>; draw: DrawElement[] }
 
-async function packScreen(layers: Layer[], prefix: string): Promise<PackedScreen> {
+async function packScreen(layers: Layer[], prefix: string, luaScript?: string): Promise<PackedScreen> {
   const elements: FaceElement[] = []
   const images = new Map<string, RgbaImage>()
   const draw: DrawElement[] = []
@@ -104,10 +105,12 @@ async function packScreen(layers: Layer[], prefix: string): Promise<PackedScreen
     if (layer.kind === 'tap') {
       // The band needs something in a group; a clear picture the size of the box costs a few bytes.
       const clear = { width: layer.width, height: layer.height, rgba: new Uint8Array(layer.width * layer.height * 4) }
-      const box = { x: layer.x, y: layer.y, width: layer.width, height: layer.height, tapApp: layer.app }
+      const lua = layer.app === LUA_APP_ID
+      if (lua && !luaScript) throw new Error(`${layer.name}: data-omb-tap="lua" needs "lua": { "mode": "app" } in face.json`)
+      const box = { x: layer.x, y: layer.y, width: layer.width, height: layer.height }
       return {
-        element: { type: 'group', ...box, children: [{ type: 'image', x: 0, y: 0, image: named(clear) }] },
-        draw: { kind: 'group', ...box, children: [{ kind: 'image', x: layer.x, y: layer.y, image: clear }] },
+        element: { type: 'group', ...box, ...(lua ? { script: luaScript } : { tapApp: layer.app }), children: [{ type: 'image', x: 0, y: 0, image: named(clear) }] },
+        draw: { kind: 'group', ...box, tapApp: layer.app, children: [{ kind: 'image', x: layer.x, y: layer.y, image: clear }] },
       }
     }
     if (layer.kind === 'slot') {
@@ -207,6 +210,19 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
   }
   if (report.errors.length) return finish({ ok: false })
 
+  // Lua: every file under lua/ is packed under _lua/ (PNGs as LVGL images, renamed .bin), the entry script first.
+  let luaFiles: PackedFile[] = []
+  const luaScript = face.lua ? `${LUA_ROOT}${face.lua.entry}` : undefined
+  if (face.lua && project.luaFiles) {
+    try {
+      luaFiles = await packLuaFiles(project, report.warnings)
+    } catch (error) {
+      report.errors.push((error as Error).message)
+      return finish({ ok: false })
+    }
+    report.warnings.push('The previews don\'t run Lua: check what the script draws on the band')
+  }
+
   const browser = options.browser ?? await launchBrowser()
   try {
     const page = await openFacePage(browser, project.dir)
@@ -215,7 +231,15 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
       log(`Rendering ${style.name}…`)
       const main = await renderScreen(page, project.dir, project.main, style.vars, styles.length > 1 ? `${style.name}/main` : 'main')
       report.warnings.push(...main.warnings)
-      const normal = await packScreen(main.layers, `s${si}n`)
+      const normal = await packScreen(main.layers, `s${si}n`, face.lua?.mode === 'app' ? luaScript : undefined)
+      if (face.lua?.mode === 'app' && !main.layers.some((l) => l.kind === 'tap' && l.app === LUA_APP_ID)) {
+        throw new Error('"lua": { "mode": "app" } needs an element with data-omb-tap="lua" to start it')
+      }
+      if (face.lua?.mode === 'face') {
+        // The script draws above the face's static art and below its live elements.
+        const at = normal.elements[0]?.type === 'image' && normal.elements[0].x === 0 && normal.elements[0].y === 0 ? 1 : 0
+        normal.elements.splice(at, 0, { type: 'lua', x: 0, y: 0, script: luaScript })
+      }
       let aod: PackedScreen = { elements: [], images: new Map(), draw: [] }
       if (project.aod) {
         const screen = await renderScreen(page, project.dir, project.aod, style.vars, styles.length > 1 ? `${style.name}/aod` : 'aod')
@@ -228,7 +252,7 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
         aod.elements.push({ type: 'image', x: 0, y: 0, image: 'blank' })
       }
       const preview = (await reduceForBand(drawElements(normal.draw, DEFAULT_SIMULATION), 'preview')).image
-      const definition: FaceDefinition = { name: face.name, id, previewImg: 'preview', elementsNormal: normal.elements, elementsAod: aod.elements }
+      const definition: FaceDefinition = { name: face.name, id, previewImg: 'preview', elementsNormal: normal.elements, elementsAod: aod.elements, files: luaFiles }
       const lookup = (map: Map<string, RgbaImage>) => async (key: string) => {
         if (key === 'preview') return preview
         const img = map.get(key)
@@ -281,6 +305,33 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
   } finally {
     if (!options.browser) await browser.close()
   }
+}
+
+const LUA_ROOT = '_lua/'
+const LUA_TEXT = /\.(lua|txt|json|csv)$/i
+
+/** Reads lua/: the entry script first, PNGs encoded as LVGL images (x.png → x.bin), text files as they are. */
+async function packLuaFiles(project: Project, warnings: string[]): Promise<PackedFile[]> {
+  const entry = project.face.lua!.entry
+  const files: PackedFile[] = []
+  for (const rel of [entry, ...project.luaFiles!.filter((f) => f !== entry)]) {
+    const src = path.join(project.dir, 'lua', rel)
+    if (/\.png$/i.test(rel)) {
+      let image = await readPng(src)
+      const encoded = encodeLvglImage(image)
+      if (encoded.format === 'ARGB8888') {
+        // Over 256 colours: dither down to 256 rather than store 4 bytes a pixel.
+        image = quantizeRgba(image, 256, true)
+        warnings.push(`lua/${rel} has more than 256 colours; it was reduced to 256`)
+      }
+      files.push({ name: `${LUA_ROOT}${rel.replace(/\.png$/i, '.bin')}`, body: encodeLvglImage(image).bytes })
+    } else if (LUA_TEXT.test(rel)) {
+      files.push({ name: `${LUA_ROOT}${rel}`, body: new Uint8Array(await readFile(src)) })
+    } else {
+      throw new Error(`lua/${rel}: only .lua, .png, .txt, .json and .csv files can be packed`)
+    }
+  }
+  return files
 }
 
 const mb = (n: number) => `${(n / 1024 / 1024).toFixed(2)} MB`

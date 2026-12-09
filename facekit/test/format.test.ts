@@ -556,4 +556,47 @@ describe('packer', () => {
     expect(px(drawElements(face.styles[0]!.normal, DEFAULT_SIMULATION), 35, 105)).toEqual([0, 0, 0])
     expect(px(drawElements(face.styles[0]!.normal, { ...DEFAULT_SIMULATION, slotOption: 1 }), 35, 105)).toEqual([0, 0, 255])
   })
+
+  it('packs Lua files (type 5), a Lua script in the face and a Lua app launcher', async () => {
+    const script = new TextEncoder().encode('local lvgl = require("lvgl")\n')
+    const def: FaceDefinition = {
+      name: 'Lua', id: '712345679', previewImg: 'preview',
+      elementsNormal: [
+        { type: 'image', x: 0, y: 0, image: 'bg' },
+        { type: 'lua', x: 0, y: 0, script: '_lua/main.lua' },
+        { type: 'group', x: 40, y: 400, width: 132, height: 66, script: '_lua/main.lua', children: [{ type: 'image', x: 0, y: 0, image: 'mark' }] },
+      ],
+      elementsAod: [],
+      files: [{ name: '_lua/main.lua', body: script }, { name: '_lua/best.txt', body: new Uint8Array() }],
+    }
+    const load = async (key: string): Promise<RgbaImage> => key === 'mark' ? solid(132, 66, [255, 0, 0, 255]) : loader(key)
+    const bin = await packFace(def, { normal: load, aod: load })
+    const defs = inspectFace(bin).faces[0]!.definitions
+    const files = defs.filter((d) => d.type === 5)
+    expect(files.map((d) => d.index)).toEqual([0, 1])
+    // u24 body length, u8 name length, 16 zero bytes, the name, the body.
+    const main = files[0]!
+    expect(main.length).toBe(20 + 13 + script.length)
+    expect(Array.from(bin.subarray(main.offset, main.offset + 4))).toEqual([script.length, 0, 0, 13])
+    expect(Array.from(bin.subarray(main.offset + 4, main.offset + 20))).toEqual(Array(16).fill(0))
+    expect(new TextDecoder().decode(bin.subarray(main.offset + 20, main.offset + main.length))).toBe('_lua/main.lua' + 'local lvgl = require("lvgl")\n')
+    expect(files[1]!.length).toBe(20 + 13)
+    // The script sits in the face as base element ref 5:0 at (0,0), after the background.
+    const bases = defs.filter((d) => d.type === 0)
+    expect(Array.from(bin.subarray(bases[1]!.offset, bases[1]!.offset + 8))).toEqual([0, 0, 0, 5, 0, 0, 0, 0])
+    // The launcher: kind 0x3383 (layout 3, Lua app 0x38, opens an app), one child, then h, w and ref 5:0.
+    const group = defs.find((d) => d.type === 9)!
+    const u16 = (at: number) => bin[at]! | (bin[at + 1]! << 8)
+    expect(group.length).toBe(60)
+    expect(u16(group.offset + 42)).toBe(0x3383)
+    expect([u16(group.offset + 52), u16(group.offset + 54)]).toEqual([66, 132])
+    expect(Array.from(bin.subarray(group.offset + 56, group.offset + 60))).toEqual([0, 0, 0, 5])
+    // Previews skip the script but still decode the rest.
+    expect(decodeFaceFile(bin).styles[0]!.normal.map((e) => e.kind)).toEqual(['image', 'group'])
+  })
+
+  it('rejects Lua elements that name a file the face does not pack', async () => {
+    const def: FaceDefinition = { name: 'Lua', id: '712345679', previewImg: 'preview', elementsNormal: [{ type: 'lua', x: 0, y: 0, script: '_lua/nope.lua' }], elementsAod: [] }
+    await expect(packFace(def, { normal: loader, aod: loader })).rejects.toThrow('No packed file is named "_lua/nope.lua"')
+  })
 })

@@ -27,6 +27,7 @@ my-face/
   main.html      the normal face, 212×520
   aod.html       optional always-on face: keep it small and mostly black
   assets/        images and fonts the HTML uses, by relative path
+  lua/           optional Lua script and its files (see Lua below)
 ```
 
 `face.json`:
@@ -194,6 +195,25 @@ Run `facekit sources` for the live list. ✓ means the source has been seen work
 | `locked` | 0/1 | | |
 
 Also available. Seen working on a band (2026-12-07): `hour12` (1–12 whatever the setting), `is24h`, `stepGoal`, `standPercent`, `humidity`, `heartRateMin`/`heartRateMax`, `sunsetHour`/`sunsetMinute`, `alarmHour`/`alarmMinute`, `worldHour`/`worldMinute`. Not yet checked: `secondTens`/`secondOnes`, `dayTens`/`dayOnes`, `calorieGoal`, `exerciseMinutes`, `exercisePercent`, `spo2` (shows `--` with no reading), `temperatureF`, `uv`, `aqi`, `tempMax`/`tempMin`, `sunriseHour`/`sunriseMinute`, `charging`. `facekit sources` lists their ranges.
+
+### Lua (experimental)
+
+A face can carry a Lua 5.4 script that the band runs with its LVGL bindings, for things HTML can't describe: games, physics, drawings that react to taps. This is **not yet checked on a band**. Add a `lua` block to `face.json` and a `lua/` folder:
+
+```
+my-face/
+  face.json      … "lua": { "entry": "main.lua", "mode": "face" }
+  main.html
+  lua/
+    main.lua     the script
+    img/ball.png any PNG; packed as an LVGL image, img/ball.bin
+    best.txt     text files (.txt, .json, .csv) are packed as they are, as starting data the script can read and rewrite
+```
+
+- `"mode": "face"`: the script draws as part of the face, above the HTML's static art and below its live elements. Lua doesn't run on the always-on screen.
+- `"mode": "app"`: the face is ordinary HTML, and an element with `data-omb-tap="lua"` opens the script full screen, like an app. A swipe right or `navigator.finish { appID = 0x38, pageID = 0 }` closes it.
+- Files sit next to the script: load them as `SCRIPT_PATH .. "img/ball.bin"`. PNGs with more than 256 colours are reduced to 256.
+- The previews don't run Lua. The store doesn't take Lua faces yet.
 
 ## Band limits
 

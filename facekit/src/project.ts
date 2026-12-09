@@ -1,5 +1,5 @@
 // A face source project: face.json + main.html (+ aod.html) + assets/. See docs/community-store.md §1 and README.md.
-import { readFile, stat } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { z } from 'zod'
 
@@ -20,6 +20,10 @@ export const faceJsonSchema = z.object({
   version: z.string().regex(/^\d+\.\d+\.\d+$/, 'version is major.minor.patch, like 1.0.0'),
   id: z.string().regex(/^[1-9]\d{8}$/, 'id is 9 digits, not starting with 0').optional(),
   store: z.object({ slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,47}$/) }).strict().optional(),
+  lua: z.object({
+    entry: z.string().regex(/^[A-Za-z0-9_-]+\.lua$/, 'entry is a .lua file name in lua/, like main.lua').default('main.lua'),
+    mode: z.enum(['face', 'app']),
+  }).strict().optional(),
   styles: z.array(z.object({
     name: z.string().trim().min(1).max(20),
     vars: z.record(cssVarName, z.string().max(200)),
@@ -33,6 +37,8 @@ export interface Project {
   face: FaceJson
   main: string
   aod?: string
+  /** Files under lua/ (relative paths, '/'-separated) when face.json has a "lua" block. */
+  luaFiles?: string[]
 }
 
 export class ProjectError extends Error {}
@@ -65,7 +71,17 @@ export async function loadProject(dir: string): Promise<Project> {
   const aod = path.join(abs, 'aod.html')
   const names = (parsed.data.styles ?? []).map((s) => s.name)
   if (new Set(names).size !== names.length) throw new ProjectError('face.json: style names must be different')
-  return { dir: abs, face: parsed.data, main, aod: (await exists(aod)) ? aod : undefined }
+  let luaFiles: string[] | undefined
+  if (parsed.data.lua) {
+    const luaDir = path.join(abs, 'lua')
+    if (!(await exists(luaDir))) throw new ProjectError('face.json has "lua" but there is no lua/ folder')
+    luaFiles = (await readdir(luaDir, { recursive: true, withFileTypes: true }))
+      .filter((e) => e.isFile() && !e.name.startsWith('.'))
+      .map((e) => path.relative(luaDir, path.join(e.parentPath, e.name)).split(path.sep).join('/'))
+      .sort()
+    if (!luaFiles.includes(parsed.data.lua.entry)) throw new ProjectError(`lua/${parsed.data.lua.entry} not found`)
+  }
+  return { dir: abs, face: parsed.data, main, aod: (await exists(aod)) ? aod : undefined, ...(luaFiles ? { luaFiles } : {}) }
 }
 
 export function randomFaceId(): string {

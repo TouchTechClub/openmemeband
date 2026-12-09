@@ -125,6 +125,29 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     expect(els.find((e) => e.kind === 'bar')).toMatchObject({ source: 'steps', valueStart: 0, valueEnd: 10000, startX: 0, startY: 6, endX: 160, endY: 6, width: 12 })
   })
 
+  it('packs a Lua app: lua/ files under _lua/, PNGs as LVGL images, and a data-omb-tap="lua" launcher', async () => {
+    const dir = path.join(tmp, 'lua-src')
+    await cp(path.join(ROOT, 'test/fixtures/lua-app'), dir, { recursive: true })
+    const result = await buildProject(dir, { id: '712345681', out: path.join(tmp, 'lua'), browser })
+    expect(result.report.errors).toEqual([])
+    const face = result.face!
+    const defs = inspectFace(face).faces[0]!.definitions
+    const name = (d: { offset: number }) => new TextDecoder().decode(face.subarray(d.offset + 20, d.offset + 20 + face[d.offset + 3]!))
+    const files = defs.filter((d) => d.type === 5)
+    // The entry script comes first; the band hands the app its reference.
+    expect(files.map(name)).toEqual(['_lua/game.lua', '_lua/best.txt', '_lua/img/dot.bin'])
+    const dot = files[2]!
+    expect(face[dot.offset + 20 + 16]).toBe(0x19) // LVGL v9 image
+    const group = defs.find((d) => d.type === 9)!
+    expect(face[group.offset + 42]! | (face[group.offset + 43]! << 8)).toBe(0x3383)
+    expect(Array.from(face.subarray(group.offset + group.length - 4, group.offset + group.length))).toEqual([0, 0, 0, 5])
+
+    // App mode needs something to start it.
+    await cp(path.join(ROOT, 'test/fixtures/widgets/main.html'), path.join(dir, 'main.html'))
+    const broken = await buildProject(dir, { id: '712345681', out: path.join(tmp, 'lua-broken'), browser })
+    expect(broken.report.errors.join(' ')).toContain('data-omb-tap="lua"')
+  })
+
   it('builds editable slots from data-omb-slot and data-omb-option', async () => {
     const dir = path.join(tmp, 'slots-src')
     await cp(path.join(ROOT, 'test/fixtures/slots'), dir, { recursive: true })

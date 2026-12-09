@@ -58,6 +58,27 @@
       ],
       "additionalProperties": false
     },
+    "lua": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "default": "main.lua",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.lua$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "face",
+            "app"
+          ]
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false
+    },
     "styles": {
       "maxItems": 8,
       "type": "array",
