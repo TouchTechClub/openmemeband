@@ -101,11 +101,11 @@ export function makeLuaPreview(browser: Browser, files: PackedFile[], warnings: 
   const seen = new Set<string>()
   const warn = (text: string) => { if (!seen.has(text)) { seen.add(text); warnings.push(text) } }
 
-  const run = (script: string, sim: Simulation) => {
-    const key = `${script}|${JSON.stringify(sim)}`
+  const run = (script: string, sim: Simulation, mode: 'face' | 'app') => {
+    const key = `${mode}|${script}|${JSON.stringify(sim)}`
     let r = runs.get(key)
     if (!r) {
-      r = runLua(files, script, sim).then((result) => {
+      r = runLua(files, script, sim, mode).then((result) => {
         if (result.error) warn(`lua: ${result.error} (while previewing)`)
         for (const note of result.notes) warn(`lua: ${note}`)
         if (result.timers > 0 && !result.screenCallback) warn('lua: the script starts timers but has no ScreenStateChangedCB; pause them when the screen goes off ("OFF") and resume on "ON", or they keep using battery')
@@ -140,7 +140,7 @@ export function makeLuaPreview(browser: Browser, files: PackedFile[], warnings: 
   }
 
   const draw = async (script: string, sim: Simulation, opaque: boolean): Promise<RgbaImage | null> => {
-    const result = await run(script, sim)
+    const result = await run(script, sim, opaque ? 'app' : 'face')
     if (!result.roots.length) return null
     const sources = new Set<string>()
     const collect = (n: LuaNode) => { if (n.kind === 'image' && typeof n.props.src === 'string') sources.add(n.props.src); n.children.forEach(collect) }

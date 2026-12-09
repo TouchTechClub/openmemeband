@@ -50,7 +50,8 @@ const TOPICS: Record<string, (s: Simulation) => number> = {
 /**
  * dataman topics a Band 10 has been seen to deliver. A face that subscribes to anything else can crash the band as it
  * loads, and because the active face loads at every boot, the band keeps rebooting until it is factory reset (this
- * happened on 2026-12-09). Add a name here only after a band has shown it working.
+ * happened on 2026-12-09). Add a name here only after a band has shown it working. Lua apps can't check names: dataman
+ * isn't available to them on the band (every subscribe fails with "null dataman").
  */
 export const CONFIRMED_TOPICS: ReadonlySet<string> = new Set(['timeSecond'])
 
@@ -76,8 +77,11 @@ async function engine(files: PackedFile[]): Promise<{ lua: LuaEngine; dir: strin
 
 const chunkName = (script: string) => script.slice(script.lastIndexOf('/') + 1)
 
-/** Runs `script` (a packed file's name) as the band would when the face appears, then lets it settle for 1 s. */
-export async function runLua(files: PackedFile[], script: string, sim: Simulation, settleMs = 1000): Promise<LuaRun> {
+/**
+ * Runs `script` (a packed file's name) as the band would when the face appears (or, for 'app', when the app opens),
+ * then lets it settle for 1 s.
+ */
+export async function runLua(files: PackedFile[], script: string, sim: Simulation, mode: 'face' | 'app' = 'face', settleMs = 1000): Promise<LuaRun> {
   const source = files.find((f) => f.name === script)
   if (!source) throw new Error(`No packed file is named "${script}"`)
   const { lua, dir } = await engine(files)
@@ -98,6 +102,7 @@ export async function runLua(files: PackedFile[], script: string, sim: Simulatio
     lua.global.set('OMB_SOURCE', new TextDecoder().decode(source.body))
     lua.global.set('OMB_CHUNK', `@${chunkName(script)}`)
     lua.global.set('OMB_SETTLE', settleMs)
+    lua.global.set('OMB_APP', mode === 'app')
     await lua.doString(runtime!)
     const json = await lua.doString(`
       local chunk, err = load(OMB_SOURCE, OMB_CHUNK, "t")

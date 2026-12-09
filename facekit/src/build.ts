@@ -233,14 +233,17 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
       report.warnings.push(...check.warnings)
     }
     if (report.errors.length) return finish({ ok: false })
-    const unconfirmed = await unconfirmedTopics(luaFiles, luaScript!)
-    if (unconfirmed.length) {
-      const names = unconfirmed.slice(0, 8).map((t) => `"${t}"`).join(', ') + (unconfirmed.length > 8 ? ` and ${unconfirmed.length - 8} more` : '')
-      if (face.lua.mode === 'face' && !options.allowUnconfirmedTopics) {
-        report.errors.push(`lua: the script subscribes to dataman topics no band has confirmed yet: ${names}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset. Try them in an app first ("mode": "app": it only runs when tapped, so a crash happens once), or build with --allow-unconfirmed-topics if you accept the risk.`)
+    const topics = await subscribedTopics(luaFiles, luaScript!)
+    const unconfirmed = topics.filter((t) => !CONFIRMED_TOPICS.has(t))
+    const list = (names: string[]) => names.slice(0, 8).map((t) => `"${t}"`).join(', ') + (names.length > 8 ? ` and ${names.length - 8} more` : '')
+    if (face.lua.mode === 'app') {
+      if (topics.length) report.warnings.push(`lua: the script subscribes to dataman (${list(topics)}), but a Lua app gets no band data: on a Band 10, dataman.subscribe fails in apps with "null dataman". Use "mode": "face" for band data.`)
+    } else if (unconfirmed.length) {
+      if (!options.allowUnconfirmedTopics) {
+        report.errors.push(`lua: the script subscribes to dataman topics no band has confirmed yet: ${list(unconfirmed)}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset. Use confirmed topics (os.date covers the time and date), or, to try a name, subscribe to it only after a tap so a crash reboots the band once, and build with --allow-unconfirmed-topics.`)
         return finish({ ok: false })
       }
-      report.warnings.push(`lua: unconfirmed dataman topics ${names}; if one crashes the band, it reboots${face.lua.mode === 'face' ? ' at every boot until it is factory reset' : ' once'}`)
+      report.warnings.push(`lua: unconfirmed dataman topics ${list(unconfirmed)}; if one crashes the band as the face loads, it reboots at every boot until it is factory reset`)
     }
   }
 
@@ -331,14 +334,14 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
   }
 }
 
-/** Topics the script subscribes to that aren't in CONFIRMED_TOPICS: from a run in the stand-in runtime, plus literal names in any .lua file. */
-async function unconfirmedTopics(files: PackedFile[], script: string): Promise<string[]> {
+/** Topics the script subscribes to: from a run in the stand-in runtime (as a face), plus literal names in any .lua file. */
+async function subscribedTopics(files: PackedFile[], script: string): Promise<string[]> {
   const run = await runLua(files, script, DEFAULT_SIMULATION)
   const names = new Set(run.topics)
   for (const file of files.filter((f) => f.name.endsWith('.lua'))) {
     for (const name of literalTopics(new TextDecoder().decode(file.body))) names.add(name)
   }
-  return [...names].filter((t) => !CONFIRMED_TOPICS.has(t))
+  return [...names]
 }
 
 const LUA_TEXT = /\.(lua|txt|json|csv)$/i

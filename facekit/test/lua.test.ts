@@ -70,6 +70,13 @@ describe('dataman topics', () => {
     expect(result.topics).toEqual(['timeSecond', 'batteryLevel', 'someTopic'])
   })
 
+  it('fails dataman subscriptions in an app, as the band does', async () => {
+    const files = [file('_lua/main.lua', 'local ok, err = pcall(require("dataman").subscribe, "timeSecond", nil, function() end)\nassert(not ok and err:find("null dataman"))')]
+    const result = await runLua(files, '_lua/main.lua', DEFAULT_SIMULATION, 'app')
+    expect(result.error).toBeUndefined()
+    expect(result.notes.some((n) => n.includes('null dataman'))).toBe(true)
+  })
+
   it('finds literal topic names in code that may never run, but not in comments', () => {
     expect(literalTopics(`
       local dm = require("dataman")

@@ -1,6 +1,6 @@
 -- Facekit's stand-in for the band's Lua runtime, used for previews and checks. It records what a script draws
 -- (a tree of objects with their properties) instead of drawing it, and notes anything it doesn't know.
--- The host sets OMB_TOPICS (dataman topic → value), OMB_NOW (seconds since 1970, the simulated local time) and
+-- The host sets OMB_APP (true for an app-mode script), OMB_TOPICS (dataman topic → value), OMB_NOW (seconds since 1970, the simulated local time) and
 -- OMB_IMAGE_SIZES (packed image path → { w, h }) before loading this file.
 
 local OMB = { roots = {}, timers = {}, anims = {}, subs = {}, notes = {}, noted = {}, topics = {}, topicSeen = {}, screenCallback = false }
@@ -186,6 +186,11 @@ setmetatable(lvgl, {
 local dataman = {}
 function dataman.subscribe(name, obj, cb)
   sawTopic(name)
+  -- On a Band 10, dataman only exists for face-mode scripts; in a Lua app every subscribe fails like this.
+  if OMB_APP then
+    note("dataman:app", "dataman.subscribe fails in a Lua app on the band (\"null dataman\"); band data only reaches face-mode scripts")
+    error("null dataman", 2)
+  end
   if OMB_TOPICS[name] == nil then note("topic:" .. name, "dataman topic \"" .. tostring(name) .. "\" isn't simulated; the preview sends 0") end
   OMB.subs[#OMB.subs + 1] = { name = name, obj = obj, cb = cb }
   return { unsubscribe = function() end }
