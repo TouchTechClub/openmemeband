@@ -13,6 +13,8 @@ import { loadProject, MAX_FACE_BYTES, MAX_STYLES, randomFaceId, stylesOf, WARN_F
 import { decodeFaceFile, type DecodedFace } from './render/decode.ts'
 import { drawElements, type DrawElement } from './render/draw.ts'
 import { framesPng, renderTile, sheetPng } from './render/sheets.ts'
+import { checkLuaSource, LUA_ROOT } from './lua/run.ts'
+import { makeLuaPreview } from './lua/preview.ts'
 
 export interface Report {
   formatVersion: 1
@@ -220,11 +222,17 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
       report.errors.push((error as Error).message)
       return finish({ ok: false })
     }
-    report.warnings.push('The previews don\'t run Lua: check what the script draws on the band')
+    for (const file of luaFiles.filter((f) => f.name.endsWith('.lua'))) {
+      const check = await checkLuaSource(file.name.slice(LUA_ROOT.length), new TextDecoder().decode(file.body))
+      report.errors.push(...check.errors)
+      report.warnings.push(...check.warnings)
+    }
+    if (report.errors.length) return finish({ ok: false })
   }
 
   const browser = options.browser ?? await launchBrowser()
   try {
+    const lua = luaFiles.length ? makeLuaPreview(browser, luaFiles, report.warnings) : undefined
     const page = await openFacePage(browser, project.dir)
     const inputs: StyleInput[] = []
     for (const [si, style] of styles.entries()) {
@@ -239,6 +247,8 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
         // The script draws above the face's static art and below its live elements.
         const at = normal.elements[0]?.type === 'image' && normal.elements[0].x === 0 && normal.elements[0].y === 0 ? 1 : 0
         normal.elements.splice(at, 0, { type: 'lua', x: 0, y: 0, script: luaScript })
+        const image = (await lua!.layer(luaScript!, DEFAULT_SIMULATION)) ?? undefined
+        normal.draw.splice(at, 0, { kind: 'lua', x: 0, y: 0, script: luaScript!, ...(image ? { image } : {}) })
       }
       let aod: PackedScreen = { elements: [], images: new Map(), draw: [] }
       if (project.aod) {
@@ -288,14 +298,14 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     const decoded = decodeFaceFile(binary)
     report.warnings.push(...decoded.warnings.map((w) => `built file: ${w}`))
     for (const [i] of decoded.styles.entries()) {
-      await writeFile(path.join(outDir, `preview-${i}.png`), await toPng(await renderTile(decoded, i, 'normal')))
+      await writeFile(path.join(outDir, `preview-${i}.png`), await toPng(await renderTile(decoded, i, 'normal', DEFAULT_SIMULATION, lua)))
       report.files.push(`preview-${i}.png`)
     }
     if (project.aod) {
       await writeFile(path.join(outDir, 'preview-aod.png'), await toPng(await renderTile(decoded, 0, 'aod')))
       report.files.push('preview-aod.png')
     }
-    await writeFile(path.join(outDir, 'sheet.png'), await sheetPng(browser, decoded, !!project.aod))
+    await writeFile(path.join(outDir, 'sheet.png'), await sheetPng(browser, decoded, !!project.aod, lua))
     await writeFile(path.join(outDir, 'frames.png'), await framesPng(decoded.images))
     report.files.push('sheet.png', 'frames.png')
     return finish({ ok: report.errors.length === 0, face: binary, decoded })
@@ -307,7 +317,6 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
   }
 }
 
-const LUA_ROOT = '_lua/'
 const LUA_TEXT = /\.(lua|txt|json|csv)$/i
 
 /** Reads lua/: the entry script first, PNGs encoded as LVGL images (x.png → x.bin), text files as they are. */

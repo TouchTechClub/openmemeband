@@ -17,7 +17,7 @@ Run Facekit with `npx @openmemeband/facekit <command>`. From an OpenMemeBand che
 4. **Show `dist/sheet.png`.** Show the user the contact sheet image itself, not a description of it. It has every style, the always-on screens, 12 h and 24 h times, and low and wide values. Point out anything you're unsure about. For an interactive check, `facekit preview my-face` writes `dist/preview.html`, with sliders for every value.
 5. **Iterate** until the user says it's right. Each round: change, build, show the sheet. Don't hand over a face the user hasn't approved.
 6. **Hand over `dist/face.face`.** To install it, the user copies the file to the phone and opens OpenMemeBand → **Band → Faces & apps → Install face from file**. Every build gets a new ID, so a rebuilt face installs next to the old one instead of replacing it. Tell the user to delete the old one on the band.
-7. **Ask whether they want to publish it** to the OpenMemeBand community store, so other people can find it in the app. Publish only if they say yes. Before publishing:
+7. **Ask whether they want to publish it** to the OpenMemeBand community store, so other people can find it in the app (not for Lua faces yet). Publish only if they say yes. Before publishing:
    - **Check the rules.** The user must own or have rights to everything in the face, so nothing trademarked (logos, brands, sports teams, game or film characters), no other people's art, and no fonts without a redistributable licence. Nothing sexual, hateful or violent. Every frame is checked, not just the previews. Set `license` in `face.json` (for example `CC-BY-4.0`) and `author`.
    - **Explain the account.** There's no sign-up. The first `facekit publish` creates a publisher and prints a **secret token once**. Facekit saves it to `~/.config/openmemeband/facekit/credentials.json`, and anyone with the token can publish updates as them, so it must stay private. They can add an email for recovery (`facekit account email you@example.com`). It's optional, and it's only used to send a new token if they lose theirs.
    - **Publish.** Run `facekit publish my-face [--name "Display name"]`. The store rebuilds the face from source, checks it, and replies `live`, `review` (a person will look at it) or `rejected` (with the reason). If the user thinks a rejection is wrong, `facekit appeal <versionId> --message "…"` sends it to a person. To publish an update later, bump `version` in `face.json` and run `facekit publish` again.
@@ -30,6 +30,7 @@ my-face/
   main.html   the normal face
   aod.html    optional always-on face
   assets/     fonts, images, CREDITS.txt
+  lua/        optional Lua script and its files (see Lua below)
 ```
 
 Each style in `face.json` is a set of CSS custom properties applied to `:root`, as in `{"name":"Ember","vars":{"--accent":"#ff8a4c"}}`. Write colours in the HTML as `var(--accent)`. All styles go into one face file, and the user long-presses the face on the band to switch between them. Leave `id` out of `face.json` unless you have a reason to fix it.
@@ -38,7 +39,7 @@ Each style in `face.json` is a set of CSS custom properties applied to `:root`, 
 
 - Make it a fixed 212×520 canvas with `body { width:212px; height:520px; position:relative; overflow:hidden; background:#000 }`, and position everything absolutely in px.
 - The screen is a **pill** (corner radius 106), so the top and bottom 106 px are rounded off. Keep text away from the rounded ends and the outer edges, and leave about 10 px inside the pill.
-- Use **static HTML and CSS only**: no `<script>`, no `on…=` handlers, no remote URLs, no video or canvas. The renderer has no network.
+- Use **static HTML and CSS only**: no `<script>`, no `on…=` handlers, no remote URLs, no video or canvas. The renderer has no network. Anything that has to move freely or react to touch goes in a Lua script instead (see Lua below).
 - **Bundle every font** with `@font-face { src: url(assets/fonts/X.woff2) }`. Unbundled fonts trigger a warning, and they render differently in the store build.
 - Everything outside `data-omb` elements is flattened into **one background image**. Gradients, SVG, shadows, blur and blend modes all work there.
 - Live elements are rendered once per value (frames) or once per digit (numbers). Each one is cropped to its ink and placed where the element sits when it shows the sample values (10:08, Tue 14 July, battery 82, 7645 steps, 68 bpm, 24 °C, 7 h sleep).
@@ -121,6 +122,19 @@ Sources: `hour`, `minute`, `second`, `amPm`, `day`, `weekday` (0 = Sunday), `mon
 <!-- 12-hour designs: hour already follows the band's 12/24 h setting; add AM/PM. -->
 <span data-omb="amPm" style="…">{v|ampm}</span>
 ```
+
+## Lua: games and faces that react
+
+Reach for Lua only when HTML can't do it: a game, physics, a drawing that follows taps or animates freely. Everything else stays HTML, which is smaller and previews exactly.
+
+- Add `"lua": { "entry": "main.lua", "mode": "face" }` (or `"mode": "app"`) to `face.json`, and a `lua/` folder with the script, PNGs (packed as `img/x.bin`: load `SCRIPT_PATH .. "img/x.bin"`) and any starting data as `.txt`/`.json`.
+- **face**: the script draws on the face, above the HTML's static art and below its live elements. Make its root transparent (`bg_opa = 0`). **app**: put `data-omb-tap="lua"` on a button in the HTML (a big PLAY pill, at least 120×60); tapping it opens the script full screen. Give the app a BACK button that calls `navigator.finish { appID = 0x38, pageID = 0 }` (a swipe right also closes it).
+- Use the calls in the README's Lua example: `lvgl.Object`, `lvgl.Label` (font `lvgl.Font("MiSans-Regular", size)`), `lvgl.Image`, `lvgl.Timer`, `obj:set{}`, `add_flag`/`clear_flag` (`HIDDEN`, `CLICKABLE`), `onClicked`, `onevent(lvgl.EVENT.PRESSED, …)` with `lvgl.indev.get_act():get_point()`, `dataman.subscribe("timeSecond", obj, cb)`, `os.date`, `io.open(SCRIPT_PATH .. "name.txt")`, `require("vibrator").start{…}`. Showing and hiding prepared objects is cheaper than creating and deleting them.
+- Set `bg_opa`, `border_width` and `pad_all` on every object; LVGL's defaults draw a white box.
+- **Battery:** timers at most 30 a second (`period = 33`), and define `ScreenStateChangedCB(pre, now, reason)` to pause them when `now ~= "ON"` and resume on `"ON"`. The build warns when timers have no such callback.
+- Never use `os.execute`, `os.remove`, `load`, `dofile`, `debug` or paths outside `SCRIPT_PATH`; the build warns, and the store refuses them.
+- The build runs the script in a stand-in runtime and draws the result into the sheet (app mode adds a "Lua app" tile). Fonts and LVGL's exact look differ on the band, so say that the sheet is close but not exact. Fix every `lua:` warning.
+- The store doesn't take Lua faces yet: hand over the file, and tell the user it can't be published for now.
 
 ## Band limits and tips
 

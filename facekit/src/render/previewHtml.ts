@@ -48,6 +48,10 @@ export async function previewHtml(face: DecodedFace): Promise<string> {
         opts: await Promise.all(el.options.map(async (o) => ({ name: o.name, kids: await Promise.all(o.children.map(encodeOne)) }))),
       }
     }
+    if (el.kind === 'lua') {
+      // What the script drew for the default simulation, if the caller ran it; it doesn't follow the controls.
+      return el.image ? { k: 'i', x: el.x, y: el.y, img: await ref(el.image) } : { k: 'g', x: el.x, y: el.y, w: 0, h: 0, flex: null, kids: [] }
+    }
     if (el.kind === 'group') {
       return { k: 'g', x: el.x, y: el.y, w: el.width, h: el.height, flex: el.flex ?? null, kids: await Promise.all(el.children.map(encodeOne)) }
     }

@@ -196,9 +196,9 @@ Run `facekit sources` for the live list. ✓ means the source has been seen work
 
 Also available. Seen working on a band (2026-12-07): `hour12` (1–12 whatever the setting), `is24h`, `stepGoal`, `standPercent`, `humidity`, `heartRateMin`/`heartRateMax`, `sunsetHour`/`sunsetMinute`, `alarmHour`/`alarmMinute`, `worldHour`/`worldMinute`. Not yet checked: `secondTens`/`secondOnes`, `dayTens`/`dayOnes`, `calorieGoal`, `exerciseMinutes`, `exercisePercent`, `spo2` (shows `--` with no reading), `temperatureF`, `uv`, `aqi`, `tempMax`/`tempMin`, `sunriseHour`/`sunriseMinute`, `charging`. `facekit sources` lists their ranges.
 
-### Lua (experimental)
+### Lua
 
-A face can carry a Lua 5.4 script that the band runs with its LVGL bindings, for things HTML can't describe: games, physics, drawings that react to taps. This is **not yet checked on a band**. Add a `lua` block to `face.json` and a `lua/` folder:
+A face can carry a Lua 5.4 script that the band runs with its LVGL bindings, for things HTML can't describe: games, physics, drawings that react to taps. Works on a Band 10 (checked 2026-12-09). Add a `lua` block to `face.json` and a `lua/` folder:
 
 ```
 my-face/
@@ -212,8 +212,33 @@ my-face/
 
 - `"mode": "face"`: the script draws as part of the face, above the HTML's static art and below its live elements. Lua doesn't run on the always-on screen.
 - `"mode": "app"`: the face is ordinary HTML, and an element with `data-omb-tap="lua"` opens the script full screen, like an app. A swipe right or `navigator.finish { appID = 0x38, pageID = 0 }` closes it.
-- Files sit next to the script: load them as `SCRIPT_PATH .. "img/ball.bin"`. PNGs with more than 256 colours are reduced to 256.
-- The previews don't run Lua. The store doesn't take Lua faces yet.
+- Files sit next to the script: load them as `SCRIPT_PATH .. "img/ball.bin"`. Files the script writes there stay when the wearer switches faces. PNGs with more than 256 colours are reduced to 256.
+- `facekit build` runs the script in a stand-in for the band's runtime and draws the result into the previews and `sheet.png` (app mode adds a "Lua app" tile). Text uses a different font and objects use LVGL's default look unless the script sets it, so check the real thing on the band. The build fails on syntax errors and warns about runtime errors, unknown calls, and timers that keep running with the screen off.
+- The store doesn't take Lua faces yet.
+
+What the band has been seen to run:
+
+```lua
+local lvgl = require("lvgl")
+local root = lvgl.Object(nil, { x = 0, y = 0, w = 212, h = 520, bg_opa = 0, border_width = 0, pad_all = 0 })
+root:clear_flag(lvgl.FLAG.SCROLLABLE)
+local font = lvgl.Font("MiSans-Regular", 22)
+local clock = lvgl.Label(root, { x = 12, y = 60, text = "", text_color = "#ffffff", text_font = font })
+local ball = lvgl.Image(root, { x = 90, y = 200, src = SCRIPT_PATH .. "img/ball.bin" })
+local box = lvgl.Object(root, { x = 56, y = 404, w = 100, h = 38, radius = 19, bg_color = "#2d6cdf", bg_opa = 255, border_width = 0 })
+box:add_flag(lvgl.FLAG.CLICKABLE)
+local vibrator = require("vibrator")
+box:onClicked(function() vibrator.start { type = vibrator.type.KEY_BOARD } end)
+root:onevent(lvgl.EVENT.PRESSED, function() local x, y = lvgl.indev.get_act():get_point() end)
+require("dataman").subscribe("timeSecond", clock, function(obj, value) obj:set { text = os.date("%H:%M:%S") } end)
+local timer = lvgl.Timer { period = 33, cb = function(t) ball:set { x = 90 } end }
+function ScreenStateChangedCB(pre, now, reason)   -- now is "ON" or "OFF"
+  if now == "ON" then timer:resume() else timer:pause() end
+end
+local f = io.open(SCRIPT_PATH .. "best.txt", "r")  -- and "w" / "a" to write
+```
+
+Set `bg_opa`, `border_width` and `pad_all` on every object: LVGL's defaults draw a white box. `os.date` gives 24-hour time whatever the band's setting.
 
 ## Band limits
 

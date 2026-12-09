@@ -3,6 +3,7 @@ import { inspectFace, type Definition, type ParsedFace } from '../format/binary.
 import { readI16LE, readI32LE, readU16LE, readU24LE, readU32LE } from '../format/bytes.ts'
 import { decodeImageBlock, decodeImageListBlock, type RgbaImage } from '../format/image.ts'
 import { SOURCE_BY_CODE } from '../format/sources.ts'
+import type { PackedFile } from '../format/pack.ts'
 import type { Align, DrawElement, SlotOptionDraw } from './draw.ts'
 
 export interface DecodedStyle {
@@ -18,6 +19,8 @@ export interface DecodedFace {
   styles: DecodedStyle[]
   /** Every image and frame stored in the file (deduplicated by the caller if needed). */
   images: RgbaImage[]
+  /** Packed files (Lua scripts and what they load), once each by name. */
+  files: PackedFile[]
   warnings: string[]
 }
 
@@ -29,8 +32,25 @@ function sourceName(buf: Uint8Array, at: number): string {
   return SOURCE_BY_CODE.get(code)?.name ?? `0x${code}`
 }
 
-function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], warnings: string[]): DrawElement[] {
+/** A type-5 record: u24 body length, u8 name length, 16 zero bytes, the name, the body. */
+function readFileRecord(buf: Uint8Array, d: Definition): PackedFile {
+  const length = readU24LE(buf, d.offset)
+  const nameLength = buf[d.offset + 3]!
+  const start = d.offset + 20 + nameLength
+  return { name: new TextDecoder().decode(buf.subarray(d.offset + 20, start)), body: buf.slice(start, start + length) }
+}
+
+function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], files: Map<string, PackedFile>, warnings: string[]): DrawElement[] {
   const defs = new Map<string, Definition>(face.definitions.map((d) => [`${d.type}:${d.index}`, d]))
+  for (const d of face.definitions) {
+    if (d.type !== 5) continue
+    const file = readFileRecord(buf, d)
+    if (!files.has(file.name)) files.set(file.name, file)
+  }
+  const fileName = (i: number): string | undefined => {
+    const d = defs.get(`5:${i}`)
+    return d ? readFileRecord(buf, d).name : undefined
+  }
   const singles = new Map<number, RgbaImage>()
   const lists = new Map<number, RgbaImage[]>()
   const single = (i: number): RgbaImage | undefined => {
@@ -74,6 +94,8 @@ function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], warn
     }
     const height = layout ? readU16LE(buf, trailer) : 0
     const width = layout ? readU16LE(buf, trailer + 2) : 0
+    // Layout 3 (a Lua app launcher) ends with the script's reference.
+    const script = layout === 3 && g.length >= trailer + 8 - p && buf[trailer + 7] === 5 ? fileName(readU24LE(buf, trailer + 4)) : undefined
     let flex: { justify: 'start' | 'center' | 'end'; gap: number } | undefined
     if (layout === 5) {
       const a = buf[trailer + 4]!
@@ -86,10 +108,15 @@ function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], warn
     const nameBytes = buf.subarray(p, p + 36)
     const name = readU32LE(buf, p) === 0xffffffff ? '' : new TextDecoder().decode(nameBytes.subarray(0, nameBytes.includes(0) ? nameBytes.indexOf(0) : 36))
     const icon = buf[p + 39] === 2 ? single(readU24LE(buf, p + 36)) : undefined
-    return { option: (flags & 4) !== 0, name, icon, editFrame, tapApp: flags & 3 ? (kind >> 4) & 0xff : undefined, width, height, flex, children }
+    return { option: (flags & 4) !== 0, name, icon, editFrame, tapApp: flags & 3 ? (kind >> 4) & 0xff : undefined, width, height, flex, children, script }
   }
   /** The drawable for a reference placed at (x, y); null (with a warning) when it can't be drawn. */
   const element = (refType: number, refIndex: number, x: number, y: number, depth = 0): DrawElement | null => {
+    if (refType === 5) {
+      const script = fileName(refIndex)
+      if (!script) warnings.push(`script ${refIndex} is missing`)
+      return script ? { kind: 'lua', x, y, script } : null
+    }
     if (refType === 2) {
       const image = single(refIndex)
       if (!image) warnings.push(`image ${refIndex} is missing`)
@@ -124,7 +151,7 @@ function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], warn
       if (!g || g.option) return null // a slot option is drawn through its slot
       return {
         kind: 'group', x, y, width: g.width, height: g.height, ...(g.tapApp !== undefined ? { tapApp: g.tapApp } : {}),
-        ...(g.flex ? { flex: g.flex } : {}), children: g.children,
+        ...(g.flex ? { flex: g.flex } : {}), children: g.children, ...(g.script ? { script: g.script } : {}),
       }
     }
     if (refType !== 7) return null
@@ -195,6 +222,7 @@ export function decodeFaceFile(buf: Uint8Array): DecodedFace {
   const info = inspectFace(buf)
   const warnings = [...info.warnings]
   const images: RgbaImage[] = []
+  const files = new Map<string, PackedFile>()
   const styles: DecodedStyle[] = []
   const previewAt = (offset: number): RgbaImage | null => {
     if (!offset || offset === 0xffffffff || offset >= buf.length) return null
@@ -209,8 +237,8 @@ export function decodeFaceFile(buf: Uint8Array): DecodedFace {
       const aodIsAod = aodFace ? readU32LE(buf, aodFace.header.offset + 0x58 + 0x44) === 1 : false
       styles.push({
         name: face.header.name ?? `Style ${styles.length + 1}`,
-        normal: decodeFace(buf, face, images, warnings),
-        aod: aodFace && aodIsAod ? decodeFace(buf, aodFace, images, warnings) : null,
+        normal: decodeFace(buf, face, images, files, warnings),
+        aod: aodFace && aodIsAod ? decodeFace(buf, aodFace, images, files, warnings) : null,
         preview: previewAt(face.header.previewOffset),
       })
     }
@@ -219,10 +247,10 @@ export function decodeFaceFile(buf: Uint8Array): DecodedFace {
     if (!normal) throw new Error('The face file has no faces')
     styles.push({
       name: 'Default',
-      normal: decodeFace(buf, normal, images, warnings),
-      aod: aod ? decodeFace(buf, aod, images, warnings) : null,
+      normal: decodeFace(buf, normal, images, files, warnings),
+      aod: aod ? decodeFace(buf, aod, images, files, warnings) : null,
       preview: previewAt(info.header.previewOffset),
     })
   }
-  return { id: info.header.id, name: info.header.name, styles, images, warnings }
+  return { id: info.header.id, name: info.header.name, styles, images, files: [...files.values()], warnings }
 }

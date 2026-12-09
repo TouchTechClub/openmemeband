@@ -12,6 +12,7 @@ import { launchBrowser } from '../src/compile/html.ts'
 import { inspectFace } from '../src/format/binary.ts'
 import type { RgbaImage } from '../src/format/image.ts'
 import { readPng } from '../src/compile/colours.ts'
+import { DEFAULT_SIMULATION } from '../src/format/sources.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const haveChromium = !!process.env.FACEKIT_CHROMIUM || existsSync(chromium.executablePath())
@@ -141,11 +142,32 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     const group = defs.find((d) => d.type === 9)!
     expect(face[group.offset + 42]! | (face[group.offset + 43]! << 8)).toBe(0x3383)
     expect(Array.from(face.subarray(group.offset + group.length - 4, group.offset + group.length))).toEqual([0, 0, 0, 5])
+    // Previews know the launcher's script, and the sheet gets a tile for the app.
+    const launcher = result.decoded!.styles[0]!.normal.find((e) => e.kind === 'group')
+    expect(launcher).toMatchObject({ kind: 'group', script: '_lua/game.lua' })
+    expect(result.decoded!.files.map((f) => f.name)).toEqual(['_lua/game.lua', '_lua/best.txt', '_lua/img/dot.bin'])
 
     // App mode needs something to start it.
     await cp(path.join(ROOT, 'test/fixtures/widgets/main.html'), path.join(dir, 'main.html'))
     const broken = await buildProject(dir, { id: '712345681', out: path.join(tmp, 'lua-broken'), browser })
     expect(broken.report.errors.join(' ')).toContain('data-omb-tap="lua"')
+  })
+
+  it('previews a face-mode Lua script between the static art and the live elements', async () => {
+    const dir = path.join(tmp, 'lua-face-src')
+    await cp(path.join(ROOT, 'test/fixtures/lua-face'), dir, { recursive: true })
+    const result = await buildProject(dir, { id: '712345682', out: path.join(tmp, 'lua-face'), browser })
+    expect(result.report.errors).toEqual([])
+    expect(result.decoded!.styles[0]!.normal.map((e) => e.kind)).toEqual(['image', 'lua', 'number'])
+    const preview = await readPng(path.join(tmp, 'lua-face', 'preview-0.png'))
+    const px = (x: number, y: number) => Array.from(preview.rgba.subarray((y * 212 + x) * 4, (y * 212 + x) * 4 + 3))
+    expect(px(106, 60)).toEqual([0x11, 0x22, 0x33]) // static background
+    expect(px(45, 285)).toEqual([255, 0, 0]) // the script's box over it
+    // The battery number sits on top of the box; the green square moved to x = battery (default simulation).
+    const battery = DEFAULT_SIMULATION.battery
+    expect(px(battery + 10, 110)).toEqual([0, 255, 0])
+    const white = [...Array(40).keys()].some((dx) => px(62 + dx, 320).every((v) => v > 200))
+    expect(white).toBe(true)
   })
 
   it('builds editable slots from data-omb-slot and data-omb-option', async () => {

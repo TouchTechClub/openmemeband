@@ -5,7 +5,8 @@ import type { Browser } from 'playwright-core'
 import type { RgbaImage } from '../format/image.ts'
 import { DEFAULT_SIMULATION, type Simulation } from '../format/sources.ts'
 import { maskToDisplay, toPng } from '../compile/colours.ts'
-import { drawElements } from './draw.ts'
+import { drawElements, type DrawElement } from './draw.ts'
+import type { LuaPreview } from '../lua/preview.ts'
 import type { DecodedFace } from './decode.ts'
 import { assetPath } from '../paths.ts'
 import { readFile } from 'node:fs/promises'
@@ -19,18 +20,31 @@ export const SHEET_CASES: SheetCase[] = [
   { label: 'Big values', sim: { ...DEFAULT_SIMULATION, time: '2026-12-31T23:59:00', steps: 18432, heartRate: 142, temperature: -12, battery: 100, calories: 1234, sleepHours: 11, weather: 4 } },
 ]
 
-/** One style or case as the band shows it: drawn on black and masked to the display shape. */
-export async function renderTile(face: DecodedFace, styleIndex: number, kind: 'normal' | 'aod', sim: Simulation = DEFAULT_SIMULATION): Promise<RgbaImage> {
-  const style = face.styles[styleIndex]!
-  const elements = kind === 'aod' ? style.aod ?? [] : style.normal
-  return maskToDisplay(drawElements(elements, sim))
+/** Fills in what Lua scripts draw for this simulation (without a Lua preview they draw nothing). */
+export async function withLua(elements: DrawElement[], sim: Simulation, lua?: LuaPreview): Promise<DrawElement[]> {
+  if (!lua || !elements.some((e) => e.kind === 'lua')) return elements
+  return Promise.all(elements.map(async (e) => (e.kind === 'lua' ? { ...e, image: (await lua.layer(e.script, sim)) ?? undefined } : e)))
 }
 
-export async function sheetPng(browser: Browser, face: DecodedFace, hasAod: boolean): Promise<Buffer> {
+/** One style or case as the band shows it: drawn on black and masked to the display shape. */
+export async function renderTile(face: DecodedFace, styleIndex: number, kind: 'normal' | 'aod', sim: Simulation = DEFAULT_SIMULATION, lua?: LuaPreview): Promise<RgbaImage> {
+  const style = face.styles[styleIndex]!
+  const elements = kind === 'aod' ? style.aod ?? [] : style.normal
+  return maskToDisplay(drawElements(await withLua(elements, sim, lua), sim))
+}
+
+export async function sheetPng(browser: Browser, face: DecodedFace, hasAod: boolean, lua?: LuaPreview): Promise<Buffer> {
   const tiles: { label: string; png: Buffer }[] = []
-  for (const [i, s] of face.styles.entries()) tiles.push({ label: face.styles.length > 1 ? s.name : 'Default', png: await toPng(await renderTile(face, i, 'normal')) })
+  for (const [i, s] of face.styles.entries()) tiles.push({ label: face.styles.length > 1 ? s.name : 'Default', png: await toPng(await renderTile(face, i, 'normal', DEFAULT_SIMULATION, lua)) })
   if (hasAod) for (const [i, s] of face.styles.entries()) tiles.push({ label: `Always-on${face.styles.length > 1 ? ` · ${s.name}` : ''}`, png: await toPng(await renderTile(face, i, 'aod')) })
-  for (const c of SHEET_CASES) tiles.push({ label: c.label, png: await toPng(await renderTile(face, 0, 'normal', c.sim)) })
+  for (const c of SHEET_CASES) tiles.push({ label: c.label, png: await toPng(await renderTile(face, 0, 'normal', c.sim, lua)) })
+  // Lua apps: the screen a launcher opens, as it first appears.
+  const launchers = new Set<string>()
+  for (const el of face.styles[0]?.normal ?? []) if (el.kind === 'group' && el.script) launchers.add(el.script)
+  for (const script of launchers) {
+    const screen = lua ? await lua.app(script, DEFAULT_SIMULATION) : null
+    if (screen) tiles.push({ label: `Lua app (${script.slice(script.lastIndexOf('/') + 1)})`, png: await toPng(await maskToDisplay(screen)) })
+  }
   // Editable slots: one tile per extra option (every slot switched to its option n at once).
   const slotNames: string[][] = []
   for (const el of face.styles[0]?.normal ?? []) if (el.kind === 'slot') el.options.forEach((o, i) => { (slotNames[i] ??= []).push(o.name) })

@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { toPng } from './compile/colours.ts'
 import type { RgbaImage } from './format/image.ts'
+import { decodeLvglImage } from './format/lvgl.ts'
 import { decodeFaceFile } from './render/decode.ts'
 import type { DrawElement } from './render/draw.ts'
 
@@ -30,8 +31,12 @@ export async function unpackFace(file: string, outDir: string): Promise<{ styles
       }
     }
     if (el.kind === 'group') {
-      return { kind: 'group', x: el.x, y: el.y, width: el.width, height: el.height, tapApp: el.tapApp ?? null, flex: el.flex ?? null, children: await describe(el.children, base) }
+      return {
+        kind: 'group', x: el.x, y: el.y, width: el.width, height: el.height, tapApp: el.tapApp ?? null, flex: el.flex ?? null,
+        ...(el.script ? { script: el.script } : {}), children: await describe(el.children, base),
+      }
     }
+    if (el.kind === 'lua') return { kind: 'lua', x: el.x, y: el.y, script: el.script }
     if (el.kind === 'arc') {
       return {
         kind: 'arc', x: el.x, y: el.y, source: el.source, image: await save(el.image, `${base}.png`), background: await save(el.background, `${base}-background.png`),
@@ -60,6 +65,16 @@ export async function unpackFace(file: string, outDir: string): Promise<{ styles
       unit: el.unit ? await save(el.unit, `${base}/unit.png`) : null,
     }
   }))
+  // Packed files (Lua scripts and what they load) under files/, with LVGL images also as PNG.
+  for (const file of decoded.files) {
+    if (file.name.split('/').some((part) => part === '..' || part === '') || path.isAbsolute(file.name)) continue
+    const p = path.join(outDir, 'files', file.name)
+    await mkdir(path.dirname(p), { recursive: true })
+    await writeFile(p, file.body)
+    if (file.name.endsWith('.bin') && file.body[0] === 0x19) {
+      try { await save(decodeLvglImage(file.body), `files/${file.name.replace(/\.bin$/, '.png')}`) } catch { /* not an image */ }
+    }
+  }
   const styles = []
   for (const [i, s] of decoded.styles.entries()) {
     const dir = `style-${i}`

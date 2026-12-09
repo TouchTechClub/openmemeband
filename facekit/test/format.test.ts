@@ -591,8 +591,11 @@ describe('packer', () => {
     expect(u16(group.offset + 42)).toBe(0x3383)
     expect([u16(group.offset + 52), u16(group.offset + 54)]).toEqual([66, 132])
     expect(Array.from(bin.subarray(group.offset + 56, group.offset + 60))).toEqual([0, 0, 0, 5])
-    // Previews skip the script but still decode the rest.
-    expect(decodeFaceFile(bin).styles[0]!.normal.map((e) => e.kind)).toEqual(['image', 'group'])
+    // Decoding gives the script's place, the launcher's script and the packed files back.
+    const decoded = decodeFaceFile(bin)
+    expect(decoded.styles[0]!.normal.map((e) => e.kind)).toEqual(['image', 'lua', 'group'])
+    expect(decoded.styles[0]!.normal[2]).toMatchObject({ kind: 'group', script: '_lua/main.lua' })
+    expect(decoded.files.map((f) => [f.name, f.body.length])).toEqual([['_lua/main.lua', script.length], ['_lua/best.txt', 0]])
   })
 
   it('rejects Lua elements that name a file the face does not pack', async () => {

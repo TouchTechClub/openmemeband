@@ -24,6 +24,12 @@ export type DrawElement =
     /** A tap area or flex row. Children of an absolute group carry screen positions; in a row the band places them. */
     kind: 'group'; x: number; y: number; width: number; height: number; tapApp?: number
     flex?: { justify: 'start' | 'center' | 'end'; gap: number }; children: DrawElement[]
+    /** Lua app launcher: the packed script the band runs full screen when the box is tapped. */
+    script?: string
+  }
+  | {
+    /** A Lua script drawing as part of the face. Previews draw `image`, what the script drew for the simulation. */
+    kind: 'lua'; x: number; y: number; script: string; image?: RgbaImage
   }
   | {
     /** An editable slot: the band draws the option the user picked (the first by default). Children carry screen positions. */
@@ -188,6 +194,7 @@ function itemWidth(el: DrawElement, sim: Simulation): number {
     return last ? last.x + last.image.width : 0
   }
   if (el.kind === 'hand' || el.kind === 'arc' || el.kind === 'bar') return el.image.width
+  if (el.kind === 'lua') return el.image?.width ?? 0
   return el.width
 }
 
@@ -195,6 +202,7 @@ function itemHeight(el: DrawElement): number {
   if (el.kind === 'list') return el.frames[0]?.height ?? 0
   if (el.kind === 'number') return el.glyphs[0]?.height ?? 0
   if (el.kind === 'group' || el.kind === 'slot') return el.height
+  if (el.kind === 'lua') return el.image?.height ?? 0
   return el.image.height
 }
 
@@ -214,7 +222,9 @@ export function flexLayout(group: Extract<DrawElement, { kind: 'group' }>, sim: 
 
 function drawOne(rgba: Uint8Array, el: DrawElement, sim: Simulation): void {
   if (el.kind === 'image') blit(rgba, el.image, el.x, el.y)
-  else if (el.kind === 'hand') {
+  else if (el.kind === 'lua') {
+    if (el.image) blit(rgba, el.image, el.x, el.y)
+  } else if (el.kind === 'hand') {
     blitRotated(rgba, el.image, el.x + el.pivotX, el.y + el.pivotY, el.pivotX, el.pivotY, handAngle(el, handValue(el.source, sim)))
   } else if (el.kind === 'arc') {
     blit(rgba, el.background, el.x, el.y)

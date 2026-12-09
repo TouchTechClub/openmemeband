@@ -10,7 +10,10 @@ import { assetPath } from './paths.ts'
 import { exists, loadProject } from './project.ts'
 import { decodeFaceFile } from './render/decode.ts'
 import { previewHtml } from './render/previewHtml.ts'
-import { SOURCES } from './format/sources.ts'
+import { DEFAULT_SIMULATION, SOURCES } from './format/sources.ts'
+import { launchBrowser } from './compile/html.ts'
+import { makeLuaPreview } from './lua/preview.ts'
+import { withLua } from './render/sheets.ts'
 import { api, credentialsPath, FINAL_STATUSES, loadCredentials, saveCredentials, storeUrl, StoreError, zipSource, type VersionStatus } from './store/client.ts'
 import { unpackFace } from './unpack.ts'
 
@@ -97,6 +100,16 @@ program.command('preview')
     }
     outFile ??= faceFile.replace(/\.(face|bin)$/i, '') + '.preview.html'
     const decoded = decodeFaceFile(new Uint8Array(await readFile(faceFile)))
+    if (decoded.styles.some((s) => s.normal.some((e) => e.kind === 'lua'))) {
+      // What the script draws at the default values; the sliders don't re-run it.
+      const browser = await launchBrowser()
+      try {
+        const lua = makeLuaPreview(browser, decoded.files, [])
+        for (const style of decoded.styles) style.normal = await withLua(style.normal, DEFAULT_SIMULATION, lua)
+      } finally {
+        await browser.close()
+      }
+    }
     await writeFile(outFile, await previewHtml(decoded))
     console.log(`Preview: ${path.resolve(outFile)}`)
   })

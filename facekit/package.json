@@ -16,6 +16,7 @@
     "skill",
     "templates",
     "fonts",
+    "lua",
     "AGENTS.md",
     "README.md",
     "LICENSE",
@@ -42,6 +43,7 @@
     "fflate": "^0.8.3",
     "playwright-core": "^1.65.2",
     "sharp": "^0.34.5",
+    "wasmoon": "^1.16.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
