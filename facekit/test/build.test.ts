@@ -132,7 +132,8 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     const result = await buildProject(dir, { id: '712345680', out: path.join(tmp, 'slots'), browser })
     expect(result.report.errors).toEqual([])
     const face = await readFile(path.join(tmp, 'slots', 'face.face'))
-    expect(face[0x1e]! & 2).toBe(2)
+    // The band only offers its face editor for the multi-style layout: normal + always-on records, flags 14.
+    expect(face[0x1e]).toBe(14)
     const slots = result.decoded!.styles[0]!.normal.filter((e) => e.kind === 'slot')
     expect(slots.map((s) => s.kind === 'slot' && [s.x, s.y, s.width, s.height])).toEqual([[29, 112, 154, 154], [21, 300, 170, 64]])
     const [ring, line] = slots
@@ -142,7 +143,10 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     // Each ring option: its label (static), the arc and the number.
     expect(ring.options.map((o) => o.children.map((c) => c.kind))).toEqual(Array(4).fill(['image', 'arc', 'number']))
     expect(ring.options[1]!.children[1]).toMatchObject({ kind: 'arc', source: 'battery' })
-    expect(ring.options.every((o) => o.icon.width === 154 && o.editFrame.width === 154)).toBe(true)
+    // Thumbnails and edit frames are drawn at the face editor's scale (154 × 134/212).
+    expect(ring.options.every((o) => o.icon.width === 97 && o.editFrame.width === 97)).toBe(true)
+    // The band skips slot children left of or above the slot; the 1px padding of a left-aligned number is nudged in.
+    expect(line.options.every((o) => o.children.every((c) => c.x >= line.x && c.y >= line.y))).toBe(true)
   })
 
   it('is deterministic: the same source and ID give the same bytes', async () => {

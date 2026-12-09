@@ -119,7 +119,9 @@ async function packScreen(layers: Layer[], prefix: string): Promise<PackedScreen
         return {
           element: {
             name: option.name, icon: named(icon), editFrame: named(editFrame), ...tap,
-            children: parts.map((p) => ({ ...p.element, x: p.element.x - layer.x, y: p.element.y - layer.y })),
+            // The band skips a child placed left of or above its slot, so a part that pokes out by its 1px padding
+            // is nudged in.
+            children: parts.map((p) => ({ ...p.element, x: Math.max(0, p.element.x - layer.x), y: Math.max(0, p.element.y - layer.y) })),
           },
           draw: { name: option.name, icon, editFrame, ...tap, children: parts.map((p) => p.draw) },
         }
@@ -220,7 +222,7 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
         report.warnings.push(...screen.warnings)
         if (si === 0 && screen.litShare > AOD_LIT_WARN) report.warnings.push(`The always-on screen lights ${(screen.litShare * 100).toFixed(0)}% of the display; keep it mostly black (under ${AOD_LIT_WARN * 100}%) to save battery and avoid burn-in`)
         aod = await packScreen(screen.layers, `s${si}a`)
-      } else if (styles.length > 1) {
+      } else if (styles.length > 1 || main.layers.some((l) => l.kind === 'slot')) {
         // Every style record needs an always-on record; without aod.html it is a blank (black) screen.
         aod.images.set('blank', BLANK)
         aod.elements.push({ type: 'image', x: 0, y: 0, image: 'blank' })
@@ -243,7 +245,9 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
       ...(size.smallPreview !== false ? { preview: { width: 106, height: 260, colors: 256, dither: true } } : {}),
       ...(size.shareAcrossStyles !== false ? { dedupeAcrossRecords: true } : {}),
     }
-    const binary = inputs.length > 1
+    // Several styles, or editable slots: the named-record layout, which the band needs to offer its face editor.
+    const editable = inputs.some((i) => i.definition.elementsNormal.some((e) => e.type === 'slot'))
+    const binary = inputs.length > 1 || editable
       ? await packMultiStyle(id, face.name, inputs, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, ...packExtras })
       : await packFace(inputs[0]!.definition, inputs[0]!.images, true, packExtras)
     report.size = binary.length

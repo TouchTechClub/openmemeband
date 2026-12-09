@@ -985,7 +985,7 @@ function shiftSingles(face: PreparedFace): void {
 
 export async function packMultiStyle(id: string, name: string, styles: StyleInput[], compress = true, options: MultiStyleOptions = {}): Promise<Uint8Array> {
   if (!/^\d{9}$/.test(id)) throw new Error('Face IDs must be exactly 9 digits')
-  if (styles.length < 2) throw new Error('A multi-style face needs at least two styles')
+  if (styles.length < 1) throw new Error('A face needs at least one style')
   const oneBasedSingles = Boolean(options.oneBasedSingles)
   const prepared = []
   for (const style of styles) {

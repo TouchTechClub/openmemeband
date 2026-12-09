@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import type { Browser, Page } from 'playwright-core'
-import type { RgbaImage } from '../format/image.ts'
+import { resizeRgba, type RgbaImage } from '../format/image.ts'
 import { APP_IDS } from '../format/pack.ts'
 import { DEFAULT_SIMULATION, SOURCE_BY_NAME, SOURCES, sourceValue, sourceValues, type DataSource } from '../format/sources.ts'
 import { formatNumber, type Align } from '../render/draw.ts'
@@ -293,10 +293,13 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
   // Editable slots: every option but the first is hidden while the page is laid out and rendered.
   const slots = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-omb-slot]')].map((slot, index) => {
     const r = slot.getBoundingClientRect()
+    const corner = getComputedStyle(slot).borderTopLeftRadius.split(' ')[0] ?? '0'
+    const side = Math.min(r.width, r.height)
+    const radius = Math.min(side / 2, corner.endsWith('%') ? parseFloat(corner) / 100 * side : parseFloat(corner) || 0)
     const options = [...slot.children].filter((c) => c.hasAttribute('data-omb-option'))
     options.forEach((o, i) => { if (i > 0) o.setAttribute('data-omb-off', '') })
     return {
-      index, label: slot.id || slot.getAttribute('data-omb-name') || `slot#${index}`, box: { l: r.left, t: r.top, r: r.right, b: r.bottom },
+      index, label: slot.id || slot.getAttribute('data-omb-name') || `slot#${index}`, box: { l: r.left, t: r.top, r: r.right, b: r.bottom }, radius,
       nested: !!slot.parentElement?.closest('[data-omb-slot],[data-omb],[data-omb-row]') || slot.hasAttribute('data-omb') || slot.hasAttribute('data-omb-row'),
       strays: [...slot.children].filter((c) => !c.hasAttribute('data-omb-option')).length,
       hasRow: !!slot.querySelector('[data-omb-row]'),
@@ -472,7 +475,10 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     if (!slot.options.length) throw new FaceHtmlError(`${name}: a slot needs at least one data-omb-option`)
     const box = { l: Math.round(slot.box.l), t: Math.round(slot.box.t), r: Math.round(slot.box.r), b: Math.round(slot.box.b) }
     if (box.r - box.l < 1 || box.b - box.t < 1) throw new FaceHtmlError(`${name}: the slot has no size; give it a width and height`)
-    const editFrame = slotFrame(box.r - box.l, box.b - box.t)
+    // The band's face editor shows the whole face shrunk to EDIT_SCALE, with the chosen option's thumbnail in the
+    // slot and the edit frame around it, so both are drawn at that scale.
+    const thumb = { width: Math.max(1, Math.round((box.r - box.l) * EDIT_SCALE)), height: Math.max(1, Math.round((box.b - box.t) * EDIT_SCALE)) }
+    const editFrame = slotFrame(thumb.width, thumb.height, slot.radius * EDIT_SCALE)
     const options: SlotOptionLayer[] = []
     for (const [k, option] of slot.options.entries()) {
       const optionName = `${name} "${option.name}"`
@@ -514,7 +520,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
         warnings.push(`${optionName}: draws outside the slot's box; the picker thumbnail and edit frame only cover the box`)
       }
       if (!parts.length) warnings.push(`${optionName}: draws nothing`)
-      options.push({ name: option.name.trim(), ...(app !== undefined ? { app } : {}), icon: crop(full, box), editFrame, layers: parts })
+      options.push({ name: option.name.trim(), ...(app !== undefined ? { app } : {}), icon: resizeRgba(crop(full, box), thumb.width, thumb.height), editFrame, layers: parts })
       if (k === slot.options.length - 1) await show(slot.index, 0)
     }
     layers.push({ kind: 'slot', name, x: box.l, y: box.t, width: box.r - box.l, height: box.b - box.t, options })
@@ -840,18 +846,23 @@ async function renderProgress(page: Page, live: LiveInfo, source: DataSource, as
 }
 
 /** The outline the band draws around a slot while the user edits the face: 2 px, rounded, white. */
-function slotFrame(width: number, height: number): RgbaImage {
+/** How much the band's face editor shrinks the face (official editable faces draw a 212-wide slot's thumbnail at 134). */
+const EDIT_SCALE = 134 / 212
+/** The edit frame: a blue outline of the slot's shape (its border-radius), like the band's own faces. */
+function slotFrame(width: number, height: number, radius: number): RgbaImage {
   const rgba = new Uint8Array(width * height * 4)
-  const r = Math.min(16, Math.floor(Math.min(width, height) / 4))
+  const r = Math.min(radius, (Math.min(width, height) - 1) / 2)
+  // Inside the rounded rectangle shrunk by `inset` on every side (its corner radius shrinks with it).
   const inside = (x: number, y: number, inset: number) => {
     if (x < inset || y < inset || x > width - 1 - inset || y > height - 1 - inset) return false
-    const cx = Math.min(Math.max(x, r), width - 1 - r)
-    const cy = Math.min(Math.max(y, r), height - 1 - r)
-    return Math.hypot(x - cx, y - cy) <= r - inset
+    const ri = Math.max(0, r - inset)
+    const cx = Math.min(Math.max(x, inset + ri), width - 1 - inset - ri)
+    const cy = Math.min(Math.max(y, inset + ri), height - 1 - inset - ri)
+    return Math.hypot(x - cx, y - cy) <= ri + 0.5
   }
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (inside(x, y, 0) && !inside(x, y, 2)) rgba.set([255, 255, 255, 255], (y * width + x) * 4)
+      if (inside(x, y, 0) && !inside(x, y, 3)) rgba.set([13, 133, 255, 255], (y * width + x) * 4)
     }
   }
   return { rgba, width, height }
