@@ -98,7 +98,7 @@ export interface FaceElement {
 /** Band apps a tap area can open. */
 export const APP_IDS: Record<string, number> = {
   stress: 0x03, heartRate: 0x05, activities: 0x13, music: 0x15, settings: 0x16, stopwatch: 0x20, weather: 0x21,
-  countdown: 0x26, findPhone: 0x27, alarm: 0x28, recorder: 0x29, worldClock: 0x3b, calendar: 0x45,
+  countdown: 0x26, findPhone: 0x27, alarm: 0x28, worldClock: 0x3b, calendar: 0x45,
 }
 
 interface BinaryResource {

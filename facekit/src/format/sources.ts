@@ -45,7 +45,8 @@ export const SOURCES: DataSource[] = [
   S('bluetooth', '2041', 'Phone connected (1) or not (0)', 0, 1, 1, false),
   S('dnd', '1841', 'Do Not Disturb on (1) or off (0)', 0, 1, 1, false),
   S('locked', '3041', 'Screen locked (1) or not (0)', 0, 1, 1, false),
-  // Those marked true were seen working on a band (2026-12-07).
+  // Those marked true were seen working on a band (2026-12-07). Sleep score, feels-like and chance of
+  // rain aren't listed: on a Band 10 they always read 0, since nothing sends them to the band.
   S('hour12', '2811', 'Hour on a 12-hour clock, whatever the band\'s setting', 1, 12, 2, true),
   S('is24h', '1813', 'The band shows 24-hour time (1) or 12-hour (0)', 0, 1, 1, true),
   S('secondTens', '1A11', 'Tens digit of the second', 0, 5, 1, false),
@@ -57,16 +58,13 @@ export const SOURCES: DataSource[] = [
   S('standPercent', '1024', 'Stand goal percent', 0, 100, 3, true),
   S('exerciseMinutes', '0829', 'Exercise minutes today', 0, 999, 3, false),
   S('exercisePercent', '1029', 'Exercise goal percent', 0, 100, 3, false),
-  S('sleepScore', '1028', 'Sleep score 0–100', 0, 100, 3, false),
   S('spo2', '0825', 'Blood oxygen percent', 0, 100, 3, false, 'With no reading yet the band draws the minus glyph in every digit ("--").'),
   S('heartRateMin', '1822', 'Lowest heart rate today', 0, 220, 3, true),
   S('heartRateMax', '2022', 'Highest heart rate today', 0, 220, 3, true),
   S('temperatureF', 'D031', 'Temperature °F', -40, 140, 3, false),
-  S('feelsLike', '1831', 'Feels-like temperature °C', -40, 60, 3, false),
   S('humidity', '2831', 'Humidity percent', 0, 100, 3, true),
   S('uv', '7831', 'UV index', 0, 15, 2, false),
   S('aqi', '5031', 'Air quality index', 0, 500, 3, false),
-  S('rainChance', '6031', 'Chance of rain percent', 0, 100, 3, false),
   S('tempMax', '1832', 'Today\'s high °C', -40, 60, 3, false),
   S('tempMin', '2032', 'Today\'s low °C', -40, 60, 3, false),
   S('sunriseHour', 'B031', 'Sunrise hour', 0, 23, 2, false),
@@ -129,8 +127,8 @@ export interface Simulation {
 
 /** Preview values for sources the Simulation has no field for. */
 export const EXTRA_DEFAULTS: Record<string, number> = {
-  stepGoal: 10000, calorieGoal: 600, standPercent: 67, exerciseMinutes: 24, exercisePercent: 80, sleepScore: 84, spo2: 97,
-  heartRateMin: 52, heartRateMax: 131, temperatureF: 75, feelsLike: 26, humidity: 58, uv: 6, aqi: 42, rainChance: 20,
+  stepGoal: 10000, calorieGoal: 600, standPercent: 67, exerciseMinutes: 24, exercisePercent: 80, spo2: 97,
+  heartRateMin: 52, heartRateMax: 131, temperatureF: 75, humidity: 58, uv: 6, aqi: 42,
   tempMax: 29, tempMin: 18, sunriseHour: 5, sunriseMinute: 47, sunsetHour: 19, sunsetMinute: 12, charging: 0,
   alarmHour: 7, alarmMinute: 30, worldHour: 15, worldMinute: 8,
 }

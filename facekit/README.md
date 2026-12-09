@@ -137,7 +137,7 @@ An arc turns about the element's `transform-origin` (default: its centre), from 
 
 Each direct child is one item: a live number or frame list, or a static element captured as an image of its box. Wrap loose text in a `<span>`. The row must be `display: flex` with the default `flex-direction: row` and no wrapping; `justify-content` can be `flex-start`, `center` or `flex-end`, and `gap` sets the spacing. Items are centred vertically in the row's content box and are cut at its top and bottom. Rows work on a Band 10 (checked 2026-12-07).
 
-**Tap areas.** `data-omb-tap="heartRate"` makes the element's box open that app when tapped. The element still draws normally. Apps: `heartRate`, `stress`, `activities`, `weather`, `alarm`, `stopwatch`, `countdown`, `worldClock`, `calendar`, `music`, `recorder`, `findPhone`, `settings`. Keep tap areas at least 40×40 pixels. Tap areas work on a Band 10 (checked 2026-12-07 with `heartRate`, `weather`, `alarm`, `stopwatch` and `settings`; the other app IDs are untested).
+**Tap areas.** `data-omb-tap="heartRate"` makes the element's box open that app when tapped. The element still draws normally. Apps: `heartRate`, `stress`, `activities`, `weather`, `alarm`, `stopwatch`, `countdown`, `worldClock`, `calendar`, `music`, `findPhone`, `settings` (all checked on a Band 10, 2026-12-09). Keep tap areas at least 40×40 pixels.
 
 **Numbers or frames?** Numbers are small and handle any value, but each digit is a separate image, so per-digit spacing comes from the font's widest digit. Frames can be anything (styled whole strings, icons, bars, rings, or a `{v:02}` time that keeps its kerning), and they cost one image per value. Big time digits look best as frames, with `hour` taking 24 frames and `minute` 60. Use numbers for steps, calories and the always-on screen.
 
@@ -171,7 +171,7 @@ Run `facekit sources` for the live list. ✓ means the source has been seen work
 | `dnd` | 0/1 | | Do Not Disturb on |
 | `locked` | 0/1 | | |
 
-Also available. Seen working on a band (2026-12-07): `hour12` (1–12 whatever the setting), `is24h`, `stepGoal`, `standPercent`, `humidity`, `heartRateMin`/`heartRateMax`, `sunsetHour`/`sunsetMinute`, `alarmHour`/`alarmMinute`, `worldHour`/`worldMinute`. Not yet checked: `secondTens`/`secondOnes`, `dayTens`/`dayOnes`, `calorieGoal`, `exerciseMinutes`, `exercisePercent`, `sleepScore`, `spo2` (shows `--` with no reading), `temperatureF`, `feelsLike`, `uv`, `aqi`, `rainChance`, `tempMax`/`tempMin`, `sunriseHour`/`sunriseMinute`, `charging`. `facekit sources` lists their ranges.
+Also available. Seen working on a band (2026-12-07): `hour12` (1–12 whatever the setting), `is24h`, `stepGoal`, `standPercent`, `humidity`, `heartRateMin`/`heartRateMax`, `sunsetHour`/`sunsetMinute`, `alarmHour`/`alarmMinute`, `worldHour`/`worldMinute`. Not yet checked: `secondTens`/`secondOnes`, `dayTens`/`dayOnes`, `calorieGoal`, `exerciseMinutes`, `exercisePercent`, `spo2` (shows `--` with no reading), `temperatureF`, `uv`, `aqi`, `tempMax`/`tempMin`, `sunriseHour`/`sunriseMinute`, `charging`. `facekit sources` lists their ranges.
 
 ## Band limits
 
