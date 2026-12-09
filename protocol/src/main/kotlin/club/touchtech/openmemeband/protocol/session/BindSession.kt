@@ -223,6 +223,7 @@ public class BindSession(
         val opcode = frame.payload.firstOrNull()?.toInt()
         if (opcode != SppV2Frame.SESSION_START_RESPONSE) return fail(BindFailure.Protocol("Unexpected session config opcode $opcode"))
         moveTo(BindStage.BIND_INFO)
+        trace("Asking for bind info, checkDynamicCode=$checkDynamicCode")
         sendPlain(Messages.bindInfoRequest(userId, checkDynamicCode))
     }
 

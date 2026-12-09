@@ -223,6 +223,8 @@ class BandBinder(private val context: Context, private val manager: BandManager)
         var lastStageAt = System.currentTimeMillis()
         val bind = BindSession(
             userId = userId(),
+            // Test: with the flag off the Band 10 asks for the online bind (verify mode 1). See if it changes its answer.
+            checkDynamicCode = true,
             phone = PhoneInfo(
                 apiLevel = Build.VERSION.SDK_INT,
                 model = Build.MODEL,
