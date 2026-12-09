@@ -51,7 +51,7 @@ export interface FaceDefinition {
 }
 
 export interface FaceElement {
-  type: 'image' | 'animation' | 'number' | 'list' | 'progress' | 'pointer' | 'arc' | 'bar' | 'group'
+  type: 'image' | 'animation' | 'number' | 'list' | 'progress' | 'pointer' | 'arc' | 'bar' | 'group' | 'slot'
   x: number
   y: number
   image?: string
@@ -93,6 +93,21 @@ export interface FaceElement {
   tapApp?: number
   /** Group: lay the parts out left to right, like a CSS flex row with align-items: center. */
   flex?: { justify: 'start' | 'center' | 'end'; gap: number }
+  /** Slot: what the user can pick from in the band's face editor; the first is the default. Box = width × height. */
+  options?: SlotOption[]
+}
+
+/** One choice of an editable slot. Its children's x,y are relative to the slot. */
+export interface SlotOption {
+  /** Shown in the band's face editor (at most 35 bytes of UTF-8). */
+  name: string
+  /** Picker thumbnail. */
+  icon: string
+  /** Frame drawn around the slot while editing. */
+  editFrame: string
+  /** Tapping the slot opens this band app (APP_IDS). */
+  tapApp?: number
+  children: FaceElement[]
 }
 
 /** Band apps a tap area can open. */
@@ -120,6 +135,10 @@ interface PreparedGroup {
   width: number
   height: number
   flexWord?: number
+  /** Slot options: the name the face editor shows, the picker thumbnail and the edit frame (single indices). */
+  name?: string
+  icon?: number
+  editFrame?: number
 }
 
 interface PreparedAnimation {
@@ -144,17 +163,13 @@ interface PreparedFace {
   lists: BinaryResource[]
   animations: PreparedAnimation[]
   widgets: PreparedWidget[]
-  /** Groups (type 9): tap areas and flex rows. Written before any shortcut-slot options in the same section. */
+  /** Groups (type 9): tap areas, flex rows and slot options. */
   groups: PreparedGroup[]
+  /** Editable slots (type 8): each lists its options (groups) by index, the default first. */
+  editables: { options: number[] }[]
   definitionSize: number
   propertySize: number
-  /** Editable slots (type 8): each lists jump options (type 9) by index. */
-  editables?: { options: number[] }[]
-  /** Jump/tap options (type 9): 60-byte records (name, images, app id, size). */
-  jumps?: { name: string; appId: number; icon: number; normal: number; edit: number; width: number; height: number }[]
 }
-
-const EDITABLE_JUMP_SIZE = 60
 
 const DEFINITION_SIZE = 16
 /** Number and pointer widgets carry a refresh period; the band redraws them every 1000 ms. */
@@ -173,7 +188,8 @@ function widgetPropertySize(widget: PreparedWidget): number {
 }
 
 function groupPropertySize(group: PreparedGroup): number {
-  return 44 + group.children.length * 8 + 4 + (group.flexWord !== undefined ? 4 : 0)
+  const layout = group.kind >> 12
+  return 44 + group.children.length * 8 + (group.editFrame !== undefined ? 4 : 0) + (layout ? 4 : 0) + (group.flexWord !== undefined ? 4 : 0)
 }
 
 function flexWord(flex: { justify: 'start' | 'center' | 'end'; gap: number }): number {
@@ -299,9 +315,10 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
   }
 
   const groups: PreparedGroup[] = []
+  const editables: { options: number[] }[] = []
 
   /** Adds an element's resources and widget; returns what a base element or group child points at. */
-  const prepare = (element: FaceElement, inGroup: boolean): { referenceType: 2 | 4 | 7 | 9; referenceIndex: number } => {
+  const prepare = (element: FaceElement, inGroup: boolean): { referenceType: 2 | 4 | 7 | 8 | 9; referenceIndex: number } => {
     if (element.type === 'image') {
       if (!element.image) throw new Error('Static element is missing its image')
       const index = useSingle(element.image)
@@ -335,6 +352,30 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
         ...(element.flex ? { flexWord: flexWord(element.flex) } : {}),
       })
       return { referenceType: 9, referenceIndex: groups.length - 1 }
+    }
+    if (element.type === 'slot') {
+      if (inGroup) throw new Error('Slots can\'t sit inside a group')
+      if (!element.options?.length) throw new Error('A slot needs at least one option')
+      const options = element.options.map((option) => {
+        const children = option.children.map((child) => {
+          const ref = prepare(child, true)
+          if (ref.referenceType !== 2 && ref.referenceType !== 7) throw new Error('A slot option can only hold images and widgets')
+          return { x: child.x, y: child.y, referenceType: ref.referenceType, referenceIndex: ref.referenceIndex }
+        })
+        const icon = useSingle(option.icon)
+        const editFrame = useSingle(option.editFrame)
+        nonCroppableSingles.add(icon)
+        nonCroppableSingles.add(editFrame)
+        // An option that opens an app is a tap box (layout 1, flags 7); otherwise plain (flags 4).
+        const app = option.tapApp
+        groups.push({
+          kind: app !== undefined ? (1 << 12) | (app << 4) | 7 : 4,
+          children, width: element.width ?? 0, height: element.height ?? 0, name: option.name, icon, editFrame,
+        })
+        return groups.length - 1
+      })
+      editables.push({ options })
+      return { referenceType: 8, referenceIndex: editables.length - 1 }
     }
 
     const widgetIndex = widgets.length
@@ -480,12 +521,14 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
     }
     for (const group of groups) {
       for (const child of group.children) if (child.referenceType === 2) child.referenceIndex = singleRemap[child.referenceIndex] ?? child.referenceIndex
+      if (group.icon !== undefined) group.icon = singleRemap[group.icon] ?? group.icon
+      if (group.editFrame !== undefined) group.editFrame = singleRemap[group.editFrame] ?? group.editFrame
     }
   }
 
-  const definitionCount = preparedElements.length + singles.length + lists.length + animations.length + widgets.length + groups.length
+  const definitionCount = preparedElements.length + singles.length + lists.length + animations.length + widgets.length + editables.length + groups.length
   const propertySize = preparedElements.length * 16 + animations.length * 12 + widgets.reduce((total, widget) => total + widgetPropertySize(widget), 0)
-    + groups.reduce((total, group) => total + groupPropertySize(group), 0)
+    + editables.reduce((total, e) => total + 4 + 4 * e.options.length, 0) + groups.reduce((total, group) => total + groupPropertySize(group), 0)
   return {
     elements: preparedElements,
     singles,
@@ -493,6 +536,7 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
     animations,
     widgets,
     groups,
+    editables,
     definitionSize: definitionCount * DEFINITION_SIZE,
     propertySize,
   }
@@ -520,11 +564,10 @@ function makeFaceHeader(face: PreparedFace, definitionStart: number, previewOffs
   writeSection(header, 0x38, 0, offset)
   writeSection(header, 0x40, face.widgets.length, offset)
   offset += face.widgets.length * DEFINITION_SIZE
-  const editables = face.editables ?? [], jumps = face.jumps ?? []
-  writeSection(header, 0x48, editables.length, editables.length ? offset : offset)
-  offset += editables.length * DEFINITION_SIZE
-  writeSection(header, 0x50, face.groups.length + jumps.length, offset)
-  offset += (face.groups.length + jumps.length) * DEFINITION_SIZE
+  writeSection(header, 0x48, face.editables.length, offset)
+  offset += face.editables.length * DEFINITION_SIZE
+  writeSection(header, 0x50, face.groups.length, offset)
+  offset += face.groups.length * DEFINITION_SIZE
   return header
 }
 
@@ -686,8 +729,8 @@ function faceSignature(face: PreparedFace, resolvedOffsets: { singles: number[];
   writeU32LE(header, 8, face.lists.length)
   writeU32LE(header, 12, face.animations.length)
   writeU32LE(header, 16, face.widgets.length)
-  writeU32LE(header, 20, (face.editables ?? []).length)
-  writeU32LE(header, 24, face.groups.length + (face.jumps ?? []).length)
+  writeU32LE(header, 20, face.editables.length)
+  writeU32LE(header, 24, face.groups.length)
   return concatenate([header, canonicalData])
 }
 
@@ -742,7 +785,7 @@ function makeFaceData(face: PreparedFace, propertyStart: number, resources: { si
     definitionOffset += DEFINITION_SIZE
     absolutePropertyOffset += size
   }
-  for (const [index, editable] of (face.editables ?? []).entries()) {
+  for (const [index, editable] of face.editables.entries()) {
     const size = 4 + 4 * editable.options.length
     writeDefinition(output, definitionOffset, index, 8, absolutePropertyOffset, size)
     definitionOffset += DEFINITION_SIZE
@@ -753,11 +796,6 @@ function makeFaceData(face: PreparedFace, propertyStart: number, resources: { si
     writeDefinition(output, definitionOffset, index, 9, absolutePropertyOffset, size)
     definitionOffset += DEFINITION_SIZE
     absolutePropertyOffset += size
-  }
-  for (const [index] of (face.jumps ?? []).entries()) {
-    writeDefinition(output, definitionOffset, face.groups.length + index, 9, absolutePropertyOffset, EDITABLE_JUMP_SIZE)
-    definitionOffset += DEFINITION_SIZE
-    absolutePropertyOffset += EDITABLE_JUMP_SIZE
   }
 
   for (const element of face.elements) {
@@ -781,13 +819,17 @@ function makeFaceData(face: PreparedFace, propertyStart: number, resources: { si
     propertyOffset += property.length
   }
   const ref = (at: number, index: number, type: number) => { writeU24LE(output, at, index); output[at + 3] = type }
-  for (const editable of face.editables ?? []) {
+  for (const editable of face.editables) {
+    // u8 count, 0, 0, 0, then the options; the first is the default.
     writeU32LE(output, propertyOffset, editable.options.length)
     editable.options.forEach((option, i) => ref(propertyOffset + 4 + 4 * i, option, 9))
     propertyOffset += 4 + 4 * editable.options.length
   }
   for (const group of face.groups) {
-    // 36-byte name (empty), icon ref 0, child count, kind, children, then the box (height first) and the flex word.
+    // 36-byte name, icon ref, child count, kind, children; then the edit frame (slot options), the box (height first)
+    // when the layout has one, and the flex word.
+    if (group.name) output.set(new TextEncoder().encode(group.name).slice(0, 35), propertyOffset)
+    if (group.icon !== undefined) ref(propertyOffset + 36, group.icon, 2)
     output[propertyOffset + 40] = group.children.length
     writeU16LE(output, propertyOffset + 42, group.kind)
     let at = propertyOffset + 44
@@ -797,32 +839,28 @@ function makeFaceData(face: PreparedFace, propertyStart: number, resources: { si
       ref(at + 4, child.referenceIndex, child.referenceType)
       at += 8
     }
-    writeU16LE(output, at, group.height)
-    writeU16LE(output, at + 2, group.width)
-    if (group.flexWord !== undefined) writeU32LE(output, at + 4, group.flexWord)
+    if (group.editFrame !== undefined) {
+      ref(at, group.editFrame, 2)
+      at += 4
+    }
+    if (group.kind >> 12) {
+      writeU16LE(output, at, group.height)
+      writeU16LE(output, at + 2, group.width)
+      at += 4
+    }
+    if (group.flexWord !== undefined) writeU32LE(output, at, group.flexWord)
     propertyOffset += groupPropertySize(group)
-  }
-  for (const jump of face.jumps ?? []) {
-    output.set(new TextEncoder().encode(jump.name).slice(0, 35), propertyOffset)
-    ref(propertyOffset + 0x24, jump.icon, 2)
-    writeU16LE(output, propertyOffset + 0x28, 1)
-    writeU16LE(output, propertyOffset + 0x2a, jump.appId)
-    ref(propertyOffset + 0x30, jump.normal, 2)
-    ref(propertyOffset + 0x34, jump.edit, 2)
-    // Tap box: height first, then width.
-    writeU16LE(output, propertyOffset + 0x38, jump.height)
-    writeU16LE(output, propertyOffset + 0x3a, jump.width)
-    propertyOffset += EDITABLE_JUMP_SIZE
   }
   return output
 }
 
-function makeMainHeader(definition: FaceDefinition, faceCount: number, previewOffset: number): Uint8Array {
+function makeMainHeader(definition: FaceDefinition, faceCount: number, previewOffset: number, editable = false): Uint8Array {
   const header = new Uint8Array(MAIN_HEADER_SIZE)
   header.set([0x5a, 0xa5, 0x34, 0x12])
   writeU32LE(header, 0x10, 0x800)
   writeU16LE(header, 0x1c, faceCount)
-  writeU16LE(header, 0x1e, faceCount > 1 ? faceCount + 2 : 1)
+  // Flags: 0x04 = has an always-on record, 0x02 = editable (the band offers its face editor).
+  writeU16LE(header, 0x1e, (faceCount > 1 ? faceCount + 2 : 1) | (editable ? 2 : 0))
   writeU32LE(header, 0x20, previewOffset)
   writeFixedString(header, 0x28, 9, definition.id)
   writeFixedString(header, 0x68, 60, definition.name)
@@ -888,7 +926,7 @@ export async function packFace(
   }
 
   const parts: Uint8Array[] = [
-    makeMainHeader(definition, faceCount, previewOffset),
+    makeMainHeader(definition, faceCount, previewOffset, normal.editables.length > 0),
     makeFaceHeader(normal, normalDefinitionStart, previewOffset),
   ]
   if (aod) parts.push(makeFaceHeader(aod, aodDefinitionStart, 0))
@@ -909,30 +947,6 @@ export interface StyleInput {
   name: string
   definition: FaceDefinition
   images: FaceImages
-}
-
-/** An invisible tap target whose app is chosen in the band's face settings. Not yet checked on a band. */
-export interface ShortcutSlot {
-  x: number
-  y: number
-  apps: { name: string; appId: number }[]
-}
-
-async function addShortcutSlot(face: PreparedFace, slot: ShortcutSlot, compress: boolean, imageOptions?: EncodeImageOptions): Promise<void> {
-  const size = 40
-  const blank = new Uint8Array(size * size * 4)
-  const frame = new Uint8Array(size * size * 4)
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    if (x === 0 || y === 0 || x === size - 1 || y === size - 1) frame.set([0xf2, 0xe8, 0xdc, 0xff], (y * size + x) * 4)
-  }
-  const blankIndex = face.singles.length
-  face.singles.push({ key: '__slot_blank', index: blankIndex, block: encodeRgbaBlock({ rgba: blank, width: size, height: size }, compress, false, imageOptions).block })
-  face.singles.push({ key: '__slot_frame', index: blankIndex + 1, block: encodeRgbaBlock({ rgba: frame, width: size, height: size }, compress, false, imageOptions).block })
-  face.jumps = slot.apps.map((app) => ({ name: app.name, appId: app.appId, icon: blankIndex, normal: blankIndex, edit: blankIndex + 1, width: size, height: size }))
-  face.editables = [{ options: face.jumps.map((_, i) => face.groups.length + i) }]
-  face.elements.push({ source: { type: 'image', x: slot.x, y: slot.y }, referenceType: 8, referenceIndex: 0 })
-  face.definitionSize += (2 + 1 + 1 + face.jumps.length) * DEFINITION_SIZE
-  face.propertySize += 16 + (4 + 4 * face.jumps.length) + EDITABLE_JUMP_SIZE * face.jumps.length
 }
 
 const STYLE_NAME_SIZE = 0x48
@@ -962,18 +976,20 @@ function shiftSingles(face: PreparedFace): void {
     if (w.singleIndex !== undefined) w.singleIndex += 1
     if (w.backgroundIndex !== undefined) w.backgroundIndex += 1
   }
-  for (const j of face.jumps ?? []) { j.icon += 1; j.normal += 1; j.edit += 1 }
-  for (const g of face.groups) for (const c of g.children) if (c.referenceType === 2) c.referenceIndex += 1
+  for (const g of face.groups) {
+    for (const c of g.children) if (c.referenceType === 2) c.referenceIndex += 1
+    if (g.icon !== undefined) g.icon += 1
+    if (g.editFrame !== undefined) g.editFrame += 1
+  }
 }
 
-export async function packMultiStyle(id: string, name: string, styles: StyleInput[], compress = true, slot?: ShortcutSlot, options: MultiStyleOptions = {}): Promise<Uint8Array> {
+export async function packMultiStyle(id: string, name: string, styles: StyleInput[], compress = true, options: MultiStyleOptions = {}): Promise<Uint8Array> {
   if (!/^\d{9}$/.test(id)) throw new Error('Face IDs must be exactly 9 digits')
   if (styles.length < 2) throw new Error('A multi-style face needs at least two styles')
   const oneBasedSingles = Boolean(options.oneBasedSingles)
   const prepared = []
   for (const style of styles) {
     const normal = await prepareFace(style.definition.elementsNormal, style.images.normal, compress, options)
-    if (slot) await addShortcutSlot(normal, slot, compress, options.image)
     const aod = await prepareFace(style.definition.elementsAod, style.images.aod, compress, options)
     if (oneBasedSingles) { shiftSingles(normal); shiftSingles(aod) }
     const preview = await preparePreviewBlock(style.images.normal, style.definition.previewImg || 'preview', compress, !options.indexedPreviews, options)

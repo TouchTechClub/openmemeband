@@ -31,6 +31,12 @@ export async function sheetPng(browser: Browser, face: DecodedFace, hasAod: bool
   for (const [i, s] of face.styles.entries()) tiles.push({ label: face.styles.length > 1 ? s.name : 'Default', png: await toPng(await renderTile(face, i, 'normal')) })
   if (hasAod) for (const [i, s] of face.styles.entries()) tiles.push({ label: `Always-on${face.styles.length > 1 ? ` · ${s.name}` : ''}`, png: await toPng(await renderTile(face, i, 'aod')) })
   for (const c of SHEET_CASES) tiles.push({ label: c.label, png: await toPng(await renderTile(face, 0, 'normal', c.sim)) })
+  // Editable slots: one tile per extra option (every slot switched to its option n at once).
+  const slotNames: string[][] = []
+  for (const el of face.styles[0]?.normal ?? []) if (el.kind === 'slot') el.options.forEach((o, i) => { (slotNames[i] ??= []).push(o.name) })
+  for (let i = 1; i < slotNames.length; i++) {
+    tiles.push({ label: `Slots: ${slotNames[i]!.join(' / ')}`, png: await toPng(await renderTile(face, 0, 'normal', { ...DEFAULT_SIMULATION, slotOption: i })) })
+  }
   const font = (await readFile(assetPath('fonts/Barlow-SemiBold.woff2'))).toString('base64')
   const perRow = Math.min(6, tiles.length)
   const html = `<!doctype html><html><head><style>

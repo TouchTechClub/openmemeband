@@ -25,6 +25,18 @@ export type DrawElement =
     kind: 'group'; x: number; y: number; width: number; height: number; tapApp?: number
     flex?: { justify: 'start' | 'center' | 'end'; gap: number }; children: DrawElement[]
   }
+  | {
+    /** An editable slot: the band draws the option the user picked (the first by default). Children carry screen positions. */
+    kind: 'slot'; x: number; y: number; width: number; height: number; options: SlotOptionDraw[]
+  }
+
+export interface SlotOptionDraw {
+  name: string
+  tapApp?: number
+  icon: RgbaImage
+  editFrame: RgbaImage
+  children: DrawElement[]
+}
 
 export const WIDTH = 212
 export const HEIGHT = 520
@@ -182,7 +194,7 @@ function itemWidth(el: DrawElement, sim: Simulation): number {
 function itemHeight(el: DrawElement): number {
   if (el.kind === 'list') return el.frames[0]?.height ?? 0
   if (el.kind === 'number') return el.glyphs[0]?.height ?? 0
-  if (el.kind === 'group') return el.height
+  if (el.kind === 'group' || el.kind === 'slot') return el.height
   return el.image.height
 }
 
@@ -223,6 +235,9 @@ function drawOne(rgba: Uint8Array, el: DrawElement, sim: Simulation): void {
     blitWhere(rgba, el.image, el.x, el.y, (x, y) => ((x - el.startX) * dx + (y - el.startY) * dy) / len2 <= share)
   } else if (el.kind === 'group') {
     for (const c of el.flex ? flexLayout(el, sim) : el.children) drawOne(rgba, c, sim)
+  } else if (el.kind === 'slot') {
+    const option = el.options[Math.min(sim.slotOption ?? 0, el.options.length - 1)]
+    for (const c of option?.children ?? []) drawOne(rgba, c, sim)
   } else if (el.kind === 'list') {
     const frame = el.frames[pickFrame(el.values, sourceValue(el.source, sim))]
     if (frame) blit(rgba, frame, el.x, el.y)

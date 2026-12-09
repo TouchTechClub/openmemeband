@@ -125,6 +125,26 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     expect(els.find((e) => e.kind === 'bar')).toMatchObject({ source: 'steps', valueStart: 0, valueEnd: 10000, startX: 0, startY: 6, endX: 160, endY: 6, width: 12 })
   })
 
+  it('builds editable slots from data-omb-slot and data-omb-option', async () => {
+    const dir = path.join(tmp, 'slots-src')
+    await cp(path.join(ROOT, 'test/fixtures/slots'), dir, { recursive: true })
+    await cp(path.join(ROOT, 'templates/basic/assets'), path.join(dir, 'assets'), { recursive: true })
+    const result = await buildProject(dir, { id: '712345680', out: path.join(tmp, 'slots'), browser })
+    expect(result.report.errors).toEqual([])
+    const face = await readFile(path.join(tmp, 'slots', 'face.face'))
+    expect(face[0x1e]! & 2).toBe(2)
+    const slots = result.decoded!.styles[0]!.normal.filter((e) => e.kind === 'slot')
+    expect(slots.map((s) => s.kind === 'slot' && [s.x, s.y, s.width, s.height])).toEqual([[29, 112, 154, 154], [21, 300, 170, 64]])
+    const [ring, line] = slots
+    if (ring?.kind !== 'slot' || line?.kind !== 'slot') throw new Error('slots missing')
+    expect(ring.options.map((o) => [o.name, o.tapApp])).toEqual([['Steps', 0x13], ['Battery', 0x16], ['Heart rate', 0x05], ['Stress', 0x03]])
+    expect(line.options.map((o) => o.name)).toEqual(['Date', 'Weather', 'Calories'])
+    // Each ring option: its label (static), the arc and the number.
+    expect(ring.options.map((o) => o.children.map((c) => c.kind))).toEqual(Array(4).fill(['image', 'arc', 'number']))
+    expect(ring.options[1]!.children[1]).toMatchObject({ kind: 'arc', source: 'battery' })
+    expect(ring.options.every((o) => o.icon.width === 154 && o.editFrame.width === 154)).toBe(true)
+  })
+
   it('is deterministic: the same source and ID give the same bytes', async () => {
     const c = CASES[2]!
     const again = await buildProject(path.join(ROOT, c.dir), { id: c.id, out: path.join(tmp, 'again'), browser })

@@ -33,8 +33,21 @@ export type Layer =
   }
   /** A box that opens a band app when tapped. */
   | { kind: 'tap'; name: string; x: number; y: number; width: number; height: number; app: number }
+  /** An editable slot: the user picks one option in the band's face editor; the first is the default. */
+  | { kind: 'slot'; name: string; x: number; y: number; width: number; height: number; options: SlotOptionLayer[] }
   /** A flex row: the band lays the items out left to right, so they move up against each other as values change width. */
   | { kind: 'row'; name: string; x: number; y: number; width: number; height: number; justify: 'start' | 'center' | 'end'; gap: number; items: Layer[] }
+
+export interface SlotOptionLayer {
+  name: string
+  app?: number
+  /** Picker thumbnail: the option as drawn at the sample values, slot-sized. */
+  icon: RgbaImage
+  /** Outline the band draws around the slot while editing. */
+  editFrame: RgbaImage
+  /** The option's parts, at screen positions. */
+  layers: Layer[]
+}
 
 export interface Screen {
   layers: Layer[]
@@ -59,6 +72,8 @@ html.omb-iso,html.omb-iso body{background:transparent!important}
 html.omb-iso :not([data-omb-active],[data-omb-active] *){visibility:hidden!important}
 html.omb-iso [data-omb-active]{visibility:visible!important}
 html.omb-bg [data-omb],html.omb-bg [data-omb] *,html.omb-bg [data-omb-item],html.omb-bg [data-omb-item] *{visibility:hidden!important}
+html.omb-bg [data-omb-slot],html.omb-bg [data-omb-slot] *{visibility:hidden!important}
+html.omb-optbg [data-omb-active] [data-omb],html.omb-optbg [data-omb-active] [data-omb] *{visibility:hidden!important}
 html.omb-fill [data-omb-active] [data-omb-track],html.omb-fill [data-omb-active] [data-omb-track] *{visibility:hidden!important}
 html.omb-track [data-omb-active]{visibility:hidden!important}
 html.omb-track [data-omb-active] [data-omb-track],html.omb-track [data-omb-active] [data-omb-track] *{visibility:visible!important}
@@ -168,6 +183,9 @@ interface LiveInfo {
   rowPos: number
   /** Inside a row, but not as a direct child. */
   deepInRow: boolean
+  /** The data-omb-slot and option (index among the slot's options) this element belongs to. */
+  slot: number | null
+  option: number
   align: string | null
   digits: string | null
   smooth: string | null
@@ -242,6 +260,12 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
         row: el.parentElement?.hasAttribute('data-omb-row') ? [...document.querySelectorAll('[data-omb-row]')].indexOf(el.parentElement) : null,
         rowPos: el.parentElement ? [...el.parentElement.children].indexOf(el) : 0,
         deepInRow: !el.parentElement?.hasAttribute('data-omb-row') && !!el.parentElement?.closest('[data-omb-row]'),
+        slot: el.closest('[data-omb-option]')?.parentElement?.hasAttribute('data-omb-slot')
+          ? [...document.querySelectorAll('[data-omb-slot]')].indexOf(el.closest('[data-omb-option]')!.parentElement!) : null,
+        option: (() => {
+          const o = el.closest('[data-omb-option]')
+          return o?.parentElement ? [...o.parentElement.children].filter((c) => c.hasAttribute('data-omb-option')).indexOf(o) : 0
+        })(),
         align: el.getAttribute('data-omb-align'), digits: el.getAttribute('data-omb-digits'), smooth: el.getAttribute('data-omb-smooth'),
         label: el.id || el.getAttribute('data-omb-name') || `${el.getAttribute('data-omb')}#${index}`,
         texts, whens, hasUnit: !!el.querySelector('[data-omb-unit]'), textAlign: getComputedStyle(el).textAlign, usesVar,
@@ -266,9 +290,25 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
       items,
     }
   }))
-  const taps = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-omb-tap]')].map((el, index) => {
+  // Editable slots: every option but the first is hidden while the page is laid out and rendered.
+  const slots = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-omb-slot]')].map((slot, index) => {
+    const r = slot.getBoundingClientRect()
+    const options = [...slot.children].filter((c) => c.hasAttribute('data-omb-option'))
+    options.forEach((o, i) => { if (i > 0) o.setAttribute('data-omb-off', '') })
+    return {
+      index, label: slot.id || slot.getAttribute('data-omb-name') || `slot#${index}`, box: { l: r.left, t: r.top, r: r.right, b: r.bottom },
+      nested: !!slot.parentElement?.closest('[data-omb-slot],[data-omb],[data-omb-row]') || slot.hasAttribute('data-omb') || slot.hasAttribute('data-omb-row'),
+      strays: [...slot.children].filter((c) => !c.hasAttribute('data-omb-option')).length,
+      hasRow: !!slot.querySelector('[data-omb-row]'),
+      options: options.map((o) => ({ name: o.getAttribute('data-omb-option') ?? '', tap: o.getAttribute('data-omb-tap') })),
+    }
+  }))
+  const taps = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-omb-tap]:not([data-omb-option])')].map((el, index) => {
     const r = el.getBoundingClientRect()
-    return { label: el.id || el.getAttribute('data-omb-name') || `tap#${index}`, app: el.getAttribute('data-omb-tap') ?? '', box: { l: r.left, t: r.top, r: r.right, b: r.bottom } }
+    return {
+      label: el.id || el.getAttribute('data-omb-name') || `tap#${index}`, app: el.getAttribute('data-omb-tap') ?? '', box: { l: r.left, t: r.top, r: r.right, b: r.bottom },
+      inSlot: !!el.closest('[data-omb-slot]'),
+    }
   }))
 
   const shot = async (iso: boolean): Promise<RgbaImage> => pngToRgba(await page.screenshot({ clip: { x: 0, y: 0, width: 212, height: 520 }, omitBackground: iso, animations: 'disabled', caret: 'hide' }))
@@ -330,7 +370,8 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
 
   await page.evaluate(() => document.documentElement.classList.add('omb-iso'))
   const rowItems = new Map<number, Map<number, Layer>>()
-  for (const live of lives) {
+  /** Renders one live element (with everything else hidden) and puts it back at its sample value. */
+  const renderLive = async (live: LiveInfo): Promise<Layer[]> => {
     const name = `${label} ${live.label}`
     if (live.nested) throw new FaceHtmlError(`${name}: a data-omb element can't sit inside another one`)
     const source = SOURCE_BY_NAME.get(live.source)
@@ -372,13 +413,18 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     } else {
       throw new FaceHtmlError(`${name}: data-omb-as must be "number", "frames", "hand", "arc" or "bar"`)
     }
-    if (row && live.row !== null) {
+    await toSample(live)
+    await page.evaluate((i) => document.querySelector(`[data-omb-index="${i}"]`)!.removeAttribute('data-omb-active'), live.index)
+    return out
+  }
+  for (const live of lives) {
+    if (live.slot !== null) continue
+    const out = await renderLive(live)
+    if (live.row !== null) {
       if (out[0]) rowItems.set(live.row, (rowItems.get(live.row) ?? new Map<number, Layer>()).set(live.rowPos, out[0]))
     } else {
       layers.push(...out)
     }
-    await toSample(live)
-    await page.evaluate((i) => document.querySelector(`[data-omb-index="${i}"]`)!.removeAttribute('data-omb-active'), live.index)
   }
   for (const row of rows) {
     const name = `${label} ${row.label}`
@@ -418,9 +464,65 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     }
     layers.push({ kind: 'row', name, x: box.l, y: box.t, width: box.r - box.l, height: box.b - box.t, justify, gap: Math.round(row.gap), items })
   }
+  for (const slot of slots) {
+    const name = `${label} ${slot.label}`
+    if (slot.nested) throw new FaceHtmlError(`${name}: a data-omb-slot can't sit inside a row, a live element or another slot`)
+    if (slot.hasRow) throw new FaceHtmlError(`${name}: rows inside slots aren't supported yet`)
+    if (slot.strays) throw new FaceHtmlError(`${name}: every child of a data-omb-slot must be a data-omb-option`)
+    if (!slot.options.length) throw new FaceHtmlError(`${name}: a slot needs at least one data-omb-option`)
+    const box = { l: Math.round(slot.box.l), t: Math.round(slot.box.t), r: Math.round(slot.box.r), b: Math.round(slot.box.b) }
+    if (box.r - box.l < 1 || box.b - box.t < 1) throw new FaceHtmlError(`${name}: the slot has no size; give it a width and height`)
+    const editFrame = slotFrame(box.r - box.l, box.b - box.t)
+    const options: SlotOptionLayer[] = []
+    for (const [k, option] of slot.options.entries()) {
+      const optionName = `${name} "${option.name}"`
+      if (!option.name.trim()) throw new FaceHtmlError(`${name}: option ${k + 1} needs a name: data-omb-option="Steps"`)
+      if (new TextEncoder().encode(option.name.trim()).length > 35) throw new FaceHtmlError(`${optionName}: option names can be at most 35 bytes`)
+      const app = option.tap === null ? undefined : APP_IDS[option.tap]
+      if (option.tap !== null && app === undefined) throw new FaceHtmlError(`${optionName}: data-omb-tap="${option.tap}" isn't a band app. Known: ${Object.keys(APP_IDS).join(', ')}`)
+      const show = (s: number, only: number) => page.evaluate(({ s, only }) => {
+        const all = [...document.querySelectorAll('[data-omb-slot]')[s]!.children].filter((c) => c.hasAttribute('data-omb-option'))
+        all.forEach((o, i) => { if (i === only) o.removeAttribute('data-omb-off'); else o.setAttribute('data-omb-off', '') })
+      }, { s, only })
+      await show(slot.index, k)
+      const parts: Layer[] = []
+      for (const live of lives) if (live.slot === slot.index && live.option === k) parts.push(...await renderLive(live))
+      const capture = async (withLive: boolean) => {
+        await page.evaluate(({ s, k, withLive }) => {
+          const o = [...document.querySelectorAll('[data-omb-slot]')[s]!.children].filter((c) => c.hasAttribute('data-omb-option'))[k]!
+          o.setAttribute('data-omb-active', '')
+          if (!withLive) document.documentElement.classList.add('omb-optbg')
+        }, { s: slot.index, k, withLive })
+        const img = await shot(true)
+        await page.evaluate(({ s, k }) => {
+          const o = [...document.querySelectorAll('[data-omb-slot]')[s]!.children].filter((c) => c.hasAttribute('data-omb-option'))[k]!
+          o.removeAttribute('data-omb-active')
+          document.documentElement.classList.remove('omb-optbg')
+        }, { s: slot.index, k })
+        return img
+      }
+      // The option's static art, cropped to its ink, under its live parts.
+      const still = await capture(false)
+      const ink = inkBox(crop(still, box))
+      if (ink) {
+        const at = { l: box.l + ink.l, t: box.t + ink.t, r: box.l + ink.r, b: box.t + ink.b }
+        parts.unshift({ kind: 'image', name: `${optionName} background`, x: at.l, y: at.t, image: crop(still, at) })
+      }
+      const full = await capture(true)
+      const drawn = inkBox(full)
+      if (drawn && (drawn.l < box.l - 1 || drawn.t < box.t - 1 || drawn.r > box.r + 1 || drawn.b > box.b + 1)) {
+        warnings.push(`${optionName}: draws outside the slot's box; the picker thumbnail and edit frame only cover the box`)
+      }
+      if (!parts.length) warnings.push(`${optionName}: draws nothing`)
+      options.push({ name: option.name.trim(), ...(app !== undefined ? { app } : {}), icon: crop(full, box), editFrame, layers: parts })
+      if (k === slot.options.length - 1) await show(slot.index, 0)
+    }
+    layers.push({ kind: 'slot', name, x: box.l, y: box.t, width: box.r - box.l, height: box.b - box.t, options })
+  }
   await page.evaluate(() => document.documentElement.classList.remove('omb-iso'))
   for (const tap of taps) {
     const name = `${label} ${tap.label}`
+    if (tap.inSlot) throw new FaceHtmlError(`${name}: inside a slot, put data-omb-tap on the data-omb-option itself`)
     const app = APP_IDS[tap.app]
     if (app === undefined) throw new FaceHtmlError(`${name}: data-omb-tap="${tap.app}" isn't a band app. Known: ${Object.keys(APP_IDS).join(', ')}`)
     const l = Math.max(0, Math.round(tap.box.l))
@@ -735,4 +837,22 @@ async function renderProgress(page: Page, live: LiveInfo, source: DataSource, as
     kind: 'arc', ...base, pivotX: px, pivotY: py, angleStart: angle[0], angleEnd: angle[1],
     radius: Math.round((rMin + rMax) / 2), width: Math.max(1, Math.round(rMax - rMin)),
   }
+}
+
+/** The outline the band draws around a slot while the user edits the face: 2 px, rounded, white. */
+function slotFrame(width: number, height: number): RgbaImage {
+  const rgba = new Uint8Array(width * height * 4)
+  const r = Math.min(16, Math.floor(Math.min(width, height) / 4))
+  const inside = (x: number, y: number, inset: number) => {
+    if (x < inset || y < inset || x > width - 1 - inset || y > height - 1 - inset) return false
+    const cx = Math.min(Math.max(x, r), width - 1 - r)
+    const cy = Math.min(Math.max(y, r), height - 1 - r)
+    return Math.hypot(x - cx, y - cy) <= r - inset
+  }
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (inside(x, y, 0) && !inside(x, y, 2)) rgba.set([255, 255, 255, 255], (y * width + x) * 4)
+    }
+  }
+  return { rgba, width, height }
 }

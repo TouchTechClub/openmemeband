@@ -231,7 +231,7 @@ describe('packer', () => {
   it('packs multi-style faces with the style-picker header', async () => {
     for (const n of [2, 5, 8]) {
       const styles: StyleInput[] = Array.from({ length: n }, (_, i) => ({ name: `S${i}`, definition: definition(`S${i}`), images: { normal: loader, aod: loader } }))
-      const bin = await packMultiStyle('712345678', 'Multi', styles, true, undefined, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true })
+      const bin = await packMultiStyle('712345678', 'Multi', styles, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true })
       const view = new DataView(bin.buffer, bin.byteOffset, bin.byteLength)
       expect(view.getUint16(0x1e, true)).toBe(Math.max(14, 2 * n + 2))
       const face = decodeFaceFile(bin)
@@ -315,12 +315,12 @@ describe('packer', () => {
           aod: loader,
         },
       }))
-      const base = await packMultiStyle('712345678', 'Multi', styles, true, undefined, {
+      const base = await packMultiStyle('712345678', 'Multi', styles, true, {
         order,
         oneBasedSingles: true,
         indexedPreviews: true,
       })
-      const shared = await packMultiStyle('712345678', 'Multi', styles, true, undefined, {
+      const shared = await packMultiStyle('712345678', 'Multi', styles, true, {
         order,
         oneBasedSingles: true,
         indexedPreviews: true,
@@ -502,5 +502,58 @@ describe('packer', () => {
     expect(px(106 - 30, 150 - 20)).toEqual([0, 0, 255]) // about 10 o'clock: past 82%
     expect(px(6 + 150, 405)).toEqual([255, 255, 255])
     expect(px(6 + 180, 405)).toEqual([0, 0, 255])
+  })
+
+  it('writes editable slots (type 8) with named options, picker icons and edit frames, and decodes them back', async () => {
+    const digits = Array.from({ length: 10 }, (_, i) => `d${i}`)
+    const def: FaceDefinition = {
+      name: 'Slots', id: '712345678', previewImg: 'preview',
+      elementsNormal: [
+        { type: 'image', x: 0, y: 0, image: 'bg' },
+        {
+          type: 'slot', x: 30, y: 100, width: 150, height: 60,
+          options: [
+            { name: 'Steps', icon: 'icon-a', editFrame: 'frame', tapApp: 0x13, children: [{ type: 'number', x: 10, y: 20, dataSrc: '0821', imageList: digits, showCount: 5, align: 1, spacing: 0, showZero: false }] },
+            { name: 'Battery', icon: 'icon-b', editFrame: 'frame', children: [{ type: 'image', x: 0, y: 0, image: 'mark' }] },
+          ],
+        },
+      ],
+      elementsAod: [{ type: 'image', x: 0, y: 0, image: 'bg' }],
+    }
+    const load = async (key: string): Promise<RgbaImage> => {
+      if (key === 'icon-a') return solid(150, 60, [255, 0, 0, 255])
+      if (key === 'icon-b') return solid(150, 60, [0, 255, 0, 255])
+      if (key === 'frame') return solid(150, 60, [255, 255, 255, 128])
+      if (key === 'mark') return solid(20, 20, [0, 0, 255, 255])
+      if (key.startsWith('d')) return solid(12, 16, [255, 255, 255, 255])
+      return loader(key)
+    }
+    const bin = await packFace(def, { normal: load, aod: load })
+    // Main header flags: has an always-on record (0x04) and is editable (0x02).
+    expect(bin[0x1e]).toBe(6)
+    const defs = inspectFace(bin).faces[0]!.definitions
+    const slot = defs.find((d) => d.type === 8)!
+    expect(Array.from(bin.subarray(slot.offset, slot.offset + 12))).toEqual([2, 0, 0, 0, 0, 0, 0, 9, 1, 0, 0, 9])
+    const [steps, battery] = defs.filter((d) => d.type === 9)
+    const u16 = (at: number) => bin[at]! | (bin[at + 1]! << 8)
+    expect(new TextDecoder().decode(bin.subarray(steps!.offset, steps!.offset + 5))).toBe('Steps')
+    expect(bin[steps!.offset + 39]).toBe(2) // icon is an image
+    expect(u16(steps!.offset + 42)).toBe(0x1137) // tap box, activities, editable option that opens an app
+    expect(u16(battery!.offset + 42)).toBe(0x0004) // plain editable option
+    expect(steps!.length).toBe(44 + 8 + 4 + 4) // one child, edit frame, h,w
+    expect(battery!.length).toBe(44 + 8 + 4) // one child, edit frame
+    expect([u16(steps!.offset + 56), u16(steps!.offset + 58)]).toEqual([60, 150])
+
+    const face = decodeFaceFile(bin)
+    const decoded = face.styles[0]!.normal[1]!
+    expect(decoded).toMatchObject({ kind: 'slot', x: 30, y: 100, width: 150, height: 60 })
+    if (decoded.kind !== 'slot') throw new Error('not a slot')
+    expect(decoded.options.map((o) => [o.name, o.tapApp, o.icon.width, o.editFrame.height])).toEqual([['Steps', 0x13, 150, 60], ['Battery', undefined, 150, 60]])
+    expect(decoded.options[0]!.children[0]).toMatchObject({ kind: 'number', x: 40, y: 120, source: 'steps' })
+    expect(decoded.options[1]!.children[0]).toMatchObject({ kind: 'image', x: 30, y: 100 })
+    // Previews draw the default option, or the one the simulation picks.
+    const px = (img: RgbaImage, x: number, y: number) => Array.from(img.rgba.subarray((y * 212 + x) * 4, (y * 212 + x) * 4 + 3))
+    expect(px(drawElements(face.styles[0]!.normal, DEFAULT_SIMULATION), 35, 105)).toEqual([0, 0, 0])
+    expect(px(drawElements(face.styles[0]!.normal, { ...DEFAULT_SIMULATION, slotOption: 1 }), 35, 105)).toEqual([0, 0, 255])
   })
 })

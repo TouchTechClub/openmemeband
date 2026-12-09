@@ -3,7 +3,7 @@ import { inspectFace, type Definition, type ParsedFace } from '../format/binary.
 import { readI16LE, readI32LE, readU16LE, readU24LE, readU32LE } from '../format/bytes.ts'
 import { decodeImageBlock, decodeImageListBlock, type RgbaImage } from '../format/image.ts'
 import { SOURCE_BY_CODE } from '../format/sources.ts'
-import type { Align, DrawElement } from './draw.ts'
+import type { Align, DrawElement, SlotOptionDraw } from './draw.ts'
 
 export interface DecodedStyle {
   name: string
@@ -22,6 +22,7 @@ export interface DecodedFace {
 }
 
 const ALIGN: Record<number, Align> = { 0: 'right', 1: 'left', 2: 'center' }
+const BLANK: RgbaImage = { rgba: new Uint8Array(4), width: 1, height: 1 }
 
 function sourceName(buf: Uint8Array, at: number): string {
   const code = [buf[at]!, buf[at + 1]!].map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase()
@@ -50,6 +51,43 @@ function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], warn
     images.push(...frames)
     return frames
   }
+  /** A type-9 record: tap area, flex row or slot option, with its children placed relative to (x, y). */
+  const group = (refIndex: number, x: number, y: number, depth: number) => {
+    const g = defs.get(`9:${refIndex}`)
+    if (!g) return null
+    const p = g.offset
+    const n = buf[p + 40]!
+    const kind = readU16LE(buf, p + 42)
+    const layout = kind >> 12
+    const flags = kind & 0xf
+    const children: DrawElement[] = []
+    for (let i = 0; i < n; i++) {
+      const at = p + 44 + i * 8
+      const c = element(buf[at + 7]!, readU24LE(buf, at + 4), x + readI16LE(buf, at), y + readI16LE(buf, at + 2), depth + 1)
+      if (c) children.push(c)
+    }
+    let trailer = p + 44 + n * 8
+    let editFrame: RgbaImage | undefined
+    if (flags & 4) {
+      editFrame = buf[trailer + 3] === 2 ? single(readU24LE(buf, trailer)) : undefined
+      trailer += 4
+    }
+    const height = layout ? readU16LE(buf, trailer) : 0
+    const width = layout ? readU16LE(buf, trailer + 2) : 0
+    let flex: { justify: 'start' | 'center' | 'end'; gap: number } | undefined
+    if (layout === 5) {
+      const a = buf[trailer + 4]!
+      const b = buf[trailer + 5]!
+      const negative = (buf[trailer + 6]! & 0x10) !== 0
+      const j = (a >> 2) & 3
+      flex = { justify: j === 1 ? 'center' : j === 2 ? 'end' : 'start', gap: (negative ? -1 : 1) * (b >> 3) }
+    }
+    // Name: 36 bytes of UTF-8, or FFFFFFFF + a reference to a translated string.
+    const nameBytes = buf.subarray(p, p + 36)
+    const name = readU32LE(buf, p) === 0xffffffff ? '' : new TextDecoder().decode(nameBytes.subarray(0, nameBytes.includes(0) ? nameBytes.indexOf(0) : 36))
+    const icon = buf[p + 39] === 2 ? single(readU24LE(buf, p + 36)) : undefined
+    return { option: (flags & 4) !== 0, name, icon, editFrame, tapApp: flags & 3 ? (kind >> 4) & 0xff : undefined, width, height, flex, children }
+  }
   /** The drawable for a reference placed at (x, y); null (with a warning) when it can't be drawn. */
   const element = (refType: number, refIndex: number, x: number, y: number, depth = 0): DrawElement | null => {
     if (refType === 2) {
@@ -62,33 +100,32 @@ function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], warn
       const frames = anim ? list(readU24LE(buf, anim.offset)) : undefined
       return frames?.[0] ? { kind: 'image', x, y, image: frames[0] } : null
     }
+    if (refType === 8) {
+      const d = defs.get(`8:${refIndex}`)
+      if (!d || depth > 0) return null
+      const options: SlotOptionDraw[] = []
+      let width = 0
+      let height = 0
+      for (let i = 0; i < buf[d.offset]!; i++) {
+        const at = d.offset + 4 + i * 4
+        if (buf[at + 3] !== 9) continue
+        const g = group(readU24LE(buf, at), x, y, depth + 1)
+        if (!g) continue
+        width = Math.max(width, g.width)
+        height = Math.max(height, g.height)
+        if (!g.icon || !g.editFrame) warnings.push(`slot ${refIndex} option ${i} is missing its icon or edit frame`)
+        options.push({ name: g.name, ...(g.tapApp !== undefined ? { tapApp: g.tapApp } : {}), icon: g.icon ?? BLANK, editFrame: g.editFrame ?? BLANK, children: g.children })
+      }
+      return { kind: 'slot', x, y, width, height, options }
+    }
     if (refType === 9) {
-      const g = defs.get(`9:${refIndex}`)
-      if (!g || depth > 0) return null
-      const p = g.offset
-      const n = buf[p + 40]!
-      const kind = readU16LE(buf, p + 42)
-      const layout = kind >> 12
-      const flags = kind & 0xf
-      if (flags & 4) return null // an editable-slot option, drawn through its slot
-      const children: DrawElement[] = []
-      for (let i = 0; i < n; i++) {
-        const at = p + 44 + i * 8
-        const c = element(buf[at + 7]!, readU24LE(buf, at + 4), x + readI16LE(buf, at), y + readI16LE(buf, at + 2), depth + 1)
-        if (c) children.push(c)
+      if (depth > 0) return null
+      const g = group(refIndex, x, y, depth)
+      if (!g || g.option) return null // a slot option is drawn through its slot
+      return {
+        kind: 'group', x, y, width: g.width, height: g.height, ...(g.tapApp !== undefined ? { tapApp: g.tapApp } : {}),
+        ...(g.flex ? { flex: g.flex } : {}), children: g.children,
       }
-      const trailer = p + 44 + n * 8
-      const height = layout ? readU16LE(buf, trailer) : 0
-      const width = layout ? readU16LE(buf, trailer + 2) : 0
-      let flex: { justify: 'start' | 'center' | 'end'; gap: number } | undefined
-      if (layout === 5) {
-        const a = buf[trailer + 4]!
-        const b = buf[trailer + 5]!
-        const negative = (buf[trailer + 6]! & 0x10) !== 0
-        const j = (a >> 2) & 3
-        flex = { justify: j === 1 ? 'center' : j === 2 ? 'end' : 'start', gap: (negative ? -1 : 1) * (b >> 3) }
-      }
-      return { kind: 'group', x, y, width, height, ...(flags & 3 ? { tapApp: (kind >> 4) & 0xff } : {}), ...(flex ? { flex } : {}), children }
     }
     if (refType !== 7) return null
     const w = defs.get(`7:${refIndex}`)

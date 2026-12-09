@@ -19,6 +19,16 @@ export async function unpackFace(file: string, outDir: string): Promise<{ styles
   }
   const describe = async (els: DrawElement[], dir: string): Promise<unknown[]> => Promise.all(els.map(async (el, i) => {
     const base = `${dir}/${String(i).padStart(2, '0')}-${el.kind}`
+    if (el.kind === 'slot') {
+      return {
+        kind: 'slot', x: el.x, y: el.y, width: el.width, height: el.height,
+        options: await Promise.all(el.options.map(async (o, j) => ({
+          name: o.name, tapApp: o.tapApp ?? null,
+          icon: await save(o.icon, `${base}/${j}-icon.png`), editFrame: await save(o.editFrame, `${base}/${j}-frame.png`),
+          children: await describe(o.children, `${base}/${j}`),
+        }))),
+      }
+    }
     if (el.kind === 'group') {
       return { kind: 'group', x: el.x, y: el.y, width: el.width, height: el.height, tapApp: el.tapApp ?? null, flex: el.flex ?? null, children: await describe(el.children, base) }
     }

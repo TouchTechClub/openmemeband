@@ -123,6 +123,8 @@ export interface Simulation {
   locked: boolean
   /** Values for the less common sources (spo2, uv, sunriseHour…); missing ones use EXTRA_DEFAULTS. */
   other?: Record<string, number>
+  /** Which option every editable slot shows (0 = each slot's default; past a slot's last option, its last). */
+  slotOption?: number
 }
 
 /** Preview values for sources the Simulation has no field for. */

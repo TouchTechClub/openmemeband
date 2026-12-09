@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url(assets/fonts/BarlowCondensed-Bold.woff2) format('woff2'); }
+  @font-face { font-family: Barlow; font-weight: 600; src: url(assets/fonts/Barlow-SemiBold.woff2) format('woff2'); }
+  body { width: 212px; height: 520px; position: relative; overflow: hidden; background: #000; color: #fff; font-family: Barlow; font-weight: 600; }
+  .time { position: absolute; top: 36px; width: 212px; text-align: center; font: 700 56px/1 'Barlow Condensed'; font-variant-numeric: tabular-nums; }
+  .slot { position: absolute; }
+  .ring-slot { left: 29px; top: 112px; width: 154px; height: 154px; }
+  .line-slot { left: 21px; top: 300px; width: 170px; height: 64px; }
+  [data-omb-option] { position: absolute; inset: 0; }
+  .ring { position: absolute; inset: 0; }
+  .ring > div { position: absolute; inset: 0; border-radius: 50%; border: 12px solid var(--c); box-sizing: border-box; }
+  .ring > [data-omb-track] { border-color: var(--t); }
+  .label { position: absolute; top: 44px; width: 154px; text-align: center; font-size: 14px; letter-spacing: 1px; color: var(--c); }
+  .value { position: absolute; top: 64px; width: 154px; text-align: center; font: 700 40px/1 'Barlow Condensed'; }
+  .line-label { position: absolute; left: 0; top: 4px; font-size: 14px; letter-spacing: 1px; color: #8a949a; }
+  .line-value { position: absolute; left: 0; top: 24px; font: 700 34px/1 'Barlow Condensed'; }
+  .hint { position: absolute; top: 420px; width: 212px; text-align: center; font-size: 12px; color: #55606a; }
+</style>
+</head>
+<body>
+  <div class="time"><span data-omb="hour" data-omb-as="number">{v:02}</span>:<span data-omb="minute" data-omb-as="number">{v:02}</span></div>
+
+  <div class="slot ring-slot" data-omb-slot id="ring">
+    <div data-omb-option="Steps" data-omb-tap="activities" style="--c:#ffb454;--t:#3a2a12">
+      <div class="ring" data-omb="steps" data-omb-as="arc" data-omb-values="0..10000"><div data-omb-track></div><div></div></div>
+      <div class="label">STEPS</div>
+      <div class="value"><span data-omb="steps" data-omb-as="number">{v}</span></div>
+    </div>
+    <div data-omb-option="Battery" data-omb-tap="settings" style="--c:#5ef2c0;--t:#1d3b33">
+      <div class="ring" data-omb="battery" data-omb-as="arc" data-omb-values="0..100"><div data-omb-track></div><div></div></div>
+      <div class="label">BATTERY %</div>
+      <div class="value"><span data-omb="battery" data-omb-as="number">{v}</span></div>
+    </div>
+    <div data-omb-option="Heart rate" data-omb-tap="heartRate" style="--c:#ff5a6e;--t:#3d1219">
+      <div class="ring" data-omb="heartRate" data-omb-as="arc" data-omb-values="40..180"><div data-omb-track></div><div></div></div>
+      <div class="label">HEART</div>
+      <div class="value"><span data-omb="heartRate" data-omb-as="number">{v}</span></div>
+    </div>
+    <div data-omb-option="Stress" data-omb-tap="stress" style="--c:#9fa8ff;--t:#1d2140">
+      <div class="ring" data-omb="stress" data-omb-as="arc" data-omb-values="0..100"><div data-omb-track></div><div></div></div>
+      <div class="label">STRESS</div>
+      <div class="value"><span data-omb="stress" data-omb-as="number">{v}</span></div>
+    </div>
+  </div>
+
+  <div class="slot line-slot" data-omb-slot id="line">
+    <div data-omb-option="Date" data-omb-tap="calendar">
+      <div class="line-label">DATE</div>
+      <div class="line-value"><span data-omb="weekday" style="text-transform:uppercase">{v|wkd}</span> <span data-omb="day" data-omb-as="number">{v}</span></div>
+    </div>
+    <div data-omb-option="Weather" data-omb-tap="weather">
+      <div class="line-label">WEATHER</div>
+      <div class="line-value"><span data-omb="temperature" data-omb-as="number">{v}<span data-omb-unit>°</span></span></div>
+    </div>
+    <div data-omb-option="Calories" data-omb-tap="activities">
+      <div class="line-label">CALORIES</div>
+      <div class="line-value"><span data-omb="calories" data-omb-as="number">{v}</span></div>
+    </div>
+  </div>
+
+  <div class="hint">Hold the face, then Edit</div>
+</body>
+</html>

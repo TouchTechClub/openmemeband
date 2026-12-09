@@ -87,6 +87,8 @@ Put `data-omb="<source>"` on an element to make its whole subtree live. Inside i
 | `data-omb-grow="right\|left\|up\|down"` | bar | Which way the bar grows. Default `right` |
 | `data-omb-row` | a flex container | A row the band lays out, so items move up against a number as it changes width. See *Rows* below |
 | `data-omb-tap="<app>"` | any element | Tapping the element's box opens a band app. See *Tap areas* below |
+| `data-omb-slot` | a sized box | An editable slot: the wearer picks what it shows in the band's face editor. See *Editable slots* below |
+| `data-omb-option="<name>"` | direct child of a slot | One choice for the slot, named in the face editor. The first is the default. Can carry `data-omb-tap` |
 | `data-omb-values="…"` | frames | Which values get a frame: `0..59`, `0..100/10` (step 10), or `0,1,2,5`. Default: the source's whole range (weather: its code list). At most 255 frames |
 | `data-omb-when="…"` | any descendant | Show this child only for matching values: `3`, `1\|2`, `10..19`, `<=20`, `>80`, `else` (none of its siblings matched) |
 | `data-omb-unit` | descendant of a number | A suffix such as `%`, `°C` or `bpm`, drawn after the last digit (left-aligned numbers only) |
@@ -138,6 +140,24 @@ An arc turns about the element's `transform-origin` (default: its centre), from 
 Each direct child is one item: a live number or frame list, or a static element captured as an image of its box. Wrap loose text in a `<span>`. The row must be `display: flex` with the default `flex-direction: row` and no wrapping; `justify-content` can be `flex-start`, `center` or `flex-end`, and `gap` sets the spacing. Items are centred vertically in the row's content box and are cut at its top and bottom. Rows work on a Band 10 (checked 2026-12-07).
 
 **Tap areas.** `data-omb-tap="heartRate"` makes the element's box open that app when tapped. The element still draws normally. Apps: `heartRate`, `stress`, `activities`, `weather`, `alarm`, `stopwatch`, `countdown`, `worldClock`, `calendar`, `music`, `findPhone`, `settings` (all checked on a Band 10, 2026-12-09). Keep tap areas at least 40×40 pixels.
+
+**Editable slots.** A slot is a box whose content the wearer chooses: hold the face on the band, tap Edit, then swipe through the options. Each direct child of the slot is one option. Draw every option to fill the slot (for example with `position:absolute; inset:0`); Facekit shows one at a time while it renders.
+
+```html
+<div data-omb-slot style="position:absolute;left:29px;top:112px;width:154px;height:154px">
+  <div data-omb-option="Steps" data-omb-tap="activities" style="position:absolute;inset:0">
+    …a steps ring and number…
+  </div>
+  <div data-omb-option="Battery" data-omb-tap="settings" style="position:absolute;inset:0">
+    …a battery ring and number…
+  </div>
+</div>
+```
+
+- The first option is the default. The face editor shows the option's name (at most 35 bytes) and a thumbnail Facekit draws from the option itself, plus a white outline of the slot's box.
+- An option can hold static art and any live element except a row. `data-omb-tap` on the option opens an app when the slot is tapped. Put it on the option, not inside it.
+- `sheet.png` and `facekit preview` show every option.
+- Slots haven't been checked on a band yet.
 
 **Numbers or frames?** Numbers are small and handle any value, but each digit is a separate image, so per-digit spacing comes from the font's widest digit. Frames can be anything (styled whole strings, icons, bars, rings, or a `{v:02}` time that keeps its kerning), and they cost one image per value. Big time digits look best as frames, with `hour` taking 24 frames and `minute` 60. Use numbers for steps, calories and the always-on screen.
 

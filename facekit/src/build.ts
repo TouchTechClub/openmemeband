@@ -110,6 +110,26 @@ async function packScreen(layers: Layer[], prefix: string): Promise<PackedScreen
         draw: { kind: 'group', ...box, children: [{ kind: 'image', x: layer.x, y: layer.y, image: clear }] },
       }
     }
+    if (layer.kind === 'slot') {
+      const options = await Promise.all(layer.options.map(async (option) => {
+        const parts = await Promise.all(option.layers.map(packLayer))
+        const icon = (await reduceForBand(option.icon, 'part')).image
+        const editFrame = (await reduceForBand(option.editFrame, 'part')).image
+        const tap = option.app !== undefined ? { tapApp: option.app } : {}
+        return {
+          element: {
+            name: option.name, icon: named(icon), editFrame: named(editFrame), ...tap,
+            children: parts.map((p) => ({ ...p.element, x: p.element.x - layer.x, y: p.element.y - layer.y })),
+          },
+          draw: { name: option.name, icon, editFrame, ...tap, children: parts.map((p) => p.draw) },
+        }
+      }))
+      const box = { x: layer.x, y: layer.y, width: layer.width, height: layer.height }
+      return {
+        element: { type: 'slot', ...box, options: options.map((o) => o.element) },
+        draw: { kind: 'slot', ...box, options: options.map((o) => o.draw) },
+      }
+    }
     if (layer.kind === 'row') {
       const items = await Promise.all(layer.items.map(packLayer))
       const box = { x: layer.x, y: layer.y, width: layer.width, height: layer.height, flex: { justify: layer.justify, gap: layer.gap } }
@@ -224,7 +244,7 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
       ...(size.shareAcrossStyles !== false ? { dedupeAcrossRecords: true } : {}),
     }
     const binary = inputs.length > 1
-      ? await packMultiStyle(id, face.name, inputs, true, undefined, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, ...packExtras })
+      ? await packMultiStyle(id, face.name, inputs, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, ...packExtras })
       : await packFace(inputs[0]!.definition, inputs[0]!.images, true, packExtras)
     report.size = binary.length
     report.sha256 = createHash('sha256').update(binary).digest('hex')

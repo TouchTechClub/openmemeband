@@ -42,6 +42,12 @@ export async function previewHtml(face: DecodedFace): Promise<string> {
         v0: el.valueStart, v1: el.valueEnd, sx: el.startX, sy: el.startY, ex: el.endX, ey: el.endY,
       }
     }
+    if (el.kind === 'slot') {
+      return {
+        k: 's', x: el.x, y: el.y, w: el.width, h: el.height,
+        opts: await Promise.all(el.options.map(async (o) => ({ name: o.name, kids: await Promise.all(o.children.map(encodeOne)) }))),
+      }
+    }
     if (el.kind === 'group') {
       return { k: 'g', x: el.x, y: el.y, w: el.width, h: el.height, flex: el.flex ?? null, kids: await Promise.all(el.children.map(encodeOne)) }
     }
@@ -94,6 +100,7 @@ select,input[type=datetime-local]{width:100%;background:#0d0e10;color:var(--text
 <label class="row"><span>Band clock</span><select id="h12"><option value="0">24-hour</option><option value="1">12-hour</option></select></label>
 <div id="sliders"></div>
 <label class="row"><span>Weather</span><select id="weather"></select></label>
+<label class="row" id="slotrow" hidden><span>Slots show</span><select id="slot"></select></label>
 <label class="row"><span>Zoom</span><select id="zoom"><option value="1">1×</option><option value="2">2×</option></select></label>
 <div class="muted">Drawn from the built face file with the band's own rules: frames pick the exact value or the closest lower one; numbers use the packed digit images.</div>
 </div>
@@ -117,6 +124,13 @@ for (const [code, name] of Object.entries(D.weather)) { const o = document.creat
 $('weather').onchange = (e) => { sim.weather = Number(e.target.value); draw(); };
 $('time').value = sim.time.slice(0, 16); $('time').oninput = (e) => { sim.time = e.target.value + ':00'; draw(); };
 $('h12').onchange = (e) => { sim.hour12 = e.target.value === '1'; draw(); };
+const slotNames = [];
+for (const st of D.styles) for (const e of [...st.normal, ...(st.aod || [])]) if (e.k === 's') e.opts.forEach((o, i) => { slotNames[i] = slotNames[i] ? slotNames[i] + ' / ' + o.name : o.name; });
+if (slotNames.length) {
+  $('slotrow').hidden = false;
+  slotNames.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i === 0 ? 'Default: ' : 'Option ' + (i + 1) + ': ') + n; $('slot').appendChild(o); });
+}
+sim.slotOption = 0; $('slot').onchange = (e) => { sim.slotOption = Number(e.target.value); draw(); };
 $('screen').onchange = draw; $('zoom').onchange = (e) => { $('frame').classList.toggle('big', e.target.value === '2'); };
 function value(src) {
   const d = new Date(sim.time), h = d.getHours();
@@ -168,6 +182,9 @@ function drawEl(c, e) {
     const px = e.x + e.sx + dx * t, py = e.y + e.sy + dy * t;
     c.save(); c.beginPath(); c.moveTo(px + nx * L, py + ny * L); c.lineTo(px - nx * L, py - ny * L); c.lineTo(px - nx * L - ux * L, py - ny * L - uy * L); c.lineTo(px + nx * L - ux * L, py + ny * L - uy * L); c.closePath(); c.clip();
     c.drawImage(imgs[e.img], e.x, e.y); c.restore();
+  } else if (e.k === 's') {
+    const o = e.opts[Math.min(sim.slotOption, e.opts.length - 1)];
+    if (o) for (const k of o.kids) drawEl(c, k);
   } else if (e.k === 'g') {
     if (!e.flex) { for (const k of e.kids) drawEl(c, k); return; }
     const ws = e.kids.map(widthOf), total = ws.reduce((t, w) => t + w, 0) + Math.max(0, ws.length - 1) * e.flex.gap;
