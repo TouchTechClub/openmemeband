@@ -5,7 +5,7 @@ There are two separate steps:
 1. **Bind:** done once. It creates the relationship between the band and an account and produces a 16-byte per-device secret, the "auth key".
 2. **Auth:** done on every connection. It proves the phone knows the auth key and derives the session keys.
 
-OpenMemeBand does not bind bands today. Pair the band with Mi Fitness first, then import the auth key (§3).
+Usually the band is paired with Mi Fitness first and the auth key imported (§3). An experimental in-app pairing (Setup → *Pair a new or reset band*) runs the local bind of §2b on a factory-reset band instead, with no account or server.
 
 ## 1. Per-connection auth
 
@@ -42,6 +42,22 @@ Status: not yet confirmed on hardware. Nothing in this section has been run agai
 All bind messages are `Command{type=1}` on an unauthenticated channel-1 session.
 
 - **Bind status:** `1/0`. A band that is already bound says so, and the bind stops there.
+
+### Field numbers
+
+All bind messages live in `Command.account` (field 3). The band reports a failed step as `Account` field 3 (an error code): `1` = already bound, `6` = cancelled on the band, `7` = signature check failed.
+
+| Step | `Account` field | Message fields |
+|---|---|---|
+| `1/17` request | 11 | 1 `checkDynamicCode` (bool), 2 `MD5(userId)` (16 bytes) |
+| `1/17` reply | 12 | 1 `verifyMode`, 2 serial, 3 MAC, 4 model, 5 `oobMode`, 6 bytes, 7 device id |
+| `1/18` request | 17 | 1 `appDeviceId` (hex string), 2 `appPubKey` |
+| `1/18` reply | 18 | 1 `devicePubKey`, 2 `deviceRandom`, 3 `deviceSign` |
+| `1/19` request | 19 | 1 `appRandom`, 2 `appSign` |
+| `1/19` reply | 20 | 1 `ok` (bool) |
+| `1/25` request | 29 | 1 sealed bind data |
+
+The sealed bind data is `{1 userId, 2 {1 type = 0, 2 API level (float), 3 model}}`. The AES-CCM tag is 4 bytes.
 
 ### 2a. The band chooses the bind mode
 

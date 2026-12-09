@@ -17,7 +17,17 @@ internal object Wire {
     const val STATUS = 100
 
     // Account (Command.ACCOUNT)
+
+    /** The band's error code for an account request, e.g. 1 = already bound on a bind request. */
+    const val ACCOUNT_ERROR = 3
     const val ACCOUNT_STATUS = 8
+    const val BIND_INFO_REQUEST = 11
+    const val BIND_INFO = 12
+    const val BIND_VERIFY_REQUEST = 17
+    const val BIND_VERIFY = 18
+    const val BIND_CONFIRM_REQUEST = 19
+    const val BIND_CONFIRM = 20
+    const val BIND_RESULT = 29
     const val APP_VERIFY = 30
     const val DEVICE_VERIFY = 31
     const val APP_CONFIRM = 32
@@ -32,6 +42,10 @@ internal object Wire {
 /** Command type/subtype pairs. */
 internal object Cmd {
     const val TYPE_AUTH = 1
+    const val BIND_INFO = 17
+    const val BIND_VERIFY = 18
+    const val BIND_CONFIRM = 19
+    const val BIND_RESULT = 25
     const val AUTH_NONCE = 26
     const val AUTH_CONFIRM = 27
 
@@ -95,6 +109,45 @@ internal object Messages {
     }
 
     fun request(type: Int, subtype: Int): ByteArray = command(type, subtype) {}
+
+    // --- local bind (docs/protocol/pairing-and-auth.md §2) ---
+
+    /** `1/17`: asks how the band wants to bind. Sends `{checkDynamicCode, MD5(userId)}`. */
+    fun bindInfoRequest(userId: String, checkDynamicCode: Boolean): ByteArray = account(Cmd.BIND_INFO) {
+        message(
+            Wire.BIND_INFO_REQUEST,
+            ProtoWriter().bool(1, checkDynamicCode).bytes(2, md5(userId.toByteArray(Charsets.UTF_8))),
+        )
+    }
+
+    /** `1/18`: our device id and raw P-256 public key. */
+    fun bindVerify(appDeviceId: String, publicKey: ByteArray): ByteArray = account(Cmd.BIND_VERIFY) {
+        message(Wire.BIND_VERIFY_REQUEST, ProtoWriter().string(1, appDeviceId).bytes(2, publicKey))
+    }
+
+    /** `1/19`: our random and the HMAC proving we hold the shared secret. */
+    fun bindConfirm(appRandom: ByteArray, sign: ByteArray): ByteArray = account(Cmd.BIND_CONFIRM) {
+        message(Wire.BIND_CONFIRM_REQUEST, ProtoWriter().bytes(1, appRandom).bytes(2, sign))
+    }
+
+    /** `1/25`: the sealed `{userId, phone}` that completes the bind. */
+    fun bindResult(sealed: ByteArray): ByteArray = account(Cmd.BIND_RESULT) {
+        message(Wire.BIND_RESULT, ProtoWriter().bytes(1, sealed))
+    }
+
+    /** Tells the band a bind step failed on our side (`subtype` is the step, `code` the reason). */
+    fun bindError(subtype: Int, code: Int): ByteArray = account(subtype) { uint(Wire.ACCOUNT_ERROR, code) }
+
+    /** The plaintext of [bindResult]: user id and a short phone description. */
+    fun bindData(userId: String, phone: PhoneInfo): ByteArray = ProtoWriter()
+        .string(1, userId)
+        .message(2, ProtoWriter().uint(1, 0).float(2, phone.apiLevel.toFloat()).string(3, phone.model))
+        .toByteArray()
+
+    private inline fun account(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
+        command(Cmd.TYPE_AUTH, subtype) { message(Wire.ACCOUNT, ProtoWriter().apply(body)) }
+
+    private fun md5(bytes: ByteArray): ByteArray = java.security.MessageDigest.getInstance("MD5").digest(bytes)
 
     private inline fun command(type: Int, subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
         ProtoWriter().uint(Wire.TYPE, type).uint(Wire.SUBTYPE, subtype).apply(body).toByteArray()
