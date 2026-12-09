@@ -159,6 +159,7 @@ Each direct child is one item: a live number or frame list, or a static element 
 - An option can hold static art and any live element except a row. `data-omb-tap` on the option opens an app when the slot is tapped. Put it on the option, not inside it.
 - `sheet.png` and `facekit preview` show every option.
 - A face with a slot is always packed in the multi-style layout, since the band only offers its face editor for those.
+- Slots work on a Band 10 (checked 2026-12-09).
 
 **Numbers or frames?** Numbers are small and handle any value, but each digit is a separate image, so per-digit spacing comes from the font's widest digit. Frames can be anything (styled whole strings, icons, bars, rings, or a `{v:02}` time that keeps its kerning), and they cost one image per value. Big time digits look best as frames, with `hour` taking 24 frames and `minute` 60. Use numbers for steps, calories and the always-on screen.
 
