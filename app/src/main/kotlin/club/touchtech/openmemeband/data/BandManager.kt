@@ -33,6 +33,9 @@ class BandManager(private val context: Context) {
     val link: StateFlow<LinkState> = connection.state
     val log: StateFlow<List<String>> = LogBook.tail
 
+    /** Pairs new or reset bands without Mi Fitness. */
+    val binder: BandBinder by lazy { BandBinder(context, this) }
+
     fun setKeepConnected(on: Boolean) {
         scope.launch {
             settings.setKeepConnected(on)

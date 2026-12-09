@@ -136,6 +136,7 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
     val step = if (!bandChosen || choosing) 1 else 2
 
     val savedText = stringResource(R.string.settings_setup_saved)
+    val pairedText = stringResource(R.string.pair_new_done)
     val onSave = {
         val allowed = PairedDevices.hasPermission(context)
         val input = state.keyInput
@@ -173,7 +174,11 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             if (step == 1) {
-                StepOne(state, setup, onChosen = { choosing = false })
+                StepOne(state, setup, onChosen = { choosing = false }, onPaired = {
+                    choosing = false
+                    scope.launch { snackbar.showSnackbar(pairedText) }
+                    if (asRoot) after = AfterSave.FIRST_RUN_PERMISSIONS else leave()
+                })
             } else {
                 StepTwo(state, setup, onChange = { choosing = true })
             }
@@ -268,7 +273,7 @@ private val BADGE_POINTS: List<Pair<Float, Float>> = (
 // ------------------------------------------------------------------ Step 1: the band
 
 @Composable
-private fun StepOne(state: SetupUiState, setup: SetupViewModel, onChosen: () -> Unit) {
+private fun StepOne(state: SetupUiState, setup: SetupViewModel, onChosen: () -> Unit, onPaired: () -> Unit) {
     val context = LocalContext.current
     val c = Omb.colors
     val tick = rememberSettingsResumeTick()
@@ -276,6 +281,7 @@ private fun StepOne(state: SetupUiState, setup: SetupViewModel, onChosen: () -> 
     val hasPermission = remember(tick, refresh) { PairedDevices.hasPermission(context) }
     val bluetoothOn = remember(tick, refresh) { runCatching { PairedDevices.isBluetoothOn(context) }.getOrDefault(false) }
     var askNearby by remember { mutableStateOf(false) }
+    var pairingNew by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { refresh++ }
     val bluetoothLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { refresh++ }
 
@@ -324,8 +330,15 @@ private fun StepOne(state: SetupUiState, setup: SetupViewModel, onChosen: () -> 
                 }
             }
         }
+        PairNewCard(onClick = { pairingNew = true })
         HelpCard(stringResource(R.string.settings_setup_not_listed), stringResource(R.string.settings_setup_not_listed_body))
         Spacer(Modifier.height(16.dp))
+    }
+    if (pairingNew) {
+        PairNewBandSheet(onDismiss = { pairingNew = false }, onPaired = {
+            pairingNew = false
+            onPaired()
+        })
     }
     if (askNearby) {
         PermissionSheet(
@@ -336,6 +349,31 @@ private fun StepOne(state: SetupUiState, setup: SetupViewModel, onChosen: () -> 
             },
             onDismiss = { askNearby = false },
         )
+    }
+}
+
+/** Entry to pairing a new or reset band here, with no Mi Fitness and no account. */
+@Composable
+private fun PairNewCard(onClick: () -> Unit) {
+    val c = Omb.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(c.surfaceContainer)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_add), null, Modifier.size(22.dp), tint = c.onPrimary)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.pair_new_card_title), style = Omb.text.rowTitle, color = c.text)
+            Text(stringResource(R.string.pair_new_card_sub), style = Omb.text.rowSub, color = c.textSecondary)
+        }
+        Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(20.dp), tint = c.textSecondary)
     }
 }
 
