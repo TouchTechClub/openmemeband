@@ -11,6 +11,7 @@ import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.ReadinessCalc
 import club.touchtech.openmemeband.health.ReadinessDay
 import club.touchtech.openmemeband.health.SleepScores
+import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Training
@@ -185,11 +186,11 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             val a = store.aggregate(start, start + 86_400)
             val sm = summaries[date]
             val sleep = nights[date].orEmpty()
+            val activity = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, sm?.toSummaryCounters())
             TrendDay(
                 date = date,
-                steps = listOfNotNull(a.steps, sm?.steps).maxOrNull(),
-                // Per-minute active_kcal is rounded per minute, so prefer the band's daily summary.
-                activeKcal = sm?.activeKcal ?: a.activeKcal,
+                steps = activity.steps,
+                activeKcal = activity.activeKcal,
                 distanceM = a.distance,
                 restingHr = sm?.restingHr,
                 avgStress = sm?.avgStress ?: a.avgStress,

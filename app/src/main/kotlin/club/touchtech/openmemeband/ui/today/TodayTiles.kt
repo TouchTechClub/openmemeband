@@ -92,7 +92,7 @@ private fun TileTitle(@DrawableRes icon: Int, label: String, tint: Color, labelC
 private fun StepsTile(d: DayData, live: RealtimeStats?, isToday: Boolean, standingTarget: Int) {
     val c = Omb.colors
     val navigator = nav
-    val steps = listOfNotNull(d.steps, live?.steps).maxOrNull()
+    val steps = d.activity.withLive(live).steps
     val standing = listOfNotNull(d.standingHours, live?.standingHours).maxOrNull()
     Column(
         Modifier

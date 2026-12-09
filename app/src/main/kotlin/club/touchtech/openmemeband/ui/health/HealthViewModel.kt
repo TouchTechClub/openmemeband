@@ -8,6 +8,7 @@ import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.health.CsvExport
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
+import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import java.time.LocalDate
 import java.time.ZoneId
@@ -31,8 +32,8 @@ data class DayData(
     val steps: Int?,
     val distanceM: Int?,
     val activeKcal: Int?,
-    /** True when [activeKcal] fell back to the coarse per-minute sum instead of the daily summary. */
-    val activeKcalEstimated: Boolean = false,
+    /** Resolved steps & active-calorie context used when overlaying live counters. */
+    val activity: DailyTotals.DailyActivity = DailyTotals.DailyActivity(steps, activeKcal),
     val totalKcal: Int?,
     val standingHours: Int?,
     val restingHr: Int?,
@@ -181,15 +182,15 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         val dayStarts = (6 downTo 0).map { date.minusDays(it.toLong()).atStartOfDay(zone).toEpochSecond() }
         fun avg(list: List<Pair<Int, Int>>) = list.takeIf { it.isNotEmpty() }?.map { it.second }?.average()?.toInt()
         val minuteKcal = minutes.mapNotNull { it.activeKcal }.takeIf { it.isNotEmpty() }?.sum()
-        val summaryKcal = summary?.activeKcal
+        val minuteKcalFloor = DailyTotals.kcalFloor(minutes.map { it.activeKcal })
+        val activity = DailyTotals.resolve(minuteSteps, minuteKcal, minuteKcalFloor, summary?.toSummaryCounters())
         return DayData(
             date = date,
             hasData = minutes.isNotEmpty() || summary != null || manual.isNotEmpty(),
-            steps = listOfNotNull(minuteSteps, summary?.steps).maxOrNull(),
+            steps = activity.steps,
             distanceM = minutes.mapNotNull { it.distance }.takeIf { it.isNotEmpty() }?.sum(),
-            // Per-minute active_kcal is rounded per minute, so prefer the band's daily summary.
-            activeKcal = summaryKcal ?: minuteKcal,
-            activeKcalEstimated = summaryKcal == null && minuteKcal != null,
+            activeKcal = activity.activeKcal,
+            activity = activity,
             totalKcal = summary?.totalKcal,
             standingHours = summary?.standingHours,
             restingHr = summary?.restingHr,

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.health.HealthStore
+import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -84,8 +85,8 @@ data class PeriodDay(
     val avgStress: Int?,
     val avgSpo2: Int?,
     val minSpo2: Int?,
-    /** True when [activeKcal] fell back to the coarse per-minute sum instead of the daily summary. */
-    val activeKcalEstimated: Boolean = false,
+    /** Resolved steps & active-calorie context used when overlaying live counters. */
+    val activity: DailyTotals.DailyActivity = DailyTotals.DailyActivity(steps, activeKcal),
 )
 
 /** A week or a month of [PeriodDay]s, first day first. */
@@ -136,6 +137,7 @@ class PeriodViewModel(application: Application) : AndroidViewModel(application) 
         var stepsN = 0
         var kcal = 0
         var kcalN = 0
+        var kcalFloor = 0
         var distance = 0
         var distanceN = 0
         var hr = 0L
@@ -194,6 +196,7 @@ class PeriodViewModel(application: Application) : AndroidViewModel(application) 
                 m.activeKcal?.let {
                     a.kcal += it
                     a.kcalN++
+                    if (it > 1) a.kcalFloor += it - 1
                 }
                 m.distance?.let {
                     a.distance += it
@@ -220,14 +223,15 @@ class PeriodViewModel(application: Application) : AndroidViewModel(application) 
             val ds = starts[i]
             // The band dates its summary at local midnight in its own zone; allow some slack.
             val s: HealthStore.Summary? = store.summary(ds - 3 * 3600, ds + 3 * 3600)
+            val minuteSteps = a.steps.takeIf { a.stepsN > 0 }
             val minuteKcal = a.kcal.takeIf { a.kcalN > 0 }
-            val summaryKcal = s?.activeKcal
+            val minuteKcalFloor = a.kcalFloor.takeIf { a.kcalN > 0 }
+            val activity = DailyTotals.resolve(minuteSteps, minuteKcal, minuteKcalFloor, s?.toSummaryCounters())
             PeriodDay(
                 date = date,
                 future = false,
-                steps = listOfNotNull(a.steps.takeIf { a.stepsN > 0 }, s?.steps).maxOrNull(),
-                // Per-minute active_kcal is rounded per minute, so prefer the band's daily summary.
-                activeKcal = summaryKcal ?: minuteKcal,
+                steps = activity.steps,
+                activeKcal = activity.activeKcal,
                 distanceM = a.distance.takeIf { a.distanceN > 0 },
                 restingHr = s?.restingHr,
                 avgHr = s?.avgHr ?: avg(a.hr, a.hrN),
@@ -236,7 +240,7 @@ class PeriodViewModel(application: Application) : AndroidViewModel(application) 
                 avgStress = s?.avgStress ?: avg(a.stress, a.stressN),
                 avgSpo2 = s?.avgSpo2 ?: avg(a.spo2, a.spo2N),
                 minSpo2 = a.spo2Min.takeIf { a.spo2N > 0 },
-                activeKcalEstimated = summaryKcal == null && minuteKcal != null,
+                activity = activity,
             )
         }
         return PeriodData(period, first, days)

@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import club.touchtech.openmemeband.protocol.activity.ActivityFile
 import club.touchtech.openmemeband.protocol.activity.ActivityFileId
 import club.touchtech.openmemeband.protocol.activity.DailySummary
+import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
@@ -65,7 +66,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             "CREATE TABLE summaries (ts INTEGER PRIMARY KEY, tz INTEGER, steps INTEGER, active_kcal INTEGER, total_kcal INTEGER, " +
                 "resting_hr INTEGER, max_hr INTEGER, min_hr INTEGER, avg_hr INTEGER, avg_stress INTEGER, max_stress INTEGER, " +
                 "min_stress INTEGER, standing_mask INTEGER, max_spo2 INTEGER, min_spo2 INTEGER, avg_spo2 INTEGER, " +
-                "vitality_total INTEGER, vitality_today INTEGER, load_day INTEGER, load_week INTEGER, $SUMMARY_V2)",
+                "vitality_total INTEGER, vitality_today INTEGER, load_day INTEGER, load_week INTEGER, $SUMMARY_V2, $SUMMARY_V4)",
         )
         db.execSQL("CREATE TABLE manual (ts INTEGER, kind INTEGER, value INTEGER, value2 INTEGER, PRIMARY KEY (ts, kind))")
         db.execSQL(
@@ -98,6 +99,10 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         if (oldVersion < 3) {
             // Nightly HRV computed from the sleep files' RR intervals; ActivitySyncer backfills it from raw files.
             db.execSQL(HRV_TABLE)
+        }
+        if (oldVersion < 4) {
+            // Pre-reset daily totals and last raw band counters so mid-day band resets don't wipe the day.
+            SUMMARY_V4.split(", ").forEach { db.execSQL("ALTER TABLE summaries ADD COLUMN $it") }
         }
     }
 
@@ -322,34 +327,138 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
+    private class ExistingSummary(
+        val steps: Int?,
+        val activeKcal: Int?,
+        val totalKcal: Int?,
+        val restingHr: Int?,
+        val maxHr: Int?,
+        val minHr: Int?,
+        val avgHr: Int?,
+        val avgStress: Int?,
+        val maxStress: Int?,
+        val minStress: Int?,
+        val standingMask: Int?,
+        val maxSpo2: Int?,
+        val minSpo2: Int?,
+        val avgSpo2: Int?,
+        val vitalityTotal: Int?,
+        val vitalityToday: Int?,
+        val loadDay: Int?,
+        val loadWeek: Int?,
+        val recoveryHours: Int?,
+        val updatedAt: Long?,
+        val loadLevel: Int?,
+        val vitalityLow: Int?,
+        val vitalityMedium: Int?,
+        val vitalityHigh: Int?,
+        val vitalitySuggestType: Int?,
+        val vitalitySuggestMin: Int?,
+        val fitnessStatus: Int?,
+        val fitnessLevel: Int?,
+        val fatigueLevel: Int?,
+        val trainingStress: Int?,
+        val stepsOffset: Int,
+        val stepsBand: Int?,
+        val kcalOffset: Int,
+        val kcalBand: Int?,
+    )
+
+    private fun existingSummary(db: SQLiteDatabase, ts: Long): ExistingSummary? = db.rawQuery(
+        "SELECT steps, active_kcal, total_kcal, resting_hr, max_hr, min_hr, avg_hr, avg_stress, max_stress, min_stress, " +
+            "standing_mask, max_spo2, min_spo2, avg_spo2, vitality_total, vitality_today, load_day, load_week, " +
+            "recovery_hours, updated_at, load_level, vitality_low, vitality_medium, vitality_high, vitality_suggest_type, " +
+            "vitality_suggest_min, fitness_status, fitness_level, fatigue_level, training_stress, " +
+            "steps_offset, steps_band, kcal_offset, kcal_band FROM summaries WHERE ts = ?",
+        arrayOf(ts.toString()),
+    ).use { c ->
+        if (!c.moveToFirst()) return@use null
+        ExistingSummary(
+            steps = c.int(0), activeKcal = c.int(1), totalKcal = c.int(2), restingHr = c.int(3),
+            maxHr = c.int(4), minHr = c.int(5), avgHr = c.int(6), avgStress = c.int(7),
+            maxStress = c.int(8), minStress = c.int(9), standingMask = c.int(10), maxSpo2 = c.int(11),
+            minSpo2 = c.int(12), avgSpo2 = c.int(13), vitalityTotal = c.int(14), vitalityToday = c.int(15),
+            loadDay = c.int(16), loadWeek = c.int(17), recoveryHours = c.int(18),
+            updatedAt = if (c.isNull(19)) null else c.getLong(19), loadLevel = c.int(20),
+            vitalityLow = c.int(21), vitalityMedium = c.int(22), vitalityHigh = c.int(23),
+            vitalitySuggestType = c.int(24), vitalitySuggestMin = c.int(25), fitnessStatus = c.int(26),
+            fitnessLevel = c.int(27), fatigueLevel = c.int(28), trainingStress = c.int(29),
+            stepsOffset = c.int(30) ?: 0, stepsBand = c.int(31), kcalOffset = c.int(32) ?: 0, kcalBand = c.int(33),
+        )
+    }
+
     /** [receivedAt] is when this copy came off the band (Unix s): the time its recovery hours are "as of". */
-    fun putSummary(s: DailySummary, receivedAt: Long) {
+    fun putSummary(s: DailySummary, receivedAt: Long) = tx { db ->
+        val old = existingSummary(db, s.time)
+        val newSteps = s.steps?.toInt()
+        val newKcal = s.activeKcal
+        val merged = if (old?.updatedAt != null) {
+            DailyTotals.mergeSummary(
+                DailyTotals.SummaryCounters(old.steps, old.activeKcal, old.stepsOffset, old.stepsBand, old.kcalOffset, old.kcalBand),
+                newSteps = newSteps,
+                newKcal = newKcal,
+            )
+        } else {
+            DailyTotals.MergedCounters(
+                steps = newSteps ?: old?.steps,
+                activeKcal = newKcal ?: old?.activeKcal,
+                stepsOffset = 0,
+                stepsBand = newSteps,
+                kcalOffset = 0,
+                kcalBand = newKcal,
+                reset = false,
+            )
+        }
+        val newStandingMask = s.standingMask
+        val standingMask = when {
+            old?.standingMask != null && newStandingMask != null -> old.standingMask or newStandingMask
+            else -> newStandingMask ?: old?.standingMask
+        }
+        fun keepMax(a: Int?, b: Int?) = listOfNotNull(a?.takeIf { it > 0 }, b?.takeIf { it > 0 }).maxOrNull() ?: b ?: a
+        fun keepMin(a: Int?, b: Int?) = listOfNotNull(a?.takeIf { it > 0 }, b?.takeIf { it > 0 }).minOrNull() ?: b ?: a
+        val totalKcal = if (merged.reset) listOfNotNull(old?.totalKcal, s.totalKcal).maxOrNull() else s.totalKcal ?: old?.totalKcal
         val today = listOfNotNull(s.vitalityLow, s.vitalityMedium, s.vitalityHigh).takeIf { it.isNotEmpty() }?.sum()
-        writableDatabase.insertWithOnConflict(
+        db.insertWithOnConflict(
             "summaries",
             null,
             ContentValues().apply {
                 put("ts", s.time)
                 put("tz", s.zoneOffsetSeconds)
-                putOrNull("steps", s.steps?.toInt())
-                putOrNull("active_kcal", s.activeKcal)
-                putOrNull("total_kcal", s.totalKcal)
-                putOrNull("resting_hr", s.restingHr)
-                putOrNull("max_hr", s.maxHr)
-                putOrNull("min_hr", s.minHr)
-                putOrNull("avg_hr", s.avgHr)
-                putOrNull("avg_stress", s.avgStress)
-                putOrNull("max_stress", s.maxStress)
-                putOrNull("min_stress", s.minStress)
-                putOrNull("standing_mask", s.standingMask)
-                putOrNull("max_spo2", s.maxSpo2)
-                putOrNull("min_spo2", s.minSpo2)
-                putOrNull("avg_spo2", s.avgSpo2)
-                putOrNull("vitality_total", s.vitalityTotal)
-                putOrNull("vitality_today", today)
-                putOrNull("load_day", s.trainingLoadDay)
-                putOrNull("load_week", s.trainingLoadWeek)
-                putAll(trainingValues(s, receivedAt))
+                putOrNull("steps", merged.steps)
+                putOrNull("active_kcal", merged.activeKcal)
+                putOrNull("total_kcal", totalKcal)
+                putOrNull("resting_hr", s.restingHr?.takeIf { it > 0 } ?: old?.restingHr)
+                putOrNull("max_hr", keepMax(old?.maxHr, s.maxHr))
+                putOrNull("min_hr", keepMin(old?.minHr, s.minHr))
+                putOrNull("avg_hr", s.avgHr ?: old?.avgHr)
+                putOrNull("avg_stress", s.avgStress ?: old?.avgStress)
+                putOrNull("max_stress", keepMax(old?.maxStress, s.maxStress))
+                putOrNull("min_stress", keepMin(old?.minStress, s.minStress))
+                putOrNull("standing_mask", standingMask)
+                putOrNull("max_spo2", keepMax(old?.maxSpo2, s.maxSpo2))
+                putOrNull("min_spo2", keepMin(old?.minSpo2, s.minSpo2))
+                putOrNull("avg_spo2", s.avgSpo2 ?: old?.avgSpo2)
+                putOrNull("vitality_total", s.vitalityTotal ?: old?.vitalityTotal)
+                putOrNull("vitality_today", today ?: old?.vitalityToday)
+                putOrNull("load_day", s.trainingLoadDay ?: old?.loadDay)
+                putOrNull("load_week", s.trainingLoadWeek ?: old?.loadWeek)
+                putOrNull("recovery_hours", s.recoveryHours ?: old?.recoveryHours)
+                // A past day's copy is final at the end of that day.
+                put("updated_at", minOf(receivedAt, s.time + 86_400))
+                putOrNull("load_level", s.trainingLoadLevel ?: old?.loadLevel)
+                putOrNull("vitality_low", s.vitalityLow ?: old?.vitalityLow)
+                putOrNull("vitality_medium", s.vitalityMedium ?: old?.vitalityMedium)
+                putOrNull("vitality_high", s.vitalityHigh ?: old?.vitalityHigh)
+                putOrNull("vitality_suggest_type", s.vitalitySuggestedType ?: old?.vitalitySuggestType)
+                putOrNull("vitality_suggest_min", s.vitalitySuggestedMin ?: old?.vitalitySuggestMin)
+                putOrNull("fitness_status", s.fitnessStatus ?: old?.fitnessStatus)
+                putOrNull("fitness_level", s.fitnessLevel ?: old?.fitnessLevel)
+                putOrNull("fatigue_level", s.fatigueLevel ?: old?.fatigueLevel)
+                putOrNull("training_stress", s.trainingStress ?: old?.trainingStress)
+                put("steps_offset", merged.stepsOffset)
+                putOrNull("steps_band", merged.stepsBand)
+                put("kcal_offset", merged.kcalOffset)
+                putOrNull("kcal_band", merged.kcalBand)
             },
             SQLiteDatabase.CONFLICT_REPLACE,
         )
@@ -440,13 +549,20 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         val vitalityLow: Int? = null,
         val vitalityMedium: Int? = null,
         val vitalityHigh: Int? = null,
-    )
+        val stepsOffset: Int = 0,
+        val stepsBand: Int? = null,
+        val kcalOffset: Int = 0,
+        val kcalBand: Int? = null,
+    ) {
+        fun toSummaryCounters(): DailyTotals.SummaryCounters =
+            DailyTotals.SummaryCounters(steps, activeKcal, stepsOffset, stepsBand, kcalOffset, kcalBand)
+    }
 
     /** The summary whose day starts in [from, to). */
     fun summary(from: Long, to: Long): Summary? = readableDatabase.rawQuery(
         "SELECT ts, tz, steps, active_kcal, total_kcal, resting_hr, max_hr, min_hr, avg_hr, avg_stress, standing_mask, avg_spo2, " +
             "vitality_total, vitality_today, load_day, load_week, load_level, recovery_hours, updated_at, vitality_low, vitality_medium, " +
-            "vitality_high FROM summaries WHERE ts >= ? AND ts < ? ORDER BY ts DESC LIMIT 1",
+            "vitality_high, steps_offset, steps_band, kcal_offset, kcal_band FROM summaries WHERE ts >= ? AND ts < ? ORDER BY ts DESC LIMIT 1",
         arrayOf(from.toString(), to.toString()),
     ).use { c ->
         c.map {
@@ -454,6 +570,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 it.getLong(0), it.getInt(1), it.int(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8), it.int(9),
                 it.int(10)?.let(Integer::bitCount), it.int(11), it.int(12), it.int(13), it.int(14), it.int(15), it.int(16), it.int(17),
                 if (it.isNull(18)) null else it.getLong(18), it.int(19), it.int(20), it.int(21),
+                it.int(22) ?: 0, it.int(23), it.int(24) ?: 0, it.int(25),
             )
         }.firstOrNull()
     }
@@ -489,17 +606,28 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     ).use { c -> c.map { Manual(it.getLong(0), ManualKind.entries[it.getInt(1)], it.getInt(2), it.int(3)) } }
 
     /** Totals and averages over the per-minute data in [from, to); null fields where nothing was recorded. */
-    data class Aggregate(val steps: Int?, val activeKcal: Int?, val distance: Int?, val avgHr: Int?, val avgStress: Int?, val avgSpo2: Int?)
+    data class Aggregate(
+        val steps: Int?,
+        val activeKcal: Int?,
+        val activeKcalFloor: Int?,
+        val distance: Int?,
+        val avgHr: Int?,
+        val avgStress: Int?,
+        val avgSpo2: Int?,
+    )
 
     fun aggregate(from: Long, to: Long): Aggregate = readableDatabase.rawQuery(
-        "SELECT SUM(steps), COUNT(steps), SUM(active_kcal), COUNT(active_kcal), SUM(distance), COUNT(distance), AVG(hr), AVG(stress), AVG(spo2) " +
+        "SELECT SUM(steps), COUNT(steps), SUM(active_kcal), COUNT(active_kcal), " +
+            "SUM(CASE WHEN active_kcal > 1 THEN active_kcal - 1 ELSE 0 END), " +
+            "SUM(distance), COUNT(distance), AVG(hr), AVG(stress), AVG(spo2) " +
             "FROM minutes WHERE ts >= ? AND ts < ?",
         arrayOf(from.toString(), to.toString()),
     ).use { c ->
         c.moveToFirst()
         fun sum(i: Int) = if (c.getInt(i + 1) > 0) c.getInt(i) else null
         fun avg(i: Int) = if (c.isNull(i)) null else Math.round(c.getDouble(i)).toInt()
-        Aggregate(sum(0), sum(2), sum(4), avg(6), avg(7), avg(8))
+        val kcalFloor = if (c.getInt(3) > 0) c.getInt(4) else null
+        Aggregate(sum(0), sum(2), kcalFloor, sum(5), avg(7), avg(8), avg(9))
     }
 
     /** Daily step totals for the last days, from per-minute data (falls back to summaries). */
@@ -831,7 +959,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     }
 
     companion object {
-        private const val VERSION = 3
+        private const val VERSION = 4
 
         /** The database schema this build reads; a backup from a newer one can't be restored. */
         const val SCHEMA_VERSION = VERSION
@@ -852,6 +980,9 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         /** Schema 3: nightly HRV, one row per sleep it was computed for (keyed by that sleep's start). */
         private const val HRV_TABLE = "CREATE TABLE IF NOT EXISTS hrv (start INTEGER PRIMARY KEY, end_ts INTEGER, tz INTEGER, " +
             "rmssd REAL, windows INTEGER, used INTEGER, file TEXT)"
+
+        /** Columns added in schema 4: pre-reset offsets and last raw band counters on daily summaries. */
+        private const val SUMMARY_V4 = "steps_offset INTEGER, steps_band INTEGER, kcal_offset INTEGER, kcal_band INTEGER"
 
         @Volatile private var instance: HealthStore? = null
 
