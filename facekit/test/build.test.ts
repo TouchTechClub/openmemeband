@@ -2,7 +2,7 @@
 // Needs Chromium: set FACEKIT_CHROMIUM, or run `facekit install-browser`. Skipped when neither is there.
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { chromium, type Browser } from 'playwright-core'
@@ -12,7 +12,7 @@ import { launchBrowser } from '../src/compile/html.ts'
 import { inspectFace } from '../src/format/binary.ts'
 import type { RgbaImage } from '../src/format/image.ts'
 import { readPng } from '../src/compile/colours.ts'
-import { DEFAULT_SIMULATION } from '../src/format/sources.ts'
+import { DEFAULT_SIMULATION, sourceValue } from '../src/format/sources.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const haveChromium = !!process.env.FACEKIT_CHROMIUM || existsSync(chromium.executablePath())
@@ -163,11 +163,28 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     const px = (x: number, y: number) => Array.from(preview.rgba.subarray((y * 212 + x) * 4, (y * 212 + x) * 4 + 3))
     expect(px(106, 60)).toEqual([0x11, 0x22, 0x33]) // static background
     expect(px(45, 285)).toEqual([255, 0, 0]) // the script's box over it
-    // The battery number sits on top of the box; the green square moved to x = battery (default simulation).
-    const battery = DEFAULT_SIMULATION.battery
-    expect(px(battery + 10, 110)).toEqual([0, 255, 0])
+    // The battery number sits on top of the box; the green square moved to x = the simulated second.
+    const second = sourceValue('second', DEFAULT_SIMULATION)
+    expect(px(second + 10, 110)).toEqual([0, 255, 0])
     const white = [...Array(40).keys()].some((dx) => px(62 + dx, 320).every((v) => v > 200))
     expect(white).toBe(true)
+  })
+
+  it('refuses a Lua face that subscribes to unconfirmed dataman topics, unless allowed', async () => {
+    const dir = path.join(tmp, 'lua-topics-src')
+    await cp(path.join(ROOT, 'test/fixtures/lua-face'), dir, { recursive: true })
+    const script = path.join(dir, 'lua/main.lua')
+    // One name the stand-in run sees (built in a loop), one only a literal in code that never runs.
+    await writeFile(script, `${await readFile(script, 'utf8')}
+for _, name in ipairs({ "healthStepCount" }) do dataman.subscribe(name, green, function() end) end
+local function later() dataman.subscribe('weatherCondition', green, function() end) end
+`)
+    const refused = await buildProject(dir, { id: '712345683', out: path.join(tmp, 'lua-topics'), browser })
+    expect(refused.ok).toBe(false)
+    expect(refused.report.errors.join('\n')).toMatch(/"healthStepCount", "weatherCondition".*--allow-unconfirmed-topics/s)
+    const allowed = await buildProject(dir, { id: '712345683', out: path.join(tmp, 'lua-topics'), browser, allowUnconfirmedTopics: true })
+    expect(allowed.report.errors).toEqual([])
+    expect(allowed.report.warnings.some((w) => w.includes('unconfirmed dataman topics "healthStepCount"'))).toBe(true)
   })
 
   it('builds editable slots from data-omb-slot and data-omb-option', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkLuaSource, runLua } from '../src/lua/run.ts'
+import { checkLuaSource, literalTopics, runLua } from '../src/lua/run.ts'
 import { DEFAULT_SIMULATION } from '../src/format/sources.ts'
 import type { PackedFile } from '../src/format/pack.ts'
 
@@ -57,6 +57,26 @@ describe('Lua preview runtime', () => {
     const unknown = await run('local lvgl = require("lvgl")\nlocal o = lvgl.Object(nil, {})\no:fly()\nlvgl.Teleport()\n')
     expect(unknown.error).toBeUndefined()
     expect(unknown.notes).toEqual(["obj:fly() isn't known to the preview; it does nothing there", "lvgl.Teleport isn't known to the preview"])
+  })
+})
+
+describe('dataman topics', () => {
+  it('lists the topics a script subscribes to, including names built at run time', async () => {
+    const result = await run(`
+      local dataman = require("dataman")
+      for _, n in ipairs({ "timeSecond", "batteryLevel", "timeSecond" }) do dataman.subscribe(n, nil, function() end) end
+      require("topic").subscribe("someTopic", 1000, function() end)
+    `)
+    expect(result.topics).toEqual(['timeSecond', 'batteryLevel', 'someTopic'])
+  })
+
+  it('finds literal topic names in code that may never run, but not in comments', () => {
+    expect(literalTopics(`
+      local dm = require("dataman")
+      local function later() dm.subscribe("healthHeartRate", nil, f) end
+      -- dataman.subscribe("commentedOut", nil, f)
+      handle:unsubscribe()
+    `)).toEqual(['healthHeartRate'])
   })
 })
 

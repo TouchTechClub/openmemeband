@@ -13,7 +13,7 @@ import { loadProject, MAX_FACE_BYTES, MAX_STYLES, randomFaceId, stylesOf, WARN_F
 import { decodeFaceFile, type DecodedFace } from './render/decode.ts'
 import { drawElements, type DrawElement } from './render/draw.ts'
 import { framesPng, renderTile, sheetPng } from './render/sheets.ts'
-import { checkLuaSource, LUA_ROOT } from './lua/run.ts'
+import { checkLuaSource, CONFIRMED_TOPICS, literalTopics, LUA_ROOT, runLua } from './lua/run.ts'
 import { makeLuaPreview } from './lua/preview.ts'
 
 export interface Report {
@@ -34,6 +34,11 @@ export interface BuildOptions {
   id?: string
   out?: string
   log?: (line: string) => void
+  /**
+   * Build a face-mode Lua script that subscribes to dataman topics no band has confirmed (see CONFIRMED_TOPICS).
+   * Off by default: a bad topic in the active face can crash the band at every boot.
+   */
+  allowUnconfirmedTopics?: boolean
   /** Reuse a running browser (tests, preview). */
   browser?: Browser
   /** Size savings; both are on unless set to false, and both are checked on a Band 10. */
@@ -228,6 +233,15 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
       report.warnings.push(...check.warnings)
     }
     if (report.errors.length) return finish({ ok: false })
+    const unconfirmed = await unconfirmedTopics(luaFiles, luaScript!)
+    if (unconfirmed.length) {
+      const names = unconfirmed.slice(0, 8).map((t) => `"${t}"`).join(', ') + (unconfirmed.length > 8 ? ` and ${unconfirmed.length - 8} more` : '')
+      if (face.lua.mode === 'face' && !options.allowUnconfirmedTopics) {
+        report.errors.push(`lua: the script subscribes to dataman topics no band has confirmed yet: ${names}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset. Try them in an app first ("mode": "app": it only runs when tapped, so a crash happens once), or build with --allow-unconfirmed-topics if you accept the risk.`)
+        return finish({ ok: false })
+      }
+      report.warnings.push(`lua: unconfirmed dataman topics ${names}; if one crashes the band, it reboots${face.lua.mode === 'face' ? ' at every boot until it is factory reset' : ' once'}`)
+    }
   }
 
   const browser = options.browser ?? await launchBrowser()
@@ -315,6 +329,16 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
   } finally {
     if (!options.browser) await browser.close()
   }
+}
+
+/** Topics the script subscribes to that aren't in CONFIRMED_TOPICS: from a run in the stand-in runtime, plus literal names in any .lua file. */
+async function unconfirmedTopics(files: PackedFile[], script: string): Promise<string[]> {
+  const run = await runLua(files, script, DEFAULT_SIMULATION)
+  const names = new Set(run.topics)
+  for (const file of files.filter((f) => f.name.endsWith('.lua'))) {
+    for (const name of literalTopics(new TextDecoder().decode(file.body))) names.add(name)
+  }
+  return [...names].filter((t) => !CONFIRMED_TOPICS.has(t))
 }
 
 const LUA_TEXT = /\.(lua|txt|json|csv)$/i

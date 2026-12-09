@@ -3,8 +3,17 @@
 -- The host sets OMB_TOPICS (dataman topic → value), OMB_NOW (seconds since 1970, the simulated local time) and
 -- OMB_IMAGE_SIZES (packed image path → { w, h }) before loading this file.
 
-local OMB = { roots = {}, timers = {}, anims = {}, subs = {}, notes = {}, noted = {}, screenCallback = false }
+local OMB = { roots = {}, timers = {}, anims = {}, subs = {}, notes = {}, noted = {}, topics = {}, topicSeen = {}, screenCallback = false }
 _G.OMB = OMB
+
+-- Every topic name the script subscribes to, in order, so the build can refuse ones no band has confirmed.
+local function sawTopic(name)
+  name = tostring(name)
+  if not OMB.topicSeen[name] then
+    OMB.topicSeen[name] = true
+    OMB.topics[#OMB.topics + 1] = name
+  end
+end
 
 local function note(key, text)
   if not OMB.noted[key] then
@@ -176,6 +185,7 @@ setmetatable(lvgl, {
 
 local dataman = {}
 function dataman.subscribe(name, obj, cb)
+  sawTopic(name)
   if OMB_TOPICS[name] == nil then note("topic:" .. name, "dataman topic \"" .. tostring(name) .. "\" isn't simulated; the preview sends 0") end
   OMB.subs[#OMB.subs + 1] = { name = name, obj = obj, cb = cb }
   return { unsubscribe = function() end }
@@ -183,6 +193,7 @@ end
 
 local topic = {}
 function topic.subscribe(name, interval, cb)
+  sawTopic(name)
   local handle = { name = name }
   function handle:unsubscribe() end
   return handle
@@ -344,7 +355,9 @@ function OMB.snapshot(err)
   end
   local notes = {}
   for _, text in ipairs(OMB.notes) do notes[#notes + 1] = encode(text) end
-  return '{"roots":[' .. table.concat(roots, ",") .. '],"notes":[' .. table.concat(notes, ",") .. '],"timers":' .. #OMB.timers
+  local topics = {}
+  for _, name in ipairs(OMB.topics) do topics[#topics + 1] = encode(name) end
+  return '{"roots":[' .. table.concat(roots, ",") .. '],"notes":[' .. table.concat(notes, ",") .. '],"topics":[' .. table.concat(topics, ",") .. '],"timers":' .. #OMB.timers
     .. ',"screenCallback":' .. tostring(type(_G.ScreenStateChangedCB) == "function")
     .. (err and (',"error":' .. encode(tostring(err))) or "") .. "}"
 end

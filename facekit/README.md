@@ -214,6 +214,7 @@ my-face/
 - `"mode": "app"`: the face is ordinary HTML, and an element with `data-omb-tap="lua"` opens the script full screen, like an app. A swipe right or `navigator.finish { appID = 0x38, pageID = 0 }` closes it.
 - Files sit next to the script: load them as `SCRIPT_PATH .. "img/ball.bin"`. Files the script writes there stay when the wearer switches faces. PNGs with more than 256 colours are reduced to 256.
 - `facekit build` runs the script in a stand-in for the band's runtime and draws the result into the previews and `sheet.png` (app mode adds a "Lua app" tile). Text uses a different font and objects use LVGL's default look unless the script sets it, so check the real thing on the band. The build fails on syntax errors and warns about runtime errors, unknown calls, and timers that keep running with the screen off.
+- **dataman topics:** only `timeSecond` is confirmed on a Band 10 so far. Topic names that haven't been confirmed can crash the band, and because the active face loads at every boot, a crash in a face makes the band reboot until it is factory reset. So in face mode the build refuses any other topic (names the script subscribes to while it runs in the stand-in, plus literal names anywhere in the code). `--allow-unconfirmed-topics` overrides that if you accept the risk. App mode only warns: the script runs when tapped, so a crash happens once.
 - The store doesn't take Lua faces yet.
 
 What the band has been seen to run:

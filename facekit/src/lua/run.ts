@@ -19,6 +19,8 @@ export interface LuaRun {
   roots: LuaNode[]
   /** What the script did that the preview can't show or the band won't like. */
   notes: string[]
+  /** Topic names the script subscribed to (dataman.subscribe, topic.subscribe), in order. */
+  topics: string[]
   timers: number
   /** The script defines ScreenStateChangedCB. */
   screenCallback: boolean
@@ -43,6 +45,19 @@ const TOPICS: Record<string, (s: Simulation) => number> = {
   healthStepCount: (s) => s.steps,
   healthStepTarget: (s) => s.stepGoal,
   healthHeartRate: (s) => s.heartRate,
+}
+
+/**
+ * dataman topics a Band 10 has been seen to deliver. A face that subscribes to anything else can crash the band as it
+ * loads, and because the active face loads at every boot, the band keeps rebooting until it is factory reset (this
+ * happened on 2026-12-09). Add a name here only after a band has shown it working.
+ */
+export const CONFIRMED_TOPICS: ReadonlySet<string> = new Set(['timeSecond'])
+
+/** Topic names passed as a literal to some `.subscribe(...)` call, for subscriptions the stand-in run never reached. */
+export function literalTopics(text: string): string[] {
+  const code = text.replace(/--\[(=*)\[[\s\S]*?\]\1\]/g, '').replace(/--[^\n]*/g, '')
+  return [...code.matchAll(/[.:]\s*subscribe\s*\(\s*(["'])([^"'\n]*)\1/g)].map((m) => m[2]!)
 }
 
 let factory: LuaFactory | undefined

@@ -58,10 +58,11 @@ program.command('build')
   .option('--json', 'print report.json only')
   .option('--no-small-preview', 'embed a full 212×520 preview (about 80 KB more per style)')
   .option('--no-share-across-styles', "store each style's data separately, even where it is identical")
+  .option('--allow-unconfirmed-topics', 'build a Lua face that subscribes to dataman topics no band has confirmed (can bootloop the band)')
   .description('build face.face, previews decoded from it, sheet.png, frames.png and report.json')
-  .action(async (dir: string, opts: { id?: string; out?: string; json?: boolean; smallPreview?: boolean; shareAcrossStyles?: boolean }) => {
+  .action(async (dir: string, opts: { id?: string; out?: string; json?: boolean; smallPreview?: boolean; shareAcrossStyles?: boolean; allowUnconfirmedTopics?: boolean }) => {
     const result = await buildProject(dir, {
-      id: opts.id, out: opts.out, log: opts.json ? undefined : (l) => console.log(l),
+      id: opts.id, allowUnconfirmedTopics: opts.allowUnconfirmedTopics, out: opts.out, log: opts.json ? undefined : (l) => console.log(l),
       size: { smallPreview: opts.smallPreview, shareAcrossStyles: opts.shareAcrossStyles },
     })
     if (opts.json) console.log(JSON.stringify(result.report, null, 2))
