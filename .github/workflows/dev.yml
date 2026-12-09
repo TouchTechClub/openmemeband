@@ -105,7 +105,9 @@ jobs:
           cp "$apk" "$name"
           base=$(git merge-base origin/main HEAD 2>/dev/null || true)
           {
-            printf 'Dev build of `%s` at %s (versionCode %s). Unfinished work for testing: it is not offered by the app'"'"'s updater, so install it by hand. The next nightly replaces it.\n\n' "$BRANCH" "${GITHUB_SHA::7}" "$CODE"
+            tick=$(printf '\140')
+            echo "Dev build of ${tick}${BRANCH}${tick} at ${GITHUB_SHA::7} (versionCode ${CODE}). Unfinished work for testing: it is not offered by the app's updater, so install it by hand. The next nightly replaces it."
+            echo
             if [ -n "$base" ]; then
               printf '### Changes on this branch\n'
               git log --no-merges --pretty=format:'• %s' "${base}..HEAD"
