@@ -20,8 +20,10 @@ permissions:
 #
 # Pushes to main with app/code commits since the last nightly build a release APK (same app as a
 # stable release, release key, numbered by commit count) and publish it to the rolling "nightly"
-# pre-release with an update.json (including a changelog) the app's updater reads. Docs-only pushes
-# and pull requests build a debug APK without publishing a new nightly.
+# pre-release with an update.json (including a changelog) the app's updater reads. That is the only
+# build that leaves CI. Pull requests, other branches and docs-only pushes are unfinished work: they
+# lint, test and compile a debug build to check it, but publish nothing, upload no APK or band apps,
+# and never get an alpha version.
 
 jobs:
   lint:
@@ -128,10 +130,15 @@ jobs:
           if [ "${alpha_n:-0}" -lt 1 ]; then
             alpha_n=1
           fi
-          nightly_ver="${target_ver}-alpha${alpha_n}"
+          # Only a published nightly is an alpha; a check build is plain "-dev".
+          if [ "$NIGHTLY" = "true" ]; then
+            version="${target_ver}-alpha${alpha_n}"
+          else
+            version="${target_ver}-dev"
+          fi
           {
             echo "OMB_VERSION_CODE=$build"
-            echo "OMB_VERSION_NAME=$nightly_ver"
+            echo "OMB_VERSION_NAME=$version"
           } >> "$GITHUB_ENV"
           if [ "$NIGHTLY" = "true" ]; then
             if [ -z "$KEYSTORE_B64" ]; then
@@ -157,15 +164,12 @@ jobs:
 
       - name: Name the APK and write update.json
         id: apk
+        if: steps.plan.outputs.publish == 'true'
         run: |
           apk="app/build/outputs/apk/${VARIANT}/app-${VARIANT}.apk"
-          if [ "$VARIANT" = release ]; then
-            tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
-            "$tools/apksigner" verify --print-certs "$apk" | grep -i 'SHA-256'
-            full="${OMB_VERSION_NAME}"
-          else
-            full="${OMB_VERSION_NAME}-debug.${OMB_VERSION_CODE}"
-          fi
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          "$tools/apksigner" verify --print-certs "$apk" | grep -i 'SHA-256'
+          full="${OMB_VERSION_NAME}"
           name="openmemeband-${full}.apk"
           cp "$apk" "$name"
           # Changelog: recent app-affecting commits since the latest stable tag (or last 10 commits).
@@ -190,12 +194,14 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.publish == 'true'
         with:
           name: band-apps
           path: rpk-out/*.rpk
           if-no-files-found: error
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.publish == 'true'
         with:
           name: ${{ steps.apk.outputs.name }}
           path: |
