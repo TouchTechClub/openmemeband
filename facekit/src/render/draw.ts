@@ -32,6 +32,10 @@ export type DrawElement =
     kind: 'lua'; x: number; y: number; script: string; image?: RgbaImage
   }
   | {
+    /** A frame animation: the band plays `frames` every `intervalMs`, `repeat` times (0 = forever). Stills show frame 0. */
+    kind: 'animation'; x: number; y: number; frames: RgbaImage[]; intervalMs: number; repeat: number
+  }
+  | {
     /** An editable slot: the band draws the option the user picked (the first by default). Children carry screen positions. */
     kind: 'slot'; x: number; y: number; width: number; height: number; options: SlotOptionDraw[]
   }
@@ -195,6 +199,7 @@ function itemWidth(el: DrawElement, sim: Simulation): number {
   }
   if (el.kind === 'hand' || el.kind === 'arc' || el.kind === 'bar') return el.image.width
   if (el.kind === 'lua') return el.image?.width ?? 0
+  if (el.kind === 'animation') return el.frames[0]?.width ?? 0
   return el.width
 }
 
@@ -203,6 +208,7 @@ function itemHeight(el: DrawElement): number {
   if (el.kind === 'number') return el.glyphs[0]?.height ?? 0
   if (el.kind === 'group' || el.kind === 'slot') return el.height
   if (el.kind === 'lua') return el.image?.height ?? 0
+  if (el.kind === 'animation') return el.frames[0]?.height ?? 0
   return el.image.height
 }
 
@@ -222,7 +228,9 @@ export function flexLayout(group: Extract<DrawElement, { kind: 'group' }>, sim: 
 
 function drawOne(rgba: Uint8Array, el: DrawElement, sim: Simulation): void {
   if (el.kind === 'image') blit(rgba, el.image, el.x, el.y)
-  else if (el.kind === 'lua') {
+  else if (el.kind === 'animation') {
+    if (el.frames[0]) blit(rgba, el.frames[0], el.x, el.y)
+  } else if (el.kind === 'lua') {
     if (el.image) blit(rgba, el.image, el.x, el.y)
   } else if (el.kind === 'hand') {
     blitRotated(rgba, el.image, el.x + el.pivotX, el.y + el.pivotY, el.pivotX, el.pivotY, handAngle(el, handValue(el.source, sim)))

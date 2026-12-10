@@ -211,6 +211,71 @@ local function later() dataman.subscribe('weatherCondition', green, function() e
     expect(line.options.every((o) => o.children.every((c) => c.x >= line.x && c.y >= line.y))).toBe(true)
   })
 
+  describe('animations (data-omb-anim)', () => {
+    const COLOURS = ['#ff0000', '#00ff00', '#0000ff', '#ffff00']
+    const gif = async (frames: number, delay: number, loop: number) => {
+      const pngs = await Promise.all(COLOURS.slice(0, frames).map((c) => sharpFrame(c)))
+      return (await import('sharp')).default(pngs, { join: { animated: true } }).gif({ delay: Array(frames).fill(delay), loop }).toBuffer()
+    }
+    const sharpFrame = async (background: string) => (await import('sharp')).default({ create: { width: 20, height: 20, channels: 4, background } }).png().toBuffer()
+    const project = async (name: string, body: string, files: Record<string, Buffer>) => {
+      const dir = path.join(tmp, `${name}-src`)
+      await cp(path.join(ROOT, 'test/fixtures/widgets/face.json'), path.join(dir, 'face.json'))
+      for (const [file, data] of Object.entries(files)) await writeFile(path.join(dir, file), data)
+      await writeFile(path.join(dir, 'main.html'), `<!doctype html><html><head><meta charset="utf-8"><style>
+        body { width: 212px; height: 520px; margin: 0; position: relative; overflow: hidden; background: #000; color: #fff; font: 700 40px/1 sans-serif; }
+        img, .t { position: absolute; }
+      </style></head><body>${body}</body></html>`)
+      return dir
+    }
+
+    it('packs GIFs as band animations, in page order among the live parts', async () => {
+      const dir = await project('anim', `
+        <img data-omb-anim data-omb-repeat="once" data-omb-fps="5" src="once.gif" style="left: 10px; top: 300px; width: 40px; height: 40px">
+        <div class="t" style="top: 40px; left: 20px" data-omb="hour" data-omb-as="number">{v:02}</div>
+        <img data-omb-anim src="loop.gif" style="left: 190px; top: 400px; width: 40px; height: 40px">
+      `, { 'once.gif': await gif(4, 100, 0), 'loop.gif': await gif(3, 80, 0) })
+      const result = await buildProject(dir, { id: '712345681', out: path.join(tmp, 'anim'), browser })
+      expect(result.report.errors).toEqual([])
+      expect(result.report.warnings.filter((w) => !w.includes('bundled'))).toEqual(['main animation#1: the animation reaches past the screen edge and is cut there'])
+      const els = result.decoded!.styles[0]!.normal
+      expect(els.map((e) => e.kind)).toEqual(['image', 'animation', 'number', 'animation'])
+      const [once, loop] = els.filter((e) => e.kind === 'animation')
+      if (once?.kind !== 'animation' || loop?.kind !== 'animation') throw new Error('animations missing')
+      // 20×20 frames stretched to the 40×40 box; the loop is cut at the right edge (190 + 40 > 212).
+      expect(once).toMatchObject({ x: 10, y: 300, intervalMs: 200, repeat: 1 })
+      expect(once.frames.map((f) => [f.width, f.height])).toEqual(Array(4).fill([40, 40]))
+      expect(loop).toMatchObject({ x: 190, y: 400, intervalMs: 80, repeat: 0 })
+      expect(loop.frames.map((f) => f.width)).toEqual([22, 22, 22])
+      // Frame order and colours survive (red, green, blue, yellow).
+      const px = (img: RgbaImage) => [...img.rgba.subarray(((img.height >> 1) * img.width + (img.width >> 1)) * 4, ((img.height >> 1) * img.width + (img.width >> 1)) * 4 + 3)]
+      expect(once.frames.map(px).map(([r, g, b]) => [r! > 128, g! > 128, b! > 128])).toEqual([[true, false, false], [false, true, false], [false, false, true], [true, true, false]])
+      // The background doesn't contain the GIF.
+      const bg = els[0]!
+      if (bg.kind !== 'image') throw new Error('no background')
+      expect(bg.image.rgba[((320 * bg.image.width) + 30) * 4]).toBeLessThan(16)
+    })
+
+    it('keeps every Nth frame with data-omb-every, and refuses stills and the always-on screen', async () => {
+      const every = await project('anim-every', `<div class="t" data-omb="hour" data-omb-as="number">{v:02}</div>
+        <img data-omb-anim data-omb-every="2" data-omb-repeat="3" src="a.gif" style="left: 0; top: 200px; width: 20px; height: 20px">`, { 'a.gif': await gif(4, 50, 0) })
+      const r1 = await buildProject(every, { id: '712345682', out: path.join(tmp, 'anim-every'), browser })
+      expect(r1.report.errors).toEqual([])
+      expect(r1.decoded!.styles[0]!.normal.find((e) => e.kind === 'animation')).toMatchObject({ intervalMs: 100, repeat: 3, frames: { length: 2 } })
+
+      const still = await project('anim-still', `<div class="t" data-omb="hour" data-omb-as="number">{v:02}</div>
+        <img data-omb-anim src="still.png" style="left: 0; top: 200px">`, { 'still.png': await sharpFrame('#fff') })
+      const r2 = await buildProject(still, { id: '712345683', out: path.join(tmp, 'anim-still'), browser })
+      expect(r2.report.errors.join('\n')).toMatch(/has one frame/)
+
+      const aod = await project('anim-aod', `<div class="t" data-omb="hour" data-omb-as="number">{v:02}</div>`, { 'a.gif': await gif(2, 100, 0) })
+      await writeFile(path.join(aod, 'aod.html'), `<!doctype html><html><body style="margin:0;width:212px;height:520px;background:#000">
+        <div data-omb="hour" data-omb-as="number" style="color:#fff">{v:02}</div><img data-omb-anim src="a.gif"></body></html>`)
+      const r3 = await buildProject(aod, { id: '712345684', out: path.join(tmp, 'anim-aod'), browser })
+      expect(r3.report.errors.join('\n')).toMatch(/always-on screen can't animate/)
+    })
+  })
+
   it('is deterministic: the same source and ID give the same bytes', async () => {
     const c = CASES[2]!
     const again = await buildProject(path.join(ROOT, c.dir), { id: c.id, out: path.join(tmp, 'again'), browser })

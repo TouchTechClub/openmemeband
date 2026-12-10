@@ -31,6 +31,8 @@ export type Layer =
     kind: 'bar'; name: string; x: number; y: number; source: DataSource; image: RgbaImage; background: RgbaImage
     valueStart: number; valueEnd: number; startX: number; startY: number; endX: number; endY: number; width: number; smooth?: boolean
   }
+  /** A GIF or animated WebP (data-omb-anim): the band plays the frames in place, `repeat` times (0 = forever). */
+  | { kind: 'animation'; name: string; x: number; y: number; frames: RgbaImage[]; intervalMs: number; repeat: number; smooth?: boolean }
   /** A box that opens a band app when tapped. */
   | { kind: 'tap'; name: string; x: number; y: number; width: number; height: number; app: number }
   /** An editable slot: the user picks one option in the band's face editor; the first is the default. */
@@ -73,6 +75,7 @@ html.omb-iso :not([data-omb-active],[data-omb-active] *){visibility:hidden!impor
 html.omb-iso [data-omb-active]{visibility:visible!important}
 html.omb-bg [data-omb],html.omb-bg [data-omb] *,html.omb-bg [data-omb-item],html.omb-bg [data-omb-item] *{visibility:hidden!important}
 html.omb-bg [data-omb-slot],html.omb-bg [data-omb-slot] *{visibility:hidden!important}
+html.omb-bg [data-omb-anim]{visibility:hidden!important}
 html.omb-optbg [data-omb-active] [data-omb],html.omb-optbg [data-omb-active] [data-omb] *{visibility:hidden!important}
 html.omb-fill [data-omb-active] [data-omb-track],html.omb-fill [data-omb-active] [data-omb-track] *{visibility:hidden!important}
 html.omb-track [data-omb-active]{visibility:hidden!important}
@@ -198,6 +201,118 @@ interface LiveInfo {
   nested: boolean
 }
 
+interface AnimInfo {
+  label: string
+  tag: string
+  src: string
+  box: Box
+  objectFit: string
+  objectPosition: string
+  fps: string | null
+  repeat: string | null
+  every: string | null
+  smooth: string | null
+  /** How many data-omb elements come before it in the page; it is drawn between those and the rest. */
+  livesBefore: number
+  nested: boolean
+  effects: string[]
+}
+
+/** The band's image lists hold at most 255 frames. */
+const MAX_ANIM_FRAMES = 255
+
+/** Reads every frame of a GIF or animated WebP at its own size, with the per-frame delays (ms) and loop count. */
+async function readAnimatedImage(file: string): Promise<{ frames: RgbaImage[]; delays: number[]; loop: number }> {
+  const img = sharp(file, { animated: true })
+  const meta = await img.metadata()
+  const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const pages = meta.pages ?? 1
+  const height = meta.pageHeight ?? info.height
+  const size = info.width * height * 4
+  const frames = Array.from({ length: pages }, (_, i) => ({ rgba: new Uint8Array(data.subarray(i * size, (i + 1) * size)), width: info.width, height }))
+  return { frames, delays: meta.delay ?? [], loop: meta.loop ?? 0 }
+}
+
+/** Fits a frame into a w×h box the way CSS object-fit does (fill, contain or cover), centred. */
+async function fitFrame(frame: RgbaImage, width: number, height: number, fit: 'fill' | 'contain' | 'cover'): Promise<RgbaImage> {
+  if (frame.width === width && frame.height === height) return frame
+  const { data } = await sharp(Buffer.from(frame.rgba), { raw: { width: frame.width, height: frame.height, channels: 4 } })
+    .resize({ width, height, fit, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .raw().toBuffer({ resolveWithObject: true })
+  return { rgba: new Uint8Array(data), width, height }
+}
+
+/** Turns one data-omb-anim element into an animation layer: frames fitted to its box and clipped to the screen. */
+async function renderAnimation(projectDir: string, info: AnimInfo, name: string, warnings: string[]): Promise<Layer | null> {
+  if (info.nested) throw new FaceHtmlError(`${name}: data-omb-anim can't sit inside a data-omb element, row or slot`)
+  if (info.tag !== 'IMG') throw new FaceHtmlError(`${name}: put data-omb-anim on an <img> whose src is a GIF or animated WebP`)
+  const url = new URL(info.src || 'about:blank')
+  if (url.origin !== ORIGIN) throw new FaceHtmlError(`${name}: the image must be a file in the project folder`)
+  const root = path.resolve(projectDir)
+  const file = path.resolve(root, '.' + decodeURIComponent(url.pathname))
+  if (!file.startsWith(root + path.sep)) throw new FaceHtmlError(`${name}: the image must be a file in the project folder`)
+  let source: Awaited<ReturnType<typeof readAnimatedImage>>
+  try {
+    source = await readAnimatedImage(file)
+  } catch (error) {
+    throw new FaceHtmlError(`${name}: couldn't read ${path.relative(root, file)} (${(error as Error).message.split('\n')[0]}); use a GIF or animated WebP`)
+  }
+  if (source.frames.length < 2) throw new FaceHtmlError(`${name}: ${path.relative(root, file)} has one frame; use a plain <img> for a still picture`)
+  if (info.effects.length) warnings.push(`${name}: it or a wrapper sets ${info.effects.join(', ')}, which the band won't apply to the animation's frames`)
+
+  const every = info.every === null ? 1 : Number(info.every)
+  if (!Number.isInteger(every) || every < 1) throw new FaceHtmlError(`${name}: data-omb-every must be a whole number of 1 or more (2 keeps every second frame)`)
+  // Browsers play GIF delays under 20 ms as 100 ms; the band would play them at the written speed.
+  const delays = source.frames.map((_, i) => { const d = source.delays[i] ?? 100; return d < 20 ? 100 : d })
+  let interval: number
+  if (info.fps !== null) {
+    const fps = Number(info.fps)
+    if (!Number.isFinite(fps) || fps <= 0 || fps > 60) throw new FaceHtmlError(`${name}: data-omb-fps must be a number above 0, at most 60`)
+    interval = Math.round(1000 / fps)
+  } else {
+    const sorted = [...delays].sort((a, b) => a - b)
+    interval = sorted[Math.floor(sorted.length / 2)]!
+    if (sorted[0] !== sorted.at(-1)) {
+      warnings.push(`${name}: its frames last ${sorted[0]}–${sorted.at(-1)} ms, but the band shows every frame for the same time; using ${interval} ms (set data-omb-fps to choose)`)
+    }
+  }
+  interval *= every
+
+  let repeat: number
+  const r = info.repeat?.trim().toLowerCase()
+  if (r === undefined || r === '') repeat = Math.min(source.loop, 0xffff)
+  else if (r === 'loop') repeat = 0
+  else if (r === 'once') repeat = 1
+  else if (/^\d+$/.test(r) && Number(r) >= 1 && Number(r) <= 0xffff) repeat = Number(r)
+  else throw new FaceHtmlError(`${name}: data-omb-repeat must be "loop", "once" or a number of plays`)
+
+  const kept = source.frames.filter((_, i) => i % every === 0)
+  if (kept.length > MAX_ANIM_FRAMES) {
+    throw new FaceHtmlError(`${name}: ${kept.length} frames; the band allows ${MAX_ANIM_FRAMES}. Keep fewer with data-omb-every="${Math.ceil(kept.length / MAX_ANIM_FRAMES)}"`)
+  }
+
+  const box = { l: Math.round(info.box.l), t: Math.round(info.box.t), r: Math.round(info.box.r), b: Math.round(info.box.b) }
+  const width = box.r - box.l
+  const height = box.b - box.t
+  if (width < 1 || height < 1) throw new FaceHtmlError(`${name}: the image has no size`)
+  const fits = { fill: 'fill', contain: 'contain', cover: 'cover', 'scale-down': 'contain', none: 'contain' } as const
+  const fit = fits[info.objectFit as keyof typeof fits] ?? 'fill'
+  if (info.objectFit === 'none' || info.objectFit === 'scale-down') warnings.push(`${name}: object-fit "${info.objectFit}" is drawn as "contain"`)
+  if (info.objectFit !== 'fill' && info.objectPosition !== '50% 50%') warnings.push(`${name}: object-position is ignored; the frames are centred in the box`)
+  const clip = { l: Math.max(0, box.l), t: Math.max(0, box.t), r: Math.min(212, box.r), b: Math.min(520, box.b) }
+  if (clip.r <= clip.l || clip.b <= clip.t) {
+    warnings.push(`${name}: the animation is off screen; skipped`)
+    return null
+  }
+  if (clip.l !== box.l || clip.t !== box.t || clip.r !== box.r || clip.b !== box.b) warnings.push(`${name}: the animation reaches past the screen edge and is cut there`)
+  const frames: RgbaImage[] = []
+  for (const frame of kept) {
+    const fitted = await fitFrame(frame, width, height, fit)
+    frames.push(crop(fitted, { l: clip.l - box.l, t: clip.t - box.t, r: clip.r - box.l, b: clip.b - box.t }))
+  }
+  return { kind: 'animation', name, x: clip.l, y: clip.t, frames, intervalMs: Math.min(interval, 0xffff), repeat, smooth: smoothFlag(info.smooth) }
+}
+
 /** Loads one HTML file of the project with the given style's CSS variables and returns its layers. */
 export async function renderScreen(page: Page, projectDir: string, htmlFile: string, vars: Record<string, string>, label: string): Promise<Screen> {
   const warnings: string[] = []
@@ -314,6 +429,33 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     }
   }))
 
+  const anims: AnimInfo[] = await page.evaluate(() => {
+    const lives = [...document.querySelectorAll('[data-omb]')]
+    return [...document.querySelectorAll<HTMLElement>('[data-omb-anim]')].map((el, index) => {
+      const cs = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+      const px = (v: string) => Number.parseFloat(v) || 0
+      const effects: string[] = []
+      for (let e: HTMLElement | null = el; e && e !== document.body; e = e.parentElement) {
+        const s = getComputedStyle(e)
+        if (s.transform !== 'none') effects.push('transform')
+        if (Number(s.opacity) < 1) effects.push('opacity')
+        if (s.filter !== 'none') effects.push('filter')
+        if (s.maskImage && s.maskImage !== 'none') effects.push('mask')
+        if (e === el && s.borderRadius !== '0px') effects.push('border-radius')
+      }
+      return {
+        label: el.id || el.getAttribute('data-omb-name') || `animation#${index}`, tag: el.tagName, src: (el as HTMLImageElement).currentSrc || (el as HTMLImageElement).src || '',
+        box: { l: r.left + px(cs.borderLeftWidth) + px(cs.paddingLeft), t: r.top + px(cs.borderTopWidth) + px(cs.paddingTop), r: r.right - px(cs.borderRightWidth) - px(cs.paddingRight), b: r.bottom - px(cs.borderBottomWidth) - px(cs.paddingBottom) },
+        objectFit: cs.objectFit, objectPosition: cs.objectPosition,
+        fps: el.getAttribute('data-omb-fps'), repeat: el.getAttribute('data-omb-repeat'), every: el.getAttribute('data-omb-every'), smooth: el.getAttribute('data-omb-smooth'),
+        livesBefore: lives.filter((l) => l.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).length,
+        nested: el.hasAttribute('data-omb') || !!el.parentElement?.closest('[data-omb],[data-omb-row],[data-omb-slot]'),
+        effects: [...new Set(effects)],
+      }
+    })
+  })
+
   const shot = async (iso: boolean): Promise<RgbaImage> => pngToRgba(await page.screenshot({ clip: { x: 0, y: 0, width: 212, height: 520 }, omitBackground: iso, animations: 'disabled', caret: 'hide' }))
 
   // Lay the page out with sample values (not the raw {v} text), so static parts placed next to live ones (an icon
@@ -421,7 +563,15 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     await page.evaluate((i) => document.querySelector(`[data-omb-index="${i}"]`)!.removeAttribute('data-omb-active'), live.index)
     return out
   }
+  // Animations are drawn in page order among the live parts: above those before them, below those after.
+  const animLayers: { at: number; layer: Layer }[] = []
+  for (const anim of anims) {
+    const layer = await renderAnimation(projectDir, anim, `${label} ${anim.label}`, warnings)
+    if (layer) animLayers.push({ at: anim.livesBefore, layer })
+  }
+  const animsAt = (i: number) => { for (const a of animLayers) if (a.at === i) layers.push(a.layer) }
   for (const live of lives) {
+    animsAt(live.index)
     if (live.slot !== null) continue
     const out = await renderLive(live)
     if (live.row !== null) {
@@ -430,6 +580,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
       layers.push(...out)
     }
   }
+  animsAt(lives.length)
   for (const row of rows) {
     const name = `${label} ${row.label}`
     if (row.nested) throw new FaceHtmlError(`${name}: a data-omb-row can't sit inside another row or a data-omb element`)

@@ -63,6 +63,7 @@ Each style in `face.json` is a set of CSS custom properties applied to `:root`, 
 | `data-omb-row` | On a `display:flex` row: the band lays out its direct children (live numbers or frames, and static spans), so `82%` stays together when the value becomes `9`. `justify-content` start, center or end; `gap` for spacing. Wrap loose text in a `<span>` |
 | `data-omb-slot` + `data-omb-option="<name>"` | An editable slot the wearer fills from the band's face editor (hold the face, Edit). Each direct child is an option, drawn to fill the slot; the first is the default. Options can hold static art and live elements (no rows) and carry `data-omb-tap`. Use it when the user wants to choose what a spot shows. Give a round slot `border-radius:50%` so the edit frame is round, and keep options inside the box. Works on a Band 10 (checked 2026-12-09) |
 | `data-omb-tap="<app>"` | Tapping the element's box opens a band app: `heartRate`, `stress`, `activities`, `weather`, `alarm`, `stopwatch`, `countdown`, `worldClock`, `calendar`, `music`, `findPhone`, `settings`. At least 40×40 px |
+| `<img data-omb-anim src="x.gif">` | A GIF or animated WebP the band plays in place, fitted to the img's box. `data-omb-repeat="loop\|once\|N"` (default: the file's loop), `data-omb-fps` (default: the file's delay), `data-omb-every="2"` (keep every 2nd frame, half the size). Drawn in page order among the live parts, above the static art. Not in aod.html, rows, slots or live elements. Not yet checked on a band: say so |
 
 Templates: `{v}`, `{v:02}`, `{(v+1)%60:02}`, `{v|wkd}` (Tue), `{v|weekday}` (Tuesday), `{v|mon}` (Jul), `{v|month}` (July), `{v|ampm}`, `{v|h12}`. Inside a live element, CSS gets `var(--v)` and `[data-v="…"]` for each value, so bars and rings can be drawn with `calc(… * var(--v))`.
 
@@ -141,7 +142,8 @@ Reach for Lua only when HTML can't do it: a game, physics, a drawing that follow
 
 - **Size: aim for under 1.5 MB, and treat 2 MB as the ceiling.** The band's face storage is small and users keep several faces. The build warns above 2 MB and refuses above 6 MB. Check the size in the report every build, and tell the user if you trade detail for size.
 - **8 styles** at most. Each style repeats every image, so styles multiply the size.
-- **255 frames** at most per live element.
+- **255 frames** at most per live element or animation.
+- **Animations cost one picture of their box per frame**, even compressed: 60 full-screen frames are about 2 MB. Keep the box tight around what moves, use few frames (8–12 fps is plenty), and reach for `data-omb-every="2"` before cutting detail elsewhere.
 - **Colours:** parts are reduced to 64 colours and full-screen layers to 256 (dithered). Smooth gradients are dithered for the 16-bit display automatically.
 - **Always-on:** keep it mostly black (under 30% lit) and use numbers rather than frames. Dim colours only.
 - `hour` follows the band's 12/24 h setting. In 12 h mode it gives 1–12, so don't build a 24 h-only design that breaks at 7 PM. The sheet shows both modes.

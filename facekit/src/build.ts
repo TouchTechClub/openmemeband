@@ -159,6 +159,15 @@ async function packScreen(layers: Layer[], prefix: string, luaScript?: string): 
         draw: { kind: 'list', x: layer.x, y: layer.y, source: layer.source.name, values: layer.values, frames },
       }
     }
+    if (layer.kind === 'animation') {
+      // Every frame is kept, even one identical to the one before: each one is a beat of the timing.
+      const smooth = layer.smooth ?? (await reduceForBand(layer.frames[Math.floor(layer.frames.length / 2)]!, 'part')).smooth
+      const frames = await Promise.all(layer.frames.map(async (f) => (await reduceForBand(f, isFullScreen(f) ? 'full' : 'part', { smooth })).image))
+      return {
+        element: { type: 'animation', x: layer.x, y: layer.y, imageList: frames.map(named), animInterval: layer.intervalMs, animRepeat: layer.repeat },
+        draw: { kind: 'animation', x: layer.x, y: layer.y, frames, intervalMs: layer.intervalMs, repeat: layer.repeat },
+      }
+    }
     const smooth = layer.smooth ?? (await reduceForBand(layer.glyphs[8]!, 'part')).smooth
     const glyphs = await Promise.all(layer.glyphs.map(async (g) => (await reduceForBand(g, 'part', { smooth })).image))
     const names = glyphs.map(named)
@@ -271,6 +280,7 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
       if (project.aod) {
         const screen = await renderScreen(page, project.dir, project.aod, style.vars, styles.length > 1 ? `${style.name}/aod` : 'aod')
         report.warnings.push(...screen.warnings)
+        if (screen.layers.some((l) => l.kind === 'animation')) throw new Error('aod.html: the always-on screen can\'t animate; use a still picture there')
         if (si === 0 && screen.litShare > AOD_LIT_WARN) report.warnings.push(`The always-on screen lights ${(screen.litShare * 100).toFixed(0)}% of the display; keep it mostly black (under ${AOD_LIT_WARN * 100}%) to save battery and avoid burn-in`)
         aod = await packScreen(screen.layers, `s${si}a`)
       } else if (styles.length > 1 || main.layers.some((l) => l.kind === 'slot')) {

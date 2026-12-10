@@ -23,6 +23,7 @@ export async function previewHtml(face: DecodedFace): Promise<string> {
   }
   const encodeOne = async (el: DrawElement): Promise<Record<string, unknown>> => {
     if (el.kind === 'image') return { k: 'i', x: el.x, y: el.y, img: await ref(el.image) }
+    if (el.kind === 'animation') return { k: 'm', x: el.x, y: el.y, imgs: await Promise.all(el.frames.map(ref)), iv: Math.max(1, el.intervalMs), rep: el.repeat }
     if (el.kind === 'list') return { k: 'l', x: el.x, y: el.y, src: el.source, values: el.values, imgs: await Promise.all(el.frames.map(ref)) }
     if (el.kind === 'hand') {
       return {
@@ -105,6 +106,7 @@ select,input[type=datetime-local]{width:100%;background:#0d0e10;color:var(--text
 <div id="sliders"></div>
 <label class="row"><span>Weather</span><select id="weather"></select></label>
 <label class="row" id="slotrow" hidden><span>Slots show</span><select id="slot"></select></label>
+<div class="chips" id="replay" hidden><button>Replay animation</button></div>
 <label class="row"><span>Zoom</span><select id="zoom"><option value="1">1×</option><option value="2">2×</option></select></label>
 <div class="muted">Drawn from the built face file with the band's own rules: frames pick the exact value or the closest lower one; numbers use the packed digit images.</div>
 </div>
@@ -117,7 +119,7 @@ let style = 0;
 const SL = [['battery','Battery',0,100],['steps','Steps',0,99999],['calories','Calories',0,9999],['heartRate','Heart rate',0,220],['sleepHours','Hours slept',0,14],['temperature','Temperature',-40,50],['stress','Stress',0,100]];
 const $ = (id) => document.getElementById(id);
 $('title').textContent = D.name; $('sub').textContent = 'ID ' + D.id + ' · ' + D.styles.length + (D.styles.length > 1 ? ' styles' : ' style');
-D.styles.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { style = i; draw(); }; $('styles').appendChild(b); });
+D.styles.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { style = i; animStart = performance.now(); draw(); }; $('styles').appendChild(b); });
 if (!D.styles.some((s) => s.aod)) $('screen').disabled = true;
 for (const [k, label, min, max] of SL) {
   const l = document.createElement('label'); l.innerHTML = '<span>' + label + '</span><input type="range" min="' + min + '" max="' + max + '"><span class="out"></span>';
@@ -157,17 +159,24 @@ function share(e) { return e.v1 === e.v0 ? 0 : Math.min(1, Math.max(0, (value(e.
 function digitsOf(e) { return [...fmt(value(e.src), e.digits, e.zero)].map((ch) => imgs[e.imgs[ch === '-' ? 10 : Number(ch)]]); }
 function widthOf(e) {
   if (e.k === 'i' || e.k === 'h' || e.k === 'a' || e.k === 'b') return imgs[e.img].width;
+  if (e.k === 'm') return imgs[e.imgs[0]].width;
   if (e.k === 'l') return imgs[e.imgs[pick(e.values, value(e.src))]].width;
   if (e.k === 'g') return e.w;
   const g = digitsOf(e); return g.reduce((t, i) => t + i.width, 0) + Math.max(0, g.length - 1) * e.spacing + (e.unit !== null ? imgs[e.unit].width : 0);
 }
 function heightOf(e) {
-  if (e.k === 'l' || e.k === 'n') return imgs[e.imgs[0]].height;
+  if (e.k === 'l' || e.k === 'n' || e.k === 'm') return imgs[e.imgs[0]].height;
   if (e.k === 'g') return e.h;
   return imgs[e.img].height;
 }
+let animStart = performance.now();
+function animFrame(e) {
+  const n = e.imgs.length, step = Math.floor((performance.now() - animStart) / e.iv);
+  return e.rep > 0 && step >= n * e.rep ? n - 1 : step % n;
+}
 function drawEl(c, e) {
   if (e.k === 'i') c.drawImage(imgs[e.img], e.x, e.y);
+  else if (e.k === 'm') c.drawImage(imgs[e.imgs[animFrame(e)]], e.x, e.y);
   else if (e.k === 'l') c.drawImage(imgs[e.imgs[pick(e.values, value(e.src))]], e.x, e.y);
   else if (e.k === 'h') {
     const d = new Date(sim.time);
@@ -208,5 +217,14 @@ function draw() {
   const s = D.styles[style]; const els = $('screen').value === 'aod' && s.aod ? s.aod : s.normal;
   for (const e of els) drawEl(c, e);
 }
-Promise.all(imgs.map((i) => i.decode().catch(() => {}))).then(draw);
+const hasAnim = D.styles.some((s) => [...s.normal, ...(s.aod || [])].some((e) => e.k === 'm'));
+if (hasAnim) {
+  $('replay').hidden = false;
+  $('replay').onclick = () => { animStart = performance.now(); };
+  $('c').onclick = () => { animStart = performance.now(); };
+}
+Promise.all(imgs.map((i) => i.decode().catch(() => {}))).then(() => {
+  draw();
+  if (hasAnim) { const tick = () => { draw(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+});
 </script></body></html>`

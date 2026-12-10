@@ -50,6 +50,12 @@ export async function unpackFace(file: string, outDir: string): Promise<{ styles
       }
     }
     if (el.kind === 'image') return { kind: 'image', x: el.x, y: el.y, image: await save(el.image, `${base}.png`) }
+    if (el.kind === 'animation') {
+      return {
+        kind: 'animation', x: el.x, y: el.y, intervalMs: el.intervalMs, repeat: el.repeat,
+        frames: await Promise.all(el.frames.map((f, j) => save(f, `${base}/${String(j).padStart(3, '0')}.png`))),
+      }
+    }
     if (el.kind === 'list') {
       return { kind: 'list', x: el.x, y: el.y, source: el.source, values: el.values, frames: await Promise.all(el.frames.map((f, j) => save(f, `${base}/${el.values[j]}.png`))) }
     }

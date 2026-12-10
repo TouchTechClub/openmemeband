@@ -125,7 +125,10 @@ function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], file
     if (refType === 4) {
       const anim = defs.get(`4:${refIndex}`)
       const frames = anim ? list(readU24LE(buf, anim.offset)) : undefined
-      return frames?.[0] ? { kind: 'image', x, y, image: frames[0] } : null
+      if (!anim || !frames?.length) warnings.push(`animation ${refIndex} is missing`)
+      return anim && frames?.length
+        ? { kind: 'animation', x, y, frames, intervalMs: readU16LE(buf, anim.offset + 6), repeat: readU16LE(buf, anim.offset + 8) }
+        : null
     }
     if (refType === 8) {
       const d = defs.get(`8:${refIndex}`)

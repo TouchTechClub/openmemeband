@@ -88,6 +88,7 @@ Put `data-omb="<source>"` on an element to make its whole subtree live. Inside i
 | `data-omb-grow="right\|left\|up\|down"` | bar | Which way the bar grows. Default `right` |
 | `data-omb-row` | a flex container | A row the band lays out, so items move up against a number as it changes width. See *Rows* below |
 | `data-omb-tap="<app>"` | any element | Tapping the element's box opens a band app. See *Tap areas* below |
+| `data-omb-anim` | an `<img>` of a GIF or animated WebP | The band plays it as a frame animation. See *Animations* below |
 | `data-omb-slot` | a sized box | An editable slot: the wearer picks what it shows in the band's face editor. See *Editable slots* below |
 | `data-omb-option="<name>"` | direct child of a slot | One choice for the slot, named in the face editor. The first is the default. Can carry `data-omb-tap` |
 | `data-omb-values="…"` | frames | Which values get a frame: `0..59`, `0..100/10` (step 10), or `0,1,2,5`. Default: the source's whole range (weather: its code list). At most 255 frames |
@@ -161,6 +162,24 @@ Each direct child is one item: a live number or frame list, or a static element 
 - `sheet.png` and `facekit preview` show every option.
 - A face with a slot is always packed in the multi-style layout, since the band only offers its face editor for those.
 - Slots work on a Band 10 (checked 2026-12-09).
+
+**Animations.** `<img data-omb-anim src="cat.gif">` plays a GIF or animated WebP on the band. Size and place the `<img>` like any other; Facekit fits every frame to its box (`object-fit` fill, contain or cover, centred) and cuts it at the screen edge.
+
+```html
+<img data-omb-anim data-omb-repeat="once" src="assets/cat.gif" style="position:absolute;left:0;top:220px;width:212px;height:300px">
+```
+
+| Attribute | Meaning |
+|---|---|
+| `data-omb-repeat="loop\|once\|N"` | Play forever, once, or N times. Default: the file's own loop count (usually forever) |
+| `data-omb-fps="12"` | Frames per second (at most 60). Default: the file's frame delay. The band shows every frame for the same time, so frames with different delays get their median |
+| `data-omb-every="2"` | Keep every second (third, …) frame and play each one longer. Halves (thirds) the size |
+
+- The animation is drawn in page order among the live parts: above `data-omb` elements before it and below those after it. Everything static, wherever it is in the page, goes in the background underneath.
+- Frames are reduced like any other part (64 colours, or 256 for smooth art), cropped to what they draw and compressed. Each frame still costs a picture of its box: 60 full-screen frames come to about 2 MB, so prefer a small box, few frames and `data-omb-every`.
+- At most 255 frames. Not on the always-on screen, and not inside a live element, row or slot. Transforms, opacity, filters and rounded corners on it or a wrapper aren't applied to the frames (the build warns).
+- Previews show the first frame; `preview.html` plays it (click the face to replay).
+- The band plays animations in official faces (the same record Facekit writes). Facekit-built ones haven't been checked on a band yet.
 
 **Numbers or frames?** Numbers are small and handle any value, but each digit is a separate image, so per-digit spacing comes from the font's widest digit. Frames can be anything (styled whole strings, icons, bars, rings, or a `{v:02}` time that keeps its kerning), and they cost one image per value. Big time digits look best as frames, with `hour` taking 24 frames and `minute` 60. Use numbers for steps, calories and the always-on screen.
 
@@ -263,7 +282,7 @@ Set `bg_opa`, `border_width` and `pad_all` on every object: LVGL's defaults draw
 | Screen | 212×520, pill-shaped (corner radius 106) |
 | Face file | 6 MB at most. Above about 4.5 MB is untested |
 | Styles | 8 at most, all in one file |
-| Frames per live element | 255 at most |
+| Frames per live element or animation | 255 at most |
 | Colours | Facekit reduces parts to 64 colours and full-screen layers to 256 dithered colours. Smooth gradients are dithered for the 16-bit display first |
 | Always-on | Keep it mostly black (under 30% lit). Numbers rather than frames keep it small |
 
