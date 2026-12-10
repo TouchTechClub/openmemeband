@@ -1,0 +1,96 @@
+package club.touchtech.openmemeband.ui.band
+
+import android.app.Application
+import androidx.lifecycle.viewModelScope
+import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.communityStore
+import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.features.CommunityStore
+import club.touchtech.openmemeband.features.FileJob
+import club.touchtech.openmemeband.protocol.features.FaceStore
+import club.touchtech.openmemeband.protocol.mifitness.Json
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+
+/** An `omb:install` event for the store page. */
+data class StoreInstallEvent(val versionId: String, val state: String, val progress: Float? = null, val error: String? = null) {
+    fun json(): String = JSONObject().put("versionId", versionId).put("state", state).apply {
+        progress?.let { put("progress", it.toDouble()) }
+        error?.let { put("error", it) }
+    }.toString()
+}
+
+/** What the store page may know about the band, and the installs it asks for. */
+class StoreViewModel(application: Application) : BandScreenViewModel(application) {
+    private val store = application.communityStore
+
+    val enabled: StateFlow<Boolean> = store.enabled
+    val deviceId: String get() = store.deviceId
+    val connected: Boolean get() = link.value is LinkState.Connected
+    val bandIds: List<String> get() = hub.files.faces.value?.map { it.id }.orEmpty()
+
+    private val linked = link.map { it is LinkState.Connected }.distinctUntilChanged()
+
+    /** Emits when the connection or the faces on the band change. */
+    val bandChanges: Flow<Unit> = combine(linked, hub.files.faces) { _, _ -> }.drop(1)
+
+    private val _installs = MutableSharedFlow<StoreInstallEvent>(extraBufferCapacity = 16)
+    val installs: SharedFlow<StoreInstallEvent> = _installs
+
+    private var installing: String? = null
+
+    init {
+        viewModelScope.launch {
+            linked.collect { if (it && hub.files.faces.value == null) hub.files.refresh() }
+        }
+        viewModelScope.launch { hub.files.job.collect(::track) }
+    }
+
+    fun setEnabled(on: Boolean) = store.setEnabled(on)
+
+    /** Installs the face the page asked for; [json] is its `InstallRequest`. Call on the main thread. */
+    fun install(json: String) {
+        val request = FaceStore.parseInstall(json, CommunityStore.HOST)
+        if (request == null) {
+            LogBook.w("Store: ignored an install request that didn't check out")
+            (Json.obj(json)?.get("versionId") as? String)?.let { _installs.tryEmit(StoreInstallEvent(it, FAILED, error = "This face can't be installed")) }
+            return
+        }
+        hub.files.clearResult()
+        if (hub.files.busy) {
+            _installs.tryEmit(StoreInstallEvent(request.versionId, FAILED, error = getApplication<Application>().getString(R.string.store_busy)))
+            return
+        }
+        installing = request.versionId
+        hub.files.installStoreFace(request.previousBandIds) { progress -> store.download(request, progress) }
+        track(hub.files.job.value)
+    }
+
+    private fun track(job: FileJob) {
+        val versionId = installing ?: return
+        val event = when (job) {
+            FileJob.Idle -> return
+            is FileJob.Working -> StoreInstallEvent(versionId, if (job.step == FileJob.DOWNLOADING) "downloading" else "sending", job.progress)
+            is FileJob.Done -> StoreInstallEvent(versionId, "done")
+            is FileJob.Failed -> StoreInstallEvent(versionId, FAILED, error = job.message)
+        }
+        _installs.tryEmit(event)
+        if (job is FileJob.Done || job is FileJob.Failed) {
+            installing = null
+            hub.files.clearResult()
+        }
+    }
+
+    private companion object {
+        const val FAILED = "failed"
+    }
+}

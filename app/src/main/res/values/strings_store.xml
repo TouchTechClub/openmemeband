@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Community faces: the face store (docs/community-store.md). -->
     <string name="store_title">Community faces</string>
     <string name="store_row_sub">Faces other people made, ready to install</string>
     <string name="store_row_off">Off · Turn on to browse</string>
@@ -8,59 +7,20 @@
 
     <string name="store_optin_eyebrow">Community faces</string>
     <string name="store_optin_title">Browse faces other people made</string>
-    <string name="store_optin_body">Turning this on loads the catalogue and face previews from store.omb.touchtech.club.</string>
+    <string name="store_optin_body">Turning this on opens the store website, store.omb.touchtech.club, inside the app.</string>
     <string name="store_optin_reason_previews">See every face and its colour styles before you install</string>
     <string name="store_optin_reason_install">Install with one tap. Each file is checked before it goes to the band</string>
-    <string name="store_optin_reason_update">Get new versions of faces you installed</string>
-    <string name="store_optin_privacy">Nothing about you or your band is sent. Turn it off any time in Settings.</string>
+    <string name="store_optin_reason_update">Spot new versions of faces you installed</string>
+    <string name="store_optin_privacy">The store sees which watch faces are on your band and a random ID for this phone, used to count installs and likes. No account, name or health data is sent. Turn it off any time in Settings.</string>
     <string name="store_optin_allow">Turn on</string>
     <string name="store_optin_later">Not now</string>
 
-    <string name="store_search">Search faces</string>
-    <string name="store_all">All</string>
-    <string name="store_loading">Loading faces…</string>
     <string name="store_failed_title">Couldn’t reach the store</string>
     <string name="store_failed_sub">Check your internet connection and try again.</string>
-    <string name="store_offline_note">Couldn’t refresh. Showing the faces from last time.</string>
     <string name="store_retry">Try again</string>
-    <string name="store_empty">No faces yet.</string>
-    <string name="store_no_match">No face matches that.</string>
-    <string name="store_refresh">Refresh</string>
-    <string name="store_checked_note">Faces are checked automatically, and by a person when needed. Report anything that shouldn’t be here.</string>
-
-    <string name="store_badge_installed">On band</string>
-    <string name="store_badge_update">Update</string>
-    <string name="store_gone">This face isn’t in the store any more.</string>
-    <string name="store_by">by %1$s</string>
-    <string name="store_aod">Always-on display</string>
-    <string name="store_page_of">%1$d of %2$d</string>
-    <string name="store_install">Install</string>
-    <string name="store_update">Update</string>
-    <string name="store_installed">On your band</string>
-    <string name="store_connect_first">Connect your band to install.</string>
-    <string name="store_update_note">Updating replaces the version on your band.</string>
-    <string name="store_fact_version">Version</string>
-    <string name="store_fact_styles">Styles</string>
-    <string name="store_fact_licence">Licence</string>
-    <string name="store_size_mb">%1$.1f MB</string>
-    <string name="store_size_kb">%1$d KB</string>
-
-    <string name="store_report">Report this face</string>
-    <string name="store_report_title">Report this face</string>
-    <string name="store_report_body">Tell us what’s wrong. The report only names the face, the reason and your note.</string>
-    <string name="store_report_nsfw">Sexual or nude content</string>
-    <string name="store_report_hate">Hate, slurs or racist content</string>
-    <string name="store_report_violence">Violence or gore</string>
-    <string name="store_report_ip_brand">Uses someone else’s characters, brand or logo</string>
-    <string name="store_report_spam">Spam or advertising</string>
-    <string name="store_report_broken">Doesn’t work or looks broken on the band</string>
-    <string name="store_report_other">Something else</string>
-    <string name="store_report_note">Note (optional)</string>
-    <string name="store_report_send">Send report</string>
-    <string name="store_report_sent">Report sent. Thanks.</string>
-    <string name="store_report_failed">Couldn’t send the report. Try again later.</string>
+    <string name="store_busy">The band is busy with another file. Try again when it’s done.</string>
 
     <string name="store_settings_section">Community faces</string>
     <string name="store_settings_title">Community faces</string>
-    <string name="store_settings_sub">Load the face catalogue and previews from store.omb.touchtech.club</string>
+    <string name="store_settings_sub">Open the face store from store.omb.touchtech.club in the app</string>
 </resources>

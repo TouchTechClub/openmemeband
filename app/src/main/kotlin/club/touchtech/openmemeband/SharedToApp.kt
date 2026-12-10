@@ -3,6 +3,7 @@ package club.touchtech.openmemeband
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import club.touchtech.openmemeband.features.CommunityStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +17,7 @@ sealed interface Shared {
 /**
  * Holds what was shared until the QR codes screen takes it. MainActivity puts it here, AppShell
  * opens the screen, and the screen consumes it. A watch face file opened or shared from another
- * app waits in [faceFile] for Faces & apps instead.
+ * app waits in [faceFile] for Faces & apps instead, and a store link's path in [storeLink] for the store.
  */
 object SharedToApp {
     private val _pending = MutableStateFlow<Shared?>(null)
@@ -25,9 +26,12 @@ object SharedToApp {
     private val _faceFile = MutableStateFlow<Uri?>(null)
     val faceFile: StateFlow<Uri?> = _faceFile.asStateFlow()
 
+    private val _storeLink = MutableStateFlow<String?>(null)
+    val storeLink: StateFlow<String?> = _storeLink.asStateFlow()
+
     /** Reads a share or open intent; false when [intent] isn't one. */
     fun take(intent: Intent?): Boolean {
-        if (takeFaceFile(intent)) return true
+        if (takeStoreLink(intent) || takeFaceFile(intent)) return true
         if (intent?.action != Intent.ACTION_SEND) return false
         val type = intent.type.orEmpty()
         val shared = when {
@@ -42,6 +46,15 @@ object SharedToApp {
     fun consume(): Shared? = _pending.value.also { _pending.value = null }
 
     fun consumeFaceFile(): Uri? = _faceFile.value.also { _faceFile.value = null }
+
+    fun consumeStoreLink(): String? = _storeLink.value.also { _storeLink.value = null }
+
+    private fun takeStoreLink(intent: Intent?): Boolean {
+        val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return false
+        if (uri.scheme != "https" || uri.host != CommunityStore.HOST) return false
+        _storeLink.value = uri.encodedPath.orEmpty().ifEmpty { "/" } + uri.encodedQuery?.let { "?$it" }.orEmpty()
+        return true
+    }
 
     /** A .face/.bin opened with, or shared to, "Install on band" (any binary file; Faces & apps checks it). */
     private fun takeFaceFile(intent: Intent?): Boolean {

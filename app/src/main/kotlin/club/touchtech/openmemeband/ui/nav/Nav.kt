@@ -44,8 +44,7 @@ sealed interface Route {
     data object Tasks : Route
     data object WorldClocks : Route
     data object FacesApps : Route
-    data object Community : Route
-    data class CommunityFace(val slug: String) : Route
+    data class Store(val path: String = "/") : Route
     data object Navigation : Route
     data object QrCodes : Route
     data object DisplayLock : Route

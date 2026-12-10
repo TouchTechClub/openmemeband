@@ -226,7 +226,7 @@ private fun AddCitySheet(cities: List<City>, onAdd: (City) -> Unit, onDismiss: (
 }
 
 @Composable
-internal fun SearchField(value: String, placeholder: String = stringResource(R.string.band_search_city), onValue: (String) -> Unit) {
+private fun SearchField(value: String, onValue: (String) -> Unit) {
     val c = Omb.colors
     val label = stringResource(R.string.wc_search)
     Row(
@@ -236,7 +236,7 @@ internal fun SearchField(value: String, placeholder: String = stringResource(R.s
     ) {
         Icon(painterResource(R.drawable.ic_search), null, Modifier.size(24.dp), tint = c.text)
         Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(placeholder, style = Omb.text.body.copy(fontSize = 17.sp), color = c.textSecondary)
+            if (value.isEmpty()) Text(stringResource(R.string.band_search_city), style = Omb.text.body.copy(fontSize = 17.sp), color = c.textSecondary)
             BasicTextField(
                 state = rememberHoistedTextFieldState(value, onValue),
                 lineLimits = TextFieldLineLimits.SingleLine,

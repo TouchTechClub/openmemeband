@@ -1,14 +1,14 @@
 # Community face store
 
-Anyone can make a Band 10 watch face with their own AI agent, check an exact preview, install it, and optionally publish it to a store that OpenMemeBand can browse and install from. Faces come first. Band apps (`.rpk`) come later, using the same index.
+Anyone can make a Band 10 watch face with their own AI agent, check an exact preview, install it, and optionally publish it to the community store, a website that OpenMemeBand opens to browse and install faces. Faces come first. Band apps (`.rpk`) come later.
 
 ## Parts
 
 | Part | Where | Job |
 |---|---|---|
 | **Facekit** | `facekit/` | Node 22 CLI and library. It turns an HTML/CSS face design into a `.face` file, renders previews from the built file, and publishes to the store. It ships an agent skill (`facekit/skill/SKILL.md`) |
-| **Store** | `https://store.omb.touchtech.club` (its backend is a separate, private repo) | Publisher tokens, submissions, moderation, the public index and downloads |
-| **App** | `app/` | Band → Faces & apps → Community: browse, preview, install, update, report |
+| **Store** | `https://store.omb.touchtech.club` (a separate, private repo) | The store website and its API: browsing, publisher accounts and tokens, submissions, moderation, downloads, counts |
+| **App** | `app/` | Shows the store website in a WebView and installs faces on the band through a small JavaScript bridge (§5) |
 
 No binary uploaded by a stranger ever reaches a band. The store only serves faces that the builder made from source.
 
@@ -81,59 +81,76 @@ The store never serves an uploaded binary. It rebuilds every submitted source pr
 
 ## 4. Store API
 
-Base: `https://store.omb.touchtech.club`. JSON in and out. Errors are `{ "error": "<code>", "message": "…" }`. Publisher calls send `Authorization: Bearer omb_pub_…`.
+Base: `https://store.omb.touchtech.club`. JSON in and out. Errors are `{ "error": "<code>", "message": "…" }`.
+
+**Who's calling.** Browsing needs nothing. Publishing sends `Authorization: Bearer omb_pub_…`, or nothing for an anonymous first publish. The store website signs publishers in with a session cookie (GitHub or Google). The app's store screen adds `x-omb-device: <random ID>` (§6) to the calls that count installs and likes.
+
+### Browsing
+
+| Method & path | Purpose |
+|---|---|
+| `GET /v1/config` | Which sign-in providers the store offers |
+| `GET /v1/faces?q&tag&sort&purity&publisher&featured&page&limit` | Listed faces, 24 a page by default (max 60). `sort`: `popular` (default), `new`, `likes`, `installs`. `purity`: `sfw` (default), `sketchy`, `all`. → `{faces, page, more}` |
+| `GET /v1/faces/:slug` | One face: everything in a list card plus description, licence, `versionId`, `bandId`, `previousBandIds`, size, SHA-256, file and preview URLs. With a device ID it adds `viewer: {installed, installedVersionId, liked}` |
+| `POST /v1/faces/:slug/view` | Counts a view (no ID; the website sends it once per browser session) |
+| `PUT` / `DELETE /v1/faces/:slug/like` | Like or unlike. Needs a device ID that has installed the face, else `403 not_installed` |
+| `POST /v1/installs` `{versionId}` | Records that this device installed a version. The first install of a face counts; later ones only move the device to the new version |
+| `POST /v1/lookup` `{bandIds}` | For band IDs on a band: which store face each belongs to, whether it's the current version, and the latest band ID |
+| `GET /v1/tags?purity` | Popular tags |
+| `GET /v1/publishers/:id` | A publisher's name, picture and totals |
+| `POST /v1/reports` `{versionId, reason, note?}` | Report a face. `reason`: `nsfw`, `hate`, `illegal`, `spam`, `copyright`, `broken`, `other` |
+| `GET /f/:versionId/:file` | `face.face`, `preview-*.png`, `preview-aod.png`, `sheet.png` of a listed version. Immutable, cached a year. Fetching `face.face` counts a download |
+
+Each face card has `slug, name, author {id, name, image}, tags, featured, sketchy, version, styles, preview, aodPreview, stats {views, downloads, installs, likes}, publishedAt, updatedAt`.
+
+### Publishing
 
 | Method & path | Auth | Purpose |
 |---|---|---|
-| `POST /v1/publishers` `{displayName}` | none, rate-limited | → `{publisherId, token}`. The token is shown once; only its SHA-256 hash is stored |
-| `GET /v1/me` | token | Publisher, email status, faces with each version's status |
-| `POST /v1/me/token/rotate` | token | → `{token}`; the old token stops working |
-| `POST /v1/me/email` `{email}` | token | Sends a verify link (optional; used for recovery) |
-| `GET /v1/auth/verify?code=…` | link | Marks the email verified |
-| `POST /v1/auth/recover` `{email}` | none, rate-limited | Sends a recovery link if the email is verified |
-| `GET /v1/auth/recover?code=…` | link | HTML page with a button; opening the link changes nothing, since mail scanners open links |
-| `POST /v1/auth/recover/confirm` (form `code`) | link code | Shows a new token; the old one stops working |
-| `POST /v1/faces` multipart `source` (zip) | token | New face. → `{slug, versionId, status}` |
-| `POST /v1/faces/:slug/versions` multipart `source` | token, owner | New version of an existing face |
-| `GET /v1/versions/:id` | token, owner | Status, moderation scores, preview URLs, build log URL |
-| `POST /v1/versions/:id/appeal` `{message}` | token, owner | Sends a rejected version to human review |
-| `GET /v1/index` | public, cached | The app's catalogue (below) |
-| `GET /f/:versionId/:file` | public for live versions | `face.face`, `preview-*.png`, `sheet.png`. Immutable, cached a year |
-| `POST /v1/reports` `{versionId, reason, note?}` | none, rate-limited | Report from the app |
+| `POST /v1/faces` multipart `source` (zip) | token, session or none | New face. → `{slug, versionId, status, publisherId, token}`. With no auth the store creates an anonymous publisher and `token` is its new token, shown only this once; otherwise `token` is `null` |
+| `POST /v1/faces/:slug/versions` multipart `source` | owner | New version of a face |
+| `GET /v1/versions/:id` | owner | Status, moderation result, preview URLs, build log URL |
+| `POST /v1/versions/:id/appeal` `{message}` | owner | Sends a rejected version to human review, once |
+| `GET /v1/me` | token or session | Publisher, whether it's anonymous, its faces and their versions |
+| `PATCH /v1/me` `{name}` | token or session | Rename |
+| `PATCH /v1/me/faces/:slug` `{sketchy}` | owner | Mark a face sketchy, or not |
+| `DELETE /v1/me/faces/:slug` | owner | Delete a face and its files |
+| `POST /v1/me/claim` `{token}` | session | Moves an anonymous publisher's faces and tokens into the signed-in account |
+| `GET` / `POST /v1/me/tokens`, `DELETE /v1/me/tokens/:id` | session | List, make (up to 10) and revoke tokens |
+| `DELETE /v1/me` | session | Delete the account with its faces and tokens |
+
+**Accounts are optional and only for publishers.** Publishing without a token is anonymous. To own those faces in an account, sign in on the store website with GitHub or Google and claim them with the token (`https://store.omb.touchtech.club/claim#token=…`); the token keeps working. Tokens can also be made on the website and given to Facekit as `OMB_PUBLISHER_TOKEN`.
 
 Version status: `queued → building → moderating → live | review | rejected`, or `failed` if the build failed, the builder couldn't be reached after several retries, or the build didn't finish within 30 minutes. A submission can also get `503 busy` when the store can't start the build; send it again later. Each version gets a fresh 9-digit band ID that is unique across the store, because the band won't replace a face whose ID it already has.
 
-### Moderation
+### Moderation and purity
 
 Every built version is checked automatically: its sheet, every image frame and its text. A version then goes `live`, to human `review`, or is `rejected` with the reason. Appeals, and versions with several open reports, go to human review. A version under review stays hidden until it is decided, except that a reported version stays visible until then.
 
-### `GET /v1/index`
+Brands and well-known characters are allowed as fan work. Sexual, hateful and illegal content is not. Faces that are suggestive, crude or edgy are allowed but marked **sketchy** (the term comes from wallhaven). Lists show only `sfw` faces unless the viewer turns sketchy faces on. The check, the publisher or a moderator can mark a face sketchy.
 
-```jsonc
-{
-  "formatVersion": 1,
-  "generatedAt": "2026-12-06T12:00:00Z",
-  "faces": [{
-    "slug": "glacier-classic",
-    "name": "Glacier Classic",
-    "description": "…",
-    "author": { "id": "pub_…", "name": "OpenMemeBand" },
-    "tags": ["minimal"], "license": "CC-BY-4.0", "featured": true,
-    "version": "1.2.0", "versionId": "ver_…",
-    "bandId": "712345678",
-    "previousBandIds": ["712345001"],          // band IDs of this face's older versions: the app offers an update when one is on the band
-    "styles": ["Blue", "Ember"], "hasAod": true,
-    "size": 2712345, "sha256": "<hex>",
-    "file": "https://store.omb.touchtech.club/f/ver_…/face.face",
-    "previews": ["https://…/preview-0.png", "https://…/preview-1.png"],
-    "aodPreview": "https://…/preview-aod.png",  // or null
-    "publishedAt": "…", "updatedAt": "…"
-  }]
-}
-```
+## 5. The app and the store website
 
-## 5. Privacy
+The app shows the store website in a WebView and gives the page `window.OmbApp`:
 
-- The app only ever makes anonymous GET requests to the index and files, plus a report POST that the user starts. It sends no IDs or account data.
-- The store is off until the user turns it on.
-- The API doesn't log IP addresses. Rate limiting uses them in memory only.
+| Call | What it does |
+|---|---|
+| `deviceId()` | The app's random store ID (§6) |
+| `bandConnected()` | Whether a band is connected |
+| `installedBandIds()` | JSON array of the band IDs of faces on the band, so the page can mark installed faces and updates (`POST /v1/lookup`) |
+| `install(json)` | `{slug, versionId, bandId, previousBandIds, file, sha256, name, preview}`: downloads the face, checks its SHA-256 and installs it. `previousBandIds` are the face's older band IDs, so the app can treat it as an update |
+| `openExternal(url)` | Opens a link in the browser, for sign-in |
+
+The app reports progress as `omb:install` events on `window` (`{versionId, state: downloading | sending | done | failed, progress?, error?}`) and fires `omb:band` when the connection or the faces on the band change. After `done` the page calls `POST /v1/installs`, which is what allows that device to like the face.
+
+Outside the app, store links open in the app when it's installed (Android App Links). In a phone browser, install buttons hand the page to the app with an `intent://` link and fall back to a page with the APK download. On a computer, install shows a QR code for the phone and a direct `.face` download.
+
+## 6. Privacy
+
+- Browsing and installing need no account. Accounts exist only for publishers who want one.
+- The app's store screen sends a random ID that the app makes for the store and nothing else: it is not tied to the band, the phone or an account. The store keeps only a keyed hash of it, to count one install and one like per device and to show what this device installed and liked.
+- To show which store faces are on the band and which have updates, the page sends the band IDs of the faces on the band to `POST /v1/lookup`. The store doesn't keep them.
+- Views are counted per face and day with no ID. Downloads are counted when `face.face` is fetched.
+- No ads and no third-party analytics. The store's own counts are per face and per day.
+- IP addresses are used for rate limiting. The store's database doesn't keep them, except on a publisher's sign-in session.
+- A publisher's name and picture are public; their email address is not.

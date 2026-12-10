@@ -9,7 +9,9 @@ export const storeUrl = (): string => (process.env.FACEKIT_STORE_URL || DEFAULT_
 
 const MAX_SOURCE_BYTES = 20 * 1024 * 1024
 
-export interface Credentials { publisherId: string; token: string; displayName?: string; savedAt: string }
+export const TOKEN_ENV = 'OMB_PUBLISHER_TOKEN'
+
+export interface Credentials { token: string; publisherId?: string; savedAt?: string }
 type CredentialFile = { stores: Record<string, Credentials> }
 
 export function credentialsPath(): string {
@@ -26,9 +28,14 @@ async function readCredentialFile(): Promise<CredentialFile> {
   }
 }
 
+/** The token from OMB_PUBLISHER_TOKEN, else the one saved for this store. */
 export async function loadCredentials(base = storeUrl()): Promise<Credentials | undefined> {
+  const fromEnv = process.env[TOKEN_ENV]?.trim()
+  if (fromEnv) return { token: fromEnv }
   return (await readCredentialFile()).stores[base]
 }
+
+export const claimUrl = (token: string, base = storeUrl()): string => `${base}/claim#token=${token}`
 
 export async function saveCredentials(creds: Credentials, base = storeUrl()): Promise<void> {
   const file = await readCredentialFile()

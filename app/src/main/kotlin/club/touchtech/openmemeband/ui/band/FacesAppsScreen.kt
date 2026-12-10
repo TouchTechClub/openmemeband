@@ -127,7 +127,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                         stringResource(R.string.store_title),
                         stringResource(if (storeOn) R.string.store_row_sub else R.string.store_row_off),
                         icon = R.drawable.ic_public,
-                    ) { navigator.push(Route.Community) }
+                    ) { navigator.push(Route.Store()) }
                 }
             }
         }

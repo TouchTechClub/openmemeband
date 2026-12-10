@@ -36,6 +36,10 @@ sealed interface FileJob {
     data class Working(val step: String, val progress: Float? = null) : FileJob
     data class Done(val message: String) : FileJob
     data class Failed(val message: String) : FileJob
+
+    companion object {
+        const val DOWNLOADING = "Downloading"
+    }
 }
 
 /**
@@ -145,9 +149,9 @@ class BandFiles(
      * 0–1 progress, inside this job so the card shows it. Once the new face is on the band and
      * current, the older versions in [replaces] are deleted from the band.
      */
-    fun installStoreFace(replaces: Collection<String>, download: suspend (onProgress: (Float) -> Unit) -> ByteArray) = job("Downloading") {
+    fun installStoreFace(replaces: Collection<String>, download: suspend (onProgress: (Float) -> Unit) -> ByteArray) = job(FileJob.DOWNLOADING) {
         val data = try {
-            download { _job.value = FileJob.Working("Downloading", it.coerceIn(0f, 1f)) }
+            download { _job.value = FileJob.Working(FileJob.DOWNLOADING, it.coerceIn(0f, 1f)) }
         } catch (e: StoreDownloadException) {
             throw Stop(e.message ?: "The download failed")
         } catch (e: java.io.IOException) {

@@ -14,7 +14,7 @@ import { DEFAULT_SIMULATION, SOURCES } from './format/sources.ts'
 import { launchBrowser } from './compile/html.ts'
 import { makeLuaPreview } from './lua/preview.ts'
 import { withLua } from './render/sheets.ts'
-import { api, credentialsPath, FINAL_STATUSES, loadCredentials, saveCredentials, storeUrl, StoreError, zipSource, type VersionStatus } from './store/client.ts'
+import { api, claimUrl, credentialsPath, FINAL_STATUSES, loadCredentials, saveCredentials, storeUrl, StoreError, TOKEN_ENV, zipSource, type VersionStatus } from './store/client.ts'
 import { unpackFace } from './unpack.ts'
 
 const program = new Command()
@@ -145,7 +145,7 @@ program.command('sources')
 
 async function requireCredentials() {
   const creds = await loadCredentials()
-  if (!creds) throw new Error(`No store token for ${storeUrl()}. Publish once with \`facekit publish\` (it creates one), or save one with \`facekit login --token …\`.`)
+  if (!creds) throw new Error(`No store token for ${storeUrl()}. Publish once with \`facekit publish\` (it creates one), set ${TOKEN_ENV}, or save one with \`facekit login --token …\`.`)
   return creds
 }
 
@@ -172,29 +172,47 @@ function printVersion(v: VersionStatus): void {
   if (explain[v.status]) console.log(explain[v.status])
 }
 
+function printNewToken(token: string): void {
+  const rule = '─'.repeat(64)
+  console.log(`
+Published anonymously. This is your publisher token, shown only once and saved in ${credentialsPath()}:
+
+${rule}
+${token}
+${rule}
+
+Anyone with it can publish as you, so keep it private. To move these faces into an account,
+sign in on the store and claim them:
+
+  ${claimUrl(token)}
+
+Until then, keep the token: it is the only way to update these faces.
+`)
+}
+
 program.command('publish')
   .argument('<dir>', 'face project folder')
-  .option('--name <displayName>', 'publisher name shown in the store (first publish only; default: face.json author)')
   .option('--no-wait', 'return right after uploading')
   .description('upload the face source to the community store; the store rebuilds, checks and lists it')
-  .action(async (dir: string, opts: { name?: string; wait: boolean }) => {
+  .action(async (dir: string, opts: { wait: boolean }) => {
     const project = await loadProject(dir)
     // Scripts can read and write files on the band, so the store doesn't take them until that's understood.
     if (project.face.lua) throw new Error('The store doesn\'t take Lua faces yet. Share the built face.face directly instead.')
-    let creds = await loadCredentials()
-    if (!creds) {
-      const displayName = opts.name ?? project.face.author
-      const created = await api<{ publisherId: string; token: string }>('POST', '/v1/publishers', { json: { displayName } })
-      creds = { publisherId: created.publisherId, token: created.token, displayName, savedAt: new Date().toISOString() }
-      await saveCredentials(creds)
-      console.log(`Created publisher "${displayName}". Your token (shown only once) is saved in ${credentialsPath()}:\n\n  ${created.token}\n`)
-      console.log('Keep a copy somewhere safe: you need it to update your faces. To be able to recover it by email, run: facekit account email you@example.com\n')
-    }
+    const creds = await loadCredentials()
     const zip = await zipSource(project.dir)
     const form = new FormData()
     form.append('source', new Blob([zip as BlobPart], { type: 'application/zip' }), 'source.zip')
     const slug = project.face.store?.slug
-    const res = await api<{ slug: string; versionId: string; status: string }>('POST', slug ? `/v1/faces/${encodeURIComponent(slug)}/versions` : '/v1/faces', { token: creds.token, form })
+    if (slug && !creds) throw new Error(`face.json says this face is "${slug}" in the store, but there is no token to update it. Set ${TOKEN_ENV} or run \`facekit login --token …\`.`)
+    const res = await api<{ slug: string; versionId: string; status: string; publisherId: string; token: string | null }>(
+      'POST', slug ? `/v1/faces/${encodeURIComponent(slug)}/versions` : '/v1/faces', { token: creds?.token, form },
+    )
+    const token = creds?.token ?? res.token
+    if (!token) throw new Error('The store did not return a publisher token.')
+    if (!creds) {
+      await saveCredentials({ token, publisherId: res.publisherId, savedAt: new Date().toISOString() })
+      printNewToken(token)
+    }
     if (!slug) {
       const file = path.join(project.dir, 'face.json')
       const raw = JSON.parse(await readFile(file, 'utf8'))
@@ -209,7 +227,7 @@ program.command('publish')
     let v: VersionStatus = { status: res.status }
     while (!FINAL_STATUSES.has(v.status) && Date.now() - started < 10 * 60_000) {
       await new Promise((r) => setTimeout(r, 4000))
-      v = await api<VersionStatus>('GET', `/v1/versions/${encodeURIComponent(res.versionId)}`, { token: creds.token })
+      v = await api<VersionStatus>('GET', `/v1/versions/${encodeURIComponent(res.versionId)}`, { token })
       if (v.status !== last) { console.log(`… ${v.status}`); last = v.status }
     }
     printVersion(v)
@@ -232,41 +250,26 @@ program.command('appeal')
     printVersion(await api<VersionStatus>('POST', `/v1/versions/${encodeURIComponent(id)}/appeal`, { token: creds.token, json: { message: opts.message } }))
   })
 
-const account = program.command('account').description('your publisher account')
-account.command('show', { isDefault: true }).description('publisher, email and your faces').action(async () => {
-  const creds = await requireCredentials()
-  const me = await api<Record<string, unknown>>('GET', '/v1/me', { token: creds.token })
-  console.log(JSON.stringify(me, null, 2))
-})
-account.command('email').argument('<email>').description('add an email (optional) so a lost token can be recovered').action(async (email: string) => {
-  const creds = await requireCredentials()
-  await api('POST', '/v1/me/email', { token: creds.token, json: { email } })
-  console.log(`Sent a verification link to ${email}. Open it to finish.`)
-})
-account.command('recover').argument('<email>').description('email a recovery link (only for a verified email); the link shows a new token').action(async (email: string) => {
-  await api('POST', '/v1/auth/recover', { json: { email } })
-  console.log('If that email is verified, a recovery link is on its way. Then save the new token with: facekit login --token <token>')
-})
+type Me = { id: string; name: string; anonymous: boolean; faces: { slug: string; name: string; versions: { version: string; status: string }[] }[] }
+
+program.command('account')
+  .description('your publisher name and faces')
+  .action(async () => {
+    const creds = await requireCredentials()
+    const me = await api<Me>('GET', '/v1/me', { token: creds.token })
+    console.log(`${me.name}${me.anonymous ? ' (anonymous)' : ''} · ${storeUrl()}/u/${me.id}`)
+    for (const f of me.faces) console.log(`  ${f.name} (${f.slug}): ${f.versions.map((v) => `${v.version} ${v.status}`).join(', ') || 'no versions'}`)
+    if (me.anonymous) console.log(`\nTo move these faces into an account, sign in on the store and claim them:\n  ${claimUrl(creds.token)}`)
+  })
 
 program.command('login')
   .requiredOption('--token <token>', 'a publisher token (omb_pub_…)')
-  .description('save a publisher token, e.g. after recovery or on a new machine')
+  .description('save a publisher token, e.g. one made on the store website or on another machine')
   .action(async (opts: { token: string }) => {
     if (!/^omb_pub_[A-Za-z0-9_-]{16,}$/.test(opts.token)) throw new Error('That does not look like a publisher token (omb_pub_…)')
-    const me = await api<{ id?: string; publisherId?: string; displayName?: string }>('GET', '/v1/me', { token: opts.token })
-    await saveCredentials({ publisherId: me.publisherId ?? me.id ?? '', token: opts.token, displayName: me.displayName, savedAt: new Date().toISOString() })
-    console.log(`Saved the token for ${me.displayName ?? 'your publisher'} in ${credentialsPath()}`)
-  })
-
-program.command('token')
-  .argument('<action>', 'rotate')
-  .description('rotate: get a new token; the old one stops working')
-  .action(async (action: string) => {
-    if (action !== 'rotate') throw new Error('Only "facekit token rotate" is supported')
-    const creds = await requireCredentials()
-    const res = await api<{ token: string }>('POST', '/v1/me/token/rotate', { token: creds.token })
-    await saveCredentials({ ...creds, token: res.token, savedAt: new Date().toISOString() })
-    console.log(`New token saved in ${credentialsPath()}:\n\n  ${res.token}\n\nThe old one no longer works.`)
+    const me = await api<Me>('GET', '/v1/me', { token: opts.token })
+    await saveCredentials({ token: opts.token, publisherId: me.id, savedAt: new Date().toISOString() })
+    console.log(`Saved the token for ${me.name} in ${credentialsPath()}`)
   })
 
 try {

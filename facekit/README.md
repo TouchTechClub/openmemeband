@@ -299,10 +299,10 @@ Ways to shrink a big face: use fewer styles, use numbers instead of frames, use 
 | `facekit unpack <file.face> <dir>` | Write every image of a built face, plus `elements.json` |
 | `facekit sources` | List data sources and weather codes |
 | `facekit install-browser [--with-deps]` | Download the Chromium build the renderer expects (not needed with `FACEKIT_CHROMIUM`) |
-| `facekit publish <dir> [--name] [--no-wait]` | Upload the source to the community store (see below) |
+| `facekit publish <dir> [--no-wait]` | Upload the source to the community store (see below) |
 | `facekit status <versionId>` / `facekit appeal <versionId> --message …` | Follow a submission / ask for human review of a rejection |
-| `facekit account [show]`, `account email <email>`, `account recover <email>` | Publisher account, optional recovery email, recovery |
-| `facekit login --token <token>` / `facekit token rotate` | Save a token / replace it |
+| `facekit account` | Your publisher name and faces, with a claim link while you're anonymous |
+| `facekit login --token <token>` | Save a publisher token (or set `OMB_PUBLISHER_TOKEN`) |
 
 ### `facekit build` output
 
@@ -317,12 +317,12 @@ Ways to shrink a big face: use fewer styles, use numbers instead of frames, use 
 
 ## Publishing
 
-`facekit publish <dir>` zips `face.json`, the HTML files and `assets/` and uploads them to the store at `https://store.omb.touchtech.club`. Set `FACEKIT_STORE_URL` to use a different store. The store rebuilds the face from source in a sandbox, checks it, and lists it in OpenMemeBand → Community. A face that passes the checks goes live; anything borderline waits for a person.
+`facekit publish <dir>` zips `face.json`, the HTML files and `assets/` and uploads them to the store at `https://store.omb.touchtech.club`. Set `FACEKIT_STORE_URL` to use a different store. The store rebuilds the face from source in a sandbox, checks it, and lists it on the store website, which the OpenMemeBand app opens to install faces on the band. A face that passes the checks goes live; anything borderline waits for a person.
 
-- **No sign-up.** The first publish creates a publisher and prints a secret token once. Facekit saves it to `~/.config/openmemeband/facekit/credentials.json` (mode 0600). The token is what lets you publish updates, so keep it safe.
-- **Recovery (optional).** `facekit account email you@example.com` sends a verification link. If you lose the token, `facekit account recover you@example.com` emails a link that shows a new one.
+- **No sign-up.** Without a token, the first publish is anonymous: the store returns a secret publisher token once, Facekit prints it with a claim link and saves it to `~/.config/openmemeband/facekit/credentials.json` (mode 0600). The token is what lets you publish updates, so keep it safe.
+- **Accounts (optional).** Sign in on the store website with GitHub or Google and open the claim link (`/claim#token=…`) to move your anonymous faces into your account. The token keeps working. Tokens made on the website work too: set `OMB_PUBLISHER_TOKEN` or run `facekit login --token …`.
 - **Updates.** After the first publish, `face.json` gets `"store": {"slug": …}`. Publishing again sends a new version of the same face, and the app offers it as an update.
-- **Rules.** Only publish what you have the rights to: no brands, logos, characters or other people's art or fonts without permission, and nothing NSFW or hateful. Every frame is checked, not just the previews.
+- **Rules.** Brands and well-known characters are fine as fan work; don't copy other people's art, and use only fonts you may redistribute. Nothing sexual, hateful or illegal. Suggestive or edgy faces are allowed but marked sketchy, which hides them unless a viewer turns them on. Every frame is checked, not just the previews.
 
 ## Library
 
