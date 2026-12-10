@@ -101,7 +101,7 @@ Base: `https://store.omb.touchtech.club`. JSON in and out. Errors are `{ "error"
 | `GET /f/:versionId/:file` | public for live versions | `face.face`, `preview-*.png`, `sheet.png`. Immutable, cached a year |
 | `POST /v1/reports` `{versionId, reason, note?}` | none, rate-limited | Report from the app |
 
-Version status: `queued → building → moderating → live | review | rejected`, or `failed` if the build failed. Each version gets a fresh 9-digit band ID that is unique across the store, because the band won't replace a face whose ID it already has.
+Version status: `queued → building → moderating → live | review | rejected`, or `failed` if the build failed, the builder couldn't be reached after several retries, or the build didn't finish within 30 minutes. A submission can also get `503 busy` when the store can't start the build; send it again later. Each version gets a fresh 9-digit band ID that is unique across the store, because the band won't replace a face whose ID it already has.
 
 ### Moderation
 
