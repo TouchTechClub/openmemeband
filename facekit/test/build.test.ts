@@ -176,15 +176,15 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     const script = path.join(dir, 'lua/main.lua')
     // One name the stand-in run sees (built in a loop), one only a literal in code that never runs.
     await writeFile(script, `${await readFile(script, 'utf8')}
-for _, name in ipairs({ "healthStepCount" }) do dataman.subscribe(name, green, function() end) end
+for _, name in ipairs({ "weatherCurrentPressure" }) do dataman.subscribe(name, green, function() end) end
 local function later() dataman.subscribe('weatherCondition', green, function() end) end
 `)
     const refused = await buildProject(dir, { id: '712345683', out: path.join(tmp, 'lua-topics'), browser })
     expect(refused.ok).toBe(false)
-    expect(refused.report.errors.join('\n')).toMatch(/"healthStepCount", "weatherCondition".*--allow-unconfirmed-topics/s)
+    expect(refused.report.errors.join('\n')).toMatch(/"weatherCurrentPressure", "weatherCondition" \(the band rejects it\).*--allow-unconfirmed-topics/s)
     const allowed = await buildProject(dir, { id: '712345683', out: path.join(tmp, 'lua-topics'), browser, allowUnconfirmedTopics: true })
     expect(allowed.report.errors).toEqual([])
-    expect(allowed.report.warnings.some((w) => w.includes('unconfirmed dataman topics "healthStepCount"'))).toBe(true)
+    expect(allowed.report.warnings.some((w) => w.includes('unconfirmed dataman topics "weatherCurrentPressure"'))).toBe(true)
   })
 
   it('builds editable slots from data-omb-slot and data-omb-option', async () => {

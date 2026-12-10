@@ -31,29 +31,72 @@ export interface LuaRun {
 /** Folder packed files sit in; scripts reach them through SCRIPT_PATH. */
 export const LUA_ROOT = '_lua/'
 
-/** dataman topics the preview feeds, from the simulation. Values reach scripts ×256, as on the band. */
-const TOPICS: Record<string, (s: Simulation) => number> = {
-  timeHourHigh: (s) => Math.floor(sourceValue('hour', s) / 10),
-  timeHourLow: (s) => sourceValue('hour', s) % 10,
-  timeMinuteHigh: (s) => Math.floor(sourceValue('minute', s) / 10),
-  timeMinuteLow: (s) => sourceValue('minute', s) % 10,
-  timeSecond: (s) => sourceValue('second', s),
-  dateMonth: (s) => sourceValue('month', s),
-  dateDay: (s) => sourceValue('day', s),
-  dateWeek: (s) => sourceValue('weekday', s),
-  batteryLevel: (s) => s.battery,
-  healthStepCount: (s) => s.steps,
-  healthStepTarget: (s) => s.stepGoal,
-  healthHeartRate: (s) => s.heartRate,
-}
+const hour = (s: Simulation) => sourceValue('hour', s)
+const minute = (s: Simulation) => sourceValue('minute', s)
+const second = (s: Simulation) => sourceValue('second', s)
 
 /**
- * dataman topics a Band 10 has been seen to deliver. A face that subscribes to anything else can crash the band as it
- * loads, and because the active face loads at every boot, the band keeps rebooting until it is factory reset (this
- * happened on 2026-12-09). Add a name here only after a band has shown it working. Lua apps can't check names: dataman
- * isn't available to them on the band (every subscribe fails with "null dataman").
+ * dataman topics a Band 10 has been seen to deliver (checked 2026-12-10, subscribing in a face), with what the preview
+ * sends for each. Values reach scripts ×256, as on the band. A face that subscribes to anything else can crash the band
+ * as it loads, and because the active face loads at every boot, the band keeps rebooting until it is factory reset
+ * (this happened on 2026-12-09). Add a name here only after a band has shown it working. Lua apps can't use any of
+ * them: dataman isn't available to apps on the band (every subscribe fails with "null dataman").
  */
-export const CONFIRMED_TOPICS: ReadonlySet<string> = new Set(['timeSecond'])
+const TOPICS: Record<string, (s: Simulation) => number> = {
+  timeSecond: second,
+  timeSecondLow: (s) => second(s) % 10,
+  timeMinute: (s) => minute(s) + second(s) / 60, // fractional: 46.7 at 46:42, for smooth hands
+  timeMinuteHigh: (s) => Math.floor(minute(s) / 10),
+  timeMinuteLow: (s) => minute(s) % 10,
+  timeHour: (s) => hour(s) + minute(s) / 60, // fractional: 5.77 at 5:46
+  timeHourHigh: (s) => Math.floor(hour(s) / 10),
+  timeHourLow: (s) => hour(s) % 10,
+  dateDay: (s) => sourceValue('day', s),
+  dateWeek: (s) => sourceValue('weekday', s), // Thursday = 4
+  dateMonth: (s) => sourceValue('month', s),
+  dateYear: (s) => sourceValue('year', s),
+  systemStatusBattery: (s) => s.battery,
+  systemStatusCharge: (s) => sourceValue('charging', s),
+  systemStatusBluetooth: (s) => Number(s.bluetooth),
+  systemStatusDisturb: (s) => Number(s.dnd),
+  healthStepCount: (s) => s.steps,
+  healthStepTarget: (s) => sourceValue('stepGoal', s),
+  healthStepProgress: (s) => Math.floor((s.steps * 100) / Math.max(1, sourceValue('stepGoal', s))),
+  healthCalorieValue: (s) => s.calories,
+  healthCalorieTarget: (s) => sourceValue('calorieGoal', s),
+  healthHeartRate: (s) => s.heartRate,
+  healthOxygenSpO2: (s) => sourceValue('spo2', s), // 0x7fffffff (8388608 after ÷256) when there's no reading
+  healthPressureIndex: (s) => s.stress, // also 0x7fffffff without a reading
+  healthStandCount: (s) => s.standCount,
+  healthStandTarget: () => 12,
+  healthSleepDuration: (s) => s.sleepHours, // hours, fractional
+  healthExerciseDuration: (s) => sourceValue('exerciseMinutes', s),
+  weatherCurrentTemperature: (s) => s.temperature,
+  weatherTodayTemperatureMax: (s) => sourceValue('tempMax', s),
+  weatherTodayTemperatureMin: (s) => sourceValue('tempMin', s),
+  weatherTemperatureUnit: () => 0, // 0 = °C
+  weatherCurrentHumidity: (s) => sourceValue('humidity', s),
+  weatherCurrentUVIndex: (s) => sourceValue('uv', s),
+  weatherCurrentAirQualityIndex: (s) => sourceValue('aqi', s),
+  weatherCurrentSunRiseHour: (s) => sourceValue('sunriseHour', s),
+  weatherCurrentSunSetHour: (s) => sourceValue('sunsetHour', s),
+}
+
+export const CONFIRMED_TOPICS: ReadonlySet<string> = new Set(Object.keys(TOPICS))
+
+/** What a Band 10 did with names it doesn't deliver, and what to use instead. */
+const TOPIC_ADVICE: Record<string, string> = {
+  batteryLevel: 'the band rejects it; use systemStatusBattery',
+  weatherCondition: 'the band rejects it',
+  healthCalorie: 'the band sends nothing; use healthCalorieValue',
+  healthSleepScore: 'the band sends nothing',
+}
+
+/** Why a topic isn't confirmed, when a band has shown it, as "name (reason)". */
+export function describeTopic(name: string): string {
+  const advice = TOPIC_ADVICE[name] ?? (/String/.test(name) ? "text topics send a number that isn't text" : undefined)
+  return advice ? `"${name}" (${advice})` : `"${name}"`
+}
 
 /** Topic names passed as a literal to some `.subscribe(...)` call, for subscriptions the stand-in run never reached. */
 export function literalTopics(text: string): string[] {

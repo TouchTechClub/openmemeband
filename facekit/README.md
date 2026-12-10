@@ -214,7 +214,22 @@ my-face/
 - `"mode": "app"`: the face is ordinary HTML, and an element with `data-omb-tap="lua"` opens the script full screen, like an app. A swipe right or `navigator.finish { appID = 0x38, pageID = 0 }` closes it.
 - Files sit next to the script: load them as `SCRIPT_PATH .. "img/ball.bin"`. Files the script writes there stay when the wearer switches faces. PNGs with more than 256 colours are reduced to 256.
 - `facekit build` runs the script in a stand-in for the band's runtime and draws the result into the previews and `sheet.png` (app mode adds a "Lua app" tile). Text uses a different font and objects use LVGL's default look unless the script sets it, so check the real thing on the band. The build fails on syntax errors and warns about runtime errors, unknown calls, and timers that keep running with the screen off.
-- **dataman (band data):** only face-mode scripts get it; in a Lua app every `dataman.subscribe` fails with "null dataman", so apps read the time from `os.date` and have no other band data. Only `timeSecond` is confirmed so far. Topic names that haven't been confirmed can crash the band, and because the active face loads at every boot, a crash as the face loads makes the band reboot until it is factory reset. So the build refuses any other topic in a face (names the script subscribes to while it runs in the stand-in, plus literal names anywhere in the code). To try a name, subscribe to it only after a tap, so a crash reboots the band once, and build with `--allow-unconfirmed-topics`.
+- **dataman (band data):** `dataman.subscribe(topic, obj, function(obj, value) … end)` calls back with the value ×256 (divide by 256; some values are fractional). Only face-mode scripts get it: in a Lua app every subscribe fails with "null dataman", so apps have `os.date` and nothing else. Some topics call back as soon as you subscribe, others only once the face is shown again, so subscribe when the script loads and show a placeholder until the first value. The topics below are checked on a Band 10. Others can crash the band, and because the active face loads at every boot, a crash as the face loads makes the band reboot until it is factory reset. So the build refuses any other topic in a face (names the script subscribes to while it runs in the stand-in, plus literal names anywhere in the code). To try a new name, subscribe to it only after a tap, so a crash reboots the band once, and build with `--allow-unconfirmed-topics`.
+
+  | Topics | Value |
+  |---|---|
+  | `timeHour`, `timeMinute` | hour and minute with a fraction (5.77 at 5:46; 46.7 at 46:42), for smooth hands |
+  | `timeSecond`, `timeHourHigh`/`Low`, `timeMinuteHigh`/`Low`, `timeSecondLow` | the second, and single digits |
+  | `dateYear`, `dateMonth`, `dateDay`, `dateWeek` | 2026, 1–12, 1–31, weekday (Thursday = 4) |
+  | `systemStatusBattery`, `systemStatusCharge`, `systemStatusBluetooth`, `systemStatusDisturb` | battery %, and 0/1 for charging, connected, do not disturb |
+  | `healthStepCount`, `healthStepTarget`, `healthStepProgress` | steps, goal, % of goal |
+  | `healthCalorieValue`, `healthCalorieTarget` | kcal, goal |
+  | `healthHeartRate`, `healthOxygenSpO2`, `healthPressureIndex` | bpm, SpO₂ %, stress; 0x7fffffff (8388608 after ÷256) when there's no reading |
+  | `healthStandCount`, `healthStandTarget`, `healthExerciseDuration`, `healthSleepDuration` | stand hours, goal, exercise minutes, hours slept (fractional) |
+  | `weatherCurrentTemperature`, `weatherTodayTemperatureMax`/`Min`, `weatherTemperatureUnit` | temperatures; unit 0 = °C |
+  | `weatherCurrentHumidity`, `weatherCurrentUVIndex`, `weatherCurrentAirQualityIndex`, `weatherCurrentSunRiseHour`, `weatherCurrentSunSetHour` | %, UV index, AQI, hours |
+
+  `batteryLevel` and `weatherCondition` are rejected (use `systemStatusBattery`), `healthCalorie` and `healthSleepScore` send nothing, and the `…String…` topics send a number, not text.
 - The store doesn't take Lua faces yet.
 
 What the band has been seen to run:

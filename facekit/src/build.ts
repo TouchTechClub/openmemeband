@@ -13,7 +13,7 @@ import { loadProject, MAX_FACE_BYTES, MAX_STYLES, randomFaceId, stylesOf, WARN_F
 import { decodeFaceFile, type DecodedFace } from './render/decode.ts'
 import { drawElements, type DrawElement } from './render/draw.ts'
 import { framesPng, renderTile, sheetPng } from './render/sheets.ts'
-import { checkLuaSource, CONFIRMED_TOPICS, literalTopics, LUA_ROOT, runLua } from './lua/run.ts'
+import { checkLuaSource, CONFIRMED_TOPICS, describeTopic, literalTopics, LUA_ROOT, runLua } from './lua/run.ts'
 import { makeLuaPreview } from './lua/preview.ts'
 
 export interface Report {
@@ -235,9 +235,9 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     if (report.errors.length) return finish({ ok: false })
     const topics = await subscribedTopics(luaFiles, luaScript!)
     const unconfirmed = topics.filter((t) => !CONFIRMED_TOPICS.has(t))
-    const list = (names: string[]) => names.slice(0, 8).map((t) => `"${t}"`).join(', ') + (names.length > 8 ? ` and ${names.length - 8} more` : '')
+    const list = (names: string[]) => names.slice(0, 8).map(describeTopic).join(', ') + (names.length > 8 ? ` and ${names.length - 8} more` : '')
     if (face.lua.mode === 'app') {
-      if (topics.length) report.warnings.push(`lua: the script subscribes to dataman (${list(topics)}), but a Lua app gets no band data: on a Band 10, dataman.subscribe fails in apps with "null dataman". Use "mode": "face" for band data.`)
+      if (topics.length) report.warnings.push(`lua: the script subscribes to dataman (${topics.slice(0, 8).map((t) => `"${t}"`).join(', ')}${topics.length > 8 ? '…' : ''}), but a Lua app gets no band data: on a Band 10, dataman.subscribe fails in apps with "null dataman". Use "mode": "face" for band data.`)
     } else if (unconfirmed.length) {
       if (!options.allowUnconfirmedTopics) {
         report.errors.push(`lua: the script subscribes to dataman topics no band has confirmed yet: ${list(unconfirmed)}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset. Use confirmed topics (os.date covers the time and date), or, to try a name, subscribe to it only after a tap so a crash reboots the band once, and build with --allow-unconfirmed-topics.`)

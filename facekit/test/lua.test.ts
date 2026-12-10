@@ -15,7 +15,7 @@ describe('Lua preview runtime', () => {
       local label = lvgl.Label(root, { x = 10, y = 20, text = "?" })
       local box = root:Object { x = 5, y = 6, w = 7, h = 8 }
       box:add_flag(lvgl.FLAG.HIDDEN)
-      dataman.subscribe("batteryLevel", label, function(obj, value) obj:set { text = os.date("%H:%M") .. " " .. value // 256 } end)
+      dataman.subscribe("systemStatusBattery", label, function(obj, value) obj:set { text = os.date("%H:%M") .. " " .. value // 256 } end)
     `)
     expect(result.error).toBeUndefined()
     expect(result.roots).toHaveLength(1)

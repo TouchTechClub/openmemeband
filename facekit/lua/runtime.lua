@@ -291,7 +291,7 @@ function OMB.settle(ms)
   -- Data arrives when the face appears and again every second (the band sends timeSecond every second).
   local function deliver()
     for _, sub in ipairs(OMB.subs) do
-      if type(sub.cb) == "function" then call("dataman " .. tostring(sub.name), sub.cb, sub.obj, (OMB_TOPICS[sub.name] or 0) * 256) end
+      if type(sub.cb) == "function" then call("dataman " .. tostring(sub.name), sub.cb, sub.obj, math.floor((OMB_TOPICS[sub.name] or 0) * 256)) end
     end
   end
   deliver()
