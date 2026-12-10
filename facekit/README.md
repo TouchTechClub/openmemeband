@@ -179,7 +179,7 @@ Each direct child is one item: a live number or frame list, or a static element 
 - Frames are reduced like any other part (64 colours, or 256 for smooth art), cropped to what they draw and compressed. Each frame still costs a picture of its box: 60 full-screen frames come to about 2 MB, so prefer a small box, few frames and `data-omb-every`.
 - At most 255 frames. Not on the always-on screen, and not inside a live element, row or slot. Transforms, opacity, filters and rounded corners on it or a wrapper aren't applied to the frames (the build warns).
 - Previews show the first frame; `preview.html` plays it (click the face to replay).
-- The band plays animations in official faces (the same record Facekit writes). Facekit-built ones haven't been checked on a band yet.
+- Animations work on a Band 10 (checked 2026-12-10): looping at the set speed, playing once or N times and then stopping, a full-width 24-frame animation, and animations in every colour style.
 
 **Numbers or frames?** Numbers are small and handle any value, but each digit is a separate image, so per-digit spacing comes from the font's widest digit. Frames can be anything (styled whole strings, icons, bars, rings, or a `{v:02}` time that keeps its kerning), and they cost one image per value. Big time digits look best as frames, with `hour` taking 24 frames and `minute` 60. Use numbers for steps, calories and the always-on screen.
 
