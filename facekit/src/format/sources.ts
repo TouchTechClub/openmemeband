@@ -43,7 +43,7 @@ export const SOURCES: DataSource[] = [
   S('temperature', '2031', 'Temperature °C', -40, 60, 3, true, 'Can be negative; numbers draw a minus sign.'),
   S('weather', '3031', 'Weather condition code', 0, 301, 3, true, 'See WEATHER below; use frames with data-omb-when.'),
   S('bluetooth', '2041', 'Phone connected (1) or not (0)', 0, 1, 1, false),
-  S('dnd', '1841', 'Do Not Disturb on (1) or off (0)', 0, 1, 1, false),
+  S('dnd', '1841', 'Do Not Disturb on (1) or off (0)', 0, 1, 1, false, 'On a Band 10 it stayed 0 with Do Not Disturb on (checked 2026-12-10), so don\'t rely on it.'),
   S('locked', '3041', 'Screen locked (1) or not (0)', 0, 1, 1, false),
   // Those marked true were seen working on a band (2026-12-07). Sleep score, feels-like and chance of
   // rain aren't listed: on a Band 10 they always read 0, since nothing sends them to the band.
@@ -63,7 +63,7 @@ export const SOURCES: DataSource[] = [
   S('heartRateMax', '2022', 'Highest heart rate today', 0, 220, 3, true),
   S('temperatureF', 'D031', 'Temperature °F', -40, 140, 3, false),
   S('humidity', '2831', 'Humidity percent', 0, 100, 3, true),
-  S('uv', '7831', 'UV index', 0, 15, 2, false),
+  S('uv', '7831', 'UV index', 0, 15, 2, true),
   S('aqi', '5031', 'Air quality index', 0, 500, 3, false),
   S('tempMax', '1832', 'Today\'s high °C', -40, 60, 3, false),
   S('tempMin', '2032', 'Today\'s low °C', -40, 60, 3, false),
@@ -71,7 +71,7 @@ export const SOURCES: DataSource[] = [
   S('sunriseMinute', 'B831', 'Sunrise minute', 0, 59, 2, false),
   S('sunsetHour', 'C031', 'Sunset hour', 0, 23, 2, true),
   S('sunsetMinute', 'C831', 'Sunset minute', 0, 59, 2, true),
-  S('charging', '1041', 'Charging (1) or not (0)', 0, 1, 1, false),
+  S('charging', '1041', 'Charging (1) or not (0)', 0, 1, 1, true),
   S('alarmHour', '0851', 'Next alarm hour', 0, 23, 2, true),
   S('alarmMinute', '1051', 'Next alarm minute', 0, 59, 2, true),
   S('worldHour', '0814', 'World clock hour', 0, 23, 2, true),

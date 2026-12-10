@@ -379,7 +379,8 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     if (live.nested) throw new FaceHtmlError(`${name}: a data-omb element can't sit inside another one`)
     const source = SOURCE_BY_NAME.get(live.source)
     if (!source) throw new FaceHtmlError(`${name}: unknown source "${live.source}". Known: ${SOURCES.map((s) => s.name).join(', ')}`)
-    if (!source.checked) warnings.push(`${name}: "${source.name}" hasn't been checked on a real band yet`)
+    if (source.name === 'dnd') warnings.push(`${name}: "dnd" doesn't work on a Band 10: it stays 0 with Do Not Disturb on`)
+    else if (!source.checked) warnings.push(`${name}: "${source.name}" hasn't been checked on a real band yet`)
     // Live parts are captured on their own, with everything around them hidden, so effects set on a wrapper
     // (a fade mask, opacity, a filter) don't reach their frames.
     const lost = await page.evaluate((i) => {

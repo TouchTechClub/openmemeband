@@ -191,10 +191,10 @@ Run `facekit sources` for the live list. ✓ means the source has been seen work
 | `temperature` | −40–60 °C | ✓ | Numbers draw a minus sign |
 | `weather` | condition codes | ✓ | Use frames with `data-omb-when`; `facekit sources` lists the codes |
 | `bluetooth` | 0/1 | | Phone connected |
-| `dnd` | 0/1 | | Do Not Disturb on |
+| `dnd` | 0/1 | | Do Not Disturb on. **Doesn't work on a Band 10:** it stayed 0 with Do Not Disturb on |
 | `locked` | 0/1 | | |
 
-Also available. Seen working on a band (2026-12-07): `hour12` (1–12 whatever the setting), `is24h`, `stepGoal`, `standPercent`, `humidity`, `heartRateMin`/`heartRateMax`, `sunsetHour`/`sunsetMinute`, `alarmHour`/`alarmMinute`, `worldHour`/`worldMinute`. Not yet checked: `secondTens`/`secondOnes`, `dayTens`/`dayOnes`, `calorieGoal`, `exerciseMinutes`, `exercisePercent`, `spo2` (shows `--` with no reading), `temperatureF`, `uv`, `aqi`, `tempMax`/`tempMin`, `sunriseHour`/`sunriseMinute`, `charging`. `facekit sources` lists their ranges.
+Also available. Seen working on a band (2026-12-07): `hour12` (1–12 whatever the setting), `is24h`, `stepGoal`, `standPercent`, `humidity`, `heartRateMin`/`heartRateMax`, `sunsetHour`/`sunsetMinute`, `alarmHour`/`alarmMinute`, `worldHour`/`worldMinute`; `uv` and `charging` (2026-12-10). Not yet checked: `secondTens`/`secondOnes`, `dayTens`/`dayOnes`, `calorieGoal`, `exerciseMinutes`, `exercisePercent`, `spo2` (shows `--` with no reading), `temperatureF`, `aqi`, `tempMax`/`tempMin`, `sunriseHour`/`sunriseMinute`. `facekit sources` lists their ranges.
 
 ### Lua
 
@@ -221,7 +221,7 @@ my-face/
   | `timeHour`, `timeMinute` | hour and minute with a fraction (5.77 at 5:46; 46.7 at 46:42), for smooth hands |
   | `timeSecond`, `timeHourHigh`/`Low`, `timeMinuteHigh`/`Low`, `timeSecondLow` | the second, and single digits |
   | `dateYear`, `dateMonth`, `dateDay`, `dateWeek` | 2026, 1–12, 1–31, weekday (Thursday = 4) |
-  | `systemStatusBattery`, `systemStatusCharge`, `systemStatusBluetooth`, `systemStatusDisturb` | battery %, and 0/1 for charging, connected, do not disturb |
+  | `systemStatusBattery`, `systemStatusCharge`, `systemStatusBluetooth`, `systemStatusDisturb` | battery %, and 0/1 for charging, connected, do not disturb (seen as 0; not yet seen changing) |
   | `healthStepCount`, `healthStepTarget`, `healthStepProgress` | steps, goal, % of goal |
   | `healthCalorieValue`, `healthCalorieTarget` | kcal, goal |
   | `healthHeartRate`, `healthOxygenSpO2`, `healthPressureIndex` | bpm, SpO₂ %, stress; 0x7fffffff (8388608 after ÷256) when there's no reading |
