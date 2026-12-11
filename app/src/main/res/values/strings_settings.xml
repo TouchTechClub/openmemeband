@@ -14,10 +14,6 @@
 
     <!-- Sections -->
     <string name="settings_section_goals">Goals &amp; profile</string>
-    <string name="settings_section_band_health">Health tracking on the band</string>
-    <string name="settings_section_data">Your data</string>
-    <string name="settings_section_connection">Connection</string>
-    <string name="settings_section_developer">Developer</string>
 
     <!-- Goals and profile -->
     <string name="settings_daily_goals">Daily goals</string>
@@ -68,14 +64,9 @@
     <string name="settings_stress_summary_relax">All day · relax reminders on</string>
 
     <!-- Health Connect -->
-    <string name="settings_hc_switch">Export after each sync</string>
-    <string name="settings_hc_allowed">%1$d of %2$d kinds allowed · write-only</string>
-    <string name="settings_hc_not_allowed">Not allowed yet · write-only</string>
     <string name="settings_hc_unavailable">Health Connect isn’t on this phone</string>
-    <string name="settings_hc_export_row">Export now or send all history</string>
     <string name="settings_hc_last">Last export %1$s</string>
     <string name="settings_hc_never">Nothing exported yet</string>
-    <string name="settings_hc_export_title">Export</string>
     <string name="settings_hc_kinds">Choose kinds</string>
     <string name="settings_hc_kinds_sub">%1$d of %2$d kinds allowed</string>
     <string name="settings_gps_off">Off</string>
@@ -192,4 +183,96 @@
     <string name="settings_setup_connect">Connect</string>
     <string name="settings_setup_footer">After saving, only the last 4 characters are shown.</string>
     <string name="settings_setup_saved">Key saved. Connecting…</string>
+    <string name="settings_setup_or">Already set up before?</string>
+    <string name="settings_setup_restore_title">Restore from a backup</string>
+    <string name="settings_setup_restore_sub">Bring back your health data, QR codes and settings</string>
+    <string name="settings_setup_skip">Skip for now</string>
+    <string name="settings_setup_help_tap">Tap for step-by-step help</string>
+    <string name="settings_setup_help_sheet_title">How to get your auth key</string>
+    <string name="settings_setup_help_step1_title">1. Close Mi Fitness first</string>
+    <string name="settings_setup_help_step1_body">Your band only talks to one app at a time. Force-stop or close Mi Fitness before connecting here.</string>
+    <string name="settings_setup_help_step2_title">2. Find it in Mi Fitness logs (easiest)</string>
+    <string name="settings_setup_help_step2_body">Export or copy the Mi Fitness log file on your phone, then tap “Find in Mi Fitness logs” to extract the key automatically.</string>
+    <string name="settings_setup_help_step3_title">3. Or paste it from another app</string>
+    <string name="settings_setup_help_step3_body">If you already have the 32-character hex key (0–9 and a–f) from Gadgetbridge or another tool, copy it and tap “Paste”.</string>
+    <string name="settings_setup_help_got_it">Got it</string>
+    <string name="settings_setup_finish_title">You’re nearly set</string>
+    <string name="settings_setup_finish_body">Check your connection below, then turn on anything else you want. Everything here is optional.</string>
+    <string name="settings_setup_conn_connected">Connected</string>
+    <string name="settings_setup_conn_connected_battery">%1$s · %2$d%% battery</string>
+    <string name="settings_setup_conn_connecting">Connecting to your band…</string>
+    <string name="settings_setup_conn_verifying">Checking your auth key</string>
+    <string name="settings_setup_conn_wrong_key">Auth key didn’t work</string>
+    <string name="settings_setup_conn_wrong_key_sub">Check the 32-character key and try again</string>
+    <string name="settings_setup_conn_edit_key">Edit key</string>
+    <string name="settings_setup_conn_nearby">Nearby devices needed</string>
+    <string name="settings_setup_conn_nearby_sub">Allow Bluetooth access to talk to your band</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth is off</string>
+    <string name="settings_setup_conn_bt_off_sub">Turn Bluetooth on to connect</string>
+    <string name="settings_setup_conn_cant_reach">Couldn’t reach the band</string>
+    <string name="settings_setup_conn_cant_reach_sub">Close Mi Fitness and keep the band nearby</string>
+    <string name="settings_setup_conn_retry">Try again</string>
+    <string name="settings_setup_conn_idle">Not connected yet</string>
+    <string name="settings_setup_conn_idle_sub">Tap Connect to verify your key</string>
+    <string name="settings_setup_essentials_section">Optional essentials</string>
+    <string name="settings_setup_hc_sub">Export steps, sleep, heart rate and workouts</string>
+    <string name="settings_setup_hc_done">Exporting · %1$d of %2$d kinds allowed</string>
+    <string name="settings_setup_alerts_title">Call &amp; message alerts</string>
+    <string name="settings_setup_alerts_sub">Mirror notifications and incoming calls on your band</string>
+    <string name="settings_setup_alerts_done">%1$d of %2$d permissions allowed</string>
+    <string name="settings_setup_companion_done">Active · reconnects when nearby</string>
+    <string name="settings_setup_profile_sub">Height, weight and daily band goals</string>
+    <string name="settings_setup_open_app">Open OpenMemeBand</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">Health &amp; tracking</string>
+    <string name="settings_section_band_data">Band &amp; data</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_band_health_title">Band health tracking</string>
+    <string name="settings_band_health_sub">Heart rate, sleep, blood oxygen, stress &amp; reminders</string>
+    <string name="settings_hc_status_on">On · %1$s</string>
+    <string name="settings_hc_status_on_partial">On · %1$d/%2$d kinds · %3$s</string>
+    <string name="settings_hc_status_exporting">Exporting…</string>
+    <string name="settings_hc_status_off">Off · write-only</string>
+    <string name="settings_hc_status_setup">Off · tap to set up</string>
+    <string name="settings_connection_hub_title">Band &amp; connection</string>
+    <string name="settings_data_hub_title">Data &amp; backups</string>
+    <string name="settings_data_hub_sub_fallback">Synced data, CSV, backups &amp; import</string>
+    <string name="settings_developer_hub_title">Diagnostics &amp; developer</string>
+    <string name="settings_developer_hub_sub">Share logs · band message inspector</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="one">Share logs · %1$d unhandled message</item>
+        <item quantity="other">Share logs · %1$d unhandled messages</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">Sensors &amp; monitoring</string>
+    <string name="settings_health_section_reminders">Reminders &amp; schedules</string>
+    <string name="settings_health_band_footnote">These settings live on your band and sync while it’s connected.</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">Automatic export</string>
+    <string name="settings_hc_section_permissions">Permissions</string>
+    <string name="settings_hc_section_export">Manual export</string>
+    <string name="settings_hc_open_sub">Manage permissions or view exported records</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">On this phone</string>
+    <string name="settings_data_section_backup">Backup &amp; restore</string>
+    <string name="settings_data_section_transfer">Import &amp; export</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">Band &amp; key</string>
+    <string name="settings_conn_section_background">Background connection</string>
+    <string name="settings_conn_footnote">OpenMemeBand keeps a lightweight background link so alerts, weather and sync keep working.</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">Installed version</string>
+    <string name="settings_upd_section_channel">Release channel</string>
+    <string name="settings_upd_section_auto">Automatic checks</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">Troubleshooting</string>
+    <string name="settings_dev_section_protocol">Protocol tools</string>
 </resources>

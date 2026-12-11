@@ -103,8 +103,12 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         _toast.value = null
     }
 
+    private val _healthConnectEnabled = MutableStateFlow(hub.healthConnect.enabled)
+    val healthConnectEnabledFlow: StateFlow<Boolean> = _healthConnectEnabled.asStateFlow()
+
     fun setHealthConnect(on: Boolean) {
         hub.healthConnect.enabled = on
+        _healthConnectEnabled.value = on
         if (on) exportNow()
     }
 
@@ -158,7 +162,13 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun counts(): Map<String, Int> = withContext(Dispatchers.IO) { store.counts() }
 
-    fun setPhoneGps(on: Boolean) = hub.gps.setEnabled(on)
+    private val _phoneGpsEnabled = MutableStateFlow(hub.gps.enabled)
+    val phoneGpsEnabledFlow: StateFlow<Boolean> = _phoneGpsEnabled.asStateFlow()
+
+    fun setPhoneGps(on: Boolean) {
+        hub.gps.setEnabled(on)
+        _phoneGpsEnabled.value = on
+    }
 
     val phoneGpsEnabled: Boolean get() = hub.gps.enabled
 

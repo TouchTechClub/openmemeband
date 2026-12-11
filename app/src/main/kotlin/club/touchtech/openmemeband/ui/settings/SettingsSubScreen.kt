@@ -7,6 +7,11 @@ import club.touchtech.openmemeband.ui.nav.SettingsPage
 @Composable
 fun SettingsSubScreen(page: SettingsPage) {
     when (page) {
+        SettingsPage.HEALTH_TRACKING -> HealthTrackingPage()
+        SettingsPage.CONNECTION -> ConnectionPage()
+        SettingsPage.DATA_BACKUPS -> DataBackupsPage()
+        SettingsPage.UPDATES -> UpdatesPage()
+        SettingsPage.DEVELOPER -> DeveloperPage()
         SettingsPage.HEART_RATE -> HeartRatePage()
         SettingsPage.SLEEP_TRACKING -> SleepTrackingPage()
         SettingsPage.BLOOD_OXYGEN -> BloodOxygenPage()

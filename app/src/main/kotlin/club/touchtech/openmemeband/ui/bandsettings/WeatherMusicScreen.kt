@@ -149,9 +149,14 @@ fun WeatherMusicScreen() {
         item {
             RowGroup {
                 row {
-                    SwitchListRow(stringResource(R.string.bandsettings_weather_on), stringResource(R.string.bandsettings_weather_on_sub), checked = s.weatherOn) { on ->
-                        viewModel.update { it.copy(weatherOn = on) }
-                    }
+                    SwitchListRow(
+                        stringResource(R.string.bandsettings_weather_on),
+                        stringResource(R.string.bandsettings_weather_on_sub),
+                        checked = s.weatherOn,
+                        icon = R.drawable.ic_sunny,
+                        iconContainer = Omb.colors.sunContainer,
+                        iconContent = Omb.colors.onSunContainer,
+                    ) { on -> viewModel.update { it.copy(weatherOn = on) } }
                 }
                 row {
                     val place = s.weatherPlace
@@ -171,6 +176,7 @@ fun WeatherMusicScreen() {
                             else -> name
                         },
                         onClick = { placeSheet = true },
+                        leading = { IconTile(R.drawable.ic_public, Omb.colors.primaryContainer, Omb.colors.onPrimaryContainer) },
                         trailing = { Chevron() },
                     )
                 }
@@ -179,6 +185,9 @@ fun WeatherMusicScreen() {
                         stringResource(R.string.bandsettings_weather_f),
                         stringResource(if (s.fahrenheit) R.string.bandsettings_weather_f_on else R.string.bandsettings_weather_f_off),
                         checked = s.fahrenheit,
+                        icon = R.drawable.ic_thermostat,
+                        iconContainer = Omb.colors.mintContainer,
+                        iconContent = Omb.colors.onMintContainer,
                     ) { on -> viewModel.update { it.copy(fahrenheit = on) } }
                 }
             }

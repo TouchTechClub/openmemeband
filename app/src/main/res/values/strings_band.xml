@@ -38,12 +38,11 @@
     <string name="band_erase_word">ERASE</string>
     <string name="band_erase_button">Erase band</string>
     <string name="band_erase_done">Erase sent. Forget the band in Android’s Bluetooth settings, then pair it again in Mi Fitness.</string>
-    <string name="band_watch_face">Watch face</string>
     <string name="band_face_unnamed">Face 0x%1$s</string>
-    <string name="band_on_your_band">On your band</string>
+    <string name="band_section_daily">Phone &amp; daily</string>
+    <string name="band_section_customise">Customise band</string>
     <string name="band_row_alerts">Alerts &amp; calls</string>
     <string name="band_row_faces">Faces &amp; apps</string>
-    <string name="band_row_faces_sub">Install from a file, pick the face</string>
     <string name="band_row_display">Display &amp; lock</string>
     <string name="band_row_weather">Weather &amp; music</string>
     <string name="band_quiet_range">quiet %1$s–%2$s</string>

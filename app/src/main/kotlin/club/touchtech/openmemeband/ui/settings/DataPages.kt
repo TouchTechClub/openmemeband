@@ -47,8 +47,10 @@ import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
-import club.touchtech.openmemeband.ui.components.RowGroup
+import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.health.HealthViewModel
+import club.touchtech.openmemeband.ui.nav.Route
+import club.touchtech.openmemeband.ui.nav.SettingsPage
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 
@@ -90,17 +92,14 @@ internal fun HealthConnectPage(health: HealthViewModel = viewModel()) {
     val context = LocalContext.current
     val status by health.healthConnect.collectAsStateWithLifecycle()
     val tick = rememberSettingsResumeTick()
-    var enabled by remember { mutableStateOf(health.healthConnectEnabled) }
+    val enabled by health.healthConnectEnabledFlow.collectAsStateWithLifecycle()
     val availability = remember(tick) { health.healthConnectAvailability() }
     val granted by produceState(emptySet<String>(), tick, status, availability) {
         value = if (availability == HealthConnectExport.Availability.AVAILABLE) runCatching { health.healthConnectGranted() }.getOrDefault(emptySet()) else emptySet()
     }
     var asking by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(HealthConnectExport.permissionContract()) { result ->
-        if (result.isNotEmpty()) {
-            enabled = true
-            health.setHealthConnect(true)
-        }
+        if (result.isNotEmpty()) health.setHealthConnect(true)
     }
     val all = HealthConnectExport.PERMISSIONS.size
 
@@ -122,55 +121,72 @@ internal fun HealthConnectPage(health: HealthViewModel = viewModel()) {
             }
             return@PushedScreen
         }
-        item {
-            RowGroup {
-                row {
-                    SettingsSwitchRow(
-                        stringResource(R.string.h_hc_switch),
-                        stringResource(R.string.h_hc_switch_sub),
-                        checked = enabled && granted.isNotEmpty(),
-                    ) { on ->
-                        if (on && granted.isEmpty()) {
-                            asking = true
-                        } else {
-                            enabled = on
-                            health.setHealthConnect(on)
-                        }
+        settingsSection(R.string.settings_hc_section_sync) {
+            row {
+                SettingsSwitchRow(
+                    stringResource(R.string.h_hc_switch),
+                    stringResource(R.string.h_hc_switch_sub),
+                    checked = enabled && granted.isNotEmpty(),
+                    icon = R.drawable.ic_sync,
+                    iconContainer = Omb.colors.mintContainer,
+                    iconContent = Omb.colors.onMintContainer,
+                ) { on ->
+                    if (on && granted.isEmpty()) {
+                        asking = true
+                    } else {
+                        health.setHealthConnect(on)
                     }
                 }
             }
         }
-        item {
-            SettingsCard(stringResource(R.string.settings_hc_export_title)) {
-                Text(lastExportLine(status.lastExportMillis), style = Omb.text.rowTitle, color = Omb.colors.text)
-                status.lastResult?.let { BodyNote(it) }
-                if (granted.isNotEmpty() && granted.size < all) BodyNote(stringResource(R.string.h_hc_partial, granted.size, all))
-                if (status.running) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Omb.colors.primary, trackColor = Omb.colors.surface)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PillButton(stringResource(R.string.h_hc_export), { health.exportNow() }, enabled = granted.isNotEmpty() && !status.running)
-                    PillButton(
-                        stringResource(R.string.h_hc_export_all),
-                        { health.exportAllHistory() },
-                        style = PillStyle.TONAL,
-                        enabled = granted.isNotEmpty() && !status.running,
-                    )
-                }
-                BodyNote(stringResource(R.string.h_hc_export_all_note))
-            }
-        }
-        item {
-            RowGroup {
+        settingsSection(R.string.settings_hc_section_permissions) {
+            if (granted.size < all) {
                 row {
                     SettingsNavRow(
-                        stringResource(if (granted.size < all) R.string.settings_hc_kinds else R.string.h_hc_open),
+                        stringResource(R.string.settings_hc_kinds),
                         stringResource(R.string.settings_hc_kinds_sub, granted.size, all),
-                    ) {
-                        if (granted.size < all) {
-                            asking = true
-                        } else {
-                            context.openSafely(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))
-                        }
+                        icon = R.drawable.ic_shield_check,
+                        iconContainer = if (granted.isEmpty()) Omb.colors.sunContainer else Omb.colors.primaryContainer,
+                        iconContent = if (granted.isEmpty()) Omb.colors.onSunContainer else Omb.colors.onPrimaryContainer,
+                    ) { asking = true }
+                }
+                row {
+                    SettingsNavRow(
+                        stringResource(R.string.h_hc_open),
+                        stringResource(R.string.settings_hc_open_sub),
+                        icon = R.drawable.ic_open_in_new,
+                    ) { context.openSafely(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)) }
+                }
+            } else {
+                row {
+                    SettingsNavRow(
+                        stringResource(R.string.h_hc_open),
+                        stringResource(R.string.settings_hc_kinds_sub, granted.size, all),
+                        icon = R.drawable.ic_open_in_new,
+                        iconContainer = Omb.colors.mintContainer,
+                        iconContent = Omb.colors.onMintContainer,
+                    ) { context.openSafely(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)) }
+                }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle(stringResource(R.string.settings_hc_section_export))
+                SettingsCard(null) {
+                    Text(lastExportLine(status.lastExportMillis), style = Omb.text.rowTitle, color = Omb.colors.text)
+                    status.lastResult?.let { BodyNote(it) }
+                    if (granted.isNotEmpty() && granted.size < all) BodyNote(stringResource(R.string.h_hc_partial, granted.size, all))
+                    if (status.running) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Omb.colors.primary, trackColor = Omb.colors.surface)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PillButton(stringResource(R.string.h_hc_export), { health.exportNow() }, enabled = granted.isNotEmpty() && !status.running)
+                        PillButton(
+                            stringResource(R.string.h_hc_export_all),
+                            { health.exportAllHistory() },
+                            style = PillStyle.TONAL,
+                            enabled = granted.isNotEmpty() && !status.running,
+                        )
                     }
+                    BodyNote(stringResource(R.string.h_hc_export_all_note))
                 }
             }
         }
@@ -184,6 +200,53 @@ internal fun HealthConnectPage(health: HealthViewModel = viewModel()) {
             },
             onDismiss = { asking = false },
         )
+    }
+}
+
+// ------------------------------------------------------------------ Data & backups hub
+
+/** Settings → Data & backups: what's on the phone, backups, and moving data in and out. */
+@Composable
+internal fun DataBackupsPage(health: HealthViewModel = viewModel()) {
+    val navigator = nav
+    val counts by produceState<Map<String, Int>?>(null) { value = health.counts() }
+    val importState by health.importState.collectAsStateWithLifecycle()
+    PushedScreen(stringResource(R.string.settings_data_hub_title), onBack = { navigator.back() }) {
+        settingsSection(R.string.settings_data_section_phone) {
+            row {
+                SettingsNavRow(
+                    stringResource(R.string.h_data_title),
+                    counts?.let { stringResource(R.string.settings_data_summary, it["raw_files"] ?: 0, it["sleep"] ?: 0, it["workouts"] ?: 0) },
+                    icon = R.drawable.ic_history,
+                    iconContainer = Omb.colors.primaryContainer,
+                    iconContent = Omb.colors.onPrimaryContainer,
+                ) { navigator.push(Route.SettingsSub(SettingsPage.SYNCED_DATA)) }
+            }
+        }
+        settingsSection(R.string.settings_data_section_backup) {
+            row { BackupRow() }
+            row { RestoreRow() }
+        }
+        settingsSection(R.string.settings_data_section_transfer) {
+            row {
+                SettingsNavRow(
+                    stringResource(R.string.h_data_csv),
+                    stringResource(R.string.settings_csv_sub),
+                    icon = R.drawable.ic_ios_share,
+                    iconContainer = Omb.colors.primaryContainer,
+                    iconContent = Omb.colors.onPrimaryContainer,
+                ) { health.shareCsv() }
+            }
+            row {
+                SettingsNavRow(
+                    stringResource(R.string.h_import_title),
+                    if (importState.running) importState.step ?: stringResource(R.string.settings_import_running) else stringResource(R.string.settings_import_sub),
+                    icon = R.drawable.ic_upload_file,
+                    iconContainer = Omb.colors.primaryContainer,
+                    iconContent = Omb.colors.onPrimaryContainer,
+                ) { navigator.push(Route.SettingsSub(SettingsPage.IMPORT_MI_FITNESS)) }
+            }
+        }
     }
 }
 

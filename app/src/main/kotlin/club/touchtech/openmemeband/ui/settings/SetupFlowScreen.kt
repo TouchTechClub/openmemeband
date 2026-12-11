@@ -81,15 +81,17 @@ import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.protocol.keyimport.FoundKey
 import club.touchtech.openmemeband.ui.LocalSnackbar
+import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.OmbTopBar
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
+import club.touchtech.openmemeband.ui.components.RowGroup
+import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.components.nearbyPermissionSpec
 import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
-import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.ImportStatus
 import club.touchtech.openmemeband.ui.setup.KeyValidation
@@ -99,11 +101,12 @@ import club.touchtech.openmemeband.ui.theme.Omb
 import kotlinx.coroutines.launch
 
 /** What happens after the key is saved. */
-private enum class AfterSave { NONE, ASK_NEARBY, FIRST_RUN_PERMISSIONS }
+private enum class AfterSave { NONE, ASK_NEARBY }
 
 /**
  * Setup: step 1 chooses the band from the phone's paired devices, step 2 adds its auth key and
- * connects. [asRoot]: shown instead of the tabs (first run); leaves with `finishSetup()`.
+ * connects. [asRoot]: shown instead of the tabs (first run), with a third step that checks the
+ * connection and offers the optional essentials; leaves with `finishSetup()`.
  */
 @Composable
 fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settingsVm: SettingsViewModel = viewModel()) {
@@ -113,8 +116,9 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
     val context = LocalContext.current
     val snackbar = LocalSnackbar.current
     val scope = rememberCoroutineScope()
-    val features: FeaturesViewModel = viewModel()
+    val totalSteps = if (asRoot) 3 else 2
     var choosing by rememberSaveable { mutableStateOf(false) }
+    var onFinishStep by rememberSaveable { mutableStateOf(false) }
     var after by remember { mutableStateOf(AfterSave.NONE) }
 
     fun leave() {
@@ -123,7 +127,7 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
 
     val nearbyAfterSave = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) settingsVm.connect()
-        if (asRoot) after = AfterSave.FIRST_RUN_PERMISSIONS else leave()
+        if (asRoot) onFinishStep = true else leave()
     }
 
     // Wait for the saved band to load, so the wrong step never flashes.
@@ -132,8 +136,15 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
         return
     }
     val bandChosen = loaded.band != null
-    BackHandler(enabled = choosing && bandChosen) { choosing = false }
-    val step = if (!bandChosen || choosing) 1 else 2
+    val keySaved = loaded.authKey != null
+    val step = when {
+        asRoot && onFinishStep && bandChosen && keySaved -> 3
+        !bandChosen || choosing -> 1
+        else -> 2
+    }
+    BackHandler(enabled = (choosing && bandChosen) || step == 3) {
+        if (step == 3) onFinishStep = false else choosing = false
+    }
 
     val savedText = stringResource(R.string.settings_setup_saved)
     val onSave = {
@@ -143,18 +154,17 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
             setup.onKeyInputChanged("")
             setup.dismissImport()
             scope.launch { snackbar.showSnackbar(savedText) }
-            after = when {
-                !allowed -> AfterSave.ASK_NEARBY
-                asRoot -> AfterSave.FIRST_RUN_PERMISSIONS
-                else -> AfterSave.NONE
+            when {
+                !allowed -> after = AfterSave.ASK_NEARBY
+                asRoot -> onFinishStep = true
+                else -> leave()
             }
-            if (allowed && !asRoot) leave()
         }
     }
     val onConnectOnly = {
         if (PairedDevices.hasPermission(context)) {
             settingsVm.connect()
-            if (asRoot) after = AfterSave.FIRST_RUN_PERMISSIONS else leave()
+            if (asRoot) onFinishStep = true else leave()
         } else {
             after = AfterSave.ASK_NEARBY
         }
@@ -168,18 +178,28 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
             .windowInsetsPadding(WindowInsets.navigationBars)
             .imePadding(),
     ) {
-        if (!asRoot || (step == 1 && bandChosen)) {
-            OmbTopBar("", onBack = { if (step == 1 && bandChosen && choosing) choosing = false else leave() })
+        if (!asRoot || (step == 1 && bandChosen && choosing) || step == 3) {
+            OmbTopBar(
+                "",
+                onBack = {
+                    when {
+                        step == 3 -> onFinishStep = false
+                        step == 1 && bandChosen && choosing -> choosing = false
+                        else -> leave()
+                    }
+                },
+            )
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            if (step == 1) {
-                StepOne(state, setup, onChosen = { choosing = false })
-            } else {
-                StepTwo(state, setup, onChange = { choosing = true })
+            when (step) {
+                1 -> StepOne(state, setup, totalSteps, asRoot, onChosen = { choosing = false }, onSkip = { navigator.finishSetup() })
+                2 -> StepTwo(state, setup, totalSteps, onChange = { choosing = true })
+                else -> SetupStepThree(state = state, setup = setup, settingsVm = settingsVm, onEditKey = { onFinishStep = false })
             }
         }
-        if (step == 2) {
-            SetupFooter(state, onSave = onSave, onConnect = onConnectOnly)
+        when (step) {
+            2 -> SetupFooter(state, onSave = onSave, onConnect = onConnectOnly)
+            3 -> StepThreeFooter(onFinish = { navigator.finishSetup() })
         }
     }
 
@@ -187,32 +207,16 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
         ImportChoiceSheet(choose.options, onPick = setup::chooseImported, onDismiss = setup::dismissImport)
     }
 
-    when (after) {
-        AfterSave.NONE -> Unit
-        AfterSave.ASK_NEARBY -> PermissionSheet(
+    if (after == AfterSave.ASK_NEARBY) {
+        PermissionSheet(
             spec = nearbyPermissionSpec(),
             onAllow = {
                 after = AfterSave.NONE
                 nearbyAfterSave.launch(Manifest.permission.BLUETOOTH_CONNECT)
             },
             onDismiss = {
-                after = if (asRoot) AfterSave.FIRST_RUN_PERMISSIONS else AfterSave.NONE
-                if (!asRoot) leave()
-            },
-        )
-        AfterSave.FIRST_RUN_PERMISSIONS -> MultiPermissionSheet(
-            eyebrow = stringResource(R.string.settings_perms_eyebrow),
-            title = stringResource(R.string.settings_perms_title),
-            body = stringResource(R.string.settings_perms_body),
-            privacy = stringResource(R.string.settings_perms_privacy),
-            items = firstRunPermissionItems(),
-            onResult = { result ->
-                // As the Alerts screen does: call alerts turn on once the phone state is readable.
-                if (result[Manifest.permission.READ_PHONE_STATE] == true) features.update { it.copy(callsOn = true) }
-            },
-            onDone = {
                 after = AfterSave.NONE
-                navigator.finishSetup()
+                if (asRoot) onFinishStep = true else leave()
             },
         )
     }
@@ -221,7 +225,7 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
 // ------------------------------------------------------------------ Intro
 
 @Composable
-private fun SetupIntro(stepLabel: String, title: String, body: String) {
+internal fun SetupIntro(stepLabel: String, title: String, body: String) {
     Row(
         Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 20.dp),
         verticalAlignment = Alignment.Bottom,
@@ -268,7 +272,7 @@ private val BADGE_POINTS: List<Pair<Float, Float>> = (
 // ------------------------------------------------------------------ Step 1: the band
 
 @Composable
-private fun StepOne(state: SetupUiState, setup: SetupViewModel, onChosen: () -> Unit) {
+private fun StepOne(state: SetupUiState, setup: SetupViewModel, totalSteps: Int, asRoot: Boolean, onChosen: () -> Unit, onSkip: () -> Unit) {
     val context = LocalContext.current
     val c = Omb.colors
     val tick = rememberSettingsResumeTick()
@@ -284,7 +288,7 @@ private fun StepOne(state: SetupUiState, setup: SetupViewModel, onChosen: () -> 
     }
 
     SetupIntro(
-        stringResource(R.string.settings_setup_step, 1, 2),
+        stringResource(R.string.settings_setup_step, 1, totalSteps),
         stringResource(R.string.settings_setup_choose_title),
         stringResource(R.string.settings_setup_choose_body),
     )
@@ -325,6 +329,26 @@ private fun StepOne(state: SetupUiState, setup: SetupViewModel, onChosen: () -> 
             }
         }
         HelpCard(stringResource(R.string.settings_setup_not_listed), stringResource(R.string.settings_setup_not_listed_body))
+        if (asRoot) {
+            val (restoring, launchRestore) = rememberRestoreBackupAction()
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle(stringResource(R.string.settings_setup_or))
+                RowGroup {
+                    row {
+                        SettingsNavRow(
+                            stringResource(R.string.settings_setup_restore_title),
+                            stringResource(if (restoring) R.string.restore_reading else R.string.settings_setup_restore_sub),
+                            icon = R.drawable.ic_refresh,
+                            iconContainer = Omb.colors.sunContainer,
+                            iconContent = Omb.colors.onSunContainer,
+                            enabled = !restoring,
+                            onClick = launchRestore,
+                        )
+                    }
+                }
+            }
+            PillButton(stringResource(R.string.settings_setup_skip), onSkip, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
+        }
         Spacer(Modifier.height(16.dp))
     }
     if (askNearby) {
@@ -380,13 +404,14 @@ private fun DeviceGroup(title: String, devices: List<PairedDevice>, current: Str
 // ------------------------------------------------------------------ Step 2: the key
 
 @Composable
-private fun StepTwo(state: SetupUiState, setup: SetupViewModel, onChange: () -> Unit) {
+private fun StepTwo(state: SetupUiState, setup: SetupViewModel, totalSteps: Int, onChange: () -> Unit) {
     val c = Omb.colors
     val context = LocalContext.current
     val tick = rememberSettingsResumeTick()
     val allowed = remember(tick) { PairedDevices.hasPermission(context) }
+    var showKeyHelp by rememberSaveable { mutableStateOf(false) }
     SetupIntro(
-        stringResource(R.string.settings_setup_step, 2, 2),
+        stringResource(R.string.settings_setup_step, 2, totalSteps),
         stringResource(R.string.settings_setup_key_title),
         stringResource(R.string.settings_setup_key_body),
     )
@@ -414,8 +439,38 @@ private fun StepTwo(state: SetupUiState, setup: SetupViewModel, onChange: () -> 
             PillButton(stringResource(R.string.band_change), onChange, style = PillStyle.TEXT)
         }
         KeyStep(state, setup)
-        HelpCard(stringResource(R.string.settings_setup_help_title), stringResource(R.string.settings_setup_help_body))
+        HelpCard(
+            stringResource(R.string.settings_setup_help_title),
+            stringResource(R.string.settings_setup_help_body),
+            actionHint = stringResource(R.string.settings_setup_help_tap),
+            onClick = { showKeyHelp = true },
+        )
         Spacer(Modifier.height(8.dp))
+    }
+    if (showKeyHelp) KeyHelpSheet(onDismiss = { showKeyHelp = false })
+}
+
+/** Step 2's "Where is my key?", step by step. */
+@Composable
+private fun KeyHelpSheet(onDismiss: () -> Unit) {
+    val c = Omb.colors
+    val steps = listOf(
+        R.string.settings_setup_help_step1_title to R.string.settings_setup_help_step1_body,
+        R.string.settings_setup_help_step2_title to R.string.settings_setup_help_step2_body,
+        R.string.settings_setup_help_step3_title to R.string.settings_setup_help_step3_body,
+    )
+    OmbSheet(onDismiss) {
+        Text(stringResource(R.string.settings_setup_help_sheet_title), style = Omb.text.sheetTitle, color = c.text)
+        Column(Modifier.fillMaxWidth().clip(OmbShapes.group).background(c.surfaceContainer)) {
+            steps.forEachIndexed { i, (title, body) ->
+                if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.surface))
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(title), style = Omb.text.rowTitle, color = c.text)
+                    Text(stringResource(body), style = Omb.text.rowSub, color = c.textSecondary)
+                }
+            }
+        }
+        PillButton(stringResource(R.string.settings_setup_help_got_it), onDismiss, Modifier.fillMaxWidth(), large = true)
     }
 }
 
@@ -594,16 +649,37 @@ private fun keyGroups(visible: Boolean) = OutputTransformation {
 private const val KEY_GROUP = 8
 
 @Composable
-private fun HelpCard(title: String, body: String) {
+private fun HelpCard(title: String, body: String, actionHint: String? = null, onClick: (() -> Unit)? = null) {
     val c = Omb.colors
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(c.sunContainer).padding(16.dp),
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(c.sunContainer)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(painterResource(R.drawable.ic_help_outline), null, Modifier.padding(top = 2.dp).size(20.dp), tint = c.onSunContainer)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = Omb.text.rowTitle, color = c.onSunContainer)
             Text(body, style = Omb.text.rowSub.copy(lineHeight = 19.sp), color = c.onSunContainer)
+            if (onClick != null && actionHint != null) {
+                Text(
+                    actionHint,
+                    style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight),
+                    color = c.onSunContainer,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+        if (onClick != null) {
+            Icon(
+                painterResource(R.drawable.ic_chevron_right),
+                null,
+                Modifier.align(Alignment.CenterVertically).size(20.dp),
+                tint = c.onSunContainer,
+            )
         }
     }
 }

@@ -14,10 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -25,15 +28,67 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.diagnostics.LogExport
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
+import club.touchtech.openmemeband.ui.nav.Route
+import club.touchtech.openmemeband.ui.nav.SettingsPage
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
+import kotlinx.coroutines.launch
+
+/** Diagnostics & developer: share logs, and the band message inspector. */
+@Composable
+internal fun DeveloperPage(setup: SetupViewModel = viewModel()) {
+    val navigator = nav
+    val setupState by setup.state.collectAsStateWithLifecycle()
+
+    PushedScreen(stringResource(R.string.settings_developer_hub_title), onBack = { navigator.back() }) {
+        settingsSection(R.string.settings_dev_section_troubleshooting) {
+            row { ShareLogsRow() }
+        }
+
+        settingsSection(R.string.settings_dev_section_protocol) {
+            row {
+                val n = setupState.inbox.size
+                SettingsNavRow(
+                    stringResource(R.string.inspector_title),
+                    if (n == 0) stringResource(R.string.settings_inspector_sub) else pluralStringResource(R.plurals.settings_inspector_count, n, n),
+                    icon = R.drawable.ic_tune,
+                    iconContainer = Omb.colors.sunContainer,
+                    iconContent = Omb.colors.onSunContainer,
+                ) { navigator.push(Route.SettingsSub(SettingsPage.INSPECTOR)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShareLogsRow() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    SettingsNavRow(
+        stringResource(R.string.share_logs),
+        stringResource(R.string.settings_share_logs_sub),
+        icon = R.drawable.ic_ios_share,
+        iconContainer = Omb.colors.primaryContainer,
+        iconContent = Omb.colors.onPrimaryContainer,
+        enabled = !busy,
+    ) {
+        busy = true
+        scope.launch {
+            runCatching { LogExport.share(context) }.onFailure { LogBook.w("Log export failed", it) }
+            busy = false
+        }
+    }
+}
 
 /** Unhandled band messages, decoded field by field, and a request sender. */
 @Composable

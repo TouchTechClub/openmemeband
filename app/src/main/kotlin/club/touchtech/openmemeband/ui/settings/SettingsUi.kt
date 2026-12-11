@@ -10,6 +10,8 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -56,11 +59,15 @@ import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.ui.components.BandCard
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
+import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSwitch
 import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PermissionSheet
+import club.touchtech.openmemeband.ui.components.RowGroup
+import club.touchtech.openmemeband.ui.components.RowGroupScope
+import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.nearbyPermissionSpec
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.Route
@@ -111,27 +118,42 @@ internal fun formatDayTime(t: DayTime): String =
 
 // ------------------------------------------------------------------ Rows
 
-/** A Settings row that opens something: title, sub and the designs' 20 dp chevron. */
+/**
+ * A Settings row that opens something: an optional [icon] tile, title, sub and the designs'
+ * 20 dp chevron.
+ */
 @Composable
-internal fun SettingsNavRow(title: String, subtitle: String?, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun SettingsNavRow(
+    title: String,
+    subtitle: String?,
+    @DrawableRes icon: Int? = null,
+    iconContainer: Color = Omb.colors.primaryContainer,
+    iconContent: Color = Omb.colors.onPrimaryContainer,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
     ListRow(
         title = title,
         subtitle = subtitle,
         enabled = enabled,
         onClick = onClick,
+        leading = icon?.let { { IconTile(it, container = iconContainer, content = iconContent) } },
         trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(20.dp), tint = Omb.colors.textSecondary) },
     )
 }
 
 /**
- * A Settings row with a switch. Tapping the row runs [onRowClick] when given (e.g. to open the
- * times), otherwise it flips the switch.
+ * A Settings row with a switch and an optional [icon] tile. Tapping the row runs [onRowClick]
+ * when given (e.g. to open the times), otherwise it flips the switch.
  */
 @Composable
 internal fun SettingsSwitchRow(
     title: String,
     subtitle: String?,
     checked: Boolean,
+    @DrawableRes icon: Int? = null,
+    iconContainer: Color = Omb.colors.primaryContainer,
+    iconContent: Color = Omb.colors.onPrimaryContainer,
     enabled: Boolean = true,
     switchEnabled: Boolean = enabled,
     onRowClick: (() -> Unit)? = null,
@@ -142,8 +164,19 @@ internal fun SettingsSwitchRow(
         subtitle = subtitle,
         enabled = enabled,
         onClick = onRowClick ?: { onChange(!checked) },
+        leading = icon?.let { { IconTile(it, container = iconContainer, content = iconContent) } },
         trailing = { OmbSwitch(checked, onChange, switchEnabled) },
     )
+}
+
+/** A titled group: eyebrow, then the rounded rows, 8 dp apart as in the design. */
+internal fun LazyListScope.settingsSection(@StringRes title: Int, build: RowGroupScope.() -> Unit) {
+    item {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionTitle(stringResource(title))
+            RowGroup(build = build)
+        }
+    }
 }
 
 /** Rows inside a card, on the surface colour with hairlines between them. */

@@ -23,6 +23,7 @@ import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.CameraRemoteStatus
+import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.RowGroupScope
 import club.touchtech.openmemeband.ui.components.SwitchListRow
@@ -79,6 +80,9 @@ fun RowGroupScope.cameraRemoteRows(ui: CameraRemoteUi) {
             ),
             checked = known?.enabled == true,
             enabled = ui.connected && known != null && !known.saving,
+            icon = R.drawable.ic_image,
+            iconContainer = Omb.colors.roseContainer,
+            iconContent = Omb.colors.onRoseContainer,
         ) { on -> ui.onSet(on) }
     }
     if ((s as? CameraRemoteStatus.Known)?.enabled == true) {
@@ -88,6 +92,7 @@ fun RowGroupScope.cameraRemoteRows(ui: CameraRemoteUi) {
                 title = stringResource(R.string.camera_remote_open),
                 subtitle = stringResource(R.string.camera_remote_open_sub),
                 onClick = { openPhoneCamera(context) },
+                leading = { IconTile(R.drawable.ic_open_in_new, Omb.colors.primaryContainer, Omb.colors.onPrimaryContainer) },
                 trailing = { Icon(painterResource(R.drawable.ic_open_in_new), null, Modifier.size(20.dp), tint = Omb.colors.textSecondary) },
             )
         }
