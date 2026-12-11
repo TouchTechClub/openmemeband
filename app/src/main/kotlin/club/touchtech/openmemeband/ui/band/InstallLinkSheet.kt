@@ -34,7 +34,7 @@ import club.touchtech.openmemeband.ui.theme.Omb
 
 /** The faces and apps screen's overflow menu. */
 @Composable
-internal fun FacesAppsMenu(enabled: Boolean, onInstallLink: () -> Unit, onAiFace: () -> Unit) {
+internal fun FacesAppsMenu(enabled: Boolean, onInstallLink: () -> Unit) {
     val c = Omb.colors
     var open by remember { mutableStateOf(false) }
     val more = stringResource(R.string.fa_more)
@@ -53,15 +53,6 @@ internal fun FacesAppsMenu(enabled: Boolean, onInstallLink: () -> Unit, onAiFace
                 onClick = {
                     open = false
                     onInstallLink()
-                },
-            )
-            // Just text to copy: works with no band, no store and no network.
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.fa_ai_title), style = Omb.text.body, color = c.text) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_auto_awesome), null, Modifier.size(20.dp), tint = c.textSecondary) },
-                onClick = {
-                    open = false
-                    onAiFace()
                 },
             )
         }

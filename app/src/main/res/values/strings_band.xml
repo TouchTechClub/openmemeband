@@ -224,12 +224,19 @@
     <string name="fa_install_link_field">Link</string>
     <string name="fa_install_link_bad">Use an https:// link</string>
     <string name="fa_install_link_go">Download and install</string>
-    <string name="fa_ai_title">Make a face with AI</string>
-    <string name="fa_ai_sub">Copy a prompt for your AI assistant</string>
-    <string name="fa_ai_body">Paste this into an AI assistant that can run code on your computer, like Claude Code or Codex. It asks what you want, builds the face with Facekit and shows you previews. Nothing is published unless you say yes.</string>
-    <string name="fa_ai_note">You get a .face file. Open it on your phone, or use Install from a link, to put it on your band.</string>
+    <string name="fa_ai_title">Design your own face</string>
+    <string name="fa_ai_sub">Describe it and an AI assistant builds it</string>
+    <string name="fa_ai_body">Describe the face you want. An AI builds it with Facekit, shows you previews and only publishes it if you say yes.</string>
     <string name="fa_ai_copy">Copy prompt</string>
     <string name="fa_ai_copied">Copied</string>
+    <string name="fa_ai_eyebrow">Made with AI</string>
+    <string name="fa_ai_apps">Open in an AI app</string>
+    <string name="fa_ai_more">More</string>
+    <string name="fa_ai_apps_note">The prompt goes in ready to send, and it\'s copied too in case you need to paste it.</string>
+    <string name="fa_ai_prompt">The prompt</string>
+    <string name="fa_ai_agent_title">Got a coding agent on your computer?</string>
+    <string name="fa_ai_agent_body">Claude Code, Codex, Gemini CLI or any other can make it there. Paste the prompt, or just ask it to make you a face for your Band 10 with OpenMemeBand Facekit.</string>
+    <string name="fa_ai_share_title">Send the prompt to</string>
     <string name="fa_ai_close">Close</string>
     <string name="band_battery_note" formatted="false">Big files need the band above about 20% battery.</string>
     <string name="band_installing">Installing</string>

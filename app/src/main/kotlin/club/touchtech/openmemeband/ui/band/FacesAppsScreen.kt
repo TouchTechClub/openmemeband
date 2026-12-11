@@ -123,7 +123,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     PushedScreen(
         title = stringResource(R.string.band_row_faces),
         onBack = { navigator.back() },
-        actions = { FacesAppsMenu(enabled = !working && phase == ListPhase.READY, onInstallLink = { linkSheet = true }, onAiFace = { aiSheet = true }) },
+        actions = { FacesAppsMenu(enabled = !working && phase == ListPhase.READY) { linkSheet = true } },
         state = list,
     ) {
         if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, vm::clearResult) }

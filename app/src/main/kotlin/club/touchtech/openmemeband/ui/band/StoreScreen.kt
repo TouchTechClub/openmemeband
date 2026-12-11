@@ -25,8 +25,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +40,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -80,29 +86,44 @@ private fun StorePage(path: String, vm: StoreViewModel) {
     val surface = Omb.colors.surface.toArgb()
     var url by rememberSaveable { mutableStateOf(CommunityStore.BASE_URL + path) }
     var failed by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(true) }
     var canGoBack by remember { mutableStateOf(false) }
-    val web = remember(dark) {
-        storeWebView(context, dark, vm, onPage = { view, now ->
-            url = now
-            canGoBack = view.canGoBack()
-        }, onFailed = { failed = true }).apply {
+    // The first WebView in a process can take a moment to start, so the bar and the loading state
+    // draw first and the WebView comes a frame later.
+    var web by remember(dark) { mutableStateOf<WebView?>(null) }
+    LaunchedEffect(dark) {
+        withFrameNanos { }
+        loading = true
+        web = storeWebView(
+            context, dark, vm,
+            onPage = { view, now ->
+                url = now
+                canGoBack = view.canGoBack()
+            },
+            onLoading = { loading = it },
+            onFailed = { failed = true },
+        ).apply {
             setBackgroundColor(surface)
             loadUrl(url)
         }
     }
-    DisposableEffect(web) { onDispose { web.destroy() } }
-    LaunchedEffect(web) { vm.installs.collect { web.dispatch("omb:install", it.json()) } }
-    LaunchedEffect(web) { vm.bandChanges.collect { web.dispatch("omb:band", "null") } }
-    BackHandler(enabled = canGoBack) { web.goBack() }
+    val page = web
+    DisposableEffect(page) { onDispose { page?.destroy() } }
+    LaunchedEffect(page) { if (page != null) vm.installs.collect { page.dispatch("omb:install", it.json()) } }
+    LaunchedEffect(page) { if (page != null) vm.bandChanges.collect { page.dispatch("omb:band", "null") } }
+    // Back steps back through the store's pages; while a page is still loading it leaves the store.
+    BackHandler(enabled = page != null && canGoBack && !loading && !failed) { page?.goBack() }
     val retry = {
         failed = false
-        web.reload()
+        loading = true
+        page?.reload()
+        Unit
     }
 
     Column(Modifier.fillMaxSize().background(Omb.colors.surface).windowInsetsPadding(WindowInsets.statusBars)) {
         OmbTopBar(stringResource(R.string.store_title), onBack = { navigator.back() })
         Box(Modifier.fillMaxWidth().weight(1f).windowInsetsPadding(WindowInsets.navigationBars)) {
-            key(web) { AndroidView(factory = { web }, modifier = Modifier.fillMaxSize()) }
+            if (page != null) key(page) { AndroidView(factory = { page }, modifier = Modifier.fillMaxSize()) }
             if (failed) {
                 Column(Modifier.fillMaxSize().background(Omb.colors.surface).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     BandCard(stringResource(R.string.store_title), where = null) {
@@ -113,14 +134,36 @@ private fun StorePage(path: String, vm: StoreViewModel) {
                         )
                     }
                 }
+            } else if (loading || page == null) {
+                StoreLoading()
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun StoreLoading() {
+    Column(
+        Modifier.fillMaxSize().background(Omb.colors.surface).padding(bottom = 64.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        LoadingIndicator(Modifier.size(56.dp), color = Omb.colors.primary)
+        Text(stringResource(R.string.store_loading), style = Omb.text.body, color = Omb.colors.textSecondary)
+    }
+}
+
 /** A WebView that stays on the store and, only there, gives the page `window.OmbApp`. */
 @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
-private fun storeWebView(context: Context, dark: Boolean, vm: StoreViewModel, onPage: (WebView, String) -> Unit, onFailed: () -> Unit): WebView {
+private fun storeWebView(
+    context: Context,
+    dark: Boolean,
+    vm: StoreViewModel,
+    onPage: (WebView, String) -> Unit,
+    onLoading: (Boolean) -> Unit,
+    onFailed: () -> Unit,
+): WebView {
     // The page's prefers-color-scheme follows the theme's isLightTheme, so it matches the app.
     val themed = ContextThemeWrapper(context, if (dark) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light)
     val web = WebView(themed)
@@ -139,6 +182,13 @@ private fun storeWebView(context: Context, dark: Boolean, vm: StoreViewModel, on
 
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             bridge.trusted = isStore(url.toUri())
+            onLoading(true)
+        }
+
+        // Not onPageCommitVisible: the store is a script-built page, blank until its scripts have run.
+        override fun onPageFinished(view: WebView, url: String) {
+            onLoading(false)
+            onPage(view, url)
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
@@ -147,7 +197,10 @@ private fun storeWebView(context: Context, dark: Boolean, vm: StoreViewModel, on
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-            if (request.isForMainFrame) onFailed()
+            if (request.isForMainFrame) {
+                onLoading(false)
+                onFailed()
+            }
         }
     }
     return web
