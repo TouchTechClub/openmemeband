@@ -4,30 +4,34 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Midnight IST (UTC+5:30).
+    - cron: "30 18 * * *"
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'schedule' && 'nightly' || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
 
 permissions:
   contents: read
 
 # Runners: our own pushes and same-repo pull requests use Blacksmith (lint on flex scheduling, which
 # can start up to 24 hours later at a lower price). Pull requests from forks use GitHub's free
-# runners. Signing keys reach only pushes to main; every pull request is built with throwaway debug
-# keys, and only the publish job, which runs on main, can write.
+# runners. Signing keys reach only scheduled or manual nightly runs on main; pushes and pull
+# requests are built with throwaway debug keys, and only the publish job can write.
 #
-# Pushes to main with app/code commits since the last nightly build a release APK (same app as a
-# stable release, release key, numbered by commit count) and publish it to the rolling "nightly"
-# pre-release with an update.json (including a changelog) the app's updater reads. That is the only
-# build that leaves CI. Pull requests, other branches and docs-only pushes are unfinished work: they
+# Scheduled runs at midnight IST (18:30 UTC) and manual workflow_dispatch runs on main cut a release
+# APK (same app as a stable release, release key, numbered by commit count) and publish it to the
+# rolling "nightly" pre-release with an update.json (including a changelog) whenever app/code files
+# changed since the last nightly. Pushes to main, pull requests, other branches and docs-only runs
 # lint, test and compile a debug build to check it, but publish nothing, upload no APK or band apps,
 # and never get an alpha version.
 
 jobs:
   lint:
     name: Lint
+    if: github.event_name != 'schedule'
     runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404;scheduling=flex' }}
     timeout-minutes: 30
     steps:
@@ -62,6 +66,7 @@ jobs:
       build: ${{ steps.apk.outputs.build }}
       version: ${{ steps.apk.outputs.version }}
       apk: ${{ steps.apk.outputs.name }}
+      message: ${{ steps.apk.outputs.message }}
       publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,10 +77,10 @@ jobs:
       - name: Decide whether to publish nightly
         id: plan
         env:
-          ON_MAIN: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          SHOULD_NIGHTLY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
         run: |
           publish=false
-          if [ "$ON_MAIN" = "true" ]; then
+          if [ "$SHOULD_NIGHTLY" = "true" ]; then
             prev=$(git rev-parse --verify refs/tags/nightly 2>/dev/null || true)
             if [ -z "$prev" ]; then
               publish=true
@@ -93,17 +98,20 @@ jobs:
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/setup
+        if: github.event_name != 'schedule' || steps.plan.outputs.publish == 'true'
         with:
           node: "true"
 
       # Project keys only when publishing a nightly; other runs use the toolkit's and runner's debug keys.
       - uses: ./.github/actions/band-apps
+        if: github.event_name != 'schedule' || steps.plan.outputs.publish == 'true'
         with:
           key: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_PRIVATE_PEM || '' }}
           cert: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_CERT_PEM || '' }}
 
-      # Nightly (push to main with app changes): release build, release key, updater on. Otherwise: debug build.
+      # Nightly (scheduled or manual run on main with app changes): release build, release key, updater on. Otherwise: debug build.
       - name: Build number, version, variant and key
+        if: github.event_name != 'schedule' || steps.plan.outputs.publish == 'true'
         env:
           NIGHTLY: ${{ steps.plan.outputs.publish }}
           KEYSTORE_B64: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_KEYSTORE_B64 || '' }}
@@ -156,6 +164,7 @@ jobs:
           fi
 
       - name: Test and build
+        if: github.event_name != 'schedule' || steps.plan.outputs.publish == 'true'
         env:
           OMB_RELEASE_STORE_PASSWORD: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_STORE_PASSWORD || '' }}
           OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
@@ -187,10 +196,12 @@ jobs:
             --arg changelog "$changelog" \
             '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size, changelog: $changelog}' > update.json
           cat update.json
+          subject=$(git log -1 --pretty=format:'%s')
           {
             echo "build=$OMB_VERSION_CODE"
             echo "version=$full"
             echo "name=$name"
+            printf 'message=%s\n' "$subject"
           } >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -223,7 +234,7 @@ jobs:
   publish:
     name: Publish nightly
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
@@ -241,7 +252,7 @@ jobs:
           BUILD: ${{ needs.build.outputs.build }}
           VERSION: ${{ needs.build.outputs.version }}
           APK: ${{ needs.build.outputs.apk }}
-          MESSAGE: ${{ github.event.head_commit.message }}
+          MESSAGE: ${{ needs.build.outputs.message }}
         run: |
           tag=nightly
           if gh release view "$tag" >/dev/null 2>&1; then
