@@ -1,0 +1,103 @@
+// A face source project: face.json + main.html (+ aod.html) + assets/. See docs/community-store.md §1 and README.md.
+import { readdir, readFile, stat } from 'node:fs/promises'
+import path from 'node:path'
+import { z } from 'zod'
+
+export const MAX_STYLES = 8
+export const MAX_FACE_BYTES = 6 * 1024 * 1024
+export const WARN_FACE_BYTES = 2 * 1024 * 1024
+
+const cssVarName = z.string().regex(/^--[a-zA-Z0-9_-]+$/, 'CSS custom property names start with --')
+
+export const faceJsonSchema = z.object({
+  $schema: z.string().optional(),
+  formatVersion: z.literal(1),
+  name: z.string().trim().min(1).max(40),
+  description: z.string().max(500).optional(),
+  author: z.string().trim().min(1).max(60),
+  license: z.string().trim().min(1).max(60),
+  tags: z.array(z.string().trim().min(1).max(24)).max(8).optional(),
+  version: z.string().regex(/^\d+\.\d+\.\d+$/, 'version is major.minor.patch, like 1.0.0'),
+  id: z.string().regex(/^[1-9]\d{8}$/, 'id is 9 digits, not starting with 0').optional(),
+  store: z.object({ slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,47}$/) }).strict().optional(),
+  lua: z.object({
+    entry: z.string().regex(/^[A-Za-z0-9_-]+\.lua$/, 'entry is a .lua file name in lua/, like main.lua').default('main.lua'),
+    mode: z.enum(['face', 'app']),
+  }).strict().optional(),
+  styles: z.array(z.object({
+    name: z.string().trim().min(1).max(20),
+    vars: z.record(cssVarName, z.string().max(200)),
+  }).strict()).max(MAX_STYLES).optional(),
+}).strict()
+
+export type FaceJson = z.infer<typeof faceJsonSchema>
+
+export interface Project {
+  dir: string
+  face: FaceJson
+  main: string
+  aod?: string
+  /** Files under lua/ (relative paths, '/'-separated) when face.json has a "lua" block. */
+  luaFiles?: string[]
+}
+
+export class ProjectError extends Error {}
+
+export async function exists(file: string): Promise<boolean> {
+  try {
+    await stat(file)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function loadProject(dir: string): Promise<Project> {
+  const abs = path.resolve(dir)
+  const faceFile = path.join(abs, 'face.json')
+  if (!(await exists(faceFile))) throw new ProjectError(`${faceFile} not found. Run \`facekit init ${dir}\` to start a face.`)
+  let json: unknown
+  try {
+    json = JSON.parse(await readFile(faceFile, 'utf8'))
+  } catch (error) {
+    throw new ProjectError(`face.json is not valid JSON: ${(error as Error).message}`)
+  }
+  const parsed = faceJsonSchema.safeParse(json)
+  if (!parsed.success) {
+    throw new ProjectError(`face.json: ${parsed.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ')}`)
+  }
+  const main = path.join(abs, 'main.html')
+  if (!(await exists(main))) throw new ProjectError('main.html not found')
+  const aod = path.join(abs, 'aod.html')
+  const names = (parsed.data.styles ?? []).map((s) => s.name)
+  if (new Set(names).size !== names.length) throw new ProjectError('face.json: style names must be different')
+  let luaFiles: string[] | undefined
+  if (parsed.data.lua) {
+    const luaDir = path.join(abs, 'lua')
+    if (!(await exists(luaDir))) throw new ProjectError('face.json has "lua" but there is no lua/ folder')
+    luaFiles = (await readdir(luaDir, { recursive: true, withFileTypes: true }))
+      .filter((e) => e.isFile() && !e.name.startsWith('.'))
+      .map((e) => path.relative(luaDir, path.join(e.parentPath, e.name)).split(path.sep).join('/'))
+      .sort()
+    if (!luaFiles.includes(parsed.data.lua.entry)) throw new ProjectError(`lua/${parsed.data.lua.entry} not found`)
+  }
+  return { dir: abs, face: parsed.data, main, aod: (await exists(aod)) ? aod : undefined, ...(luaFiles ? { luaFiles } : {}) }
+}
+
+export function randomFaceId(): string {
+  return String(100_000_000 + Math.floor(Math.random() * 900_000_000))
+}
+
+/** Style list with at least one entry (a face without styles has one unnamed style). */
+export function stylesOf(face: FaceJson): { name: string; vars: Record<string, string> }[] {
+  return face.styles?.length ? face.styles : [{ name: 'Default', vars: {} }]
+}
+
+/** face.json as a JSON Schema document (schema/face.schema.json is generated from this). */
+export function faceJsonSchemaDocument(): Record<string, unknown> {
+  return {
+    ...z.toJSONSchema(faceJsonSchema, { target: 'draft-2020-12', io: 'input' }),
+    $id: 'https://store.omb.touchtech.club/schema/face.schema.json',
+    title: 'OpenMemeBand face source (face.json)',
+  }
+}

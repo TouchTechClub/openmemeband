@@ -5,10 +5,12 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.annotation.StringRes
+import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.communityStore
 import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -17,6 +19,7 @@ import club.touchtech.openmemeband.features.AlarmBook
 import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.BundledApps
 import club.touchtech.openmemeband.features.City
+import club.touchtech.openmemeband.features.Downloads
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.TaskBook
@@ -358,6 +361,9 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     val job = hub.files.job
     val settings = hub.state
 
+    /** Whether the community face store is turned on, for its row's subtitle. */
+    val storeEnabled: StateFlow<Boolean> = application.communityStore.enabled
+
     /** Face ID → preview, and package → icon, from files that went through this app. */
     val facePreviews: StateFlow<Map<String, Picture>> = hub.files.previews.faces
     val appIcons: StateFlow<Map<String, Picture>> = hub.files.previews.apps
@@ -423,6 +429,13 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     fun installApp(uri: Uri) {
         _fileName.value = displayName(uri)
         hub.files.installApp(uri)
+    }
+
+    /** Downloads the face or app file at [url], an https link, and installs it. */
+    fun installFromLink(url: String) {
+        val context = getApplication<Application>()
+        _fileName.value = url.toUri().lastPathSegment
+        hub.files.installDownload { progress -> Downloads.fetch(context, url, "link", sha256 = null, followRedirects = true, progress) }
     }
 
     fun setFace(face: WatchFace) = hub.files.setCurrentFace(face)

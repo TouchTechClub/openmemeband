@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Discover faces</string>
+    <string name="store_row_sub">Free faces made by other band owners, one tap to install</string>
+    <string name="store_row_off">Tap to turn on and start browsing</string>
+    <string name="store_open_with_label">Install on band</string>
+
+    <string name="store_optin_eyebrow">Discover faces</string>
+    <string name="store_optin_title">Browse faces other people made</string>
+    <string name="store_optin_body">Turning this on opens the store website, store.omb.touchtech.club, inside the app.</string>
+    <string name="store_optin_reason_previews">See every face and its colour styles before you install</string>
+    <string name="store_optin_reason_install">Install with one tap. Each file is checked before it goes to the band</string>
+    <string name="store_optin_reason_update">Spot new versions of faces you installed</string>
+    <string name="store_optin_privacy">The store sees which watch faces are on your band and a random ID for this phone, used to count installs and likes. No account, name or health data is sent. Turn it off any time in Settings.</string>
+    <string name="store_optin_allow">Turn on</string>
+    <string name="store_optin_later">Not now</string>
+
+    <string name="store_loading">Opening the store…</string>
+    <string name="store_failed_title">Couldn’t reach the store</string>
+    <string name="store_failed_sub">Check your internet connection and try again.</string>
+    <string name="store_retry">Try again</string>
+    <string name="store_install_invalid">This face can’t be installed</string>
+    <string name="store_not_connected">Connect your band to install faces</string>
+    <string name="store_busy">The band is busy with another file. Try again when it’s done.</string>
+
+    <string name="store_settings_section">Faces</string>
+    <string name="store_settings_title">Discover faces</string>
+    <string name="store_settings_sub">Browse and install faces from the OpenMemeBand store</string>
+</resources>

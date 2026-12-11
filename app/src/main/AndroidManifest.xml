@@ -89,6 +89,16 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="store.omb.touchtech.club" />
+                <data android:path="/" />
+                <data android:pathPrefix="/faces/" />
+                <data android:pathPrefix="/u/" />
+            </intent-filter>
         </activity>
 
         <!-- Share a ticket screenshot or a link from another app to keep it for the QR codes band app. -->
@@ -106,6 +116,31 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Open or share a watch face file (.face or .bin) from another app to install it on the band. -->
+        <activity-alias
+            android:name=".InstallFace"
+            android:exported="true"
+            android:label="@string/store_open_with_label"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.face" />
+                <data android:pathPattern=".*\\..*\\.face" />
+                <data android:pathPattern=".*\\.bin" />
+                <data android:pathPattern=".*\\..*\\.bin" />
             </intent-filter>
         </activity-alias>
 

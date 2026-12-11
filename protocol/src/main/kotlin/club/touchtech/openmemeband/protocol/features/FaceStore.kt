@@ -1,0 +1,50 @@
+package club.touchtech.openmemeband.protocol.features
+
+import club.touchtech.openmemeband.protocol.mifitness.Json
+
+/** A face the store page asks the app to install through `OmbApp.install`. */
+public data class StoreInstall(
+    val slug: String,
+    val versionId: String,
+    /** The 9-digit face ID this version has on the band. */
+    val bandId: String,
+    /** Face IDs of this face's older versions, removed from the band once this one is current. */
+    val previousBandIds: List<String>,
+    val file: String,
+    /** Lowercase hex, or null when the store didn't give one. */
+    val sha256: String?,
+    val name: String,
+)
+
+/** The store's install requests and matching them against the band. Pure; no network. */
+public object FaceStore {
+    private val faceId = Regex("^[0-9]{9}$")
+    private val hex64 = Regex("^[0-9a-fA-F]{64}$")
+
+    /**
+     * Parses an install request from the store page. Null when a field is missing or unsafe, or
+     * when the file isn't served by https://[host]/.
+     */
+    public fun parseInstall(text: String, host: String): StoreInstall? {
+        val o = Json.obj(text) ?: return null
+        val slug = (o["slug"] as? String)?.takeIf { it.isNotBlank() } ?: return null
+        val versionId = (o["versionId"] as? String)?.takeIf { it.isNotBlank() } ?: return null
+        val bandId = (o["bandId"] as? String)?.takeIf { faceId.matches(it) } ?: return null
+        val file = (o["file"] as? String)?.takeIf { it.startsWith("https://$host/") } ?: return null
+        val sha = o["sha256"]
+        if (sha != null && (sha !is String || !hex64.matches(sha))) return null
+        return StoreInstall(
+            slug = slug,
+            versionId = versionId,
+            bandId = bandId,
+            previousBandIds = (o["previousBandIds"] as? List<*>).orEmpty().filterIsInstance<String>().filter { faceId.matches(it) && it != bandId },
+            file = file,
+            sha256 = (sha as String?)?.lowercase(),
+            name = (o["name"] as? String)?.takeIf { it.isNotBlank() } ?: slug,
+        )
+    }
+
+    /** Of [olderIds] (a face's older versions), those on [band] that can go once the new version is current. */
+    public fun oldVersionsToRemove(olderIds: Collection<String>, band: List<WatchFace>): List<String> =
+        band.filter { it.id in olderIds && it.canRemove && !it.current }.map { it.id }
+}

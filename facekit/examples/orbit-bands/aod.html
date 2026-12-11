@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Orbit Bands · always-on</title>
+<style>
+@font-face { font-family: Urbanist; font-weight: 700; src: url(assets/fonts/Urbanist-Bold.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 700; src: url(assets/fonts/Barlow-Bold.woff2) format('woff2'); }
+:root{--c-04190f:#04190f;--c-042c1a:#042c1a;--c-063b23:#063b23;--c-082c1b:#082c1b;--c-084a2b:#084a2b;--c-0a5a34:#0a5a34;--c-0b3a23:#0b3a23;--c-0d6b3e:#0d6b3e;--c-0e4a2c:#0e4a2c;--c-12794a:#12794a;--c-145a36:#145a36;--c-1f8250:#1f8250;--c-2a9a60:#2a9a60;--c-4e6e5a:#4e6e5a;--c-5f9a62:#5f9a62;--c-7e9c88:#7e9c88;--c-ffffff:#ffffff}
+body { width: 212px; height: 520px; position: relative; overflow: hidden; background: #000; }
+.t { display: block; white-space: nowrap; line-height: 1; font-family: Urbanist; font-weight: 700; color: #ffffff; }
+.row { position: absolute; display: flex; align-items: center; height: 20px; }
+.band { position: absolute; display: flex; justify-content: center; align-items: center; width: 80px; height: 66px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 520" width="212" height="520" style="position:absolute;left:0;top:0"><defs><path id="oaL0" d="M138 157.2 A240 240 0 0 0 206 177.6"/><path id="oaL1" d="M126 255 A335 335 0 0 0 211 273.7"/></defs><g transform="translate(0 30)"><circle cx="240" cy="-60" r="150" stroke-width="2" style="fill:var(--c-04190f);stroke:var(--c-0e4a2c)"/><circle cx="240" cy="-60" r="245" fill="none" stroke-width="2" style="stroke:var(--c-0e4a2c)"/><circle cx="240" cy="-60" r="340" fill="none" stroke-width="2" style="stroke:var(--c-0b3a23)"/><circle cx="240" cy="-60" r="420" fill="none" stroke-width="2" style="stroke:var(--c-082c1b)"/><g font-family="Barlow" font-weight="700" font-size="12" letter-spacing="3" style="fill:var(--c-145a36)"><text fill="rgb(20, 90, 54)"><textPath href="#oaL0" fill="rgb(20, 90, 54)">HOUR</textPath></text><text fill="rgb(20, 90, 54)"><textPath href="#oaL1" fill="rgb(20, 90, 54)">MINUTE</textPath></text></g></g></svg>
+<div class="band" style="left:79px;top:88px"><span data-omb="hour" data-omb-as="number" data-omb-align="center" class="t" style="font-size:66px;letter-spacing:-1px;color:var(--c-7e9c88)">{v:02}</span></div>
+<div class="band" style="left:45px;top:183px"><span data-omb="minute" data-omb-as="number" data-omb-align="center" class="t" style="font-size:66px;letter-spacing:-1px;color:var(--c-7e9c88)">{v:02}</span></div>
+<div class="row" style="left:24px;top:284px;gap:6px">
+ <span data-omb="weekday" class="t" style="font-size:20px;letter-spacing:1px;color:var(--c-4e6e5a);text-transform:uppercase">{v|wkd}</span>
+ <span data-omb="day" data-omb-as="number" class="t" style="font-size:20px;color:var(--c-4e6e5a)">{v}</span>
+</div>
+</body>
+</html>

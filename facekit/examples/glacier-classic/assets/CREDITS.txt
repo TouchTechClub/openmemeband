@@ -1,0 +1,13 @@
+Glacier Classic: credits
+========================
+
+Face design: OpenMemeBand, CC BY 4.0.
+
+Fonts: Barlow and Barlow Condensed, Copyright 2017 The Barlow Project Authors,
+SIL Open Font License 1.1 (fonts/OFL.txt).
+
+Weather icons: Font Awesome Free 6.7.2 by Fonticons, Inc. (https://fontawesome.com),
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Paths used unchanged.
+
+Heart, flame and bed icons: Material Icons by Google, Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).

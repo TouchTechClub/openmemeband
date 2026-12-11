@@ -218,6 +218,26 @@
     <string name="band_apps_title">Band apps</string>
     <string name="band_install_face">Face (.bin)</string>
     <string name="band_install_app">App (.rpk)</string>
+    <string name="fa_more">More options</string>
+    <string name="fa_install_link">Install from a link</string>
+    <string name="fa_install_link_body">A watch face or band app (.rpk) file on the web. The app downloads it, then installs it on the band.</string>
+    <string name="fa_install_link_field">Link</string>
+    <string name="fa_install_link_bad">Use an https:// link</string>
+    <string name="fa_install_link_go">Download and install</string>
+    <string name="fa_ai_title">Design your own face</string>
+    <string name="fa_ai_sub">Describe it and an AI assistant builds it</string>
+    <string name="fa_ai_body">Describe the face you want. An AI builds it with Facekit, shows you previews and only publishes it if you say yes.</string>
+    <string name="fa_ai_copy">Copy prompt</string>
+    <string name="fa_ai_copied">Copied</string>
+    <string name="fa_ai_eyebrow">Made with AI</string>
+    <string name="fa_ai_apps">Open in an AI app</string>
+    <string name="fa_ai_more">More</string>
+    <string name="fa_ai_apps_note">The prompt goes in ready to send, and it\'s copied too in case you need to paste it.</string>
+    <string name="fa_ai_prompt">The prompt</string>
+    <string name="fa_ai_agent_title">Got a coding agent on your computer?</string>
+    <string name="fa_ai_agent_body">Claude Code, Codex, Gemini CLI or any other can make it there. Paste the prompt, or just ask it to make you a face for your Band 10 with OpenMemeBand Facekit.</string>
+    <string name="fa_ai_share_title">Send the prompt to</string>
+    <string name="fa_ai_close">Close</string>
     <string name="band_battery_note" formatted="false">Big files need the band above about 20% battery.</string>
     <string name="band_installing">Installing</string>
     <string name="band_installing_named">Installing %1$s</string>

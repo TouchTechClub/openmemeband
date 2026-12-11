@@ -60,6 +60,7 @@ import club.touchtech.openmemeband.ui.band.AlarmsScreen
 import club.touchtech.openmemeband.ui.band.BandTab
 import club.touchtech.openmemeband.ui.band.FacesAppsScreen
 import club.touchtech.openmemeband.ui.band.QrCodesScreen
+import club.touchtech.openmemeband.ui.band.StoreScreen
 import club.touchtech.openmemeband.ui.band.TasksScreen
 import club.touchtech.openmemeband.ui.band.WorldClocksScreen
 import club.touchtech.openmemeband.ui.bandsettings.BandLayoutScreen
@@ -123,6 +124,21 @@ fun AppShell(startOnSetup: Boolean) {
         if (shared != null && !navigator.setupRoot && navigator.top != Route.QrCodes) {
             navigator.select(Tab.BAND)
             navigator.push(Route.QrCodes)
+        }
+    }
+    // A watch face file opened from another app: Faces & apps installs it.
+    val faceFile by SharedToApp.faceFile.collectAsState()
+    LaunchedEffect(faceFile, navigator.setupRoot) {
+        if (faceFile != null && !navigator.setupRoot && navigator.top != Route.FacesApps) {
+            navigator.select(Tab.BAND)
+            navigator.push(Route.FacesApps)
+        }
+    }
+    val storeLink by SharedToApp.storeLink.collectAsState()
+    LaunchedEffect(storeLink, navigator.setupRoot) {
+        if (storeLink != null && !navigator.setupRoot) {
+            navigator.select(Tab.BAND)
+            navigator.push(Route.Store(SharedToApp.consumeStoreLink() ?: "/"))
         }
     }
     BackHandler(enabled = navigator.stack.isNotEmpty()) { navigator.back() }
@@ -198,6 +214,7 @@ private fun RouteScreen(route: Route) {
         Route.Tasks -> TasksScreen()
         Route.WorldClocks -> WorldClocksScreen()
         Route.FacesApps -> FacesAppsScreen()
+        is Route.Store -> StoreScreen(route.path)
         Route.Navigation -> NavigationScreen()
         Route.QrCodes -> QrCodesScreen()
         Route.DisplayLock -> DisplayLockScreen()
