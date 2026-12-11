@@ -95,6 +95,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     var confirmFace by remember { mutableStateOf<WatchFace?>(null) }
     var confirmApp by remember { mutableStateOf<BandApp?>(null) }
     var linkSheet by rememberSaveable { mutableStateOf(false) }
+    var aiSheet by rememberSaveable { mutableStateOf(false) }
     val working = job is FileJob.Working
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -122,7 +123,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     PushedScreen(
         title = stringResource(R.string.band_row_faces),
         onBack = { navigator.back() },
-        actions = { FacesAppsMenu(enabled = !working && phase == ListPhase.READY) { linkSheet = true } },
+        actions = { FacesAppsMenu(enabled = !working && phase == ListPhase.READY, onInstallLink = { linkSheet = true }, onAiFace = { aiSheet = true }) },
         state = list,
     ) {
         if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
@@ -134,6 +135,15 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                         stringResource(if (storeOn) R.string.store_row_sub else R.string.store_row_off),
                         icon = R.drawable.ic_public,
                     ) { navigator.push(Route.Store()) }
+                }
+                row {
+                    NavRow(
+                        stringResource(R.string.fa_ai_title),
+                        stringResource(R.string.fa_ai_sub),
+                        icon = R.drawable.ic_auto_awesome,
+                        iconContainer = Omb.colors.sunContainer,
+                        iconContent = Omb.colors.onSunContainer,
+                    ) { aiSheet = true }
                 }
             }
         }
@@ -271,6 +281,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             onDismiss = { confirmFace = null },
         )
     }
+    if (aiSheet) AiFaceSheet { aiSheet = false }
     if (linkSheet) {
         InstallLinkSheet(
             onInstall = { url ->

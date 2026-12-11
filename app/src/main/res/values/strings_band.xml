@@ -224,6 +224,13 @@
     <string name="fa_install_link_field">Link</string>
     <string name="fa_install_link_bad">Use an https:// link</string>
     <string name="fa_install_link_go">Download and install</string>
+    <string name="fa_ai_title">Make a face with AI</string>
+    <string name="fa_ai_sub">Copy a prompt for your AI assistant</string>
+    <string name="fa_ai_body">Paste this into an AI assistant that can run code on your computer, like Claude Code or Codex. It asks what you want, builds the face with Facekit and shows you previews. Nothing is published unless you say yes.</string>
+    <string name="fa_ai_note">You get a .face file. Open it on your phone, or use Install from a link, to put it on your band.</string>
+    <string name="fa_ai_copy">Copy prompt</string>
+    <string name="fa_ai_copied">Copied</string>
+    <string name="fa_ai_close">Close</string>
     <string name="band_battery_note" formatted="false">Big files need the band above about 20% battery.</string>
     <string name="band_installing">Installing</string>
     <string name="band_installing_named">Installing %1$s</string>
