@@ -62,7 +62,7 @@ import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 
-/** Pick which apps' notifications go to the band. Recently-notifying apps come first. */
+/** Pick which apps' notifications go to the band. Selected apps come first, then recently-notifying apps. */
 @Composable
 fun AppPickerScreen() {
     val viewModel: FeaturesViewModel = viewModel()
@@ -73,6 +73,7 @@ fun AppPickerScreen() {
     var filter by rememberSaveable { mutableStateOf("") }
     val c = Omb.colors
     LaunchedEffect(Unit) { viewModel.loadApps() }
+    val selectedTitle = stringResource(R.string.alerts_picker_selected)
     val recentTitle = stringResource(R.string.alerts_picker_recent)
     val allTitle = stringResource(R.string.alerts_picker_all)
 
@@ -101,12 +102,17 @@ fun AppPickerScreen() {
                 }
             } else {
                 val shown = list.filter { filter.isBlank() || it.label.contains(filter, ignoreCase = true) || it.packageName.contains(filter, ignoreCase = true) }
+                val selectedShown = shown.filter { it.packageName in s.allowedApps }
+                val selectedSet = selectedShown.mapTo(mutableSetOf()) { it.packageName }
                 val byPackage = shown.associateBy { it.packageName }
-                val recentShown = recent.mapNotNull { byPackage[it] }
-                val recentSet = recentShown.map { it.packageName }.toSet()
-                val rest = shown.filter { it.packageName !in recentSet }
+                val recentShown = recent.mapNotNull { pkg -> byPackage[pkg]?.takeIf { pkg !in selectedSet } }
+                val recentSet = recentShown.mapTo(mutableSetOf()) { it.packageName }
+                val rest = shown.filter { it.packageName !in selectedSet && it.packageName !in recentSet }
                 val toggle = { app: AppEntry -> viewModel.setAppAllowed(app.packageName, app.packageName !in s.allowedApps) }
                 val rules = { app: AppEntry -> navigator.push(Route.AppRules(app.packageName)) }
+                if (selectedShown.isNotEmpty()) {
+                    pickGroup("selected", selectedTitle, selectedShown, s.allowedApps, toggle, rules)
+                }
                 if (recentShown.isNotEmpty()) {
                     pickGroup("recent", recentTitle, recentShown, s.allowedApps, toggle, rules)
                 }

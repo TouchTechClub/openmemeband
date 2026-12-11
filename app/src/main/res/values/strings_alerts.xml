@@ -71,6 +71,7 @@
     <string name="alerts_picker_done">Done</string>
     <string name="alerts_picker_close">Close</string>
     <string name="alerts_picker_search">Search apps</string>
+    <string name="alerts_picker_selected">Selected</string>
     <string name="alerts_picker_recent">Notified recently</string>
     <string name="alerts_picker_all">All apps</string>
     <string name="alerts_picker_none">No apps match.</string>
