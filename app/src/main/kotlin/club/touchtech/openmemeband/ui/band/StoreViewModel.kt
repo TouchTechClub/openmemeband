@@ -9,7 +9,7 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.CommunityStore
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.protocol.features.FaceStore
-import club.touchtech.openmemeband.protocol.mifitness.Json
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -46,6 +46,7 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
     private val _installs = MutableSharedFlow<StoreInstallEvent>(extraBufferCapacity = 16)
     val installs: SharedFlow<StoreInstallEvent> = _installs
 
+    private val claimed = AtomicReference<String?>(null)
     private var installing: String? = null
 
     init {
@@ -57,22 +58,32 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
 
     fun setEnabled(on: Boolean) = store.setEnabled(on)
 
-    /** Installs the face the page asked for; [json] is its `InstallRequest`. Call on the main thread. */
-    fun install(json: String) {
+    /**
+     * Accepts the install the page asked for, [json] being its `InstallRequest`, and returns the
+     * page's answer: `{"ok":true}` once the install is under way, or why it can't start. Safe to
+     * call from any thread; the download and install then run on the main thread's job.
+     */
+    fun install(json: String): String {
+        val app = getApplication<Application>()
         val request = FaceStore.parseInstall(json, CommunityStore.HOST)
         if (request == null) {
             LogBook.w("Store: ignored an install request that didn't check out")
-            (Json.obj(json)?.get("versionId") as? String)?.let { _installs.tryEmit(StoreInstallEvent(it, FAILED, error = "This face can't be installed")) }
-            return
+            return answer(app.getString(R.string.store_install_invalid))
         }
-        hub.files.clearResult()
-        if (hub.files.busy) {
-            _installs.tryEmit(StoreInstallEvent(request.versionId, FAILED, error = getApplication<Application>().getString(R.string.store_busy)))
-            return
+        if (!connected) return answer(app.getString(R.string.store_not_connected))
+        if (hub.files.busy || !claimed.compareAndSet(null, request.versionId)) return answer(app.getString(R.string.store_busy))
+        viewModelScope.launch {
+            if (hub.files.busy) {
+                claimed.set(null)
+                _installs.tryEmit(StoreInstallEvent(request.versionId, FAILED, error = app.getString(R.string.store_busy)))
+                return@launch
+            }
+            hub.files.clearResult()
+            installing = request.versionId
+            hub.files.installStoreFace(request.previousBandIds) { progress -> store.download(request, progress) }
+            track(hub.files.job.value)
         }
-        installing = request.versionId
-        hub.files.installStoreFace(request.previousBandIds) { progress -> store.download(request, progress) }
-        track(hub.files.job.value)
+        return answer(null)
     }
 
     private fun track(job: FileJob) {
@@ -86,11 +97,14 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
         _installs.tryEmit(event)
         if (job is FileJob.Done || job is FileJob.Failed) {
             installing = null
+            claimed.set(null)
             hub.files.clearResult()
         }
     }
 
     private companion object {
         const val FAILED = "failed"
+
+        fun answer(error: String?): String = JSONObject().put("ok", error == null).apply { error?.let { put("error", it) } }.toString()
     }
 }

@@ -94,6 +94,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val connect = rememberConnectAction(setup)
     var confirmFace by remember { mutableStateOf<WatchFace?>(null) }
     var confirmApp by remember { mutableStateOf<BandApp?>(null) }
+    var linkSheet by rememberSaveable { mutableStateOf(false) }
     val working = job is FileJob.Working
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -118,7 +119,12 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installFace) }
     val pickApp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installApp) }
 
-    PushedScreen(title = stringResource(R.string.band_row_faces), onBack = { navigator.back() }, state = list) {
+    PushedScreen(
+        title = stringResource(R.string.band_row_faces),
+        onBack = { navigator.back() },
+        actions = { FacesAppsMenu(enabled = !working && phase == ListPhase.READY) { linkSheet = true } },
+        state = list,
+    ) {
         if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
         item(key = "community") {
             RowGroup {
@@ -263,6 +269,16 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 confirmFace = null
             },
             onDismiss = { confirmFace = null },
+        )
+    }
+    if (linkSheet) {
+        InstallLinkSheet(
+            onInstall = { url ->
+                linkSheet = false
+                vm.installFromLink(url)
+                scope.launch { list.animateScrollToItem(0) }
+            },
+            onDismiss = { linkSheet = false },
         )
     }
     confirmApp?.let { app ->

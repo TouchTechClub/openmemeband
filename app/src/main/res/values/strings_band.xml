@@ -218,6 +218,12 @@
     <string name="band_apps_title">Band apps</string>
     <string name="band_install_face">Face (.bin)</string>
     <string name="band_install_app">App (.rpk)</string>
+    <string name="fa_more">More options</string>
+    <string name="fa_install_link">Install from a link</string>
+    <string name="fa_install_link_body">A watch face or band app (.rpk) file on the web. The app downloads it, then installs it on the band.</string>
+    <string name="fa_install_link_field">Link</string>
+    <string name="fa_install_link_bad">Use an https:// link</string>
+    <string name="fa_install_link_go">Download and install</string>
     <string name="band_battery_note" formatted="false">Big files need the band above about 20% battery.</string>
     <string name="band_installing">Installing</string>
     <string name="band_installing_named">Installing %1$s</string>

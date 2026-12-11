@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.annotation.StringRes
+import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.R
@@ -18,6 +19,7 @@ import club.touchtech.openmemeband.features.AlarmBook
 import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.BundledApps
 import club.touchtech.openmemeband.features.City
+import club.touchtech.openmemeband.features.Downloads
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.TaskBook
@@ -427,6 +429,13 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     fun installApp(uri: Uri) {
         _fileName.value = displayName(uri)
         hub.files.installApp(uri)
+    }
+
+    /** Downloads the face or app file at [url], an https link, and installs it. */
+    fun installFromLink(url: String) {
+        val context = getApplication<Application>()
+        _fileName.value = url.toUri().lastPathSegment
+        hub.files.installDownload { progress -> Downloads.fetch(context, url, "link", sha256 = null, followRedirects = true, progress) }
     }
 
     fun setFace(face: WatchFace) = hub.files.setCurrentFace(face)

@@ -138,17 +138,17 @@ The app shows the store website in a WebView and gives the page `window.OmbApp`:
 | `deviceId()` | The app's random store ID (§6) |
 | `bandConnected()` | Whether a band is connected |
 | `installedBandIds()` | JSON array of the band IDs of faces on the band, so the page can mark installed faces and updates (`POST /v1/lookup`) |
-| `install(json)` | `{slug, versionId, bandId, previousBandIds, file, sha256, name, preview}`: downloads the face, checks its SHA-256 and installs it. `previousBandIds` are the face's older band IDs, so the app can treat it as an update |
+| `install(json)` | `{slug, versionId, bandId, previousBandIds, file, sha256, name, preview}`. Answers at once with `{"ok":true}` when the install starts, or `{"ok":false,"error":"…"}` when it can't (bad request, no band connected, another install running). The app then downloads the face to its cache, checks its SHA-256 and installs it; a cached copy with the same SHA-256 is reused. `previousBandIds` are the face's older band IDs, so the app can treat it as an update |
 | `openExternal(url)` | Opens a link in the browser, for sign-in |
 
-The app reports progress as `omb:install` events on `window` (`{versionId, state: downloading | sending | done | failed, progress?, error?}`) and fires `omb:band` when the connection or the faces on the band change. After `done` the page calls `POST /v1/installs`, which is what allows that device to like the face.
+The app reports progress as `omb:install` events on `window` (`{versionId, state: downloading | sending | done | failed, progress?, error?}`) and fires `omb:band` when the connection or the faces on the band change. When the app answers `ok` the page calls `POST /v1/installs`, so an install counts when it starts. That is what allows the device to like the face.
 
 Outside the app, store links open in the app when it's installed (Android App Links). In a phone browser, install buttons hand the page to the app with an `intent://` link and fall back to a page with the APK download. On a computer, install shows a QR code for the phone and a direct `.face` download.
 
 ## 6. Privacy
 
 - Browsing and installing need no account. Accounts exist only for publishers who want one.
-- The app's store screen sends a random ID that the app makes for the store and nothing else: it is not tied to the band, the phone or an account. The store keeps only a keyed hash of it, to count one install and one like per device and to show what this device installed and liked.
+- The app's store screen sends a random ID that the app makes for the store and nothing else: it is not tied to the band, the phone or an account. It stays the same until the app's data is cleared or the app is uninstalled; turning the store off clears only the website's cookies and storage. The store keeps only a keyed hash of it, to count one install and one like per device and to show what this device installed and liked.
 - To show which store faces are on the band and which have updates, the page sends the band IDs of the faces on the band to `POST /v1/lookup`. The store doesn't keep them.
 - Views are counted per face and day with no ID. Downloads are counted when `face.face` is fetched.
 - No ads and no third-party analytics. The store's own counts are per face and per day.

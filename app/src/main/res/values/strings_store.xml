@@ -18,6 +18,8 @@
     <string name="store_failed_title">Couldn’t reach the store</string>
     <string name="store_failed_sub">Check your internet connection and try again.</string>
     <string name="store_retry">Try again</string>
+    <string name="store_install_invalid">This face can’t be installed</string>
+    <string name="store_not_connected">Connect your band to install faces</string>
     <string name="store_busy">The band is busy with another file. Try again when it’s done.</string>
 
     <string name="store_settings_section">Community faces</string>

@@ -167,15 +167,15 @@ private class StoreBridge(private val context: Context, private val vm: StoreVie
     fun installedBandIds(): String = if (trusted) JSONArray(vm.bandIds).toString() else "[]"
 
     @JavascriptInterface
-    fun install(request: String) {
-        if (trusted) main.post { vm.install(request) }
-    }
+    fun install(request: String): String = if (trusted) vm.install(request) else UNTRUSTED
 
     @JavascriptInterface
     fun openExternal(url: String) {
         if (trusted) main.post { openExternal(context, url.toUri()) }
     }
 }
+
+private const val UNTRUSTED = "{\"ok\":false}"
 
 private fun isStore(uri: Uri): Boolean = uri.scheme == "https" && uri.host == CommunityStore.HOST
 

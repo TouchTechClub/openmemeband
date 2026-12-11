@@ -150,14 +150,7 @@ class BandFiles(
      * current, the older versions in [replaces] are deleted from the band.
      */
     fun installStoreFace(replaces: Collection<String>, download: suspend (onProgress: (Float) -> Unit) -> ByteArray) = job(FileJob.DOWNLOADING) {
-        val data = try {
-            download { _job.value = FileJob.Working(FileJob.DOWNLOADING, it.coerceIn(0f, 1f)) }
-        } catch (e: StoreDownloadException) {
-            throw Stop(e.message ?: "The download failed")
-        } catch (e: java.io.IOException) {
-            LogBook.w("Store download failed: ${e.message ?: e.javaClass.simpleName}")
-            throw Stop("Couldn't download the face. Check your internet connection and try again.")
-        }
+        val data = downloaded(download)
         val installed = installFaceData(data)
         if (replaces.isEmpty()) return@job installed.message
         val faces = refreshFaces() ?: return@job installed.message
@@ -176,6 +169,25 @@ class BandFiles(
         refreshFaces()
         LogBook.i("Store update: removed ${old.size - kept} of ${old.size} old versions")
         if (kept > 0) "${installed.message}. The old version is still on the band; delete it from the list." else "Face updated: ${installed.name}"
+    }
+
+    /** Installs a face or an app file that [download] fetches, reporting 0–1 progress, inside this job. */
+    fun installDownload(download: suspend (onProgress: (Float) -> Unit) -> ByteArray) = job(FileJob.DOWNLOADING) {
+        val data = downloaded(download)
+        when {
+            BandFilesFormat.face(data) != null -> installFaceData(data).message
+            BandFilesFormat.app(data) != null -> installAppData(data)
+            else -> throw Stop("This isn't a watch face or band app file")
+        }
+    }
+
+    private suspend fun downloaded(download: suspend (onProgress: (Float) -> Unit) -> ByteArray): ByteArray = try {
+        download { _job.value = FileJob.Working(FileJob.DOWNLOADING, it.coerceIn(0f, 1f)) }
+    } catch (e: DownloadException) {
+        throw Stop(e.message ?: "The download failed")
+    } catch (e: java.io.IOException) {
+        LogBook.w("Download failed: ${e.message ?: e.javaClass.simpleName}")
+        throw Stop("Couldn't download the file. Check your internet connection and try again.")
     }
 
     private class Installed(val id: String, val name: String, val message: String)
@@ -221,8 +233,9 @@ class BandFiles(
         return Installed(id, name, "Face installed: $name")
     }
 
-    fun installApp(uri: Uri) = job("Reading the file") {
-        val data = read(uri)
+    fun installApp(uri: Uri) = job("Reading the file") { installAppData(read(uri)) }
+
+    private suspend fun installAppData(data: ByteArray): String {
         val app = BandFilesFormat.app(data) ?: throw Stop("This isn't a band app (.rpk) file")
         LogBook.i("App file: ${data.size} bytes, version code ${app.versionCode}")
 
@@ -240,7 +253,7 @@ class BandFiles(
         val apps = refreshApps()
         if (apps != null && apps.none { it.packageName == app.packageName }) throw Stop("The band didn't keep the app")
         withContext(Dispatchers.IO) { previews.saveAppIcon(app.packageName, data) }
-        "App installed: ${app.name}"
+        return "App installed: ${app.name}"
     }
 
     fun clearResult() {
