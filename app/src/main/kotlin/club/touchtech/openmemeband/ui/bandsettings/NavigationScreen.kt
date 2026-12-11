@@ -61,6 +61,7 @@ import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.SwitchListRow
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
+import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 
@@ -80,6 +81,7 @@ fun NavigationScreen() {
     val apps by viewModel.bandApps.collectAsStateWithLifecycle()
     val bundled by files.bundledNav.collectAsStateWithLifecycle()
     val job by files.job.collectAsStateWithLifecycle()
+    val jobFrom by files.jobFrom.collectAsStateWithLifecycle()
     val fileName by files.fileName.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
@@ -111,7 +113,7 @@ fun NavigationScreen() {
     PermissionSheets(perms)
 
     PushedScreen(stringResource(R.string.bandsettings_nav_title), onBack = { navigator.back() }, subtitle = subtitle) {
-        if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, files::clearResult) }
+        if (job != FileJob.Idle && jobFrom == Route.Navigation) item(key = "job") { JobCard(job, fileName, files::clearResult) }
         item {
             PreviewCard(
                 state = state,
@@ -120,7 +122,7 @@ fun NavigationScreen() {
                 busy = working,
                 onFix = {
                     when (state) {
-                        NavState.MISSING -> files.installBundled(shipped)
+                        NavState.MISSING -> files.installBundled(shipped, Route.Navigation)
                         NavState.NO_ACCESS -> perms.ask(Perm.NOTIFICATION_ACCESS)
                         else -> Unit
                     }
@@ -152,7 +154,7 @@ fun NavigationScreen() {
                     app = app,
                     bundled = shipped,
                     enabled = !working,
-                    onUpdate = { files.installBundled(shipped) },
+                    onUpdate = { files.installBundled(shipped, Route.Navigation) },
                     onRemove = { confirmRemove = true },
                 )
             }
@@ -171,7 +173,7 @@ fun NavigationScreen() {
             confirm = stringResource(R.string.fa_remove),
             onConfirm = {
                 confirmRemove = false
-                files.uninstallApp(app)
+                files.uninstallApp(app, Route.Navigation)
             },
             onDismiss = { confirmRemove = false },
         )

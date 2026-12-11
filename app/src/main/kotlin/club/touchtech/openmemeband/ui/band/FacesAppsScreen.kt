@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.band
 
+import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
@@ -79,6 +80,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val faces by vm.faces.collectAsStateWithLifecycle()
     val apps by vm.apps.collectAsStateWithLifecycle()
     val job by vm.job.collectAsStateWithLifecycle()
+    val jobFrom by vm.jobFrom.collectAsStateWithLifecycle()
     val fileName by vm.fileName.collectAsStateWithLifecycle()
     val bundledNav by vm.bundledNav.collectAsStateWithLifecycle()
     val bundledQr by vm.bundledQr.collectAsStateWithLifecycle()
@@ -97,20 +99,20 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val scope = rememberCoroutineScope()
     // The progress card is at the top; bring it into view when an install starts from further down.
     val installNav: () -> Unit = {
-        vm.installBundled(bundledNav)
+        vm.installBundled(bundledNav, Route.FacesApps)
         scope.launch { list.animateScrollToItem(0) }
     }
     val installQr: () -> Unit = {
-        vm.installBundled(bundledQr)
+        vm.installBundled(bundledQr, Route.FacesApps)
         scope.launch { list.animateScrollToItem(0) }
     }
     CollectBandMessages(vm.messages)
 
-    val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installFace) }
-    val pickApp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installApp) }
+    val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.installFace(it, Route.FacesApps) } }
+    val pickApp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.installApp(it, Route.FacesApps) } }
 
     PushedScreen(title = stringResource(R.string.band_row_faces), onBack = { navigator.back() }, state = list) {
-        if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
+        if (job != FileJob.Idle && jobFrom == Route.FacesApps) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
         val f = faces
         val a = apps
         if (phase != ListPhase.READY || f == null || a == null) {
@@ -138,7 +140,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                 preview = previews[face.id],
                                 enabled = !working,
                                 reserveDelete = anyRemovable,
-                                onUse = { vm.setFace(face) },
+                                onUse = { vm.setFace(face, Route.FacesApps) },
                                 onDelete = { confirmFace = face },
                             )
                         }
@@ -239,7 +241,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             question = stringResource(R.string.fa_delete_face_q, faceName(face)),
             confirm = stringResource(R.string.alarms_delete),
             onConfirm = {
-                vm.deleteFace(face)
+                vm.deleteFace(face, Route.FacesApps)
                 confirmFace = null
             },
             onDismiss = { confirmFace = null },
@@ -250,7 +252,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             question = stringResource(R.string.fa_remove_app_q, app.name.ifBlank { app.packageName }),
             confirm = stringResource(R.string.fa_remove),
             onConfirm = {
-                vm.uninstallApp(app)
+                vm.uninstallApp(app, Route.FacesApps)
                 confirmApp = null
             },
             onDismiss = { confirmApp = null },
@@ -279,25 +281,29 @@ internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
         is FileJob.Done -> c.mintContainer to c.onMintContainer
         else -> c.primaryContainer to c.onPrimaryContainer
     }
-    val finished = job is FileJob.Done || job is FileJob.Failed
-    val left = remember(job) { Animatable(1f) }
-    val clear by rememberUpdatedState(onClear)
+    val finished = job as? FileJob.Finished
     val a11y = LocalAccessibilityManager.current
+    val base = if (job is FileJob.Failed) FAILED_SHOWN_MS else DONE_SHOWN_MS
+    val total = a11y?.calculateRecommendedTimeoutMillis(base, containsIcons = true, containsText = true, containsControls = true) ?: base
+    // A setting that asks for very long timeouts means: let me close it myself.
+    val timed = finished != null && total <= MAX_AUTO_MS
+    // The timer runs from when the result came in, so leaving the screen and coming back doesn't restart it.
+    val remaining = if (timed) total - (SystemClock.elapsedRealtime() - finished!!.at) else total
+    val left = remember(job) { Animatable((remaining.toFloat() / total).coerceIn(0f, 1f)) }
+    val clear by rememberUpdatedState(onClear)
     LaunchedEffect(job) {
-        if (!finished) return@LaunchedEffect
-        val base = if (job is FileJob.Failed) FAILED_SHOWN_MS else DONE_SHOWN_MS
-        val ms = a11y?.calculateRecommendedTimeoutMillis(base, containsIcons = true, containsText = true, containsControls = true) ?: base
-        // A setting that asks for very long timeouts means: let me close it myself.
-        if (ms > MAX_AUTO_MS) return@LaunchedEffect
-        left.animateTo(0f, tween(ms.toInt(), easing = LinearEasing))
+        if (!timed) return@LaunchedEffect
+        if (remaining > 0) left.animateTo(0f, tween(remaining.toInt(), easing = LinearEasing))
         clear()
     }
+    // Ran out while you were elsewhere: it's going, so don't flash it.
+    if (timed && remaining <= 0) return
     Column(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
             .drawBehind {
-                if (finished) {
+                if (finished != null) {
                     drawRect(bg.copy(alpha = DRAINED_ALPHA))
                     drawRect(bg, size = Size(size.width * left.value, size.height))
                 } else {

@@ -2,6 +2,7 @@ package club.touchtech.openmemeband.features
 
 import android.content.Context
 import android.net.Uri
+import android.os.SystemClock
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.BandApp
@@ -33,8 +34,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 sealed interface FileJob {
     data object Idle : FileJob
     data class Working(val step: String, val progress: Float? = null) : FileJob
-    data class Done(val message: String) : FileJob
-    data class Failed(val message: String) : FileJob
+    data class Done(val message: String, override val at: Long = SystemClock.elapsedRealtime()) : FileJob, Finished
+    data class Failed(val message: String, override val at: Long = SystemClock.elapsedRealtime()) : FileJob, Finished
+
+    /** A result; [at] is when it came in (elapsed realtime), so its card's timer runs from then, not from when it's shown. */
+    sealed interface Finished {
+        val at: Long
+    }
 }
 
 /**

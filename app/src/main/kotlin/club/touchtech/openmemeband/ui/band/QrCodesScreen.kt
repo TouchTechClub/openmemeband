@@ -79,6 +79,7 @@ import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 
@@ -98,6 +99,7 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
     val apps by files.apps.collectAsStateWithLifecycle()
     val bundled by files.bundledQr.collectAsStateWithLifecycle()
     val job by files.job.collectAsStateWithLifecycle()
+    val jobFrom by files.jobFrom.collectAsStateWithLifecycle()
     val fileName by files.fileName.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
@@ -137,8 +139,8 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
 
     Box(Modifier.fillMaxSize()) {
         PushedScreen(title = stringResource(R.string.qrc_title), onBack = { navigator.back() }, subtitle = subtitle, state = list) {
-            if (job != FileJob.Idle) item(key = "job") { JobCard(job, fileName, files::clearResult) }
-            if (apps != null && app == null) item(key = "install") { InstallCard(bundled, busy = working) { files.installBundled(bundled) } }
+            if (job != FileJob.Idle && jobFrom == Route.QrCodes) item(key = "job") { JobCard(job, fileName, files::clearResult) }
+            if (apps != null && app == null) item(key = "install") { InstallCard(bundled, busy = working) { files.installBundled(bundled, Route.QrCodes) } }
             if (reading) item(key = "reading") { ReadingRow() }
             if (codes.isEmpty()) {
                 item(key = "empty") { EmptyCard() }
@@ -162,7 +164,7 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
             }
             if (app != null) {
                 item(key = "app-head") { SectionTitle(stringResource(R.string.qrc_on_band)) }
-                item(key = "app") { BandAppGroup(app, bundled, enabled = !working, onUpdate = { files.installBundled(bundled) }, onRemove = { confirmRemove = true }) }
+                item(key = "app") { BandAppGroup(app, bundled, enabled = !working, onUpdate = { files.installBundled(bundled, Route.QrCodes) }, onRemove = { confirmRemove = true }) }
             }
             item { Spacer(Modifier.height(72.dp)) }
         }
@@ -207,7 +209,7 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
             confirm = stringResource(R.string.fa_remove),
             onConfirm = {
                 confirmRemove = false
-                files.uninstallApp(app)
+                files.uninstallApp(app, Route.QrCodes)
             },
             onDismiss = { confirmRemove = false },
         )
