@@ -42,7 +42,7 @@ Updates are installed by the app itself, so this only comes up the first time.
 ### Stable and nightly
 
 - **Stable**: the [latest release](../../releases/latest).
-- **Nightly**: the [nightly pre-release](../../releases/tag/nightly), rebuilt from every change on `main`. It may have bugs.
+- **Nightly**: the [nightly pre-release](../../releases/tag/nightly), rebuilt nightly at midnight IST when new changes land on `main`. It may have bugs.
 
 Both are the same app, so install either one and switch any time in Settings → Updates; your data and settings stay. Switching to Nightly updates straight away. Switching back to Stable keeps the nightly you have until the next release, because Android can't go back to an older version without erasing the app's data.
 

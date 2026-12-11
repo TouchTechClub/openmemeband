@@ -256,7 +256,7 @@ private fun periodSubtitle(metric: Metric, period: Period, start: LocalDate, con
 
 private fun LazyListScope.stepsDetail(x: DetailContext) {
     val d = x.d
-    val steps = listOfNotNull(d.steps, x.live?.steps).maxOrNull()
+    val steps = d.activity.withLive(x.live.takeIf { x.isToday }).steps
     if (steps == null) {
         item(key = "empty") { NoDataCard() }
         return
@@ -301,7 +301,8 @@ private fun LazyListScope.stepsDetail(x: DetailContext) {
     item(key = "stats") {
         val dash = "—"
         val standing = listOfNotNull(d.standingHours, x.live?.standingHours).maxOrNull()
-        val active = x.extras?.inputs?.let { if (x.isToday) it.withLive(x.live) else it }?.activeKcal ?: d.activeKcal
+        val active = x.extras?.inputs?.let { if (x.isToday) it.withLive(x.live) else it }?.activeKcal
+            ?: d.activity.withLive(x.live.takeIf { x.isToday }).activeKcal
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(R.drawable.ic_straighten, stringResource(R.string.h_distance), d.distanceM?.let { stringResource(R.string.today_km, formatKm(it)) } ?: dash, end = false, Modifier.weight(1f).fillMaxHeight())
@@ -812,13 +813,7 @@ private fun Spo2HoursCard(d: DayData, nowHour: Int?, sleepSpan: Pair<Int, Int>?)
 private fun LazyListScope.caloriesDetail(x: DetailContext, onEditGoals: () -> Unit) {
     val d = x.d
     val inputs = x.extras?.inputs?.let { if (x.isToday) it.withLive(x.live) else it }
-    val liveKcal = x.live?.calories.takeIf { x.isToday }
-    val dayKcal = when {
-        liveKcal == null -> d.activeKcal
-        d.activeKcal == null || d.activeKcalEstimated -> liveKcal
-        else -> maxOf(d.activeKcal, liveKcal)
-    }
-    val active = inputs?.activeKcal ?: dayKcal
+    val active = inputs?.activeKcal ?: d.activity.withLive(x.live.takeIf { x.isToday }).activeKcal
     val ex = x.extras
     if (active == null) {
         item(key = "empty") { NoDataCard() }

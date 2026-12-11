@@ -11,10 +11,12 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.protocol.features.EmergencySos
 import club.touchtech.openmemeband.ui.alerts.Chevron
+import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
+import club.touchtech.openmemeband.ui.theme.Omb
 
 /** Just what the entry rows on the Band tab and Alerts screen need for their subtitles. */
 class ListsEntryViewModel(application: Application) : AndroidViewModel(application) {
@@ -32,7 +34,7 @@ fun CycleBandRow(vm: ListsEntryViewModel = viewModel()) {
     val navigator = nav
     val data by vm.cycle.collectAsStateWithLifecycle()
     val sub = stringResource(if (data.enabled) R.string.cycle_row_on else R.string.cycle_row_off)
-    NavRow(stringResource(R.string.cycle_title), sub, R.drawable.ic_water_drop) { navigator.push(Route.Cycle) }
+    NavRow(stringResource(R.string.cycle_title), sub, R.drawable.ic_water_drop, Omb.colors.roseContainer, Omb.colors.onRoseContainer) { navigator.push(Route.Cycle) }
 }
 
 /** The Alerts & calls screen's "Emergency SOS" row (styled like its Favourite contacts row). */
@@ -50,6 +52,7 @@ fun SosAlertsRow(vm: ListsEntryViewModel = viewModel()) {
         title = stringResource(R.string.sos_title),
         subtitle = sub,
         onClick = { navigator.push(Route.SosContacts) },
+        leading = { IconTile(R.drawable.ic_shield, Omb.colors.roseContainer, Omb.colors.onRoseContainer) },
         trailing = { Chevron() },
     )
 }

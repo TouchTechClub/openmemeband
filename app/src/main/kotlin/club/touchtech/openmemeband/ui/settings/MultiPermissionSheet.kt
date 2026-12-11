@@ -218,7 +218,7 @@ private fun PermRow(item: MultiPermissionItem, tile: Color, onTile: Color, why: 
 }
 
 @Composable
-private fun AllowedChip() {
+internal fun AllowedChip() {
     val c = Omb.colors
     Row(
         Modifier.height(28.dp).clip(CircleShape).background(c.mintContainer).padding(horizontal = 10.dp),
@@ -274,7 +274,6 @@ internal fun firstRunPermissionItems(): List<MultiPermissionItem> = buildList {
             stringResource(R.string.settings_perms_phone),
             stringResource(R.string.settings_perms_phone_why),
             listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.ANSWER_PHONE_CALLS),
-            needed = true,
         ),
     )
     add(MultiPermissionItem(R.drawable.ic_contacts, stringResource(R.string.settings_perms_contacts), stringResource(R.string.settings_perms_contacts_why), listOf(Manifest.permission.READ_CONTACTS)))

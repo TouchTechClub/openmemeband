@@ -1,0 +1,119 @@
+name: Dev build
+
+# Run by hand from the Actions tab (or `gh workflow run dev.yml --ref <branch>`) on a branch with
+# unfinished work that needs testing on a real band. It builds the same app as a nightly (release
+# key, nightly update channel, project-signed band apps) and publishes it as its own pre-release,
+# "<version>-dev<n>". It never touches the rolling nightly release or any update.json, so nobody's
+# app is offered it: install it by hand. Its versionCode is above every published build, so it
+# installs over the nightly; the next nightly with a higher commit count replaces it again.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: dev-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  dev:
+    name: Dev build
+    if: github.ref != 'refs/heads/main'
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the versionCode starts from the commit count
+          fetch-tags: true
+
+      - uses: ./.github/actions/setup
+        with:
+          node: "true"
+
+      - uses: ./.github/actions/band-apps
+        with:
+          key: ${{ secrets.RPK_SIGN_PRIVATE_PEM }}
+          cert: ${{ secrets.RPK_SIGN_CERT_PEM }}
+          require-key: "true"
+
+      # Same version rules as a nightly (next patch after the latest v* tag), but "-dev<n>", where n
+      # counts this version's earlier dev builds. The versionCode is the commit count, raised if
+      # needed above the newest stable and nightly builds so it always installs over them.
+      - name: Version and key
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_B64: ${{ secrets.APK_RELEASE_KEYSTORE_B64 }}
+        run: |
+          code_ver=$(sed -n 's/.*baseVersionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+          code_ver="${code_ver%%-*}"
+          latest_tag=$(git tag --list 'v*' --sort=-v:refname | sed -n '1p')
+          latest_ver="${latest_tag#v}"
+          latest_ver="${latest_ver%%-*}"
+          target_ver="$code_ver"
+          if [ -n "$latest_ver" ] && [ "$(printf '%s\n%s\n' "$latest_ver" "$code_ver" | sort -V | tail -n 1)" = "$latest_ver" ]; then
+            IFS='.' read -r maj min pat <<< "$latest_ver"
+            target_ver="${maj}.${min}.$((pat + 1))"
+          fi
+          last_n=$(gh release list --limit 200 --json tagName --jq '.[].tagName' \
+            | sed -n "s/^${target_ver//./\\.}-dev\([0-9]*\)$/\1/p" | sort -n | tail -n 1)
+          version="${target_ver}-dev$(( ${last_n:-0} + 1 ))"
+
+          code=$(git rev-list --count HEAD)
+          for path in latest/download download/nightly; do
+            published=$(curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/${path}/update.json" | jq -r '.versionCode // 0' || echo 0)
+            if [ "${published:-0}" -ge "$code" ]; then
+              code=$((published + 1))
+            fi
+          done
+
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::The release signing key is missing"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          {
+            echo "OMB_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore"
+            echo "OMB_VERSION_CODE=$code"
+            echo "OMB_VERSION_NAME=$version"
+          } >> "$GITHUB_ENV"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Dev build $version, versionCode $code"
+
+      - name: Test and build
+        env:
+          OMB_UPDATE_CHANNEL: nightly # updates back to the nightly once a newer one is out
+          OMB_RELEASE_STORE_PASSWORD: ${{ secrets.APK_RELEASE_STORE_PASSWORD }}
+          OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
+          OMB_RELEASE_KEY_PASSWORD: ${{ secrets.APK_RELEASE_KEY_PASSWORD }}
+        run: ./gradlew --no-configuration-cache :protocol:test :app:assembleRelease
+
+      - name: Publish dev pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          CODE: ${{ steps.version.outputs.code }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$tools/apksigner" verify --print-certs "$apk" | grep -i 'SHA-256'
+          name="openmemeband-${VERSION}.apk"
+          cp "$apk" "$name"
+          base=$(git merge-base origin/main HEAD 2>/dev/null || true)
+          {
+            tick=$(printf '\140')
+            echo "Dev build of ${tick}${BRANCH}${tick} at ${GITHUB_SHA::7} (versionCode ${CODE}). Unfinished work for testing: it is not offered by the app's updater, so install it by hand. The next nightly replaces it."
+            echo
+            if [ -n "$base" ]; then
+              printf '### Changes on this branch\n'
+              git log --no-merges --pretty=format:'• %s' "${base}..HEAD"
+              printf '\n'
+            fi
+          } > notes.md
+          gh release create "$VERSION" --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "Dev ${VERSION}" --notes-file notes.md \
+            "$name" rpk-out/*.rpk

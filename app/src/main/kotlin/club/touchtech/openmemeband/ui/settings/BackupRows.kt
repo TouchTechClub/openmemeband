@@ -52,6 +52,9 @@ internal fun BackupRow() {
     SettingsNavRow(
         stringResource(R.string.backup_title),
         stringResource(if (busy) R.string.backup_saving else R.string.backup_sub),
+        icon = R.drawable.ic_download,
+        iconContainer = Omb.colors.mintContainer,
+        iconContent = Omb.colors.onMintContainer,
         enabled = !busy,
     ) { create.launch("openmemeband-backup-${LocalDate.now()}.zip") }
 }
@@ -59,6 +62,24 @@ internal fun BackupRow() {
 /** Settings → Data: pick a backup, see what's in it, then restart into it. */
 @Composable
 internal fun RestoreRow() {
+    val (busy, launchRestore) = rememberRestoreBackupAction()
+    SettingsNavRow(
+        stringResource(R.string.restore_title),
+        stringResource(if (busy) R.string.restore_reading else R.string.restore_sub),
+        icon = R.drawable.ic_refresh,
+        iconContainer = Omb.colors.sunContainer,
+        iconContent = Omb.colors.onSunContainer,
+        enabled = !busy,
+        onClick = launchRestore,
+    )
+}
+
+/**
+ * Remembers the document picker, staging state and confirmation sheet for restoring a backup.
+ * Returns `(busy, launch)` so both Settings → Data & backups and first-run onboarding share it.
+ */
+@Composable
+internal fun rememberRestoreBackupAction(): Pair<Boolean, () -> Unit> {
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbar = LocalSnackbar.current
@@ -78,11 +99,6 @@ internal fun RestoreRow() {
             }
         }
     }
-    SettingsNavRow(
-        stringResource(R.string.restore_title),
-        stringResource(if (busy) R.string.restore_reading else R.string.restore_sub),
-        enabled = !busy,
-    ) { pick.launch(arrayOf("application/zip", "application/octet-stream")) }
 
     staged?.let { summary ->
         val cancel = {
@@ -102,4 +118,5 @@ internal fun RestoreRow() {
             }
         }
     }
+    return busy to { pick.launch(arrayOf("application/zip", "application/octet-stream")) }
 }

@@ -16,8 +16,20 @@ enum class Metric { STEPS, HEART_RATE, STRESS, SPO2, CALORIES }
 
 /** The band-side health settings and other Settings sub-pages. */
 enum class SettingsPage {
-    HEART_RATE, SLEEP_TRACKING, BLOOD_OXYGEN, STRESS, PROFILE,
-    HEALTH_CONNECT, SYNCED_DATA, IMPORT_MI_FITNESS, INSPECTOR,
+    HEALTH_TRACKING,
+    CONNECTION,
+    DATA_BACKUPS,
+    UPDATES,
+    DEVELOPER,
+    HEART_RATE,
+    SLEEP_TRACKING,
+    BLOOD_OXYGEN,
+    STRESS,
+    PROFILE,
+    HEALTH_CONNECT,
+    SYNCED_DATA,
+    IMPORT_MI_FITNESS,
+    INSPECTOR,
 }
 
 /** Screens pushed over the tabs (no bottom bar). */
@@ -44,6 +56,7 @@ sealed interface Route {
     // Alerts
     data object Alerts : Route
     data object AppPicker : Route
+    data object AppRulesList : Route
     data class AppRules(val packageName: String) : Route
     data object QuickReplies : Route
     data object FavouriteContacts : Route

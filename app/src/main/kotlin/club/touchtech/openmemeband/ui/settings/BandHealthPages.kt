@@ -1,5 +1,7 @@
 package club.touchtech.openmemeband.ui.settings
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,10 +12,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.features.HeartRateSettings
@@ -25,10 +33,13 @@ import club.touchtech.openmemeband.protocol.features.StandingSettings
 import club.touchtech.openmemeband.protocol.features.StressSettings
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
+import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
+import club.touchtech.openmemeband.ui.nav.Route
+import club.touchtech.openmemeband.ui.nav.SettingsPage
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 
@@ -71,6 +82,126 @@ internal fun stressSummary(raw: ByteArray): String {
     val s = StressSettings.read(raw)
     if (!s.allDay) return stringResource(R.string.settings_off)
     return stringResource(if (s.relaxReminder) R.string.settings_stress_summary_relax else R.string.settings_stress_summary)
+}
+
+// ------------------------------------------------------------------ Band health hub
+
+/** Settings → Band health tracking: the band's sensors, then its reminders and schedules. */
+@Composable
+internal fun HealthTrackingPage(features: FeaturesViewModel = viewModel()) {
+    val navigator = nav
+    val unsupported by features.unsupportedSettings.collectAsStateWithLifecycle()
+    var schedule by remember { mutableStateOf<ScheduleSheet?>(null) }
+    PushedScreen(stringResource(R.string.settings_band_health_title), onBack = { navigator.back() }) {
+        settingsSection(R.string.settings_health_section_monitoring) {
+            row {
+                BandSummaryRow(
+                    R.string.set_hr_title,
+                    SettingKind.HEART_RATE,
+                    features,
+                    SettingsPage.HEART_RATE,
+                    icon = R.drawable.ic_favorite,
+                    iconContainer = Omb.colors.roseContainer,
+                    iconContent = Omb.colors.onRoseContainer,
+                ) { heartRateSummary(it) }
+            }
+            row {
+                BandSummaryRow(
+                    R.string.set_sleep_tracking_title,
+                    SettingKind.HEART_RATE,
+                    features,
+                    SettingsPage.SLEEP_TRACKING,
+                    icon = R.drawable.ic_bedtime,
+                    iconContainer = Omb.colors.primaryContainer,
+                    iconContent = Omb.colors.onPrimaryContainer,
+                ) { sleepTrackingSummary(it) }
+            }
+            row {
+                BandSummaryRow(
+                    R.string.set_spo2_title,
+                    SettingKind.SPO2,
+                    features,
+                    SettingsPage.BLOOD_OXYGEN,
+                    icon = R.drawable.ic_water_drop,
+                    iconContainer = Omb.colors.mintContainer,
+                    iconContent = Omb.colors.onMintContainer,
+                ) { spo2Summary(it) }
+            }
+            row {
+                BandSummaryRow(
+                    R.string.set_stress_title,
+                    SettingKind.STRESS,
+                    features,
+                    SettingsPage.STRESS,
+                    icon = R.drawable.ic_self_improvement,
+                    iconContainer = Omb.colors.sunContainer,
+                    iconContent = Omb.colors.onSunContainer,
+                ) { stressSummary(it) }
+            }
+        }
+        settingsSection(R.string.settings_health_section_reminders) {
+            row { StandingRow(features) { schedule = ScheduleSheet.STANDING } }
+            // Some bands don't keep a sleep-mode schedule; hide the row rather than show a dead one.
+            if (SettingKind.SLEEP_MODE !in unsupported) row { SleepModeRow(features) { schedule = ScheduleSheet.SLEEP_MODE } }
+        }
+        item { Footnote(stringResource(R.string.settings_health_band_footnote)) }
+    }
+    schedule?.let { which -> ScheduleTimesSheet(which, features) { schedule = null } }
+}
+
+/** A row for one band setting: its summary once the band answered, else why it hasn't. */
+@Composable
+private fun BandSummaryRow(
+    @StringRes title: Int,
+    kind: SettingKind,
+    features: FeaturesViewModel,
+    page: SettingsPage,
+    @DrawableRes icon: Int,
+    iconContainer: Color,
+    iconContent: Color,
+    summary: @Composable (ByteArray) -> String,
+) {
+    val navigator = nav
+    val (state, raw) = rememberBandSetting(kind, features)
+    SettingsNavRow(
+        stringResource(title),
+        if (raw != null) summary(raw) else state.rowNote(),
+        icon = icon,
+        iconContainer = iconContainer,
+        iconContent = iconContent,
+    ) { navigator.push(Route.SettingsSub(page)) }
+}
+
+@Composable
+private fun StandingRow(features: FeaturesViewModel, onOpen: () -> Unit) {
+    val (state, raw) = rememberBandSetting(SettingKind.STANDING, features)
+    val stand = raw?.let { StandingSettings.read(it) }
+    SettingsSwitchRow(
+        stringResource(R.string.set_stand_title),
+        if (stand != null) stringResource(R.string.settings_time_range, formatDayTime(stand.start), formatDayTime(stand.end)) else state.rowNote(),
+        checked = stand?.enabled == true,
+        icon = R.drawable.ic_directions_walk,
+        iconContainer = Omb.colors.sunContainer,
+        iconContent = Omb.colors.onSunContainer,
+        switchEnabled = stand != null,
+        onRowClick = onOpen,
+    ) { on -> if (raw != null && stand != null) features.writeSetting(SettingKind.STANDING, stand.copy(enabled = on).applyTo(raw)) }
+}
+
+@Composable
+private fun SleepModeRow(features: FeaturesViewModel, onOpen: () -> Unit) {
+    val (state, raw) = rememberBandSetting(SettingKind.SLEEP_MODE, features)
+    val sleep = raw?.let { SleepModeSettings.read(it) }
+    SettingsSwitchRow(
+        stringResource(R.string.set_sleep_on),
+        if (sleep != null) stringResource(R.string.settings_time_range, formatDayTime(sleep.start), formatDayTime(sleep.end)) else state.rowNote(),
+        checked = sleep?.enabled == true,
+        icon = R.drawable.ic_dark_mode,
+        iconContainer = Omb.colors.primaryContainer,
+        iconContent = Omb.colors.onPrimaryContainer,
+        switchEnabled = sleep != null,
+        onRowClick = onOpen,
+    ) { on -> if (raw != null && sleep != null) features.writeSetting(SettingKind.SLEEP_MODE, sleep.copy(enabled = on).applyTo(raw)) }
 }
 
 // ------------------------------------------------------------------ Pages

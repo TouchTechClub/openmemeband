@@ -14,6 +14,7 @@ import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.ReadinessCalc
 import club.touchtech.openmemeband.health.ReadinessDay
 import club.touchtech.openmemeband.lastSeen
+import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
@@ -186,17 +187,18 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val summary = store.summary(s - 3 * 3600, s + 3 * 3600)
         fun sumOf(pick: (HealthStore.Minute) -> Int?) = minutes.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
         val nights = nightsEnding(date, sleeps)
+        val minuteSteps = sumOf { it.steps }
         val minuteKcal = sumOf { it.activeKcal }
-        val summaryKcal = summary?.activeKcal
+        val minuteKcalFloor = DailyTotals.kcalFloor(minutes.map { it.activeKcal })
+        val activity = DailyTotals.resolve(minuteSteps, minuteKcal, minuteKcalFloor, summary?.toSummaryCounters())
         return GoalInputs(
-            // Per-minute active_kcal is rounded per minute, so prefer the band's daily summary.
-            activeKcal = summaryKcal ?: minuteKcal,
+            activeKcal = activity.activeKcal,
             sleepMin = nights.takeIf { it.isNotEmpty() }?.sumOf { asleep(it) },
             workouts = workouts.count { it.start in s until e },
-            steps = listOfNotNull(sumOf { it.steps }, summary?.steps).maxOrNull(),
+            steps = activity.steps,
             standingHours = summary?.standingHours,
             distanceM = sumOf { it.distance },
-            activeKcalEstimated = summaryKcal == null && minuteKcal != null,
+            activity = activity,
         )
     }
 
@@ -225,7 +227,8 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
                 val ds = start(d)
                 val a = store.aggregate(ds, ds + 86_400)
                 val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
-                WeekDay(d, listOfNotNull(a.steps, summary?.steps).maxOrNull() ?: 0, summary?.activeKcal ?: a.activeKcal ?: 0)
+                val totals = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, summary?.toSummaryCounters())
+                WeekDay(d, totals.steps ?: 0, totals.activeKcal ?: 0)
             }
         }
         val nightData = night?.let { SleepNight(it, store.stages(it.start)) }

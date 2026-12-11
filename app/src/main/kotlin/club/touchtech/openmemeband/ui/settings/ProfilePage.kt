@@ -138,7 +138,7 @@ private fun ValueRow(label: String, value: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ProfileEditorSheet(current: UserProfile?, onSave: (UserProfile) -> Unit, onDismiss: () -> Unit) {
+internal fun ProfileEditorSheet(current: UserProfile?, onSave: (UserProfile) -> Unit, onDismiss: () -> Unit) {
     var height by remember { mutableStateOf(current?.heightCm?.toString() ?: "") }
     var weight by remember { mutableStateOf(current?.weightKg?.let { String.format(Locale.ROOT, "%.1f", it) } ?: "") }
     var birthday by remember { mutableStateOf(current?.birthday ?: LocalDate.of(1995, 1, 1)) }

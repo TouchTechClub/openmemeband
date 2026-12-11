@@ -201,25 +201,59 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 FacesTile(faces, facePreviews, apps?.size, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.FacesApps) }
             }
         }
-        item { SectionTitle(stringResource(R.string.band_on_your_band)) }
+        item { SectionTitle(stringResource(R.string.band_section_daily)) }
         item {
+            val c = Omb.colors
             val notReadSub = stringResource(if (connected) R.string.band_reading else R.string.band_connect_to_read)
             val alertsSub = alertsSubtitle(s.notificationsOn, s.allowedApps.size, s.quietHours.enabled, s.quietHours.startMinute, s.quietHours.endMinute)
             val tasksSub = tasks?.let { tasksSubtitle(it) } ?: notReadSub
             // Cycle tracking is hidden when the profile says male.
             val cycleShown = FeatureHub.cycleAllowed(s)
             val clocksSub = clocks?.let { clocksSubtitle(it, cities, now) } ?: notReadSub
-            val displaySub = displaySubtitle(bandSettings[SettingKind.RAISE_TO_WAKE], SettingKind.RAISE_TO_WAKE in unsupported)
             val weatherSub = weatherSubtitle(s.weatherOn, weather?.place?.name ?: s.weatherPlace?.name, weather?.current?.temperatureC, s.fahrenheit, s.musicOn)
             RowGroup {
-                row { NavRow(stringResource(R.string.band_row_alerts), alertsSub, R.drawable.ic_notifications) { navigator.push(Route.Alerts) } }
-                row { NavRow(stringResource(R.string.band_tasks_title), tasksSub, R.drawable.ic_check_circle) { navigator.push(Route.Tasks) } }
-                row { NavRow(stringResource(R.string.wc_title), clocksSub, R.drawable.ic_public) { navigator.push(Route.WorldClocks) } }
-                row { NavRow(stringResource(R.string.band_row_faces), stringResource(R.string.band_row_faces_sub), R.drawable.ic_apps) { navigator.push(Route.FacesApps) } }
-                row { NavRow(stringResource(R.string.band_row_display), displaySub, R.drawable.ic_brightness_high) { navigator.push(Route.DisplayLock) } }
-                row { NavRow(stringResource(R.string.bandsettings_layout_title), stringResource(R.string.bandsettings_layout_row_sub), R.drawable.ic_tune) { navigator.push(Route.BandLayout) } }
-                row { NavRow(stringResource(R.string.band_row_weather), weatherSub, R.drawable.ic_cloud) { navigator.push(Route.WeatherMusic) } }
+                row {
+                    NavRow(stringResource(R.string.band_row_alerts), alertsSub, R.drawable.ic_notifications, c.roseContainer, c.onRoseContainer) {
+                        navigator.push(Route.Alerts)
+                    }
+                }
+                row {
+                    NavRow(stringResource(R.string.band_row_weather), weatherSub, R.drawable.ic_cloud, c.sunContainer, c.onSunContainer) {
+                        navigator.push(Route.WeatherMusic)
+                    }
+                }
+                row {
+                    NavRow(stringResource(R.string.band_tasks_title), tasksSub, R.drawable.ic_check_circle, c.mintContainer, c.onMintContainer) {
+                        navigator.push(Route.Tasks)
+                    }
+                }
+                row {
+                    NavRow(stringResource(R.string.wc_title), clocksSub, R.drawable.ic_public, c.primaryContainer, c.onPrimaryContainer) {
+                        navigator.push(Route.WorldClocks)
+                    }
+                }
                 if (cycleShown) row { CycleBandRow() }
+            }
+        }
+        item { SectionTitle(stringResource(R.string.band_section_customise)) }
+        item {
+            val c = Omb.colors
+            val displaySub = displaySubtitle(bandSettings[SettingKind.RAISE_TO_WAKE], SettingKind.RAISE_TO_WAKE in unsupported)
+            RowGroup {
+                row {
+                    NavRow(stringResource(R.string.band_row_display), displaySub, R.drawable.ic_brightness_high, c.sunContainer, c.onSunContainer) {
+                        navigator.push(Route.DisplayLock)
+                    }
+                }
+                row {
+                    NavRow(
+                        stringResource(R.string.bandsettings_layout_title),
+                        stringResource(R.string.bandsettings_layout_row_sub),
+                        R.drawable.ic_tune,
+                        c.primaryContainer,
+                        c.onPrimaryContainer,
+                    ) { navigator.push(Route.BandLayout) }
+                }
             }
         }
         if (mode != CardMode.NotSetUp) item { EraseBandGroup(connected, vm::eraseAndUnpair) }
@@ -541,7 +575,7 @@ private fun FacesTile(
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
         ) {
             Icon(painterResource(R.drawable.ic_nav_band), null, Modifier.size(18.dp), tint = c.onRoseContainer)
-            Text(stringResource(R.string.band_watch_face), style = Omb.text.chip, color = c.onRoseContainer, maxLines = 1)
+            Text(stringResource(R.string.band_row_faces), style = Omb.text.chip, color = c.onRoseContainer, maxLines = 1)
         }
         Row(
             Modifier.fillMaxWidth(),

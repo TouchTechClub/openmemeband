@@ -42,7 +42,7 @@ import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.NotificationForwarder
 import club.touchtech.openmemeband.features.QuickReplies
-import club.touchtech.openmemeband.ui.components.ListRow
+import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
@@ -116,14 +116,19 @@ fun AlertsScreen() {
 
         section(R.string.alerts_when_to_buzz) {
             row {
-                SwitchListRow(stringResource(R.string.alerts_screen_off), stringResource(R.string.alerts_screen_off_sub), checked = s.skipWhenScreenOn) { on ->
+                SwitchListRow(stringResource(R.string.alerts_screen_off), stringResource(R.string.alerts_screen_off_sub), checked = s.skipWhenScreenOn, icon = R.drawable.ic_visibility_off) { on ->
                     viewModel.update { it.copy(skipWhenScreenOn = on) }
                 }
             }
             row {
-                SwitchListRow(stringResource(R.string.alerts_clear_phone), stringResource(R.string.alerts_clear_phone_sub), checked = s.dismissOnPhone) { on ->
-                    viewModel.update { it.copy(dismissOnPhone = on) }
-                }
+                SwitchListRow(
+                    stringResource(R.string.alerts_clear_phone),
+                    stringResource(R.string.alerts_clear_phone_sub),
+                    checked = s.dismissOnPhone,
+                    icon = R.drawable.ic_check_circle,
+                    iconContainer = Omb.colors.mintContainer,
+                    iconContent = Omb.colors.onMintContainer,
+                ) { on -> viewModel.update { it.copy(dismissOnPhone = on) } }
             }
             row {
                 val q = s.quietHours
@@ -131,6 +136,9 @@ fun AlertsScreen() {
                     stringResource(R.string.alerts_quiet),
                     if (q.enabled) stringResource(R.string.alerts_quiet_sub, clockText(q.startMinute), clockText(q.endMinute)) else stringResource(R.string.alerts_quiet_off_sub),
                     checked = q.enabled,
+                    icon = R.drawable.ic_bedtime,
+                    iconContainer = Omb.colors.sunContainer,
+                    iconContent = Omb.colors.onSunContainer,
                 ) { on -> viewModel.update { it.copy(quietHours = it.quietHours.copy(enabled = on)) } }
             }
             if (s.quietHours.enabled) {
@@ -142,37 +150,36 @@ fun AlertsScreen() {
                 }
             }
             row {
-                SwitchListRow(stringResource(R.string.alerts_follow_dnd), stringResource(R.string.alerts_follow_dnd_sub), checked = s.followPhoneDnd) { on ->
+                SwitchListRow(stringResource(R.string.alerts_follow_dnd), stringResource(R.string.alerts_follow_dnd_sub), checked = s.followPhoneDnd, icon = R.drawable.ic_notifications) { on ->
                     viewModel.update { it.copy(followPhoneDnd = on) }
                 }
             }
-        }
-
-        val rulePackages = (s.allowedApps + s.appRules.keys).toList()
-        if (rulePackages.isNotEmpty()) {
-            item {
-                val labels = remember(rulePackages) { rulePackages.associateWith { context.appLabel(it) } }
-                SectionBlock(stringResource(R.string.alerts_app_rules)) {
-                    rulePackages.sortedBy { labels[it].orEmpty().lowercase() }.forEach { pkg ->
-                        row {
-                            ListRow(
-                                title = labels[pkg] ?: pkg,
-                                subtitle = ruleSummary(s.ruleFor(pkg)),
-                                onClick = { navigator.push(Route.AppRules(pkg)) },
-                                leading = { AppIcon(pkg, 36.dp, CircleShape) },
-                                trailing = { Chevron() },
-                            )
-                        }
-                    }
+            val rulePackages = (s.allowedApps + s.appRules.keys).toList()
+            if (rulePackages.isNotEmpty()) {
+                row {
+                    val customCount = rulePackages.count { !s.ruleFor(it).isDefault }
+                    val apps = pluralStringResource(R.plurals.alerts_apps_count, rulePackages.size, rulePackages.size)
+                    NavRow(
+                        stringResource(R.string.alerts_rules_row_title),
+                        if (customCount == 0) stringResource(R.string.alerts_rules_row_default, apps) else stringResource(R.string.alerts_rules_row_custom, apps, customCount),
+                        icon = R.drawable.ic_tune,
+                        iconContainer = Omb.colors.sunContainer,
+                        iconContent = Omb.colors.onSunContainer,
+                    ) { navigator.push(Route.AppRulesList) }
                 }
             }
         }
 
         section(R.string.alerts_calls) {
             row {
-                SwitchListRow(stringResource(R.string.alerts_calls_on), stringResource(R.string.alerts_calls_on_sub), checked = s.callsOn && callsGranted) { on ->
-                    if (on && !callsGranted) callPerms = true else viewModel.update { it.copy(callsOn = on) }
-                }
+                SwitchListRow(
+                    stringResource(R.string.alerts_calls_on),
+                    stringResource(R.string.alerts_calls_on_sub),
+                    checked = s.callsOn && callsGranted,
+                    icon = R.drawable.ic_phone,
+                    iconContainer = Omb.colors.mintContainer,
+                    iconContent = Omb.colors.onMintContainer,
+                ) { on -> if (on && !callsGranted) callPerms = true else viewModel.update { it.copy(callsOn = on) } }
             }
             if (s.callsOn && callsGranted && !numberGranted) {
                 row { HintRow(stringResource(R.string.alerts_calls_no_log), stringResource(R.string.alerts_allow)) { callPerms = true } }
@@ -183,21 +190,23 @@ fun AlertsScreen() {
                     stringResource(R.string.alerts_answer_sub),
                     checked = s.answerFromBand,
                     enabled = s.callsOn && callsGranted,
+                    icon = R.drawable.ic_phone,
                 ) { on -> viewModel.setAnswerFromBand(on) }
             }
             row {
-                ListRow(
-                    title = stringResource(R.string.alerts_quick_replies),
-                    subtitle = repliesSummary(replies),
-                    onClick = { navigator.push(Route.QuickReplies) },
-                    trailing = { Chevron() },
-                )
+                NavRow(
+                    stringResource(R.string.alerts_quick_replies),
+                    repliesSummary(replies),
+                    icon = R.drawable.ic_sms,
+                    iconContainer = Omb.colors.sunContainer,
+                    iconContent = Omb.colors.onSunContainer,
+                ) { navigator.push(Route.QuickReplies) }
             }
         }
 
         section(R.string.alerts_phone) {
             row {
-                SwitchListRow(stringResource(R.string.alerts_find_phone), stringResource(R.string.alerts_find_phone_sub), checked = s.findPhoneOn) { on ->
+                SwitchListRow(stringResource(R.string.alerts_find_phone), stringResource(R.string.alerts_find_phone_sub), checked = s.findPhoneOn, icon = R.drawable.ic_vibration) { on ->
                     viewModel.update { it.copy(findPhoneOn = on) }
                 }
             }
@@ -209,6 +218,9 @@ fun AlertsScreen() {
                     stringResource(R.string.alerts_mute),
                     stringResource(if (dndAccess) R.string.alerts_mute_dnd_ok else R.string.alerts_mute_dnd_missing),
                     checked = s.silentSyncOn,
+                    icon = R.drawable.ic_notifications_active,
+                    iconContainer = Omb.colors.sunContainer,
+                    iconContent = Omb.colors.onSunContainer,
                 ) { on -> viewModel.update { it.copy(silentSyncOn = on) } }
             }
             if (s.silentSyncOn && !dndAccess) {
@@ -224,23 +236,25 @@ fun AlertsScreen() {
                     stringResource(R.string.alerts_calendar),
                     if (n != null) pluralStringResource(R.plurals.alerts_calendar_count, n, n) else stringResource(R.string.alerts_calendar_sub),
                     checked = s.calendarOn && calendarGranted,
+                    icon = R.drawable.ic_calendar_today,
+                    iconContainer = Omb.colors.mintContainer,
+                    iconContent = Omb.colors.onMintContainer,
                 ) { on ->
                     if (on && !calendarGranted) perms.ask(Perm.CALENDAR) else viewModel.update { it.copy(calendarOn = on) }
                 }
             }
             row {
                 val n = starred
-                ListRow(
-                    title = stringResource(R.string.alerts_favourites),
-                    subtitle = when {
+                NavRow(
+                    stringResource(R.string.alerts_favourites),
+                    when {
                         !(s.favouritesOn && contactsGranted) -> stringResource(R.string.alerts_favourites_off)
                         n == null -> null
                         n == 0 -> stringResource(R.string.alerts_favourites_none)
                         else -> pluralStringResource(R.plurals.alerts_favourites_sent, n, n)
                     },
-                    onClick = { navigator.push(Route.FavouriteContacts) },
-                    trailing = { Chevron() },
-                )
+                    icon = R.drawable.ic_contacts,
+                ) { navigator.push(Route.FavouriteContacts) }
             }
             if (sosShown) row { SosAlertsRow(entries) }
         }

@@ -73,16 +73,11 @@ internal class PeriodContext(
         if (live == null || d.date != today) {
             d
         } else {
-            val liveKcal = live.calories
-            val kcal = when {
-                liveKcal == null -> d.activeKcal
-                d.activeKcal == null || d.activeKcalEstimated -> liveKcal
-                else -> maxOf(d.activeKcal, liveKcal)
-            }
+            val liveActivity = d.activity.withLive(live)
             d.copy(
-                steps = listOfNotNull(d.steps, live.steps).maxOrNull(),
-                activeKcal = kcal,
-                activeKcalEstimated = if (liveKcal != null) false else d.activeKcalEstimated,
+                steps = liveActivity.steps,
+                activeKcal = liveActivity.activeKcal,
+                activity = liveActivity,
             )
         }
     }

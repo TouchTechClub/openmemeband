@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
 import club.touchtech.openmemeband.ui.theme.Omb
 import java.time.LocalDate
@@ -26,8 +27,8 @@ data class GoalInputs(
     val steps: Int?,
     val standingHours: Int?,
     val distanceM: Int?,
-    /** True when [activeKcal] came from the coarse per-minute sum instead of the daily summary. */
-    val activeKcalEstimated: Boolean = false,
+    /** Resolved steps & active-calorie context used when overlaying live counters. */
+    val activity: DailyTotals.DailyActivity = DailyTotals.DailyActivity(steps, activeKcal),
 ) {
     val hasData: Boolean
         get() = activeKcal != null || sleepMin != null || workouts > 0 || steps != null || standingHours != null || distanceM != null
@@ -45,17 +46,12 @@ data class GoalInputs(
     /** Today's stored numbers topped up with the band's live counters. */
     fun withLive(live: RealtimeStats?): GoalInputs {
         if (live == null) return this
-        val liveKcal = live.calories
-        val kcal = when {
-            liveKcal == null -> activeKcal
-            activeKcal == null || activeKcalEstimated -> liveKcal
-            else -> maxOf(activeKcal, liveKcal)
-        }
+        val liveActivity = activity.withLive(live)
         return copy(
-            activeKcal = kcal,
-            activeKcalEstimated = if (liveKcal != null) false else activeKcalEstimated,
-            steps = listOfNotNull(steps, live.steps).maxOrNull(),
+            activeKcal = liveActivity.activeKcal,
+            steps = liveActivity.steps,
             standingHours = listOfNotNull(standingHours, live.standingHours).maxOrNull(),
+            activity = liveActivity,
         )
     }
 

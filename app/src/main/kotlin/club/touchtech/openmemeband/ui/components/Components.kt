@@ -250,26 +250,43 @@ fun ListRow(
 
 /** A row that opens another screen: chevron on the right. */
 @Composable
-fun NavRow(title: String, subtitle: String? = null, @DrawableRes icon: Int? = null, enabled: Boolean = true, onClick: () -> Unit) {
+fun NavRow(
+    title: String,
+    subtitle: String? = null,
+    @DrawableRes icon: Int? = null,
+    iconContainer: Color = Omb.colors.primaryContainer,
+    iconContent: Color = Omb.colors.onPrimaryContainer,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
     ListRow(
         title = title,
         subtitle = subtitle,
         enabled = enabled,
         onClick = onClick,
-        leading = icon?.let { { IconTile(it) } },
+        leading = icon?.let { { IconTile(it, container = iconContainer, content = iconContent) } },
         trailing = { Icon(painterResource(R.drawable.ic_chevron_right), null, tint = Omb.colors.textSecondary) },
     )
 }
 
 /** A row with a switch; tapping anywhere toggles it. */
 @Composable
-fun SwitchListRow(title: String, subtitle: String? = null, checked: Boolean, enabled: Boolean = true, @DrawableRes icon: Int? = null, onChange: (Boolean) -> Unit) {
+fun SwitchListRow(
+    title: String,
+    subtitle: String? = null,
+    checked: Boolean,
+    enabled: Boolean = true,
+    @DrawableRes icon: Int? = null,
+    iconContainer: Color = Omb.colors.primaryContainer,
+    iconContent: Color = Omb.colors.onPrimaryContainer,
+    onChange: (Boolean) -> Unit,
+) {
     ListRow(
         title = title,
         subtitle = subtitle,
         enabled = enabled,
         onClick = { onChange(!checked) },
-        leading = icon?.let { { IconTile(it) } },
+        leading = icon?.let { { IconTile(it, container = iconContainer, content = iconContent) } },
         trailing = { OmbSwitch(checked, onChange, enabled) },
     )
 }
