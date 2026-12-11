@@ -104,6 +104,21 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             // Pre-reset daily totals and last raw band counters so mid-day band resets don't wipe the day.
             SUMMARY_V4.split(", ").forEach { db.execSQL("ALTER TABLE summaries ADD COLUMN $it") }
         }
+        if (oldVersion < 5) {
+            // Clear false reset offsets written by the overly sensitive v4 reset check when the band's
+            // raw counters already account for the day's recorded per-minute activity.
+            db.execSQL(
+                "UPDATE summaries SET " +
+                    "steps = COALESCE(steps_band, steps), " +
+                    "active_kcal = COALESCE(kcal_band, active_kcal), " +
+                    "steps_offset = 0, kcal_offset = 0 " +
+                    "WHERE (steps_offset > 0 OR kcal_offset > 0) AND steps_band IS NOT NULL " +
+                    "AND (SELECT COALESCE(SUM(steps), 0) FROM minutes WHERE ts >= summaries.ts AND ts < summaries.ts + 86400) <= steps_band + 50 " +
+                    "AND (kcal_band IS NULL OR kcal_band * 3 >= " +
+                    "(SELECT COALESCE(SUM(CASE WHEN active_kcal > 1 THEN active_kcal - 1 ELSE 0 END), 0) " +
+                    "FROM minutes WHERE ts >= summaries.ts AND ts < summaries.ts + 86400) * 2)",
+            )
+        }
     }
 
     // --- raw files ---
@@ -959,7 +974,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     }
 
     companion object {
-        private const val VERSION = 4
+        private const val VERSION = 5
 
         /** The database schema this build reads; a backup from a newer one can't be restored. */
         const val SCHEMA_VERSION = VERSION

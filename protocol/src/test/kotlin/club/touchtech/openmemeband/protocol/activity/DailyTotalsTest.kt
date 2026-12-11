@@ -160,4 +160,48 @@ class DailyTotalsTest {
         assertEquals(618, resolved.activeKcal)
         assertFalse(resolved.activeKcalEstimated)
     }
+
+    @Test
+    fun minorCalorieWobbleWhileStepsFlatDoesNotTriggerResetOrDoubleLive() {
+        // Sitting still while band recalculates calories down by 1 kcal must not bank an offset.
+        val prev = DailyTotals.SummaryCounters(steps = 1_200, activeKcal = 99, stepsBand = 1_200, kcalBand = 99)
+        val merged = DailyTotals.mergeSummary(prev, newSteps = 1_200, newKcal = 98)
+        assertFalse(merged.reset)
+        assertEquals(0, merged.kcalOffset)
+        assertEquals(0, merged.stepsOffset)
+        assertEquals(99, merged.activeKcal)
+
+        // Same for a 1 kcal rounding difference between synced summary and live 8/47 counters.
+        val summary = DailyTotals.SummaryCounters(steps = 6_000, activeKcal = 524, stepsBand = 6_000, kcalBand = 524)
+        val resolved = DailyTotals.resolve(minuteSteps = 6_000, minuteKcal = 622, minuteKcalFloor = 557, summary = summary)
+        val withLive = resolved.withLive(RealtimeStats(steps = 6_000, calories = 523, heartRate = 72, standingHours = 8))
+        assertEquals(6_000, withLive.steps)
+        assertEquals(524, withLive.activeKcal)
+    }
+
+    @Test
+    fun activeDayWhereMinuteKcalFloorExceedsBandSummaryStillPrefersBandSummaryAndLive() {
+        // High-burn workout minutes can push even sum(max(0, k - 1)) above the band's real active kcal.
+        val summary = DailyTotals.SummaryCounters(steps = 6_000, activeKcal = 523, stepsBand = 6_000, kcalBand = 523)
+        val resolved = DailyTotals.resolve(minuteSteps = 6_000, minuteKcal = 622, minuteKcalFloor = 557, summary = summary)
+        assertEquals(523, resolved.activeKcal)
+        assertFalse(resolved.activeKcalEstimated)
+
+        val withLive = resolved.withLive(RealtimeStats(steps = 6_010, calories = 523, heartRate = 74, standingHours = 8))
+        assertEquals(523, withLive.activeKcal)
+        assertFalse(withLive.activeKcalEstimated)
+    }
+
+    @Test
+    fun moderateSyncLagDoesNotFallBackToInflatedMinuteCalories() {
+        // Summary synced earlier (470 kcal / 5,200 steps), then minutes synced up to 6,000 steps.
+        val summary = DailyTotals.SummaryCounters(steps = 5_200, activeKcal = 470, stepsBand = 5_200, kcalBand = 470)
+        val resolved = DailyTotals.resolve(minuteSteps = 6_000, minuteKcal = 622, minuteKcalFloor = 557, summary = summary)
+        assertEquals(470, resolved.activeKcal)
+        assertFalse(resolved.activeKcalEstimated)
+
+        // Live stats bring active calories right up to the band's 523 without inflating to 622.
+        val withLive = resolved.withLive(RealtimeStats(steps = 6_000, calories = 523, heartRate = 70, standingHours = 8))
+        assertEquals(523, withLive.activeKcal)
+    }
 }

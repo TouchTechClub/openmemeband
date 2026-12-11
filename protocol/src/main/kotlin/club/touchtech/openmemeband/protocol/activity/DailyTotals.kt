@@ -16,16 +16,16 @@ package club.touchtech.openmemeband.protocol.activity
  *    overwrite earlier calories or steps, while still ticking live above the stored totals.
  */
 public object DailyTotals {
-    /** Minimum step deficit (alongside a >10% shortfall) to treat a summary/live counter as incomplete. */
-    private const val STEP_DEFICIT_MIN = 50
+    /** Minimum step deficit (alongside a >33% shortfall) to treat a summary/live counter as incomplete. */
+    private const val STEP_DEFICIT_MIN = 200
 
-    /** Slack (kcal) below the per-minute rounding floor before a counter is treated as incomplete. */
-    private const val KCAL_FLOOR_SLACK = 5
+    /** Minimum kcal deficit below the per-minute floor (alongside a >33% shortfall) to treat a counter as incomplete. */
+    private const val KCAL_FLOOR_DEFICIT_MIN = 50
 
     /** Minimum per-minute kcal to treat a zero summary/live calorie counter as incomplete. */
     private const val ZERO_KCAL_MIN = 20
 
-    /** Minimum drop when one counter drops sharply (>50%) even if the other counter grew. */
+    /** Minimum drop when detecting a mid-day band reset (requires >=25% drop if the other counter didn't grow, or >50% alone). */
     private const val MAJOR_KCAL_DROP = 20
     private const val MAJOR_STEPS_DROP = 50
 
@@ -131,15 +131,19 @@ public object DailyTotals {
         return if (count > 0) floor else null
     }
 
-    /** True when the band's raw daily counters dropped because the band reset mid-day. */
+    /** True when the band's raw daily counters dropped materially because the band reset mid-day. */
     public fun isReset(prevSteps: Int?, prevKcal: Int?, newSteps: Int?, newKcal: Int?): Boolean {
-        val stepsDropped = newSteps != null && prevSteps != null && newSteps < prevSteps
-        val kcalDropped = newKcal != null && prevKcal != null && newKcal < prevKcal
         val stepsDidNotGrow = newSteps == null || prevSteps == null || newSteps <= prevSteps
         val kcalDidNotGrow = newKcal == null || prevKcal == null || newKcal <= prevKcal
-        val majorKcalDrop = newKcal != null && prevKcal != null && prevKcal - newKcal >= MAJOR_KCAL_DROP && newKcal * 2 < prevKcal
-        val majorStepsDrop = newSteps != null && prevSteps != null && prevSteps - newSteps >= MAJOR_STEPS_DROP && newSteps * 2 < prevSteps
-        return (stepsDropped && kcalDidNotGrow) || (kcalDropped && stepsDidNotGrow) || majorKcalDrop || majorStepsDrop
+        val materialStepsDrop = newSteps != null && prevSteps != null &&
+            prevSteps - newSteps >= MAJOR_STEPS_DROP && newSteps * 4L <= prevSteps * 3L
+        val materialKcalDrop = newKcal != null && prevKcal != null &&
+            prevKcal - newKcal >= MAJOR_KCAL_DROP && newKcal * 4L <= prevKcal * 3L
+        val majorKcalDrop = newKcal != null && prevKcal != null &&
+            prevKcal - newKcal >= MAJOR_KCAL_DROP && newKcal * 2L < prevKcal
+        val majorStepsDrop = newSteps != null && prevSteps != null &&
+            prevSteps - newSteps >= MAJOR_STEPS_DROP && newSteps * 2L < prevSteps
+        return (materialStepsDrop && kcalDidNotGrow) || (materialKcalDrop && stepsDidNotGrow) || majorKcalDrop || majorStepsDrop
     }
 
     /** Merges a newly arrived band summary into an existing band-sourced summary for the same day. */
@@ -182,10 +186,11 @@ public object DailyTotals {
     ): Boolean {
         if (minuteSteps != null && steps != null && minuteSteps > steps) {
             val deficit = minuteSteps - steps
-            if (deficit >= STEP_DEFICIT_MIN && minuteSteps * 10L > steps * 11L) return true
+            if (deficit >= STEP_DEFICIT_MIN && steps * 3L < minuteSteps * 2L) return true
         }
-        if (minuteKcalFloor != null && activeKcal != null && activeKcal + KCAL_FLOOR_SLACK < minuteKcalFloor) {
-            return true
+        if (minuteKcalFloor != null && activeKcal != null && minuteKcalFloor > activeKcal) {
+            val deficit = minuteKcalFloor - activeKcal
+            if (deficit >= KCAL_FLOOR_DEFICIT_MIN && activeKcal * 3L < minuteKcalFloor * 2L) return true
         }
         if (activeKcal == 0 && minuteKcal != null && minuteKcal >= ZERO_KCAL_MIN) {
             return true
