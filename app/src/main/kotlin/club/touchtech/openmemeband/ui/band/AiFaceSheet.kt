@@ -8,6 +8,7 @@ import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
@@ -63,9 +65,9 @@ const val AI_FACE_PROMPT =
 
 /**
  * An AI agent the sheet can hand the prompt to, shown with its product logo (the marks belong to
- * their owners; they're only used to link to the apps). [link] opens the agent itself when the app
- * handles it; `{prompt}` in it becomes the URL-encoded prompt. [web] says the link also works in a
- * browser when the app isn't installed.
+ * their owners; they're only used to link to the apps). [link] opens the agent itself, in its app
+ * unless [inBrowser]; `{prompt}` in it becomes the URL-encoded prompt. [web] says the link also
+ * works in a browser when the app isn't installed.
  */
 internal class AiAgent(
     val name: String,
@@ -73,10 +75,13 @@ internal class AiAgent(
     val packageName: String,
     val link: String? = null,
     val web: Boolean = false,
+    val inBrowser: Boolean = false,
 )
 
-/** Personal agents with their own cloud computer. */
-internal val PERSONAL_AGENTS = listOf(
+/** Agents with a computer of their own (or yours), so they can run Facekit. */
+internal val AGENTS = listOf(
+    // lmt3tfy.com types the prompt out, then opens T3 Code with it drafted.
+    AiAgent("T3 Code", R.drawable.ai_t3_code, "com.t3tools.t3code", "https://lmt3tfy.com/?prompt={prompt}", web = true, inBrowser = true),
     AiAgent("Dots", R.drawable.ai_dots, "com.openai.chatgpt", "https://chatgpt.com/dots"),
     AiAgent("Duet", R.drawable.ai_duet, "com.anthropic.aibo", "https://claude.ai/duet"),
     // Spark is now Tasks inside the Gemini app.
@@ -87,12 +92,12 @@ internal val PERSONAL_AGENTS = listOf(
     AiAgent("OpenClaw", R.drawable.ai_openclaw, "ai.openclaw.app"),
 )
 
-/** Coding agents that work in a cloud sandbox and can be started from the phone. */
-internal val CODING_AGENTS = listOf(
-    AiAgent("Claude Code", R.drawable.ai_claude_code, "com.anthropic.claude", "https://claude.ai/code/new?q={prompt}", web = true),
-    AiAgent("Codex", R.drawable.ai_codex, "com.openai.chatgpt", "https://chatgpt.com/codex"),
-    AiAgent("Copilot", R.drawable.ai_copilot, "com.github.android"),
-    AiAgent("Replit", R.drawable.ai_replit, "com.replit.app"),
+/** Coding agents on a computer, shown small by the prompt: paste it into any of them. */
+private val CODING_MARKS = listOf(
+    R.drawable.ai_mark_claude_code to "Claude Code",
+    R.drawable.ai_mark_codex to "Codex",
+    R.drawable.ai_mark_antigravity to "Antigravity",
+    R.drawable.ai_mark_opencode to "OpenCode",
 )
 
 private fun promptIntent(): Intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, AI_FACE_PROMPT)
@@ -113,6 +118,7 @@ private fun Context.tryStart(intent: Intent): Boolean = try {
  */
 private fun openAgent(context: Context, agent: AiAgent) {
     val link = agent.link?.replace("{prompt}", Uri.encode(AI_FACE_PROMPT))?.toUri()
+    if (link != null && agent.inBrowser && context.tryStart(Intent(Intent.ACTION_VIEW, link))) return
     if (link != null && context.tryStart(Intent(Intent.ACTION_VIEW, link).setPackage(agent.packageName))) return
     val pm = context.packageManager
     val launch = pm.getLaunchIntentForPackage(agent.packageName)
@@ -168,44 +174,40 @@ internal fun ColumnScope.AiFaceSheetContent(
     onClose: () -> Unit,
 ) {
     val c = Omb.colors
-    val eyebrow = Omb.text.meta.copy(fontWeight = Omb.text.eyebrow.fontWeight, letterSpacing = Omb.text.eyebrow.letterSpacing)
 
     Box(Modifier.size(64.dp).clip(RoundedCornerShape(22.dp)).background(c.sunContainer), contentAlignment = Alignment.Center) {
         Icon(painterResource(R.drawable.ic_auto_awesome), null, Modifier.size(32.dp), tint = c.onSunContainer)
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.fa_ai_eyebrow).uppercase(), style = eyebrow, color = c.primary)
         Text(stringResource(R.string.fa_ai_title), style = BandType.sheetTitle, color = c.text)
         Text(stringResource(R.string.fa_ai_body), style = Omb.text.body, color = c.textSecondary)
     }
 
-    AgentGroup(stringResource(R.string.fa_ai_personal), PERSONAL_AGENTS, onOpen)
-    AgentGroup(stringResource(R.string.fa_ai_coding), CODING_AGENTS, onOpen) { tile ->
+    AgentGroup(stringResource(R.string.fa_ai_agents), AGENTS, onOpen) { tile ->
         AppTile(stringResource(R.string.fa_ai_more), tile, onClick = onShare) {
             Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainer), contentAlignment = Alignment.Center) {
                 Icon(painterResource(R.drawable.ic_ios_share), null, Modifier.size(24.dp), tint = c.text)
             }
         }
     }
-    Text(stringResource(R.string.fa_ai_apps_note), style = Omb.text.rowSub, color = c.textSecondary)
 
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainer).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(R.string.fa_ai_prompt).uppercase(), style = eyebrow, color = c.textSecondary)
-        SelectionContainer { Text(AI_FACE_PROMPT, style = Omb.text.body, color = c.text) }
-    }
-
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.primaryContainer).padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Icon(painterResource(R.drawable.ic_terminal), null, Modifier.size(24.dp), tint = c.onPrimaryContainer)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.fa_ai_agent_title), style = Omb.text.rowTitle, color = c.onPrimaryContainer)
-            Text(stringResource(R.string.fa_ai_agent_body), style = Omb.text.rowSub, color = c.onPrimaryContainer)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
+                CODING_MARKS.forEach { (mark, name) ->
+                    Image(
+                        painterResource(mark),
+                        name,
+                        Modifier.size(28.dp).clip(CircleShape).border(2.dp, c.surfaceContainer, CircleShape),
+                    )
+                }
+            }
+            Text(stringResource(R.string.fa_ai_coding), style = Omb.text.rowSub, color = c.textSecondary, modifier = Modifier.weight(1f))
         }
+        SelectionContainer { Text(AI_FACE_PROMPT, style = Omb.text.body, color = c.text) }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
