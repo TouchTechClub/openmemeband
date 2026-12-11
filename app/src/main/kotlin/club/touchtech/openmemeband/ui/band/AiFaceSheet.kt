@@ -4,12 +4,14 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -26,15 +28,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -43,16 +42,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
+import androidx.core.net.toUri
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.theme.Omb
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * The prompt people paste into their own AI agent to make a face with Facekit.
@@ -64,46 +62,68 @@ const val AI_FACE_PROMPT =
         "show me the previews until I'm happy, then ask whether to publish it to the OpenMemeBand store."
 
 /**
- * AI apps the sheet offers when they're installed, in this order. Only installed ones show,
- * with the phone's own icon and name for them, so nothing here ships a logo.
+ * An AI agent the sheet can hand the prompt to, shown with its product logo (the marks belong to
+ * their owners; they're only used to link to the apps). [link] opens the agent itself when the app
+ * handles it; `{prompt}` in it becomes the URL-encoded prompt. [web] says the link also works in a
+ * browser when the app isn't installed.
  */
-internal val AI_APP_PACKAGES = listOf(
-    "com.openai.chatgpt",
-    "com.anthropic.claude",
-    "com.google.android.apps.bard", // Gemini
-    "ai.x.grok",
-    "com.facebook.stella", // Meta AI
-    "ai.perplexity.app.android",
-    "com.microsoft.copilot",
-    "com.deepseek.chat",
-    "ai.mistral.chat", // Le Chat
+internal class AiAgent(
+    val name: String,
+    @param:DrawableRes val logo: Int,
+    val packageName: String,
+    val link: String? = null,
+    val web: Boolean = false,
 )
 
-/** An installed AI app: its package, the name and icon the phone shows for it. */
-internal class AiApp(val packageName: String, val label: String, val icon: ImageBitmap)
+/** Personal agents with their own cloud computer. */
+internal val PERSONAL_AGENTS = listOf(
+    AiAgent("Dots", R.drawable.ai_dots, "com.openai.chatgpt", "https://chatgpt.com/dots"),
+    AiAgent("Duet", R.drawable.ai_duet, "com.anthropic.aibo", "https://claude.ai/duet"),
+    // Spark is now Tasks inside the Gemini app.
+    AiAgent("Gemini", R.drawable.ai_gemini, "com.google.android.apps.bard", "https://gemini.google.com/app"),
+    AiAgent("Grok Bot", R.drawable.ai_grok_bot, "ai.x.grok.bot", "grokbot://app/v1/prompt?text={prompt}"),
+    AiAgent("Muse", R.drawable.ai_muse, "com.facebook.aura"),
+    AiAgent("Manus", R.drawable.ai_manus, "tech.butterfly.app"),
+    AiAgent("OpenClaw", R.drawable.ai_openclaw, "ai.openclaw.app"),
+)
 
-private fun installedAiApps(context: Context): List<AiApp> {
-    val pm = context.packageManager
-    return AI_APP_PACKAGES.mapNotNull { pkg ->
-        try {
-            val info = pm.getApplicationInfo(pkg, 0)
-            if (!info.enabled) return@mapNotNull null
-            AiApp(pkg, pm.getApplicationLabel(info).toString(), pm.getApplicationIcon(info).toBitmap(144, 144).asImageBitmap())
-        } catch (_: PackageManager.NameNotFoundException) {
-            null
-        }
-    }
-}
+/** Coding agents that work in a cloud sandbox and can be started from the phone. */
+internal val CODING_AGENTS = listOf(
+    AiAgent("Claude Code", R.drawable.ai_claude_code, "com.anthropic.claude", "https://claude.ai/code/new?q={prompt}", web = true),
+    AiAgent("Codex", R.drawable.ai_codex, "com.openai.chatgpt", "https://chatgpt.com/codex"),
+    AiAgent("Copilot", R.drawable.ai_copilot, "com.github.android"),
+    AiAgent("Replit", R.drawable.ai_replit, "com.replit.app"),
+)
 
 private fun promptIntent(): Intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, AI_FACE_PROMPT)
 
-/** Opens [pkg] with the prompt in a new chat; apps that don't take shared text just open. */
-private fun openWithPrompt(context: Context, pkg: String) {
-    try {
-        context.startActivity(promptIntent().setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: ActivityNotFoundException) {
-        context.packageManager.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+private fun Context.tryStart(intent: Intent): Boolean = try {
+    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    true
+} catch (_: ActivityNotFoundException) {
+    false
+} catch (_: SecurityException) {
+    false
+}
+
+/**
+ * Opens [agent] as directly as it allows: its own link (with the prompt where the link takes one),
+ * else a text share into the app, else the app itself, else the link in a browser or the app's
+ * Play Store page.
+ */
+private fun openAgent(context: Context, agent: AiAgent) {
+    val link = agent.link?.replace("{prompt}", Uri.encode(AI_FACE_PROMPT))?.toUri()
+    if (link != null && context.tryStart(Intent(Intent.ACTION_VIEW, link).setPackage(agent.packageName))) return
+    val pm = context.packageManager
+    val launch = pm.getLaunchIntentForPackage(agent.packageName)
+    if (launch != null) {
+        val share = promptIntent().setPackage(agent.packageName)
+        if (link == null && pm.queryIntentActivities(share, 0).isNotEmpty() && context.tryStart(share)) return
+        if (context.tryStart(launch)) return
     }
+    if (link != null && agent.web && context.tryStart(Intent(Intent.ACTION_VIEW, link))) return
+    if (context.tryStart(Intent(Intent.ACTION_VIEW, "market://details?id=${agent.packageName}".toUri()))) return
+    context.tryStart(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=${agent.packageName}".toUri()))
 }
 
 /** The "design your own face" sheet. Plain text and intents: no band, store or network needed. */
@@ -113,7 +133,6 @@ internal fun AiFaceSheet(onDismiss: () -> Unit) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
-    val apps by produceState(emptyList<AiApp>()) { value = withContext(Dispatchers.IO) { installedAiApps(context) } }
     // Every way out copies the prompt too, so it can be pasted if an app opens without it.
     val copy: () -> Unit = {
         scope.launch {
@@ -124,16 +143,15 @@ internal fun AiFaceSheet(onDismiss: () -> Unit) {
     val shareTitle = stringResource(R.string.fa_ai_share_title)
     OmbSheet(onDismiss) {
         AiFaceSheetContent(
-            apps = apps,
             copied = copied,
             onCopy = copy,
-            onOpen = { app ->
+            onOpen = { agent ->
                 copy()
-                openWithPrompt(context, app.packageName)
+                openAgent(context, agent)
             },
             onShare = {
                 copy()
-                context.startActivity(Intent.createChooser(promptIntent(), shareTitle).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                context.tryStart(Intent.createChooser(promptIntent(), shareTitle))
             },
             onClose = onDismiss,
         )
@@ -143,10 +161,9 @@ internal fun AiFaceSheet(onDismiss: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColumnScope.AiFaceSheetContent(
-    apps: List<AiApp>,
     copied: Boolean,
     onCopy: () -> Unit,
-    onOpen: (AiApp) -> Unit,
+    onOpen: (AiAgent) -> Unit,
     onShare: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -162,22 +179,15 @@ internal fun ColumnScope.AiFaceSheetContent(
         Text(stringResource(R.string.fa_ai_body), style = Omb.text.body, color = c.textSecondary)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.fa_ai_apps).uppercase(), style = eyebrow, color = c.textSecondary)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            apps.forEach { app ->
-                AppTile(app.label, onClick = { onOpen(app) }) {
-                    Image(app.icon, null, Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)))
-                }
-            }
-            AppTile(stringResource(R.string.fa_ai_more), onClick = onShare) {
-                Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainer), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_ios_share), null, Modifier.size(24.dp), tint = c.text)
-                }
+    AgentGroup(stringResource(R.string.fa_ai_personal), PERSONAL_AGENTS, onOpen)
+    AgentGroup(stringResource(R.string.fa_ai_coding), CODING_AGENTS, onOpen) { tile ->
+        AppTile(stringResource(R.string.fa_ai_more), tile, onClick = onShare) {
+            Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainer), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_ios_share), null, Modifier.size(24.dp), tint = c.text)
             }
         }
-        Text(stringResource(R.string.fa_ai_apps_note), style = Omb.text.rowSub, color = c.textSecondary)
     }
+    Text(stringResource(R.string.fa_ai_apps_note), style = Omb.text.rowSub, color = c.textSecondary)
 
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainer).padding(16.dp),
@@ -210,14 +220,38 @@ internal fun ColumnScope.AiFaceSheetContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AppTile(label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
+private fun AgentGroup(title: String, agents: List<AiAgent>, onOpen: (AiAgent) -> Unit, extra: @Composable (Dp) -> Unit = {}) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            title.uppercase(),
+            style = Omb.text.meta.copy(fontWeight = Omb.text.eyebrow.fontWeight, letterSpacing = Omb.text.eyebrow.letterSpacing),
+            color = Omb.colors.textSecondary,
+        )
+        // Five tiles to a row, each a fifth of the width.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val tile = maxWidth / 5
+            FlowRow(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                agents.forEach { agent ->
+                    AppTile(agent.name, tile, onClick = { onOpen(agent) }) {
+                        Image(painterResource(agent.logo), null, Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)))
+                    }
+                }
+                extra(tile)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppTile(label: String, width: Dp, onClick: () -> Unit, icon: @Composable () -> Unit) {
     Column(
-        Modifier.width(76.dp).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 6.dp),
+        Modifier.width(width).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         icon()
-        Text(label, style = Omb.text.meta, color = Omb.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Text(label, style = Omb.text.meta, color = Omb.colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
