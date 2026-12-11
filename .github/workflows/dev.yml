@@ -6,6 +6,9 @@ name: Dev build
 # "<version>-dev<n>". It never touches the rolling nightly release or any update.json, so nobody's
 # app is offered it: install it by hand. Its versionCode is above every published build, so it
 # installs over the nightly; the next nightly with a higher commit count replaces it again.
+#
+# This is what "send me a dev build" means: run this on the branch and send the APK from its
+# pre-release. Not a debug build (".debug" app ID, debug key) and not a nightly.
 on:
   workflow_dispatch:
 
