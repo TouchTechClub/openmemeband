@@ -24,8 +24,8 @@ import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.theme.Omb
 
 /**
- * Asked before a face from a file or a link goes to the band: those skip the store's checks.
- * [script] when the face runs a script, which gets the stronger warning. Dismissing means no.
+ * Asked before a face from a file or a link goes to the band. [script] when the face runs a
+ * script, which the sheet says. Dismissing means no.
  */
 @Composable
 internal fun UntrustedFaceSheet(script: Boolean, onInstall: () -> Unit, onCancel: () -> Unit) {
@@ -35,19 +35,15 @@ internal fun UntrustedFaceSheet(script: Boolean, onInstall: () -> Unit, onCancel
 @Composable
 internal fun ColumnScope.UntrustedFaceContent(script: Boolean, onInstall: () -> Unit, onCancel: () -> Unit) {
     val c = Omb.colors
-    Box(
-        Modifier.size(64.dp).clip(RoundedCornerShape(22.dp)).background(if (script) c.roseContainer else c.sunContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(if (script) R.drawable.ic_error else R.drawable.ic_shield),
-            null,
-            Modifier.size(30.dp),
-            tint = if (script) c.onRoseContainer else c.onSunContainer,
-        )
+    Box(Modifier.size(64.dp).clip(RoundedCornerShape(22.dp)).background(c.sunContainer), contentAlignment = Alignment.Center) {
+        Icon(painterResource(R.drawable.ic_shield), null, Modifier.size(30.dp), tint = c.onSunContainer)
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.fa_untrusted_title), style = BandType.sheetTitle, color = c.text)
+        Text(
+            stringResource(if (script) R.string.fa_untrusted_script_title else R.string.fa_untrusted_title),
+            style = BandType.sheetTitle,
+            color = c.text,
+        )
         Text(
             stringResource(if (script) R.string.fa_untrusted_script_body else R.string.fa_untrusted_body),
             style = Omb.text.body,
@@ -55,19 +51,7 @@ internal fun ColumnScope.UntrustedFaceContent(script: Boolean, onInstall: () -> 
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (script) {
-            PillButton(
-                stringResource(R.string.fa_untrusted_script_install),
-                onInstall,
-                Modifier.fillMaxWidth(),
-                style = PillStyle.TONAL,
-                large = true,
-                container = c.roseContainer,
-                content = c.onRoseContainer,
-            )
-        } else {
-            PillButton(stringResource(R.string.fa_untrusted_install), onInstall, Modifier.fillMaxWidth(), large = true)
-        }
+        PillButton(stringResource(R.string.fa_untrusted_install), onInstall, Modifier.fillMaxWidth(), large = true)
         PillButton(stringResource(R.string.cancel), onCancel, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
     }
 }

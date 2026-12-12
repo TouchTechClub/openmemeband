@@ -224,11 +224,11 @@
     <string name="fa_install_link_field">Link</string>
     <string name="fa_install_link_bad">Use an https:// link</string>
     <string name="fa_install_link_go">Download and install</string>
-    <string name="fa_untrusted_title">Not from the OpenMemeBand store</string>
-    <string name="fa_untrusted_body">Only install faces from people you trust. A broken face can make your band restart until you reset it.</string>
-    <string name="fa_untrusted_install">Install anyway</string>
-    <string name="fa_untrusted_script_body">This face runs a script on your band. Scripts can read and change files on your band, and a faulty one can make it restart until you reset it.</string>
-    <string name="fa_untrusted_script_install">Install at my own risk</string>
+    <string name="fa_untrusted_title">Install this face?</string>
+    <string name="fa_untrusted_body">Only install faces from people you trust. A faulty face can make your band keep restarting until you reset it.</string>
+    <string name="fa_untrusted_install">Install</string>
+    <string name="fa_untrusted_script_title">This face runs a script</string>
+    <string name="fa_untrusted_script_body">Scripts let a face do more, like games and live animations. As with any face, only install it if you trust who made it.</string>
     <string name="fa_ai_title">Design your own face</string>
     <string name="fa_ai_sub">Describe it and an AI assistant builds it</string>
     <string name="fa_ai_body">An AI agent builds it from your idea and shows you previews first.</string>
