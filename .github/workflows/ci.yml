@@ -8,6 +8,11 @@ on:
     # 12:23 AM IST (UTC+5:30), off the busy :00/:30 slots so GitHub doesn't drop it.
     - cron: "53 18 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: Publish a new nightly even if no app files changed since the last one
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'nightly' || github.event.pull_request.number || github.ref }}
@@ -22,7 +27,7 @@ permissions:
 # requests are built with throwaway debug keys, and only the publish job can write.
 #
 # Scheduled runs at 12:23 AM IST (18:53 UTC) and manual workflow_dispatch runs on main cut a release
-# APK (same app as a stable release, release key, numbered by commit count) and publish it to the
+# APK (same app as a stable release, release key, versionCode = highest published release + 1) and publish it to the
 # rolling "nightly" pre-release with an update.json (including a changelog) whenever app/code files
 # changed since the last nightly. Pushes to main, pull requests, other branches and docs-only runs
 # lint, test and compile a debug build to check it, but publish nothing, upload no APK or band apps,
@@ -75,18 +80,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the build number is the commit count
+          fetch-depth: 0 # needed for alpha numbering, changelogs, and debug build numbers
           fetch-tags: true
 
       - name: Decide whether to publish nightly
         id: plan
         env:
           SHOULD_NIGHTLY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force == true }}
         run: |
           publish=false
           if [ "$SHOULD_NIGHTLY" = "true" ]; then
             prev=$(git rev-parse --verify refs/tags/nightly 2>/dev/null || true)
-            if [ -z "$prev" ]; then
+            if [ "$FORCE" = "true" ] || [ -z "$prev" ]; then
               publish=true
             elif [ "$prev" != "$GITHUB_SHA" ]; then
               # Only cut a nightly when app, protocol, band-app or build files actually changed.
@@ -113,14 +119,26 @@ jobs:
           key: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_PRIVATE_PEM || '' }}
           cert: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_CERT_PEM || '' }}
 
+      - name: Next version code
+        id: next_code
+        if: steps.plan.outputs.publish == 'true'
+        uses: ./.github/actions/next-version-code
+        with:
+          token: ${{ github.token }}
+
       # Nightly (scheduled or manual run on main with app changes): release build, release key, updater on. Otherwise: debug build.
       - name: Build number, version, variant and key
         if: github.event_name != 'schedule' || steps.plan.outputs.publish == 'true'
         env:
           NIGHTLY: ${{ steps.plan.outputs.publish }}
+          NEXT_VERSION_CODE: ${{ steps.next_code.outputs.code }}
           KEYSTORE_B64: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_KEYSTORE_B64 || '' }}
         run: |
-          build=$(git rev-list --count HEAD)
+          if [ "$NIGHTLY" = "true" ]; then
+            build="$NEXT_VERSION_CODE"
+          else
+            build=$(git rev-list --count HEAD)
+          fi
           code_ver=$(sed -n 's/.*baseVersionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
           if [ -z "$code_ver" ]; then
             code_ver=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)

@@ -4,8 +4,9 @@ name: Dev build
 # unfinished work that needs testing on a real band. It builds the same app as a nightly (release
 # key, nightly update channel, project-signed band apps) and publishes it as its own pre-release,
 # "<version>-dev<n>". It never touches the rolling nightly release or any update.json, so nobody's
-# app is offered it: install it by hand. Its versionCode is above every published build, so it
-# installs over the nightly; the next nightly with a higher commit count replaces it again.
+# app is offered it: install it by hand. Its versionCode is +1 above the highest published stable,
+# nightly or dev release, so it installs over any current build; the next nightly or stable takes +1
+# over it and replaces it again.
 #
 # This is what "send me a dev build" means: run this on the branch and send the APK from its
 # pre-release. Not a debug build (".debug" app ID, debug key) and not a nightly.
@@ -28,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the versionCode starts from the commit count
+          fetch-depth: 0 # needed for branch changelogs and tags
           fetch-tags: true
 
       - uses: ./.github/actions/setup
@@ -41,13 +42,20 @@ jobs:
           cert: ${{ secrets.RPK_SIGN_CERT_PEM }}
           require-key: "true"
 
+      - name: Next version code
+        id: next_code
+        uses: ./.github/actions/next-version-code
+        with:
+          token: ${{ github.token }}
+
       # Same version rules as a nightly (next patch after the latest v* tag), but "-dev<n>", where n
-      # counts this version's earlier dev builds. The versionCode is the commit count, raised if
-      # needed above the newest stable and nightly builds so it always installs over them.
+      # counts this version's earlier dev builds. The versionCode is +1 above the highest published
+      # stable, nightly or dev release so it always installs cleanly over any existing build.
       - name: Version and key
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          NEXT_VERSION_CODE: ${{ steps.next_code.outputs.code }}
           KEYSTORE_B64: ${{ secrets.APK_RELEASE_KEYSTORE_B64 }}
         run: |
           code_ver=$(sed -n 's/.*baseVersionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
@@ -64,13 +72,7 @@ jobs:
             | sed -n "s/^${target_ver//./\\.}-dev\([0-9]*\)$/\1/p" | sort -n | tail -n 1)
           version="${target_ver}-dev$(( ${last_n:-0} + 1 ))"
 
-          code=$(git rev-list --count HEAD)
-          for path in latest/download download/nightly; do
-            published=$(curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/${path}/update.json" | jq -r '.versionCode // 0' || echo 0)
-            if [ "${published:-0}" -ge "$code" ]; then
-              code=$((published + 1))
-            fi
-          done
+          code="$NEXT_VERSION_CODE"
 
           if [ -z "$KEYSTORE_B64" ]; then
             echo "::error::The release signing key is missing"

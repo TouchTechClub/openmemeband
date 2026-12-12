@@ -1,0 +1,68 @@
+name: Next version code
+description: >
+  Finds the highest Android versionCode published across all GitHub releases (stable, nightly, and
+  dev pre-releases) and outputs max + 1 so every new release always installs cleanly over any
+  previous build on any channel.
+
+inputs:
+  token:
+    description: GitHub token used to read releases and release assets.
+    required: true
+
+outputs:
+  code:
+    description: Next versionCode (highest published versionCode + 1).
+    value: ${{ steps.next.outputs.code }}
+
+runs:
+  using: composite
+  steps:
+    - id: next
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        releases=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100")
+
+        max_code=$(printf '%s' "$releases" | jq -r '
+          [
+            (add // [])[]
+            | select(.draft | not)
+            | (.body // "")
+            | (
+                scan("\\(versionCode\\s+([0-9]+)\\)"),
+                scan("\\(build\\s+([0-9]+)\\s+from\\b")
+              )[0]
+            | tonumber
+          ] | max // 0
+        ')
+
+        asset_ids=$(printf '%s' "$releases" | jq -r '
+          (add // []) | map(select(.draft | not)) as $all
+          | [
+              ($all | map(select(.tag_name == "nightly")) | first),
+              ($all | map(select(.prerelease | not)) | sort_by(.published_at) | reverse | first)
+            ]
+          | map(select(. != null) | .assets[]? | select(.name == "update.json") | .id)
+          | unique[]
+        ')
+
+        for id in $asset_ids; do
+          code=$(gh api -H "Accept: application/octet-stream" "repos/${GITHUB_REPOSITORY}/releases/assets/${id}" \
+            | jq -r '.versionCode // 0')
+          if [ "${code:-0}" -gt "$max_code" ]; then
+            max_code="$code"
+          fi
+        done
+
+        if [ "$max_code" -gt 0 ]; then
+          next=$((max_code + 1))
+        else
+          next=$(git rev-list --count HEAD)
+          if [ "${next:-0}" -lt 1 ]; then
+            next=1
+          fi
+        fi
+
+        echo "Highest published versionCode: ${max_code}; next: ${next}"
+        echo "code=${next}" >> "$GITHUB_OUTPUT"
