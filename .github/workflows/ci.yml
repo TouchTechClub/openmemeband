@@ -27,6 +27,10 @@ permissions:
 # changed since the last nightly. Pushes to main, pull requests, other branches and docs-only runs
 # lint, test and compile a debug build to check it, but publish nothing, upload no APK or band apps,
 # and never get an alpha version.
+#
+# The debug build here only checks that the app compiles and is never handed to anyone. When someone
+# asks for a dev build to test on their phone, they mean dev.yml, not this debug APK and not a local
+# assembleDebug.
 
 jobs:
   lint:
