@@ -145,7 +145,7 @@ The app reports progress as `omb:install` events on `window` (`{versionId, state
 
 Outside the app, store links open in the app when it's installed (Android App Links). In a phone browser, install buttons hand the page to the app with an `intent://` link and fall back to a page with the APK download. On a computer, install shows a QR code for the phone and a direct `.face` download.
 
-Faces that don't come through the store (picked as a file, opened from another app, or downloaded with Install from a link) ask "Install this face?" first, with Install or Cancel; a face that runs a script says so. Store installs through `window.OmbApp` don't ask, and a store page link pasted into Install from a link opens that page.
+Faces and band apps that don't come through the store (picked as a file, opened from another app, or downloaded with Install from a link) ask first, with Install or Cancel: "Install this face?", or "Install this app?" for an app. A face that runs a script says so. Store installs through `window.OmbApp` don't ask, nor do the band apps that come with the app, and a store page link pasted into Install from a link opens that page.
 
 The app and the store website both show the same "make a face with AI" prompt, which points an AI agent at `https://store.omb.touchtech.club/facekit.md` (the Facekit skill). In the app it's on Faces & apps, works with the store turned off, and lives in `AiFaceSheet.kt` as `AI_FACE_PROMPT`. Change both copies together.
 

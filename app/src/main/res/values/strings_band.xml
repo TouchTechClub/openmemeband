@@ -226,6 +226,8 @@
     <string name="fa_install_link_go">Download and install</string>
     <string name="fa_untrusted_title">Install this face?</string>
     <string name="fa_untrusted_body">Only install faces from people you trust. A faulty face can make your band keep restarting until you reset it.</string>
+    <string name="fa_untrusted_app_title">Install this app?</string>
+    <string name="fa_untrusted_app_body">Apps run on your band and can read and change its files. Only install apps from people you trust.</string>
     <string name="fa_untrusted_install">Install</string>
     <string name="fa_untrusted_script_title">This face runs a script</string>
     <string name="fa_untrusted_script_body">Scripts let a face do more, like games and live animations. As with any face, only install it if you trust who made it.</string>

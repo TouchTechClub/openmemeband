@@ -19,9 +19,10 @@ import club.touchtech.openmemeband.features.AlarmBook
 import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.BundledApps
 import club.touchtech.openmemeband.features.City
-import club.touchtech.openmemeband.features.ConfirmFace
+import club.touchtech.openmemeband.features.ConfirmInstall
 import club.touchtech.openmemeband.features.Downloads
 import club.touchtech.openmemeband.features.FileJob
+import club.touchtech.openmemeband.features.OutsideFile
 import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.TaskBook
 import club.touchtech.openmemeband.features.TaskDuplicates
@@ -357,8 +358,8 @@ class WorldClocksViewModel(application: Application) : BandScreenViewModel(appli
     }
 }
 
-/** A face from outside the store waiting for the user's OK; [script] when it runs a script on the band. */
-class FaceConfirm(val script: Boolean, internal val answer: CompletableDeferred<Boolean>)
+/** A face or app from outside the store waiting for the user's OK. */
+class InstallConfirm(val file: OutsideFile, internal val answer: CompletableDeferred<Boolean>)
 
 class FacesAppsViewModel(application: Application) : BandScreenViewModel(application) {
     val faces = hub.files.faces
@@ -377,13 +378,13 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     private val _fileName = MutableStateFlow<String?>(null)
     val fileName: StateFlow<String?> = _fileName.asStateFlow()
 
-    /** A face from outside the store, waiting for the user's OK before it goes to the band. */
-    private val _confirm = MutableStateFlow<FaceConfirm?>(null)
-    val confirm: StateFlow<FaceConfirm?> = _confirm.asStateFlow()
+    /** A face or app from outside the store, waiting for the user's OK before it goes to the band. */
+    private val _confirm = MutableStateFlow<InstallConfirm?>(null)
+    val confirm: StateFlow<InstallConfirm?> = _confirm.asStateFlow()
 
-    private val askFirst: ConfirmFace = { script ->
+    private val askFirst: ConfirmInstall = { file ->
         val answer = CompletableDeferred<Boolean>()
-        _confirm.value = FaceConfirm(script, answer)
+        _confirm.value = InstallConfirm(file, answer)
         try {
             answer.await()
         } finally {
@@ -451,6 +452,12 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         }
     }
 
+    /** A face or app file opened from another app. */
+    fun installOpened(uri: Uri) {
+        _fileName.value = displayName(uri)
+        hub.files.installFile(uri, askFirst)
+    }
+
     fun installFace(uri: Uri) {
         _fileName.value = displayName(uri)
         hub.files.installFace(uri, askFirst)
@@ -458,7 +465,7 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
 
     fun installApp(uri: Uri) {
         _fileName.value = displayName(uri)
-        hub.files.installApp(uri)
+        hub.files.installApp(uri, askFirst)
     }
 
     /** Downloads the face or app file at [url], an https link, and installs it. */

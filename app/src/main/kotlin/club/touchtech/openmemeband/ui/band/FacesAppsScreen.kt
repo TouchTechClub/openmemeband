@@ -114,10 +114,10 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
 
     val storeOn by vm.storeEnabled.collectAsStateWithLifecycle()
     val confirmUntrusted by vm.confirm.collectAsStateWithLifecycle()
-    // A face file opened from another app: install it once the band's list is ready.
+    // A face or app file opened from another app: install it once the band's list is ready.
     val openedFace by SharedToApp.faceFile.collectAsStateWithLifecycle()
     LaunchedEffect(openedFace, phase, working) {
-        if (openedFace != null && phase == ListPhase.READY && !working) SharedToApp.consumeFaceFile()?.let(vm::installFace)
+        if (openedFace != null && phase == ListPhase.READY && !working) SharedToApp.consumeFaceFile()?.let(vm::installOpened)
     }
 
     val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::installFace) }
@@ -274,7 +274,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     }
 
     confirmUntrusted?.let { ask ->
-        UntrustedFaceSheet(ask.script, onInstall = { vm.answerConfirm(true) }, onCancel = { vm.answerConfirm(false) })
+        UntrustedFileSheet(ask.file, onInstall = { vm.answerConfirm(true) }, onCancel = { vm.answerConfirm(false) })
     }
     confirmFace?.let { face ->
         ConfirmDialog(

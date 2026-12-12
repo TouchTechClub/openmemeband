@@ -30,8 +30,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-// Asks the user whether to install a face from outside the store; `script` when it runs one.
-typealias ConfirmFace = suspend (script: Boolean) -> Boolean
+/** What a file from outside the store is, for the question asked before it's installed. */
+enum class OutsideFile { FACE, FACE_WITH_SCRIPT, APP }
+
+// Asks the user whether to install a file from outside the store.
+typealias ConfirmInstall = suspend (file: OutsideFile) -> Boolean
 
 /** Where an install or other face/app action stands, for the card. */
 sealed interface FileJob {
@@ -138,8 +141,8 @@ class BandFiles(
         "App removed"
     }
 
-    /** Installs a face file the user picked or opened; [confirm] asks first (see [confirmFace]). */
-    fun installFace(uri: Uri, confirm: ConfirmFace? = null) = job("Reading the file") {
+    /** Installs a face file the user picked; [confirm] asks first (see [confirmFace]). */
+    fun installFace(uri: Uri, confirm: ConfirmInstall? = null) = job("Reading the file") {
         val data = read(uri)
         confirmFace(data, confirm)
         installFaceData(data).message
@@ -183,14 +186,33 @@ class BandFiles(
      * Installs a face or an app file that [download] fetches, reporting 0–1 progress, inside this
      * job. A face goes past [confirm] first.
      */
-    fun installDownload(confirm: ConfirmFace? = null, download: suspend (onProgress: (Float) -> Unit) -> ByteArray) = job(FileJob.DOWNLOADING) {
+    fun installDownload(confirm: ConfirmInstall? = null, download: suspend (onProgress: (Float) -> Unit) -> ByteArray) = job(FileJob.DOWNLOADING) {
         val data = downloaded(download)
         when {
             BandFilesFormat.face(data) != null -> {
                 confirmFace(data, confirm)
                 installFaceData(data).message
             }
-            BandFilesFormat.app(data) != null -> installAppData(data)
+            BandFilesFormat.app(data) != null -> {
+                confirmApp(data, confirm)
+                installAppData(data)
+            }
+            else -> throw Stop("This isn't a watch face or band app file")
+        }
+    }
+
+    /** Installs a face or an app file opened from another app; [confirm] asks first. */
+    fun installFile(uri: Uri, confirm: ConfirmInstall? = null) = job("Reading the file") {
+        val data = read(uri)
+        when {
+            BandFilesFormat.face(data) != null -> {
+                confirmFace(data, confirm)
+                installFaceData(data).message
+            }
+            BandFilesFormat.app(data) != null -> {
+                confirmApp(data, confirm)
+                installAppData(data)
+            }
             else -> throw Stop("This isn't a watch face or band app file")
         }
     }
@@ -208,15 +230,25 @@ class BandFiles(
 
     /**
      * For a face that isn't from the store: asks [confirm] whether to go on, saying whether the face
-     * runs a script, and ends the job quietly on no. Scripts can change files on the band, and a
-     * broken face can keep it restarting, so the user decides.
+     * runs a script, and ends the job quietly on no.
      */
-    private suspend fun confirmFace(data: ByteArray, confirm: ConfirmFace?) {
+    private suspend fun confirmFace(data: ByteArray, confirm: ConfirmInstall?) {
         if (confirm == null || BandFilesFormat.face(data) == null) return
         val script = BandFilesFormat.faceHasScript(data)
         LogBook.i("Face from outside the store; script: ${script ?: "can't tell"}")
+        ask(confirm, if (script == true) OutsideFile.FACE_WITH_SCRIPT else OutsideFile.FACE)
+    }
+
+    /** The same for a band app, which always runs code on the band. */
+    private suspend fun confirmApp(data: ByteArray, confirm: ConfirmInstall?) {
+        if (confirm == null || BandFilesFormat.app(data) == null) return
+        LogBook.i("App from outside the store")
+        ask(confirm, OutsideFile.APP)
+    }
+
+    private suspend fun ask(confirm: ConfirmInstall, file: OutsideFile) {
         _job.value = FileJob.Working("Waiting for your OK")
-        if (!confirm(script == true)) throw Declined()
+        if (!confirm(file)) throw Declined()
     }
 
     /** The user chose not to install; the job ends with no message. */
@@ -263,7 +295,12 @@ class BandFiles(
         return Installed(id, name, "Face installed: $name")
     }
 
-    fun installApp(uri: Uri) = job("Reading the file") { installAppData(read(uri)) }
+    /** Installs a band app file the user picked; [confirm] asks first (see [confirmApp]). */
+    fun installApp(uri: Uri, confirm: ConfirmInstall? = null) = job("Reading the file") {
+        val data = read(uri)
+        confirmApp(data, confirm)
+        installAppData(data)
+    }
 
     private suspend fun installAppData(data: ByteArray): String {
         val app = BandFilesFormat.app(data) ?: throw Stop("This isn't a band app (.rpk) file")
@@ -301,7 +338,7 @@ class BandFiles(
             _job.value = try {
                 FileJob.Done(block())
             } catch (_: Declined) {
-                LogBook.i("Face install cancelled before sending")
+                LogBook.i("Install cancelled before sending")
                 FileJob.Idle
             } catch (e: Stop) {
                 FileJob.Failed(e.message ?: "Failed")
