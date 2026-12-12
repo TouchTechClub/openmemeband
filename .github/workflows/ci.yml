@@ -5,12 +5,12 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # Midnight IST (UTC+5:30).
-    - cron: "30 18 * * *"
+    # 12:23 AM IST (UTC+5:30), off the busy :00/:30 slots so GitHub doesn't drop it.
+    - cron: "53 18 * * *"
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event_name == 'schedule' && 'nightly' || github.event.pull_request.number || github.ref }}
+  group: ci-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'nightly' || github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' }}
 
 permissions:
@@ -21,7 +21,7 @@ permissions:
 # runners. Signing keys reach only scheduled or manual nightly runs on main; pushes and pull
 # requests are built with throwaway debug keys, and only the publish job can write.
 #
-# Scheduled runs at midnight IST (18:30 UTC) and manual workflow_dispatch runs on main cut a release
+# Scheduled runs at 12:23 AM IST (18:53 UTC) and manual workflow_dispatch runs on main cut a release
 # APK (same app as a stable release, release key, numbered by commit count) and publish it to the
 # rolling "nightly" pre-release with an update.json (including a changelog) whenever app/code files
 # changed since the last nightly. Pushes to main, pull requests, other branches and docs-only runs
