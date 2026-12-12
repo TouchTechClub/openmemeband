@@ -12,6 +12,41 @@ import kotlin.test.assertNull
 class FacesAppsTest {
     private fun put(buf: ByteArray, at: Int, text: String) = text.toByteArray().copyInto(buf, at)
 
+    private fun putU32(buf: ByteArray, at: Int, value: Int) {
+        for (i in 0 until 4) buf[at + i] = (value shr (8 * i)).toByte()
+    }
+
+    /** A one-face 5AA5 file; with [packedFile], its type-5 table holds one entry pointing at a file record. */
+    private fun scriptFace(packedFile: Boolean, size: Int = 0x400): ByteArray {
+        val data = ByteArray(size)
+        byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12).copyInto(data)
+        data[0x1C] = 1
+        putU32(data, 0xA8 + 0x0C, 0x200) // first table, after the face header
+        if (packedFile) {
+            putU32(data, 0xA8 + 0x30, 1) // one packed file
+            putU32(data, 0xA8 + 0x34, 0x200) // its table entry
+            data[0x203] = 5
+            putU32(data, 0x208, 0x300) // the record
+            data[0x303] = 13
+            put(data, 0x300 + 20, "_lua/main.lua")
+        }
+        return data
+    }
+
+    @Test
+    fun `a face with a packed file has a script`() {
+        assertEquals(true, BandFilesFormat.faceHasScript(scriptFace(packedFile = true)))
+        assertEquals(false, BandFilesFormat.faceHasScript(scriptFace(packedFile = false)))
+    }
+
+    @Test
+    fun `a script check that can't follow the tables can't tell`() {
+        // The table entry would sit past the end of the file.
+        assertNull(BandFilesFormat.faceHasScript(scriptFace(packedFile = true).copyOf(0x204)))
+        assertNull(BandFilesFormat.faceHasScript(ByteArray(0x400)))
+        assertNull(BandFilesFormat.faceHasScript(ByteArray(0x10)))
+    }
+
     @Test
     fun `face file id and name come from the 5AA5 header`() {
         val data = ByteArray(0x200)

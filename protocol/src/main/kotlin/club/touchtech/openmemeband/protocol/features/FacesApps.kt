@@ -161,6 +161,34 @@ public object BandFilesFormat {
         return null
     }
 
+    /**
+     * Whether a 5AA5 face carries a script: any packed file (the table every face header points
+     * to at +0x30), since files are only packed alongside a script. Null when the tables can't be
+     * followed, so the caller can't tell.
+     */
+    public fun faceHasScript(data: ByteArray): Boolean? {
+        if (data.size < MAIN_HEADER + FACE_HEADER || !data.copyOfRange(0, 4).contentEquals(FACE_MAGIC)) return null
+        val faces = maxOf(1, u16(data, 0x1C))
+        if (faces > 64) return null
+        // Newer files put a 0x48-byte name block after each face header; the first table says which.
+        val firstTable = u32(data, MAIN_HEADER + 0x0C)
+        val namedEnd = MAIN_HEADER.toLong() + faces * (FACE_HEADER + NAMED_BLOCK)
+        val named = namedEnd <= data.size && firstTable >= namedEnd && firstTable > MAIN_HEADER.toLong() + faces * FACE_HEADER
+        for (i in 0 until faces) {
+            val at = MAIN_HEADER + i * (FACE_HEADER + if (named) NAMED_BLOCK else 0)
+            if (at + FACE_HEADER > data.size) return null
+            val count = u32(data, at + 0x30)
+            if (count == 0L) continue
+            val table = u32(data, at + 0x34)
+            if (count > 4096 || table + count * 16 > data.size) return null
+            // A real entry says it's a packed file (type 5) and points inside the file.
+            val entry = table.toInt()
+            if (data[entry + 3].toInt() != 5 || u32(data, entry + 8) + 20 > data.size) return null
+            return true
+        }
+        return false
+    }
+
     /** True for a placeholder ID like "000000000000", which would clash with any other face that has one. */
     public fun isPlaceholderId(id: String): Boolean = id.all { it == '0' }
 
@@ -255,4 +283,12 @@ public object BandFilesFormat {
     private val V3_MAGIC = byteArrayOf(0, 0, 6, 7, 0, 2, 0, 1)
     private val PNG_MAGIC = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
     private const val ID_AT = 0x28
+    private val FACE_MAGIC = byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12)
+    private const val MAIN_HEADER = 0xA8
+    private const val FACE_HEADER = 0x58
+    private const val NAMED_BLOCK = 0x48
+
+    private fun u16(b: ByteArray, at: Int): Int = (b[at].toInt() and 0xFF) or ((b[at + 1].toInt() and 0xFF) shl 8)
+
+    private fun u32(b: ByteArray, at: Int): Long = (u16(b, at) or (u16(b, at + 2) shl 16)).toLong() and 0xFFFFFFFFL
 }

@@ -47,11 +47,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.SharedToApp
 import club.touchtech.openmemeband.features.BundledApp
+import club.touchtech.openmemeband.features.CommunityStore
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.MapsNavigation
 import club.touchtech.openmemeband.features.Picture
@@ -111,6 +113,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     CollectBandMessages(vm.messages)
 
     val storeOn by vm.storeEnabled.collectAsStateWithLifecycle()
+    val confirmUntrusted by vm.confirm.collectAsStateWithLifecycle()
     // A face file opened from another app: install it once the band's list is ready.
     val openedFace by SharedToApp.faceFile.collectAsStateWithLifecycle()
     LaunchedEffect(openedFace, phase, working) {
@@ -270,6 +273,9 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         }
     }
 
+    confirmUntrusted?.let { ask ->
+        UntrustedFaceSheet(ask.script, onInstall = { vm.answerConfirm(true) }, onCancel = { vm.answerConfirm(false) })
+    }
     confirmFace?.let { face ->
         ConfirmDialog(
             question = stringResource(R.string.fa_delete_face_q, faceName(face)),
@@ -286,8 +292,14 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         InstallLinkSheet(
             onInstall = { url ->
                 linkSheet = false
-                vm.installFromLink(url)
-                scope.launch { list.animateScrollToItem(0) }
+                // A link to a page of the store opens that page; anything else is downloaded.
+                val store = url.toUri().takeIf { it.host == CommunityStore.HOST }?.encodedPath?.takeIf { it.startsWith("/faces/") || it.startsWith("/u/") }
+                if (store != null) {
+                    navigator.push(Route.Store(store))
+                } else {
+                    vm.installFromLink(url)
+                    scope.launch { list.animateScrollToItem(0) }
+                }
             },
             onDismiss = { linkSheet = false },
         )
