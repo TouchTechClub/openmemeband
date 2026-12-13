@@ -1,0 +1,11 @@
+# Files that run in CI next to the signing keys, or decide what gets built and published. Changes to
+# them need the maintainer's review.
+/.github/              @SparshKaushik
+/gradle/               @SparshKaushik
+/gradlew               @SparshKaushik
+/gradlew.bat           @SparshKaushik
+*.gradle.kts           @SparshKaushik
+/gradle.properties     @SparshKaushik
+/bandapp/**/package.json       @SparshKaushik
+/bandapp/**/package-lock.json  @SparshKaushik
+/tools/                @SparshKaushik

@@ -58,7 +58,7 @@ You need JDK 17 and the Android SDK (platform 37.1). Node 22 is only needed for 
 
 - `protocol/` is plain Kotlin with no Android code: wire formats, parsers and calculations. Put logic here when you can, so it can be unit tested.
 - `app/` is the Android app (Jetpack Compose, Material 3).
-- `bandapp/` holds the apps that run on the band. Build one with `npm ci && npx aiot build` in its folder.
+- `bandapp/` holds the apps that run on the band. Build one with `npm ci --ignore-scripts && npx aiot build` in its folder.
 - `docs/protocol/` describes the band's protocol. Update it when you change how a message is read or written.
 
 Debug builds are a separate app (**OMB Dev**, package `club.touchtech.openmemeband.debug`) signed with your machine's debug key, so they install next to a stable or nightly OpenMemeBand without touching it. They have no update channel, so the in-app updater is off. CI builds pull requests the same way. Nightly, dev, and stable builds are release builds signed with the project's key, with `OMB_VERSION_CODE` set to +1 above the highest published release across all channels and the updater turned on by `OMB_UPDATE_CHANNEL`.
@@ -67,5 +67,5 @@ Debug builds are a separate app (**OMB Dev**, package `club.touchtech.openmemeba
 
 - Branch from `main` and keep the PR focused. Rebase on `main` if it falls behind.
 - Write commit messages in plain English: a short summary line, then what changed and why.
-- CI runs lint, tests and a debug build. On a PR from a fork it runs on GitHub's free runners without any secrets; a maintainer may need to approve the first run.
+- CI runs lint, tests and a debug build. On a PR from a fork it runs on GitHub's free runners without any secrets, and a maintainer approves each run before it starts. Changes under `.github/`, to the Gradle build or to the band apps' dependencies get a closer review, because that code runs in CI.
 - Every PR is reviewed before it is merged. Small, well-described PRs get reviewed fastest.

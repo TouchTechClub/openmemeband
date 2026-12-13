@@ -17,6 +17,9 @@ outputs:
 runs:
   using: composite
   steps:
+    # Every published release carries an update.json written by CI, and only its versionCode field is
+    # read. Release titles and notes are never parsed: they include commit subjects and PR titles,
+    # which contributors write.
     - id: next
       shell: bash
       env:
@@ -24,33 +27,29 @@ runs:
       run: |
         releases=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100")
 
-        max_code=$(printf '%s' "$releases" | jq -r '
-          [
-            (add // [])[]
-            | select(.draft | not)
-            | (.body // "")
-            | (
-                scan("\\(versionCode\\s+([0-9]+)\\)"),
-                scan("\\(build\\s+([0-9]+)\\s+from\\b")
-              )[0]
-            | tonumber
-          ] | max // 0
+        missing=$(printf '%s' "$releases" | jq -r '
+          (add // [])[] | select(.draft | not)
+          | select([.assets[]?.name] | index("update.json") | not) | .tag_name
         ')
+        if [ -n "$missing" ]; then
+          echo "::error::These releases have no update.json, so their versionCode is unknown: $(printf "%s " $missing)"
+          exit 1
+        fi
 
         asset_ids=$(printf '%s' "$releases" | jq -r '
-          (add // []) | map(select(.draft | not)) as $all
-          | [
-              ($all | map(select(.tag_name == "nightly")) | first),
-              ($all | map(select(.prerelease | not)) | sort_by(.published_at) | reverse | first)
-            ]
-          | map(select(. != null) | .assets[]? | select(.name == "update.json") | .id)
-          | unique[]
+          (add // [])[] | select(.draft | not) | .assets[]? | select(.name == "update.json") | .id
         ')
 
+        max_code=0
         for id in $asset_ids; do
           code=$(gh api -H "Accept: application/octet-stream" "repos/${GITHUB_REPOSITORY}/releases/assets/${id}" \
-            | jq -r '.versionCode // 0')
-          if [ "${code:-0}" -gt "$max_code" ]; then
+            | jq -r 'if (.versionCode | type) == "number" and .versionCode == (.versionCode | floor) then .versionCode else "bad" end')
+          # Android's ceiling is 2100000000; refuse anything outside it rather than burn the range.
+          if ! [[ "$code" =~ ^[0-9]+$ ]] || [ "$code" -lt 1 ] || [ "$code" -ge 2100000000 ]; then
+            echo "::error::update.json asset $id has an invalid versionCode ($code)"
+            exit 1
+          fi
+          if [ "$code" -gt "$max_code" ]; then
             max_code="$code"
           fi
         done

@@ -22,9 +22,13 @@ permissions:
   contents: read
 
 # Runners: our own pushes and same-repo pull requests use Blacksmith (lint on flex scheduling, which
-# can start up to 24 hours later at a lower price). Pull requests from forks use GitHub's free
-# runners. Signing keys reach only scheduled or manual nightly runs on main; pushes and pull
-# requests are built with throwaway debug keys, and only the publish job can write.
+# can start up to 24 hours later at a lower price). Pull requests from forks and from Dependabot use
+# GitHub's free runners. A fork's pull request runs its own copy of this file, so these labels are
+# only a default: never approve a fork's run when its pull request changes anything in .github/.
+#
+# Signing keys live in the "signing" environment, which only serves runs on main; only the build job
+# of a scheduled or manual nightly on main uses it. Pushes and pull requests are built with
+# throwaway debug keys, and only the publish job can write.
 #
 # Scheduled runs at 12:23 AM IST (18:53 UTC) and manual workflow_dispatch runs on main cut a release
 # APK (same app as a stable release, release key, versionCode = highest published release + 1) and publish it to the
@@ -41,10 +45,12 @@ jobs:
   lint:
     name: Lint
     if: github.event_name != 'schedule'
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404;scheduling=flex' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404;scheduling=flex' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/setup
 
@@ -69,8 +75,9 @@ jobs:
 
   build:
     name: Test and build
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 30
+    environment: ${{ ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main') && 'signing' || '' }}
     outputs:
       build: ${{ steps.apk.outputs.build }}
       version: ${{ steps.apk.outputs.version }}
@@ -82,6 +89,7 @@ jobs:
         with:
           fetch-depth: 0 # needed for alpha numbering, changelogs, and debug build numbers
           fetch-tags: true
+          persist-credentials: false
 
       - name: Decide whether to publish nightly
         id: plan
@@ -118,6 +126,7 @@ jobs:
         with:
           key: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_PRIVATE_PEM || '' }}
           cert: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_CERT_PEM || '' }}
+          require-key: ${{ steps.plan.outputs.publish }}
 
       - name: Next version code
         id: next_code
@@ -191,15 +200,20 @@ jobs:
           OMB_RELEASE_STORE_PASSWORD: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_STORE_PASSWORD || '' }}
           OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
           OMB_RELEASE_KEY_PASSWORD: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_KEY_PASSWORD || '' }}
-        run: ./gradlew --no-configuration-cache :protocol:test ":app:assemble${VARIANT^}"
+        run: |
+          ./gradlew --no-configuration-cache :protocol:test ":app:assemble${VARIANT^}"
+          rm -f "$RUNNER_TEMP/release.keystore"
+
+      - uses: ./.github/actions/check-apk
+        if: steps.plan.outputs.publish == 'true'
+        with:
+          apk: app/build/outputs/apk/release/app-release.apk
 
       - name: Name the APK and write update.json
         id: apk
         if: steps.plan.outputs.publish == 'true'
         run: |
           apk="app/build/outputs/apk/${VARIANT}/app-${VARIANT}.apk"
-          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
-          "$tools/apksigner" verify --print-certs "$apk" | grep -i 'SHA-256'
           full="${OMB_VERSION_NAME}"
           name="openmemeband-${full}.apk"
           cp "$apk" "$name"

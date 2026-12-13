@@ -1,0 +1,31 @@
+# Weekly, grouped version updates. Dependabot's pull requests run CI on GitHub's free runners (see
+# ci.yml) and never get secrets; each one is reviewed like any other change, especially updates to
+# the actions and the band-app toolkit that run next to the signing keys.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      gradle:
+        patterns: ["*"]
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: npm
+    directories: ["/bandapp/*"]
+    schedule:
+      interval: weekly
+    groups:
+      band-apps:
+        patterns: ["*"]
+    open-pull-requests-limit: 3
