@@ -51,7 +51,7 @@ private object PictureCache {
 
 /** [picture] decoded off the main thread; null until it's ready or when it can't be read. */
 @Composable
-private fun rememberPicture(picture: Picture?): ImageBitmap? {
+internal fun rememberPicture(picture: Picture?): ImageBitmap? {
     val ready by produceState(picture?.let(PictureCache::get), picture) {
         value = picture?.let { PictureCache.get(it) ?: withContext(Dispatchers.IO) { PictureCache.load(it) } }
     }

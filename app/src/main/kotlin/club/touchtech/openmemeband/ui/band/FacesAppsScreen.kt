@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -96,7 +97,9 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val setupState by setup.state.collectAsStateWithLifecycle()
     val (phase, retry) = rememberListPhase(link, setupState.isReady, faces != null && apps != null)
     val connect = rememberConnectAction(setup)
+    var tappedFace by remember { mutableStateOf<WatchFace?>(null) }
     var confirmFace by remember { mutableStateOf<WatchFace?>(null) }
+    var tappedApp by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmApp by remember { mutableStateOf<BandApp?>(null) }
     var linkSheet by rememberSaveable { mutableStateOf(false) }
     var aiSheet by rememberSaveable { mutableStateOf(false) }
@@ -132,29 +135,29 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         state = list,
     ) {
         if (job != FileJob.Idle && jobFrom == Route.FacesApps) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
-        item(key = "community") {
-            RowGroup {
-                row {
-                    NavRow(
-                        stringResource(R.string.store_title),
-                        stringResource(if (storeOn) R.string.store_row_sub else R.string.store_row_off),
-                        icon = R.drawable.ic_public,
-                    ) { navigator.push(Route.Store()) }
-                }
-                row {
-                    NavRow(
-                        stringResource(R.string.fa_ai_title),
-                        stringResource(R.string.fa_ai_sub),
-                        icon = R.drawable.ic_auto_awesome,
-                        iconContainer = Omb.colors.sunContainer,
-                        iconContent = Omb.colors.onSunContainer,
-                    ) { aiSheet = true }
-                }
-            }
-        }
         val f = faces
         val a = apps
         if (phase != ListPhase.READY || f == null || a == null) {
+            item(key = "community") {
+                RowGroup {
+                    row {
+                        NavRow(
+                            stringResource(R.string.store_title),
+                            stringResource(if (storeOn) R.string.store_row_sub else R.string.store_row_off),
+                            icon = R.drawable.ic_public,
+                        ) { navigator.push(Route.Store()) }
+                    }
+                    row {
+                        NavRow(
+                            stringResource(R.string.fa_ai_title),
+                            stringResource(R.string.fa_ai_sub),
+                            icon = R.drawable.ic_auto_awesome,
+                            iconContainer = Omb.colors.sunContainer,
+                            iconContent = Omb.colors.onSunContainer,
+                        ) { aiSheet = true }
+                    }
+                }
+            }
             item {
                 ListStateCard(stringResource(R.string.band_row_faces), phase, onConnect = connect) {
                     vm.refresh()
@@ -164,84 +167,53 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             return@PushedScreen
         }
 
-        item(key = "faces-head") { ListHeading(stringResource(R.string.fa_faces), stringResource(R.string.band_on_band, f.size)) }
         item(key = "faces") {
-            if (f.isEmpty()) {
-                Footnote(stringResource(R.string.fa_none))
-            } else {
-                val anyRemovable = f.any { it.canRemove }
-                RowGroup {
-                    f.forEachIndexed { i, face ->
-                        row {
-                            FaceRow(
-                                face,
-                                index = i,
-                                preview = previews[face.id],
-                                enabled = !working,
-                                reserveDelete = anyRemovable,
-                                onUse = { vm.setFace(face, Route.FacesApps) },
-                                onDelete = { confirmFace = face },
-                            )
-                        }
-                    }
-                }
-            }
+            FaceShelfCard(
+                faces = f,
+                previews = previews,
+                storeOn = storeOn,
+                onFace = { tappedFace = it },
+                onAll = { navigator.push(Route.Faces) },
+                onDiscover = { navigator.push(Route.Store()) },
+                onDesign = { aiSheet = true },
+            )
         }
-        item { Footnote(stringResource(R.string.band_styles_note)) }
 
-        item(key = "apps-head") { ListHeading(stringResource(R.string.band_apps_title), null) }
+        item(key = "apps-head") { ListHeading(stringResource(R.string.band_apps_title), stringResource(R.string.band_on_band, a.size)) }
+        val suggested = listOfNotNull(
+            OurApp.NAV.takeIf { bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP } },
+            OurApp.QR.takeIf { bundledQr != null && a.none { it.packageName == QrCodes.APP } },
+        )
         item(key = "apps") {
-            if (a.isEmpty()) {
+            if (a.isEmpty() && suggested.isEmpty()) {
                 Footnote(stringResource(R.string.fa_none))
             } else {
-                RowGroup {
-                    a.forEach { app ->
-                        row {
-                            if (app.packageName == MapsNavigation.NAV_APP) {
-                                OurAppRow(
-                                    app, bundledNav, appIcons[app.packageName], R.drawable.ic_navigation,
-                                    name = stringResource(R.string.band_nav_app_name),
-                                    sub = stringResource(R.string.band_nav_app_settings),
-                                    enabled = !working,
-                                    onOpen = { navigator.push(Route.Navigation) },
-                                    onUpdate = installNav,
-                                )
-                            } else if (app.packageName == QrCodes.APP) {
-                                OurAppRow(
-                                    app, bundledQr, appIcons[app.packageName], R.drawable.ic_qr_code,
-                                    name = stringResource(R.string.qrc_title),
-                                    sub = stringResource(R.string.qrc_app_open),
-                                    enabled = !working,
-                                    onOpen = { navigator.push(Route.QrCodes) },
-                                    onUpdate = installQr,
-                                )
-                            } else {
-                                AppRow(app, appIcons[app.packageName], enabled = !working) { confirmApp = app }
-                            }
-                        }
+                // What's on the band, then our own apps it doesn't have yet (dimmed, with a download badge).
+                val installed = a.map { app ->
+                    val ours = ourApp(app.packageName)
+                    val bundled = when (ours) {
+                        OurApp.NAV -> bundledNav
+                        OurApp.QR -> bundledQr
+                        null -> null
                     }
+                    AppCell(
+                        key = app.packageName,
+                        name = appName(app, ours),
+                        icon = appIcons[app.packageName],
+                        fallback = ours?.icon,
+                        badge = if (navUpdateAvailable(app, bundled)) AppBadge.UPDATE else null,
+                    ) { tappedApp = app.packageName }
                 }
-            }
-        }
-        val suggestNav = bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP }
-        val suggestQr = bundledQr != null && a.none { it.packageName == QrCodes.APP }
-        if (suggestNav || suggestQr) {
-            item(key = "suggested-head") { SectionTitle(stringResource(R.string.band_suggested)) }
-            item(key = "suggested") {
-                RowGroup {
-                    if (suggestNav) row {
-                        SuggestedAppRow(
-                            stringResource(R.string.band_nav_app_name), stringResource(R.string.band_nav_app_desc),
-                            appIcons[MapsNavigation.NAV_APP], R.drawable.ic_navigation, enabled = !working, onInstall = installNav,
-                        )
-                    }
-                    if (suggestQr) row {
-                        SuggestedAppRow(
-                            stringResource(R.string.qrc_title), stringResource(R.string.qrc_app_desc),
-                            appIcons[QrCodes.APP], R.drawable.ic_qr_code, enabled = !working, onInstall = installQr,
-                        )
-                    }
+                val offered = suggested.map { ours ->
+                    AppCell(
+                        key = ours.packageName,
+                        name = stringResource(ours.title),
+                        icon = appIcons[ours.packageName],
+                        fallback = ours.icon,
+                        badge = AppBadge.NOT_INSTALLED,
+                    ) { tappedApp = ours.packageName }
                 }
+                AppGrid(installed + offered)
             }
         }
         item(key = "install") {
@@ -278,15 +250,72 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     confirmUntrusted?.let { ask ->
         UntrustedFileSheet(ask.file, onInstall = { vm.answerConfirm(true) }, onCancel = { vm.answerConfirm(false) })
     }
-    confirmFace?.let { face ->
-        ConfirmDialog(
-            question = stringResource(R.string.fa_delete_face_q, faceName(face)),
-            confirm = stringResource(R.string.alarms_delete),
-            onConfirm = {
-                vm.deleteFace(face, Route.FacesApps)
-                confirmFace = null
+    FaceActions(
+        tappedFace?.let { t -> faces?.firstOrNull { it.id == t.id } },
+        faces.orEmpty(),
+        previews,
+        enabled = !working,
+        from = Route.FacesApps,
+        vm = vm,
+        confirm = confirmFace,
+        onConfirm = { confirmFace = it },
+    ) { tappedFace = null }
+    tappedApp?.let { pkg ->
+        val app = apps?.firstOrNull { it.packageName == pkg }
+        val ours = ourApp(pkg)
+        val bundled = when (ours) {
+            OurApp.NAV -> bundledNav
+            OurApp.QR -> bundledQr
+            null -> null
+        }
+        val close = { tappedApp = null }
+        // Gone from the band, or no longer offered: drop the sheet.
+        if (app == null && (ours == null || bundled == null)) {
+            LaunchedEffect(Unit) { tappedApp = null }
+            return@let
+        }
+        val update = app != null && navUpdateAvailable(app, bundled)
+        AppSheet(
+            name = if (app != null) appName(app, ours) else stringResource(ours!!.title),
+            sub = when {
+                app == null -> stringResource(ours!!.desc)
+                update && bundled != null -> stringResource(R.string.band_nav_app_update, bundled.manifest.versionName)
+                ours != null -> null
+                else -> app.packageName + (app.versionCode?.let { " · v$it" } ?: "")
             },
-            onDismiss = { confirmFace = null },
+            icon = appIcons[pkg],
+            fallback = ours?.icon,
+            enabled = !working,
+            builtIn = app != null && !app.canRemove,
+            main = when {
+                app == null -> stringResource(R.string.band_install) to {
+                    close()
+                    if (ours == OurApp.NAV) installNav() else installQr()
+                }
+                update -> stringResource(R.string.band_update) to {
+                    close()
+                    if (ours == OurApp.NAV) installNav() else installQr()
+                }
+                else -> null
+            },
+            mainIcon = if (update) R.drawable.ic_sync else R.drawable.ic_upload_file,
+            open = if (app != null && ours != null) {
+                stringResource(ours.open) to {
+                    close()
+                    navigator.push(ours.route)
+                }
+            } else {
+                null
+            },
+            onRemove = if (app != null && app.canRemove) {
+                {
+                    close()
+                    confirmApp = app
+                }
+            } else {
+                null
+            },
+            onDismiss = close,
         )
     }
     if (aiSheet) AiFaceSheet { aiSheet = false }
@@ -320,7 +349,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
 }
 
 @Composable
-private fun ListHeading(title: String, count: String?) {
+internal fun ListHeading(title: String, count: String?) {
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title.uppercase(), style = Omb.text.eyebrow, color = Omb.colors.primary, modifier = Modifier.weight(1f))
         if (count != null) Text(count, style = Omb.text.meta, color = Omb.colors.textSecondary)
@@ -428,7 +457,7 @@ internal fun faceSwatch(index: Int, current: Boolean): Color {
 }
 
 @Composable
-private fun FaceRow(
+internal fun FaceRow(
     face: WatchFace,
     index: Int,
     preview: Picture?,
@@ -482,94 +511,10 @@ private fun FaceRow(
     }
 }
 
-@Composable
-private fun AppRow(app: BandApp, icon: Picture?, enabled: Boolean, onRemove: () -> Unit) {
-    val c = Omb.colors
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        // Only apps installed from a file through this app have an icon we know; the rest get a tile.
-        AppIcon(icon) { IconTile(R.drawable.ic_apps) }
-        Column(Modifier.weight(1f)) {
-            Text(app.name.ifBlank { app.packageName }, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                app.packageName + (app.versionCode?.let { " · v$it" } ?: ""),
-                style = Omb.text.rowSub,
-                color = c.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (app.canRemove) {
-            TrashButton(stringResource(R.string.fa_remove), enabled, onRemove)
-        } else {
-            Box(Modifier.padding(end = 8.dp)) {
-                IconChip(stringResource(R.string.band_built_in), R.drawable.ic_lock, c.surface, c.text, height = 28)
-            }
-        }
-    }
-}
-
 /** True when the band's copy of one of our apps is older than the one inside this APK. */
 internal fun navUpdateAvailable(installed: BandApp?, bundled: BundledApp?): Boolean {
     val have = installed?.versionCode ?: return false
     return bundled != null && have < bundled.manifest.versionCode
-}
-
-/** One of our own band apps: opens its screen; offers Update when this APK carries a newer one. */
-@Composable
-private fun OurAppRow(
-    app: BandApp,
-    bundled: BundledApp?,
-    icon: Picture?,
-    @DrawableRes fallback: Int,
-    name: String,
-    sub: String,
-    enabled: Boolean,
-    onOpen: () -> Unit,
-    onUpdate: () -> Unit,
-) {
-    val c = Omb.colors
-    val update = navUpdateAvailable(app, bundled)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 68.dp)
-            .clickable(onClick = onOpen)
-            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        AppIcon(icon) { IconTile(fallback) }
-        Column(Modifier.weight(1f)) {
-            Text(app.name.ifBlank { name }, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                if (update && bundled != null) stringResource(R.string.band_nav_app_update, bundled.manifest.versionName) else sub,
-                style = Omb.text.rowSub,
-                color = c.textSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (update) {
-            PillButton(stringResource(R.string.band_update), onUpdate, enabled = enabled, icon = R.drawable.ic_sync)
-        } else {
-            Icon(painterResource(R.drawable.ic_chevron_right), null, tint = c.textSecondary)
-        }
-    }
-}
-
-/** "Suggested: Navigate" with Install, while the band doesn't have it. */
-@Composable
-private fun SuggestedAppRow(name: String, desc: String, icon: Picture?, @DrawableRes fallback: Int, enabled: Boolean, onInstall: () -> Unit) {
-    ListRow(
-        title = name,
-        subtitle = desc,
-        leading = { AppIcon(icon) { IconTile(fallback) } },
-        trailing = { PillButton(stringResource(R.string.band_install), onInstall, enabled = enabled, icon = R.drawable.ic_upload_file) },
-    )
 }
 
 @Composable
@@ -585,3 +530,22 @@ private fun TrashButton(label: String, enabled: Boolean, onClick: () -> Unit) {
         Icon(painterResource(R.drawable.ic_delete_outline), null, Modifier.size(22.dp), tint = Omb.colors.text.copy(alpha = if (enabled) 1f else 0.4f))
     }
 }
+
+/** The band apps this app ships, which get their own icon, name and screen. */
+private enum class OurApp(
+    val packageName: String,
+    @param:DrawableRes val icon: Int,
+    @param:StringRes val title: Int,
+    @param:StringRes val desc: Int,
+    @param:StringRes val open: Int,
+    val route: Route,
+) {
+    NAV(MapsNavigation.NAV_APP, R.drawable.ic_navigation, R.string.band_nav_app_name, R.string.band_nav_app_desc, R.string.fa_app_settings, Route.Navigation),
+    QR(QrCodes.APP, R.drawable.ic_qr_code, R.string.qrc_title, R.string.qrc_app_desc, R.string.fa_app_codes, Route.QrCodes),
+}
+
+private fun ourApp(packageName: String): OurApp? = OurApp.entries.firstOrNull { it.packageName == packageName }
+
+@Composable
+private fun appName(app: BandApp, ours: OurApp?): String =
+    app.name.ifBlank { ours?.let { stringResource(it.title) } ?: app.packageName }
