@@ -178,7 +178,7 @@
     <string name="settings_setup_find_logs">Find in Mi Fitness logs</string>
     <string name="settings_setup_import_filled">Found the key for %1$s.</string>
     <string name="settings_setup_help_title">Where is my key?</string>
-    <string name="settings_setup_help_body">Copy it from the app you use now, or find it in Mi Fitness logs. The band talks to one app at a time, so close the other app first.</string>
+    <string name="settings_setup_help_body">In Mi Fitness, open Profile → About, tap the logo 10 times, and tap Share logs to save a .zip. Pick that zip above, then close Mi Fitness before connecting.</string>
     <string name="settings_setup_save">Save key and connect</string>
     <string name="settings_setup_connect">Connect</string>
     <string name="settings_setup_footer">After saving, only the last 4 characters are shown.</string>
@@ -189,12 +189,12 @@
     <string name="settings_setup_skip">Skip for now</string>
     <string name="settings_setup_help_tap">Tap for step-by-step help</string>
     <string name="settings_setup_help_sheet_title">How to get your auth key</string>
-    <string name="settings_setup_help_step1_title">1. Close Mi Fitness first</string>
-    <string name="settings_setup_help_step1_body">Your band only talks to one app at a time. Force-stop or close Mi Fitness before connecting here.</string>
-    <string name="settings_setup_help_step2_title">2. Find it in Mi Fitness logs (easiest)</string>
-    <string name="settings_setup_help_step2_body">Export or copy the Mi Fitness log file on your phone, then tap “Find in Mi Fitness logs” to extract the key automatically.</string>
+    <string name="settings_setup_help_step1_title">1. Export logs in Mi Fitness</string>
+    <string name="settings_setup_help_step1_body">Open Mi Fitness → Profile → About, tap the Mi Fitness logo 10 times, then tap Share logs and save the .zip file (usually under Downloads / wearablelog, or share it to your file manager).</string>
+    <string name="settings_setup_help_step2_title">2. Import the zip &amp; close Mi Fitness</string>
+    <string name="settings_setup_help_step2_body">Tap “Find in Mi Fitness logs” here and pick that .zip to fill in the key automatically. Then force-stop or close Mi Fitness before connecting, since your band only talks to one app at a time.</string>
     <string name="settings_setup_help_step3_title">3. Or paste it from another app</string>
-    <string name="settings_setup_help_step3_body">If you already have the 32-character hex key (0–9 and a–f) from Gadgetbridge or another tool, copy it and tap “Paste”.</string>
+    <string name="settings_setup_help_step3_body">If you already have the 32-character hex key (0–9 and a–f) from Gadgetbridge or another tool, copy it and paste it directly above.</string>
     <string name="settings_setup_help_got_it">Got it</string>
     <string name="settings_setup_finish_title">You’re nearly set</string>
     <string name="settings_setup_finish_body">Check your connection below, then turn on anything else you want. Everything here is optional.</string>

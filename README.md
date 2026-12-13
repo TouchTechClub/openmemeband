@@ -53,8 +53,12 @@ The app updates itself: Settings → Updates checks GitHub, downloads the new AP
 ## Set up
 
 1. Pair the band with Mi Fitness once, if you haven't already.
-2. Install OpenMemeBand and follow its setup screens. It needs the band's auth key, which it reads from Mi Fitness's log export; the screens walk you through it.
-3. After that, Mi Fitness and a Xiaomi account are no longer needed. Only one app can be connected to the band at a time, so close or uninstall Mi Fitness once OpenMemeBand is connected.
+2. Export the Mi Fitness log zip so OpenMemeBand can read your band's auth key (no root needed):
+   - Open **Mi Fitness** → **Profile** → **About**
+   - Tap the **Mi Fitness logo 10 times**
+   - Tap **Share logs** and save the `.zip` file (usually saved under `Download/wearablelog/`, or share it to your file manager)
+3. Install OpenMemeBand, pick your band, tap **Find in Mi Fitness logs**, and select that `.zip` file.
+4. Close or uninstall Mi Fitness before connecting, since only one app can talk to the band at a time. After this, Mi Fitness and a Xiaomi account are no longer needed.
 
 To move to a new phone or reinstall, use Settings → Data → **Back up** and **Restore**. The band isn't part of a backup, so set it up again afterwards.
 
