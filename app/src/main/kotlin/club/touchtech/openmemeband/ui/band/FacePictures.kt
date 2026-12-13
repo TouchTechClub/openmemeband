@@ -63,7 +63,7 @@ private const val BAND_ASPECT = 212f / 520f
 
 /**
  * A face as a little band: its preview on the band's black glass inside a bezel, or, with no
- * preview, a plain tile in [swatch]. The current face gets a primary bezel.
+ * preview, a tile in [swatch] with a watch mark. The current face gets a primary bezel.
  */
 @Composable
 internal fun FaceThumb(
@@ -98,8 +98,17 @@ internal fun FaceThumb(
                 contentScale = ContentScale.Crop,
                 filterQuality = FilterQuality.Medium,
             )
+        } else {
+            NoPreviewMark(current, screenWidth * 0.44f)
         }
     }
+}
+
+/** The watch mark on a face tile that has no preview, in the tile's on-colour. */
+@Composable
+internal fun NoPreviewMark(current: Boolean, size: Dp) {
+    val c = Omb.colors
+    Icon(painterResource(R.drawable.ic_watch), null, Modifier.size(size), tint = (if (current) c.onPrimary else c.text).copy(alpha = 0.45f))
 }
 
 /** A band app's own icon (round on the band), or [fallback] when we have none. */

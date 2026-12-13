@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,16 +38,14 @@ import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.theme.Omb
 
-/** What the small badge on an app icon says. */
-internal enum class AppBadge { UPDATE, NOT_INSTALLED }
-
 /** One icon in the band apps grid. */
 internal class AppCell(
     val key: String,
     val name: String,
     val icon: Picture?,
     @param:DrawableRes val fallback: Int?,
-    val badge: AppBadge? = null,
+    /** Shows a badge: this APK has a newer version of the app. */
+    val update: Boolean = false,
     val onClick: () -> Unit,
 )
 
@@ -75,11 +72,7 @@ internal fun AppGrid(cells: List<AppCell>) {
 @Composable
 private fun AppGridIcon(app: AppCell) {
     val c = Omb.colors
-    val label = when (app.badge) {
-        AppBadge.UPDATE -> stringResource(R.string.fa_update_available, app.name)
-        AppBadge.NOT_INSTALLED -> stringResource(R.string.fa_not_installed, app.name)
-        null -> app.name
-    }
+    val label = if (app.update) stringResource(R.string.fa_update_available, app.name) else app.name
     // Only the icon is clipped round, so the badge on its corner stays whole.
     Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) {
         Box(
@@ -87,25 +80,20 @@ private fun AppGridIcon(app: AppCell) {
                 .size(52.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button, onClick = app.onClick)
-                .semantics { contentDescription = label }
-                .alpha(if (app.badge == AppBadge.NOT_INSTALLED) 0.5f else 1f),
+                .semantics { contentDescription = label },
         ) { AppGlyph(app.icon, app.fallback, app.name, 52.dp) }
-        if (app.badge != null) {
-            val (bg, fg, icon) = when (app.badge) {
-                AppBadge.UPDATE -> Triple(c.primary, c.onPrimary, R.drawable.ic_sync)
-                AppBadge.NOT_INSTALLED -> Triple(c.text, c.surface, R.drawable.ic_download)
-            }
+        if (app.update) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 2.dp, y = (-2).dp)
                     .size(22.dp)
                     .clip(CircleShape)
-                    .background(bg)
+                    .background(c.primary)
                     .border(2.dp, c.surfaceContainer, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(icon), null, Modifier.size(13.dp), tint = fg)
+                Icon(painterResource(R.drawable.ic_sync), null, Modifier.size(13.dp), tint = c.onPrimary)
             }
         }
     }
@@ -130,8 +118,8 @@ internal fun AppGlyph(icon: Picture?, @DrawableRes fallback: Int?, name: String,
 }
 
 /**
- * A tapped app: its icon and name, and what you can do with it. [main] is the filled button
- * (Update, Install), [open] opens its screen in this app, and [onRemove] removes it from the band.
+ * A tapped app: its icon and name, and what you can do with it: [update] when this APK has a newer
+ * version, [open] for its screen in this app, and [onRemove] to remove it from the band.
  */
 @Composable
 internal fun AppSheet(
@@ -141,13 +129,12 @@ internal fun AppSheet(
     @DrawableRes fallback: Int?,
     enabled: Boolean,
     builtIn: Boolean,
-    main: Pair<String, () -> Unit>?,
-    @DrawableRes mainIcon: Int,
+    update: (() -> Unit)?,
     open: Pair<String, () -> Unit>?,
     onRemove: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
-    OmbSheet(onDismiss) { AppSheetContent(name, sub, icon, fallback, enabled, builtIn, main, mainIcon, open, onRemove) }
+    OmbSheet(onDismiss) { AppSheetContent(name, sub, icon, fallback, enabled, builtIn, update, open, onRemove) }
 }
 
 @Composable
@@ -158,8 +145,7 @@ internal fun ColumnScope.AppSheetContent(
     @DrawableRes fallback: Int?,
     enabled: Boolean,
     builtIn: Boolean,
-    main: Pair<String, () -> Unit>?,
-    @DrawableRes mainIcon: Int,
+    update: (() -> Unit)?,
     open: Pair<String, () -> Unit>?,
     onRemove: (() -> Unit)?,
 ) {
@@ -172,8 +158,8 @@ internal fun ColumnScope.AppSheetContent(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        main?.let { (label, action) ->
-            PillButton(label, action, Modifier.fillMaxWidth(), large = true, enabled = enabled, icon = mainIcon)
+        if (update != null) {
+            PillButton(stringResource(R.string.band_update), update, Modifier.fillMaxWidth(), large = true, enabled = enabled, icon = R.drawable.ic_sync)
         }
         open?.let { (label, action) ->
             PillButton(label, action, Modifier.fillMaxWidth(), style = PillStyle.TONAL, large = true, container = c.surfaceContainer, icon = R.drawable.ic_settings)

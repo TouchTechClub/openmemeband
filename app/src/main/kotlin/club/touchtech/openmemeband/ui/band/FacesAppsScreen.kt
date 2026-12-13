@@ -180,40 +180,51 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         }
 
         item(key = "apps-head") { ListHeading(stringResource(R.string.band_apps_title), stringResource(R.string.band_on_band, a.size)) }
+        item(key = "apps") {
+            if (a.isEmpty()) {
+                Footnote(stringResource(R.string.fa_none))
+            } else {
+                AppGrid(
+                    a.map { app ->
+                        val ours = ourApp(app.packageName)
+                        val bundled = when (ours) {
+                            OurApp.NAV -> bundledNav
+                            OurApp.QR -> bundledQr
+                            null -> null
+                        }
+                        AppCell(
+                            key = app.packageName,
+                            name = appName(app, ours),
+                            icon = appIcons[app.packageName],
+                            fallback = ours?.icon,
+                            update = navUpdateAvailable(app, bundled),
+                        ) { tappedApp = app.packageName }
+                    },
+                )
+            }
+        }
+        // Our own apps the band doesn't have yet, as plain rows with Install.
         val suggested = listOfNotNull(
             OurApp.NAV.takeIf { bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP } },
             OurApp.QR.takeIf { bundledQr != null && a.none { it.packageName == QrCodes.APP } },
         )
-        item(key = "apps") {
-            if (a.isEmpty() && suggested.isEmpty()) {
-                Footnote(stringResource(R.string.fa_none))
-            } else {
-                // What's on the band, then our own apps it doesn't have yet (dimmed, with a download badge).
-                val installed = a.map { app ->
-                    val ours = ourApp(app.packageName)
-                    val bundled = when (ours) {
-                        OurApp.NAV -> bundledNav
-                        OurApp.QR -> bundledQr
-                        null -> null
+        if (suggested.isNotEmpty()) {
+            item(key = "suggested-head") { SectionTitle(stringResource(R.string.band_suggested)) }
+            item(key = "suggested") {
+                RowGroup {
+                    suggested.forEach { ours ->
+                        row {
+                            SuggestedAppRow(
+                                stringResource(ours.title),
+                                stringResource(ours.desc),
+                                appIcons[ours.packageName],
+                                ours.icon,
+                                enabled = !working,
+                                onInstall = if (ours == OurApp.NAV) installNav else installQr,
+                            )
+                        }
                     }
-                    AppCell(
-                        key = app.packageName,
-                        name = appName(app, ours),
-                        icon = appIcons[app.packageName],
-                        fallback = ours?.icon,
-                        badge = if (navUpdateAvailable(app, bundled)) AppBadge.UPDATE else null,
-                    ) { tappedApp = app.packageName }
                 }
-                val offered = suggested.map { ours ->
-                    AppCell(
-                        key = ours.packageName,
-                        name = stringResource(ours.title),
-                        icon = appIcons[ours.packageName],
-                        fallback = ours.icon,
-                        badge = AppBadge.NOT_INSTALLED,
-                    ) { tappedApp = ours.packageName }
-                }
-                AppGrid(installed + offered)
             }
         }
         item(key = "install") {
@@ -262,6 +273,11 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     ) { tappedFace = null }
     tappedApp?.let { pkg ->
         val app = apps?.firstOrNull { it.packageName == pkg }
+        // Gone from the band: drop the sheet.
+        if (app == null) {
+            LaunchedEffect(Unit) { tappedApp = null }
+            return@let
+        }
         val ours = ourApp(pkg)
         val bundled = when (ours) {
             OurApp.NAV -> bundledNav
@@ -269,16 +285,10 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             null -> null
         }
         val close = { tappedApp = null }
-        // Gone from the band, or no longer offered: drop the sheet.
-        if (app == null && (ours == null || bundled == null)) {
-            LaunchedEffect(Unit) { tappedApp = null }
-            return@let
-        }
-        val update = app != null && navUpdateAvailable(app, bundled)
+        val update = navUpdateAvailable(app, bundled)
         AppSheet(
-            name = if (app != null) appName(app, ours) else stringResource(ours!!.title),
+            name = appName(app, ours),
             sub = when {
-                app == null -> stringResource(ours!!.desc)
                 update && bundled != null -> stringResource(R.string.band_nav_app_update, bundled.manifest.versionName)
                 ours != null -> null
                 else -> app.packageName + (app.versionCode?.let { " · v$it" } ?: "")
@@ -286,28 +296,22 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             icon = appIcons[pkg],
             fallback = ours?.icon,
             enabled = !working,
-            builtIn = app != null && !app.canRemove,
-            main = when {
-                app == null -> stringResource(R.string.band_install) to {
+            builtIn = !app.canRemove,
+            update = if (update) {
+                {
                     close()
                     if (ours == OurApp.NAV) installNav() else installQr()
-                }
-                update -> stringResource(R.string.band_update) to {
-                    close()
-                    if (ours == OurApp.NAV) installNav() else installQr()
-                }
-                else -> null
-            },
-            mainIcon = if (update) R.drawable.ic_sync else R.drawable.ic_upload_file,
-            open = if (app != null && ours != null) {
-                stringResource(ours.open) to {
-                    close()
-                    navigator.push(ours.route)
                 }
             } else {
                 null
             },
-            onRemove = if (app != null && app.canRemove) {
+            open = ours?.let {
+                stringResource(it.open) to {
+                    close()
+                    navigator.push(it.route)
+                }
+            },
+            onRemove = if (app.canRemove) {
                 {
                     close()
                     confirmApp = app
@@ -549,3 +553,14 @@ private fun ourApp(packageName: String): OurApp? = OurApp.entries.firstOrNull { 
 @Composable
 private fun appName(app: BandApp, ours: OurApp?): String =
     app.name.ifBlank { ours?.let { stringResource(it.title) } ?: app.packageName }
+
+/** "Suggested: Navigate" with Install, while the band doesn't have it. */
+@Composable
+private fun SuggestedAppRow(name: String, desc: String, icon: Picture?, @DrawableRes fallback: Int, enabled: Boolean, onInstall: () -> Unit) {
+    ListRow(
+        title = name,
+        subtitle = desc,
+        leading = { AppIcon(icon) { IconTile(fallback) } },
+        trailing = { PillButton(stringResource(R.string.band_install), onInstall, enabled = enabled, icon = R.drawable.ic_upload_file) },
+    )
+}

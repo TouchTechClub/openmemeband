@@ -251,7 +251,6 @@
     <string name="fa_app_codes">Your codes</string>
     <string name="fa_app_update_to">Update to %1$s</string>
     <string name="fa_update_available">%1$s, update available</string>
-    <string name="fa_not_installed">%1$s, not on your band</string>
     <string name="fa_ai_title">Design your own face</string>
     <string name="fa_ai_sub">Describe it and an AI assistant builds it</string>
     <string name="fa_ai_body">An AI agent builds it from your idea and shows you previews first.</string>

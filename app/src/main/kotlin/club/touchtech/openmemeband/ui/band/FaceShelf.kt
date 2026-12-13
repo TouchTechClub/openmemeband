@@ -76,7 +76,7 @@ private const val FACE_ASPECT = 212f / 520f
 
 /**
  * A face as just its preview, with no bezel or label; the face in use gets a primary ring.
- * Without a preview it is a plain tile in [swatch] with the name's first letter.
+ * Without a preview it is a tile in [swatch] with a watch mark.
  */
 @Composable
 internal fun ShelfFace(
@@ -111,8 +111,7 @@ internal fun ShelfFace(
         if (image != null) {
             Image(image, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium)
         } else {
-            val initial = name.trim().firstOrNull()?.uppercase() ?: "?"
-            Text(initial, style = Omb.text.figureM, color = (if (current) c.onPrimary else c.text).copy(alpha = 0.7f))
+            NoPreviewMark(current, width * 0.44f)
         }
     }
 }
