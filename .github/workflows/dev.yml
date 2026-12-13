@@ -79,10 +79,17 @@ jobs:
             exit 1
           fi
           bad=0
-          for c in $(git rev-list --no-merges "origin/main..${sha}"); do
+          # Merge commits too: a merge can carry any content.
+          for c in $(git rev-list "origin/main..${sha}"); do
             read -r author committer < <(gh api "repos/${GH_REPO}/commits/${c}" \
               --jq '[(.author.login // "-"), (.committer.login // "-")] | @tsv')
-            if [ "$author" = "-" ] || ! internal "$author"; then
+            # Not based on email: a commit that came in through a fork's pull request isn't internal work.
+            forks=$(gh api "repos/${GH_REPO}/commits/${c}/pulls" \
+              --jq "[.[] | select(.head.repo.full_name != \"${GH_REPO}\") | \"#\(.number)\"] | join(\" \")")
+            if [ -n "$forks" ]; then
+              echo "::error::${c::7} comes from a fork's pull request (${forks})"
+              bad=1
+            elif [ "$author" = "-" ] || ! internal "$author"; then
               echo "::error::${c::7} is authored by '${author}', who isn't an internal contributor"
               bad=1
             elif [ "$committer" != "web-flow" ] && { [ "$committer" = "-" ] || ! internal "$committer"; }; then
@@ -115,11 +122,21 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
-      - uses: ./.github/actions/setup
+      # CI's own steps (toolchain, signing, numbering, the certificate check) come from main, not from
+      # the branch, so a branch can't change them and older branches build with today's rules.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .ci
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - uses: ./.ci/.github/actions/setup
         with:
           node: "true"
+          save-cache: "false"
 
-      - uses: ./.github/actions/band-apps
+      - uses: ./.ci/.github/actions/band-apps
         with:
           sha: ${{ needs.contributors.outputs.sha }}
           key: ${{ secrets.RPK_SIGN_PRIVATE_PEM }}
@@ -128,7 +145,7 @@ jobs:
 
       - name: Next version code
         id: next_code
-        uses: ./.github/actions/next-version-code
+        uses: ./.ci/.github/actions/next-version-code
         with:
           token: ${{ github.token }}
 
@@ -182,7 +199,7 @@ jobs:
           ./gradlew --no-configuration-cache :protocol:test :app:assembleRelease
           rm -f "$RUNNER_TEMP/release.keystore"
 
-      - uses: ./.github/actions/check-apk
+      - uses: ./.ci/.github/actions/check-apk
         with:
           apk: app/build/outputs/apk/release/app-release.apk
 

@@ -45,7 +45,7 @@ runs:
           code=$(gh api -H "Accept: application/octet-stream" "repos/${GITHUB_REPOSITORY}/releases/assets/${id}" \
             | jq -r 'if (.versionCode | type) == "number" and .versionCode == (.versionCode | floor) then .versionCode else "bad" end')
           # Android's ceiling is 2100000000; refuse anything outside it rather than burn the range.
-          if ! [[ "$code" =~ ^[0-9]+$ ]] || [ "$code" -lt 1 ] || [ "$code" -ge 2100000000 ]; then
+          if ! [[ "$code" =~ ^[0-9]{1,10}$ ]] || [ "$code" -lt 1 ] || [ "$code" -ge 2100000000 ]; then
             echo "::error::update.json asset $id has an invalid versionCode ($code)"
             exit 1
           fi
