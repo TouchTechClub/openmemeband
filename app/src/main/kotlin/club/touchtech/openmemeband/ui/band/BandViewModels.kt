@@ -36,6 +36,7 @@ import club.touchtech.openmemeband.protocol.features.BandTask
 import club.touchtech.openmemeband.protocol.features.TaskDraft
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.protocol.features.WorldClocks
+import club.touchtech.openmemeband.ui.nav.Route
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
@@ -436,8 +437,20 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         }
     }
 
+    /** The screen that started the current or last job; only that screen shows its card. */
+    private val _jobFrom = MutableStateFlow<Route?>(null)
+    val jobFrom: StateFlow<Route?> = _jobFrom.asStateFlow()
+
+    /** Notes who started a job and what file it's for, unless one is already running (that one keeps its card). */
+    private fun start(from: Route, name: String?): Boolean {
+        if (job.value is FileJob.Working) return false
+        _jobFrom.value = from
+        _fileName.value = name
+        return true
+    }
+
     /** Installs (or updates) one of the apps bundled in this APK, through the same path as a picked .rpk. */
-    fun installBundled(app: BundledApp?) {
+    fun installBundled(app: BundledApp?, from: Route) {
         app ?: return
         if (job.value is FileJob.Working) return
         val context = getApplication<Application>()
@@ -447,37 +460,42 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
                 say(R.string.band_install_failed)
                 return@launch
             }
-            _fileName.value = app.manifest.name
-            hub.files.installApp(Uri.fromFile(file))
+            if (start(from, app.manifest.name)) hub.files.installApp(Uri.fromFile(file))
         }
     }
 
     /** A face or app file opened from another app. */
-    fun installOpened(uri: Uri) {
-        _fileName.value = displayName(uri)
-        hub.files.installFile(uri, askFirst)
+    fun installOpened(uri: Uri, from: Route) {
+        if (start(from, displayName(uri))) hub.files.installFile(uri, askFirst)
     }
 
-    fun installFace(uri: Uri) {
-        _fileName.value = displayName(uri)
-        hub.files.installFace(uri, askFirst)
+    fun installFace(uri: Uri, from: Route) {
+        if (start(from, displayName(uri))) hub.files.installFace(uri, askFirst)
     }
 
-    fun installApp(uri: Uri) {
-        _fileName.value = displayName(uri)
-        hub.files.installApp(uri, askFirst)
+    fun installApp(uri: Uri, from: Route) {
+        if (start(from, displayName(uri))) hub.files.installApp(uri, askFirst)
     }
 
     /** Downloads the face or app file at [url], an https link, and installs it. */
-    fun installFromLink(url: String) {
+    fun installFromLink(url: String, from: Route) {
         val context = getApplication<Application>()
-        _fileName.value = url.toUri().lastPathSegment
-        hub.files.installDownload(askFirst) { progress -> Downloads.fetch(context, url, "link", sha256 = null, followRedirects = true, progress) }
+        if (start(from, url.toUri().lastPathSegment)) {
+            hub.files.installDownload(askFirst) { progress -> Downloads.fetch(context, url, "link", sha256 = null, followRedirects = true, progress) }
+        }
     }
 
-    fun setFace(face: WatchFace) = hub.files.setCurrentFace(face)
-    fun deleteFace(face: WatchFace) = hub.files.deleteFace(face)
-    fun uninstallApp(app: BandApp) = hub.files.uninstallApp(app)
+    fun setFace(face: WatchFace, from: Route) {
+        if (start(from, null)) hub.files.setCurrentFace(face)
+    }
+
+    fun deleteFace(face: WatchFace, from: Route) {
+        if (start(from, null)) hub.files.deleteFace(face)
+    }
+
+    fun uninstallApp(app: BandApp, from: Route) {
+        if (start(from, null)) hub.files.uninstallApp(app)
+    }
 
     fun clearResult() {
         hub.files.clearResult()
