@@ -80,15 +80,16 @@ private fun AppGridIcon(app: AppCell) {
         AppBadge.NOT_INSTALLED -> stringResource(R.string.fa_not_installed, app.name)
         null -> app.name
     }
-    Box(
-        Modifier
-            .size(60.dp)
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = app.onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.alpha(if (app.badge == AppBadge.NOT_INSTALLED) 0.5f else 1f)) { AppGlyph(app.icon, app.fallback, app.name, 52.dp) }
+    // Only the icon is clipped round, so the badge on its corner stays whole.
+    Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(52.dp)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = app.onClick)
+                .semantics { contentDescription = label }
+                .alpha(if (app.badge == AppBadge.NOT_INSTALLED) 0.5f else 1f),
+        ) { AppGlyph(app.icon, app.fallback, app.name, 52.dp) }
         if (app.badge != null) {
             val (bg, fg, icon) = when (app.badge) {
                 AppBadge.UPDATE -> Triple(c.primary, c.onPrimary, R.drawable.ic_sync)
@@ -97,7 +98,7 @@ private fun AppGridIcon(app: AppCell) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = (-1).dp, y = 1.dp)
+                    .offset(x = 2.dp, y = (-2).dp)
                     .size(22.dp)
                     .clip(CircleShape)
                     .background(bg)
