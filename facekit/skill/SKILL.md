@@ -146,7 +146,7 @@ Reach for Lua only when HTML can't do it: a game, physics, a drawing that follow
 - **255 frames** at most per live element or animation.
 - **Animations cost one picture of their box per frame**, even compressed: 60 full-screen frames are about 2 MB. Keep the box tight around what moves, use few frames (8–12 fps is plenty), and reach for `data-omb-every="2"` before cutting detail elsewhere.
 - **Colours:** parts are reduced to 64 colours and full-screen layers to 256 (dithered). Smooth gradients are dithered for the 16-bit display automatically.
-- **Always-on:** keep it mostly black (under 30% lit) and use numbers rather than frames. Dim colours only.
+- **Always-on:** make it look like the main face, dimmed and stripped down: the same fonts and layout, mostly black (under 30% lit), dim colours only. Digital faces use numbers rather than frames. Analog faces keep their dial: put dim hour and minute hands (`data-omb-as="hand"`, no seconds hand) over a few dim ticks in `aod.html`, shaped like the main hands. Hands cost one image each.
 - `hour` follows the band's 12/24 h setting. In 12 h mode it gives 1–12, so don't build a 24 h-only design that breaks at 7 PM. The sheet shows both modes.
 - Check the low and wide cases in the sheet: battery 9%, 0 steps, −12 °C, 12/31, 18432 steps, 1234 kcal. Make sure nothing overlaps or gets cut.
 - To shrink a face, in order of impact:

@@ -116,6 +116,8 @@ Inside a live element:
 
 All three above turn about (106, 112). For hands, `data-omb-values="a..b"` is the value range the angle covers. Defaults: `hour` 0..24, `minute` and `second` 0..60, other sources their full range; values outside it stop at the ends. On the band the hour hand creeps on with the minutes (halfway at :30), and the minute and second hands tick once per minute and second; previews do the same.
 
+Hands work in `aod.html` too, so an analog face keeps its dial on the always-on screen: dim hour and minute hands, shaped like the main ones, over a few dim ticks, with no seconds hand.
+
 **Progress.** Draw the arc or bar full, and mark the empty track with `data-omb-track`. The band draws the track, then the full picture cut at the value, so a ring or bar costs two images whatever its range:
 
 ```html
@@ -284,7 +286,7 @@ Set `bg_opa`, `border_width` and `pad_all` on every object: LVGL's defaults draw
 | Styles | 8 at most, all in one file |
 | Frames per live element or animation | 255 at most |
 | Colours | Facekit reduces parts to 64 colours and full-screen layers to 256 dithered colours. Smooth gradients are dithered for the 16-bit display first |
-| Always-on | Keep it mostly black (under 30% lit). Numbers rather than frames keep it small |
+| Always-on | Keep it mostly black (under 30% lit) and in the main face's style. Numbers rather than frames keep it small; analog faces use hour and minute hands |
 
 Ways to shrink a big face: use fewer styles, use numbers instead of frames, use fewer frame values (`0..100/10`), use flatter colours (`data-omb-smooth="off"`), and keep live elements small. A time drawn as frames costs 24 + 60 images per style.
 
