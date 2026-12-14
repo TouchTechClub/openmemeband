@@ -1,0 +1,26 @@
+name: Check APK signature
+description: >
+  Fails unless every signer certificate on the APK is the project's release certificate, so a
+  build signed with any other key never gets published.
+
+inputs:
+  apk:
+    description: Path to the APK.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        APK: ${{ inputs.apk }}
+        # SHA-256 of the release certificate (public; it's on every published APK).
+        EXPECTED: 561d537b625802131f3c063b1064d0732f2c199bc653717b0614d0f7ce21956b
+      run: |
+        tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+        digests=$("$tools/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: *//p' | sort -u)
+        echo "Signer certificates: ${digests}"
+        if [ "$digests" != "$EXPECTED" ]; then
+          echo "::error::$APK isn't signed with the release certificate only"
+          exit 1
+        fi
