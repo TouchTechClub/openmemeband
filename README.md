@@ -75,6 +75,10 @@ To move to a new phone or reinstall, use Settings → Data → **Back up** and *
 
 See [CONTRIBUTING.md](CONTRIBUTING.md#development-setup) for tests and lint. The band apps under `bandapp/` are built with Node (`npm ci --ignore-scripts && npx aiot build` in each folder). To bundle Navigate and QR codes into the APK, copy their `.rpk` files to `app/build/generated/bandapps/bandapps/` as `omb-nav.rpk` and `omb-qr.rpk` first, as CI does. `FacePreviewTest` can also check sample watch faces from a local folder set in `OMB_SAMPLE_FACES`; they are never committed.
 
+## Support
+
+OpenMemeBand is free and open source. If you find it useful and want to support ongoing development or help fund test hardware for additional bands, you can [sponsor on GitHub](https://github.com/sponsors/SparshKaushik).
+
 ## Licence
 
 [MIT](LICENSE). Fonts are under the SIL Open Font License ([licence](docs/licenses/fonts-OFL.txt)), the app's icons are Material Symbols by Google under the Apache License 2.0 ([licence](docs/licenses/material-symbols-Apache-2.0.txt)), and world clock city data comes partly from [GeoNames](https://www.geonames.org/) under CC BY 4.0 ([notice](docs/licenses/geonames-CC-BY-4.0.txt)). Xiaomi, Mi and Smart Band are trademarks of their owners and are used here only to say which device the app works with.
