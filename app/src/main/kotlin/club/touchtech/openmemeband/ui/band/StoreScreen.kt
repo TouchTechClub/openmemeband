@@ -55,6 +55,7 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import club.touchtech.openmemeband.BuildConfig
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.CommunityStore
@@ -185,6 +186,8 @@ private fun storeWebView(
     web.settings.javaScriptEnabled = true
     web.settings.domStorageEnabled = true
     web.settings.allowFileAccess = false
+    // So the page knows it's in the app even when this WebView can't give it OmbApp.
+    web.settings.userAgentString = web.settings.userAgentString + " OpenMemeBand/" + BuildConfig.VERSION_NAME
     if (Build.VERSION.SDK_INT >= 33) web.settings.isAlgorithmicDarkeningAllowed = false
     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
         WebViewCompat.addWebMessageListener(web, "OmbApp", setOf(CommunityStore.BASE_URL), bridge)

@@ -131,7 +131,7 @@ Brands and well-known characters are allowed as fan work. Sexual, hateful and il
 
 ## 5. The app and the store website
 
-The app shows the store website in a WebView and gives the page `window.OmbApp`. WebView injects it only into top-level pages from `https://store.omb.touchtech.club` (`WebViewCompat.addWebMessageListener` with that origin as the only allowed one), so a frame from another origin, such as an embed, never gets it. On a WebView too old for this, the store opens without `OmbApp`, and the page should say that installs need an Android System WebView update.
+The app shows the store website in a WebView and gives the page `window.OmbApp`. WebView injects it only into top-level pages from `https://store.omb.touchtech.club` (`WebViewCompat.addWebMessageListener` with that origin as the only allowed one), so a frame from another origin, such as an embed, never gets it. On a WebView too old for this, the store opens without `OmbApp`, and the page should say that installs need an Android System WebView update. The WebView's user agent ends in ` OpenMemeBand/<app version>`, so the page can tell it's in the app either way; download counting only matches user agents that start with `OpenMemeBand`, so this suffix doesn't count.
 
 `OmbApp` is a message channel. The page posts a JSON string with `OmbApp.postMessage(…)` and listens with `OmbApp.addEventListener('message', e => …)`, where `e.data` is a JSON string:
 
