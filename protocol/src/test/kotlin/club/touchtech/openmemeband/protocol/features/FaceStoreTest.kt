@@ -2,6 +2,7 @@ package club.touchtech.openmemeband.protocol.features
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class FaceStoreTest {
@@ -27,8 +28,11 @@ class FaceStoreTest {
     }
 
     @Test
-    fun `a missing sha is allowed`() {
-        assertNull(FaceStore.parseInstall(request(sha256 = "null"), host)!!.sha256)
+    fun `a missing sha is refused`() {
+        assertNull(FaceStore.parseInstall(request(sha256 = "null"), host))
+        val noSha = request().replace(Regex(""""sha256":"[0-9a-fA-F]+","""), "")
+        assertFalse(noSha.contains("sha256"))
+        assertNull(FaceStore.parseInstall(noSha, host))
     }
 
     @Test

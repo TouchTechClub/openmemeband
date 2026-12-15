@@ -11,8 +11,8 @@ public data class StoreInstall(
     /** Face IDs of this face's older versions, removed from the band once this one is current. */
     val previousBandIds: List<String>,
     val file: String,
-    /** Lowercase hex, or null when the store didn't give one. */
-    val sha256: String?,
+    /** SHA-256 of [file], lowercase hex. Always given: the download is checked against it. */
+    val sha256: String,
     val name: String,
 )
 
@@ -22,8 +22,8 @@ public object FaceStore {
     private val hex64 = Regex("^[0-9a-fA-F]{64}$")
 
     /**
-     * Parses an install request from the store page. Null when a field is missing or unsafe, or
-     * when the file isn't served by https://[host]/.
+     * Parses an install request from the store page. Null when a field is missing or unsafe
+     * (including a missing or malformed SHA-256), or when the file isn't served by https://[host]/.
      */
     public fun parseInstall(text: String, host: String): StoreInstall? {
         val o = Json.obj(text) ?: return null
@@ -31,15 +31,14 @@ public object FaceStore {
         val versionId = (o["versionId"] as? String)?.takeIf { it.isNotBlank() } ?: return null
         val bandId = (o["bandId"] as? String)?.takeIf { faceId.matches(it) } ?: return null
         val file = (o["file"] as? String)?.takeIf { it.startsWith("https://$host/") } ?: return null
-        val sha = o["sha256"]
-        if (sha != null && (sha !is String || !hex64.matches(sha))) return null
+        val sha = (o["sha256"] as? String)?.takeIf { hex64.matches(it) } ?: return null
         return StoreInstall(
             slug = slug,
             versionId = versionId,
             bandId = bandId,
             previousBandIds = (o["previousBandIds"] as? List<*>).orEmpty().filterIsInstance<String>().filter { faceId.matches(it) && it != bandId },
             file = file,
-            sha256 = (sha as String?)?.lowercase(),
+            sha256 = sha.lowercase(),
             name = (o["name"] as? String)?.takeIf { it.isNotBlank() } ?: slug,
         )
     }

@@ -6,7 +6,7 @@ Anyone can make a Band 10 watch face with their own AI agent, check an exact pre
 
 | Part | Where | Job |
 |---|---|---|
-| **Facekit** | `facekit/` | Node 22 CLI and library. It turns an HTML/CSS face design into a `.face` file, renders previews from the built file, and publishes to the store. It ships an agent skill (`facekit/skill/SKILL.md`) |
+| **Facekit** | `facekit/` | CLI and library for Node 22.18+ or Bun (developed with Bun). It turns an HTML/CSS face design into a `.face` file, renders previews from the built file, and publishes to the store. It ships an agent skill (`facekit/skill/SKILL.md`) |
 | **Store** | `https://store.omb.touchtech.club` (a separate, private repo) | The store website and its API: browsing, publisher accounts and tokens, submissions, moderation, downloads, counts |
 | **App** | `app/` | Shows the store website in a WebView and installs faces on the band through a small JavaScript bridge (§5) |
 
@@ -131,17 +131,31 @@ Brands and well-known characters are allowed as fan work. Sexual, hateful and il
 
 ## 5. The app and the store website
 
-The app shows the store website in a WebView and gives the page `window.OmbApp`:
+The app shows the store website in a WebView and gives the page `window.OmbApp`. WebView injects it only into top-level pages from `https://store.omb.touchtech.club` (`WebViewCompat.addWebMessageListener` with that origin as the only allowed one), so a frame from another origin, such as an embed, never gets it. On a WebView too old for this, the store opens without `OmbApp`, and the page should say that installs need an Android System WebView update.
 
-| Call | What it does |
+`OmbApp` is a message channel. The page posts a JSON string with `OmbApp.postMessage(…)` and listens with `OmbApp.addEventListener('message', e => …)`, where `e.data` is a JSON string:
+
+- **Requests** from the page: `{"id": 1, "method": "…", "params": {…}}`. The app answers each with `{"id": 1, "result": …}`.
+- **Events** from the app: `{"event": "…", "detail": …}`. The app can only send them once the current page has posted at least once, so post a request (for example `theme`) as soon as the page loads.
+
+| Method | Result |
 |---|---|
-| `deviceId()` | The app's random store ID (§6) |
-| `bandConnected()` | Whether a band is connected |
-| `installedBandIds()` | JSON array of the band IDs of faces on the band, so the page can mark installed faces and updates (`POST /v1/lookup`) |
-| `install(json)` | `{slug, versionId, bandId, previousBandIds, file, sha256, name, preview}`. Answers at once with `{"ok":true}` when the install starts, or `{"ok":false,"error":"…"}` when it can't (bad request, no band connected, another install running). The app then downloads the face to its cache, checks its SHA-256 and installs it; a cached copy with the same SHA-256 is reused. `previousBandIds` are the face's older band IDs, so the app can treat it as an update |
-| `openExternal(url)` | Opens a link in the browser, for sign-in |
+| `deviceId` | The app's random store ID (§6) |
+| `bandConnected` | Whether a band is connected |
+| `installedBandIds` | Array of the band IDs of faces on the band, so the page can mark installed faces and updates (`POST /v1/lookup`) |
+| `theme` | `"light"` or `"dark"`: the app's theme now. Use it over `prefers-color-scheme`, which only reflects the theme when the WebView was made |
+| `install` | `params` is `{slug, versionId, bandId, previousBandIds, file, sha256, name, preview}`; `file` must be on `https://store.omb.touchtech.club/` and `sha256` (64 hex digits) is required. The result is `{"ok":true}` when the install starts, or `{"ok":false,"error":"…"}` when it can't (bad request, no band connected, another install running). The app then downloads the face to its cache without following redirects, checks its SHA-256 and installs it; a cached copy with the same SHA-256 is reused. `previousBandIds` are the face's older band IDs, so the app can treat it as an update |
+| `openExternal` | `params` is `{url}`; opens an `http(s)` link in the browser, for sign-in. The result is `null` |
 
-The app reports progress as `omb:install` events on `window` (`{versionId, state: downloading | sending | done | failed, progress?, error?}`) and fires `omb:band` when the connection or the faces on the band change. When the app answers `ok` the page calls `POST /v1/installs`, so an install counts when it starts. That is what allows the device to like the face.
+An unknown method answers `null`.
+
+| Event | Detail |
+|---|---|
+| `install` | `{versionId, state: downloading \| sending \| done \| failed, progress?, error?}` |
+| `band` | `{bandConnected, installedBandIds}`, when the connection or the faces on the band change |
+| `theme` | `"light"` or `"dark"`, when the app's theme changes. The app keeps the page open, so the page should switch its colours |
+
+When the app answers `ok` to `install`, the page calls `POST /v1/installs`, so an install counts when it starts. That is what allows the device to like the face.
 
 Outside the app, store links open in the app when it's installed (Android App Links). In a phone browser, install buttons hand the page to the app with an `intent://` link and fall back to a page with the APK download. On a computer, install shows a QR code for the phone and a direct `.face` download.
 

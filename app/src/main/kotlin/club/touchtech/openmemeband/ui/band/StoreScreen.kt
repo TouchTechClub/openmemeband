@@ -51,7 +51,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.WebMessageCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.CommunityStore
 import club.touchtech.openmemeband.ui.components.BandCard
 import club.touchtech.openmemeband.ui.components.ListRow
@@ -63,6 +68,7 @@ import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 import org.json.JSONArray
+import org.json.JSONObject
 
 /** Community faces: the store website at [path], after a one-time opt-in. */
 @Composable
@@ -88,14 +94,15 @@ private fun StorePage(path: String, vm: StoreViewModel) {
     var failed by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var canGoBack by remember { mutableStateOf(false) }
+    val bridge = remember { StoreBridge(context, vm, dark) }
     // The first WebView in a process can take a moment to start, so the bar and the loading state
-    // draw first and the WebView comes a frame later.
-    var web by remember(dark) { mutableStateOf<WebView?>(null) }
-    LaunchedEffect(dark) {
+    // draw first and the WebView comes a frame later. It's made once: a theme change is sent to the
+    // page instead, so you keep your place in the store.
+    var web by remember { mutableStateOf<WebView?>(null) }
+    LaunchedEffect(Unit) {
         withFrameNanos { }
-        loading = true
         web = storeWebView(
-            context, dark, vm,
+            context, dark, bridge,
             onPage = { view, now ->
                 url = now
                 canGoBack = view.canGoBack()
@@ -109,8 +116,12 @@ private fun StorePage(path: String, vm: StoreViewModel) {
     }
     val page = web
     DisposableEffect(page) { onDispose { page?.destroy() } }
-    LaunchedEffect(page) { if (page != null) vm.installs.collect { page.dispatch("omb:install", it.json()) } }
-    LaunchedEffect(page) { if (page != null) vm.bandChanges.collect { page.dispatch("omb:band", "null") } }
+    LaunchedEffect(page, dark) {
+        page?.setBackgroundColor(surface)
+        bridge.setDark(dark)
+    }
+    LaunchedEffect(Unit) { vm.installs.collect { bridge.send("install", JSONObject(it.json())) } }
+    LaunchedEffect(Unit) { vm.bandChanges.collect { bridge.send("band", bridge.band()) } }
     // Back steps back through the store's pages; while a page is still loading it leaves the store.
     BackHandler(enabled = page != null && canGoBack && !loading && !failed) { page?.goBack() }
     val retry = {
@@ -154,25 +165,32 @@ internal fun StoreLoading() {
     }
 }
 
-/** A WebView that stays on the store and, only there, gives the page `window.OmbApp`. */
-@SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
+/**
+ * A WebView that stays on the store and gives only the store's own top-level page `window.OmbApp`.
+ * The object is injected by WebView for that origin alone, so a frame from anywhere else (an embed,
+ * an ad) never sees it. Without WebView support for that, the store still opens, without installs.
+ */
+@SuppressLint("SetJavaScriptEnabled", "RequiresFeature")
 private fun storeWebView(
     context: Context,
     dark: Boolean,
-    vm: StoreViewModel,
+    bridge: StoreBridge,
     onPage: (WebView, String) -> Unit,
     onLoading: (Boolean) -> Unit,
     onFailed: () -> Unit,
 ): WebView {
-    // The page's prefers-color-scheme follows the theme's isLightTheme, so it matches the app.
+    // The page's prefers-color-scheme follows the theme's isLightTheme; later changes go to the page as `theme` events.
     val themed = ContextThemeWrapper(context, if (dark) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light)
     val web = WebView(themed)
-    val bridge = StoreBridge(context, vm, trusted = true)
     web.settings.javaScriptEnabled = true
     web.settings.domStorageEnabled = true
     web.settings.allowFileAccess = false
     if (Build.VERSION.SDK_INT >= 33) web.settings.isAlgorithmicDarkeningAllowed = false
-    web.addJavascriptInterface(bridge, "OmbApp")
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+        WebViewCompat.addWebMessageListener(web, "OmbApp", setOf(CommunityStore.BASE_URL), bridge)
+    } else {
+        LogBook.w("Store: this WebView can't limit the app bridge to the store, so installs are off")
+    }
     web.webViewClient = object : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             if (isStore(request.url)) return false
@@ -181,7 +199,6 @@ private fun storeWebView(
         }
 
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
-            bridge.trusted = isStore(url.toUri())
             onLoading(true)
         }
 
@@ -192,7 +209,6 @@ private fun storeWebView(
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
-            bridge.trusted = isStore(url.toUri())
             onPage(view, url)
         }
 
@@ -206,29 +222,53 @@ private fun storeWebView(
     return web
 }
 
-/** `window.OmbApp`, answering only while the page is on the store; [trusted] is set from the main thread. */
-private class StoreBridge(private val context: Context, private val vm: StoreViewModel, @Volatile var trusted: Boolean) {
-    private val main = Handler(Looper.getMainLooper())
+/**
+ * `window.OmbApp` on the store page (docs/community-store.md §5). The page posts JSON requests
+ * `{id, method, params}` and gets `{id, result}` back; the app also posts `{event, detail}`
+ * events. Messages come on the main thread, and only from the store's top-level page.
+ */
+private class StoreBridge(private val context: Context, private val vm: StoreViewModel, private var dark: Boolean) :
+    WebViewCompat.WebMessageListener {
+    /** Where events go: the reply channel of the page that last posted, so a new page must post once first. */
+    private var page: JavaScriptReplyProxy? = null
 
-    @JavascriptInterface
-    fun deviceId(): String = if (trusted) vm.deviceId else ""
-
-    @JavascriptInterface
-    fun bandConnected(): Boolean = trusted && vm.connected
-
-    @JavascriptInterface
-    fun installedBandIds(): String = if (trusted) JSONArray(vm.bandIds).toString() else "[]"
-
-    @JavascriptInterface
-    fun install(request: String): String = if (trusted) vm.install(request) else UNTRUSTED
-
-    @JavascriptInterface
-    fun openExternal(url: String) {
-        if (trusted) main.post { openExternal(context, url.toUri()) }
+    @SuppressLint("RequiresFeature")
+    override fun onPostMessage(view: WebView, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy) {
+        if (!isMainFrame || !isStore(sourceOrigin)) return
+        page = replyProxy
+        val request = message.data?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return
+        val params = request.optJSONObject("params")
+        val result: Any = when (request.optString("method")) {
+            "deviceId" -> vm.deviceId
+            "bandConnected" -> vm.connected
+            "installedBandIds" -> JSONArray(vm.bandIds)
+            "theme" -> theme()
+            "install" -> JSONObject(vm.install(params?.toString().orEmpty()))
+            "openExternal" -> {
+                params?.optString("url")?.takeIf { it.isNotEmpty() }?.let { openExternal(context, it.toUri()) }
+                JSONObject.NULL
+            }
+            else -> JSONObject.NULL
+        }
+        replyProxy.postMessage(JSONObject().put("id", request.opt("id") ?: JSONObject.NULL).put("result", result).toString())
     }
-}
 
-private const val UNTRUSTED = "{\"ok\":false}"
+    /** What the `band` event says: whether a band is connected and the faces on it. */
+    fun band(): JSONObject = JSONObject().put("bandConnected", vm.connected).put("installedBandIds", JSONArray(vm.bandIds))
+
+    fun setDark(dark: Boolean) {
+        if (dark == this.dark) return
+        this.dark = dark
+        send("theme", theme())
+    }
+
+    @SuppressLint("RequiresFeature")
+    fun send(event: String, detail: Any) {
+        page?.postMessage(JSONObject().put("event", event).put("detail", detail).toString())
+    }
+
+    private fun theme(): String = if (dark) "dark" else "light"
+}
 
 private fun isStore(uri: Uri): Boolean = uri.scheme == "https" && uri.host == CommunityStore.HOST
 
@@ -239,9 +279,6 @@ private fun openExternal(context: Context, uri: Uri) {
     } catch (_: ActivityNotFoundException) {
     }
 }
-
-private fun WebView.dispatch(event: String, detail: String) =
-    evaluateJavascript("window.dispatchEvent(new CustomEvent('$event',{detail:$detail}))", null)
 
 @Composable
 private fun OptIn(onAllow: () -> Unit, onLater: () -> Unit) {
