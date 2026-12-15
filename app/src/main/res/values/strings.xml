@@ -9,7 +9,7 @@
     <string name="band_grant_permission">Allow</string>
     <string name="band_bluetooth_off">Bluetooth is off. Turn it on to see your band.</string>
     <string name="band_picker_empty">No paired devices found. Pair the band in Android Bluetooth settings or in the app you use now, such as Mi Fitness, then try again.</string>
-    <string name="band_picker_recommended">Mi Band 10</string>
+    <string name="band_picker_recommended">Recommended</string>
     <string name="band_picker_other">Other devices</string>
     <string name="band_unnamed">Unnamed device</string>
     <string name="cancel">Cancel</string>
@@ -47,7 +47,7 @@
     <string name="err_timeout">The band stopped answering partway through. Try again.</string>
     <string name="err_wrong_key">The band rejected the auth key. Check it\'s the key for this band.</string>
     <string name="err_not_bound">The band isn\'t paired to any account. Pair it with Mi Fitness first, then get its key.</string>
-    <string name="err_unsupported">This band uses an older connection protocol that OpenMemeBand doesn\'t support yet.</string>
+    <string name="err_unsupported">This band uses an older connection protocol that OpenMemeBand can\'t speak, so this device can\'t be used yet.</string>
     <string name="err_rejected">The band refused the login.</string>
     <string name="err_protocol">The band sent something unexpected. The log has details.</string>
 

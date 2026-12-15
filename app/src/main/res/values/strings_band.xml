@@ -91,7 +91,7 @@
     <string name="band_err_timeout_sub">It went quiet halfway through. Usually fixed by trying again.</string>
     <string name="band_err_wrong_key_sub">The auth key doesn\'t match this band any more.</string>
     <string name="band_err_not_bound_sub">The band was reset or unpaired from Mi Fitness.</string>
-    <string name="band_err_unsupported_sub">Only the Xiaomi Smart Band 10 is tested.</string>
+    <string name="band_err_unsupported_sub">The band uses an older connection protocol, so this device can\'t be used yet.</string>
     <string name="band_err_rejected_sub">The band refused to log in.</string>
     <string name="band_err_protocol_sub">The band sent something the app doesn\'t understand.</string>
     <string name="band_err_disconnected_sub">The band went out of reach. It reconnects by itself.</string>

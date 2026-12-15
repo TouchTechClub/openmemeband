@@ -248,6 +248,7 @@ class ActivitySyncer(
         "Activity sync: last ${status.value.lastSyncMillis?.let { java.text.DateFormat.getDateTimeInstance().format(it) } ?: "never"} " +
             "(${status.value.lastResult ?: "-"}); this run: $filesOk stored, $filesBad bad, $filesTimedOut timed out",
         "Activity files seen: ${versionsSeen.joinToString().ifEmpty { "none" }}",
+        "Activity files not parsed yet (since app start): ${ingest.notParsedYet.joinToString().ifEmpty { "none" }}",
         "Health store: ${store.counts().entries.joinToString { "${it.key} ${it.value}" }}",
     )
 

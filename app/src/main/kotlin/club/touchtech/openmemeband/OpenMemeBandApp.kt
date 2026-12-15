@@ -6,6 +6,7 @@ import club.touchtech.openmemeband.data.BandManager
 import club.touchtech.openmemeband.data.CompanionLink
 import club.touchtech.openmemeband.data.LastSeenStore
 import club.touchtech.openmemeband.data.StarNudge
+import club.touchtech.openmemeband.diagnostics.DeviceReportMemory
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.FeatureHub
 import club.touchtech.openmemeband.update.AppUpdater
@@ -15,6 +16,7 @@ class OpenMemeBandApp : Application() {
     val features: FeatureHub by lazy { FeatureHub(this, manager) }
     val lastSeen: LastSeenStore by lazy { LastSeenStore(this, manager.link) }
     val starNudge: StarNudge by lazy { StarNudge(this, manager.link) }
+    val deviceReportMemory: DeviceReportMemory by lazy { DeviceReportMemory(this, manager) }
     val updater: AppUpdater by lazy { AppUpdater(this) }
 
     override fun onCreate() {
@@ -25,6 +27,7 @@ class OpenMemeBandApp : Application() {
         features.start()
         lastSeen
         starNudge
+        deviceReportMemory
         CompanionLink.observeAll(this)
         manager.resumeIfEnabled()
     }

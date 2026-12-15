@@ -3,13 +3,19 @@ package club.touchtech.openmemeband.features
 import android.content.Context
 import androidx.core.content.edit
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.devices.DeviceProfile
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
+import club.touchtech.openmemeband.protocol.devices.FeatureKeys
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -19,8 +25,11 @@ import kotlinx.coroutines.launch
  * silent without ever having answered. Silence never undoes an earlier answer: a busy band can stay
  * quiet for a while after login. Every connection still asks once, so a band that answers later
  * shows the feature from then on.
+ *
+ * Alarms, world clocks, tasks and band apps work the other way round: they show unless the band
+ * answered their list read with "not supported" (see `Incoming.listAnswer`); silence leaves them shown.
  */
-class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?>, model: Flow<String?>) {
+class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?>, model: Flow<String?>, name: Flow<String?>) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _known = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
@@ -33,6 +42,20 @@ class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?
 
     /** Feature key → true (offered) or false (refused) for the saved band; missing means never answered. */
     val known: StateFlow<Map<String, Boolean>> = _known.asStateFlow()
+
+    /**
+     * The saved band's device profile: by the model code it reported, else by its Bluetooth name.
+     * Null for a device that doesn't look like a Xiaomi wearable at all.
+     */
+    val profile: StateFlow<DeviceProfile?> = combine(model, name) { m, n -> DeviceRegistry.identify(m, n) }
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /**
+     * Band apps (.rpk) can't be used on the saved band: its model is known to fail installs, or the
+     * band said it has no quick apps. Unknown stays false, so the install offers show as before.
+     */
+    val bandAppsUnavailable: StateFlow<Boolean> = combine(profile, _known) { p, k -> p?.bandAppsFail == true || k[BAND_APPS] == false }
+        .stateIn(scope, SharingStarted.Eagerly, false)
 
     init {
         scope.launch {
@@ -67,35 +90,24 @@ class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?
     private fun prefix(a: String) = "${a.uppercase()}|"
 
     fun report(): List<String> = listOf(
+        "Device profile: " + (profile.value?.let { "${it.id} (${it.tier.name.lowercase()})" } ?: "not a known Xiaomi wearable") +
+            "; band apps ${if (bandAppsUnavailable.value) "unavailable" else "offered"}",
         "Remembered for this band: " + _known.value.entries.sortedBy { it.key }
             .joinToString { "${it.key} ${if (it.value) "yes" else "no"}" }.ifEmpty { "nothing yet" },
     )
 
     companion object {
         private const val PREFS = "band_support"
-        const val SOS = "sos"
-        const val CAMERA_REMOTE = "camera_remote"
+        const val SOS = FeatureKeys.SOS
+        const val CAMERA_REMOTE = FeatureKeys.CAMERA_REMOTE
+        const val ALARMS = FeatureKeys.ALARMS
+        const val WORLD_CLOCKS = FeatureKeys.WORLD_CLOCKS
+        const val TASKS = FeatureKeys.TASKS
+        const val BAND_APPS = FeatureKeys.BAND_APPS
 
-        fun setting(kind: SettingKind): String = "setting_" + kind.name.lowercase()
+        fun setting(kind: SettingKind): String = FeatureKeys.setting(kind)
 
-        /**
-         * Per model, what the band refuses or never answers (Band 10, fw 3.2.7, tested 2026-11-28):
-         * always-on display is refused, raise to wake and sleep mode go unanswered, and there's no
-         * SOS or camera remote. Set AOD on the band itself.
-         */
-        private val NEVER: Map<String, Set<String>> = mapOf(
-            "M2459" to setOf(
-                setting(SettingKind.ALWAYS_ON_DISPLAY),
-                setting(SettingKind.RAISE_TO_WAKE),
-                setting(SettingKind.SLEEP_MODE),
-                SOS,
-                CAMERA_REMOTE,
-            ),
-        )
-
-        fun neverFor(model: String?): Set<String> {
-            val m = model?.trim().orEmpty()
-            return NEVER.entries.firstOrNull { m.startsWith(it.key) }?.value.orEmpty()
-        }
+        /** What the band's model refuses or never answers, from the device registry (by model code). */
+        fun neverFor(model: String?): Set<String> = DeviceRegistry.byModelCode(model)?.neverOffers.orEmpty()
     }
 }

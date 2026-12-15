@@ -41,6 +41,8 @@ import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.health.HealthConnectExport
 import club.touchtech.openmemeband.ui.LocalSnackbar
 import club.touchtech.openmemeband.ui.alerts.Chevron
+import club.touchtech.openmemeband.ui.band.errorNoteText
+import club.touchtech.openmemeband.ui.components.DeviceTierNote
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.IndicatorDisc
@@ -122,6 +124,9 @@ internal fun SetupStepThree(
             onRetry = { setup.retryNow() },
             onConnect = { if (PairedDevices.hasPermission(context)) settingsVm.connect() else askNearby = true },
         )
+        // Resolved from the model code once connected, so it can differ from step 1's guess by name.
+        val deviceProfile by setup.profile.collectAsStateWithLifecycle()
+        deviceProfile?.let { DeviceTierNote(it.tier) }
 
         SectionTitle(stringResource(R.string.settings_setup_essentials_section))
         val availability = remember(tick) { health.healthConnectAvailability() }
@@ -313,6 +318,14 @@ private fun ConnectionCheckBanner(
                 onAskNearby,
             )
             LinkError.BLUETOOTH_OFF -> BluetoothOffBanner(onBluetooth)
+            LinkError.UNSUPPORTED -> StatusBanner(
+                Tone.ERROR,
+                Indicator.DIAMOND,
+                stringResource(R.string.band_err_unsupported),
+                errorNoteText(LinkError.UNSUPPORTED),
+                null,
+                {},
+            )
             else -> CantReachBanner(onRetry)
         }
         LinkState.Idle -> StatusBanner(

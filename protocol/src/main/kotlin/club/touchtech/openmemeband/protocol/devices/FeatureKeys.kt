@@ -1,0 +1,21 @@
+package club.touchtech.openmemeband.protocol.devices
+
+import club.touchtech.openmemeband.protocol.features.SettingKind
+
+/**
+ * Names for features a band may or may not offer, shared by [DeviceProfile.neverOffers] and the
+ * app, which remembers per band what it has answered under the same keys.
+ */
+public object FeatureKeys {
+    public const val SOS: String = "sos"
+    public const val CAMERA_REMOTE: String = "camera_remote"
+    public const val ALARMS: String = "alarms"
+    public const val WORLD_CLOCKS: String = "world_clocks"
+    public const val TASKS: String = "tasks"
+
+    /** Quick apps (.rpk): the band's app list read (20/0). */
+    public const val BAND_APPS: String = "band_apps"
+
+    /** The key for one device setting, e.g. `setting_always_on_display`. */
+    public fun setting(kind: SettingKind): String = "setting_" + kind.name.lowercase()
+}

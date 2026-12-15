@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.protocol.features.AlarmRepeat
 import club.touchtech.openmemeband.protocol.features.BandAlarm
 import club.touchtech.openmemeband.protocol.features.BandTask
@@ -29,12 +30,11 @@ internal const val WEEKDAYS = 0x1F
 
 internal fun DayOfWeek.bit(): Int = 1 shl (value - 1)
 
-/** The band model code the Band 10 reports, mapped to its retail name. */
+/** The model code a band reports, mapped to its retail name when it's a known one. */
 internal fun bandModelName(model: String?, fallback: String?): String? {
     val m = model?.trim().orEmpty()
     return when {
-        m.startsWith("M2459") -> "Xiaomi Smart Band 10"
-        m.isNotEmpty() -> m
+        m.isNotEmpty() -> DeviceRegistry.byModelCode(m)?.retailName ?: m
         else -> fallback?.trim()?.ifEmpty { null }
     }
 }

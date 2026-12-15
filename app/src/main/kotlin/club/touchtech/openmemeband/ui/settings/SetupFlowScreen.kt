@@ -81,6 +81,7 @@ import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.protocol.keyimport.FoundKey
 import club.touchtech.openmemeband.ui.LocalSnackbar
+import club.touchtech.openmemeband.ui.components.DeviceTierNote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.OmbTopBar
@@ -89,6 +90,7 @@ import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.TierBadge
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.components.nearbyPermissionSpec
 import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
@@ -314,7 +316,7 @@ private fun StepOne(state: SetupUiState, setup: SetupViewModel, totalSteps: Int,
                     if (devices.isEmpty()) {
                         Text(stringResource(R.string.band_picker_empty), style = Omb.text.rowSub, color = c.onPrimaryContainer)
                     } else {
-                        val (bands, others) = devices.partition { it.isMiBand10 }
+                        val (bands, others) = devices.partition { it.isRecognised }
                         if (bands.isNotEmpty()) DeviceGroup(stringResource(R.string.band_picker_recommended), bands, state.band?.address) { setup.chooseBand(it); onChosen() }
                         if (others.isNotEmpty()) DeviceGroup(stringResource(R.string.band_picker_other), others, state.band?.address) { setup.chooseBand(it); onChosen() }
                     }
@@ -388,9 +390,10 @@ private fun DeviceGroup(title: String, devices: List<PairedDevice>, current: Str
                     Box(Modifier.size(36.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
                         Icon(painterResource(R.drawable.ic_bluetooth), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
                     }
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(device.name ?: stringResource(R.string.band_unnamed), style = Omb.text.rowTitle, color = c.text)
                         Text(device.address, style = Omb.text.rowSub.copy(fontFamily = FontFamily.Monospace), color = c.textSecondary)
+                        device.profile?.let { TierBadge(it.tier, Modifier.padding(top = 2.dp)) }
                     }
                     if (device.address.equals(current, ignoreCase = true)) {
                         Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = c.primary)
@@ -410,6 +413,7 @@ private fun StepTwo(state: SetupUiState, setup: SetupViewModel, totalSteps: Int,
     val tick = rememberSettingsResumeTick()
     val allowed = remember(tick) { PairedDevices.hasPermission(context) }
     var showKeyHelp by rememberSaveable { mutableStateOf(false) }
+    val profile by setup.profile.collectAsStateWithLifecycle()
     SetupIntro(
         stringResource(R.string.settings_setup_step, 2, totalSteps),
         stringResource(R.string.settings_setup_key_title),
@@ -435,9 +439,11 @@ private fun StepTwo(state: SetupUiState, setup: SetupViewModel, totalSteps: Int,
                         color = c.textSecondary,
                     )
                 }
+                profile?.let { TierBadge(it.tier, Modifier.padding(top = 4.dp)) }
             }
             PillButton(stringResource(R.string.band_change), onChange, style = PillStyle.TEXT)
         }
+        profile?.let { DeviceTierNote(it.tier) }
         KeyStep(state, setup)
         HelpCard(
             stringResource(R.string.settings_setup_help_title),

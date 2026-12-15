@@ -1,12 +1,14 @@
 package club.touchtech.openmemeband.protocol.keyimport
 
 import club.touchtech.openmemeband.protocol.auth.AuthKey
+import club.touchtech.openmemeband.protocol.devices.DeviceProfile
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import java.io.BufferedReader
 
 /** A device record with an auth key found in Mi Fitness logs. Fields other than [key] may be blank. */
 public data class FoundKey(val key: AuthKey, val name: String, val model: String, val maskedMac: String) {
-    /** Mi Band 10 records carry this name, sometimes with trailing spaces. */
-    val isMiBand10: Boolean get() = name.trim().startsWith("Xiaomi Smart Band 10")
+    /** The device this record is for, by its name (which can end in spaces); null if not a known one. */
+    val profile: DeviceProfile? get() = DeviceRegistry.byName(name)
 }
 
 /**
@@ -39,8 +41,8 @@ public class MiFitnessLogs {
         }
     }
 
-    /** Distinct keys, Mi Band 10 records first, then in the order first seen. */
-    public fun results(): List<FoundKey> = found.values.sortedByDescending { it.isMiBand10 }
+    /** Distinct keys: tested devices first, then ones reported to work, then the rest, each in the order first seen. */
+    public fun results(): List<FoundKey> = found.values.sortedBy { DeviceRegistry.pickOrder(it.profile) }
 
     private fun FoundKey.detail() = listOf(name, model, maskedMac).count { it.isNotBlank() }
 

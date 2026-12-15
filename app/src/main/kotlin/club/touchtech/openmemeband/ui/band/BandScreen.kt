@@ -51,7 +51,9 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.features.BandSupport
 import club.touchtech.openmemeband.features.FeatureHub
+import club.touchtech.openmemeband.protocol.devices.SupportTier
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.ui.components.ConnectionBanner
@@ -63,6 +65,7 @@ import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.StatusBanner
 import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.TabScreen
+import club.touchtech.openmemeband.ui.components.TierBadge
 import club.touchtech.openmemeband.ui.components.Tone
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.lists.CycleBandRow
@@ -140,6 +143,12 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
     val weather by vm.weather.collectAsStateWithLifecycle()
     val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
     val unsupported by vm.unsupportedSettings.collectAsStateWithLifecycle()
+    val profile by vm.profile.collectAsStateWithLifecycle()
+    val known by vm.support.collectAsStateWithLifecycle()
+    // Shown unless the band said it doesn't offer them.
+    val alarmsShown = known[BandSupport.ALARMS] != false
+    val tasksShown = known[BandSupport.TASKS] != false
+    val clocksShown = known[BandSupport.WORLD_CLOCKS] != false
     val now = rememberNow()
     var showErrors by rememberSaveable { mutableStateOf(false) }
     CollectBandMessages(vm.messages)
@@ -180,6 +189,7 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 mode = mode,
                 state = state,
                 lastSeen = lastSeen,
+                tier = profile?.tier?.takeIf { state.band != null },
                 wearing = wearing,
                 now = now,
                 onRefresh = setup::refreshBattery,
@@ -197,8 +207,8 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
         }
         item {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AlarmsTile(alarms, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.Alarms) }
-                FacesTile(faces, facePreviews, apps?.size, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.FacesApps) }
+                if (alarmsShown) AlarmsTile(alarms, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.Alarms) }
+                FacesTile(faces, facePreviews, faceAspect(lastSeen.model), apps?.size, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.FacesApps) }
             }
         }
         item { SectionTitle(stringResource(R.string.band_section_daily)) }
@@ -222,12 +232,12 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                         navigator.push(Route.WeatherMusic)
                     }
                 }
-                row {
+                if (tasksShown) row {
                     NavRow(stringResource(R.string.band_tasks_title), tasksSub, R.drawable.ic_check_circle, c.mintContainer, c.onMintContainer) {
                         navigator.push(Route.Tasks)
                     }
                 }
-                row {
+                if (clocksShown) row {
                     NavRow(stringResource(R.string.wc_title), clocksSub, R.drawable.ic_public, c.primaryContainer, c.onPrimaryContainer) {
                         navigator.push(Route.WorldClocks)
                     }
@@ -277,6 +287,7 @@ private fun DeviceCard(
     mode: CardMode,
     state: SetupUiState,
     lastSeen: LastSeen,
+    tier: SupportTier?,
     wearing: Int?,
     now: ZonedDateTime,
     onRefresh: () -> Unit,
@@ -301,6 +312,7 @@ private fun DeviceCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatusChip(mode, state)
                 Text(name, style = Omb.text.cardTitle.copy(fontSize = 20.sp, lineHeight = 1.2.em), color = c.onPrimaryContainer)
+                if (tier != null) TierBadge(tier)
                 if (battery != null) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.width(64.dp).height(12.dp).clip(CircleShape).background(c.surface)) {
@@ -328,7 +340,7 @@ private fun DeviceCard(
             }
         }
         val note = when (mode) {
-            is CardMode.Error -> stringResource(errorNote(mode.error))
+            is CardMode.Error -> errorNoteText(mode.error)
             CardMode.Stopped -> stringResource(R.string.bn_stopped_sub)
             else -> null
         }
@@ -543,6 +555,7 @@ private fun AlarmsTile(book: club.touchtech.openmemeband.features.AlarmBook?, co
 private fun FacesTile(
     faces: List<club.touchtech.openmemeband.protocol.features.WatchFace>?,
     previews: Map<String, club.touchtech.openmemeband.features.Picture>,
+    aspect: Float,
     appCount: Int?,
     connected: Boolean,
     modifier: Modifier,
@@ -583,7 +596,7 @@ private fun FacesTile(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (current != null && preview != null) {
-                FaceThumb(picture = preview, current = false, swatch = c.surface, screenWidth = 24.dp)
+                FaceThumb(picture = preview, current = false, swatch = c.surface, screenWidth = 24.dp, aspect = aspect)
             }
             Text(
                 figure,

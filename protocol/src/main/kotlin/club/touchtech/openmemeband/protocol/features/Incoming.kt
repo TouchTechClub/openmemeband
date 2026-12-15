@@ -66,8 +66,8 @@ public sealed interface Incoming {
     /** 4/5 after a face upload: [code] 2 or 3 means installed. */
     public data class FaceInstalled(val id: String, val code: Int) : Incoming
 
-    /** Reply to 20/0. */
-    public data class AppList(val apps: List<BandApp>) : Incoming
+    /** Reply to 20/0. [status] is the reply's `Command.100`, null when absent (see [listAnswer]). */
+    public data class AppList(val apps: List<BandApp>, val status: Int? = null) : Incoming
 
     /** Reply to 20/1. 0 means go ahead. */
     public data class AppPrepared(val status: Int) : Incoming
@@ -114,20 +114,20 @@ public sealed interface Incoming {
     /** 17/7: the band asks for the public-holiday calendar of [year]. We don't answer (spec §3.2). */
     public data class HolidayCalendarRequest(val year: Int) : Incoming
 
-    /** Reply to 17/0. */
-    public data class AlarmList(val alarms: List<BandAlarm>, val max: Int) : Incoming
+    /** Reply to 17/0. [status] is the reply's `Command.100`, null when absent (see [listAnswer]). */
+    public data class AlarmList(val alarms: List<BandAlarm>, val max: Int, val status: Int? = null) : Incoming
 
     /** The band answered an alarm change (or reported one); re-read the list. */
     public data class AlarmsChanged(val subtype: Int, val status: Int?) : Incoming
 
-    /** Reply to 17/10: the band's world clocks as Xiaomi city codes, in its order. */
-    public data class WorldClockList(val codes: List<String>) : Incoming
+    /** Reply to 17/10: the band's world clocks as Xiaomi city codes, in its order. [status] as in [AlarmList]. */
+    public data class WorldClockList(val codes: List<String>, val status: Int? = null) : Incoming
 
     /** Reply to 17/11 (add) or 17/13 (remove). [status] 0 OK, 1 failed, 2 full; null when missing. */
     public data class WorldClocksChanged(val subtype: Int, val status: Int?) : Incoming
 
-    /** Reply to 17/14: every entry of the band's task list (reminders and tasks share it). */
-    public data class TaskList(val tasks: List<BandTask>, val max: Int) : Incoming
+    /** Reply to 17/14: every entry of the band's task list (reminders and tasks share it). [status] as in [AlarmList]. */
+    public data class TaskList(val tasks: List<BandTask>, val max: Int, val status: Int? = null) : Incoming
 
     /** 17/20 from the band: a task was ticked or unticked there. */
     public data class TaskMarked(val mark: Tasks.Mark) : Incoming
@@ -190,6 +190,20 @@ public sealed interface Incoming {
     public data class VibrationPlayed(val status: Int?, val ack: Int?) : Incoming
 
     public companion object {
+        /** `Command.100` for "not supported" (0 is OK; spec-weather-music-schedule.md). */
+        public const val STATUS_NOT_SUPPORTED: Int = 1
+
+        /**
+         * What a list read's reply says about the feature: true when the band answered with a list
+         * (no status, or 0), false only when it said "not supported" and sent no list, null for any
+         * other status (busy, a failure whose meaning isn't known, or a list that came with an error).
+         */
+        public fun listAnswer(status: Int?, empty: Boolean): Boolean? = when {
+            status == null || status == 0 -> true
+            status == STATUS_NOT_SUPPORTED && empty -> false
+            else -> null
+        }
+
         /** Returns null for commands no feature handles yet, or ones that don't carry what we expect. */
         public fun parse(type: Int, subtype: Int, command: ByteArray): Incoming? = runCatching {
             val cmd = ProtoMessage.parse(command)
@@ -265,7 +279,7 @@ public sealed interface Incoming {
                 }
                 QuickApps.TYPE -> cmd.message(QuickApps.F_COMMAND).let { r ->
                     when (subtype) {
-                        QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r))
+                        QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r), cmd.int(STATUS))
                         QuickApps.SUB_PREPARE -> AppPrepared(r?.message(3)?.int(1) ?: cmd.int(STATUS) ?: -1)
                         QuickApps.SUB_INSTALLED, QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
                         QuickApps.SUB_STATUS_REQUEST -> r?.message(5)?.let { ref -> ref.string(1)?.let { AppStatusRequest(it, ref.bytes(2)) } }
@@ -278,14 +292,14 @@ public sealed interface Incoming {
                 }
                 TYPE_SCHEDULE -> when (subtype) {
                     SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
-                    Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@run AlarmList(emptyList(), 0))
-                        .let { (alarms, max) -> AlarmList(alarms, max) }
+                    Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@run AlarmList(emptyList(), 0, cmd.int(STATUS)))
+                        .let { (alarms, max) -> AlarmList(alarms, max, cmd.int(STATUS)) }
                     in ALARM_CHANGES -> AlarmsChanged(subtype, cmd.int(STATUS))
-                    WorldClocks.SUB_LIST -> WorldClockList(WorldClocks.parseList(cmd.message(F_SCHEDULE)))
+                    WorldClocks.SUB_LIST -> WorldClockList(WorldClocks.parseList(cmd.message(F_SCHEDULE)), cmd.int(STATUS))
                     WorldClocks.SUB_ADD, WorldClocks.SUB_REMOVE ->
                         WorldClocksChanged(subtype, cmd.message(F_SCHEDULE)?.int(WorldClocks.F_STATUS) ?: cmd.int(STATUS))
                     Tasks.SUB_LIST -> Tasks.parseList(cmd.message(F_SCHEDULE), java.time.ZoneId.systemDefault())
-                        .let { (list, max) -> TaskList(list, max) }
+                        .let { (list, max) -> TaskList(list, max, cmd.int(STATUS)) }
                     Tasks.SUB_CREATE, Tasks.SUB_EDIT, Tasks.SUB_DELETE -> cmd.message(F_SCHEDULE).let {
                         TasksChanged(subtype, it?.int(Tasks.F_ACK_ID), it?.int(Tasks.F_ERROR) ?: cmd.int(STATUS))
                     }

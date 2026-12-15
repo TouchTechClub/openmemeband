@@ -115,10 +115,24 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     /** The capability word from this login, or null before login or when the band left it out. */
     val capabilities: StateFlow<BandCapabilities?> = _capabilities.asStateFlow()
 
+    private val _unsupportedTransport = MutableStateFlow<Failure.UnsupportedTransport?>(null)
+
+    /**
+     * Set when the last login ended because the band answered with a transport version the app
+     * can't speak (its version, or null when it sent none); cleared by the next login that works.
+     */
+    val unsupportedTransport: StateFlow<Failure.UnsupportedTransport?> = _unsupportedTransport.asStateFlow()
+
+    private val _capabilitiesV2 = MutableStateFlow<Long?>(null)
+
+    /** The second capability word from this login, or null before login or when the band left it out. For device reports. */
+    val capabilitiesV2: StateFlow<Long?> = _capabilitiesV2.asStateFlow()
+
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
         _state.value = LinkState.Connecting
         _capabilities.value = null
+        _capabilitiesV2.value = null
         val device = context.getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address)
             ?: return@withContext Outcome(LinkError.CANT_REACH, false).also { note("No Bluetooth adapter") }
         val sock = try {
@@ -169,6 +183,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                                 when (event.stage) {
                                     Stage.READY -> {
                                         reachedReady = true
+                                        _unsupportedTransport.value = null
                                         _state.value = LinkState.Connected()
                                         afterLogin()
                                     }
@@ -178,6 +193,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                             }
                             is BandEvent.Failed -> {
                                 ending = event.failure.toLinkError()
+                                (event.failure as? Failure.UnsupportedTransport)?.let { _unsupportedTransport.value = it }
                                 note("Login failed: ${event.failure}")
                                 runCatching { sock.close() }
                             }
@@ -385,6 +401,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             is BandEvent.Capabilities -> {
                 note("Band capabilities: ${event.device?.let { "0x" + it.toString(16) } ?: "none"}, v2 ${event.v2?.let { "0x" + it.toString(16) } ?: "none"}")
                 _capabilities.value = event.device?.let(::BandCapabilities)
+                _capabilitiesV2.value = event.v2
             }
             is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }

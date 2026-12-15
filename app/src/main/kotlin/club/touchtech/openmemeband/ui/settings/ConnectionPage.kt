@@ -6,6 +6,11 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -13,18 +18,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.CompanionLink
 import club.touchtech.openmemeband.service.BandService
 import club.touchtech.openmemeband.ui.LocalSnackbar
+import club.touchtech.openmemeband.ui.components.DeviceTierNote
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
+import club.touchtech.openmemeband.ui.components.TierBadge
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupUiState
@@ -49,6 +59,7 @@ internal fun bandConnectionSummary(state: SetupUiState): String {
 internal fun ConnectionPage(setup: SetupViewModel = viewModel()) {
     val navigator = nav
     val setupState by setup.state.collectAsStateWithLifecycle()
+    val profile by setup.profile.collectAsStateWithLifecycle()
 
     PushedScreen(stringResource(R.string.settings_connection_hub_title), onBack = { navigator.back() }) {
         settingsSection(R.string.settings_conn_section_pairing) {
@@ -60,6 +71,18 @@ internal fun ConnectionPage(setup: SetupViewModel = viewModel()) {
                     iconContainer = Omb.colors.primaryContainer,
                     iconContent = Omb.colors.onPrimaryContainer,
                 ) { navigator.push(Route.Setup) }
+            }
+        }
+        val device = profile?.takeIf { setupState.band != null }
+        if (device != null) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(device.retailName, style = Omb.text.rowSub, color = Omb.colors.textSecondary)
+                        TierBadge(device.tier)
+                    }
+                    DeviceTierNote(device.tier)
+                }
             }
         }
 

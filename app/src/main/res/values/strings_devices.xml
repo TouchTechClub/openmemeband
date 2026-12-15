@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">Tested</string>
+    <string name="device_tier_community">Community-reported</string>
+    <string name="device_tier_unknown">Untested</string>
+    <string name="device_note_community_title">Reported to work by users</string>
+    <string name="device_note_community_body">People using this device say the main features work, but the team hasn\'t tested it. Some features may be missing, or hidden when the band doesn\'t offer them. You can help by sending a device report from Settings once it\'s connected.</string>
+    <string name="device_note_unknown_title">Not tested on this device</string>
+    <string name="device_note_unknown_body">You can still set it up and try it. Some features may be missing, or hidden when the band doesn\'t offer them. You can help by sending a device report from Settings once it\'s connected.</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">This band answered with connection protocol version %1$d. OpenMemeBand needs version 2 or newer, so this device can\'t be used yet.</string>
+    <string name="band_err_unsupported_no_version">This band didn\'t say which connection protocol it uses. OpenMemeBand needs version 2 or newer, so this device can\'t be used yet.</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">Band apps aren\'t available on this device</string>
+    <string name="band_apps_unavailable_body">Installing band apps is known to fail on this device, or the band said it doesn\'t take them, so the app doesn\'t offer them here.</string>
+</resources>

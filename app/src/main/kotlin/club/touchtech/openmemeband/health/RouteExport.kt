@@ -3,6 +3,8 @@ package club.touchtech.openmemeband.health
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import club.touchtech.openmemeband.lastSeen
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.protocol.fit.FitActivity
 import java.io.File
 import java.io.FileOutputStream
@@ -31,7 +33,7 @@ object RouteExport {
             val samples = store.samples(w.start)
             val bytes = when (format) {
                 Format.GPX -> gpx(w, route, samples).toByteArray()
-                Format.TCX -> tcx(w, route, samples).toByteArray()
+                Format.TCX -> tcx(w, route, samples, deviceName(context.lastSeen.value.value.model)).toByteArray()
                 Format.FIT -> fit(w, route, samples)
             }
             File(sharedDir(context), "workout-${stamp(w)}.${format.extension}").apply { writeBytes(bytes) }
@@ -108,7 +110,19 @@ object RouteExport {
         appendLine("</gpx>")
     }
 
-    internal fun tcx(w: HealthStore.Workout, route: List<HealthStore.Point>, samples: List<HealthStore.Sample>): String = buildString {
+    /** The band's retail name by the model code it last reported ("Xiaomi Smart Band 10"), else the raw code. */
+    internal fun deviceName(modelCode: String?): String =
+        DeviceRegistry.byModelCode(modelCode)?.retailName ?: modelCode?.trim()?.ifEmpty { null } ?: DeviceRegistry.UNRECOGNISED.retailName
+
+    /** [s] safe inside an XML element: a model code comes from the band. */
+    private fun xml(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    internal fun tcx(
+        w: HealthStore.Workout,
+        route: List<HealthStore.Point>,
+        samples: List<HealthStore.Sample>,
+        deviceName: String,
+    ): String = buildString {
         val sport = Sports.of(w)
         val seconds = w.durationS ?: (w.end - w.start).toInt()
         appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
@@ -145,7 +159,7 @@ object RouteExport {
         }
         appendLine("        </Track>")
         appendLine("      </Lap>")
-        appendLine("      <Creator xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"Device_t\"><Name>Xiaomi Smart Band 10</Name>" +
+        appendLine("      <Creator xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"Device_t\"><Name>${xml(deviceName)}</Name>" +
             "<UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>0</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator>")
         appendLine("    </Activity>")
         appendLine("  </Activities>")

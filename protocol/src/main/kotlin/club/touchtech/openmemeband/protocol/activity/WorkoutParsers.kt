@@ -358,6 +358,12 @@ public object WorkoutParsers {
         put(7, DetailFamily(false, listOf(1 to 3, 4 to 4), listOf(1 to 1, 1 to 1, 1 to 1, 1 to 1, 2 to 5, 2 to 6, 1 to 6), table(1..1 to 1, 2..4 to 2, 5..5 to 3, 6..6 to 4), hr = 1, cadence = 6))
     }
 
+    /** The families whose details file [details] reads. */
+    public fun supportsDetails(subtype: Int): Boolean = subtype in DETAILS
+
+    /** The GPS file versions [gps] reads. */
+    public fun supportsGps(version: Int): Boolean = version in 1..3
+
     public fun details(file: ActivityFile): Parsed<WorkoutDetails>? {
         val id = file.id
         val fam = DETAILS[id.subtype] ?: return null
@@ -416,7 +422,7 @@ public object WorkoutParsers {
 
     public fun gps(file: ActivityFile): Parsed<List<GpsPoint>>? {
         val v = file.id.version
-        if (v !in 1..3) return null
+        if (!supportsGps(v)) return null
         val p = file.payload
         if (p.isEmpty()) return Parsed(emptyList())
         val validity = p.copyOfRange(0, 1)
