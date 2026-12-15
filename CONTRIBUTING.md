@@ -11,7 +11,8 @@ Open an issue with the **Bug report** form. Fill in:
 - Band model and firmware version (shown on the Band tab), phone model and Android version, and the OpenMemeBand version.
 - **Steps to reproduce**, numbered, starting from a state anyone can reach ("App connected, Band tab open"). Say how often it happens: every time, sometimes, once.
 - What you expected and what happened instead.
-- Logs: Settings → Share logs. They hold message counts and codes only, but look through them before you post. Never post your band's auth key.
+- Logs: Settings → Diagnostics & developer → Share logs. They hold message counts and codes only, but look through them before you post. Never post your band's auth key.
+- On a band other than the Band 10, add the device report too (Settings → Diagnostics & developer → Device report).
 
 A report we can't reproduce usually can't be fixed, so the steps matter more than anything else.
 
@@ -27,14 +28,43 @@ A fix pull request needs:
 
 ## New device support
 
-Support for another band or watch is welcome, but a device is only added when everything it claims to support is shown working. The PR needs:
+OpenMemeBand sorts devices into three support tiers. Each known device has an entry in the device registry (`protocol/src/main/kotlin/club/touchtech/openmemeband/protocol/devices/DeviceRegistry.kt`), and [the README](README.md#supported-devices) lists them.
+
+| Tier | What it means | What it takes |
+|---|---|---|
+| **Tested** | The people who build the app have seen every listed feature work on the device. | Everything under [Tested](#tested) below |
+| **Community-reported** | Users say the core features work. Nobody on the team has checked. | A device report and a filled feature table, see [Community-reported](#community-reported) |
+| **Unknown** | Any other Xiaomi wearable. You can still set it up; the app warns that it's untested. | Nothing. A report helps move it up |
+
+Whatever the tier, a feature the device doesn't offer is hidden for that device, not shown and failing.
+
+### The device report
+
+The app makes a short summary of your band for GitHub: Settings → Diagnostics & developer → **Device report**. Copy or share it, then paste it into the issue.
+
+It has the app version, the band's model code and firmware, the Bluetooth name with the short tail that comes from its address hidden, the profile and tier the app matched, the capability words from login, which features the band offered or refused, which kinds of activity file it sent and whether the app could read them, and how many faces and band apps are on it. It has no auth key, serial number, Bluetooth address, health values, contacts, messages or locations, so it's safe to post publicly. Read it before you post anyway.
+
+Connect the band and let it sync before you make the report. Values from an earlier connection are marked _last seen_, and anything missing is listed at the end.
+
+### Community-reported
+
+Open an issue with the **New device support** form and fill in:
 
 - **The device**: exact model name and number, region, and firmware version.
-- **A feature table**: every feature in the app with ✅ works, ❌ not supported by the device (hidden in the app), or ⚠️ partly works (with what's missing).
+- **The device report**, from a connected band after a sync.
+- **A feature table**: every feature in the form with ✅ works, ❌ not offered by the device, ⚠️ partly works (say what's missing), or ❔ not tried.
+
+That's enough to add the device to the registry as community-reported, fill in what the report confirms (model code, Bluetooth name) and hide what the device refuses.
+
+### Tested
+
+A device moves to tested when everything it claims to support is shown working. The PR needs:
+
+- Everything listed for community-reported.
 - **A demo of every ✅ feature on the real device**: a screen recording of the phone with the band in view, or a recording plus photos of the band. Pairing, connection, notifications, health sync and every settings page you mark as working must be in it.
-- **Logs** from a full sync (Settings → Share logs).
+- **Logs** from a full sync (Settings → Diagnostics & developer → Share logs).
 - **Tests** for any new message formats in `protocol/`.
-- Unsupported features must be hidden for that device, not shown and failing.
+- Unsupported features hidden for that device, through its entry in the device registry.
 
 If you can't cover everything yet, open a draft PR with the table filled in so far. We can work through it together.
 
