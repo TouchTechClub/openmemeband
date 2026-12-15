@@ -1,6 +1,6 @@
 <template>
   <!-- Halo design. -->
-  <div class="page">
+  <div class="page" style="height: {{ 520 + dy }}px;">
     <!-- The time, in the narrow top of the pill. -->
     <text class="clock">{{ clock }}</text>
     <div class="column">
@@ -44,16 +44,17 @@
       <text if="{{ state === 'off' && lastInstr }}" class="lastInstr">{{ lastInstr }}</text>
     </div>
 
-    <!-- 15-dot progress arc in the bottom end of the pill. -->
+    <!-- 15-dot progress arc in the bottom end of the pill. What sits there moves down by dy on a
+         taller capsule (bandapp/shared/screen.js). -->
     <div for="{{ dot in dots }}" class="dot" style="left: {{ dot.l }}px; top: {{ dot.t }}px; background-color: {{ dot.c }};"></div>
 
-    <text if="{{ state === 'step' || state === 'off' }}" class="{{ state === 'off' ? 'arrivalDim' : 'arrival' }}">{{ arrival }}</text>
-    <text if="{{ state === 'waiting' }}" class="appLabel">NAVIGATE</text>
-    <div if="{{ state === 'idle' }}" class="connected">
+    <text if="{{ state === 'step' || state === 'off' }}" class="{{ state === 'off' ? 'arrivalDim' : 'arrival' }}" style="top: {{ 430 + dy }}px;">{{ arrival }}</text>
+    <text if="{{ state === 'waiting' }}" class="appLabel" style="top: {{ 432 + dy }}px;">NAVIGATE</text>
+    <div if="{{ state === 'idle' }}" class="connected" style="top: {{ 430 + dy }}px;">
       <div class="connectedDot"></div>
       <text class="connectedLabel">Connected</text>
     </div>
-    <text if="{{ state === 'arrived' }}" class="closing">Closing shortly</text>
+    <text if="{{ state === 'arrived' }}" class="closing" style="top: {{ 431 + dy }}px;">Closing shortly</text>
   </div>
 </template>
 
@@ -254,7 +255,6 @@
 .arrival {
   position: absolute;
   left: 0px;
-  top: 430px;
   width: 212px;
   font-size: 18px;
   font-weight: bold;
@@ -264,7 +264,6 @@
 .arrivalDim {
   position: absolute;
   left: 0px;
-  top: 430px;
   width: 212px;
   font-size: 18px;
   font-weight: bold;
@@ -274,7 +273,6 @@
 .appLabel {
   position: absolute;
   left: 0px;
-  top: 432px;
   width: 212px;
   font-size: 14px;
   font-weight: bold;
@@ -284,7 +282,6 @@
 .connected {
   position: absolute;
   left: 0px;
-  top: 430px;
   width: 212px;
   height: 22px;
   flex-direction: row;
@@ -305,7 +302,6 @@
 .closing {
   position: absolute;
   left: 0px;
-  top: 431px;
   width: 212px;
   font-size: 16px;
   color: #8c8c8c;
@@ -315,6 +311,7 @@
 
 <script>
 import { createLink } from '../../../../shared/link.js'
+import { DESIGN_H, readPageHeight } from '../../../../shared/screen.js'
 
 let interconnect = null
 let brightness = null
@@ -322,6 +319,8 @@ let vibrator = null
 try { interconnect = require('@system.interconnect') } catch (e) {}
 try { brightness = require('@system.brightness') } catch (e) {}
 try { vibrator = require('@system.vibrator') } catch (e) {}
+let device = null
+try { device = require('@system.device') } catch (e) {}
 
 // Halo palette (design tokens band/* and halo/*).
 const ACCENT = '#3ee08f'
@@ -336,10 +335,13 @@ const SIZE = 32
 const CLOSE_AFTER_END_MS = 8000
 const CLOCK_EVERY_MS = 5000
 
-// Where the 15 progress dots sit along the bottom end of the pill.
+// Where the 15 progress dots sit along the bottom end of the pill, on a Band 10 (520 px high).
 const DOTS = [[18, 410], [20, 429], [26, 446], [36, 462], [50, 476], [66, 486], [83, 492], [102, 494],
   [121, 492], [138, 486], [154, 476], [168, 462], [178, 446], [184, 429], [186, 410]]
 
+// How much taller the page is than a Band 10's (bandapp/shared/screen.js): the bottom end of
+// the pill, and all that sits in it, is that much lower.
+let dy = 0
 let link = null
 let lastKey = null
 let screenKept = false
@@ -392,7 +394,7 @@ function dotsFor(lit, litColour) {
   const tint = (i) => traffic && traffic[i]
   return DOTS.map((p, i) => ({
     l: p[0],
-    t: p[1],
+    t: p[1] + dy,
     c: i < lit - 1 ? litColour : i === lit - 1 ? (tint(i) || litColour) : (tint(i) || TRACK)
   }))
 }
@@ -432,10 +434,16 @@ export default {
     arrival: '',
     lastInstr: '',
     clock: clockText(),
+    dy: 0,
     dots: dotsFor(0, ACCENT)
   },
 
   onInit() {
+    readPageHeight(device, (h) => {
+      dy = h - DESIGN_H
+      this.dy = dy
+      this.updateDots()
+    })
     this.openLink()
     this.tickClock()
     clockTimer = setInterval(() => this.tickClock(), CLOCK_EVERY_MS)
