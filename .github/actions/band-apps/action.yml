@@ -13,6 +13,9 @@ inputs:
   require-key:
     description: Fail instead of falling back to the debug key.
     default: "false"
+  sha:
+    description: Commit being built, for the .rpk file names. Defaults to the run's commit.
+    default: ""
 
 runs:
   using: composite
@@ -22,9 +25,10 @@ runs:
         RPK_KEY: ${{ inputs.key }}
         RPK_CERT: ${{ inputs.cert }}
         REQUIRE_KEY: ${{ inputs.require-key }}
+        SHA: ${{ inputs.sha || github.sha }}
       run: |
-        if [ "$REQUIRE_KEY" = "true" ] && [ -z "$RPK_KEY" ]; then
-          echo "::error::The RPK signing key is missing"
+        if [ "$REQUIRE_KEY" = "true" ] && { [ -z "$RPK_KEY" ] || [ -z "$RPK_CERT" ]; }; then
+          echo "::error::The RPK signing key or certificate is missing"
           exit 1
         fi
         mkdir -p rpk-out
@@ -45,7 +49,7 @@ runs:
             app=$(node -p "require('./package.json').name")
             version=$(node -p "require('./src/manifest.json').versionName")
             rpk="$(ls dist/*.rpk | head -n 1)"
-            cp "$rpk" "$GITHUB_WORKSPACE/rpk-out/${app}-${version}-${GITHUB_SHA::7}.rpk"
+            cp "$rpk" "$GITHUB_WORKSPACE/rpk-out/${app}-${version}-${SHA::7}.rpk"
             # Navigate and QR codes ship inside the APK too (the app offers to install them); generated, never committed.
             if [ "$app" = "omb-nav" ] || [ "$app" = "omb-qr" ]; then
               mkdir -p "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps"
