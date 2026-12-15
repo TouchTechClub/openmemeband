@@ -68,7 +68,7 @@ describe('facekit publish', () => {
     expect(upload.type).toMatch(/^multipart\/form-data/)
     const start = upload.body.indexOf(Buffer.from('PK\x03\x04'))
     const zip = unzipSync(new Uint8Array(upload.body.subarray(start)))
-    expect(Object.keys(zip).sort()).toEqual(['aod.html', 'assets/CREDITS.txt', 'assets/fonts/Barlow-SemiBold.woff2', 'assets/fonts/BarlowCondensed-Bold.woff2', 'assets/fonts/OFL.txt', 'face.json', 'main.html'])
+    expect(Object.keys(zip).sort()).toEqual(['aod.html', 'assets/CREDITS.txt', 'face.json', 'main.html'])
   })
 
   it('publishes later versions to the same face with the saved token', async () => {

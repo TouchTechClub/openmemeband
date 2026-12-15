@@ -3,8 +3,9 @@ Glacier Classic: credits
 
 Face design: OpenMemeBand, CC BY 4.0.
 
-Fonts: Barlow and Barlow Condensed, Copyright 2017 The Barlow Project Authors,
-SIL Open Font License 1.1 (fonts/OFL.txt).
+Fonts (bundled with Facekit, linked from /@facekit/fonts/): Barlow and Barlow
+Condensed, Copyright 2017 The Barlow Project Authors, SIL Open Font License 1.1
+(Facekit's fonts/OFL-Barlow.txt).
 
 Weather icons: Font Awesome Free 6.7.2 by Fonticons, Inc. (https://fontawesome.com),
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Paths used unchanged.

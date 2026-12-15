@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import type { Browser, Page } from 'playwright-core'
+import { assetPath } from '../paths.ts'
 import { resizeRgba, type RgbaImage } from '../format/image.ts'
 import { APP_IDS, LUA_APP_ID } from '../format/pack.ts'
 import { DEFAULT_SIMULATION, SOURCE_BY_NAME, SOURCES, sourceValue, sourceValues, type DataSource } from '../format/sources.ts'
@@ -94,15 +95,29 @@ export async function launchBrowser(): Promise<Browser> {
   }
 }
 
-/** Opens a page that can only load files from the project folder: no network, no scripts. */
+/** Fonts that come with Facekit, linked as `url(/@facekit/fonts/Barlow-Bold.woff2)` so projects needn't copy them. */
+export const BUNDLED_FONTS = '/@facekit/fonts/'
+
+/** The file a page URL path points at: in the project folder, or one of Facekit's fonts; null if neither. */
+export function facePageFile(root: string, pathname: string): string | null {
+  const name = decodeURIComponent(pathname)
+  if (name.startsWith(BUNDLED_FONTS)) {
+    const font = name.slice(BUNDLED_FONTS.length)
+    return /^[\w-]+\.woff2$/.test(font) ? assetPath('fonts/' + font) : null
+  }
+  const file = path.resolve(root, '.' + name)
+  return file.startsWith(root + path.sep) ? file : null
+}
+
+/** Opens a page that can only load files from the project folder and Facekit's fonts: no network, no scripts. */
 export async function openFacePage(browser: Browser, projectDir: string): Promise<Page> {
   const page = await browser.newPage({ viewport: { width: 212, height: 520 }, deviceScaleFactor: 1 })
   const root = path.resolve(projectDir)
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url())
     if (url.origin !== ORIGIN) return route.abort('blockedbyclient')
-    const file = path.resolve(root, '.' + decodeURIComponent(url.pathname))
-    if (!file.startsWith(root + path.sep)) return route.abort('accessdenied')
+    const file = facePageFile(root, url.pathname)
+    if (file == null) return route.abort('accessdenied')
     try {
       const body = await readFile(file)
       return route.fulfill({ status: 200, body, contentType: MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream', headers: { 'content-security-policy': CSP } })

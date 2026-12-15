@@ -7,7 +7,7 @@ You design the face as one static 212×520 web page and mark the live parts (tim
 Facekit is built for AI agents as well as people. [`skill/SKILL.md`](skill/SKILL.md) is the agent workflow, from brief to approved face to an optional publish.
 
 ```sh
-npx @openmemeband/facekit init my-face      # or: node src/cli.ts … from a checkout
+npx @openmemeband/facekit init my-face      # or bunx; from a checkout: bun src/cli.ts …
 npx @openmemeband/facekit build my-face     # → my-face/dist/face.face, previews, sheet.png, report.json
 npx @openmemeband/facekit preview my-face   # → my-face/dist/preview.html with sliders
 ```
@@ -16,7 +16,7 @@ To install a face, copy `dist/face.face` to the phone and open OpenMemeBand → 
 
 ## Requirements
 
-- Node.js 22.18 or later.
+- Node.js 22.18 or later, or Bun.
 - Chromium. Facekit uses `FACEKIT_CHROMIUM` if it's set (a path to a Chromium or Chrome binary). Otherwise it uses Playwright's Chromium, which you install with `facekit install-browser`.
 
 ## Project layout
@@ -57,7 +57,7 @@ Styles are colour or layout variants, and they all go into **one** face file. On
 
 - The page is a fixed 212×520 canvas. Use absolute positions in CSS pixels. The display is a pill shape: Facekit masks the corners (radius 106) on full-screen layers, so keep content away from the rounded ends.
 - HTML and CSS only. Scripts, event handlers, iframes, video, audio, canvas and any `http(s):` URL are rejected. The renderer blocks all network access.
-- Fonts: bundle them in `assets/` with `@font-face` and a licence that allows redistribution, such as the OFL. A system font renders differently on another machine and in the store builder, so Facekit warns about any unbundled font.
+- Fonts: load every font with `@font-face`. Facekit comes with Barlow and Barlow Condensed (Medium, SemiBold, Bold) and Urbanist Bold, linked as `url(/@facekit/fonts/Barlow-Bold.woff2)`; see `fonts/` for the file names. Put any other font in `assets/` with a licence that allows redistribution, such as the OFL. A system font renders differently on another machine and in the store builder, so Facekit warns about any unbundled font.
 - Everything that isn't inside a `data-omb` element becomes **one background image**. Gradients, shadows, SVG and filters are all fine there.
 - CSS animations and transitions are turned off. A face is a set of still images.
 

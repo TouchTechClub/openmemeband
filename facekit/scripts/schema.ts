@@ -1,4 +1,4 @@
-// Regenerates schema/face.schema.json from the zod schema in src/project.ts: `node scripts/schema.ts`.
+// Regenerates schema/face.schema.json from the zod schema in src/project.ts: `bun scripts/schema.ts`.
 import { writeFile } from 'node:fs/promises'
 import { faceJsonSchemaDocument } from '../src/project.ts'
 

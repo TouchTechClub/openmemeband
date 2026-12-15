@@ -7,7 +7,7 @@ description: Design, build and optionally publish a Xiaomi Smart Band 10 watch f
 
 You write the face as one static HTML page, 212×520 pixels. Live parts carry `data-omb` attributes. `facekit build` turns the page into a `.face` file and renders previews **from the built file**, so the previews show exactly what will install. Your job is to turn the user's idea into a face they approve, hand them the file, and then ask whether they want to publish it.
 
-Run Facekit with `npx @openmemeband/facekit <command>`. From an OpenMemeBand checkout, use `node facekit/src/cli.ts <command>` instead. Both need Node 22.18 or later and Chromium. If a build says Chromium is missing, run `facekit install-browser`, or set `FACEKIT_CHROMIUM` to a Chrome or Chromium binary.
+Run Facekit with `npx @openmemeband/facekit <command>`. `bunx @openmemeband/facekit <command>` works too. From an OpenMemeBand checkout, run `bun install` in `facekit/` once, then use `bun facekit/src/cli.ts <command>`. Facekit needs Node 22.18 or later (or Bun) and Chromium. If a build says Chromium is missing, run `facekit install-browser`, or set `FACEKIT_CHROMIUM` to a Chrome or Chromium binary.
 
 ## The flow
 
@@ -41,7 +41,7 @@ Each style in `face.json` is a set of CSS custom properties applied to `:root`, 
 - Make it a fixed 212×520 canvas with `body { width:212px; height:520px; position:relative; overflow:hidden; background:#000 }`, and position everything absolutely in px.
 - The screen is a **pill** (corner radius 106), so the top and bottom 106 px are rounded off. Keep text away from the rounded ends and the outer edges, and leave about 10 px inside the pill.
 - Use **static HTML and CSS only**: no `<script>`, no `on…=` handlers, no remote URLs, no video or canvas. The renderer has no network. Anything that has to move freely or react to touch goes in a Lua script instead (see Lua below).
-- **Bundle every font** with `@font-face { src: url(assets/fonts/X.woff2) }`. Unbundled fonts trigger a warning, and they render differently in the store build.
+- **Bundle every font** with `@font-face`. Facekit comes with Barlow, Barlow Condensed (Medium, SemiBold, Bold) and Urbanist Bold: link them as `url(/@facekit/fonts/Barlow-Bold.woff2)` without copying them. Put any other font in `assets/fonts/` and link it by relative path. Unbundled fonts trigger a warning, and they render differently in the store build.
 - Everything outside `data-omb` elements is flattened into **one background image**. Gradients, SVG, shadows, blur and blend modes all work there.
 - Live elements are rendered once per value (frames) or once per digit (numbers). Each one is cropped to its ink and placed where the element sits when it shows the sample values (10:08, Tue 14 July, battery 82, 7645 steps, 68 bpm, 24 °C, 7 h sleep).
 
