@@ -75,6 +75,7 @@ import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbTopBar
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.Segmented
+import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.components.dimmedUnless
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
@@ -507,7 +508,7 @@ private fun StageTimeline(n: SleepNight) {
     }
     val s = n.session
     Column(
-        Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.surfaceContainer).padding(18.dp),
+        Modifier.fillMaxWidth().chartCard(OmbShapes.tile).clip(OmbShapes.tile).background(c.surfaceContainer).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(stringResource(R.string.sleep_stages_title), style = Omb.text.tileLabel, color = c.text)

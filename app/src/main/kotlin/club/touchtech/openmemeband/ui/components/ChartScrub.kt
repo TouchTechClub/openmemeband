@@ -1,6 +1,8 @@
 package club.touchtech.openmemeband.ui.components
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -18,6 +20,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,14 +29,21 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.changedToUp
@@ -50,6 +60,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -65,8 +76,8 @@ private const val PICK_SHOWN_MS = 4_000L
  * about (null) can't be picked. The pick clears itself a few seconds after the last touch.
  *
  * Only tap and hold-then-slide are used, so a pager or list around the chart still scrolls. While
- * the chart is held it has the touch to itself (nothing around it scrolls or swipes) and the rest
- * of the app dims behind it; see [ChartBackdrop].
+ * the chart is held it has the touch to itself (nothing around it scrolls or swipes) and its card
+ * comes forward over the dimmed app; see [chartCard] and [ChartBackdrop].
  * [tapToPick] false leaves plain taps to whatever is underneath: for charts on a tile that opens a
  * screen. A tap on the slot already picked calls [onOpen], when there is one.
  *
@@ -221,25 +232,73 @@ fun ChartScrub(
 /** The colour of a bar while another one is picked. */
 fun Color.dimmedUnless(mine: Boolean, anyPicked: Boolean): Color = if (anyPicked && !mine) copy(alpha = alpha * 0.4f) else this
 
+/** How much bigger a card gets while its chart is held. */
+private const val LIFT_SCALE = 0.03f
+
+/** A card a held chart can bring forward: where it is, its outline, and how far it has come. */
+internal class ChartCard {
+    var at: LayoutCoordinates? = null
+    var shape: Shape = RectangleShape
+    var lift: State<Float>? = null
+
+    val scale: Float get() = 1f + LIFT_SCALE * (lift?.value ?: 0f)
+}
+
 /**
- * The chart being held, if any. One for the whole app: [ChartScrub] reports to it and
- * [ChartBackdrop] dims everything but that chart.
+ * The chart being held, if any. One for the whole app: [ChartScrub] reports to it, cards marked
+ * with [chartCard] sign up with it, and [ChartBackdrop] dims everything but the held chart's card.
  */
 @Stable
 class ChartFocus {
+    private val cards = mutableListOf<ChartCard>()
+
     internal var holder by mutableStateOf<Any?>(null)
         private set
 
-    /** The held chart and its bubble, in the app's root coordinates. They stay while the dim fades out. */
+    /** The card the held chart is on, if it is on one. Stays while the dim fades out, like the rest. */
+    internal var card by mutableStateOf<ChartCard?>(null)
+        private set
+
+    /** The whole card at its normal size, and the part of it on show; in the app's root coordinates. */
+    internal var cardAt by mutableStateOf(Rect.Zero)
+        private set
+    internal var cardShown by mutableStateOf(Rect.Zero)
+        private set
+
+    /** The held chart and its bubble, in the app's root coordinates with the card at its normal size. */
     internal var chart by mutableStateOf(Rect.Zero)
         private set
     internal var bubble by mutableStateOf<Rect?>(null)
         private set
 
+    internal fun add(card: ChartCard) {
+        cards += card
+    }
+
+    internal fun remove(card: ChartCard) {
+        cards -= card
+    }
+
+    internal fun lifted(card: ChartCard) = holder != null && this.card === card
+
     internal fun hold(who: Any, chart: Rect, bubble: Rect?) {
+        // The card is the smallest marked one the chart sits on.
+        val on = cards
+            .mapNotNull { c -> c.at?.takeIf { it.isAttached }?.let { c to it } }
+            .filter { (_, at) -> at.boundsInRoot().contains(chart.center) }
+            .minByOrNull { (_, at) -> at.size.width.toLong() * at.size.height }
+        card = on?.first
+        if (on != null) {
+            // Growing keeps a card's middle where it is, so the middle and the laid-out size give
+            // its normal place whatever size it is drawn at just now.
+            val size = on.second.size.toSize()
+            val middle = on.second.localToRoot(size.center)
+            cardAt = Rect(middle - size.center, size)
+            cardShown = on.second.boundsInRoot()
+        }
         holder = who
         this.chart = chart
-        this.bubble = bubble
+        this.bubble = bubble?.let(::atNormalSize)
     }
 
     internal fun chart(who: Any, at: Rect) {
@@ -247,19 +306,52 @@ class ChartFocus {
     }
 
     internal fun bubble(who: Any, at: Rect?) {
-        if (holder === who) bubble = at
+        if (holder === who) bubble = at?.let(::atNormalSize)
     }
 
     internal fun release(who: Any) {
         if (holder === who) holder = null
+    }
+
+    /** [at] as it would be with the card not grown; the backdrop grows it again along with the card. */
+    private fun atNormalSize(at: Rect): Rect {
+        val scale = card?.scale ?: return at
+        val c = cardAt.center
+        return Rect(c.x + (at.left - c.x) / scale, c.y + (at.top - c.y) / scale, c.x + (at.right - c.x) / scale, c.y + (at.bottom - c.y) / scale)
     }
 }
 
 val LocalChartFocus = staticCompositionLocalOf<ChartFocus?> { null }
 
 /**
- * Dims the whole app while a chart is held, leaving the chart and its bubble lit, so the chart
- * stands forward. Goes over everything else in the app's root; it takes no touches.
+ * Marks a card that holds a chart. While the chart is held the whole card comes forward, like a
+ * dialog: it grows a little and the rest of the app dims behind it. [shape] is the card's outline;
+ * put this right before the card's clip.
+ */
+fun Modifier.chartCard(shape: Shape): Modifier = composed {
+    val focus = LocalChartFocus.current ?: return@composed Modifier
+    val card = remember { ChartCard() }
+    card.shape = shape
+    DisposableEffect(focus) {
+        focus.add(card)
+        onDispose { focus.remove(card) }
+    }
+    val lift = animateFloatAsState(
+        if (focus.lifted(card)) 1f else 0f,
+        spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow),
+        label = "chartCardLift",
+    )
+    card.lift = lift
+    onGloballyPositioned { card.at = it }.graphicsLayer {
+        scaleX = card.scale
+        scaleY = card.scale
+    }
+}
+
+/**
+ * Dims the whole app while a chart is held, leaving its card (see [chartCard]) and its bubble lit,
+ * so the card stands forward. A chart on no card is lit by itself. Goes over everything else in
+ * the app's root; it takes no touches.
  */
 @Composable
 fun ChartBackdrop(focus: ChartFocus, modifier: Modifier = Modifier) {
@@ -278,24 +370,50 @@ fun ChartBackdrop(focus: ChartFocus, modifier: Modifier = Modifier) {
             },
     ) {
         drawRect(shade)
-        // The chart, with a little room around it and a soft edge so nothing next to it is cut hard.
-        val chart = focus.chart.translate(-origin.x, -origin.y)
-        val room = 8.dp.toPx()
-        val soft = 18.dp.toPx()
-        val corner = 14.dp.toPx()
-        for (ring in SOFT_RINGS downTo 0) {
-            val grow = room + soft * ring / SOFT_RINGS
-            val lit = chart.inflate(grow)
-            drawRoundRect(
-                Color.Black.copy(alpha = if (ring == 0) 1f else 0.25f),
-                lit.topLeft,
-                lit.size,
-                CornerRadius(corner + grow - room),
-                blendMode = BlendMode.DstOut,
-            )
+        val card = focus.card
+        val scale = card?.scale ?: 1f
+        val middle = focus.cardAt.center - origin
+        if (card != null) {
+            val whole = focus.cardAt.translate(-origin.x, -origin.y)
+            val shown = focus.cardShown.translate(-origin.x, -origin.y)
+            // Lit to the card's own outline, grown with it, but not past where a list cuts it off.
+            val slack = 1.dp.toPx()
+            clipRect(
+                left = if (shown.left > whole.left + slack) shown.left else -size.width,
+                top = if (shown.top > whole.top + slack) shown.top else -size.height,
+                right = if (shown.right < whole.right - slack) shown.right else size.width * 2,
+                bottom = if (shown.bottom < whole.bottom - slack) shown.bottom else size.height * 2,
+            ) {
+                withTransform({
+                    scale(scale, scale, middle)
+                    translate(whole.left, whole.top)
+                }) {
+                    drawOutline(card.shape.createOutline(whole.size, layoutDirection, this), Color.Black, blendMode = BlendMode.DstOut)
+                }
+            }
+        } else {
+            // The chart, with a little room around it and a soft edge so nothing next to it is cut hard.
+            val chart = focus.chart.translate(-origin.x, -origin.y)
+            val room = 8.dp.toPx()
+            val soft = 18.dp.toPx()
+            val corner = 14.dp.toPx()
+            for (ring in SOFT_RINGS downTo 0) {
+                val grow = room + soft * ring / SOFT_RINGS
+                val lit = chart.inflate(grow)
+                drawRoundRect(
+                    Color.Black.copy(alpha = if (ring == 0) 1f else 0.25f),
+                    lit.topLeft,
+                    lit.size,
+                    CornerRadius(corner + grow - room),
+                    blendMode = BlendMode.DstOut,
+                )
+            }
         }
+        // The bubble can stick out above its card.
         focus.bubble?.translate(-origin.x, -origin.y)?.let {
-            drawRoundRect(Color.Black, it.topLeft, it.size, CornerRadius(BUBBLE_CORNER.toPx()), blendMode = BlendMode.DstOut)
+            withTransform({ scale(scale, scale, middle) }) {
+                drawRoundRect(Color.Black, it.topLeft, it.size, CornerRadius(BUBBLE_CORNER.toPx()), blendMode = BlendMode.DstOut)
+            }
         }
     }
 }

@@ -42,6 +42,7 @@ import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.InfoButton
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.today.ReadinessLevelChip
 import club.touchtech.openmemeband.ui.today.readinessColor
@@ -119,7 +120,7 @@ internal fun LazyListScope.trainingSection(t: Trends, training: TrainingPage, on
 @Composable
 private fun Card(container: Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
-        modifier.fillMaxWidth().clip(OmbShapes.tile).background(container).padding(18.dp),
+        modifier.fillMaxWidth().chartCard(OmbShapes.tile).clip(OmbShapes.tile).background(container).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) { content() }
 }

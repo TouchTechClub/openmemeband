@@ -67,6 +67,7 @@ import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.Segmented
 import club.touchtech.openmemeband.ui.components.TabHeader
+import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
@@ -361,7 +362,7 @@ private fun SleepTrendCard(t: Trends, scores: List<NightScore?>, goalHours: Int,
     val on = c.onPrimaryContainer
     val nights = t.days.count { it.sleepMin != null }
     Column(
-        Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.primaryContainer).clickable(onClick = onClick).padding(18.dp),
+        Modifier.fillMaxWidth().chartCard(OmbShapes.tile).clip(OmbShapes.tile).background(c.primaryContainer).clickable(onClick = onClick).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -475,7 +476,7 @@ private fun AxisLabels(t: Trends, week: Boolean, locale: Locale, style: androidx
 @Composable
 private fun Tile(shape: Shape, container: Color, end: Boolean, modifier: Modifier, onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxHeight().clip(shape).background(container).clickable(onClick = onClick).padding(16.dp),
+        modifier.fillMaxHeight().chartCard(shape).clip(shape).background(container).clickable(onClick = onClick).padding(16.dp),
         horizontalAlignment = if (end) Alignment.End else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content,

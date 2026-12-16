@@ -70,6 +70,7 @@ import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.TabScreen
+import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
@@ -410,7 +411,7 @@ private fun ExpandedCard(
         if (hr.size > 1) {
             val label = stringResource(R.string.h_heart_rate)
             Column(
-                Modifier.fillMaxWidth().clip(OmbShapes.inner).background(wash).padding(12.dp),
+                Modifier.fillMaxWidth().chartCard(OmbShapes.inner).clip(OmbShapes.inner).background(wash).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

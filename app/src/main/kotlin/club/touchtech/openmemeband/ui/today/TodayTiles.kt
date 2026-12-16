@@ -35,6 +35,7 @@ import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
 import club.touchtech.openmemeband.ui.components.InfoChip
 import club.touchtech.openmemeband.ui.components.OmbShapes
+import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.health.DayData
 import club.touchtech.openmemeband.ui.nav.Metric
@@ -101,6 +102,7 @@ private fun StepsTile(d: DayData, live: RealtimeStats?, isToday: Boolean, standi
     Column(
         Modifier
             .fillMaxWidth()
+            .chartCard(OmbShapes.tile)
             .clip(OmbShapes.tile)
             .background(c.mintContainer)
             .clickable(role = Role.Button) { navigator.push(Route.MetricDetail(Metric.STEPS)) }
