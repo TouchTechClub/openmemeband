@@ -66,6 +66,7 @@ To move to a new phone or reinstall, use Settings → Data → **Back up** and *
 
 - [Band protocol and file formats](docs/protocol/README.md)
 - [Contributing](CONTRIBUTING.md)
+- [Privacy policy](PRIVACY.md)
 
 ## Building
 
