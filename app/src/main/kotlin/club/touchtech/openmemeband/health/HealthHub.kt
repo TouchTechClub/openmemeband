@@ -59,6 +59,10 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
         when (event) {
             is Incoming.ActivityFileIds -> syncer.onBand(event)
             is Incoming.Realtime -> if (liveWatchers > 0) {
+                val prev = _live.value
+                if (prev == null || prev.calories != event.stats.calories) {
+                    LogBook.i("Live: ${event.stats.steps} steps / ${event.stats.calories} kcal")
+                }
                 _live.value = event.stats
             } else {
                 connection.send(ActivitySync.realtime(false), "live stats off (nobody watching)")
