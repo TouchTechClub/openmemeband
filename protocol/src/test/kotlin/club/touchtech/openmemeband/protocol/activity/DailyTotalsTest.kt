@@ -278,4 +278,31 @@ class DailyTotalsTest {
         assertEquals(96, merged.activeKcal)
         assertEquals(1_520, merged.steps)
     }
+
+    @Test
+    fun falseOffsetStaysDroppedWhileMinutesRunAheadOfTheBandDuringASync() {
+        // Stored before the fix: 1,500 steps / 96 kcal banked by a false reset. The wearer walks during a
+        // sync, so fresh minute records run a few hundred steps ahead of the band's summary.
+        val stored = DailyTotals.SummaryCounters(
+            steps = 7_500, activeKcal = 538, stepsOffset = 1_500, stepsBand = 6_000, kcalOffset = 96, kcalBand = 442,
+        )
+        val resolved = DailyTotals.resolve(minuteSteps = 6_300, minuteKcal = 525, minuteKcalFloor = 405, summary = stored)
+        assertEquals(442, resolved.activeKcal)
+        assertEquals(6_300, resolved.steps)
+
+        val merged = DailyTotals.mergeSummary(stored, newSteps = 6_050, newKcal = 444, minuteSteps = 6_300, minuteKcalFloor = 405)
+        assertTrue(merged.falseOffsetsCleared)
+        assertEquals(444, merged.activeKcal)
+        assertEquals(0, merged.kcalOffset)
+    }
+
+    @Test
+    fun realResetWithFewPreResetStepsKeepsItsCaloriesWhenTheFloorShowsThem() {
+        // Stationary bike before the reset: 30 steps, 300 kcal. The band restarts and counts 40 steps / 20 kcal.
+        val stored = DailyTotals.SummaryCounters(
+            steps = 70, activeKcal = 320, stepsOffset = 30, stepsBand = 40, kcalOffset = 300, kcalBand = 20,
+        )
+        val resolved = DailyTotals.resolve(minuteSteps = 70, minuteKcal = 360, minuteKcalFloor = 290, summary = stored)
+        assertTrue(resolved.activeKcal!! >= 320)
+    }
 }

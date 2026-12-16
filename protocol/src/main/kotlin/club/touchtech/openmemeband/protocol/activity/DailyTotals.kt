@@ -32,8 +32,11 @@ public object DailyTotals {
     private const val MAJOR_KCAL_DROP = 20
     private const val MAJOR_STEPS_DROP = 50
 
-    /** How far the day's minute steps may run ahead of the band's own counter and still count as covered by it. */
-    private const val COVER_STEPS_SLACK = 50
+    /**
+     * How far the day's minute steps may run ahead of the band's own counter and still count as covered
+     * by it, at least: the band's summary lags fresh minute records while the wearer walks during a sync.
+     */
+    private const val COVER_STEPS_SLACK = 150
 
     /** Summary counters stored for a day, including any pre-reset session offsets. */
     public data class SummaryCounters(
@@ -161,6 +164,11 @@ public object DailyTotals {
      * True when [stepsOffset]/[kcalOffset] were banked by a reset that never happened: the band's own
      * counters ([stepsBand], [kcalBand]) already cover all the activity the day's stored minutes recorded.
      * After a real reset the band's counter restarts and can't cover the pre-reset minutes.
+     *
+     * Steps decide it when the reset banked enough of them: per-minute steps are exact, so after a real
+     * reset the minutes hold about band + offset, after a false one about band alone. The test splits the
+     * difference, which leaves room for minutes that run ahead of the band's summary during a sync.
+     * Calories (rounded per minute, so only a floor) guard the stepless case, such as a stationary bike.
      */
     public fun offsetsAreFalse(
         stepsBand: Int?,
@@ -172,7 +180,7 @@ public object DailyTotals {
     ): Boolean {
         if (stepsOffset <= 0 && kcalOffset <= 0) return false
         if (stepsBand == null || minuteSteps == null) return false
-        if (minuteSteps > stepsBand + COVER_STEPS_SLACK) return false
+        if (minuteSteps > stepsBand + maxOf(COVER_STEPS_SLACK, stepsOffset / 2)) return false
         if (kcalBand == null) return kcalOffset <= 0
         return kcalBand * 3L >= (minuteKcalFloor ?: 0) * 2L
     }

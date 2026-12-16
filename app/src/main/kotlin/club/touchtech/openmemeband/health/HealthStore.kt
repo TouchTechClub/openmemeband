@@ -431,6 +431,8 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 if (m.reset) LogBook.i("Summary ${s.time}: band reset, banked ${m.stepsOffset} steps / ${m.kcalOffset} kcal ($band)")
                 if (m.falseOffsetsCleared) {
                     LogBook.i("Summary ${s.time}: dropped false reset offsets ${old.stepsOffset} steps / ${old.kcalOffset} kcal ($band)")
+                } else if (!m.reset && (m.stepsOffset > 0 || m.kcalOffset > 0)) {
+                    LogBook.i("Summary ${s.time}: keeping reset offsets ${m.stepsOffset} steps / ${m.kcalOffset} kcal ($band)")
                 }
             }
         } else {
