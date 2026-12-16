@@ -172,26 +172,6 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
 
     val phoneGpsEnabled: Boolean get() = hub.gps.enabled
 
-    private var lastTotalsLog: String? = null
-
-    /** Today's stored counters and how they resolved, logged when they change: for chasing calorie mismatches. */
-    private fun logTotals(
-        summary: HealthStore.Summary?,
-        minuteSteps: Int?,
-        minuteKcal: Int?,
-        minuteKcalFloor: Int?,
-        activity: DailyTotals.DailyActivity,
-    ) {
-        val line = "Today totals: summary ${summary?.steps} steps / ${summary?.activeKcal} kcal " +
-            "(offsets ${summary?.stepsOffset} / ${summary?.kcalOffset}, band ${summary?.stepsBand} / ${summary?.kcalBand}), " +
-            "minutes $minuteSteps steps / $minuteKcal kcal (floor $minuteKcalFloor) -> " +
-            "${activity.steps} steps / ${activity.activeKcal} kcal${if (activity.activeKcalEstimated) " (estimated)" else ""}"
-        if (line != lastTotalsLog) {
-            lastTotalsLog = line
-            LogBook.i(line)
-        }
-    }
-
     private fun load(date: LocalDate): DayData {
         val start = date.atStartOfDay(zone).toEpochSecond()
         val end = date.plusDays(1).atStartOfDay(zone).toEpochSecond()
@@ -214,7 +194,6 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         val minuteKcal = minutes.mapNotNull { it.activeKcal }.takeIf { it.isNotEmpty() }?.sum()
         val minuteKcalFloor = DailyTotals.kcalFloor(minutes.map { it.activeKcal })
         val activity = DailyTotals.resolve(minuteSteps, minuteKcal, minuteKcalFloor, summary?.toSummaryCounters())
-        if (date == LocalDate.now(zone)) logTotals(summary, minuteSteps, minuteKcal, minuteKcalFloor, activity)
         return DayData(
             date = date,
             hasData = minutes.isNotEmpty() || summary != null || manual.isNotEmpty(),

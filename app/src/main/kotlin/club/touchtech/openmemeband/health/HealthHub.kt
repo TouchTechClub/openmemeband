@@ -18,8 +18,14 @@ import kotlinx.coroutines.launch
 class HealthHub(context: Context, private val connection: BandConnection, private val scope: CoroutineScope) {
     val store = HealthStore.get(context)
     val healthConnect = HealthConnectExport(context, store)
+    private var lastExportMillis = 0L
     val syncer = ActivitySyncer(context, connection, scope, store) { stored ->
-        if (healthConnect.enabled && stored > 0) healthConnect.export()
+        // Syncs run every minute while a screen watches; Health Connect (a day of overlap each time) needn't.
+        val now = System.currentTimeMillis()
+        if (healthConnect.enabled && stored > 0 && now - lastExportMillis >= EXPORT_GAP_MS) {
+            lastExportMillis = now
+            healthConnect.export()
+        }
     }
     val gps = PhoneGps(context, connection, scope, store) { syncer.sync(background = true) }
     val importer = MiFitnessImport(context, store, scope)
@@ -61,10 +67,6 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
         when (event) {
             is Incoming.ActivityFileIds -> syncer.onBand(event)
             is Incoming.Realtime -> if (liveWatchers > 0) {
-                val prev = _live.value
-                if (prev == null || prev.calories != event.stats.calories) {
-                    LogBook.i("Live: ${event.stats.steps} steps / ${event.stats.calories} kcal")
-                }
                 _live.value = event.stats
             } else {
                 connection.send(ActivitySync.realtime(false), "live stats off (nobody watching)")
@@ -109,5 +111,6 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
         const val BACKGROUND_SYNC_MS = 60 * 60_000L
         const val SCREEN_SYNC_GAP_MS = 5 * 60_000L
         const val LIVE_SYNC_MS = 60_000L
+        const val EXPORT_GAP_MS = 15 * 60_000L
     }
 }

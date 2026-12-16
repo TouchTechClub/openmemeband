@@ -403,38 +403,17 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         )
     }
 
-    /** The day's stored minute steps and active-kcal floor (see [DailyTotals.kcalFloor]); null where nothing was recorded. */
-    private fun minuteTotals(db: SQLiteDatabase, dayStart: Long): Pair<Int?, Int?> = db.rawQuery(
-        "SELECT SUM(steps), COUNT(steps), SUM(CASE WHEN active_kcal > 1 THEN active_kcal - 1 ELSE 0 END), COUNT(active_kcal) " +
-            "FROM minutes WHERE ts >= ? AND ts < ?",
-        arrayOf(dayStart.toString(), (dayStart + 86_400).toString()),
-    ).use { c ->
-        c.moveToFirst()
-        (if (c.getInt(1) > 0) c.getInt(0) else null) to (if (c.getInt(3) > 0) c.getInt(2) else null)
-    }
-
     /** [receivedAt] is when this copy came off the band (Unix s): the time its recovery hours are "as of". */
     fun putSummary(s: DailySummary, receivedAt: Long) = tx { db ->
         val old = existingSummary(db, s.time)
         val newSteps = s.steps?.toInt()
         val newKcal = s.activeKcal
         val merged = if (old?.updatedAt != null) {
-            val (minuteSteps, minuteKcalFloor) = minuteTotals(db, s.time)
             DailyTotals.mergeSummary(
                 DailyTotals.SummaryCounters(old.steps, old.activeKcal, old.stepsOffset, old.stepsBand, old.kcalOffset, old.kcalBand),
                 newSteps = newSteps,
                 newKcal = newKcal,
-                minuteSteps = minuteSteps,
-                minuteKcalFloor = minuteKcalFloor,
-            ).also { m ->
-                val band = "band $newSteps steps / $newKcal kcal, minutes $minuteSteps steps / floor $minuteKcalFloor kcal"
-                if (m.reset) LogBook.i("Summary ${s.time}: band reset, banked ${m.stepsOffset} steps / ${m.kcalOffset} kcal ($band)")
-                if (m.falseOffsetsCleared) {
-                    LogBook.i("Summary ${s.time}: dropped false reset offsets ${old.stepsOffset} steps / ${old.kcalOffset} kcal ($band)")
-                } else if (!m.reset && (m.stepsOffset > 0 || m.kcalOffset > 0)) {
-                    LogBook.i("Summary ${s.time}: keeping reset offsets ${m.stepsOffset} steps / ${m.kcalOffset} kcal ($band)")
-                }
-            }
+            ).also { if (it.reset) LogBook.i("Summary: band counters dropped, read as a mid-day reset") }
         } else {
             DailyTotals.MergedCounters(
                 steps = newSteps ?: old?.steps,
