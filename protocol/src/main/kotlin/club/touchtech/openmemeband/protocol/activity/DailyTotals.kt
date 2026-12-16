@@ -14,6 +14,9 @@ package club.touchtech.openmemeband.protocol.activity
  *    re-parse of raw files) and falls back to the per-minute sum so pre-reset calories are kept.
  * 3. [DailyActivity.withLive] applies live counters without letting a post-reset band counter
  *    overwrite earlier calories or steps, while still ticking live above the stored totals.
+ * 4. [offsetsAreFalse] undoes a reset that never happened: right after a reconnect the band can send
+ *    a transient zero and then resume its real count. Once the band's own counters cover the day's
+ *    stored minutes again, banked offsets would count the morning twice, so both steps 1 and 2 drop them.
  */
 public object DailyTotals {
     /** Minimum step deficit (alongside a >33% shortfall) to treat a summary/live counter as incomplete. */
@@ -28,6 +31,9 @@ public object DailyTotals {
     /** Minimum drop when detecting a mid-day band reset (requires >=25% drop if the other counter didn't grow, or >50% alone). */
     private const val MAJOR_KCAL_DROP = 20
     private const val MAJOR_STEPS_DROP = 50
+
+    /** How far the day's minute steps may run ahead of the band's own counter and still count as covered by it. */
+    private const val COVER_STEPS_SLACK = 50
 
     /** Summary counters stored for a day, including any pre-reset session offsets. */
     public data class SummaryCounters(
@@ -48,6 +54,8 @@ public object DailyTotals {
         val kcalOffset: Int,
         val kcalBand: Int?,
         val reset: Boolean,
+        /** True when offsets banked by an earlier (false) reset were dropped by this merge. */
+        val falseOffsetsCleared: Boolean = false,
     )
 
     /** Resolved day totals for steps and active calories, plus the context needed for live updates. */
@@ -133,6 +141,9 @@ public object DailyTotals {
 
     /** True when the band's raw daily counters dropped materially because the band reset mid-day. */
     public fun isReset(prevSteps: Int?, prevKcal: Int?, newSteps: Int?, newKcal: Int?): Boolean {
+        // A real reset restarts both counters. Steps that held up after a meaningful count mean only the
+        // calorie counter glitched (the band can send 0 kcal right after a reconnect), not a reset.
+        if (newSteps != null && prevSteps != null && prevSteps >= MAJOR_STEPS_DROP && newSteps >= prevSteps) return false
         val stepsDidNotGrow = newSteps == null || prevSteps == null || newSteps <= prevSteps
         val kcalDidNotGrow = newKcal == null || prevKcal == null || newKcal <= prevKcal
         val materialStepsDrop = newSteps != null && prevSteps != null &&
@@ -146,8 +157,38 @@ public object DailyTotals {
         return (materialStepsDrop && kcalDidNotGrow) || (materialKcalDrop && stepsDidNotGrow) || majorKcalDrop || majorStepsDrop
     }
 
-    /** Merges a newly arrived band summary into an existing band-sourced summary for the same day. */
-    public fun mergeSummary(prev: SummaryCounters, newSteps: Int?, newKcal: Int?): MergedCounters {
+    /**
+     * True when [stepsOffset]/[kcalOffset] were banked by a reset that never happened: the band's own
+     * counters ([stepsBand], [kcalBand]) already cover all the activity the day's stored minutes recorded.
+     * After a real reset the band's counter restarts and can't cover the pre-reset minutes.
+     */
+    public fun offsetsAreFalse(
+        stepsBand: Int?,
+        kcalBand: Int?,
+        stepsOffset: Int,
+        kcalOffset: Int,
+        minuteSteps: Int?,
+        minuteKcalFloor: Int?,
+    ): Boolean {
+        if (stepsOffset <= 0 && kcalOffset <= 0) return false
+        if (stepsBand == null || minuteSteps == null) return false
+        if (minuteSteps > stepsBand + COVER_STEPS_SLACK) return false
+        if (kcalBand == null) return kcalOffset <= 0
+        return kcalBand * 3L >= (minuteKcalFloor ?: 0) * 2L
+    }
+
+    /**
+     * Merges a newly arrived band summary into an existing band-sourced summary for the same day.
+     * [minuteSteps] and [minuteKcalFloor] are the day's stored per-minute aggregates, used to drop
+     * offsets left by a false reset (see [offsetsAreFalse]).
+     */
+    public fun mergeSummary(
+        prev: SummaryCounters,
+        newSteps: Int?,
+        newKcal: Int?,
+        minuteSteps: Int? = null,
+        minuteKcalFloor: Int? = null,
+    ): MergedCounters {
         val oldBandSteps = prev.stepsBand ?: prev.steps
         val oldBandKcal = prev.kcalBand ?: prev.activeKcal
         val reset = isReset(oldBandSteps, oldBandKcal, newSteps, newKcal)
@@ -155,6 +196,18 @@ public object DailyTotals {
         val kcalOffset = if (reset) prev.kcalOffset + (oldBandKcal ?: 0) else prev.kcalOffset
         val bandSteps = if (reset) newSteps else listOfNotNull(newSteps, oldBandSteps).maxOrNull()
         val bandKcal = if (reset) newKcal else listOfNotNull(newKcal, oldBandKcal).maxOrNull()
+        if (offsetsAreFalse(bandSteps, bandKcal, stepsOffset, kcalOffset, minuteSteps, minuteKcalFloor)) {
+            return MergedCounters(
+                steps = bandSteps,
+                activeKcal = bandKcal ?: prev.activeKcal,
+                stepsOffset = 0,
+                stepsBand = bandSteps,
+                kcalOffset = 0,
+                kcalBand = bandKcal,
+                reset = false,
+                falseOffsetsCleared = true,
+            )
+        }
         val steps = when {
             bandSteps != null -> stepsOffset + bandSteps
             stepsOffset > 0 -> stepsOffset
@@ -205,6 +258,7 @@ public object DailyTotals {
         minuteKcalFloor: Int?,
         summary: SummaryCounters?,
     ): DailyActivity {
+        val summary = summary?.withoutFalseOffsets(minuteSteps, minuteKcalFloor)
         val steps = listOfNotNull(minuteSteps, summary?.steps).maxOrNull()
         val sKcal = summary?.activeKcal
         val summaryIncomplete = summary != null && isIncomplete(
@@ -230,6 +284,19 @@ public object DailyTotals {
             stepsBand = summary?.stepsBand ?: summary?.steps,
             kcalOffset = summary?.kcalOffset ?: 0,
             kcalBand = summary?.kcalBand ?: summary?.activeKcal,
+        )
+    }
+
+    private fun SummaryCounters.withoutFalseOffsets(minuteSteps: Int?, minuteKcalFloor: Int?): SummaryCounters {
+        val band = stepsBand ?: return this
+        if (!offsetsAreFalse(band, kcalBand, stepsOffset, kcalOffset, minuteSteps, minuteKcalFloor)) return this
+        return SummaryCounters(
+            steps = band,
+            activeKcal = kcalBand ?: activeKcal,
+            stepsOffset = 0,
+            stepsBand = band,
+            kcalOffset = 0,
+            kcalBand = kcalBand,
         )
     }
 }

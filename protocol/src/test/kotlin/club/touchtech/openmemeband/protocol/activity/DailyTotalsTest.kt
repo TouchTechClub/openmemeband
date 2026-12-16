@@ -204,4 +204,78 @@ class DailyTotalsTest {
         val withLive = resolved.withLive(RealtimeStats(steps = 6_000, calories = 523, heartRate = 70, standingHours = 8))
         assertEquals(523, withLive.activeKcal)
     }
+
+    @Test
+    fun transientZeroAfterReconnectIsUndoneWhenBandResumesItsRealCount() {
+        // Morning: 1,500 steps / 96 kcal synced. Right after a reconnect the band sends a zero summary.
+        val morning = DailyTotals.SummaryCounters(steps = 1_500, activeKcal = 96, stepsBand = 1_500, kcalBand = 96)
+        val zero = DailyTotals.mergeSummary(morning, newSteps = 0, newKcal = 0, minuteSteps = 1_500, minuteKcalFloor = 70)
+        assertTrue(zero.reset)
+        assertEquals(96, zero.activeKcal)
+
+        // Next sync: the band is back on its real count, which already includes the morning.
+        val resumed = DailyTotals.mergeSummary(
+            DailyTotals.SummaryCounters(zero.steps, zero.activeKcal, zero.stepsOffset, zero.stepsBand, zero.kcalOffset, zero.kcalBand),
+            newSteps = 6_000,
+            newKcal = 439,
+            minuteSteps = 5_980,
+            minuteKcalFloor = 400,
+        )
+        assertFalse(resumed.reset)
+        assertTrue(resumed.falseOffsetsCleared)
+        assertEquals(0, resumed.kcalOffset)
+        assertEquals(0, resumed.stepsOffset)
+        assertEquals(6_000, resumed.steps)
+        assertEquals(439, resumed.activeKcal)
+    }
+
+    @Test
+    fun storedFalseOffsetIsIgnoredWhenResolvingAndWithLive() {
+        // A row written before the fix: 96 kcal banked by a false reset, band now at 439 -> stored 535.
+        val summary = DailyTotals.SummaryCounters(
+            steps = 7_500, activeKcal = 535, stepsOffset = 1_500, stepsBand = 6_000, kcalOffset = 96, kcalBand = 439,
+        )
+        val resolved = DailyTotals.resolve(minuteSteps = 6_000, minuteKcal = 520, minuteKcalFloor = 400, summary = summary)
+        assertEquals(6_000, resolved.steps)
+        assertEquals(439, resolved.activeKcal)
+        assertFalse(resolved.activeKcalEstimated)
+
+        val withLive = resolved.withLive(RealtimeStats(steps = 6_020, calories = 441, heartRate = 70, standingHours = 6))
+        assertEquals(6_020, withLive.steps)
+        assertEquals(441, withLive.activeKcal)
+    }
+
+    @Test
+    fun realResetKeepsItsOffsetsWhenMinutesHoldPreResetActivity() {
+        val before = DailyTotals.SummaryCounters(steps = 5_000, activeKcal = 420, stepsBand = 5_000, kcalBand = 420)
+        val afterReset = DailyTotals.mergeSummary(before, newSteps = 200, newKcal = 15, minuteSteps = 5_200, minuteKcalFloor = 300)
+        assertTrue(afterReset.reset)
+        assertFalse(afterReset.falseOffsetsCleared)
+        assertEquals(435, afterReset.activeKcal)
+
+        // Later the post-reset counter grows, but the minutes still show the pre-reset morning on top of it.
+        val later = DailyTotals.mergeSummary(
+            DailyTotals.SummaryCounters(
+                afterReset.steps, afterReset.activeKcal, afterReset.stepsOffset, afterReset.stepsBand,
+                afterReset.kcalOffset, afterReset.kcalBand,
+            ),
+            newSteps = 6_000,
+            newKcal = 450,
+            minuteSteps = 11_000,
+            minuteKcalFloor = 700,
+        )
+        assertFalse(later.falseOffsetsCleared)
+        assertEquals(11_000, later.steps)
+        assertEquals(870, later.activeKcal)
+    }
+
+    @Test
+    fun calorieOnlyZeroWhileStepsHoldIsNotAReset() {
+        val prev = DailyTotals.SummaryCounters(steps = 1_500, activeKcal = 96, stepsBand = 1_500, kcalBand = 96)
+        val merged = DailyTotals.mergeSummary(prev, newSteps = 1_520, newKcal = 0)
+        assertFalse(merged.reset)
+        assertEquals(0, merged.kcalOffset)
+        assertEquals(96, merged.activeKcal)
+        assertEquals(1_520, merged.steps)
+    }
 }
