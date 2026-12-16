@@ -49,7 +49,8 @@ internal object AgentIcons {
         remote[key]?.let { return it }
         val file = File(File(context.cacheDir, "app-icons").apply { mkdirs() }, key.filter { it.isLetterOrDigit() || it == '-' }.take(40) + ".webp")
         val fresh = file.isFile && System.currentTimeMillis() - file.lastModified() < MAX_AGE_MS
-        val bytes = (if (fresh) file.readBytes() else null) ?: download(storeUrl(key))?.also { file.writeBytes(it) } ?: file.takeIf { it.isFile }?.readBytes()
+        val cached = file.takeIf { it.isFile }?.readBytes()?.takeIf(::isWebp)
+        val bytes = cached?.takeIf { fresh } ?: download(storeUrl(key))?.also { file.writeBytes(it) } ?: cached
         return bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.asImageBitmap()?.also { remote[key] = it }
     }
 
@@ -59,10 +60,11 @@ internal object AgentIcons {
             conn.connectTimeout = 10_000
             conn.readTimeout = 15_000
             conn.instanceFollowRedirects = false
-            if (conn.responseCode != HttpURLConnection.HTTP_OK || conn.contentLengthLong > MAX_BYTES) {
+            val type = conn.contentType.orEmpty().substringBefore(';').trim()
+            if (conn.responseCode != HttpURLConnection.HTTP_OK || !type.equals("image/webp", ignoreCase = true) || conn.contentLengthLong > MAX_BYTES) {
                 null
             } else {
-                conn.inputStream.use { readUpTo(it, MAX_BYTES + 1) }.takeIf { it.size in 1..MAX_BYTES }
+                conn.inputStream.use { readUpTo(it, MAX_BYTES + 1) }.takeIf { it.size <= MAX_BYTES && isWebp(it) }
             }
         } finally {
             conn.disconnect()
@@ -71,6 +73,11 @@ internal object AgentIcons {
         LogBook.w("Couldn't load an app icon from the store", e)
         null
     }
+
+    /** A RIFF/WEBP header, so an error page is never cached as an icon. */
+    internal fun isWebp(bytes: ByteArray): Boolean = bytes.size > 12 &&
+        String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF" &&
+        String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP"
 
     /** At most [limit] bytes of [input]. */
     private fun readUpTo(input: InputStream, limit: Int): ByteArray {
