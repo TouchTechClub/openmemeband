@@ -62,8 +62,9 @@ fun HealthTiles(d: DayData, extras: DayExtras?, live: RealtimeStats?, isToday: B
 }
 
 /**
- * The round "open" mark of a tile (surface at 60%). It always follows the tile's title, so it sits
- * in the same place on every tile and stays out of the tiles' big rounded corners.
+ * The round "open" mark of a tile (surface at 60%). It sits right beside the tile's title, on the
+ * side towards the middle of the grid: after it on the left-hand tiles, before it on the
+ * right-hand ones, so the two columns mirror each other.
  */
 @Composable
 fun TileChevron(tint: Color, size: Dp = 24.dp, icon: Dp = 18.dp, solid: Boolean = false) {
@@ -188,8 +189,8 @@ private fun StressTile(d: DayData, modifier: Modifier) {
     val value = avg ?: last
     Tile(c.sunContainer, corners(32.dp, 32.dp, 32.dp, 64.dp), modifier, end = true, onClick = { navigator.push(Route.MetricDetail(Metric.STRESS)) }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-            TileTitle(R.drawable.ic_bolt, stringResource(R.string.h_stress), c.onSunContainer)
             TileChevron(c.onSunContainer)
+            TileTitle(R.drawable.ic_bolt, stringResource(R.string.h_stress), c.onSunContainer)
         }
         Text(value?.toString() ?: "—", style = OmbType.figureL, color = c.onSunContainer)
         Sparkline(d.stress, c.onSunContainer, stringResource(R.string.h_stress))
@@ -246,8 +247,8 @@ private fun Spo2Tile(d: DayData, modifier: Modifier) {
     val value = d.avgSpo2
     Tile(c.surfaceContainer, corners(64.dp, 32.dp, 32.dp, 32.dp), modifier, end = true, onClick = { navigator.push(Route.MetricDetail(Metric.SPO2)) }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
-            TileTitle(R.drawable.ic_water_drop, stringResource(R.string.today_spo2), c.primary, c.text)
             TileChevron(c.primary, solid = true)
+            TileTitle(R.drawable.ic_water_drop, stringResource(R.string.today_spo2), c.primary, c.text)
         }
         Text(value?.let { stringResource(R.string.today_percent, it) } ?: "—", style = OmbType.figureL, color = c.text)
         // The last ten hours with readings, as dots scaled 85–100 %.
