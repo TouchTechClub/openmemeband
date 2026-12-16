@@ -2,7 +2,6 @@ package club.touchtech.openmemeband.ui.today
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -19,8 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,7 +26,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,10 +39,12 @@ import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
+import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.dimmedUnless
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.theme.OmbType
 import java.time.LocalDate
@@ -120,7 +118,7 @@ internal fun LazyListScope.stepsPeriod(x: PeriodContext) {
         val top = maxOf(counted.maxOf { it.steps ?: 0 }, goal).toFloat()
         val bars = x.days.map { d ->
             val v = d.steps?.takeIf { it > 0 }
-            ChartBar(d.date, null, v?.toFloat(), if ((v ?: 0) >= goal) c.onMintContainer else c.onMintContainer.copy(alpha = 0.4f))
+            ChartBar(d.date, null, v?.toFloat(), if ((v ?: 0) >= goal) c.onMintContainer else c.onMintContainer.copy(alpha = 0.4f), tip = d.steps?.let { stepsText(it) })
         }
         DetailCard {
             CardHeader(stringResource(R.string.today_each_day), stringResource(R.string.today_goal_value, formatInt(goal)))
@@ -179,9 +177,9 @@ internal fun LazyListScope.heartPeriod(x: PeriodContext) {
         val bars = x.days.map { d ->
             val marks = listOfNotNull(d.avgHr?.let { it.toFloat() to c.onRoseContainer }, d.restingHr?.let { it.toFloat() to c.primary })
             if (d.minHr != null && d.maxHr != null) {
-                ChartBar(d.date, d.minHr.toFloat(), d.maxHr.toFloat(), c.roseContainer, marks)
+                ChartBar(d.date, d.minHr.toFloat(), d.maxHr.toFloat(), c.roseContainer, marks, tip = stringResource(R.string.today_range, d.minHr, d.maxHr))
             } else {
-                ChartBar(d.date, null, null, c.roseContainer, marks)
+                ChartBar(d.date, null, null, c.roseContainer, marks, tip = d.avgHr?.let { stringResource(R.string.today_bpm_value, it) })
             }
         }
         DetailCard {
@@ -227,7 +225,9 @@ internal fun LazyListScope.stressPeriod(x: PeriodContext) {
     }
     item(key = "chart") {
         val c = Omb.colors
-        val bars = x.days.map { d -> ChartBar(d.date, null, d.avgStress?.toFloat(), d.avgStress?.let { StressBand.of(it).color() } ?: c.primary) }
+        val bars = x.days.map { d ->
+            ChartBar(d.date, null, d.avgStress?.toFloat(), d.avgStress?.let { StressBand.of(it).color() } ?: c.primary, tip = d.avgStress?.let { "$it · " + stressLevel(it) })
+        }
         DetailCard {
             CardHeader(stringResource(R.string.today_each_day), stringResource(R.string.today_avg_a_day))
             PeriodChart(bars, 0f, 100f, if (x.month) 120.dp else 140.dp, stringResource(R.string.today_stress_per_day), x)
@@ -281,7 +281,10 @@ internal fun LazyListScope.spo2Period(x: PeriodContext) {
         val c = Omb.colors
         val floor = minOf(85, (counted.mapNotNull { it.minSpo2 ?: it.avgSpo2 }.minOrNull() ?: 85) - 2).toFloat()
         val bars = x.days.map { d ->
-            ChartBar(d.date, null, d.avgSpo2?.toFloat(), c.primary, listOfNotNull(d.minSpo2?.let { it.toFloat() to c.onRoseContainer }))
+            ChartBar(
+                d.date, null, d.avgSpo2?.toFloat(), c.primary, listOfNotNull(d.minSpo2?.let { it.toFloat() to c.onRoseContainer }),
+                tip = d.avgSpo2?.let { stringResource(R.string.today_percent, it) },
+            )
         }
         DetailCard {
             CardHeader(stringResource(R.string.today_each_day), stringResource(R.string.today_percent_scale, floor.toInt()))
@@ -332,7 +335,7 @@ internal fun LazyListScope.caloriesPeriod(x: PeriodContext) {
         val top = maxOf(counted.maxOf { it.activeKcal ?: 0 }, goal).toFloat()
         val bars = x.days.map { d ->
             val v = d.activeKcal?.takeIf { it > 0 }
-            ChartBar(d.date, null, v?.toFloat(), if ((v ?: 0) >= goal) c.primary else c.primary.copy(alpha = 0.35f))
+            ChartBar(d.date, null, v?.toFloat(), if ((v ?: 0) >= goal) c.primary else c.primary.copy(alpha = 0.35f), tip = d.activeKcal?.let { stringResource(R.string.today_kcal, formatInt(it)) })
         }
         DetailCard {
             CardHeader(stringResource(R.string.today_each_day), stringResource(R.string.today_goal_kcal, formatInt(goal)))
@@ -396,11 +399,20 @@ private fun shortDay(date: LocalDate): String = DateTimeFormatter.ofPattern("EEE
  * One day of a period chart: a bar from [from] (or the chart's floor) up to [to], or a flat stub
  * when [to] is null, plus dots at [marks] (value, colour).
  */
-internal class ChartBar(val date: LocalDate, val from: Float?, val to: Float?, val color: Color, val marks: List<Pair<Float, Color>> = emptyList())
+internal class ChartBar(
+    val date: LocalDate,
+    val from: Float?,
+    val to: Float?,
+    val color: Color,
+    val marks: List<Pair<Float, Color>> = emptyList(),
+    /** What the day's bar says when touched ("8,412 steps"); null when the day has nothing. */
+    val tip: String? = null,
+)
 
 /**
  * A bar per day of a week or month between [lo] and [hi], with an optional dashed [goal] line.
- * Week bars are labelled by weekday, month bars every seventh day. Tapping a bar opens that day.
+ * Week bars are labelled by weekday, month bars every seventh day. Touching a bar shows its day
+ * and [ChartBar.tip]; tapping the bar again opens that day.
  */
 @Composable
 private fun PeriodChart(
@@ -418,42 +430,15 @@ private fun PeriodChart(
     val gapDp = if (month) 3.dp else 8.dp
     val stub = c.textSecondary.copy(alpha = 0.2f)
     val range = (hi - lo).coerceAtLeast(1f)
-    val tap by rememberUpdatedState(bars to x)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Canvas(
-            Modifier
-                .fillMaxWidth()
-                .height(height)
-                .semantics { contentDescription = description }
-                .pointerInput(Unit) {
-                    detectTapGestures { o ->
-                        val (list, ctx) = tap
-                        val i = (o.x / (size.width.toFloat() / list.size)).toInt().coerceIn(0, list.lastIndex)
-                        if (!list[i].date.isAfter(ctx.today)) ctx.openDay(list[i].date)
-                    }
-                },
-        ) {
-            val gap = gapDp.toPx()
-            val w = (size.width - gap * (bars.size - 1)) / bars.size
-            val radius = min(w / 2, (if (month) 4.dp else 10.dp).toPx())
-            fun y(v: Float) = size.height * (1 - ((v - lo) / range).coerceIn(0f, 1f))
-            if (goal != null && goalColor != null) {
-                val gy = y(goal)
-                drawLine(goalColor, Offset(0f, gy), Offset(size.width, gy), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
-            }
-            bars.forEachIndexed { i, b ->
-                val left = i * (w + gap)
-                if (b.to == null) {
-                    val h = 6.dp.toPx()
-                    drawRoundRect(stub, Offset(left, size.height - h), Size(w, h), CornerRadius(min(h, w) / 2))
-                } else {
-                    val bottom = b.from?.let { y(it) } ?: size.height
-                    val top = min(y(b.to), bottom - 4.dp.toPx())
-                    drawRoundRect(b.color, Offset(left, top), Size(w, bottom - top), CornerRadius(radius))
-                }
-                val dot = min(w / 2, 4.dp.toPx())
-                b.marks.forEach { (v, color) -> drawCircle(color, dot, Offset(left + w / 2, y(v))) }
-            }
+        ChartScrub(
+            slots = bars.size,
+            // The arrow says a second tap opens the day.
+            tip = { i -> bars.getOrNull(i)?.let { b -> b.tip?.let { stringResource(R.string.today_sub, shortDay(b.date), "$it ›") } } },
+            modifier = Modifier.fillMaxWidth(),
+            onOpen = { i -> bars.getOrNull(i)?.takeIf { !it.date.isAfter(x.today) }?.let { x.openDay(it.date) } },
+        ) { picked ->
+            PeriodBars(bars, lo, range, height, description, month, gapDp, stub, goal, goalColor, picked)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gapDp)) {
             bars.forEach { b ->
@@ -473,6 +458,45 @@ private fun PeriodChart(
                     modifier = Modifier.weight(1f).wrapContentWidth(unbounded = true),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun PeriodBars(
+    bars: List<ChartBar>,
+    lo: Float,
+    range: Float,
+    height: Dp,
+    description: String,
+    month: Boolean,
+    gapDp: Dp,
+    stub: Color,
+    goal: Float?,
+    goalColor: Color?,
+    picked: Int?,
+) {
+    Canvas(Modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
+        val gap = gapDp.toPx()
+        val w = (size.width - gap * (bars.size - 1)) / bars.size
+        val radius = min(w / 2, (if (month) 4.dp else 10.dp).toPx())
+        fun y(v: Float) = size.height * (1 - ((v - lo) / range).coerceIn(0f, 1f))
+        if (goal != null && goalColor != null) {
+            val gy = y(goal)
+            drawLine(goalColor, Offset(0f, gy), Offset(size.width, gy), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+        }
+        bars.forEachIndexed { i, b ->
+            val left = i * (w + gap)
+            if (b.to == null) {
+                val h = 6.dp.toPx()
+                drawRoundRect(stub, Offset(left, size.height - h), Size(w, h), CornerRadius(min(h, w) / 2))
+            } else {
+                val bottom = b.from?.let { y(it) } ?: size.height
+                val top = min(y(b.to), bottom - 4.dp.toPx())
+                drawRoundRect(b.color.dimmedUnless(i == picked, picked != null), Offset(left, top), Size(w, bottom - top), CornerRadius(radius))
+            }
+            val dot = min(w / 2, 4.dp.toPx())
+            b.marks.forEach { (v, color) -> drawCircle(color, dot, Offset(left + w / 2, y(v))) }
         }
     }
 }

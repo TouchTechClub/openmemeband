@@ -19,6 +19,7 @@ import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
 import club.touchtech.openmemeband.starNudge
+import club.touchtech.openmemeband.ui.health.DayCache
 import club.touchtech.openmemeband.ui.health.SleepNight
 import java.time.Instant
 import java.time.LocalDate
@@ -28,6 +29,7 @@ import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +38,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** What the Today screen and the metric details need beyond [club.touchtech.openmemeband.ui.health.DayData]. */
 data class DayExtras(
@@ -101,9 +104,21 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val extras: StateFlow<DayExtras?> = combine(store.changes, shownDay) { _, d -> loadExtras(d) }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    private val extrasByDay = DayCache(store.changes, ::loadExtras)
+
+    /** What's already known about [date]'s extras, to show before [extras] has loaded them afresh. */
+    fun cachedExtras(date: LocalDate): DayExtras? = extrasByDay.cached(date)
+
+    /** One day's extras for a pager page, reloaded when the store changes. */
+    fun extras(date: LocalDate): Flow<DayExtras> = extrasByDay.flow(date)
+
+    /** Reads the days next to [date] ahead of time, so stepping to one shows it without a wait. */
+    fun warmAround(date: LocalDate) {
+        val today = LocalDate.now()
+        viewModelScope.launch {
+            listOf(date.minusDays(1), date.plusDays(1), date.minusDays(2)).filter { !it.isAfter(today) }.forEach { extrasByDay.warm(it) }
+        }
+    }
 
     /** The target for [kind]: the daily goal if set, else the band profile's, else the default. */
     fun target(kind: GoalKind): Int {

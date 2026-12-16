@@ -69,12 +69,14 @@ import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.protocol.activity.SleepDays
 import club.touchtech.openmemeband.protocol.activity.SleepStage
+import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.InfoButton
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbTopBar
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.Segmented
 import club.touchtech.openmemeband.ui.components.corners
+import club.touchtech.openmemeband.ui.components.dimmedUnless
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.health.SleepNight
@@ -91,6 +93,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 /**
@@ -145,6 +148,10 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
             val scope = rememberCoroutineScope()
             val currentIdx = pager.currentPage.coerceIn(0, allDays.lastIndex)
             val currentDay = allDays[currentIdx]
+            // Read the nights either side ahead, so stepping to one shows its stages without a wait.
+            LaunchedEffect(allDays, currentIdx) {
+                listOf(currentIdx - 1, currentIdx + 1).forEach { i -> allDays.getOrNull(i)?.let { sleepVm.loadDay(it) } }
+            }
             val subtitle = sleepDaySubtitle(currentDay.main, isLatest = currentIdx == allDays.lastIndex)
 
             OmbTopBar(
@@ -169,7 +176,7 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                 verticalAlignment = Alignment.Top,
             ) { page ->
                 val day = allDays[page]
-                val loaded by produceState<LoadedSleepDay?>(null, day) { value = sleepVm.loadDay(day) }
+                val loaded by produceState(sleepVm.cachedDay(day), day) { value = sleepVm.loadDay(day) }
                 val mainNight = loaded?.main ?: SleepNight(day.main, emptyList(), null)
                 val extras = loaded?.extras ?: day.extras.map { SleepNight(it, emptyList(), null) }
                 SleepPage(rememberLazyListState()) {
@@ -518,16 +525,48 @@ private fun StageTimeline(n: SleepNight) {
                 }
             }
             val grid = c.textSecondary.copy(alpha = 0.15f)
-            Canvas(Modifier.weight(1f).height(104.dp)) {
-                val unit = size.height / 104f
-                val span = (s.end - s.start).toFloat()
-                for (i in 0 until 4) drawRect(grid, Offset(0f, (12 + 26 * i) * unit), Size(size.width, unit))
-                n.stages.forEach { st ->
-                    val x0 = size.width * ((st.start - s.start).coerceAtLeast(0) / span)
-                    val x1 = size.width * ((st.end - s.start).coerceAtMost(s.end - s.start) / span)
-                    val w = maxOf(x1 - x0 - 1.dp.toPx(), 3.dp.toPx())
-                    val y = (3 + 26 * lane(st.stage)) * unit
-                    drawRoundRect(colorOf(st.stage), Offset(x0, y), Size(w, 20 * unit), CornerRadius(5.dp.toPx()))
+            val span = (s.end - s.start).toFloat()
+
+            // Where a stage sits across the night, 0..1.
+            fun at(time: Long) = ((time - s.start) / span).coerceIn(0f, 1f)
+            ChartScrub(
+                slots = n.stages.size,
+                tip = { i ->
+                    n.stages.getOrNull(i)?.let { st ->
+                        val name = when (st.stage) {
+                            SleepStage.OUT_OF_BED -> SleepStage.AWAKE
+                            SleepStage.SLEEPING -> SleepStage.LIGHT
+                            else -> st.stage
+                        }
+                        stringResource(
+                            R.string.sleep_stage_tip,
+                            stringResource(looks.getValue(name).label),
+                            clock(st.start, locale),
+                            clock(st.end, locale),
+                            hm(((st.end - st.start) / 60).toInt().coerceAtLeast(1)),
+                        )
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                center = { i -> n.stages.getOrNull(i)?.let { (at(it.start) + at(it.end)) / 2 } ?: 0f },
+                // The stage under the finger; between two, the nearer one.
+                slotAt = { f ->
+                    val time = s.start + (f * span).toLong()
+                    n.stages.indexOfFirst { time >= it.start && time < it.end }.takeIf { it >= 0 }
+                        ?: n.stages.indices.minByOrNull { minOf(abs(n.stages[it].start - time), abs(n.stages[it].end - time)) }
+                        ?: 0
+                },
+            ) { picked ->
+                Canvas(Modifier.fillMaxWidth().height(104.dp)) {
+                    val unit = size.height / 104f
+                    for (i in 0 until 4) drawRect(grid, Offset(0f, (12 + 26 * i) * unit), Size(size.width, unit))
+                    n.stages.forEachIndexed { i, st ->
+                        val x0 = size.width * at(st.start)
+                        val x1 = size.width * at(st.end)
+                        val w = maxOf(x1 - x0 - 1.dp.toPx(), 3.dp.toPx())
+                        val y = (3 + 26 * lane(st.stage)) * unit
+                        drawRoundRect(colorOf(st.stage).dimmedUnless(i == picked, picked != null), Offset(x0, y), Size(w, 20 * unit), CornerRadius(5.dp.toPx()))
+                    }
                 }
             }
         }

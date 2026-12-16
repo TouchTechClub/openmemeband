@@ -4,13 +4,13 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import club.touchtech.openmemeband.ui.health.DayData
+import club.touchtech.openmemeband.ui.health.HealthViewModel
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -43,10 +43,32 @@ fun SyncDayPager(pager: PagerState, day: LocalDate, today: LocalDate, onDay: (Lo
     }
 }
 
-/** The last non-null [value] this page saw, so a page sliding out keeps its content. */
+/**
+ * One day's data for a pager page: what was loaded before shows at once (a day you've been on, or
+ * one read ahead), then the page follows the store.
+ */
 @Composable
-fun <T : Any> kept(value: T?): T? {
-    var last by remember { mutableStateOf(value) }
-    if (value != null && value != last) SideEffect { last = value }
-    return value ?: last
+fun dayDataOf(health: HealthViewModel, date: LocalDate): DayData? {
+    val flow = remember(health, date) { health.dayData(date) }
+    val initial = remember(health, date) { health.cachedDay(date) }
+    val data by flow.collectAsStateWithLifecycle(initial)
+    return data
+}
+
+/** The same for a day's extras (sleep, workouts, the week's bars, readiness). */
+@Composable
+fun dayExtrasOf(vm: TodayViewModel, date: LocalDate): DayExtras? {
+    val flow = remember(vm, date) { vm.extras(date) }
+    val initial = remember(vm, date) { vm.cachedExtras(date) }
+    val extras by flow.collectAsStateWithLifecycle(initial)
+    return extras
+}
+
+/** Reads the days either side of [day] ahead, so a swipe or an arrow lands on a page that is already filled in. */
+@Composable
+fun WarmNeighbourDays(health: HealthViewModel, vm: TodayViewModel, day: LocalDate) {
+    LaunchedEffect(health, vm, day) {
+        health.warmAround(day)
+        vm.warmAround(day)
+    }
 }

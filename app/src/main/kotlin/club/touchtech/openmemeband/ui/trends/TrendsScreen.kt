@@ -63,6 +63,7 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.health.NightScore
+import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.Segmented
 import club.touchtech.openmemeband.ui.components.TabHeader
@@ -424,7 +425,8 @@ private fun NightlyChart(t: Trends, goalHours: Int) {
                 scale = { it / scaleMin },
                 color = { if (it >= goalMin) c.primary else dim },
                 stub = on.copy(alpha = 0.15f),
-            )
+                tapToPick = false,
+            ) { i -> dayTip(t, i, t.days.getOrNull(i)?.sleepMin?.let { hm(it) }) }
             AxisLabels(t, week, locale, labelStyle, on, gap = 10.dp)
         }
         Canvas(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(end = 28.dp, bottom = 20.dp + goalH).height(2.dp)) {
@@ -507,7 +509,8 @@ private fun StepsTile(t: Trends, goal: Int, modifier: Modifier, onClick: () -> U
             scale = { it / max },
             color = { if (it >= goal) on else on.copy(alpha = 0.4f) },
             stub = on.copy(alpha = 0.15f),
-        )
+            tapToPick = false,
+        ) { i -> dayTip(t, i, t.days.getOrNull(i)?.steps?.let { numbers.format(it) }) }
         val total = t.total { it.steps }
         if (total != null) {
             val km = t.total { it.distanceM }?.let { stringResource(R.string.trends_km, String.format(locale, "%.1f", it / 1000.0)) }
@@ -534,7 +537,15 @@ private fun RestingTile(t: Trends, previous: Int?, modifier: Modifier, onClick: 
             Text(avg?.toString() ?: stringResource(R.string.trends_none), style = tileFigure, color = on, modifier = Modifier.alignByBaseline())
             if (avg != null) Text(stringResource(R.string.trends_bpm), style = Omb.text.chip.copy(fontWeight = FontWeight.Bold), color = on, modifier = Modifier.alignByBaseline())
         }
-        Sparkline(t.days.map { it.restingHr }, on, Modifier.fillMaxWidth().height(56.dp))
+        val resting = t.days.map { it.restingHr }
+        ChartScrub(
+            slots = resting.size,
+            tip = { i -> dayTip(t, i, resting.getOrNull(i)?.let { stringResource(R.string.today_bpm_value, it) }) },
+            modifier = Modifier.fillMaxWidth(),
+            center = { i -> if (resting.size <= 1) 0.5f else i / (resting.size - 1f) },
+            tapToPick = false,
+            guide = on.copy(alpha = 0.35f),
+        ) { Sparkline(resting, on, Modifier.fillMaxWidth().height(56.dp)) }
         val lowest = t.days.filter { it.restingHr != null }.minByOrNull { it.restingHr!! }
         if (lowest == null || avg == null) {
             TileMeta(stringResource(R.string.trends_no_data), on, end = true)
@@ -596,7 +607,8 @@ private fun StressTile(t: Trends, modifier: Modifier, onClick: () -> Unit) {
             scale = { it / max },
             color = { on.copy(alpha = 0.7f) },
             stub = on.copy(alpha = 0.15f),
-        )
+            tapToPick = false,
+        ) { i -> dayTip(t, i, t.days.getOrNull(i)?.avgStress?.toString()) }
         Spacer(Modifier.weight(1f))
         val highest = t.days.filter { it.avgStress != null }.maxByOrNull { it.avgStress!! }
         TileMeta(highest?.let { stringResource(R.string.trends_highest_on, dayName(it, t.range, locale)) } ?: stringResource(R.string.trends_no_data), on)
@@ -622,7 +634,8 @@ private fun Spo2Tile(t: Trends, modifier: Modifier, onClick: () -> Unit) {
             color = { c.primary },
             stub = c.primary.copy(alpha = 0.15f),
             barWidth = if (week) 12.dp else null,
-        )
+            tapToPick = false,
+        ) { i -> dayTip(t, i, values.getOrNull(i)?.let { stringResource(R.string.trends_percent, it) }) }
         Spacer(Modifier.weight(1f))
         val text = when {
             present.isEmpty() -> stringResource(R.string.trends_no_data)

@@ -13,12 +13,11 @@ import club.touchtech.openmemeband.protocol.activity.ManualKind
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -73,9 +72,21 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
     private val _toast = MutableStateFlow<String?>(null)
     val toast: StateFlow<String?> = _toast.asStateFlow()
 
-    val dayData: StateFlow<DayData?> = combine(store.changes, _day) { _, d -> load(d) }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    private val days = DayCache(store.changes, ::load)
+
+    /** What's already known about [date], to show before [dayData] has loaded it afresh. */
+    fun cachedDay(date: LocalDate): DayData? = days.cached(date)
+
+    /** One day's data for a pager page, reloaded when the store changes. */
+    fun dayData(date: LocalDate): Flow<DayData> = days.flow(date)
+
+    /** Reads the days next to [date] ahead of time, so stepping to one shows it without a wait. */
+    fun warmAround(date: LocalDate) {
+        val today = LocalDate.now()
+        viewModelScope.launch {
+            listOf(date.minusDays(1), date.plusDays(1), date.minusDays(2)).filter { !it.isAfter(today) }.forEach { days.warm(it) }
+        }
+    }
 
     val nights: StateFlow<List<SleepNight>?> = store.changes.map {
         val now = System.currentTimeMillis() / 1000

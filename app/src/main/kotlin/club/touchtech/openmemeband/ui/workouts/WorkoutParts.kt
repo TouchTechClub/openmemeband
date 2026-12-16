@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -45,6 +46,7 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.theme.Bricolage
 import club.touchtech.openmemeband.ui.theme.Omb
 import java.text.NumberFormat
@@ -55,6 +57,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.cos
+import kotlin.math.roundToInt
 
 // ---------------------------------------------------------------- Types
 
@@ -217,7 +220,7 @@ internal fun workoutStats(w: HealthStore.Workout, order: List<Stat>): List<Pair<
 /**
  * Heart rate over the workout: an area under a line, scaled to the workout's own range. With
  * [zoneThresholds] (the bpm where each zone above the lowest starts) the line takes [zoneColors]
- * by zone.
+ * by zone. Touch it for the heart rate at a moment.
  */
 @Composable
 internal fun HeartChart(
@@ -231,42 +234,58 @@ internal fun HeartChart(
     zoneColors: List<Color>? = null,
 ) {
     val data = remember(points) { downsample(points, 120) }
-    Canvas(modifier.height(height).semantics { contentDescription = description }) {
-        if (data.size < 2) return@Canvas
-        val x0 = data.first().first
-        val x1 = data.last().first.coerceAtLeast(x0 + 1)
-        val min = data.minOf { it.second }.toFloat()
-        val max = data.maxOf { it.second }.toFloat()
-        val span = (max - min).coerceAtLeast(10f)
-        val lo = min - span * 0.15f
-        val hi = max + span * 0.1f
-        val stroke = 2.5.dp.toPx()
-        fun x(t: Long) = size.width * (t - x0) / (x1 - x0).toFloat()
-        fun y(v: Float) = stroke / 2 + (size.height - stroke) * (1 - (v - lo) / (hi - lo))
-        val linePath = Path()
-        data.forEachIndexed { i, (t, v) -> if (i == 0) linePath.moveTo(x(t), y(v)) else linePath.lineTo(x(t), y(v)) }
-        val area = Path().apply {
-            addPath(linePath)
-            lineTo(size.width, size.height)
-            lineTo(0f, size.height)
-            close()
-        }
-        drawPath(area, fill)
-        val brush = if (zoneThresholds != null && zoneColors != null && zoneColors.size == zoneThresholds.size + 1) {
-            // Hard colour bands: each threshold's y, top to bottom, ends one colour and starts the next.
-            val stops = mutableListOf<Pair<Float, Color>>()
-            stops += 0f to zoneColors.last()
-            for (i in zoneThresholds.indices.reversed()) {
-                val f = (y(zoneThresholds[i].toFloat()) / size.height).coerceIn(0f, 1f)
-                stops += f to zoneColors[i + 1]
-                stops += f to zoneColors[i]
+    val start = data.firstOrNull()?.first ?: 0L
+    val length = ((data.lastOrNull()?.first ?: 0L) - start).coerceAtLeast(1L)
+    ChartScrub(
+        slots = if (data.size < 2) 0 else data.size,
+        // Time into the workout and the heart rate there.
+        tip = { i ->
+            data.getOrNull(i)?.let { (t, v) ->
+                stringResource(R.string.workouts_value_level, clock((t - start).toInt()), stringResource(R.string.workouts_value_bpm, v.roundToInt()))
             }
-            stops += 1f to zoneColors.first()
-            Brush.verticalGradient(*stops.toTypedArray(), startY = 0f, endY = size.height)
-        } else {
-            SolidColor(line)
+        },
+        modifier = modifier,
+        center = { i -> data.getOrNull(i)?.let { (it.first - start) / length.toFloat() } ?: 0f },
+        guide = line.copy(alpha = 0.5f),
+    ) { picked ->
+        Canvas(Modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
+            if (data.size < 2) return@Canvas
+            val x0 = data.first().first
+            val x1 = x0 + length
+            val min = data.minOf { it.second }.toFloat()
+            val max = data.maxOf { it.second }.toFloat()
+            val span = (max - min).coerceAtLeast(10f)
+            val lo = min - span * 0.15f
+            val hi = max + span * 0.1f
+            val stroke = 2.5.dp.toPx()
+            fun x(t: Long) = size.width * (t - x0) / (x1 - x0).toFloat()
+            fun y(v: Float) = stroke / 2 + (size.height - stroke) * (1 - (v - lo) / (hi - lo))
+            val linePath = Path()
+            data.forEachIndexed { i, (t, v) -> if (i == 0) linePath.moveTo(x(t), y(v)) else linePath.lineTo(x(t), y(v)) }
+            val area = Path().apply {
+                addPath(linePath)
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
+            }
+            drawPath(area, fill)
+            val brush = if (zoneThresholds != null && zoneColors != null && zoneColors.size == zoneThresholds.size + 1) {
+                // Hard colour bands: each threshold's y, top to bottom, ends one colour and starts the next.
+                val stops = mutableListOf<Pair<Float, Color>>()
+                stops += 0f to zoneColors.last()
+                for (i in zoneThresholds.indices.reversed()) {
+                    val f = (y(zoneThresholds[i].toFloat()) / size.height).coerceIn(0f, 1f)
+                    stops += f to zoneColors[i + 1]
+                    stops += f to zoneColors[i]
+                }
+                stops += 1f to zoneColors.first()
+                Brush.verticalGradient(*stops.toTypedArray(), startY = 0f, endY = size.height)
+            } else {
+                SolidColor(line)
+            }
+            drawPath(linePath, brush, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            data.getOrNull(picked ?: -1)?.let { (t, v) -> drawCircle(line, 4.dp.toPx(), Offset(x(t), y(v))) }
         }
-        drawPath(linePath, brush, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 

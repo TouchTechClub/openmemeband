@@ -2,7 +2,6 @@ package club.touchtech.openmemeband.ui.trends
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,7 +27,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -40,10 +38,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.activity.SleepStage
+import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.dimmedUnless
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.theme.OmbType
 import club.touchtech.openmemeband.ui.today.CardHeader
@@ -267,38 +267,39 @@ private fun SleepPeriodBars(
     val stub = c.textSecondary.copy(alpha = 0.2f)
     val dim = c.primary.copy(alpha = if (c.isDark) 0.45f else 0.35f)
     val goalColor = c.textSecondary.copy(alpha = 0.7f)
-    val tap by rememberUpdatedState(days to onOpenDay)
+    val locale = uiLocale()
+    val shortDay = remember(locale) { DateTimeFormatter.ofPattern("EEE d", locale) }
+    fun opens(d: SleepPeriodDay) = !d.date.isAfter(today) && d.main != null
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Canvas(
-            Modifier
-                .fillMaxWidth()
-                .height(height)
-                .semantics { contentDescription = description }
-                .pointerInput(Unit) {
-                    detectTapGestures { o ->
-                        val (list, open) = tap
-                        val i = (o.x / (size.width.toFloat() / list.size)).toInt().coerceIn(0, list.lastIndex)
-                        val picked = list[i]
-                        if (!picked.date.isAfter(today) && picked.main != null) open(picked.date)
+        ChartScrub(
+            slots = days.size,
+            // Touch a night for its length; the arrow says a second tap opens it.
+            tip = { i ->
+                days.getOrNull(i)?.let { d ->
+                    d.asleepMin?.takeIf { it > 0 }?.let { stringResource(R.string.today_sub, shortDay.format(d.date), hm(it) + if (opens(d)) " ›" else "") }
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            onOpen = { i -> days.getOrNull(i)?.takeIf(::opens)?.let { onOpenDay(it.date) } },
+        ) { picked ->
+            Canvas(Modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
+                val gap = gapDp.toPx()
+                val w = (size.width - gap * (days.size - 1)) / days.size
+                val radius = min(w / 2, (if (month) 4.dp else 10.dp).toPx())
+                fun y(v: Float) = size.height * (1f - (v / maxMin).coerceIn(0f, 1f))
+                val gy = y(goalMin)
+                drawLine(goalColor, Offset(0f, gy), Offset(size.width, gy), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+                days.forEachIndexed { i, d ->
+                    val left = i * (w + gap)
+                    val v = d.asleepMin
+                    if (v == null || v <= 0) {
+                        val h = 6.dp.toPx()
+                        drawRoundRect(stub, Offset(left, size.height - h), Size(w, h), CornerRadius(min(h, w) / 2))
+                    } else {
+                        val top = min(y(v.toFloat()), size.height - 6.dp.toPx())
+                        val color = if (v >= goalMin) c.primary else dim
+                        drawRoundRect(color.dimmedUnless(i == picked, picked != null), Offset(left, top), Size(w, size.height - top), CornerRadius(radius))
                     }
-                },
-        ) {
-            val gap = gapDp.toPx()
-            val w = (size.width - gap * (days.size - 1)) / days.size
-            val radius = min(w / 2, (if (month) 4.dp else 10.dp).toPx())
-            fun y(v: Float) = size.height * (1f - (v / maxMin).coerceIn(0f, 1f))
-            val gy = y(goalMin)
-            drawLine(goalColor, Offset(0f, gy), Offset(size.width, gy), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
-            days.forEachIndexed { i, d ->
-                val left = i * (w + gap)
-                val v = d.asleepMin
-                if (v == null || v <= 0) {
-                    val h = 6.dp.toPx()
-                    drawRoundRect(stub, Offset(left, size.height - h), Size(w, h), CornerRadius(min(h, w) / 2))
-                } else {
-                    val top = min(y(v.toFloat()), size.height - 6.dp.toPx())
-                    val color = if (v >= goalMin) c.primary else dim
-                    drawRoundRect(color, Offset(left, top), Size(w, size.height - top), CornerRadius(radius))
                 }
             }
         }

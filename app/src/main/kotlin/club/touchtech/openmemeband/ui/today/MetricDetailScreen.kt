@@ -116,11 +116,10 @@ fun MetricDetailScreen(
     val link by vm.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
     val day by health.day.collectAsStateWithLifecycle()
-    val data by health.dayData.collectAsStateWithLifecycle()
     val live by health.live.collectAsStateWithLifecycle()
-    val extras by vm.extras.collectAsStateWithLifecycle()
     val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
     LaunchedEffect(day) { vm.setDay(day) }
+    WarmNeighbourDays(health, vm, day)
     var period by rememberSaveable { mutableStateOf(Period.DAY) }
     var editing by rememberSaveable { mutableStateOf(false) }
     val today = LocalDate.now()
@@ -179,8 +178,8 @@ fun MetricDetailScreen(
             HorizontalPager(pager, Modifier.fillMaxWidth().weight(1f), key = { it }, verticalAlignment = Alignment.Top) { page ->
                 val start = period.startAt(page, today, firstDay)
                 if (period == Period.DAY) {
-                    val d = kept(data?.takeIf { it.date == start })
-                    val ex = kept(extras?.takeIf { it.date == start })
+                    val d = dayDataOf(health, start)
+                    val ex = dayExtrasOf(vm, start)
                     DetailList {
                         if (d == null) return@DetailList
                         val isToday = start == today
@@ -295,7 +294,11 @@ private fun LazyListScope.stepsDetail(x: DetailContext) {
                     else -> Bar(v / max.toFloat(), c.onMintContainer.copy(alpha = 0.8f))
                 }
             }
-            ChartWithAxis(c.textSecondary) { Bars(bars, 120.dp, stringResource(R.string.h_steps_by_hour)) }
+            ChartWithAxis(c.textSecondary) {
+                Bars(bars, 120.dp, stringResource(R.string.h_steps_by_hour)) { h ->
+                    if (now != null && h > now) null else hourTip(clock, h, stepsText(d.hourlySteps[h]))
+                }
+            }
         }
     }
     item(key = "stats") {
@@ -316,6 +319,14 @@ private fun LazyListScope.stepsDetail(x: DetailContext) {
     }
     weekCard(x, GoalKind.STEPS) { it.steps }
 }
+
+/** "14:00 · 1,520 steps": what a touched hour of a day chart says. */
+@Composable
+private fun hourTip(clock: Clock, hour: Int, value: String): String = stringResource(R.string.today_sub, clock.hour(hour), value)
+
+/** "1,520 steps". */
+@Composable
+internal fun stepsText(steps: Int): String = formatInt(steps) + " " + stringResource(R.string.today_steps_lower)
 
 /** "8,412 of 10,000 steps": the big figure with its goal beside it. */
 @Composable
@@ -354,7 +365,9 @@ private fun LazyListScope.weekCard(x: DetailContext, kind: GoalKind, value: (Wee
                 description = stringResource(R.string.today_this_week),
                 goal = goal,
                 goalColor = if (steps) null else c.textSecondary.copy(alpha = 0.7f),
-            )
+            ) { bar ->
+                bar.value?.let { v -> stringResource(R.string.today_sub, dayName(bar.date), if (steps) stepsText(v) else stringResource(R.string.today_kcal, formatInt(v))) }
+            }
         }
     }
 }
@@ -453,7 +466,7 @@ private fun HeartDayCard(d: DayData) {
                     lo, hi, 140.dp, stringResource(R.string.h_heart_rate),
                     reference = d.restingHr?.toFloat(),
                     referenceColor = c.onRoseContainer.copy(alpha = 0.25f),
-                )
+                ) { second, bpm -> stringResource(R.string.today_sub, clock.ofDay(d.date, second), stringResource(R.string.today_bpm_value, bpm)) }
                 if (d.restingHr != null) {
                     val y = 140f * (1 - (d.restingHr - lo) / (hi - lo)) - 20f
                     Text(
@@ -636,7 +649,7 @@ private fun StressChartCard(d: DayData) {
                         listOf(LineSeries(d.stress, c.onSunContainer, width = 3.dp, fill = c.sunContainer.copy(alpha = 0.7f))),
                         0f, 100f, 140.dp, stringResource(R.string.h_stress),
                         grid = c.textSecondary.copy(alpha = 0.2f),
-                    )
+                    ) { second, value -> stringResource(R.string.today_sub, clock.ofDay(d.date, second), "$value · " + stressLevel(value)) }
                 }
             }
         }
@@ -796,7 +809,9 @@ private fun Spo2HoursCard(d: DayData, nowHour: Int?, sleepSpan: Pair<Int, Int>?)
         ChartWithAxis(c.textSecondary) {
             Box {
                 if (sleepSpan != null) SpanBehind(sleepSpan.first, sleepSpan.second, c.primaryContainer.copy(alpha = 0.6f), 124.dp)
-                Bars(bars, 124.dp, stringResource(R.string.today_spo2))
+                Bars(bars, 124.dp, stringResource(R.string.today_spo2)) { h ->
+                    hourly[h]?.takeIf { nowHour == null || h <= nowHour }?.let { hourTip(clock, h, stringResource(R.string.today_percent, it)) }
+                }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -906,7 +921,16 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
     }
     DetailCard {
         CardHeader(stringResource(R.string.today_through_day), note)
-        ChartWithAxis(c.textSecondary) { Bars(bars, 96.dp, stringResource(R.string.today_calories_by_hour)) }
+        ChartWithAxis(c.textSecondary) {
+            Bars(bars, 96.dp, stringResource(R.string.today_calories_by_hour)) { h ->
+                if (now != null && h > now) {
+                    null
+                } else {
+                    val kcal = stringResource(R.string.today_kcal, formatInt(ex.hourlyKcal[h]))
+                    hourTip(clock, h, workoutHours[h]?.let { stringResource(R.string.today_sub, kcal, Sports.of(it).name) } ?: kcal)
+                }
+            }
+        }
     }
 }
 

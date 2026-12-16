@@ -61,9 +61,12 @@ fun HealthTiles(d: DayData, extras: DayExtras?, live: RealtimeStats?, isToday: B
     }
 }
 
-/** The 24–28 dp round "open" button on a tile (surface at 60%). */
+/**
+ * The round "open" mark of a tile (surface at 60%). It always follows the tile's title, so it sits
+ * in the same place on every tile and stays out of the tiles' big rounded corners.
+ */
 @Composable
-fun TileChevron(tint: Color, size: Dp = 28.dp, icon: Dp = 20.dp, solid: Boolean = false) {
+fun TileChevron(tint: Color, size: Dp = 24.dp, icon: Dp = 18.dp, solid: Boolean = false) {
     Box(
         Modifier.size(size).clip(CircleShape).background(if (solid) Omb.colors.surface else Omb.colors.surface.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
@@ -107,7 +110,7 @@ private fun StepsTile(d: DayData, live: RealtimeStats?, isToday: Boolean, standi
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TileTitle(R.drawable.ic_directions_walk, stringResource(R.string.h_steps), c.onMintContainer)
-                    TileChevron(c.onMintContainer, size = 24.dp, icon = 18.dp)
+                    TileChevron(c.onMintContainer)
                 }
                 Text(steps?.let(::formatInt) ?: "—", style = OmbType.figureXL, color = c.onMintContainer)
             }
@@ -125,7 +128,13 @@ private fun StepsTile(d: DayData, live: RealtimeStats?, isToday: Boolean, standi
                 else -> Bar(v / max.toFloat(), c.onMintContainer)
             }
         }
-        ChartWithAxis(c.onMintContainer) { Bars(bars, 64.dp, stringResource(R.string.h_steps_by_hour)) }
+        val clock = rememberClock()
+        // Hold and slide to read an hour; a plain tap still opens the steps screen.
+        ChartWithAxis(c.onMintContainer) {
+            Bars(bars, 64.dp, stringResource(R.string.h_steps_by_hour), tapToPick = false) { h ->
+                if (now != null && h > now) null else stringResource(R.string.today_sub, clock.hour(h), stepsText(d.hourlySteps[h]))
+            }
+        }
     }
 }
 
@@ -139,9 +148,8 @@ private fun HeartTile(d: DayData, liveHr: Int?, isToday: Boolean, connected: Boo
     Tile(c.roseContainer, corners(32.dp, 32.dp, 64.dp, 32.dp), modifier, onClick = { navigator.push(Route.MetricDetail(Metric.HEART_RATE)) }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TileTitle(R.drawable.ic_favorite, stringResource(R.string.today_heart), c.onRoseContainer)
-            if (liveHr != null) Box(Modifier.size(8.dp).clip(CircleShape).background(c.onRoseContainer))
-            Spacer(Modifier.weight(1f))
             TileChevron(c.onRoseContainer)
+            if (liveHr != null) Box(Modifier.size(8.dp).clip(CircleShape).background(c.onRoseContainer))
         }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(value?.toString() ?: "—", style = OmbType.figureL, color = c.onRoseContainer)
@@ -179,10 +187,9 @@ private fun StressTile(d: DayData, modifier: Modifier) {
     val last = d.stress.lastOrNull()?.second
     val value = avg ?: last
     Tile(c.sunContainer, corners(32.dp, 32.dp, 32.dp, 64.dp), modifier, end = true, onClick = { navigator.push(Route.MetricDetail(Metric.STRESS)) }) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TileChevron(c.onSunContainer)
-            Spacer(Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
             TileTitle(R.drawable.ic_bolt, stringResource(R.string.h_stress), c.onSunContainer)
+            TileChevron(c.onSunContainer)
         }
         Text(value?.toString() ?: "—", style = OmbType.figureL, color = c.onSunContainer)
         Sparkline(d.stress, c.onSunContainer, stringResource(R.string.h_stress))
@@ -207,7 +214,6 @@ private fun SleepTile(night: club.touchtech.openmemeband.ui.health.SleepNight?, 
     Tile(c.primaryContainer, corners(32.dp, 64.dp, 32.dp, 32.dp), modifier, onClick = { navigator.push(Route.Sleep) }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TileTitle(R.drawable.ic_bedtime, stringResource(R.string.h_sleep), c.onPrimaryContainer)
-            Spacer(Modifier.weight(1f))
             TileChevron(c.onPrimaryContainer)
         }
         Text(
@@ -239,10 +245,9 @@ private fun Spo2Tile(d: DayData, modifier: Modifier) {
     val clock = rememberClock()
     val value = d.avgSpo2
     Tile(c.surfaceContainer, corners(64.dp, 32.dp, 32.dp, 32.dp), modifier, end = true, onClick = { navigator.push(Route.MetricDetail(Metric.SPO2)) }) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TileChevron(c.primary, solid = true)
-            Spacer(Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End)) {
             TileTitle(R.drawable.ic_water_drop, stringResource(R.string.today_spo2), c.primary, c.text)
+            TileChevron(c.primary, solid = true)
         }
         Text(value?.let { stringResource(R.string.today_percent, it) } ?: "—", style = OmbType.figureL, color = c.text)
         // The last ten hours with readings, as dots scaled 85–100 %.
