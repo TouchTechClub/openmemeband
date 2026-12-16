@@ -3,8 +3,9 @@ package club.touchtech.openmemeband.protocol.activity
 /**
  * Reconciles a day's per-minute activity sums, the band's daily summary, and live counters.
  *
- * Normally the band's daily summary and live counters are preferred for active calories because
- * per-minute `active_kcal` is rounded to an integer each minute (drifting high when summed). When
+ * Normally the band's daily summary is preferred for active calories because per-minute
+ * `active_kcal` is rounded to an integer each minute (only a rough sum), and the live stream's
+ * calorie field doesn't match the band's own figure (see [DailyActivity.withLive]). When
  * the band resets mid-day, its counters restart from zero while earlier minutes remain stored:
  *
  * 1. [mergeSummary] preserves pre-reset totals in the summary row by accumulating offsets across
@@ -191,6 +192,8 @@ public object DailyTotals {
     ): Boolean {
         if (stepsOffset <= 0 && kcalOffset <= 0) return false
         if (stepsBand == null || minuteSteps == null) return false
+        // A band at zero (the transient reconnect glitch itself, or a fresh real reset) covers nothing.
+        if (stepsBand <= 0 && (kcalBand ?: 0) <= 0) return false
         if (minuteSteps > stepsBand + maxOf(COVER_STEPS_SLACK, stepsOffset / 2)) return false
         if (kcalOffset <= 0) return true
         if (kcalBand == null) return false

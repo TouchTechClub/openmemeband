@@ -50,6 +50,8 @@ class ActivitySyncer(
     val status: StateFlow<Status> = _status.asStateFlow()
 
     private val inbox = Channel<Any>(Channel.UNLIMITED)
+
+    @Volatile
     private var job: Job? = null
     private var lastAuto = 0L
     private val ingest = HealthIngest(store)
@@ -70,6 +72,7 @@ class ActivitySyncer(
     }
 
     /** Syncs unless one ran within [minGapMillis]. Returns false when nothing was started. */
+    @Synchronized
     fun sync(background: Boolean, minGapMillis: Long = 0L): Boolean {
         if (!connection.isReady || job?.isActive == true) return false
         val now = System.currentTimeMillis()
@@ -79,6 +82,7 @@ class ActivitySyncer(
         return true
     }
 
+    @Synchronized
     fun onDisconnected() {
         job?.cancel()
         _status.update { it.copy(running = false, step = null) }

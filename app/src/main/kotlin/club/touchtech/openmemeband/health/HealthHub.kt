@@ -34,6 +34,8 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
 
     /** Latest 8/47 update while a screen is watching; null otherwise. */
     val live: StateFlow<RealtimeStats?> = _live.asStateFlow()
+
+    @Volatile
     private var liveWatchers = 0
     private var liveSync: Job? = null
 
@@ -83,10 +85,11 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
             connection.send(ActivitySync.realtime(true), "live stats on")
             // The live stream's calories don't match the band's own figure, so the screens show the synced
             // summary's; a small sync each minute keeps it in step with the band while someone is watching.
+            liveSync?.cancel()
             liveSync = scope.launch {
                 while (true) {
-                    delay(LIVE_SYNC_MS)
                     syncer.sync(background = true, minGapMillis = LIVE_SYNC_MS / 2)
+                    delay(LIVE_SYNC_MS)
                 }
             }
         }

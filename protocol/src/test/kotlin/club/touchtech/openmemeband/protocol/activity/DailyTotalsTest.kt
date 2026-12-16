@@ -348,4 +348,25 @@ class DailyTotalsTest {
         val resolved = DailyTotals.resolve(minuteSteps = 3_030, minuteKcal = 540, minuteKcalFloor = 420, summary = stored)
         assertEquals(500, resolved.activeKcal)
     }
+
+    @Test
+    fun stepslessWorkoutOffsetSurvivesALargerPostResetWorkout() {
+        // 30 steps / 300 kcal on a bike, real reset, then 40 steps / 450 kcal: minutes floor 650.
+        val stored = DailyTotals.SummaryCounters(
+            steps = 70, activeKcal = 750, stepsOffset = 30, stepsBand = 40, kcalOffset = 300, kcalBand = 450,
+        )
+        val resolved = DailyTotals.resolve(minuteSteps = 70, minuteKcal = 800, minuteKcalFloor = 650, summary = stored)
+        assertEquals(750, resolved.activeKcal)
+    }
+
+    @Test
+    fun bandAtZeroNeverCoversBankedOffsets() {
+        // Light morning (100 steps / 25 kcal, floor 0), then the band reads 0 / 0.
+        assertFalse(
+            DailyTotals.offsetsAreFalse(
+                stepsBand = 0, kcalBand = 0, stepsOffset = 100, kcalOffset = 25,
+                minuteSteps = 100, minuteKcal = 10, minuteKcalFloor = 0,
+            ),
+        )
+    }
 }
