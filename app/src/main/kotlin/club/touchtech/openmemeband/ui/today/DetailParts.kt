@@ -204,7 +204,7 @@ fun WeekBars(
     val top = (listOfNotNull(bars.mapNotNull { it.value }.maxOrNull(), goal.takeIf { goalColor != null }).maxOrNull() ?: 1).coerceAtLeast(1)
     val gap = 8.dp
     Column(Modifier.semantics(mergeDescendants = true) { contentDescription = description }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChartScrub(slots = bars.size, tip = { i -> bars.getOrNull(i)?.let { tip?.invoke(it) } }, modifier = Modifier.fillMaxWidth()) { picked ->
+        ChartScrub(slots = bars.size, tip = { i -> bars.getOrNull(i)?.let { tip?.invoke(it) } }, modifier = Modifier.fillMaxWidth(), mirrorInRtl = true) { picked ->
             Box(Modifier.fillMaxWidth().height(height)) {
                 Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Bottom) {
                     bars.forEachIndexed { i, b ->

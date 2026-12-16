@@ -142,7 +142,7 @@ internal fun DayBars(
     if (tip == null) {
         bars(modifier, null)
     } else {
-        ChartScrub(slots = values.size, tip = tip, modifier = modifier.then(width), tapToPick = tapToPick) { picked -> bars(Modifier, picked) }
+        ChartScrub(slots = values.size, tip = tip, modifier = modifier.then(width), tapToPick = tapToPick, mirrorInRtl = true) { picked -> bars(Modifier, picked) }
     }
 }
 

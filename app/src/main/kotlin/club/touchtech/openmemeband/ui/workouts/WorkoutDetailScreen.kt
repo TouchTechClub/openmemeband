@@ -210,6 +210,7 @@ private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: 
             modifier = Modifier.fillMaxWidth(),
             zoneThresholds = zones?.thresholds,
             zoneColors = colors,
+            workoutStart = w.start,
         )
         if (zones != null) ZoneRows(zones, colors, w.seconds())
     }

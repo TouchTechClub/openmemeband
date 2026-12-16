@@ -33,6 +33,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -165,15 +166,20 @@ private class ScreenSlide(start: PushedEntry?) {
             else -> 1f
         }
 
+    /** Where the screen stood when a back swipe took hold of it: not 0 if it was still coming in. */
+    private var swipeFrom = 0f
+
     /** A back swipe has begun on [top], uncovering [below]. */
     suspend fun startSwipe(top: PushedEntry?, below: PushedEntry?) {
+        // Caught while still sliding in over [below]: the swipe carries on from where it is.
+        swipeFrom = if (moving && to == top && from == below) 1f - progress.value else 0f
         from = top
         to = below
         moving = true
-        progress.snapTo(0f)
+        progress.snapTo(swipeFrom)
     }
 
-    suspend fun swipeTo(fraction: Float) = progress.snapTo(fraction.coerceIn(0f, 1f))
+    suspend fun swipeTo(fraction: Float) = progress.snapTo(swipeFrom + (1f - swipeFrom) * fraction.coerceIn(0f, 1f))
 
     /** Moves to [entry], the screen the navigator now has on top, from wherever things are. */
     suspend fun settle(entry: PushedEntry?) {
@@ -253,7 +259,8 @@ fun AppShell(startOnSetup: Boolean) {
             throw e
         }
     }
-    val swiping = backSwipe >= 0f
+    // Read through this, so the shell isn't recomposed for every step of the swipe.
+    val swiping by remember { derivedStateOf { backSwipe >= 0f } }
     LaunchedEffect(entry, swiping) {
         if (swiping) {
             // The screen follows the swipe, showing what Back would return to.
@@ -317,16 +324,17 @@ fun AppShell(startOnSetup: Boolean) {
                     }
                 }
             }
-            // Forget the saved state of screens that were popped, so reopening one starts fresh. Waits for
-            // the screen to finish sliding out: it saves its state once more as it goes.
+            // Forget the saved state of screens that were popped, so reopening one starts fresh. Waits
+            // until the slide has caught up with the stack and stopped, so the popped screen is gone
+            // (it saves its state once more as it goes) and one pushed again meanwhile is left alone.
             val live = navigator.stack.mapIndexed { i, r -> "route:${i + 1}:$r" }.toSet()
             val seen = remember { mutableSetOf<String>() }
-            val settled = !slide.moving
+            val settled = !slide.moving && slide.to == entry
             LaunchedEffect(live, settled) {
+                seen.addAll(live)
                 if (!settled) return@LaunchedEffect
                 (seen - live).forEach { saveable.removeState(it) }
-                seen.clear()
-                seen.addAll(live)
+                seen.retainAll(live)
             }
             ChartBackdrop(chartFocus)
             SnackbarHost(

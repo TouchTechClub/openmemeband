@@ -420,7 +420,7 @@ private fun ExpandedCard(
                     val max = w.maxHr ?: hr.maxOf { it.second }
                     Text(stringResource(R.string.workouts_hr_max, max), style = Omb.text.meta, color = fg)
                 }
-                HeartChart(hr, line = fg, fill = fg.copy(alpha = 0.12f), height = 56.dp, description = label, modifier = Modifier.fillMaxWidth())
+                HeartChart(hr, line = fg, fill = fg.copy(alpha = 0.12f), height = 56.dp, description = label, modifier = Modifier.fillMaxWidth(), workoutStart = w.start)
             }
         }
 

@@ -179,7 +179,14 @@ internal fun LazyListScope.heartPeriod(x: PeriodContext) {
             if (d.minHr != null && d.maxHr != null) {
                 ChartBar(d.date, d.minHr.toFloat(), d.maxHr.toFloat(), c.roseContainer, marks, tip = stringResource(R.string.today_range, d.minHr, d.maxHr))
             } else {
-                ChartBar(d.date, null, null, c.roseContainer, marks, tip = d.avgHr?.let { stringResource(R.string.today_bpm_value, it) })
+                ChartBar(
+                    d.date,
+                    null,
+                    null,
+                    c.roseContainer,
+                    marks,
+                    tip = d.avgHr?.let { stringResource(R.string.today_bpm_value, it) } ?: d.restingHr?.let { stringResource(R.string.today_resting_label, it) },
+                )
             }
         }
         DetailCard {
@@ -405,7 +412,7 @@ internal class ChartBar(
     val to: Float?,
     val color: Color,
     val marks: List<Pair<Float, Color>> = emptyList(),
-    /** What the day's bar says when touched ("8,412 steps"); null when the day has nothing. */
+    /** What the day's bar says when touched ("8,412 steps"); null when the day has nothing to show. */
     val tip: String? = null,
 )
 
@@ -434,7 +441,13 @@ private fun PeriodChart(
         ChartScrub(
             slots = bars.size,
             // The arrow says a second tap opens the day.
-            tip = { i -> bars.getOrNull(i)?.let { b -> b.tip?.let { stringResource(R.string.today_sub, shortDay(b.date), "$it ›") } } },
+            tip = { i ->
+                bars.getOrNull(i)?.let { b ->
+                    // A past day with nothing still says so, and can be opened like the rest.
+                    val says = b.tip ?: stringResource(R.string.today_nothing_recorded).takeIf { !b.date.isAfter(x.today) }
+                    says?.let { stringResource(R.string.today_sub, shortDay(b.date), "$it ›") }
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
             onOpen = { i -> bars.getOrNull(i)?.takeIf { !it.date.isAfter(x.today) }?.let { x.openDay(it.date) } },
         ) { picked ->

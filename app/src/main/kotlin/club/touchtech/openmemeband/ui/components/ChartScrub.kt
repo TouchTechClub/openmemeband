@@ -54,11 +54,13 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -82,8 +84,10 @@ private const val PICK_SHOWN_MS = 4_000L
  * screen. A tap on the slot already picked calls [onOpen], when there is one.
  *
  * [center] is where a slot sits across the chart, 0..1 (evenly spread by default); [slotAt] turns
- * a touch position, 0..1, into a slot (the nearest [center] by default). [guide] draws a vertical
- * line through the picked slot, for line charts.
+ * a touch position, 0..1, into a slot (the nearest [center] by default). Both count from the left,
+ * as a drawn chart does; [mirrorInRtl] is for charts laid out as a row, whose first slot is on the
+ * right in a right-to-left layout. [guide] draws a vertical line through the picked slot, for line
+ * charts.
  */
 @Composable
 fun ChartScrub(
@@ -93,6 +97,7 @@ fun ChartScrub(
     center: (Int) -> Float = { (it + 0.5f) / slots },
     slotAt: ((Float) -> Int)? = null,
     tapToPick: Boolean = true,
+    mirrorInRtl: Boolean = false,
     guide: Color? = null,
     onOpen: ((Int) -> Unit)? = null,
     content: @Composable (picked: Int?) -> Unit,
@@ -110,13 +115,17 @@ fun ChartScrub(
     DisposableEffect(focus) { onDispose { focus?.release(me) } }
     val centerNow by rememberUpdatedState(center)
     val slotAtNow by rememberUpdatedState(slotAt)
+    val mirrored by rememberUpdatedState(mirrorInRtl && LocalLayoutDirection.current == LayoutDirection.Rtl)
+
+    // Where a slot is across the chart as it is on screen, 0 at the left.
+    fun onScreen(slot: Int) = centerNow(slot).coerceIn(0f, 1f).let { if (mirrored) 1f - it else it }
     val openNow by rememberUpdatedState(onOpen)
 
     val asked = picked?.takeIf { it in 0 until slots }
     val text = asked?.let { tip(it) }
     // The slot on show; none while there's nothing to say about the one touched.
     val shown = asked.takeIf { text != null }
-    LaunchedEffect(asked, text) { if (asked != null && text == null && !holding) picked = null }
+    LaunchedEffect(asked, text, holding) { if (asked != null && text == null && !holding) picked = null }
     LaunchedEffect(picked, touches, holding) {
         if (picked != null && !holding) {
             delay(PICK_SHOWN_MS)
@@ -136,7 +145,7 @@ fun ChartScrub(
             .pointerInput(slots, tapToPick) {
                 if (slots <= 0) return@pointerInput
                 fun slot(x: Float): Int {
-                    val f = (x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    val f = (x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f).let { if (mirrored) 1f - it else it }
                     slotAtNow?.let { return it(f).coerceIn(0, slots - 1) }
                     return (0 until slots).minByOrNull { abs(centerNow(it) - f) } ?: 0
                 }
@@ -189,7 +198,7 @@ fun ChartScrub(
                 if (guide != null && shown != null) {
                     Modifier.drawWithContent {
                         drawContent()
-                        val x = size.width * centerNow(shown).coerceIn(0f, 1f)
+                        val x = size.width * onScreen(shown)
                         drawLine(guide, Offset(x, 0f), Offset(x, size.height), 1.5.dp.toPx())
                     }
                 } else {
@@ -199,7 +208,7 @@ fun ChartScrub(
     ) {
         content(shown)
         if (shown != null && text != null) {
-            val at = center(shown).coerceIn(0f, 1f)
+            val at = onScreen(shown)
             // Sits just above the chart, centred on the slot and kept inside the chart's width.
             Box(
                 Modifier.matchParentSize().layout { measurable, constraints ->
@@ -319,6 +328,11 @@ class ChartFocus {
         if (holder === who) holder = null
     }
 
+    /** Lets go of the last held card once the dim has faded out, so a screen long gone isn't kept. */
+    internal fun forget() {
+        if (holder == null) card = null
+    }
+
     /** [at] as it would be with the card not grown; the backdrop grows it again along with the card. */
     private fun atNormalSize(at: Rect): Rect {
         val scale = card?.scale ?: return at
@@ -348,7 +362,10 @@ fun Modifier.chartCard(shape: Shape): Modifier = composed {
     card.layer = LocalChartLayer.current
     DisposableEffect(focus) {
         focus.add(card)
-        onDispose { focus.remove(card) }
+        onDispose {
+            focus.remove(card)
+            card.at = null
+        }
     }
     val lift = animateFloatAsState(
         if (focus.lifted(card)) 1f else 0f,
@@ -370,7 +387,10 @@ fun Modifier.chartCard(shape: Shape): Modifier = composed {
 @Composable
 fun ChartBackdrop(focus: ChartFocus, modifier: Modifier = Modifier) {
     val dim by animateFloatAsState(if (focus.holder != null) 1f else 0f, tween(if (focus.holder != null) 150 else 220), label = "chartBackdrop")
-    if (dim == 0f) return
+    if (dim == 0f) {
+        SideEffect { focus.forget() }
+        return
+    }
     var origin by remember { mutableStateOf(Offset.Zero) }
     val shade = Color.Black.copy(alpha = if (Omb.colors.isDark) 0.62f else 0.45f)
     Canvas(

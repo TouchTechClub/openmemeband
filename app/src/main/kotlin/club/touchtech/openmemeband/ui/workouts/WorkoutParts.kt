@@ -220,7 +220,8 @@ internal fun workoutStats(w: HealthStore.Workout, order: List<Stat>): List<Pair<
 /**
  * Heart rate over the workout: an area under a line, scaled to the workout's own range. With
  * [zoneThresholds] (the bpm where each zone above the lowest starts) the line takes [zoneColors]
- * by zone. Touch it for the heart rate at a moment.
+ * by zone. Touch it for the heart rate at a moment, timed from [workoutStart] (unix seconds; the
+ * first reading if not given).
  */
 @Composable
 internal fun HeartChart(
@@ -232,16 +233,18 @@ internal fun HeartChart(
     modifier: Modifier = Modifier,
     zoneThresholds: List<Int>? = null,
     zoneColors: List<Color>? = null,
+    workoutStart: Long? = null,
 ) {
     val data = remember(points) { downsample(points, 120) }
     val start = data.firstOrNull()?.first ?: 0L
+    val zero = workoutStart ?: start
     val length = ((data.lastOrNull()?.first ?: 0L) - start).coerceAtLeast(1L)
     ChartScrub(
         slots = if (data.size < 2) 0 else data.size,
         // Time into the workout and the heart rate there.
         tip = { i ->
             data.getOrNull(i)?.let { (t, v) ->
-                stringResource(R.string.workouts_value_level, clock((t - start).toInt()), stringResource(R.string.workouts_value_bpm, v.roundToInt()))
+                stringResource(R.string.workouts_value_level, clock((t - zero).coerceAtLeast(0).toInt()), stringResource(R.string.workouts_value_bpm, v.roundToInt()))
             }
         },
         modifier = modifier,

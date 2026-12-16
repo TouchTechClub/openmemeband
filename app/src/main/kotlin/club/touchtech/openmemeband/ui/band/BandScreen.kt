@@ -293,7 +293,8 @@ private fun DeviceCard(
                     // The chip's line stays clear of the Settings button in the corner.
                     Box(Modifier.padding(end = 40.dp)) { StatusChip(mode, state) }
                     Text(name, style = Omb.text.cardTitle.copy(fontSize = 20.sp, lineHeight = 1.2.em), color = c.onPrimaryContainer)
-                    if (battery != null) {
+                    // Connected with no reading yet, the line is still there to ask for one.
+                    if (battery != null || link != null) {
                         val refreshLabel = stringResource(R.string.conn_refresh)
                         Row(
                             // While connected, the battery line is also how you ask the band for a fresh reading.
@@ -305,13 +306,13 @@ private fun DeviceCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Box(Modifier.width(64.dp).height(12.dp).clip(CircleShape).background(c.surface)) {
-                                Box(Modifier.fillMaxWidth(battery.coerceIn(0, 100) / 100f).fillMaxHeight().clip(CircleShape).background(c.primary))
+                                if (battery != null) Box(Modifier.fillMaxWidth(battery.coerceIn(0, 100) / 100f).fillMaxHeight().clip(CircleShape).background(c.primary))
                             }
                             val ago = if (link == null) lastSeen.batteryAt?.let { at ->
                                 DateUtils.getRelativeTimeSpanString(at, now.toInstant().toEpochMilli(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
                             } else null
                             Text(
-                                stringResource(R.string.conn_battery_value, battery) + (ago?.let { " · $it" } ?: ""),
+                                (battery?.let { stringResource(R.string.conn_battery_value, it) } ?: "– –") + (ago?.let { " · $it" } ?: ""),
                                 style = Omb.text.figureS.copy(fontSize = 15.sp, letterSpacing = 0.sp),
                                 color = c.onPrimaryContainer,
                                 maxLines = 1,

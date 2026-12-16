@@ -13,6 +13,7 @@ import club.touchtech.openmemeband.protocol.activity.ManualKind
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -83,10 +84,14 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
     /** Reads the days next to [date] ahead of time, so stepping to one shows it without a wait. */
     fun warmAround(date: LocalDate) {
         val today = LocalDate.now()
-        viewModelScope.launch {
+        // Only the latest day's neighbours matter; stepping on quickly drops the read-ahead before it.
+        warming?.cancel()
+        warming = viewModelScope.launch {
             listOf(date.minusDays(1), date.plusDays(1), date.minusDays(2)).filter { !it.isAfter(today) }.forEach { days.warm(it) }
         }
     }
+
+    private var warming: Job? = null
 
     val nights: StateFlow<List<SleepNight>?> = store.changes.map {
         val now = System.currentTimeMillis() / 1000

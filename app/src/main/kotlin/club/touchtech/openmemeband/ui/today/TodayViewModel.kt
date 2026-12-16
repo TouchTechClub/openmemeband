@@ -29,6 +29,7 @@ import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -115,10 +116,14 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
     /** Reads the days next to [date] ahead of time, so stepping to one shows it without a wait. */
     fun warmAround(date: LocalDate) {
         val today = LocalDate.now()
-        viewModelScope.launch {
+        // Only the latest day's neighbours matter; stepping on quickly drops the read-ahead before it.
+        warming?.cancel()
+        warming = viewModelScope.launch {
             listOf(date.minusDays(1), date.plusDays(1), date.minusDays(2)).filter { !it.isAfter(today) }.forEach { extrasByDay.warm(it) }
         }
     }
+
+    private var warming: Job? = null
 
     /** The target for [kind]: the daily goal if set, else the band profile's, else the default. */
     fun target(kind: GoalKind): Int {

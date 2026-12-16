@@ -177,7 +177,10 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                 verticalAlignment = Alignment.Top,
             ) { page ->
                 val day = allDays[page]
-                val loaded by produceState(sleepVm.cachedDay(day), day) { value = sleepVm.loadDay(day) }
+                // Read again after a sync even when the night itself is unchanged (its HRV may be new).
+                val version by sleepVm.version.collectAsStateWithLifecycle()
+                val known = remember(sleepVm, day, version) { sleepVm.cachedDay(day) }
+                val loaded by produceState(known, day, version) { value = sleepVm.loadDay(day) }
                 val mainNight = loaded?.main ?: SleepNight(day.main, emptyList(), null)
                 val extras = loaded?.extras ?: day.extras.map { SleepNight(it, emptyList(), null) }
                 SleepPage(rememberLazyListState()) {
@@ -534,14 +537,15 @@ private fun StageTimeline(n: SleepNight) {
                 slots = n.stages.size,
                 tip = { i ->
                     n.stages.getOrNull(i)?.let { st ->
+                        // Sleep the band didn't stage is drawn with light sleep but isn't called it.
                         val name = when (st.stage) {
-                            SleepStage.OUT_OF_BED -> SleepStage.AWAKE
-                            SleepStage.SLEEPING -> SleepStage.LIGHT
-                            else -> st.stage
+                            SleepStage.SLEEPING -> R.string.sleep_asleep
+                            SleepStage.OUT_OF_BED -> looks.getValue(SleepStage.AWAKE).label
+                            else -> looks.getValue(st.stage).label
                         }
                         stringResource(
                             R.string.sleep_stage_tip,
-                            stringResource(looks.getValue(name).label),
+                            stringResource(name),
                             clock(st.start, locale),
                             clock(st.end, locale),
                             hm(((st.end - st.start) / 60).toInt().coerceAtLeast(1)),
