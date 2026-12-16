@@ -3,22 +3,11 @@ package club.touchtech.openmemeband.ui
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.SeekableTransitionState
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,18 +31,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -83,6 +77,9 @@ import club.touchtech.openmemeband.ui.bandsettings.BandLayoutScreen
 import club.touchtech.openmemeband.ui.bandsettings.DisplayLockScreen
 import club.touchtech.openmemeband.ui.bandsettings.NavigationScreen
 import club.touchtech.openmemeband.ui.bandsettings.WeatherMusicScreen
+import club.touchtech.openmemeband.ui.components.ChartBackdrop
+import club.touchtech.openmemeband.ui.components.ChartFocus
+import club.touchtech.openmemeband.ui.components.LocalChartFocus
 import club.touchtech.openmemeband.ui.components.OmbSnackbar
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
@@ -104,7 +101,6 @@ import club.touchtech.openmemeband.ui.update.UpdateHost
 import club.touchtech.openmemeband.ui.workouts.WorkoutDetailScreen
 import club.touchtech.openmemeband.ui.workouts.WorkoutsTab
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.launch
 
 /** Shows a short message at the bottom of the app (the designs' snackbar). */
 val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("No snackbar host") }
@@ -117,8 +113,6 @@ private data class PushedEntry(val depth: Int, val route: Route)
 
 private const val PUSH_MS = 400
 private const val POP_MS = 350
-private const val TAB_OUT_MS = 90
-private const val TAB_IN_MS = 220
 
 /** How far the screen underneath shifts aside, as a share of the width. */
 private const val UNDER_SHIFT = 0.3f
@@ -126,10 +120,90 @@ private const val UNDER_SHIFT = 0.3f
 /** Material's emphasized easing: a quick start and a long, soft landing. */
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-private fun <T> pushSpec() = tween<T>(PUSH_MS, easing = Emphasized)
+/**
+ * Which pushed screens are drawn and how far the move between them has got. One number places
+ * everything, so a move cut short by the next one (Back, then straight into another screen) can't
+ * leave a screen half way.
+ */
+@Stable
+private class ScreenSlide(start: PushedEntry?) {
+    /** The screen on show, or the one being moved to. Null is the tabs. */
+    var to by mutableStateOf(start)
+        private set
 
-/** Back starts gently, so a back swipe moves the screen about as far as the finger went. */
-private fun <T> popSpec() = tween<T>(POP_MS, easing = FastOutSlowInEasing)
+    /** The screen being left, while [moving]. */
+    var from by mutableStateOf<PushedEntry?>(null)
+        private set
+
+    var moving by mutableStateOf(false)
+        private set
+
+    /** 0 with [from] in place, 1 with [to] in place. */
+    private val progress = Animatable(1f)
+
+    /** Going deeper (or swapping one screen for another), as against going back. */
+    private val forward get() = to.let { it != null && it.depth >= (from?.depth ?: 0) }
+
+    /** Where [entry] sits, in screen widths: 0 in place, 1 fully off at the end side. */
+    fun offsetOf(entry: PushedEntry): Float {
+        if (!moving) return 0f
+        val p = progress.value
+        return if (forward) {
+            if (entry == to) 1f - p else -UNDER_SHIFT * p
+        } else {
+            if (entry == from) p else -UNDER_SHIFT * (1f - p)
+        }
+    }
+
+    /** How covered the tabs are, 0..1. */
+    val covered: Float
+        get() = when {
+            !moving -> if (to != null) 1f else 0f
+            from == null -> progress.value
+            to == null -> 1f - progress.value
+            else -> 1f
+        }
+
+    /** A back swipe has begun on [top], uncovering [below]. */
+    suspend fun startSwipe(top: PushedEntry?, below: PushedEntry?) {
+        from = top
+        to = below
+        moving = true
+        progress.snapTo(0f)
+    }
+
+    suspend fun swipeTo(fraction: Float) = progress.snapTo(fraction.coerceIn(0f, 1f))
+
+    /** Moves to [entry], the screen the navigator now has on top, from wherever things are. */
+    suspend fun settle(entry: PushedEntry?) {
+        when {
+            // Already there, or on the way (a back swipe that went through).
+            entry == to -> if (!moving) return
+            // Turned around mid-move: a back swipe let go, or Back during a push.
+            moving && entry == from -> {
+                from = to
+                to = entry
+                progress.snapTo(1f - progress.value)
+            }
+            else -> {
+                from = to
+                to = entry
+                moving = true
+                progress.snapTo(0f)
+            }
+        }
+        val left = 1f - progress.value
+        val spec = when {
+            // Picked up part way: finish in the time that part would take, slowing to a stop.
+            left < 1f -> tween((POP_MS * left).toInt(), easing = LinearOutSlowInEasing)
+            forward -> tween(PUSH_MS, easing = Emphasized)
+            else -> tween<Float>(POP_MS, easing = FastOutSlowInEasing)
+        }
+        progress.animateTo(1f, spec)
+        moving = false
+        from = null
+    }
+}
 
 private val tabs = listOf(
     Triple(Tab.TODAY, R.string.tab_today, R.drawable.ic_nav_today),
@@ -164,8 +238,8 @@ fun AppShell(startOnSetup: Boolean) {
         }
     }
     val entry = navigator.top?.let { PushedEntry(navigator.stack.size, it) }
-    val pushed = remember { SeekableTransitionState(entry) }
-    val transition = rememberTransition(pushed, label = "pushed")
+    val slide = remember { ScreenSlide(entry) }
+    val chartFocus = remember { ChartFocus() }
     // How far a back swipe has got, 0..1; below zero while there is none.
     var backSwipe by remember { mutableFloatStateOf(-1f) }
     PredictiveBackHandler(enabled = navigator.stack.isNotEmpty()) { swipe ->
@@ -178,57 +252,43 @@ fun AppShell(startOnSetup: Boolean) {
             throw e
         }
     }
-    if (backSwipe >= 0f) {
-        // The screen follows the swipe, showing what Back would return to.
-        val below = navigator.stack.getOrNull(navigator.stack.lastIndex - 1)?.let { PushedEntry(navigator.stack.size - 1, it) }
-        LaunchedEffect(backSwipe, below) { pushed.seekTo(backSwipe.coerceIn(0f, 1f), below) }
-    } else {
-        LaunchedEffect(entry) {
-            if (pushed.currentState != entry) {
-                pushed.animateTo(entry)
-            } else if (pushed.targetState != entry || pushed.fraction > 0f) {
-                // A back swipe was let go: run it back to where it started.
-                val left = pushed.fraction
-                animate(left, 0f, animationSpec = tween((left * POP_MS).toInt(), easing = LinearEasing)) { value, _ ->
-                    launch { if (value > 0f) pushed.seekTo(value) else pushed.snapTo(entry) }
-                }
-            }
+    val swiping = backSwipe >= 0f
+    LaunchedEffect(entry, swiping) {
+        if (swiping) {
+            // The screen follows the swipe, showing what Back would return to.
+            val below = navigator.stack.getOrNull(navigator.stack.lastIndex - 1)?.let { PushedEntry(navigator.stack.size - 1, it) }
+            slide.startSwipe(entry, below)
+            snapshotFlow { backSwipe }.collect { if (it >= 0f) slide.swipeTo(it) }
+        } else {
+            slide.settle(entry)
         }
     }
 
-    CompositionLocalProvider(LocalNav provides navigator, LocalSnackbar provides snackbar, LocalFabCount provides fabs) {
+    CompositionLocalProvider(
+        LocalNav provides navigator,
+        LocalSnackbar provides snackbar,
+        LocalFabCount provides fabs,
+        LocalChartFocus provides chartFocus,
+    ) {
         Box(Modifier.fillMaxSize().background(Omb.colors.surface)) {
             val top = navigator.top
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-            // 1 while a pushed screen covers the tabs; the tabs shift aside a little as it comes in.
-            val covered by transition.animateFloat(
-                transitionSpec = { if (targetState != null) pushSpec() else popSpec() },
-                label = "covered",
-            ) { if (it == null) 0f else 1f }
-            // The tab stays composed under a pushed screen, so its scroll position survives Back.
-            Column(Modifier.fillMaxSize().graphicsLayer { translationX = size.width * UNDER_SHIFT * covered * if (rtl) 1f else -1f }) {
+            val dir = if (rtl) -1f else 1f
+            // The tab stays composed under a pushed screen, so its scroll position survives Back. It
+            // shifts aside a little as a screen comes in over it.
+            Column(Modifier.fillMaxSize().graphicsLayer { translationX = -dir * size.width * UNDER_SHIFT * slide.covered }) {
                 Box(Modifier.weight(1f)) {
                     if (navigator.setupRoot) {
                         SetupFlowScreen(asRoot = true)
                     } else {
-                        // Tabs fade through: the old one out quickly, then the new one in.
-                        AnimatedContent(
-                            targetState = navigator.tab,
-                            modifier = Modifier.fillMaxSize(),
-                            transitionSpec = {
-                                fadeIn(tween(TAB_IN_MS, delayMillis = TAB_OUT_MS, easing = LinearOutSlowInEasing)) togetherWith
-                                    fadeOut(tween(TAB_OUT_MS, easing = FastOutLinearInEasing))
-                            },
-                            label = "tab",
-                        ) { tab ->
-                            // Each tab keeps its saveable state (scroll position, expanded rows) when you switch away.
-                            saveable.SaveableStateProvider("tab:${tab.name}") {
-                                when (tab) {
-                                    Tab.TODAY -> TodayTab()
-                                    Tab.TRENDS -> TrendsTab()
-                                    Tab.WORKOUTS -> WorkoutsTab()
-                                    Tab.BAND -> BandTab()
-                                }
+                        // Each tab keeps its saveable state (scroll position, expanded rows) when you switch away.
+                        val tab = navigator.tab
+                        saveable.SaveableStateProvider("tab:${tab.name}") {
+                            when (tab) {
+                                Tab.TODAY -> TodayTab()
+                                Tab.TRENDS -> TrendsTab()
+                                Tab.WORKOUTS -> WorkoutsTab()
+                                Tab.BAND -> BandTab()
                             }
                         }
                     }
@@ -236,30 +296,21 @@ fun AppShell(startOnSetup: Boolean) {
                 if (!navigator.setupRoot) BottomBar(navigator.tab) { navigator.select(it) }
             }
             // Pushed screens slide in from the end over what they cover, which shifts aside a little;
-            // Back slides them out the way they came.
-            transition.AnimatedContent(
-                modifier = Modifier.fillMaxSize(),
-                transitionSpec = {
-                    val forward = (targetState?.depth ?: 0) > (initialState?.depth ?: 0)
-                    val dir = if (rtl) -1 else 1
-                    val moves = if (forward) {
-                        slideInHorizontally(pushSpec()) { dir * it } togetherWith
-                            slideOutHorizontally(pushSpec()) { -dir * (it * UNDER_SHIFT).toInt() }
-                    } else {
-                        slideInHorizontally(popSpec()) { -dir * (it * UNDER_SHIFT).toInt() } togetherWith
-                            slideOutHorizontally(popSpec()) { dir * it }
-                    }
-                    // The deeper screen is always the one on top.
-                    moves.apply { targetContentZIndex = (targetState?.depth ?: 0).toFloat() }
-                },
-            ) { shown ->
-                if (shown == null) {
-                    // Nothing pushed: an empty layer the size of the screen, so a screen leaving isn't cut off.
-                    Box(Modifier.fillMaxSize())
-                } else {
-                    // Keyed by stack position, so a screen you come back to keeps its scroll position.
-                    saveable.SaveableStateProvider("route:${shown.depth}:${shown.route}") {
-                        Box(Modifier.fillMaxSize().background(Omb.colors.surface)) { RouteScreen(shown.route) }
+            // Back slides them out the way they came. The deeper screen is always the one on top.
+            val layers = listOfNotNull(slide.from.takeIf { slide.moving }, slide.to).distinct().sortedBy { it.depth }
+            val surface = Omb.colors.surface
+            layers.forEach { shown ->
+                key(shown) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .graphicsLayer { translationX = dir * size.width * slide.offsetOf(shown) }
+                            .background(surface)
+                            // Touches on a screen's empty parts stop here, not on what it covers.
+                            .pointerInput(Unit) {},
+                    ) {
+                        // Keyed by stack position, so a screen you come back to keeps its scroll position.
+                        saveable.SaveableStateProvider("route:${shown.depth}:${shown.route}") { RouteScreen(shown.route) }
                     }
                 }
             }
@@ -267,13 +318,14 @@ fun AppShell(startOnSetup: Boolean) {
             // the screen to finish sliding out: it saves its state once more as it goes.
             val live = navigator.stack.mapIndexed { i, r -> "route:${i + 1}:$r" }.toSet()
             val seen = remember { mutableSetOf<String>() }
-            val settled = pushed.currentState == pushed.targetState
+            val settled = !slide.moving
             LaunchedEffect(live, settled) {
                 if (!settled) return@LaunchedEffect
                 (seen - live).forEach { saveable.removeState(it) }
                 seen.clear()
                 seen.addAll(live)
             }
+            ChartBackdrop(chartFocus)
             SnackbarHost(
                 snackbar,
                 Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(
