@@ -16,20 +16,39 @@ class DailyTotalsTest {
 
         val withLive = resolved.withLive(RealtimeStats(steps = 8_025, calories = 620, heartRate = 72, standingHours = 10))
         assertEquals(8_025, withLive.steps)
-        assertEquals(620, withLive.activeKcal)
+        assertEquals(618, withLive.activeKcal)
         assertFalse(withLive.activeKcalEstimated)
     }
 
     @Test
-    fun normalDayWithoutSummaryUsesLiveOverCoarseMinutes() {
+    fun normalDayWithoutSummaryKeepsMinuteEstimateOverLiveCalories() {
         val resolved = DailyTotals.resolve(minuteSteps = 8_000, minuteKcal = 734, minuteKcalFloor = 514, summary = null)
         assertEquals(734, resolved.activeKcal)
         assertTrue(resolved.activeKcalEstimated)
 
         val withLive = resolved.withLive(RealtimeStats(steps = 8_025, calories = 618, heartRate = null, standingHours = null))
         assertEquals(8_025, withLive.steps)
-        assertEquals(618, withLive.activeKcal)
+        assertEquals(734, withLive.activeKcal)
+        assertTrue(withLive.activeKcalEstimated)
+    }
+
+    @Test
+    fun liveCaloriesAboveTheBandsOwnFigureAreIgnored() {
+        // Band 10, 2026-12-16: summary and band face 453 kcal, live 8/47 stream 549 kcal at the same steps.
+        val summary = DailyTotals.SummaryCounters(steps = 3_833, activeKcal = 453, stepsBand = 3_833, kcalBand = 453)
+        val resolved = DailyTotals.resolve(minuteSteps = 3_833, minuteKcal = 452, minuteKcalFloor = 304, summary = summary)
+        val withLive = resolved.withLive(RealtimeStats(steps = 3_833, calories = 549, heartRate = 80, standingHours = 5))
+        assertEquals(453, withLive.activeKcal)
         assertFalse(withLive.activeKcalEstimated)
+        assertEquals(3_833, withLive.steps)
+    }
+
+    @Test
+    fun liveCaloriesStandInAsAnEstimateOnADayWithNoneStored() {
+        val withLive = DailyTotals.DailyActivity.EMPTY.withLive(RealtimeStats(steps = 40, calories = 3, heartRate = null, standingHours = null))
+        assertEquals(3, withLive.activeKcal)
+        assertTrue(withLive.activeKcalEstimated)
+        assertEquals(40, withLive.steps)
     }
 
     @Test
@@ -42,10 +61,10 @@ class DailyTotalsTest {
         assertEquals(468, resolved.activeKcal)
         assertTrue(resolved.activeKcalEstimated)
 
-        // Live stats from the reset watch must NOT drop calories back to 15, and should tick up by unsynced delta.
+        // Live stats from the reset watch must NOT drop calories back to 15; steps tick up by the unsynced delta.
         val withLive = resolved.withLive(RealtimeStats(steps = 220, calories = 17, heartRate = 75, standingHours = 1))
         assertEquals(5_220, withLive.steps)
-        assertEquals(470, withLive.activeKcal)
+        assertEquals(468, withLive.activeKcal)
     }
 
     @Test
@@ -118,7 +137,7 @@ class DailyTotalsTest {
 
         val live = resolved.withLive(RealtimeStats(steps = 640, calories = 55, heartRate = 80, standingHours = 2))
         assertEquals(5_640, live.steps)
-        assertEquals(475, live.activeKcal)
+        assertEquals(470, live.activeKcal)
 
         // A second reset on the same day accumulates again.
         val secondReset = DailyTotals.mergeSummary(summary, newSteps = 30, newKcal = 3)
@@ -137,7 +156,7 @@ class DailyTotalsTest {
         // Watch just reset and streamed live stats before the post-reset sync completes.
         val live = resolved.withLive(RealtimeStats(steps = 200, calories = 15, heartRate = 70, standingHours = 1))
         assertEquals(5_200, live.steps)
-        assertEquals(435, live.activeKcal)
+        assertEquals(420, live.activeKcal)
         assertFalse(live.activeKcalEstimated)
     }
 
@@ -200,9 +219,9 @@ class DailyTotalsTest {
         assertEquals(470, resolved.activeKcal)
         assertFalse(resolved.activeKcalEstimated)
 
-        // Live stats bring active calories right up to the band's 523 without inflating to 622.
+        // Calories stay on the synced summary (the next sync brings 523), never the inflated 622.
         val withLive = resolved.withLive(RealtimeStats(steps = 6_000, calories = 523, heartRate = 70, standingHours = 8))
-        assertEquals(523, withLive.activeKcal)
+        assertEquals(470, withLive.activeKcal)
     }
 
     @Test
@@ -242,7 +261,7 @@ class DailyTotalsTest {
 
         val withLive = resolved.withLive(RealtimeStats(steps = 6_020, calories = 441, heartRate = 70, standingHours = 6))
         assertEquals(6_020, withLive.steps)
-        assertEquals(441, withLive.activeKcal)
+        assertEquals(439, withLive.activeKcal)
     }
 
     @Test

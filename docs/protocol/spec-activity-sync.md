@@ -417,7 +417,7 @@ Whether the band replies to 45 or 46 is **Not yet confirmed on hardware**. OpenM
 | # | Meaning |
 |---|---|
 | 1 | Today's cumulative step count |
-| 2 | Today's calories (kcal, probably) |
+| 2 | Calories (kcal), but **not** the band's daily active figure: on a Band 10 (firmware 3.2.7) it read 549 while the band's face and the synced daily summary said 453–454, at identical steps. OpenMemeBand doesn't show it once a summary exists. |
 | 3 | Grows during activity. Maybe active minutes or distance (**Not yet confirmed on hardware**). |
 | 4 | Current heart rate, bpm. Values ≤ 10 mean "still measuring". |
 | 5 | Seen as 0. Meaning unknown. |

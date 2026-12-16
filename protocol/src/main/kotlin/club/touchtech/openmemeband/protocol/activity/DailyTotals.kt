@@ -12,8 +12,9 @@ package club.touchtech.openmemeband.protocol.activity
  * 2. [resolve] detects when a stored summary is incomplete relative to the day's stored minutes
  *    (e.g. a reset that happened before offsets existed, before any summary synced, or after a
  *    re-parse of raw files) and falls back to the per-minute sum so pre-reset calories are kept.
- * 3. [DailyActivity.withLive] applies live counters without letting a post-reset band counter
- *    overwrite earlier calories or steps, while still ticking live above the stored totals.
+ * 3. [DailyActivity.withLive] applies live steps without letting a post-reset band counter
+ *    overwrite earlier steps, while still ticking live above the stored totals. Live calories are not
+ *    used once a summary exists: the 8/47 calorie field runs well above the band's own daily figure.
  * 4. [offsetsAreFalse] undoes a reset that never happened: right after a reconnect the band can send
  *    a transient zero and then resume its real count. Once the band's own counters cover the day's
  *    stored minutes again, banked offsets would count the morning twice, so both steps 1 and 2 drop them.
@@ -74,22 +75,26 @@ public object DailyTotals {
         val kcalOffset: Int = 0,
         val kcalBand: Int? = null,
     ) {
-        /** Overlays live counters for today without letting a post-reset watch counter drop totals. */
+        /**
+         * Overlays live counters for today without letting a post-reset watch counter drop totals.
+         *
+         * Only steps come from the live stream. Its calorie field doesn't match what the band shows: on a
+         * Band 10 it read 549 kcal while the band's face and its synced summary said 453-454 (2026-12-16).
+         * So calories stay on the synced summary (kept fresh by syncing while a screen watches), and the
+         * live figure only stands in, as an estimate, for a day with no calories at all.
+         */
         public fun withLive(live: RealtimeStats?): DailyActivity {
             if (live == null) return this
-            val liveReset = isReset(stepsBand, kcalBand, live.steps, live.calories)
+            val liveReset = isReset(stepsBand, null, live.steps, null)
             val liveSteps = live.steps?.let { ls ->
                 if (liveReset) (stepsOffset + (stepsBand ?: 0)) + ls else stepsOffset + ls
             }
-            val liveKcal = live.calories?.let { lk ->
-                if (liveReset) (kcalOffset + (kcalBand ?: 0)) + lk else kcalOffset + lk
-            }
             val liveIncomplete = isIncomplete(
                 steps = liveSteps,
-                activeKcal = liveKcal,
+                activeKcal = null,
                 minuteSteps = minuteSteps,
-                minuteKcal = activeKcal.takeIf { activeKcalEstimated },
-                minuteKcalFloor = minuteKcalFloor,
+                minuteKcal = null,
+                minuteKcalFloor = null,
             )
             val mergedSteps = when {
                 liveSteps == null -> steps
@@ -99,21 +104,8 @@ public object DailyTotals {
                 }
                 else -> listOfNotNull(steps, liveSteps).maxOrNull()
             }
-            val mergedKcal = when {
-                liveKcal == null -> activeKcal
-                activeKcal == null -> liveKcal
-                activeKcalEstimated && !liveIncomplete -> liveKcal
-                liveIncomplete && kcalBand != null -> {
-                    val delta = (live.calories - kcalBand).coerceAtLeast(0)
-                    maxOf(activeKcal + delta, liveKcal)
-                }
-                else -> maxOf(activeKcal, liveKcal)
-            }
-            val estimated = when {
-                liveKcal == null -> activeKcalEstimated
-                activeKcal == null || (activeKcalEstimated && !liveIncomplete) -> false
-                else -> activeKcalEstimated
-            }
+            val mergedKcal = activeKcal ?: live.calories
+            val estimated = if (activeKcal == null) live.calories != null else activeKcalEstimated
             return copy(
                 steps = mergedSteps,
                 activeKcal = mergedKcal,
