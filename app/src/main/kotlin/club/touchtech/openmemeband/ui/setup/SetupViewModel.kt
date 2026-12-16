@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -94,6 +95,11 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
      * its Bluetooth name, so the tier can change after the first connection.
      */
     val profile: StateFlow<DeviceProfile?> = application.features.support.profile
+
+    /** The band's refusal of the connection protocol, when this run of the app saw one. */
+    val refusal: StateFlow<ProtocolRefusal?> = manager.connection.unsupportedTransport
+        .map { seen -> seen?.let { ProtocolRefusal(it.version) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Turns the background connection on. Caller must hold BLUETOOTH_CONNECT (checked in the UI). */
     fun connect() = manager.setKeepConnected(true)

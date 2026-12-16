@@ -12,7 +12,7 @@ public enum class SupportTier {
     TESTED,
 
     /** Users report that most things work; nobody on the team has tested it. */
-    COMMUNITY_REPORTED,
+    COMMUNITY_TESTED,
 
     /** A Xiaomi wearable the app doesn't know yet. */
     UNKNOWN,

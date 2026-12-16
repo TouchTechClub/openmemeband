@@ -33,7 +33,7 @@ OpenMemeBand sorts devices into three support tiers. Each known device has an en
 | Tier | What it means | What it takes |
 |---|---|---|
 | **Tested** | The people who build the app have seen every listed feature work on the device. | Everything under [Tested](#tested) below |
-| **Community-reported** | Users say the core features work. Nobody on the team has checked. | A device report and a filled feature table, see [Community-reported](#community-reported) |
+| **Community-tested** | Users say the core features work. Nobody on the team has checked. | A device report and a filled feature table, see [Community-tested](#community-tested) |
 | **Unknown** | Any other Xiaomi wearable. You can still set it up; the app warns that it's untested. | Nothing. A report helps move it up |
 
 Whatever the tier, a feature the device doesn't offer is hidden for that device, not shown and failing.
@@ -46,7 +46,7 @@ It has the app version, the band's model code and firmware, the Bluetooth name w
 
 Connect the band and let it sync before you make the report. Values from an earlier connection are marked _last seen_, and anything missing is listed at the end.
 
-### Community-reported
+### Community-tested
 
 Open an issue with the **New device support** form and fill in:
 
@@ -54,13 +54,13 @@ Open an issue with the **New device support** form and fill in:
 - **The device report**, from a connected band after a sync.
 - **A feature table**: every feature in the form with ✅ works, ❌ not offered by the device, ⚠️ partly works (say what's missing), or ❔ not tried.
 
-That's enough to add the device to the registry as community-reported, fill in what the report confirms (model code, Bluetooth name) and hide what the device refuses.
+That's enough to add the device to the registry as community-tested, fill in what the report confirms (model code, Bluetooth name) and hide what the device refuses.
 
 ### Tested
 
 A device moves to tested when everything it claims to support is shown working. The PR needs:
 
-- Everything listed for community-reported.
+- Everything listed for community-tested.
 - **A demo of every ✅ feature on the real device**: a screen recording of the phone with the band in view, or a recording plus photos of the band. Pairing, connection, notifications, health sync and every settings page you mark as working must be in it.
 - **Logs** from a full sync (Settings → Diagnostics & developer → Share logs).
 - **Tests** for any new message formats in `protocol/`.

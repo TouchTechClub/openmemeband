@@ -2,12 +2,12 @@
 <resources>
     <!-- Device tiers: how far the app is known to work on a device -->
     <string name="device_tier_tested">Tested</string>
-    <string name="device_tier_community">Community-reported</string>
+    <string name="device_tier_community">Community-tested</string>
     <string name="device_tier_unknown">Untested</string>
-    <string name="device_note_community_title">Reported to work by users</string>
-    <string name="device_note_community_body">People using this device say the main features work, but the team hasn\'t tested it. Some features may be missing, or hidden when the band doesn\'t offer them. You can help by sending a device report from Settings once it\'s connected.</string>
+    <string name="device_note_community_title">Tested by the community</string>
+    <string name="device_note_community_body">Not checked by the team, so some features may be missing. A device report from Settings helps.</string>
     <string name="device_note_unknown_title">Not tested on this device</string>
-    <string name="device_note_unknown_body">You can still set it up and try it. Some features may be missing, or hidden when the band doesn\'t offer them. You can help by sending a device report from Settings once it\'s connected.</string>
+    <string name="device_note_unknown_body">You can still set it up. Some features may be missing. A device report from Settings helps.</string>
 
     <!-- Unsupported connection protocol, with what the band answered -->
     <string name="band_err_unsupported_version">This band answered with connection protocol version %1$d. OpenMemeBand needs version 2 or newer, so this device can\'t be used yet.</string>

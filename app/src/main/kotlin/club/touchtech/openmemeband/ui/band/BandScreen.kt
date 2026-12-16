@@ -53,7 +53,6 @@ import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.features.BandSupport
 import club.touchtech.openmemeband.features.FeatureHub
-import club.touchtech.openmemeband.protocol.devices.SupportTier
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.ui.components.ConnectionBanner
@@ -65,7 +64,6 @@ import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.StatusBanner
 import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.TabScreen
-import club.touchtech.openmemeband.ui.components.TierBadge
 import club.touchtech.openmemeband.ui.components.Tone
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.lists.CycleBandRow
@@ -143,7 +141,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
     val weather by vm.weather.collectAsStateWithLifecycle()
     val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
     val unsupported by vm.unsupportedSettings.collectAsStateWithLifecycle()
-    val profile by vm.profile.collectAsStateWithLifecycle()
     val known by vm.support.collectAsStateWithLifecycle()
     // Shown unless the band said it doesn't offer them.
     val alarmsShown = known[BandSupport.ALARMS] != false
@@ -189,7 +186,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 mode = mode,
                 state = state,
                 lastSeen = lastSeen,
-                tier = profile?.tier?.takeIf { state.band != null },
                 wearing = wearing,
                 now = now,
                 onRefresh = setup::refreshBattery,
@@ -287,7 +283,6 @@ private fun DeviceCard(
     mode: CardMode,
     state: SetupUiState,
     lastSeen: LastSeen,
-    tier: SupportTier?,
     wearing: Int?,
     now: ZonedDateTime,
     onRefresh: () -> Unit,
@@ -312,7 +307,6 @@ private fun DeviceCard(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatusChip(mode, state)
                 Text(name, style = Omb.text.cardTitle.copy(fontSize = 20.sp, lineHeight = 1.2.em), color = c.onPrimaryContainer)
-                if (tier != null) TierBadge(tier)
                 if (battery != null) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.width(64.dp).height(12.dp).clip(CircleShape).background(c.surface)) {

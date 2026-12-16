@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing on another device. A device report and the feature table are enough to list it as **community-reported**. Moving it to **tested** also needs a demo and logs; see CONTRIBUTING.md.
+        Thanks for testing on another device. A device report and the feature table are enough to list it as **community-tested**. Moving it to **tested** also needs a demo and logs; see CONTRIBUTING.md.
   - type: input
     id: device
     attributes:
@@ -76,9 +76,9 @@ body:
     id: demo
     attributes:
       label: Demo (for tested support)
-      description: Optional for community-reported. Links to screen recordings or photos showing each ✅ feature on the real device.
+      description: Optional for community-tested. Links to screen recordings or photos showing each ✅ feature on the real device.
   - type: textarea
     id: logs
     attributes:
       label: Logs (for tested support)
-      description: Optional for community-reported. Settings → Diagnostics & developer → Share logs after a full sync. Never post the device's auth key.
+      description: Optional for community-tested. Settings → Diagnostics & developer → Share logs after a full sync. Never post the device's auth key.

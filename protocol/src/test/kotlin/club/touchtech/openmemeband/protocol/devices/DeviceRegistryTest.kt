@@ -65,7 +65,7 @@ class DeviceRegistryTest {
     @Test
     fun `facts nobody has confirmed stay empty`() {
         for (p in r.all - r.SMART_BAND_10) {
-            assertEquals(SupportTier.COMMUNITY_REPORTED, p.tier)
+            assertEquals(SupportTier.COMMUNITY_TESTED, p.tier)
             assertTrue(p.modelCodePrefixes.isEmpty(), p.id)
             assertTrue(p.bluetoothNamePrefixes.isEmpty(), p.id)
             assertNull(p.hasGps, p.id)

@@ -31,15 +31,15 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 | Device | Tier | Notes |
 |---|---|---|
 | Xiaomi Smart Band 10 | Tested | The band the app is built and tested on |
-| Xiaomi Smart Band 8 | Community-reported | |
-| Xiaomi Smart Band 9 | Community-reported | |
-| Xiaomi Smart Band 10 Pro | Community-reported | |
-| Xiaomi Smart Band 11 | Community-reported | |
-| Redmi Watch 5 Lite | Community-reported | Installing band apps (Navigate, QR codes) fails |
+| Xiaomi Smart Band 8 | Community-tested | |
+| Xiaomi Smart Band 9 | Community-tested | |
+| Xiaomi Smart Band 10 Pro | Community-tested | |
+| Xiaomi Smart Band 11 | Community-tested | |
+| Redmi Watch 5 Lite | Community-tested | Installing band apps (Navigate, QR codes) fails |
 | Other Xiaomi wearables | Unknown | Can be set up, with a warning that it's untested |
 
 - **Tested**: we have seen every feature the app shows work on this device.
-- **Community-reported**: users told us the core features work. We haven't checked, and some features may be missing or behave differently.
+- **Community-tested**: users told us the core features work. We haven't checked, and some features may be missing or behave differently.
 - **Unknown**: nobody has reported on it yet.
 
 Features a device doesn't offer are hidden for it. To report how your device works, or to help move it up a tier, see [New device support](CONTRIBUTING.md#new-device-support). The app makes a device report you can paste into the issue: Settings → Diagnostics & developer → **Device report**.

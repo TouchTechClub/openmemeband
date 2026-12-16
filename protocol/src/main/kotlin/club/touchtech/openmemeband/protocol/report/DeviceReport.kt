@@ -194,7 +194,7 @@ public object DeviceReport {
 
     private fun tierName(tier: SupportTier) = when (tier) {
         SupportTier.TESTED -> "Tested"
-        SupportTier.COMMUNITY_REPORTED -> "Community-reported"
+        SupportTier.COMMUNITY_TESTED -> "Community-tested"
         SupportTier.UNKNOWN -> "Unknown (untested)"
     }
 

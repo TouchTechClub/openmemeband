@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">Close</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">Your band, on your phone.</string>
+    <string name="setup_start_body">No account, no cloud. Health data, alerts and keys never leave this device.</string>
+    <string name="setup_start_pairing">Uses your existing Mi Fitness pairing — we never unpair your band.</string>
+    <string name="setup_start_find">Find my paired band</string>
+    <string name="setup_start_find_caption">Asks Android for Nearby devices permission.</string>
+    <string name="setup_start_restore">Restore backup</string>
+    <string name="setup_start_restoring">Reading backup…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">Which band is yours?</string>
+    <string name="setup_band_sub">Paired with this phone</string>
+    <string name="setup_band_refresh">Refresh paired devices</string>
+    <string name="setup_band_others">Other Bluetooth devices (%1$d)</string>
+    <string name="setup_band_others_show">Show other Bluetooth devices</string>
+    <string name="setup_band_others_hide">Hide other Bluetooth devices</string>
+    <string name="setup_band_current">In use</string>
+    <string name="setup_band_not_listed">&lt;b>Not in the list?&lt;/b> Pair the band in Mi Fitness first, then tap refresh above.</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">Bring over your key</string>
+    <string name="setup_key_body">Only Mi Fitness has the key. We’ll find it in your log file on this phone.</string>
+    <string name="setup_key_step1">In Mi Fitness, go to &lt;b>Profile → About&lt;/b>.</string>
+    <string name="setup_key_step2">Tap the &lt;b>Mi Fitness logo&lt;/b> ten times to reveal &lt;b>Share logs&lt;/b>.</string>
+    <string name="setup_key_step3">Tap &lt;b>Share logs&lt;/b> and save the ZIP to your phone.</string>
+    <string name="setup_key_step4">&lt;b>Close Mi Fitness.&lt;/b> Only one app can connect at a time.</string>
+    <string name="setup_key_pick">Pick Mi Fitness log (.zip)</string>
+    <string name="setup_key_paste_instead">Paste a key instead</string>
+    <string name="setup_key_saved">&lt;b>Key saved.&lt;/b> It ends in %1$s. Connect with it, or bring over a new one.</string>
+    <string name="setup_key_connect_saved">Connect with saved key</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">Paste auth key</string>
+    <string name="setup_paste_body">32 hex characters (0–9, a–f) for %1$s.</string>
+    <string name="setup_paste_valid">Looks good · 32 characters</string>
+    <string name="setup_paste_clipboard">Paste from clipboard</string>
+    <string name="setup_paste_close_app">Close Mi Fitness before connecting.</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">Connecting</string>
+    <string name="setup_connecting_title">Connecting…</string>
+    <string name="setup_connecting_note">Checking your key with the band. Keep Mi Fitness closed and the band close by.</string>
+    <string name="setup_connected_title">Ready to go</string>
+    <string name="setup_connected_battery">Battery %1$d%%</string>
+    <string name="setup_connected_key">Key ending in %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>Community-tested device.&lt;/b> You can send a device report from Settings anytime to help expand support.</string>
+    <string name="setup_connected_note_unknown">&lt;b>Untested device.&lt;/b> You can send a device report from Settings anytime to help expand support.</string>
+    <string name="setup_connected_caption">Reconnects automatically from now on.</string>
+    <string name="setup_idle_pill">Not connected</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">Edit auth key</string>
+    <string name="setup_pick_band">Pick another band</string>
+    <string name="setup_cant_reach_pill">Couldn’t reach band</string>
+    <string name="setup_cant_reach_title">Your band didn’t answer</string>
+    <string name="setup_cant_reach_body">Usually another app is still holding the Bluetooth link.</string>
+    <string name="setup_cant_reach_fix1_title">Close Mi Fitness completely</string>
+    <string name="setup_cant_reach_fix1_body">Force-stop or uninstall it. Only one app can talk to the band at a time.</string>
+    <string name="setup_cant_reach_fix2_title">Keep the band close &amp; awake</string>
+    <string name="setup_cant_reach_fix2_body">Tap the band screen and leave Bluetooth on, then retry below.</string>
+    <string name="setup_wrong_key_pill">Key didn’t match</string>
+    <string name="setup_wrong_key_title">The band rejected the key</string>
+    <string name="setup_wrong_key_body">The key in that file belongs to another band, or is out of date.</string>
+    <string name="setup_wrong_key_fix1_title">Export fresh logs</string>
+    <string name="setup_wrong_key_fix1_body">Share logs from Mi Fitness again and pick the new ZIP.</string>
+    <string name="setup_wrong_key_fix2_title">Check the band</string>
+    <string name="setup_wrong_key_fix2_body">Make sure you picked the band this key came from.</string>
+    <string name="setup_wrong_key_pick">Pick another ZIP</string>
+    <string name="setup_wrong_key_paste">Paste a key</string>
+    <string name="setup_bt_off_title">Turn Bluetooth on</string>
+    <string name="setup_bt_off_body">The check continues by itself once Bluetooth is back. Your key is saved.</string>
+    <string name="setup_bt_off_fix1_title">Turn on Bluetooth</string>
+    <string name="setup_bt_off_fix1_body">Use the button below, or your phone’s quick settings.</string>
+    <string name="setup_bt_off_fix2_title">Keep the band close</string>
+    <string name="setup_bt_off_fix2_body">Stay near the band until it connects.</string>
+    <string name="setup_nearby_fix_title">Allow Nearby devices</string>
+    <string name="setup_nearby_fix_body">Android asks once. If you said no before, allow it in the app’s settings.</string>
+    <string name="setup_unsupported_pill">Not supported yet</string>
+    <string name="setup_unsupported_version">Answered with protocol version %1$d</string>
+    <string name="setup_unsupported_no_version">No protocol version given</string>
+    <string name="setup_unsupported_older">Older connection protocol</string>
+    <string name="setup_unsupported_known">Tested on %1$s; community-tested on %2$s.</string>
+</resources>

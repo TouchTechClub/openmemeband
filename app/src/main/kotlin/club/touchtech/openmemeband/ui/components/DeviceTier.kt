@@ -20,7 +20,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.devices.SupportTier
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -28,63 +33,66 @@ import club.touchtech.openmemeband.ui.theme.Omb
 @StringRes
 private fun SupportTier.label(): Int = when (this) {
     SupportTier.TESTED -> R.string.device_tier_tested
-    SupportTier.COMMUNITY_REPORTED -> R.string.device_tier_community
+    SupportTier.COMMUNITY_TESTED -> R.string.device_tier_community
     SupportTier.UNKNOWN -> R.string.device_tier_unknown
 }
 
 @DrawableRes
 private fun SupportTier.icon(): Int = when (this) {
     SupportTier.TESTED -> R.drawable.ic_check
-    SupportTier.COMMUNITY_REPORTED -> R.drawable.ic_flag
+    SupportTier.COMMUNITY_TESTED -> R.drawable.ic_flag
     SupportTier.UNKNOWN -> R.drawable.ic_help_outline
 }
 
+/**
+ * The tier as a plain coloured tag, for lists of devices to choose from: Tested in mint,
+ * Community-tested in sun, Untested in rose, so the three read apart at a glance.
+ */
 @Composable
-private fun SupportTier.colors(): Pair<Color, Color> = when (this) {
-    SupportTier.TESTED -> Omb.colors.mintContainer to Omb.colors.onMintContainer
-    SupportTier.COMMUNITY_REPORTED -> Omb.colors.surfaceContainer to Omb.colors.text
-    SupportTier.UNKNOWN -> Omb.colors.sunContainer to Omb.colors.onSunContainer
-}
-
-/** "Tested", "Community-reported" or "Untested": the small pill next to a device's name. */
-@Composable
-fun TierBadge(tier: SupportTier, modifier: Modifier = Modifier) {
-    val (container, content) = tier.colors()
-    val label = stringResource(tier.label())
-    Row(
-        modifier
-            .height(24.dp)
-            .clip(CircleShape)
-            .background(container)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Icon(painterResource(tier.icon()), null, Modifier.size(12.dp), tint = content)
-        Text(label, style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight), color = content, maxLines = 1)
+fun TierTag(tier: SupportTier, modifier: Modifier = Modifier) {
+    val c = Omb.colors
+    val (container, content) = when (tier) {
+        SupportTier.TESTED -> c.mintContainer to c.onMintContainer
+        SupportTier.COMMUNITY_TESTED -> c.sunContainer to c.onSunContainer
+        SupportTier.UNKNOWN -> c.roseContainer to c.onRoseContainer
     }
+    Text(
+        stringResource(tier.label()),
+        style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold),
+        color = content,
+        maxLines = 1,
+        modifier = modifier.clip(CircleShape).background(container).padding(horizontal = 8.dp, vertical = 3.dp),
+    )
 }
 
 /**
- * What a community-reported or untested device means for the user: some features may be missing
- * or hidden, and a device report helps. Shows nothing for a tested device. Never blocks anything.
+ * [DeviceTierNote] in one compact strip ("Community-tested: Not checked by the team, …"), for
+ * screens that should stay light. Shows nothing for a tested device.
  */
 @Composable
-fun DeviceTierNote(tier: SupportTier, modifier: Modifier = Modifier) {
-    val (title, body) = when (tier) {
+fun DeviceTierStrip(tier: SupportTier, modifier: Modifier = Modifier) {
+    val body = when (tier) {
         SupportTier.TESTED -> return
-        SupportTier.COMMUNITY_REPORTED -> R.string.device_note_community_title to R.string.device_note_community_body
-        SupportTier.UNKNOWN -> R.string.device_note_unknown_title to R.string.device_note_unknown_body
+        SupportTier.COMMUNITY_TESTED -> R.string.device_note_community_body
+        SupportTier.UNKNOWN -> R.string.device_note_unknown_body
     }
     val c = Omb.colors
+    val label = stringResource(R.string.device_tier_label, stringResource(tier.label()))
+    val text = stringResource(body)
     Row(
-        modifier.fillMaxWidth().clip(OmbShapes.banner).background(c.sunContainer).padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier.fillMaxWidth().clip(OmbShapes.small).background(c.sunContainer).padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(painterResource(tier.icon()), null, Modifier.padding(top = 2.dp).size(20.dp), tint = c.onSunContainer)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(title), style = Omb.text.rowTitle, color = c.onSunContainer)
-            Text(stringResource(body), style = Omb.text.rowSub, color = c.onSunContainer)
-        }
+        Icon(painterResource(tier.icon()), null, Modifier.padding(top = 1.dp).size(16.dp), tint = c.onSunContainer)
+        Text(
+            buildAnnotatedString {
+                withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(label) }
+                append(' ')
+                append(text)
+            },
+            style = Omb.text.rowSub.copy(lineHeight = 1.35.em),
+            color = c.onSunContainer,
+            modifier = Modifier.weight(1f),
+        )
     }
 }

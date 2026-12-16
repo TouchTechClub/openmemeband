@@ -76,7 +76,7 @@ class DeviceReportTest {
         assertTrue("| Firmware | 1.0.5 _(last seen 2026-12-01)_ |" in text)
         assertTrue("| Model code | _not known_ |" in text)
         assertTrue("`smart_band_9` (Xiaomi Smart Band 9), matched by name" in text)
-        assertTrue("| Support tier | Community-reported |" in text)
+        assertTrue("| Support tier | Community-tested |" in text)
         assertTrue("**Not known:** model code, capabilities, watch faces, band apps." in text)
         assertTrue("Values marked _last seen_" in text)
         assertTrue("None yet." in text)

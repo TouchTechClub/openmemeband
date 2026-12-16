@@ -39,7 +39,7 @@ public object DeviceRegistry {
         id = "smart_band_8",
         retailName = "Xiaomi Smart Band 8",
         kind = DeviceKind.BAND,
-        tier = SupportTier.COMMUNITY_REPORTED,
+        tier = SupportTier.COMMUNITY_TESTED,
     )
 
     public val SMART_BAND_9: DeviceProfile = DeviceProfile(
@@ -47,21 +47,21 @@ public object DeviceRegistry {
         retailName = "Xiaomi Smart Band 9",
         screen = ScreenSize(192, 490),
         kind = DeviceKind.BAND,
-        tier = SupportTier.COMMUNITY_REPORTED,
+        tier = SupportTier.COMMUNITY_TESTED,
     )
 
     public val SMART_BAND_10_PRO: DeviceProfile = DeviceProfile(
         id = "smart_band_10_pro",
         retailName = "Xiaomi Smart Band 10 Pro",
         kind = DeviceKind.BAND,
-        tier = SupportTier.COMMUNITY_REPORTED,
+        tier = SupportTier.COMMUNITY_TESTED,
     )
 
     public val SMART_BAND_11: DeviceProfile = DeviceProfile(
         id = "smart_band_11",
         retailName = "Xiaomi Smart Band 11",
         kind = DeviceKind.BAND,
-        tier = SupportTier.COMMUNITY_REPORTED,
+        tier = SupportTier.COMMUNITY_TESTED,
     )
 
     /** A user reported that installing a band app fails with an error. */
@@ -69,7 +69,7 @@ public object DeviceRegistry {
         id = "redmi_watch_5_lite",
         retailName = "Redmi Watch 5 Lite",
         kind = DeviceKind.WATCH,
-        tier = SupportTier.COMMUNITY_REPORTED,
+        tier = SupportTier.COMMUNITY_TESTED,
         bandAppsFail = true,
     )
 
