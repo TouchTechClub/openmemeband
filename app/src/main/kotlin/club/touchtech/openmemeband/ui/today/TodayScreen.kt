@@ -103,6 +103,7 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
                 WeekStrip(strip, day, settings.dailyGoals, live) { health.shiftDay(ChronoUnit.DAYS.between(day, it)) }
                 ConnectionBanner(Modifier.padding(top = 14.dp))
                 UpdateCard(Modifier.padding(top = 14.dp))
+                MakeItYoursCard(Modifier.padding(top = 14.dp))
                 if (showStarNudge) StarNudgeCard(onDone = vm::starNudgeDone, modifier = Modifier.padding(top = 14.dp))
             }
         }
