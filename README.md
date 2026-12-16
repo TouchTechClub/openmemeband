@@ -83,3 +83,5 @@ OpenMemeBand is free and open source. If you find it useful and want to support 
 ## Licence
 
 [MIT](LICENSE). Fonts are under the SIL Open Font License ([licence](docs/licenses/fonts-OFL.txt)), the app's icons are Material Symbols by Google under the Apache License 2.0 ([licence](docs/licenses/material-symbols-Apache-2.0.txt)), and world clock city data comes partly from [GeoNames](https://www.geonames.org/) under CC BY 4.0 ([notice](docs/licenses/geonames-CC-BY-4.0.txt)). Xiaomi, Mi and Smart Band are trademarks of their owners and are used here only to say which device the app works with.
+
+The names of AI apps and coding agents in the app (such as ChatGPT, Claude, Gemini, Grok, Codex and T3 Code) are trademarks of their owners. They're used only to say which apps the app can hand a prompt to, and OpenMemeBand isn't affiliated with or endorsed by them. No logos ship in this repository or the app: an installed app's icon comes from the phone, and the community store may serve the others. Neither is covered by the MIT licence.

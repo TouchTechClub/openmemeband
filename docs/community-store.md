@@ -161,6 +161,8 @@ Outside the app, store links open in the app when it's installed (Android App Li
 
 Faces and band apps that don't come through the store (picked as a file, opened from another app, or downloaded with Install from a link) ask first, with Install or Cancel: "Install this face?", or "Install this app?" for an app. A face that runs a script says so. Store installs through `window.OmbApp` don't ask, nor do the band apps that come with the app, and a store page link pasted into Install from a link opens that page.
 
+The "Design your own face" sheet in the app shows AI apps by their icons. An installed app's icon comes from the phone. For one that isn't installed, and only while the store is turned on, the app loads `https://store.omb.touchtech.club/app-icons/<key>.webp` (keys: `t3-code`, `dots`, `duet`, `gemini`, `grok-bot`, `muse`, `manus`, `openclaw`), at most 256 KB with no redirects, cached for a week. Otherwise it shows the name's first letter. The store keeps those icon files; the app repo has none.
+
 The app and the store website both show the same "make a face with AI" prompt, which points an AI agent at `https://store.omb.touchtech.club/facekit.md` (the Facekit skill). In the app it's on Faces & apps, works with the store turned off, and lives in `AiFaceSheet.kt` as `AI_FACE_PROMPT`. Change both copies together.
 
 ## 6. Privacy

@@ -47,7 +47,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.communityStore
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
@@ -64,14 +66,14 @@ const val AI_FACE_PROMPT =
         "show me the previews until I'm happy, then ask whether to publish it to the OpenMemeBand store."
 
 /**
- * An AI agent the sheet can hand the prompt to, shown with its product logo (the marks belong to
- * their owners; they're only used to link to the apps). [link] opens the agent itself, in its app
- * unless [inBrowser]; `{prompt}` in it becomes the URL-encoded prompt. [web] says the link also
- * works in a browser when the app isn't installed.
+ * An AI agent the sheet can hand the prompt to. Its icon is the installed app's own, or the store's
+ * copy at `/app-icons/[key].webp` (see [AgentIcons]); none ship with the app. [link] opens the
+ * agent itself, in its app unless [inBrowser]; `{prompt}` in it becomes the URL-encoded prompt.
+ * [web] says the link also works in a browser when the app isn't installed.
  */
 internal class AiAgent(
     val name: String,
-    @param:DrawableRes val logo: Int,
+    val key: String,
     val packageName: String,
     val link: String? = null,
     val web: Boolean = false,
@@ -81,24 +83,19 @@ internal class AiAgent(
 /** Agents with a computer of their own (or yours), so they can run Facekit. */
 internal val AGENTS = listOf(
     // lmt3tfy.com types the prompt out, then opens T3 Code with it drafted.
-    AiAgent("T3 Code", R.drawable.ai_t3_code, "com.t3tools.t3code", "https://lmt3tfy.com/?prompt={prompt}", web = true, inBrowser = true),
-    AiAgent("Dots", R.drawable.ai_dots, "com.openai.chatgpt", "https://chatgpt.com/dots"),
-    AiAgent("Duet", R.drawable.ai_duet, "com.anthropic.aibo", "https://claude.ai/duet"),
+    AiAgent("T3 Code", "t3-code", "com.t3tools.t3code", "https://lmt3tfy.com/?prompt={prompt}", web = true, inBrowser = true),
+    AiAgent("Dots", "dots", "com.openai.chatgpt", "https://chatgpt.com/dots"),
+    AiAgent("Duet", "duet", "com.anthropic.aibo", "https://claude.ai/duet"),
     // Spark is now Tasks inside the Gemini app.
-    AiAgent("Gemini", R.drawable.ai_gemini, "com.google.android.apps.bard", "https://gemini.google.com/app"),
-    AiAgent("Grok Bot", R.drawable.ai_grok_bot, "ai.x.grok.bot", "grokbot://app/v1/prompt?text={prompt}"),
-    AiAgent("Muse", R.drawable.ai_muse, "com.facebook.aura"),
-    AiAgent("Manus", R.drawable.ai_manus, "tech.butterfly.app"),
-    AiAgent("OpenClaw", R.drawable.ai_openclaw, "ai.openclaw.app"),
+    AiAgent("Gemini", "gemini", "com.google.android.apps.bard", "https://gemini.google.com/app"),
+    AiAgent("Grok Bot", "grok-bot", "ai.x.grok.bot", "grokbot://app/v1/prompt?text={prompt}"),
+    AiAgent("Muse", "muse", "com.facebook.aura"),
+    AiAgent("Manus", "manus", "tech.butterfly.app"),
+    AiAgent("OpenClaw", "openclaw", "ai.openclaw.app"),
 )
 
-/** Coding agents on a computer, shown small by the prompt: paste it into any of them. */
-private val CODING_MARKS = listOf(
-    R.drawable.ai_mark_claude_code to "Claude Code",
-    R.drawable.ai_mark_codex to "Codex",
-    R.drawable.ai_mark_antigravity to "Antigravity",
-    R.drawable.ai_mark_opencode to "OpenCode",
-)
+/** Coding agents on a computer, named by the prompt: paste it into any of them. */
+private val CODING_AGENTS = listOf("Claude Code", "Codex", "Antigravity", "OpenCode")
 
 private fun promptIntent(): Intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, AI_FACE_PROMPT)
 
@@ -132,7 +129,7 @@ private fun openAgent(context: Context, agent: AiAgent) {
     context.tryStart(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=${agent.packageName}".toUri()))
 }
 
-/** The "design your own face" sheet. Plain text and intents: no band, store or network needed. */
+/** The "design your own face" sheet. Plain text and intents: no band needed, and the network only for icons while the store is on. */
 @Composable
 internal fun AiFaceSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -147,9 +144,11 @@ internal fun AiFaceSheet(onDismiss: () -> Unit) {
         }
     }
     val shareTitle = stringResource(R.string.fa_ai_share_title)
+    val storeOn by context.communityStore.enabled.collectAsStateWithLifecycle()
     OmbSheet(onDismiss) {
         AiFaceSheetContent(
             copied = copied,
+            storeOn = storeOn,
             onCopy = copy,
             onOpen = { agent ->
                 copy()
@@ -168,6 +167,7 @@ internal fun AiFaceSheet(onDismiss: () -> Unit) {
 @Composable
 internal fun ColumnScope.AiFaceSheetContent(
     copied: Boolean,
+    storeOn: Boolean,
     onCopy: () -> Unit,
     onOpen: (AiAgent) -> Unit,
     onShare: () -> Unit,
@@ -183,7 +183,7 @@ internal fun ColumnScope.AiFaceSheetContent(
         Text(stringResource(R.string.fa_ai_body), style = Omb.text.body, color = c.textSecondary)
     }
 
-    AgentGroup(stringResource(R.string.fa_ai_agents), AGENTS, onOpen) { tile ->
+    AgentGroup(stringResource(R.string.fa_ai_agents), AGENTS, storeOn, onOpen) { tile ->
         AppTile(stringResource(R.string.fa_ai_more), tile, onClick = onShare) {
             Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainer), contentAlignment = Alignment.Center) {
                 Icon(painterResource(R.drawable.ic_ios_share), null, Modifier.size(24.dp), tint = c.text)
@@ -195,17 +195,18 @@ internal fun ColumnScope.AiFaceSheetContent(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainer).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
-                CODING_MARKS.forEach { (mark, name) ->
-                    Image(
-                        painterResource(mark),
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.fa_ai_coding), style = Omb.text.rowSub, color = c.textSecondary)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                CODING_AGENTS.forEach { name ->
+                    Text(
                         name,
-                        Modifier.size(28.dp).clip(CircleShape).border(2.dp, c.surfaceContainer, CircleShape),
+                        style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight),
+                        color = c.text,
+                        modifier = Modifier.clip(CircleShape).background(c.surface).padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
             }
-            Text(stringResource(R.string.fa_ai_coding), style = Omb.text.rowSub, color = c.textSecondary, modifier = Modifier.weight(1f))
         }
         SelectionContainer { Text(AI_FACE_PROMPT, style = Omb.text.body, color = c.text) }
     }
@@ -224,7 +225,7 @@ internal fun ColumnScope.AiFaceSheetContent(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AgentGroup(title: String, agents: List<AiAgent>, onOpen: (AiAgent) -> Unit, extra: @Composable (Dp) -> Unit = {}) {
+private fun AgentGroup(title: String, agents: List<AiAgent>, storeOn: Boolean, onOpen: (AiAgent) -> Unit, extra: @Composable (Dp) -> Unit = {}) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             title.uppercase(),
@@ -236,12 +237,24 @@ private fun AgentGroup(title: String, agents: List<AiAgent>, onOpen: (AiAgent) -
             val tile = maxWidth / 5
             FlowRow(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 agents.forEach { agent ->
-                    AppTile(agent.name, tile, onClick = { onOpen(agent) }) {
-                        Image(painterResource(agent.logo), null, Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)))
-                    }
+                    AppTile(agent.name, tile, onClick = { onOpen(agent) }) { AgentIcon(agent, storeOn) }
                 }
                 extra(tile)
             }
+        }
+    }
+}
+
+/** The agent's icon (see [rememberAgentIcon]), or its first letter on a tile. */
+@Composable
+private fun AgentIcon(agent: AiAgent, storeOn: Boolean) {
+    val icon = rememberAgentIcon(agent, storeOn)
+    val shape = RoundedCornerShape(18.dp)
+    if (icon != null) {
+        Image(icon, null, Modifier.size(56.dp).clip(shape))
+    } else {
+        Box(Modifier.size(56.dp).clip(shape).background(Omb.colors.surfaceContainer), contentAlignment = Alignment.Center) {
+            Text(agent.name.take(1), style = Omb.text.figureM, color = Omb.colors.textSecondary)
         }
     }
 }
