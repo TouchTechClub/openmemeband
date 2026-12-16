@@ -102,6 +102,7 @@ fun ChartScrub(
     var holding by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val focus = LocalChartFocus.current
+    val layer = LocalChartLayer.current
     val me = remember { Any() }
     // Where the chart and its bubble are on screen, for the backdrop to leave them lit.
     val chartAt = remember { arrayOfNulls<LayoutCoordinates>(1) }
@@ -149,7 +150,7 @@ fun ChartScrub(
                             touches++
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             chartAt[0]?.takeIf { it.isAttached }?.let { chart ->
-                                focus?.hold(me, chart.boundsInRoot(), bubbleAt[0]?.takeIf { it.isAttached }?.boundsInRoot())
+                                focus?.hold(me, layer, chart.boundsInRoot(), bubbleAt[0]?.takeIf { it.isAttached }?.boundsInRoot())
                             }
                             // Every move is taken here, so the pager and the list around the chart stay put.
                             drag(held.id) { change ->
@@ -215,13 +216,14 @@ fun ChartScrub(
                     maxLines = 1,
                     softWrap = false,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(BUBBLE_CORNER))
-                        .background(Omb.colors.text)
-                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                        // Before the padding, so it is the whole pill that is measured.
                         .onGloballyPositioned {
                             bubbleAt[0] = it
                             focus?.bubble(me, it.boundsInRoot())
                         }
+                        .clip(RoundedCornerShape(BUBBLE_CORNER))
+                        .background(Omb.colors.text)
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
@@ -239,6 +241,9 @@ private const val LIFT_SCALE = 0.03f
 internal class ChartCard {
     var at: LayoutCoordinates? = null
     var shape: Shape = RectangleShape
+
+    /** The screen it is on; see [LocalChartLayer]. */
+    var layer: Any? = null
     var lift: State<Float>? = null
 
     val scale: Float get() = 1f + LIFT_SCALE * (lift?.value ?: 0f)
@@ -281,9 +286,10 @@ class ChartFocus {
 
     internal fun lifted(card: ChartCard) = holder != null && this.card === card
 
-    internal fun hold(who: Any, chart: Rect, bubble: Rect?) {
-        // The card is the smallest marked one the chart sits on.
+    internal fun hold(who: Any, layer: Any?, chart: Rect, bubble: Rect?) {
+        // The card is the smallest marked one on the chart's own screen that the chart sits on.
         val on = cards
+            .filter { it.layer == layer }
             .mapNotNull { c -> c.at?.takeIf { it.isAttached }?.let { c to it } }
             .filter { (_, at) -> at.boundsInRoot().contains(chart.center) }
             .minByOrNull { (_, at) -> at.size.width.toLong() * at.size.height }
@@ -324,6 +330,13 @@ class ChartFocus {
 val LocalChartFocus = staticCompositionLocalOf<ChartFocus?> { null }
 
 /**
+ * Which of the app's stacked screens a chart or card is on: the tabs (null) or a pushed screen.
+ * The tabs stay laid out under a pushed screen, so place alone can't tell a card on the screen in
+ * front from one hidden behind it.
+ */
+val LocalChartLayer = staticCompositionLocalOf<Any?> { null }
+
+/**
  * Marks a card that holds a chart. While the chart is held the whole card comes forward, like a
  * dialog: it grows a little and the rest of the app dims behind it. [shape] is the card's outline;
  * put this right before the card's clip.
@@ -332,6 +345,7 @@ fun Modifier.chartCard(shape: Shape): Modifier = composed {
     val focus = LocalChartFocus.current ?: return@composed Modifier
     val card = remember { ChartCard() }
     card.shape = shape
+    card.layer = LocalChartLayer.current
     DisposableEffect(focus) {
         focus.add(card)
         onDispose { focus.remove(card) }

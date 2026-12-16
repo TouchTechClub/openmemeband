@@ -80,6 +80,7 @@ import club.touchtech.openmemeband.ui.bandsettings.WeatherMusicScreen
 import club.touchtech.openmemeband.ui.components.ChartBackdrop
 import club.touchtech.openmemeband.ui.components.ChartFocus
 import club.touchtech.openmemeband.ui.components.LocalChartFocus
+import club.touchtech.openmemeband.ui.components.LocalChartLayer
 import club.touchtech.openmemeband.ui.components.OmbSnackbar
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
@@ -310,7 +311,9 @@ fun AppShell(startOnSetup: Boolean) {
                             .pointerInput(Unit) {},
                     ) {
                         // Keyed by stack position, so a screen you come back to keeps its scroll position.
-                        saveable.SaveableStateProvider("route:${shown.depth}:${shown.route}") { RouteScreen(shown.route) }
+                        saveable.SaveableStateProvider("route:${shown.depth}:${shown.route}") {
+                            CompositionLocalProvider(LocalChartLayer provides shown) { RouteScreen(shown.route) }
+                        }
                     }
                 }
             }
