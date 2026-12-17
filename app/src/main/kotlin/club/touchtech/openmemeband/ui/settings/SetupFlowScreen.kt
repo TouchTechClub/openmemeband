@@ -35,9 +35,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.data.PairedDevices
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.ui.LocalSnackbar
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.nearbyPermissionSpec
+import club.touchtech.openmemeband.ui.components.rememberBadgeMorph
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.ImportStatus
 import club.touchtech.openmemeband.ui.setup.KeyValidation
@@ -64,8 +66,11 @@ fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settin
     )
 }
 
-/** Setup's screens, in order. [RESULT] (the connection check) is first-run only. */
-private enum class SetupScreen { START, BAND, KEY, RESULT }
+/**
+ * Setup's screens, in order. [RESULT] (the connection check) is first-run only. [UNSUPPORTED]
+ * stands in for the key and result screens when the chosen band is known not to work.
+ */
+private enum class SetupScreen { START, BAND, KEY, RESULT, UNSUPPORTED }
 
 /** How long a new attempt hides the previous attempt's result, at most, if the link never changes. */
 private const val STALE_RESULT_MILLIS = 4_000L
@@ -75,6 +80,8 @@ private const val STALE_RESULT_MILLIS = 4_000L
 private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit, finish: () -> Unit) {
     val saved by flow.saved.collectAsStateWithLifecycle()
     val state by flow.state.collectAsStateWithLifecycle()
+    val profile by flow.profile.collectAsStateWithLifecycle()
+    val refusal by flow.refusal.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = LocalSnackbar.current
     val scope = rememberCoroutineScope()
@@ -96,6 +103,14 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
     val loaded = saved
     val bandChosen = loaded?.band != null
     val keySaved = loaded?.authKey != null
+    // A band the registry knows can't work (Bluetooth LE only, Wear OS) gets no key or connection
+    // steps, just the reason. One that connected after all is let through. The profile follows
+    // the saved band a moment later, so it must match the saved name, or a band just picked
+    // would briefly show the previous band's verdict.
+    val blocked = bandChosen &&
+        profile?.unsupported != null &&
+        profile == DeviceRegistry.byName(loaded?.band?.name) &&
+        state.link !is LinkState.Connected
     val wanted = screen ?: when {
         asRoot && !bandChosen -> SetupScreen.START
         !bandChosen -> SetupScreen.BAND
@@ -105,8 +120,13 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
     val current = when (wanted) {
         SetupScreen.START -> if (asRoot) SetupScreen.START else SetupScreen.BAND
         SetupScreen.BAND -> SetupScreen.BAND
-        SetupScreen.KEY -> if (bandChosen) SetupScreen.KEY else SetupScreen.BAND
+        SetupScreen.KEY, SetupScreen.UNSUPPORTED -> when {
+            blocked -> SetupScreen.UNSUPPORTED
+            bandChosen -> SetupScreen.KEY
+            else -> SetupScreen.BAND
+        }
         SetupScreen.RESULT -> when {
+            blocked -> SetupScreen.UNSUPPORTED
             asRoot && bandChosen && keySaved -> SetupScreen.RESULT
             bandChosen -> SetupScreen.KEY
             else -> SetupScreen.BAND
@@ -187,7 +207,7 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
                 bandChosen -> screen = SetupScreen.KEY
                 else -> leave()
             }
-            SetupScreen.KEY -> if (asRoot) screen = SetupScreen.BAND else leave()
+            SetupScreen.KEY, SetupScreen.UNSUPPORTED -> if (asRoot) screen = SetupScreen.BAND else leave()
             SetupScreen.RESULT -> screen = SetupScreen.KEY
         }
     }
@@ -220,6 +240,16 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
                         onPickLogs = launchPickLogs,
                         onPaste = { pasting = true },
                         onConnectSaved = connectSaved,
+                    )
+                    SetupScreen.UNSUPPORTED -> UnsupportedPage(
+                        name = state.band?.name ?: stringResource(R.string.band_your_band),
+                        tier = profile?.tier,
+                        reason = profile?.unsupported,
+                        refusal = refusal,
+                        morph = rememberBadgeMorph(running = false),
+                        onBack = goBack,
+                        onPickBand = { screen = SetupScreen.BAND },
+                        leave = if (asRoot) stringResource(R.string.settings_setup_skip) to finish else stringResource(R.string.setup_close) to leave,
                     )
                     SetupScreen.RESULT -> SetupStepThree(
                         state = state,

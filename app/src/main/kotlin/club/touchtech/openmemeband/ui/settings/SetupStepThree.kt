@@ -35,12 +35,15 @@ import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.protocol.devices.SupportTier
+import club.touchtech.openmemeband.protocol.devices.Unsupported
 import club.touchtech.openmemeband.ui.components.BadgeMorph
 import club.touchtech.openmemeband.ui.components.BadgeTone
 import club.touchtech.openmemeband.ui.components.BandBadge
 import club.touchtech.openmemeband.ui.components.BandFace
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.TierTag
+import club.touchtech.openmemeband.ui.components.UnsupportedTag
+import club.touchtech.openmemeband.ui.components.label
 import club.touchtech.openmemeband.ui.components.rememberBadgeMorph
 import club.touchtech.openmemeband.ui.setup.ProtocolRefusal
 import club.touchtech.openmemeband.ui.setup.SetupFlow
@@ -93,8 +96,14 @@ internal class ResultActions(
  */
 @Composable
 internal fun SetupStepThree(state: SetupUiState, flow: SetupFlow, connecting: Boolean, actions: ResultActions) {
-    val result = if (connecting) SetupResult.CONNECTING else setupResult(state.link)
     val profile by flow.profile.collectAsStateWithLifecycle()
+    // A device the registry knows can't work gets its reason, not "can't reach"; one that
+    // connected after all shows as connected.
+    val result = when {
+        connecting -> SetupResult.CONNECTING
+        profile?.unsupported != null && state.link !is LinkState.Connected -> SetupResult.UNSUPPORTED
+        else -> setupResult(state.link)
+    }
     val refusal by flow.refusal.collectAsStateWithLifecycle()
     val name = state.band?.name ?: stringResource(R.string.band_your_band)
     val keyTail = state.savedKey?.toHex()?.takeLast(4)
@@ -231,36 +240,70 @@ internal fun SetupStepThree(state: SetupUiState, flow: SetupFlow, connecting: Bo
                 SetupLinks(first = stringResource(R.string.setup_pick_band) to actions.onPickBand, firstMuted = true)
             },
         )
-        SetupResult.UNSUPPORTED -> ResultPage(
-            topBar = {
-                SetupTopBar(onBack = actions.onBack) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            name,
-                            style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold),
-                            color = Omb.colors.text,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        if (tier != null) TierTag(tier)
-                    }
-                }
-            },
-            badge = { BandBadge(BadgeTone.ROSE, BandFace.Version(refusal?.version), Modifier.size(164.dp), morph = morph) },
-            pill = { StatusPill(PillTone.ROSE, stringResource(R.string.setup_unsupported_pill), PillMark.DIAMOND) },
-            title = stringResource(R.string.band_err_unsupported),
-            lead = null,
-            body = {
-                UnsupportedBox(refusal)
-                CalmNote(AnnotatedString(knownDevicesText()), R.drawable.ic_help_outline)
-            },
-            footer = {
-                MainButton(stringResource(R.string.setup_pick_band), actions.onPickBand)
-                SetupLinks(first = stringResource(R.string.settings_setup_skip) to actions.onFinish, firstMuted = true)
-            },
+        SetupResult.UNSUPPORTED -> UnsupportedPage(
+            name = name,
+            tier = tier,
+            reason = profile?.unsupported,
+            refusal = refusal,
+            morph = morph,
+            onBack = actions.onBack,
+            onPickBand = actions.onPickBand,
+            leave = stringResource(R.string.settings_setup_skip) to actions.onFinish,
         )
     }
+}
+
+/**
+ * "This band isn't supported": the band refused the connection protocol ([refusal]), or the
+ * registry knows the device can't work with the app ([reason]). Setup also shows it on its own,
+ * in place of the key screen, for a chosen band that is known not to work. [leave]: the muted
+ * link under "Pick another band".
+ */
+@Composable
+internal fun UnsupportedPage(
+    name: String,
+    tier: SupportTier?,
+    reason: Unsupported?,
+    refusal: ProtocolRefusal?,
+    morph: BadgeMorph,
+    onBack: () -> Unit,
+    onPickBand: () -> Unit,
+    leave: Pair<String, () -> Unit>,
+) {
+    // A refusal is what the band actually answered, so it wins over what the registry expects.
+    val known = reason.takeIf { refusal == null }
+    ResultPage(
+        topBar = {
+            SetupTopBar(onBack = onBack) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        name,
+                        style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold),
+                        color = Omb.colors.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    when {
+                        reason != null -> UnsupportedTag(reason)
+                        tier != null -> TierTag(tier)
+                    }
+                }
+            }
+        },
+        badge = { BandBadge(BadgeTone.ROSE, if (known != null) BandFace.Blocked else BandFace.Version(refusal?.version), Modifier.size(164.dp), morph = morph) },
+        pill = { StatusPill(PillTone.ROSE, stringResource(known?.label() ?: R.string.setup_unsupported_pill), PillMark.DIAMOND) },
+        title = stringResource(if (known != null) R.string.setup_unsupported_device_title else R.string.band_err_unsupported),
+        lead = null,
+        body = {
+            UnsupportedBox(refusal, known)
+            CalmNote(AnnotatedString(knownDevicesText()), R.drawable.ic_help_outline)
+        },
+        footer = {
+            MainButton(stringResource(R.string.setup_pick_band), onPickBand)
+            SetupLinks(first = leave, firstMuted = true)
+        },
+    )
 }
 
 /** One result: badge, status pill, title and lead centred, then [body], with [footer] pinned below. */
@@ -331,19 +374,26 @@ private fun StatChip(@DrawableRes icon: Int, description: String, text: String, 
     }
 }
 
-/** The rose box under "This band isn't supported": which version it answered, and why that's a no. */
+/**
+ * The rose box under "This band isn't supported": which version it answered and why that's a no,
+ * or why the registry knows the device can't work ([reason]).
+ */
 @Composable
-private fun UnsupportedBox(refusal: ProtocolRefusal?) {
+private fun UnsupportedBox(refusal: ProtocolRefusal?, reason: Unsupported?) {
     val c = Omb.colors
     val version = refusal?.version
     val title = when {
         version != null -> stringResource(R.string.setup_unsupported_version, version)
         refusal != null -> stringResource(R.string.setup_unsupported_no_version)
+        reason == Unsupported.BLUETOOTH_LE_ONLY -> stringResource(R.string.setup_unsupported_ble_title)
+        reason == Unsupported.WEAR_OS -> stringResource(R.string.setup_unsupported_wear_os_title)
         else -> stringResource(R.string.setup_unsupported_older)
     }
     val body = when {
         version != null -> stringResource(R.string.band_err_unsupported_version, version)
         refusal != null -> stringResource(R.string.band_err_unsupported_no_version)
+        reason == Unsupported.BLUETOOTH_LE_ONLY -> stringResource(R.string.setup_unsupported_ble_body)
+        reason == Unsupported.WEAR_OS -> stringResource(R.string.setup_unsupported_wear_os_body)
         else -> stringResource(R.string.err_unsupported)
     }
     Column(

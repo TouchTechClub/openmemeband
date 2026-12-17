@@ -31,6 +31,7 @@ import club.touchtech.openmemeband.protocol.features.SleepTrackingSettings
 import club.touchtech.openmemeband.protocol.features.SpO2Settings
 import club.touchtech.openmemeband.protocol.features.StandingSettings
 import club.touchtech.openmemeband.protocol.features.StressSettings
+import club.touchtech.openmemeband.protocol.features.VitalityReminders
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
 import club.touchtech.openmemeband.ui.components.Footnote
@@ -92,6 +93,9 @@ internal fun HealthTrackingPage(features: FeaturesViewModel = viewModel()) {
     val navigator = nav
     val unsupported by features.unsupportedSettings.collectAsStateWithLifecycle()
     var schedule by remember { mutableStateOf<ScheduleSheet?>(null) }
+    var vitality by remember { mutableStateOf(false) }
+    // Vitality reminders are read for the first time only from here (spec-band-settings-extra.md §7).
+    AskOnOpen(features, SettingKind.VITALITY_REMINDER)
     PushedScreen(stringResource(R.string.settings_band_health_title), onBack = { navigator.back() }) {
         settingsSection(R.string.settings_health_section_monitoring) {
             row {
@@ -143,10 +147,13 @@ internal fun HealthTrackingPage(features: FeaturesViewModel = viewModel()) {
             row { StandingRow(features) { schedule = ScheduleSheet.STANDING } }
             // Some bands don't keep a sleep-mode schedule; hide the row rather than show a dead one.
             if (SettingKind.SLEEP_MODE !in unsupported) row { SleepModeRow(features) { schedule = ScheduleSheet.SLEEP_MODE } }
+            // Hidden until this band has answered the read.
+            if (SettingKind.VITALITY_REMINDER !in unsupported) row { VitalityRow(features) { vitality = true } }
         }
         item { Footnote(stringResource(R.string.settings_health_band_footnote)) }
     }
     schedule?.let { which -> ScheduleTimesSheet(which, features) { schedule = null } }
+    if (vitality) VitalitySheet(features) { vitality = false }
 }
 
 /** A row for one band setting: its summary once the band answered, else why it hasn't. */
@@ -202,6 +209,30 @@ private fun SleepModeRow(features: FeaturesViewModel, onOpen: () -> Unit) {
         switchEnabled = sleep != null,
         onRowClick = onOpen,
     ) { on -> if (raw != null && sleep != null) features.writeSetting(SettingKind.SLEEP_MODE, sleep.copy(enabled = on).applyTo(raw)) }
+}
+
+@Composable
+private fun VitalityRow(features: FeaturesViewModel, onOpen: () -> Unit) {
+    val (state, raw) = rememberBandSetting(SettingKind.VITALITY_REMINDER, features)
+    val v = raw?.let { VitalityReminders.read(it) }
+    SettingsSwitchRow(
+        stringResource(R.string.settings_vitality_title),
+        if (v != null) vitalitySummary(v) else state.rowNote(),
+        checked = v?.anyOn == true,
+        icon = R.drawable.ic_bolt,
+        iconContainer = Omb.colors.mintContainer,
+        iconContent = Omb.colors.onMintContainer,
+        switchEnabled = v != null,
+        onRowClick = onOpen,
+    ) { on -> if (raw != null) features.writeSetting(SettingKind.VITALITY_REMINDER, VitalityReminders(on, on).applyTo(raw)) }
+}
+
+@Composable
+private fun vitalitySummary(v: VitalityReminders): String = when {
+    v.sevenDay && v.dailyLimit -> stringResource(R.string.settings_vitality_both)
+    v.sevenDay -> stringResource(R.string.settings_vitality_seven_day)
+    v.dailyLimit -> stringResource(R.string.settings_vitality_daily)
+    else -> stringResource(R.string.settings_off)
 }
 
 // ------------------------------------------------------------------ Pages
@@ -353,16 +384,7 @@ internal fun ScheduleTimesSheet(which: ScheduleSheet, features: FeaturesViewMode
             )
         }
         if (raw == null) {
-            when (state) {
-                BandValueState.NO_ANSWER -> BandStateRow(
-                    BandState.DIDNT_ANSWER,
-                    stringResource(R.string.settings_state_no_answer),
-                    stringResource(R.string.settings_state_no_answer_sub),
-                    stringResource(R.string.set_try_again),
-                ) { features.retrySetting(kind) }
-                BandValueState.READING, BandValueState.CONNECTING -> BandStateRow(BandState.LOADING, stringResource(R.string.set_reading), null, null) {}
-                else -> ConnectFirstRow()
-            }
+            SheetStateRow(state, kind, features)
         } else if (which == ScheduleSheet.STANDING) {
             val stand = StandingSettings.read(raw)
             fun save(v: StandingSettings) = features.writeSetting(kind, v.applyTo(raw))
@@ -385,6 +407,50 @@ internal fun ScheduleTimesSheet(which: ScheduleSheet, features: FeaturesViewMode
             }
         }
         Spacer(Modifier.height(4.dp))
+    }
+}
+
+/** The Vitality reminder switches, in a sheet over Settings. */
+@Composable
+private fun VitalitySheet(features: FeaturesViewModel, onDismiss: () -> Unit) {
+    val kind = SettingKind.VITALITY_REMINDER
+    val (state, raw) = rememberBandSetting(kind, features)
+    OmbSheet(onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.settings_vitality_title), style = Omb.text.sheetTitle, color = Omb.colors.text)
+            Text(stringResource(R.string.settings_vitality_sub), style = Omb.text.body, color = Omb.colors.textSecondary)
+        }
+        if (raw == null) {
+            SheetStateRow(state, kind, features)
+        } else {
+            val v = VitalityReminders.read(raw)
+            fun save(next: VitalityReminders) = features.writeSetting(kind, next.applyTo(raw))
+            InnerGroupOnSheet {
+                InnerSwitch(stringResource(R.string.settings_vitality_seven_day), stringResource(R.string.settings_vitality_seven_day_sub), checked = v.sevenDay) {
+                    save(v.copy(sevenDay = it))
+                }
+                InnerDivider()
+                InnerSwitch(stringResource(R.string.settings_vitality_daily), stringResource(R.string.settings_vitality_daily_sub), checked = v.dailyLimit) {
+                    save(v.copy(dailyLimit = it))
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+    }
+}
+
+/** Why a sheet's band setting isn't there yet: still reading, no answer (with "Try again"), or not connected. */
+@Composable
+private fun SheetStateRow(state: BandValueState, kind: SettingKind, features: FeaturesViewModel) {
+    when (state) {
+        BandValueState.NO_ANSWER -> BandStateRow(
+            BandState.DIDNT_ANSWER,
+            stringResource(R.string.settings_state_no_answer),
+            stringResource(R.string.settings_state_no_answer_sub),
+            stringResource(R.string.set_try_again),
+        ) { features.retrySetting(kind) }
+        BandValueState.READING, BandValueState.CONNECTING -> BandStateRow(BandState.LOADING, stringResource(R.string.set_reading), null, null) {}
+        else -> ConnectFirstRow()
     }
 }
 

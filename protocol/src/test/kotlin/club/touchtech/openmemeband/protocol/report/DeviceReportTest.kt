@@ -80,16 +80,35 @@ class DeviceReportTest {
         assertTrue("**Not known:** model code, capabilities, watch faces, band apps." in text)
         assertTrue("Values marked _last seen_" in text)
         assertTrue("None yet." in text)
-        assertTrue("**Not yet in the registry for this device:** model code, Bluetooth name, screen shape, GPS." in text)
+        assertTrue("**Not yet in the registry for this device:** model code." in text)
+        assertFalse("Not supported" in text)
     }
 
     @Test
     fun `an unknown Xiaomi wearable is reported as untested`() {
         val text = DeviceReport.format(connected.copy(modelCode = Seen("M9999X1", live = true), bluetoothName = "Xiaomi Watch Example 1F2E"))
         assertTrue("`unrecognised` (Xiaomi wearable), not in the registry" in text)
-        assertTrue("| Support tier | Unknown (untested) |" in text)
+        assertTrue("| Support tier | Untested |" in text)
         // Nothing is known for it, so nothing is never-offered either.
         assertTrue("| `sos` | never answered |" in text)
+    }
+
+    @Test
+    fun `an untested device in the registry lists what a report would add`() {
+        val text = DeviceReport.format(connected.copy(modelCode = null, bluetoothName = "Redmi Watch 6 Active 1F2E"))
+        assertTrue("`redmi_watch_6_active` (Redmi Watch 6 Active), matched by name" in text)
+        assertTrue("| Support tier | Untested |" in text)
+        assertTrue("**Not yet in the registry for this device:** model code, GPS." in text)
+    }
+
+    @Test
+    fun `a device that can't work with the app says why, and asks for nothing more`() {
+        val ble = DeviceReport.format(connected.copy(modelCode = null, bluetoothName = "Xiaomi Band 9 Active 1F2E"))
+        assertTrue("`smart_band_9_active` (Xiaomi Smart Band 9 Active), matched by name" in ble)
+        assertTrue("| Not supported | Bluetooth LE only |" in ble)
+        assertFalse("Not yet in the registry" in ble)
+        val wearOs = DeviceReport.format(connected.copy(modelCode = null, bluetoothName = "Xiaomi Watch 5 1F2E"))
+        assertTrue("| Not supported | Wear OS |" in wearOs)
     }
 
     @Test

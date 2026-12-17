@@ -36,11 +36,19 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 | Xiaomi Smart Band 10 Pro | Community-tested | |
 | Xiaomi Smart Band 11 | Community-tested | |
 | Redmi Watch 5 Lite | Community-tested | Installing band apps (Navigate, QR codes) fails |
-| Other Xiaomi wearables | Unknown | Can be set up, with a warning that it's untested |
+| Xiaomi Smart Band 8 Pro, 9 Pro | Untested | Likely to work |
+| Redmi Watch 4, 5, 5 Active, 6, 6 Active, 6 Lite, Move | Untested | Likely to work |
+| Xiaomi Watch S1 Pro, S3, S4, S5 | Untested | Likely to work |
+| Redmi Watch 3, 3 Active; Xiaomi Watch S1, S1 Active | Untested | May use an older connection protocol, which the app can't speak yet |
+| Other Xiaomi wearables | Untested | Can be set up, with a warning that it's untested |
+| Xiaomi Smart Band 7 Pro, 8 Active, 9 Active, 11 Active; Redmi Smart Band 2, Redmi Smart Band Pro; Redmi Watch 2, 2 Lite; POCO Watch | Not supported yet | They only connect over Bluetooth LE; the app connects over classic Bluetooth |
+| Xiaomi Watch 2, 2 Pro, Xiaomi Watch 5 | Not supported | Wear OS watches pair and connect in a different way |
+| Mi Band 7 and older | Not supported | A different connection protocol |
 
 - **Tested**: we have seen every feature the app shows work on this device.
 - **Community-tested**: users told us the core features work. We haven't checked, and some features may be missing or behave differently.
-- **Unknown**: nobody has reported on it yet.
+- **Untested**: nobody has reported on it yet. The devices named above connect the same way as the Band 10, so they're likely to work.
+- **Not supported (yet)**: the app can't connect to it. For the Bluetooth LE and Wear OS devices above, setup says so instead of trying.
 
 Features a device doesn't offer are hidden for it. To report how your device works, or to help move it up a tier, see [New device support](CONTRIBUTING.md#new-device-support). The app makes a device report you can paste into the issue: Settings → Diagnostics & developer → **Device report**.
 

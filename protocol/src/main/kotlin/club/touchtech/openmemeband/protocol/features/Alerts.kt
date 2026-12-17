@@ -98,9 +98,6 @@ public object Alerts {
         return notificationCommand(SUB_CANNED_SET) { message(F_CANNED, msg) }
     }
 
-    /** 7/6: asks whether the band lights its screen for notifications. */
-    public fun screenOnRequest(): ByteArray = notificationCommand(SUB_SCREEN_ON_GET) {}
-
     /** 7/15: "yes, I have an icon for this package". The band then asks for pixels. */
     public fun iconAvailable(packageName: String): ByteArray =
         notificationCommand(SUB_ICON) { message(F_ICON_REPLY, ProtoWriter().string(1, packageName)) }

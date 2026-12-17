@@ -53,7 +53,10 @@
     <string name="bandsettings_language_sub">Match phone (%1$s) · changes with your phone</string>
     <string name="bandsettings_worn_as">Worn as</string>
     <string name="bandsettings_worn_sub">%1$s · read from the band</string>
-    <string name="bandsettings_worn_unknown">Not read from the band yet</string>
+    <string name="bandsettings_wear_title">Where you wear it</string>
+    <string name="bandsettings_wear_wrist">Wrist</string>
+    <string name="bandsettings_wear_clip">Shoe clip</string>
+    <string name="bandsettings_wear_necklace">Necklace</string>
     <string name="bandsettings_lock_sub">Set the PIN on the band. It’s never shown or kept here.</string>
     <string name="bandsettings_lock_required">A payment card on the band keeps the lock switched on.</string>
     <string name="bandsettings_aod_title">Always-on display</string>

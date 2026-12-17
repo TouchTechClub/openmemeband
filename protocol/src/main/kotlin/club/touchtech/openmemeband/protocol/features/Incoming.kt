@@ -37,7 +37,6 @@ public sealed interface Incoming {
     public data class IconQuery(val packageName: String) : Incoming
     public data class IconRequest(val ok: Boolean, val pixelFormat: Int, val size: Int) : Incoming
     public data class CannedReplies(val replies: List<String>, val min: Int, val max: Int) : Incoming
-    public data class ScreenOnForNotifications(val on: Boolean) : Incoming
 
     /** The current value of a band setting, as raw bytes to read with the setting's typed view. */
     public class Setting(public val kind: SettingKind, public val raw: ByteArray) : Incoming {
@@ -177,7 +176,7 @@ public sealed interface Incoming {
     /** Reply to 8/20: the band's period history, or null when the reply had none (with [status] if it sent one). */
     public data class CycleRecords(val periods: List<BandPeriod>?, val status: Int?) : Incoming
 
-    /** 2/42: 0 wrist, 1 clip, 2 necklace. */
+    /** 2/42: the wearing mode was changed on the band ([WearMode]: 0 wrist, 1 shoe clip, 2 necklace). */
     public data class WearingMode(val mode: Int) : Incoming
 
     /** Reply to 2/7: whether the band's camera app works as a Bluetooth (HID) shutter for the phone. */
@@ -324,7 +323,6 @@ public sealed interface Incoming {
             Alerts.SUB_CANNED_GET -> n?.message(Alerts.F_CANNED)?.let {
                 CannedReplies(replies = it.strings(2), min = it.int(1) ?: 0, max = it.int(3) ?: 0)
             }
-            Alerts.SUB_SCREEN_ON_GET -> n?.bool(Alerts.F_SCREEN_ON)?.let(::ScreenOnForNotifications)
             else -> null
         }
 

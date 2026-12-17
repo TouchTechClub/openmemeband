@@ -225,4 +225,99 @@ class DeviceSettingsTest {
         assertEquals(true, out.bool(1))
         assertEquals(1, out.int(2))
     }
+
+    @Test
+    fun `wear mode is read with 2-14 asking for setting 4 and written with 2-15`() {
+        val get = ProtoMessage.parse(DeviceSettings.request(SettingKind.WEAR_MODE))
+        assertEquals(2, get.int(1))
+        assertEquals(14, get.int(2))
+        assertEquals(4, get.message(4)!!.message(34)!!.int(1), "MiscSettingGet asks for the wearing mode")
+
+        // The reply is a MiscSettingSet (System.35) with the mode at field 3.
+        val reply = ProtoWriter().uint(1, 2).uint(2, 14)
+            .message(4, ProtoWriter().message(35, ProtoWriter().message(3, ProtoWriter().uint(1, WearMode.SHOE_CLIP))))
+            .toByteArray()
+        val setting = Incoming.parse(2, 14, reply) as Incoming.Setting
+        assertEquals(SettingKind.WEAR_MODE, setting.kind)
+        assertEquals(WearMode(WearMode.SHOE_CLIP), WearMode.read(setting.raw))
+
+        // The write is a fresh MiscSettingSet with only the wearing mode, never an echo of other misc settings.
+        val set = ProtoMessage.parse(DeviceSettings.write(SettingKind.WEAR_MODE, WearMode(WearMode.NECKLACE).toRaw()))
+        assertEquals(2, set.int(1))
+        assertEquals(15, set.int(2))
+        val misc = set.message(4)!!.message(35)!!
+        assertEquals(setOf(3), misc.fieldNumbers)
+        assertEquals(2, misc.message(3)!!.int(1))
+        assertEquals(Incoming.Ack(2, 15, 0), Incoming.parse(2, 15, ProtoWriter().uint(1, 2).uint(2, 15).toByteArray()))
+    }
+
+    @Test
+    fun `a misc-setting reply without the wearing mode is not a wear mode answer`() {
+        val dndOnly = ProtoWriter().uint(1, 2).uint(2, 14)
+            .message(4, ProtoWriter().message(35, ProtoWriter().message(2, ProtoWriter().uint(1, 1))))
+            .toByteArray()
+        assertNull(Incoming.parse(2, 14, dndOnly))
+        assertNull(WearMode.read(ByteArray(0)))
+        // A refusal is a status-only ack, as for the other reads.
+        assertEquals(Incoming.Ack(2, 14, 1), Incoming.parse(2, 14, ProtoWriter().uint(1, 2).uint(2, 14).uint(100, 1).toByteArray()))
+    }
+
+    @Test
+    fun `the band's 2-42 push still reports the wearing mode`() {
+        val push = ProtoWriter().uint(1, 2).uint(2, 42)
+            .message(4, ProtoWriter().message(35, ProtoWriter().message(3, ProtoWriter().uint(1, 2))))
+            .toByteArray()
+        assertEquals(Incoming.WearingMode(2), Incoming.parse(2, 42, push))
+    }
+
+    @Test
+    fun `vitality reminders are Health 14 read with 8-35 and written with 8-36`() {
+        val get = ProtoMessage.parse(DeviceSettings.request(SettingKind.VITALITY_REMINDER))
+        assertEquals(8, get.int(1))
+        assertEquals(35, get.int(2))
+        assertEquals(setOf(1, 2), get.fieldNumbers, "the read has no body")
+
+        val body = ProtoWriter().bool(1, true).bool(2, false).uint(9, 4).toByteArray()
+        val reply = ProtoWriter().uint(1, 8).uint(2, 35).message(10, ProtoWriter().bytes(14, body)).toByteArray()
+        val setting = Incoming.parse(8, 35, reply) as Incoming.Setting
+        assertEquals(SettingKind.VITALITY_REMINDER, setting.kind)
+        val vitality = VitalityReminders.read(setting.raw)
+        assertEquals(VitalityReminders(sevenDay = true, dailyLimit = false), vitality)
+
+        val raw = vitality.copy(sevenDay = false, dailyLimit = true).applyTo(setting.raw)
+        val set = ProtoMessage.parse(DeviceSettings.write(SettingKind.VITALITY_REMINDER, raw))
+        assertEquals(8, set.int(1))
+        assertEquals(36, set.int(2))
+        val written = set.message(10)!!.message(14)!!
+        assertEquals(false, written.bool(1))
+        assertEquals(true, written.bool(2))
+        assertEquals(4, written.int(9), "unknown field survives")
+        assertEquals(VitalityReminders(false, false), VitalityReminders.read(ByteArray(0)))
+    }
+
+    @Test
+    fun `screen on for notifications is a bare bool at Notification 7`() {
+        val get = ProtoMessage.parse(DeviceSettings.request(SettingKind.SCREEN_ON_NOTIFICATIONS))
+        assertEquals(7, get.int(1))
+        assertEquals(6, get.int(2))
+        assertEquals(setOf(1, 2), get.fieldNumbers, "the read has no body")
+
+        val on = ProtoWriter().uint(1, 7).uint(2, 6).message(9, ProtoWriter().bool(7, true)).toByteArray()
+        val setting = Incoming.parse(7, 6, on) as Incoming.Setting
+        assertEquals(SettingKind.SCREEN_ON_NOTIFICATIONS, setting.kind)
+        assertEquals(ScreenOnForNotifications(true), ScreenOnForNotifications.read(setting.raw))
+
+        // A false bool may be left out: an empty Notification still answers the read.
+        val off = ProtoWriter().uint(1, 7).uint(2, 6).bytes(9, ByteArray(0)).toByteArray()
+        assertEquals(ScreenOnForNotifications(false), ScreenOnForNotifications.read((Incoming.parse(7, 6, off) as Incoming.Setting).raw))
+        // No Notification at all is no answer.
+        assertNull(Incoming.parse(7, 6, ProtoWriter().uint(1, 7).uint(2, 6).toByteArray()))
+
+        val set = ProtoMessage.parse(DeviceSettings.write(SettingKind.SCREEN_ON_NOTIFICATIONS, ScreenOnForNotifications(false).applyTo(setting.raw)))
+        assertEquals(7, set.int(1))
+        assertEquals(7, set.int(2))
+        assertEquals(false, set.message(9)!!.bool(7), "the bool sits directly at field 7, not wrapped")
+        assertNull(set.message(9)!!.bytes(7))
+        assertEquals(Incoming.Ack(7, 7, 0), Incoming.parse(7, 7, ProtoWriter().uint(1, 7).uint(2, 7).toByteArray()))
+    }
 }

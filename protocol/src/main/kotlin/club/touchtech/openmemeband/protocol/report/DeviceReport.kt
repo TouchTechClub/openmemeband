@@ -5,6 +5,7 @@ import club.touchtech.openmemeband.protocol.devices.DeviceProfile
 import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.protocol.devices.FeatureKeys
 import club.touchtech.openmemeband.protocol.devices.SupportTier
+import club.touchtech.openmemeband.protocol.devices.Unsupported
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import java.time.LocalDate
 
@@ -87,7 +88,7 @@ public object DeviceReport {
             return show(s.value) + " _(last seen${s.on?.let { " $it" } ?: ""})_"
         }
 
-        val rows = listOf(
+        val rows = listOfNotNull(
             "App" to "OpenMemeBand ${input.appVersion}",
             "Phone" to input.phone,
             "Link" to input.link,
@@ -96,6 +97,7 @@ public object DeviceReport {
             "Bluetooth name" to (input.bluetoothName?.let(::maskName) ?: NOT_KNOWN.also { missing += "Bluetooth name" }),
             "Profile" to profileLine(profile, input),
             "Support tier" to (profile?.tier?.let(::tierName) ?: "none"),
+            profile?.unsupported?.let { "Not supported" to unsupportedReason(it) },
             "Capabilities" to seen("capabilities", input.capabilities, ::hex),
             // The second word is optional: a band that sent the first one but not this one doesn't have it.
             "Capabilities v2" to (input.capabilitiesV2?.let { seen("capabilities v2", it, ::hex) } ?: if (input.capabilities != null) "not sent" else NOT_KNOWN),
@@ -180,8 +182,12 @@ public object DeviceReport {
         return "`${profile.id}` (${profile.retailName}), $how"
     }
 
+    /**
+     * Facts the registry still lacks for [profile], which a report from a connected band can fill.
+     * None for a device the registry knows can't work with the app.
+     */
     private fun unknownFacts(profile: DeviceProfile?): String? {
-        if (profile == null || profile == DeviceRegistry.UNRECOGNISED) return null
+        if (profile == null || profile == DeviceRegistry.UNRECOGNISED || profile.unsupported != null) return null
         return listOfNotNull(
             "model code".takeIf { profile.modelCodePrefixes.isEmpty() },
             "Bluetooth name".takeIf { profile.bluetoothNamePrefixes.isEmpty() },
@@ -195,7 +201,12 @@ public object DeviceReport {
     private fun tierName(tier: SupportTier) = when (tier) {
         SupportTier.TESTED -> "Tested"
         SupportTier.COMMUNITY_TESTED -> "Community-tested"
-        SupportTier.UNKNOWN -> "Unknown (untested)"
+        SupportTier.UNKNOWN -> "Untested"
+    }
+
+    private fun unsupportedReason(reason: Unsupported) = when (reason) {
+        Unsupported.BLUETOOTH_LE_ONLY -> "Bluetooth LE only"
+        Unsupported.WEAR_OS -> "Wear OS"
     }
 
     private fun count(c: ItemCount?) = c?.let { "${it.total} (${it.removable} removable)" }

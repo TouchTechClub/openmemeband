@@ -24,6 +24,8 @@
     <string name="alerts_quiet_off_sub">Priority apps still get through</string>
     <string name="alerts_follow_dnd">Follow Do Not Disturb</string>
     <string name="alerts_follow_dnd_sub">Priority apps still get through</string>
+    <string name="alerts_light_up">Light up for notifications</string>
+    <string name="alerts_light_up_sub">The band’s screen turns on when one arrives</string>
     <string name="alerts_from">From</string>
     <string name="alerts_until">Until</string>
     <string name="alerts_app_rules">App rules</string>

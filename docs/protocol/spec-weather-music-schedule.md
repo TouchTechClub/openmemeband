@@ -323,7 +323,7 @@ Reminder date and time are UTC wall-clock values, and the weekday bits follow th
 
 `2/42` is band→phone. Its body is `System.35` = **MiscSettingSet**, the same message the phone writes with 2/15. A test Band 10 sent `4{35{3{1:0}}}`: **WearingMode = 0, "band" (worn on the wrist)**. The other modes are 1 = pebble/clip and 2 = necklace (Band 10 accessory modes). The band reports the mode at connect and when it changes. **No reply is expected.**
 
-MiscSettingSet (`System.35`) is written with 2/15 and read with 2/14 `System.34 {1 setting}` (setting 2 = DND sync):
+MiscSettingSet (`System.35`) is written with 2/15 and read with 2/14 `System.34 {1 setting}` (setting 2 = DND sync, 4 = wearing mode; see [spec-band-settings-extra.md](spec-band-settings-extra.md) §6):
 
 | # | Sub-message | Meaning |
 |---|---|---|
@@ -347,7 +347,7 @@ System settings use type 2 with the body in `Command.4`. Monitoring settings use
 | Units (metric/imperial) | — | — | | No command known. The temperature unit is weather pref 10/10. |
 | Display items (app list) | 2/29 | 2/30 | System.10 | `{1 repeated {1 code, 2 name, 3 disabled, 4 isSettings u32, 5 u32 = 1, 6 inMoreSection}}`. Send all items, enabled ones first in order. See [spec-display-layout.md](spec-display-layout.md). |
 | Password (screen lock) | 2/9 | 2/21 | System.19 | `{1 state, 2 password string, 3 u32}`. State: 1 = off, 2 = on. Field 3 is 0 when the band returns it. |
-| Wearing mode | 2/42 (push) | 2/15 | System.35.3 | §4.1 |
+| Wearing mode | 2/14 (`34 {1:4}`); 2/42 push | 2/15 | System.35.3 | §4.1 and [spec-band-settings-extra.md](spec-band-settings-extra.md) §6 |
 | Heart-rate monitoring | 8/10 | 8/11 | Health.8 | `{1 disabled bool, 2 interval u32 (0 = smart, 1/10/30 min), 3 highAlarm bool, 4 highThreshold bpm (100–150), 5 {1 advanced bool}, 7 u32 = 1, 8 {1 lowAlarm bool, 2 lowThreshold 40/45/50}, 9 breathingScore, 10 irregularRhythm, 11 sleepRespRate}`. Fields 9–11: 0 = unsupported, 1 = on, 2 = off. |
 | SpO2 monitoring | 8/8 | 8/9 | Health.7 | `{1 allDayCapable u32, 2 mode (0 = off, 1 = sleep only, 2 = all day), 3 interval min (10/30; 0 on plain-switch models), 4 {1 lowAlarm bool, 2 threshold 90/85/80}}` |
 | Stress | 8/14 | 8/15 | Health.10 | `{1 allDay bool, 2 {1 relaxReminder bool, …}}` |

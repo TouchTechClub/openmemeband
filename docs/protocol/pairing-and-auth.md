@@ -33,7 +33,7 @@ The session keys come from `HKDF-SHA256(salt = nonce_p‖nonce_b, ikm = authKey,
 - The band's `hmac` must equal `HMAC-SHA256(decKey, nonce_b‖nonce_p)`. If it doesn't, the auth key is wrong.
 - AES-CCM (4-byte tag) is used only for the `CompanionDevice` blob in AppConfirm.
 - After login, channel-1 commands on the v2 serial transport are AES-128-CTR with no MAC ([transport.md](transport.md) §3).
-- The capability word in DeviceConfirm field 2 was `0xf7efff3f` on a test Band 10 (fw 3.2.7). Individual bits are described where a feature depends on them, e.g. `0x800` in [spec-vibration.md](spec-vibration.md) §1.
+- The capability word in DeviceConfirm field 2 was `0xf7efff3f` on a test Band 10 (fw 3.2.7). Individual bits are described where a feature depends on them, e.g. `0x800` in [spec-vibration.md](spec-vibration.md) §1. The bits that gate settings, and how far a set bit can be trusted, are in [spec-band-settings-extra.md](spec-band-settings-extra.md) §8.
 
 ## 2. Initial bind
 

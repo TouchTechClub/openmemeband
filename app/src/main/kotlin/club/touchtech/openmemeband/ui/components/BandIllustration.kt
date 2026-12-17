@@ -68,6 +68,9 @@ sealed interface BandFace {
 
     /** The protocol version the band answered with ("v1"), struck through; "?" when it didn't say. */
     data class Version(val version: Int?) : BandFace
+
+    /** A cross: a device the app can't work with. */
+    data object Blocked : BandFace
 }
 
 /**
@@ -142,6 +145,10 @@ fun BandBadge(
             is BandFace.Version -> {
                 label(face.version?.let { "v$it" } ?: "?", p.accent, 90f, 18f)
                 drawLine(p.accent, Offset(90 * k, 116 * k), Offset(110 * k, 104 * k), strokeWidth = 2.6f * k, cap = StrokeCap.Round)
+            }
+            BandFace.Blocked -> {
+                drawLine(p.accent, Offset(91 * k, 91 * k), Offset(109 * k, 109 * k), strokeWidth = 3.2f * k, cap = StrokeCap.Round)
+                drawLine(p.accent, Offset(109 * k, 91 * k), Offset(91 * k, 109 * k), strokeWidth = 3.2f * k, cap = StrokeCap.Round)
             }
         }
     }
@@ -325,6 +332,7 @@ private fun BadgeSampler() {
         BandBadge(BadgeTone.MINT, BandFace.Battery(82), Modifier.size(96.dp), morph = rememberBadgeMorph(running = false))
         BandBadge(BadgeTone.SUN, BandFace.Searching, Modifier.size(96.dp))
         BandBadge(BadgeTone.ROSE, BandFace.Version(1), Modifier.size(96.dp))
+        BandBadge(BadgeTone.ROSE, BandFace.Blocked, Modifier.size(96.dp))
         DeviceGlyph(watch = false)
         DeviceGlyph(watch = true)
     }

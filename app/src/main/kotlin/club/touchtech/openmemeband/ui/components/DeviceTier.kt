@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.devices.SupportTier
+import club.touchtech.openmemeband.protocol.devices.Unsupported
 import club.touchtech.openmemeband.ui.theme.Omb
 
 @StringRes
@@ -62,6 +63,36 @@ fun TierTag(tier: SupportTier, modifier: Modifier = Modifier) {
         color = content,
         maxLines = 1,
         modifier = modifier.clip(CircleShape).background(container).padding(horizontal = 8.dp, vertical = 3.dp),
+    )
+}
+
+/** "Not supported yet" for a device that may work one day (Bluetooth LE), "Not supported" for one that won't. */
+@StringRes
+fun Unsupported.label(): Int = when (this) {
+    Unsupported.BLUETOOTH_LE_ONLY -> R.string.device_unsupported_yet
+    Unsupported.WEAR_OS -> R.string.device_unsupported
+}
+
+/** The reason in a few words, for a list row. */
+@StringRes
+fun Unsupported.shortReason(): Int = when (this) {
+    Unsupported.BLUETOOTH_LE_ONLY -> R.string.device_unsupported_ble_short
+    Unsupported.WEAR_OS -> R.string.device_unsupported_wear_os_short
+}
+
+/**
+ * In place of a [TierTag] for a device that can't work with the app: a muted tag, so it reads as
+ * switched off rather than as one more tier.
+ */
+@Composable
+fun UnsupportedTag(reason: Unsupported, modifier: Modifier = Modifier) {
+    val c = Omb.colors
+    Text(
+        stringResource(reason.label()),
+        style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold),
+        color = c.textSecondary,
+        maxLines = 1,
+        modifier = modifier.clip(CircleShape).background(c.textSecondary.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
 

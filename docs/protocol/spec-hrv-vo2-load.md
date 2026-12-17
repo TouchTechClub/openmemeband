@@ -189,7 +189,7 @@ The Mi Fitness export has no HRV key. Imported history cannot fill HRV.
 - **Daily summary slots 24–29 (v5)**: 24, 25 and 26 are the low, medium and high-intensity points earned today (u8 each); 27 is the 7-day total (u16); 28 is the suggested activity type (0 none, 1 running); 29 is the suggested duration (u8, probably minutes). Layout **Confirmed on a Band 10** for v5.
 - **Workout field 117** (u8): Vitality points earned in that workout (FreeTraining v8+, so present in the Band 10's v10 files).
 - Computed by the **band**. It works like PAI (Personal Activity Intelligence, Nes et al. 2017): points earned from heart-rate activity over a rolling 7 days, with 100 as the weekly target.
-- **Shown on the band**: a "Vitality score" face slot. The band setting is `Health.14` (8/35 get, 8/36 set: `{1 sevenDay bool, 2 dailyProgress bool}`). **Not yet confirmed on hardware.**
+- **Shown on the band**: a "Vitality score" face slot. The band setting is `Health.14` (8/35 get, 8/36 set: `{1 sevenDay bool, 2 dailyProgress bool}`), the Vitality reminders in [spec-band-settings-extra.md](spec-band-settings-extra.md) §7. **Not yet confirmed on hardware.**
 - Export: `hlth_center_fitness_data` key `vitality`, one row per day: `latest_accumulated_vitality`, `daily_low_intensity_vitality`, `daily_medium_intensity_vitality`, `daily_high_intensity_vitality`, `suggested_activity_type`, `suggested_activity_duration`. OpenMemeBand imports it.
 
 ---

@@ -208,6 +208,13 @@
     <string name="settings_health_section_monitoring">Sensors &amp; monitoring</string>
     <string name="settings_health_section_reminders">Reminders &amp; schedules</string>
     <string name="settings_health_band_footnote">These settings live on your band and sync while it’s connected.</string>
+    <string name="settings_vitality_title">Vitality reminders</string>
+    <string name="settings_vitality_sub">The band tells you how your Vitality score is going.</string>
+    <string name="settings_vitality_seven_day">7-day score</string>
+    <string name="settings_vitality_seven_day_sub">When your 7-day score reaches a new level</string>
+    <string name="settings_vitality_daily">Daily limit</string>
+    <string name="settings_vitality_daily_sub">When today’s points reach the most a day can add</string>
+    <string name="settings_vitality_both">7-day score and daily limit</string>
 
     <!-- Health Connect page -->
     <string name="settings_hc_section_sync">Automatic export</string>

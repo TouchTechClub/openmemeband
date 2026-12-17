@@ -16,6 +16,12 @@ public object FeatureKeys {
     /** Quick apps (.rpk): the band's app list read (20/0). */
     public const val BAND_APPS: String = "band_apps"
 
+    /**
+     * Custom vibration patterns (2/46 and friends, spec-vibration.md). The app has no page for
+     * them yet; the key lets the capability word rule them out ([club.touchtech.openmemeband.protocol.features.BandCapabilities]).
+     */
+    public const val VIBRATION_PATTERNS: String = "vibration_patterns"
+
     /** The key for one device setting, e.g. `setting_always_on_display`. */
     public fun setting(kind: SettingKind): String = "setting_" + kind.name.lowercase()
 }

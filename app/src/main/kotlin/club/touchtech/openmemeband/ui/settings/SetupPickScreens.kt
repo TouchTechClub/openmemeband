@@ -31,12 +31,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,8 +58,10 @@ import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.TierTag
+import club.touchtech.openmemeband.ui.components.UnsupportedTag
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.components.nearbyPermissionSpec
+import club.touchtech.openmemeband.ui.components.shortReason
 import club.touchtech.openmemeband.ui.setup.ImportStatus
 import club.touchtech.openmemeband.ui.setup.SetupFlow
 import club.touchtech.openmemeband.ui.setup.SetupUiState
@@ -173,15 +177,21 @@ internal fun SetupBandScreen(state: SetupUiState, flow: SetupFlow, onBack: () ->
                 CircularProgressIndicator(Modifier.size(28.dp), color = Omb.colors.primary, strokeWidth = 3.dp)
             }
             else -> {
-                // Anything the registry can place (a known device, or a name that looks Xiaomi) is a candidate.
-                val (wearables, others) = state.picker.partition { it.profile != null }
+                // Anything the registry can place (a known device, or a name that looks Xiaomi) is a
+                // candidate, except devices it knows can't work: those are listed apart, with the reason.
+                val (placed, others) = state.picker.partition { it.profile != null }
+                val (unsupported, wearables) = placed.partition { it.profile?.unsupported != null }
                 val current = state.band?.address
-                if (wearables.isEmpty() && others.isEmpty()) {
+                if (state.picker.isEmpty()) {
                     SetupNotice(R.drawable.ic_bluetooth, stringResource(R.string.band_picker_empty), tone = PillTone.NEUTRAL)
                 }
                 if (wearables.isNotEmpty()) DeviceList(wearables, current, pick)
-                if (others.isNotEmpty()) {
+                if (unsupported.isNotEmpty()) {
                     if (wearables.isNotEmpty()) Gap(12.dp)
+                    DeviceList(unsupported, current, pick)
+                }
+                if (others.isNotEmpty()) {
+                    if (placed.isNotEmpty()) Gap(12.dp)
                     OtherDevices(others, current, pick)
                 }
             }
@@ -219,32 +229,42 @@ private fun DeviceList(devices: List<PairedDevice>, current: String?, onPick: (P
     }
 }
 
-/** One device: its mark, its name, its tier tag, and a chevron (a check for the band in use). */
+/**
+ * One device: its mark, its name, its tier tag, and a chevron (a check for the band in use). A
+ * device the registry knows can't work isn't offered: it shows why, dimmed, and can't be tapped.
+ */
 @Composable
 internal fun DeviceRow(device: PairedDevice, shape: Shape, current: Boolean = false, showTier: Boolean = true, onClick: () -> Unit) {
     val c = Omb.colors
     val name = device.name ?: stringResource(R.string.band_unnamed)
     val watch = device.profile?.kind == DeviceKind.WATCH || name.contains("watch", ignoreCase = true)
+    val unsupported = device.profile?.unsupported
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
             .clip(shape)
             .background(c.surfaceContainer)
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (unsupported == null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier.semantics(mergeDescendants = true) {})
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        DeviceGlyph(watch)
+        DeviceGlyph(watch, if (unsupported != null) Modifier.alpha(0.45f) else Modifier)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(name, style = Omb.text.rowTitle.copy(fontWeight = FontWeight.Black), color = c.text)
-            device.profile?.takeIf { showTier }?.let { TierTag(it.tier) }
+            Text(name, style = Omb.text.rowTitle.copy(fontWeight = FontWeight.Black), color = if (unsupported != null) c.textSecondary else c.text)
+            when {
+                unsupported != null -> {
+                    UnsupportedTag(unsupported)
+                    Text(stringResource(unsupported.shortReason()), style = Omb.text.rowSub, color = c.textSecondary)
+                }
+                showTier -> device.profile?.let { TierTag(it.tier) }
+            }
         }
-        if (current) {
-            Icon(painterResource(R.drawable.ic_check), stringResource(R.string.setup_band_current), Modifier.size(22.dp), tint = c.primary)
-        } else {
-            Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(22.dp), tint = c.textSecondary)
+        when {
+            unsupported != null -> Unit
+            current -> Icon(painterResource(R.drawable.ic_check), stringResource(R.string.setup_band_current), Modifier.size(22.dp), tint = c.primary)
+            else -> Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(22.dp), tint = c.textSecondary)
         }
     }
 }
