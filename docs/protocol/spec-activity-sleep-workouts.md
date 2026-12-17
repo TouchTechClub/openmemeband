@@ -161,31 +161,33 @@ A test Band 10 has never sent this file. It records naps inside the all-day file
 
 ### 2.4 All-day sleep: activity / subtype 8 (also 7) / detailType 0 or 1
 
-Versions 1–4 have a **1-byte** validity bitmap; version 5 has **2 bytes**. The Band 10 sends v5 (**Confirmed on a Band 10**).
+Versions 1–4 have a **1-byte** validity bitmap; version 5 has **2 bytes**; version 6 has **3 bytes**. The Band 10 sends v5 (**Confirmed on a Band 10**). The Band 11 (firmware 4.200.086) sends v6 (seen in a user's log; the v6 layout below is not yet confirmed against a Band 11 file).
 
 Fixed part:
 
 | Off | Size | Field | Notes |
 |---|---|---|---|
-| 0x08 | 1 (v1–4) or 2 (v5) | validity | |
+| 0x08 | 1 (v1–4), 2 (v5) or 3 (v6) | validity | |
 | next | u8 | isSleepFinish | 1 when the sleep has ended |
 | next | u32 | bed time | ts |
 | next | u32 | wake-up time | ts |
 | next | u8 | sleep quality (**v4+**) | 0–100, probably. Read 0 on a test Band 10. |
-| (v5 only) | 17 | u32 counter (unknown), u8 0, u32 duration (s), u32 second bed time ("into bed"), u32 second wake time | The 17-byte size is **Confirmed on a Band 10**. The meanings are not. |
+| (v5+) | 17 | u8 sleep efficiency (%), u32 time to fall asleep (s), u32 time in bed (s), u32 got-into-bed time, u32 got-out-of-bed time | The 17-byte size is **Confirmed on a Band 10**. |
+| (v6) | 24 | Night HRV summary: u16 average, u16 standard deviation, u16 median, u16 lower, upper and middle percentiles, u32 time it was computed, u16 max, u16 min, u16 baseline max, u16 baseline min | Each field has its own validity bit. |
 
-Next come three flag fields that **have validity bits but no bytes**: HR series present, SpO₂ series present, and snore series present (snore only from **v3**). For each flag that is set, one series follows, in the order HR, SpO₂, snore:
+Next come flag fields that **have validity bits but no bytes**: HR series present, SpO₂ series present, HRV series present (only from **v6**) and snore series present (only from **v3**). For each flag that is set, one series follows, in the order HR, SpO₂, HRV, snore:
 
 | +Off | Size | Meaning |
 |---|---|---|
 | +0 | u16 | sample interval, seconds |
 | +2 | u16 | sample count *c* |
-| +4 | u32 | ts of the first sample (**v2+**). In v1 the series starts at the bed time. |
-| +8 | c × size | HR: u8 bpm. SpO₂: u8 %. Snore: f32 (unit unknown). 0 or 0xFF means no reading. |
+| +4 | u32 | ts of the first sample (**v2+**), only when *c* > 0. In v1 the series starts at the bed time. |
+| +8 | c × size | HR: u8 bpm. SpO₂: u8 %. HRV: u16. Snore: f32 (unit unknown). 0 or 0xFF means no reading. |
 
 Where the three flag bits sit:
 
-- **v5**: bits 8, 9 and 10. Bits 0–7 are isSleepFinish, bed time, wake-up time, quality, then five bits for the v5 extra header fields (**Confirmed on a Band 10**).
+- **v6**: bits 19 (HR), 20 (SpO₂), 21 (HRV) and 22 (snore). Bits 0–7 are as in v5; bits 8–18 are the eleven HRV summary fields.
+- **v5**: bits 8, 9 and 10. Bits 0–7 are bed time, wake-up time, quality and the five v5 header fields; isSleepFinish has no bit (**Confirmed on a Band 10**).
 - **v1–v4**: it is not confirmed whether isSleepFinish has a validity bit. Without one, the flags start at bit 2 (v1–3) or 3 (v4); with one, a bit later. A parser can try both and keep the reading whose series lengths line up with the start of the packets. OpenMemeBand does this.
 
 All bytes after the series and before the CRC are **raw sleep-algorithm packets** (§2.5).

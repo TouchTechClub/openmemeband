@@ -89,6 +89,35 @@ class SleepWorkoutParsersTest {
     }
 
     @Test
+    fun `all-day sleep v6 with the HRV summary and series`() {
+        // v6: 3-byte validity; header fields, 11 HRV summary fields, then HR, (no SpO2), HRV and an empty snore series.
+        val body = java.io.ByteArrayOutputStream().apply {
+            fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
+            write(0xFF); write(0xFF); write(0b1111_0110)
+            write(1)
+            le(1795212600, 4); le(1795239000, 4); write(80)
+            write(91); le(600, 4); le(26400, 4); le(1795211000, 4); le(1795239600, 4)
+            repeat(6) { le(42, 2) }; le(1795239000, 4); repeat(4) { le(42, 2) }
+            le(60, 2); le(3, 2); le(1795212600, 4); write(60); write(58); write(0)
+            le(300, 2); le(2, 2); le(1795212600, 4); le(40, 2); le(44, 2)
+            le(60, 2); le(0, 2)
+            write(hex("FB FA FC FF 11")); le(1795212600, 8); write(0); write(0x11); write(0); write(4)
+            write(hex("10 1E 20 3C"))
+        }.toByteArray()
+        val raw = hex("38 C5 00 6B 04 06 20 00") + body
+        val crc = java.util.zip.CRC32().apply { update(raw) }.value
+        val file = ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+        assertEquals(6, file.id.version)
+        val parsed = SleepParsers.parse(file)!!
+        assertEquals(emptyList(), parsed.notes)
+        val s = parsed.value.single()
+        assertEquals(1795212600L, s.start)
+        assertEquals(1795212600L + 90 * 60, s.end)
+        assertEquals(listOf(SleepStage.LIGHT, SleepStage.DEEP), s.segments.map { it.stage })
+        assertEquals(59, s.avgHr)
+    }
+
+    @Test
     fun `workout summary worked example`() {
         val file = ActivityFile.parse(cycling)
         assertTrue(file.crcOk)

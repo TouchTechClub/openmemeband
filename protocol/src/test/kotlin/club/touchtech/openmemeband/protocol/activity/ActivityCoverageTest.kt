@@ -13,7 +13,7 @@ class ActivityCoverageTest {
         assertNull(ActivityCoverage.notParsedYet(id(6, 0, 0, 1)))
         assertNull(ActivityCoverage.notParsedYet(id(2, 0, 6, 0)))
         assertNull(ActivityCoverage.notParsedYet(id(2, 0, 3, 0)))
-        assertNull(ActivityCoverage.notParsedYet(id(5, 0, 8, 0)))
+        assertNull(ActivityCoverage.notParsedYet(id(6, 0, 8, 0)))
         assertNull(ActivityCoverage.notParsedYet(id(3, 1, 1, 2)))
     }
 
@@ -22,7 +22,7 @@ class ActivityCoverageTest {
         assertEquals("daily details (type 0, subtype 0, v5)", ActivityCoverage.notParsedYet(id(5, 0, 0, 0)))
         assertEquals("daily summary (type 0, subtype 0, v7)", ActivityCoverage.notParsedYet(id(7, 0, 0, 1)))
         assertEquals("sleep stages (type 0, subtype 3, v3)", ActivityCoverage.notParsedYet(id(3, 0, 3, 0)))
-        assertEquals("sleep details (type 0, subtype 8, v6)", ActivityCoverage.notParsedYet(id(6, 0, 8, 0)))
+        assertEquals("sleep details (type 0, subtype 8, v7)", ActivityCoverage.notParsedYet(id(7, 0, 8, 0)))
         assertEquals("workout GPS (type 1, subtype 1, v4)", ActivityCoverage.notParsedYet(id(4, 1, 1, 2)))
         assertEquals("other (type 0, subtype 9, v1)", ActivityCoverage.notParsedYet(id(1, 0, 9, 0)))
     }

@@ -53,11 +53,11 @@ public object SleepParsers {
     public const val SUB_NIGHT: Int = 3
     public const val SUB_ALL_DAY: Int = 8
 
-    /** Whether [parse] reads this subtype and version: night v1–2, nap v2, all-day (8, and 7) v1–5. */
+    /** Whether [parse] reads this subtype and version: night v1–2, nap v2, all-day (8, and 7) v1–6. */
     public fun supports(subtype: Int, version: Int): Boolean = when (subtype) {
         SUB_NIGHT -> version in 1..2
         SUB_NAP -> version == 2
-        SUB_ALL_DAY, 7 -> version in 1..5
+        SUB_ALL_DAY, 7 -> version in 1..6
         else -> false
     }
 
@@ -178,9 +178,9 @@ public object SleepParsers {
 
     private fun readAllDay(file: ActivityFile): AllDay? {
         val v = file.id.version
-        if (v !in 1..5) return null
+        if (v !in 1..6) return null
         val p = file.payload
-        val validitySize = if (v >= 5) 2 else 1
+        val validitySize = when { v >= 6 -> 3; v >= 5 -> 2; else -> 1 }
         val validity = p.copyOfRange(0, validitySize)
         val r = Reader(p, validitySize)
         val finished = r.u8()
@@ -188,12 +188,15 @@ public object SleepParsers {
         val wake = r.u32()
         if (v >= 4) r.u8()
         if (v >= 5) r.skip(17)
+        // v6: the night's HRV summary (average, spread, percentiles, time, min/max, baseline), 24 bytes.
+        if (v >= 6) r.skip(24)
         val seriesStart = r.pos
         val notes = ArrayList<String>()
 
         // Which bit holds the "HR series present" flag isn't certain; take the reading that lines up.
-        // The finished flag, bed, wake (+ quality from v4, + five v5 header fields) each take a bit first.
-        val base = when { v >= 5 -> 8; v >= 4 -> 3; else -> 2 }
+        // The finished flag, bed, wake (+ quality from v4, + five v5 header fields, + eleven v6 HRV
+        // summary fields) each take a bit first.
+        val base = when { v >= 6 -> 19; v >= 5 -> 8; v >= 4 -> 3; else -> 2 }
         val candidates = (listOf(base, base + 1) + (base + 2..base + 7)).distinct()
         var series: List<Series>? = null
         var packetsAt = -1
@@ -329,24 +332,37 @@ public object SleepParsers {
 
     private fun List<SleepSegment>.minutesOf(stage: SleepStage) = filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
 
+    /** [kind]: 0 HR, 1 SpO2, 2 snore, 3 HRV. */
     private class Series(val kind: Int, val values: List<Int>)
 
-    /** Reads the HR, SpO2 and snore series for flags starting at [bit]; null if the bytes don't line up. */
+    /** The series in file order, as (kind, bytes per value): HR, SpO2, then HRV from v6, then snore from v3. */
+    private fun seriesLayout(v: Int): List<Pair<Int, Int>> = when {
+        v >= 6 -> listOf(0 to 1, 1 to 1, 3 to 2, 2 to 4)
+        v >= 3 -> listOf(0 to 1, 1 to 1, 2 to 4)
+        else -> listOf(0 to 1, 1 to 1)
+    }
+
+    /** Reads the series whose flags start at [bit]; null if the bytes don't line up. */
     private fun readSeries(p: ByteArray, at: Int, validity: ByteArray, bit: Int, v: Int): Pair<List<Series>, Int>? {
-        if (bit + 2 >= validity.size * 8) return null
-        val kinds = listOf(0, 1) + if (v >= 3) listOf(2) else emptyList()
+        val layout = seriesLayout(v)
+        if (bit + layout.size - 1 >= validity.size * 8) return null
         val r = Reader(p, at)
         val out = ArrayList<Series>()
         try {
-            for (k in kinds) {
-                if (!bit(validity, bit + k)) continue
+            for ((i, kindSize) in layout.withIndex()) {
+                val (k, size) = kindSize
+                if (!bit(validity, bit + i)) continue
                 val interval = r.u16()
                 val count = r.u16()
-                if (v >= 2) r.u32()
-                if (interval !in 1..3600 || count > 20_000) return null
-                val size = if (k == 2) 4 else 1
+                if (count > 20_000 || (count > 0 && interval !in 1..3600)) return null
+                // The first sample's time (v2+) is only there when the series has samples.
+                if (v >= 2 && count > 0) r.u32()
                 if (count * size > r.remaining) return null
-                val values = if (size == 1) List(count) { r.u8() } else List(count) { r.skip(4); 0 }
+                val values = when (size) {
+                    1 -> List(count) { r.u8() }
+                    2 -> List(count) { r.u16() }
+                    else -> List(count) { r.skip(size); 0 }
+                }
                 out += Series(k, values)
             }
         } catch (_: IndexOutOfBoundsException) {
