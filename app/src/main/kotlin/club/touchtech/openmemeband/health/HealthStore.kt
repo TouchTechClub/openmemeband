@@ -182,6 +182,12 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             if (c.moveToFirst()) c.getLong(0) / 1000 else null
         }
 
+    /** The raw file a stored sleep came from, if the band sent it (not a Mi Fitness import). */
+    fun sleepRawFile(start: Long): ActivityFile? = readableDatabase.rawQuery(
+        "SELECT r.bytes FROM sleep s JOIN raw_files r ON r.key = s.file WHERE s.start = ?",
+        arrayOf(start.toString()),
+    ).use { c -> if (c.moveToFirst()) runCatching { ActivityFile.parse(c.getBlob(0)) }.getOrNull() else null }
+
     /** The band's summary file for a workout, for fields the workouts table doesn't keep (HR zones). */
     fun workoutSummaryFile(start: Long): ActivityFile? = readableDatabase.rawQuery(
         "SELECT r.bytes FROM workouts w JOIN raw_files r ON r.key = w.file WHERE w.start = ?",
