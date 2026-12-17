@@ -6,6 +6,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
@@ -56,6 +57,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -81,7 +83,7 @@ private const val PICK_SHOWN_MS = 4_000L
  * the chart is held it has the touch to itself (nothing around it scrolls or swipes) and its card
  * comes forward over the dimmed app; see [chartCard] and [ChartBackdrop].
  * [tapToPick] false leaves plain taps to whatever is underneath: for charts on a tile that opens a
- * screen. A tap on the slot already picked calls [onOpen], when there is one.
+ * screen. A tap on the slot already picked, or on its bubble, calls [onOpen], when there is one.
  *
  * [center] is where a slot sits across the chart, 0..1 (evenly spread by default); [slotAt] turns
  * a touch position, 0..1, into a slot (the nearest [center] by default). Both count from the left,
@@ -231,6 +233,8 @@ fun ChartScrub(
                             focus?.bubble(me, it.boundsInRoot())
                         }
                         .clip(RoundedCornerShape(BUBBLE_CORNER))
+                        // Where a picked slot can be opened, its bubble opens it too.
+                        .then(if (onOpen != null) Modifier.clickable(role = Role.Button) { openNow?.invoke(shown) } else Modifier)
                         .background(Omb.colors.text)
                         .padding(horizontal = 10.dp, vertical = 5.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite },
