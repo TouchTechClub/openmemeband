@@ -71,6 +71,7 @@ import club.touchtech.openmemeband.protocol.activity.SleepDays
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.InfoButton
+import club.touchtech.openmemeband.ui.components.NudgeCard
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbTopBar
 import club.touchtech.openmemeband.ui.components.SectionTitle
@@ -81,6 +82,8 @@ import club.touchtech.openmemeband.ui.components.dimmedUnless
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.health.SleepNight
+import club.touchtech.openmemeband.ui.nav.Route
+import club.touchtech.openmemeband.ui.nav.SettingsPage
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.today.Period
@@ -121,6 +124,7 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
     // The wake-up date shown in Day view (as epochDay); null follows the latest day.
     var shownDay by rememberSaveable { mutableStateOf<Long?>(null) }
     var showHrvInfo by rememberSaveable { mutableStateOf(false) }
+    val noBeatsHiddenThrough by sleepVm.noBeatsHiddenThrough.collectAsStateWithLifecycle()
     val today = LocalDate.now()
     val firstDay = remember { Period.firstDayOfWeek() }
 
@@ -190,6 +194,19 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                     val s = mainNight.session
                     if (s.avgHr != null || s.avgSpo2 != null) item(key = "vitals") { Vitals(s) }
                     mainNight.hrv?.let { hrv -> item(key = "hrv") { HrvStat(hrv) { showHrvInfo = true } } }
+                    if (loaded?.noBeats == true && noBeatsHiddenThrough.let { it == null || s.end > it }) {
+                        item(key = "noBeats") {
+                            NudgeCard(
+                                icon = R.drawable.ic_monitor_heart,
+                                title = stringResource(R.string.sleep_no_beats_title),
+                                subtitle = stringResource(R.string.sleep_no_beats_sub),
+                                action = stringResource(R.string.sleep_no_beats_action),
+                                onAction = { navigator.push(Route.SettingsSub(SettingsPage.SLEEP_TRACKING)) },
+                                closeLabel = stringResource(R.string.sleep_no_beats_close),
+                                onClose = sleepVm::dismissNoBeats,
+                            )
+                        }
+                    }
                     if (extras.isNotEmpty()) item(key = "naps") { NapCards(extras) }
                 }
             }
