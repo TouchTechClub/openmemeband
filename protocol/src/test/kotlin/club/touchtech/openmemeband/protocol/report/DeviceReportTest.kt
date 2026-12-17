@@ -19,7 +19,7 @@ class DeviceReportTest {
         firmware = Seen("3.2.7", live = true),
         capabilities = Seen(0xf7efff3fL, live = true),
         capabilitiesV2 = null,
-        featureAnswers = mapOf(FeatureKeys.setting(SettingKind.HEART_RATE) to true, FeatureKeys.setting(SettingKind.NIGHT_MODE) to false),
+        featureAnswers = mapOf(FeatureKeys.setting(SettingKind.HEART_RATE) to true, FeatureKeys.setting(SettingKind.GOAL_ALERT) to false),
         activityFiles = listOf(
             ActivityFileStats(type = 0, subtype = 0, detail = 0, version = 4, files = 30, parsed = 30, noParser = 0, failed = 0, waiting = 0),
             ActivityFileStats(type = 0, subtype = 9, detail = 0, version = 1, files = 2, parsed = 0, noParser = 2, failed = 0, waiting = 0),
@@ -52,7 +52,7 @@ class DeviceReportTest {
     fun `feature answers cover every key and tell the registry's never-offered apart`() {
         val text = DeviceReport.format(connected)
         assertTrue("| `setting_heart_rate` | offered |" in text)
-        assertTrue("| `setting_night_mode` | not offered (refused or no answer) |" in text)
+        assertTrue("| `setting_goal_alert` | not offered (refused or no answer) |" in text)
         assertTrue("| `setting_stress` | never answered |" in text)
         assertTrue("| `sos` | not offered (known for this model, not asked) |" in text)
         DeviceReport.featureKeys.forEach { assertTrue("| `$it` |" in text, it) }
@@ -99,6 +99,9 @@ class DeviceReportTest {
         assertTrue("`redmi_watch_6_active` (Redmi Watch 6 Active), matched by name" in text)
         assertTrue("| Support tier | Untested |" in text)
         assertTrue("**Not yet in the registry for this device:** model code, GPS." in text)
+        // Its model's feature list has no raise to wake, so it isn't asked for.
+        assertTrue("| `setting_raise_to_wake` | not offered (known for this model, not asked) |" in text)
+        assertTrue("| `sos` | never answered |" in text)
     }
 
     @Test
