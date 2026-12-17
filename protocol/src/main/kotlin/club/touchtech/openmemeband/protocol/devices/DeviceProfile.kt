@@ -35,8 +35,9 @@ public data class ScreenSize(val widthPx: Int, val heightPx: Int) {
 
 /**
  * What OpenMemeBand knows about one device model. Screens and GPS are public specs, names are the
- * ones the device advertises, and model codes come from a band that logged in. Fields nobody knows
- * yet are null or empty, never guessed: a device report fills them in.
+ * ones the device advertises, what it never offers comes from its published feature list, and
+ * model codes come from a band that logged in. Fields nobody knows yet are null or empty, never
+ * guessed: a device report fills them in.
  */
 public data class DeviceProfile(
     /** Stable id for settings and logs, e.g. `smart_band_10`. */
@@ -60,6 +61,11 @@ public data class DeviceProfile(
     val tier: SupportTier,
     /** Feature keys ([FeatureKeys]) the device is known never to offer: hidden, and never asked for. */
     val neverOffers: Set<String> = emptySet(),
+    /**
+     * The face build this device installs, e.g. `band-212x520`; faces are built per screen size and
+     * format. Null when no face build exists for it.
+     */
+    val faceTarget: String? = null,
     /** True when installing a band app (.rpk) is known to fail on this device. */
     val bandAppsFail: Boolean = false,
     /** Set when the device is known not to work with the app at all, with the reason. */

@@ -48,7 +48,8 @@ class BandSupport(
 
     @Volatile private var band: String? = null
 
-    @Volatile private var bandModel: String? = null
+    /** What the saved band's device profile never offers (empty when it isn't known). */
+    @Volatile private var profileNever: Set<String> = emptySet()
 
     /** What the saved band's last capability word rules out (empty until it sends one). */
     @Volatile private var ruledOut: Set<String> = emptySet()
@@ -57,7 +58,7 @@ class BandSupport(
      * Features this band's model never offers, or its capability word rules out: hidden, and
      * never asked for.
      */
-    fun never(key: String): Boolean = neverFor(bandModel).contains(key) || key in ruledOut
+    fun never(key: String): Boolean = key in profileNever || key in ruledOut
 
     /** Feature key → true (offered) or false (refused) for the saved band; missing means never answered. */
     val known: StateFlow<Map<String, Boolean>> = _known.asStateFlow()
@@ -78,16 +79,16 @@ class BandSupport(
 
     init {
         scope.launch {
-            model.distinctUntilChanged().collect { m ->
-                bandModel = m
-                _known.value = _known.value + neverFor(m).associateWith { false }
+            profile.collect { p ->
+                profileNever = p?.neverOffers.orEmpty()
+                _known.value = _known.value + profileNever.associateWith { false }
             }
         }
         scope.launch {
             address.distinctUntilChanged().collect { a ->
                 band = a
                 ruledOut = emptySet()
-                _known.value = (if (a == null) emptyMap() else load(a)) + neverFor(bandModel).associateWith { false }
+                _known.value = (if (a == null) emptyMap() else load(a)) + profileNever.associateWith { false }
             }
         }
         scope.launch {
@@ -142,8 +143,5 @@ class BandSupport(
         const val BAND_APPS = FeatureKeys.BAND_APPS
 
         fun setting(kind: SettingKind): String = FeatureKeys.setting(kind)
-
-        /** What the band's model refuses or never answers, from the device registry (by model code). */
-        fun neverFor(model: String?): Set<String> = DeviceRegistry.byModelCode(model)?.neverOffers.orEmpty()
     }
 }
