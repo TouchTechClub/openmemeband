@@ -21,6 +21,8 @@
     <string name="store_retry">Try again</string>
     <string name="store_install_invalid">This face can’t be installed</string>
     <string name="store_not_connected">Connect your band to install faces</string>
+    <string name="store_no_build">Store faces aren’t made for this device yet</string>
+    <string name="store_wrong_build">This face isn’t made for your %1$s</string>
     <string name="store_busy">The band is busy with another file. Try again when it’s done.</string>
 
     <string name="store_settings_section">Faces</string>

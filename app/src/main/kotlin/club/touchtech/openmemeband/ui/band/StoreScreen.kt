@@ -245,6 +245,7 @@ private class StoreBridge(private val context: Context, private val vm: StoreVie
             "deviceId" -> vm.deviceId
             "bandConnected" -> vm.connected
             "installedBandIds" -> JSONArray(vm.bandIds)
+            "faceTarget" -> faceTarget()
             "theme" -> theme()
             "install" -> JSONObject(vm.install(params?.toString().orEmpty()))
             "openExternal" -> {
@@ -256,8 +257,12 @@ private class StoreBridge(private val context: Context, private val vm: StoreVie
         replyProxy.postMessage(JSONObject().put("id", request.opt("id") ?: JSONObject.NULL).put("result", result).toString())
     }
 
-    /** What the `band` event says: whether a band is connected and the faces on it. */
+    /** What the `band` event says: whether a band is connected, the faces on it and its face build. */
     fun band(): JSONObject = JSONObject().put("bandConnected", vm.connected).put("installedBandIds", JSONArray(vm.bandIds))
+        .put("faceTarget", faceTarget())
+
+    /** `{target, device}` for the saved band's face build, or null when none fits it. */
+    private fun faceTarget(): Any = vm.faceTarget()?.let { (target, device) -> JSONObject().put("target", target).put("device", device) } ?: JSONObject.NULL
 
     fun setDark(dark: Boolean) {
         if (dark == this.dark) return

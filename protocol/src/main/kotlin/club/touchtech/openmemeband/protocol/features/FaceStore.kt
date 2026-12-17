@@ -14,12 +14,24 @@ public data class StoreInstall(
     /** SHA-256 of [file], lowercase hex. Always given: the download is checked against it. */
     val sha256: String,
     val name: String,
-)
+    /**
+     * The face build [file] is, e.g. `band-212x520`. Null from a store page older than face
+     * builds, whose files are all `band-212x520`.
+     */
+    val target: String? = null,
+) {
+    /** The face build [file] is, taking a missing one as the only build there used to be. */
+    val build: String get() = target ?: FaceStore.DEFAULT_TARGET
+}
 
 /** The store's install requests and matching them against the band. Pure; no network. */
 public object FaceStore {
     private val faceId = Regex("^[0-9]{9}$")
     private val hex64 = Regex("^[0-9a-fA-F]{64}$")
+    private val targetId = Regex("^[a-z0-9][a-z0-9-]{0,39}$")
+
+    /** The build every face had before faces were built per device: Band 10 and 11. */
+    public const val DEFAULT_TARGET: String = "band-212x520"
 
     /**
      * Parses an install request from the store page. Null when a field is missing or unsafe
@@ -40,6 +52,11 @@ public object FaceStore {
             file = file,
             sha256 = sha.lowercase(),
             name = (o["name"] as? String)?.takeIf { it.isNotBlank() } ?: slug,
+            target = when (val t = o["target"]) {
+                null -> null
+                is String -> t.takeIf { targetId.matches(it) } ?: return null
+                else -> return null
+            },
         )
     }
 

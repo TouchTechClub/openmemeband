@@ -40,8 +40,11 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
 
     private val linked = link.map { it is LinkState.Connected }.distinctUntilChanged()
 
-    /** Emits when the connection or the faces on the band change. */
-    val bandChanges: Flow<Unit> = combine(linked, hub.files.faces) { _, _ -> }.drop(1)
+    /** The saved band's face build and its name, or null when no face build fits it. */
+    fun faceTarget(): Pair<String, String>? = hub.support.profile.value?.let { p -> p.faceTarget?.let { it to p.retailName } }
+
+    /** Emits when the connection, the faces on the band or the band itself change. */
+    val bandChanges: Flow<Unit> = combine(linked, hub.files.faces, hub.support.profile) { _, _, _ -> }.drop(1)
 
     private val _installs = MutableSharedFlow<StoreInstallEvent>(extraBufferCapacity = 16)
     val installs: SharedFlow<StoreInstallEvent> = _installs
@@ -71,6 +74,15 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
             return answer(app.getString(R.string.store_install_invalid))
         }
         if (!connected) return answer(app.getString(R.string.store_not_connected))
+        val mine = faceTarget()
+        if (mine == null) {
+            LogBook.w("Store: no face build is known for this band; refused ${request.build}")
+            return answer(app.getString(R.string.store_no_build))
+        }
+        if (request.build != mine.first) {
+            LogBook.w("Store: refused a ${request.build} face for a ${mine.first} band")
+            return answer(app.getString(R.string.store_wrong_build, mine.second))
+        }
         if (hub.files.busy || !claimed.compareAndSet(null, request.versionId)) return answer(app.getString(R.string.store_busy))
         viewModelScope.launch {
             if (hub.files.busy) {

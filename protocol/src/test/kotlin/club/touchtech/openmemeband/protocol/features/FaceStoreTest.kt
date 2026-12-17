@@ -28,6 +28,17 @@ class FaceStoreTest {
     }
 
     @Test
+    fun `reads the face build, taking a missing one as the Band 10 build`() {
+        val old = FaceStore.parseInstall(request(), host)!!
+        assertNull(old.target)
+        assertEquals(FaceStore.DEFAULT_TARGET, old.build)
+        val watch = FaceStore.parseInstall(request().replace("\"preview\":null", "\"preview\":null,\"target\":\"watch-432x514\""), host)!!
+        assertEquals("watch-432x514", watch.build)
+        assertNull(FaceStore.parseInstall(request().replace("\"preview\":null", "\"preview\":null,\"target\":\"../x\""), host))
+        assertNull(FaceStore.parseInstall(request().replace("\"preview\":null", "\"preview\":null,\"target\":7"), host))
+    }
+
+    @Test
     fun `a missing sha is refused`() {
         assertNull(FaceStore.parseInstall(request(sha256 = "null"), host))
         val noSha = request().replace(Regex(""""sha256":"[0-9a-fA-F]+","""), "")

@@ -164,8 +164,9 @@ The app shows the store website in a WebView and gives the page `window.OmbApp`.
 | `deviceId` | The app's random store ID (§6) |
 | `bandConnected` | Whether a band is connected |
 | `installedBandIds` | Array of the band IDs of faces on the band, so the page can mark installed faces and updates (`POST /v1/lookup`) |
+| `faceTarget` | `{"target": "band-212x520", "device": "Xiaomi Smart Band 10"}`: the face build the saved band installs (see `facekit/targets.json`), or `null` when no build fits it. An app older than face builds doesn't answer; treat that as `band-212x520` |
 | `theme` | `"light"` or `"dark"`: the app's theme now. Use it over `prefers-color-scheme`, which only reflects the theme when the WebView was made |
-| `install` | `params` is `{slug, versionId, bandId, previousBandIds, file, sha256, name, preview}`; `file` must be on `https://store.omb.touchtech.club/` and `sha256` (64 hex digits) is required. The result is `{"ok":true}` when the install starts, or `{"ok":false,"error":"…"}` when it can't (bad request, no band connected, another install running). The app then downloads the face to its cache without following redirects, checks its SHA-256 and installs it; a cached copy with the same SHA-256 is reused. `previousBandIds` are the face's older band IDs, so the app can treat it as an update |
+| `install` | `params` is `{slug, versionId, bandId, previousBandIds, file, sha256, name, preview, target}`; `target` is the face build `file` is (a missing one means `band-212x520`), and the app refuses a build that isn't its band's; `file` must be on `https://store.omb.touchtech.club/` and `sha256` (64 hex digits) is required. The result is `{"ok":true}` when the install starts, or `{"ok":false,"error":"…"}` when it can't (bad request, no band connected, another install running). The app then downloads the face to its cache without following redirects, checks its SHA-256 and installs it; a cached copy with the same SHA-256 is reused. `previousBandIds` are the face's older band IDs, so the app can treat it as an update |
 | `openExternal` | `params` is `{url}`; opens an `http(s)` link in the browser, for sign-in. The result is `null` |
 
 An unknown method answers `null`.
@@ -173,7 +174,7 @@ An unknown method answers `null`.
 | Event | Detail |
 |---|---|
 | `install` | `{versionId, state: downloading \| sending \| done \| failed, progress?, error?}` |
-| `band` | `{bandConnected, installedBandIds}`, when the connection or the faces on the band change |
+| `band` | `{bandConnected, installedBandIds, faceTarget}`, when the connection, the faces on the band or the saved band change |
 | `theme` | `"light"` or `"dark"`, when the app's theme changes. The app keeps the page open, so the page should switch its colours |
 
 When the app answers `ok` to `install`, the page calls `POST /v1/installs`, so an install counts when it starts. That is what allows the device to like the face.
