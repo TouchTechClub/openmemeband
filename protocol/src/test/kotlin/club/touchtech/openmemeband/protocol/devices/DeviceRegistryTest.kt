@@ -85,10 +85,8 @@ class DeviceRegistryTest {
             r.SMART_BAND_10 to "band-212x520",
             r.SMART_BAND_11 to "band-212x520",
             r.SMART_BAND_9 to "band-192x490",
-            r.SMART_BAND_8_PRO to "band-336x480",
             r.SMART_BAND_9_PRO to "band-336x480",
             r.SMART_BAND_10_PRO to "band-336x480",
-            r.REDMI_WATCH_4 to "watch-390x450",
             r.REDMI_WATCH_5 to "watch-432x514",
             r.REDMI_WATCH_6 to "watch-432x514",
         )

@@ -114,7 +114,6 @@ public object DeviceRegistry {
     public val SMART_BAND_8_PRO: DeviceProfile = untested(
         "smart_band_8_pro", "Xiaomi Smart Band 8 Pro", DeviceKind.BAND, ScreenSize(336, 480), ScreenShape.RECTANGLE, hasGps = true,
         never = setOf(RAISE_TO_WAKE, NIGHT_MODE, FeatureKeys.SOS, FeatureKeys.CAMERA_REMOTE),
-        faceTarget = "band-336x480",
     )
 
     public val SMART_BAND_9_PRO: DeviceProfile = untested(
@@ -136,7 +135,6 @@ public object DeviceRegistry {
     public val REDMI_WATCH_4: DeviceProfile = untested(
         "redmi_watch_4", "Redmi Watch 4", DeviceKind.WATCH, ScreenSize(390, 450), ScreenShape.RECTANGLE, hasGps = true,
         never = setOf(RAISE_TO_WAKE, NIGHT_MODE, FeatureKeys.CAMERA_REMOTE),
-        faceTarget = "watch-390x450",
     )
 
     public val REDMI_WATCH_5: DeviceProfile = untested(
