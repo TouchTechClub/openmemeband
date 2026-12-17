@@ -262,7 +262,10 @@ private class StoreBridge(private val context: Context, private val vm: StoreVie
         .put("faceTarget", faceTarget())
 
     /** `{target, device}` for the saved band's face build, or null when none fits it. */
-    private fun faceTarget(): Any = vm.faceTarget()?.let { (target, device) -> JSONObject().put("target", target).put("device", device) } ?: JSONObject.NULL
+    // Never a bare null: older apps answer null to unknown methods, and the page reads that as a Band 10.
+    private fun faceTarget(): JSONObject = vm.faceTarget().let { (target, device) ->
+        JSONObject().put("target", target ?: JSONObject.NULL).put("device", device ?: JSONObject.NULL)
+    }
 
     fun setDark(dark: Boolean) {
         if (dark == this.dark) return
