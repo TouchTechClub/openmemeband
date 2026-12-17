@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -106,6 +108,19 @@ internal fun errorNote(e: LinkError): Int = when (e) {
     LinkError.NO_PERMISSION -> R.string.band_err_no_permission_sub
 }
 
+/**
+ * [errorNote] as text. For an unsupported band it says which transport version the band answered
+ * with, when this run of the app saw it.
+ */
+@Composable
+internal fun errorNoteText(e: LinkError): String {
+    if (e != LinkError.UNSUPPORTED) return stringResource(errorNote(e))
+    val seen by LocalContext.current.bandManager.connection.unsupportedTransport.collectAsState()
+    val refusal = seen ?: return stringResource(errorNote(e))
+    return refusal.version?.let { stringResource(R.string.band_err_unsupported_version, it) }
+        ?: stringResource(R.string.band_err_unsupported_no_version)
+}
+
 /** The label of the action that helps with [e]. */
 @StringRes
 internal fun fixLabel(e: LinkError): Int = when (e) {
@@ -169,7 +184,7 @@ internal fun ConnectionErrorsSheet(link: LinkState, attempts: Attempts, onFix: (
                         }
                     }
                 }
-                Text(stringResource(errorNote(current)), style = Omb.text.chip.copy(fontWeight = Omb.text.rowSub.fontWeight, lineHeight = 1.43.em), color = c.onRoseContainer)
+                Text(errorNoteText(current), style = Omb.text.chip.copy(fontWeight = Omb.text.rowSub.fontWeight, lineHeight = 1.43.em), color = c.onRoseContainer)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (current != LinkError.DISCONNECTED && current != LinkError.PROTOCOL) {
                         PillButton(stringResource(fixLabel(current)), { onFix(current) }, Modifier.heightIn(min = 40.dp), container = c.onRoseContainer, content = c.roseContainer)
@@ -221,7 +236,7 @@ private fun ErrorRow(e: LinkError, expanded: Boolean, onAction: (() -> Unit)?) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(errorTitle(e)), style = Omb.text.rowTitle, color = c.text)
             Text(stringResource(errorSub(e)), style = Omb.text.rowSub.copy(lineHeight = 1.38.em), color = c.textSecondary)
-            if (expanded) Text(stringResource(errorNote(e)), style = Omb.text.rowSub.copy(lineHeight = 1.38.em), color = c.text, modifier = Modifier.padding(top = 4.dp))
+            if (expanded) Text(errorNoteText(e), style = Omb.text.rowSub.copy(lineHeight = 1.38.em), color = c.text, modifier = Modifier.padding(top = 4.dp))
         }
         if (action != null) Text(action, style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = c.primary, maxLines = 1)
     }

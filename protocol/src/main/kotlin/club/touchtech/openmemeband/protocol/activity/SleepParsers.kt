@@ -53,6 +53,14 @@ public object SleepParsers {
     public const val SUB_NIGHT: Int = 3
     public const val SUB_ALL_DAY: Int = 8
 
+    /** Whether [parse] reads this subtype and version: night v1–2, nap v2, all-day (8, and 7) v1–5. */
+    public fun supports(subtype: Int, version: Int): Boolean = when (subtype) {
+        SUB_NIGHT -> version in 1..2
+        SUB_NAP -> version == 2
+        SUB_ALL_DAY, 7 -> version in 1..5
+        else -> false
+    }
+
     public fun parse(file: ActivityFile): Parsed<List<SleepSession>>? = when (file.id.subtype) {
         SUB_NIGHT -> night(file)
         SUB_NAP -> nap(file)

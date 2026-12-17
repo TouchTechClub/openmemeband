@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.Picture
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,8 +59,11 @@ internal fun rememberPicture(picture: Picture?): ImageBitmap? {
     return ready
 }
 
-/** The band's screen is 212 × 520; thumbnails keep that shape. */
-private const val BAND_ASPECT = 212f / 520f
+/** Width over height of the screen of the band with model code [model]; the Band 10's when not known. */
+internal fun faceAspect(model: String?): Float = DeviceRegistry.byModelCode(model)?.screen?.aspect ?: DEFAULT_ASPECT
+
+/** The tested band's screen (212 × 520), for bands whose screen isn't known yet. */
+private val DEFAULT_ASPECT = checkNotNull(DeviceRegistry.SMART_BAND_10.screen).aspect
 
 /**
  * A face as a little band: its preview on the band's black glass inside a bezel, or, with no
@@ -73,6 +77,8 @@ internal fun FaceThumb(
     modifier: Modifier = Modifier,
     screenWidth: Dp = 30.dp,
     contentDescription: String? = null,
+    /** Screen width over height; thumbnails keep the band's shape. */
+    aspect: Float = faceAspect(null),
 ) {
     val c = Omb.colors
     val image = rememberPicture(picture)
@@ -83,7 +89,7 @@ internal fun FaceThumb(
     val inner = RoundedCornerShape(percent = 50)
     Box(
         modifier
-            .size(screenWidth + bezel * 2, screenWidth / BAND_ASPECT + bezel * 2)
+            .size(screenWidth + bezel * 2, screenWidth / aspect + bezel * 2)
             .clip(outer)
             .background(if (image != null) Color.Black else swatch)
             .border(bezel, if (current) c.primary else c.text, outer)

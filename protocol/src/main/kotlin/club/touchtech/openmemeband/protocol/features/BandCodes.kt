@@ -15,13 +15,22 @@ package club.touchtech.openmemeband.protocol.features
  */
 public enum class CodeKind(public val wire: String) { MATRIX("m"), BARS("b") }
 
-/** A code ready for the band. */
-public class BandCode(public val kind: CodeKind, public val width: Int, public val height: Int, public val hex: String) {
-    /** How many pixels each module gets on the Band 10. */
+/**
+ * A code ready for the band. [spacePx] is the room the band app gives it: the panel's width for a
+ * 2D code, the bars' height for a barcode.
+ */
+public class BandCode(
+    public val kind: CodeKind,
+    public val width: Int,
+    public val height: Int,
+    public val hex: String,
+    public val spacePx: Int = if (kind == CodeKind.MATRIX) BandCodes.MATRIX_PANEL_PX else BandCodes.BARS_SPACE_PX,
+) {
+    /** How many pixels each module gets in the band app's layout. */
     public val modulePx: Int
         get() = when (kind) {
-            CodeKind.MATRIX -> BandCodes.MATRIX_PANEL_PX / width
-            CodeKind.BARS -> BandCodes.BARS_SPACE_PX / height
+            CodeKind.MATRIX -> spacePx / width
+            CodeKind.BARS -> spacePx / height
         }
 }
 
@@ -40,11 +49,14 @@ public class CodeBits(public val width: Int, public val height: Int, private val
 }
 
 public object BandCodes {
-    /** The white panel a 2D code is drawn in (the Band 10's screen is 212 px wide). */
+    /**
+     * The white panel a 2D code is drawn in. Sizes here are in the band app's layout pixels: it is
+     * laid out for a 212 px wide screen (the Band 10's), and the band scales that to its own screen.
+     */
     public const val MATRIX_PANEL_PX: Int = 200
 
-    /** The height a barcode's bars can use: the band's 340 px panel less its 16 px quiet zones. */
-    public const val BARS_SPACE_PX: Int = 308
+    /** The height a barcode's bars can use: the band app's 320 px panel less its 16 px quiet zones. */
+    public const val BARS_SPACE_PX: Int = 288
 
     /**
      * Smaller modules than this don't scan well from the band's screen, and a bigger code means
@@ -66,9 +78,9 @@ public object BandCodes {
      * A 2D code with no margin ([bits] trimmed to its modules) → the band's picture, quiet zone
      * added. Null when the modules would be too small to scan.
      */
-    public fun matrix(bits: CodeBits, quiet: Int = MATRIX_QUIET): BandCode? {
+    public fun matrix(bits: CodeBits, quiet: Int = MATRIX_QUIET, panelPx: Int = MATRIX_PANEL_PX): BandCode? {
         val side = maxOf(bits.width, bits.height) + 2 * quiet
-        if (MATRIX_PANEL_PX / side < MIN_MATRIX_PX) return null
+        if (panelPx / side < MIN_MATRIX_PX) return null
         val w = bits.width + 2 * quiet
         val h = bits.height + 2 * quiet
         val padded = CodeBits.of(w, h) { x, y ->
@@ -76,7 +88,7 @@ public object BandCodes {
             val by = y - quiet
             bx in 0 until bits.width && by in 0 until bits.height && bits[bx, by]
         }
-        return BandCode(CodeKind.MATRIX, w, h, hex(padded))
+        return BandCode(CodeKind.MATRIX, w, h, hex(padded), panelPx)
     }
 
     /**
@@ -84,13 +96,13 @@ public object BandCodes {
      * The band adds the quiet zone; [quiet] adds white modules here too. Null when the bars would
      * be too thin to scan.
      */
-    public fun bars(modules: BooleanArray, quiet: Int = 0): BandCode? {
+    public fun bars(modules: BooleanArray, quiet: Int = 0, spacePx: Int = BARS_SPACE_PX): BandCode? {
         val trimmed = trim(modules)
         if (trimmed.isEmpty()) return null
         val h = trimmed.size + 2 * quiet
-        if (BARS_SPACE_PX / h < MIN_BARS_PX) return null
+        if (spacePx / h < MIN_BARS_PX) return null
         val rows = CodeBits.of(1, h) { _, y -> (y - quiet) in trimmed.indices && trimmed[y - quiet] }
-        return BandCode(CodeKind.BARS, 1, h, hex(rows))
+        return BandCode(CodeKind.BARS, 1, h, hex(rows), spacePx)
     }
 
     /** The picture as hex rows (see the class comment). */

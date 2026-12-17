@@ -65,6 +65,7 @@ import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.IconTile
+import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.components.PillButton
@@ -72,6 +73,8 @@ import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.StatusBanner
+import club.touchtech.openmemeband.ui.components.Tone
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
@@ -89,6 +92,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val fileName by vm.fileName.collectAsStateWithLifecycle()
     val bundledNav by vm.bundledNav.collectAsStateWithLifecycle()
     val bundledQr by vm.bundledQr.collectAsStateWithLifecycle()
+    val appsUnavailable by vm.bandAppsUnavailable.collectAsStateWithLifecycle()
     val previews by vm.facePreviews.collectAsStateWithLifecycle()
     val appIcons by vm.appIcons.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
@@ -188,8 +192,8 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                     a.map { app ->
                         val ours = ourApp(app.packageName)
                         val bundled = when (ours) {
-                            OurApp.NAV -> bundledNav
-                            OurApp.QR -> bundledQr
+                            OurApp.NAV -> bundledNav.takeUnless { appsUnavailable }
+                            OurApp.QR -> bundledQr.takeUnless { appsUnavailable }
                             null -> null
                         }
                         AppCell(
@@ -205,9 +209,21 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         }
         // Our own apps the band doesn't have yet, as plain rows with Install.
         val suggested = listOfNotNull(
-            OurApp.NAV.takeIf { bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP } },
-            OurApp.QR.takeIf { bundledQr != null && a.none { it.packageName == QrCodes.APP } },
+            OurApp.NAV.takeIf { !appsUnavailable && bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP } },
+            OurApp.QR.takeIf { !appsUnavailable && bundledQr != null && a.none { it.packageName == QrCodes.APP } },
         )
+        if (appsUnavailable) {
+            item(key = "apps-unavailable") {
+                StatusBanner(
+                    Tone.INFO,
+                    Indicator.DASHED,
+                    stringResource(R.string.band_apps_unavailable_title),
+                    stringResource(R.string.band_apps_unavailable_body),
+                    null,
+                    {},
+                )
+            }
+        }
         if (suggested.isNotEmpty()) {
             item(key = "suggested-head") { SectionTitle(stringResource(R.string.band_suggested)) }
             item(key = "suggested") {
@@ -237,16 +253,18 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                     enabled = !working,
                     icon = R.drawable.ic_upload_file,
                 )
-                PillButton(
-                    stringResource(R.string.band_install_app),
-                    { pickApp.launch(arrayOf("*/*")) },
-                    Modifier.weight(1f),
-                    style = PillStyle.OUTLINED,
-                    large = true,
-                    enabled = !working,
-                    icon = R.drawable.ic_upload_file,
-                    content = Omb.colors.primary,
-                )
+                if (!appsUnavailable) {
+                    PillButton(
+                        stringResource(R.string.band_install_app),
+                        { pickApp.launch(arrayOf("*/*")) },
+                        Modifier.weight(1f),
+                        style = PillStyle.OUTLINED,
+                        large = true,
+                        enabled = !working,
+                        icon = R.drawable.ic_upload_file,
+                        content = Omb.colors.primary,
+                    )
+                }
             }
         }
         // Only when the band is low: big files need it above about 20 %.
@@ -465,6 +483,7 @@ internal fun FaceRow(
     face: WatchFace,
     index: Int,
     preview: Picture?,
+    aspect: Float,
     enabled: Boolean,
     reserveDelete: Boolean,
     onUse: () -> Unit,
@@ -484,6 +503,7 @@ internal fun FaceRow(
             current = face.current,
             swatch = swatch,
             contentDescription = stringResource(R.string.band_preview_of, name),
+            aspect = aspect,
         )
         Column(Modifier.weight(1f)) {
             Text(name, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)

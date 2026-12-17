@@ -1,6 +1,6 @@
 # Band apps
 
-Quick apps (`.rpk`) for the Xiaomi Smart Band 10, written for Xiaomi's Vela JS framework and built with Xiaomi's open `aiot-toolkit` (ISC).
+Quick apps (`.rpk`) for the Xiaomi Smart Band 10 and other capsule-screen bands (see [Screen sizes](#screen-sizes)), written for Xiaomi's Vela JS framework and built with Xiaomi's open `aiot-toolkit` (ISC).
 
 | Folder | App | What it's for |
 |---|---|---|
@@ -14,6 +14,24 @@ CI builds every app on each run. Nightly, dev and stable builds sign them with o
 CI builds the band apps before the APK and copies Navigate's and QR codes' `.rpk` into the APK's assets (`bandapps/omb-nav.rpk` and `bandapps/omb-qr.rpk`, from the generated folder `app/build/generated/bandapps`, never committed). The app then suggests them under Faces & apps and installs or updates them from there (QR codes also from its own screen). A local build has no bundled copy, so it doesn't offer that.
 
 To check a change compiles: `npm ci --ignore-scripts && npx aiot build` inside the app's folder.
+
+## Screen sizes
+
+Both apps are laid out in px for the Band 10's 212 × 520 screen (`config.designWidth: 212`). The framework scales every px length by the screen's width / `designWidth` (Vela docs, multi-screen adaptation: a 168 px element is 96 px wide on a 192 px screen), so on a Band 9 (192 × 490) everything is 192 / 212 of its size and fits across. Heights scale by the same factor, so a Band 9's screen is 490 × 212 / 192 = 541 px high in our layout, not 520: a taller capsule.
+
+`shared/screen.js` reads the screen size with `@system.device` `getInfo` and, on a capsule taller than the Band 10's, gives the page that height. The pill's round ends are the same shape at any height, so:
+- Navigate keeps everything under the clock where it was and moves what sits in the bottom end (progress dots, arrival line, labels) down by the difference;
+- QR codes centres codes in the taller page and gives barcodes the extra height.
+
+When `getInfo` is missing, fails, or reports something that isn't a capsule (round and square watches, 336 × 480 and the like), the apps keep the Band 10 layout. On a Band 9 that leaves about 20 px unused at the bottom, as before 0.8.0 (Navigate) / 0.3.0 (QR codes). Round and square screens would need their own layout (`@media (shape: …)` or a page per shape); they're not supported.
+
+2D codes keep whole layout px per module. On a Band 9 a module is 0.906 screen pixels per layout px, so modules come out 3 or 4 pixels wide in an even grid (4 layout px ≈ 3.6 pixels).
+
+The launcher icon (manifest `icon`) is `common/icon-128.png`, 128 × 128, the size of the toolkit's own Vela app template. The Band 9 draws it at its pixel size: the earlier 192 × 192 icon filled its whole width. 128 px is a cautious guess, not a size matched to the stock icons.
+
+Not yet seen on a band: `@system.device` `getInfo` (and its `screenWidth` / `screenHeight`), the taller-page layout, and the 128 px icon on either band. Until checked, the Band 10 layout is the one confirmed.
+
+On the Redmi Watch 5 Lite, a user reported that installing a band app fails with an error. We don't know why yet; the device registry marks band apps as failing there (`bandAppsFail`).
 
 ## Talking to the phone
 
@@ -66,7 +84,7 @@ Bundled PNGs must be truecolour with an alpha channel (RGBA). The band draws a p
 
 The band saves the index as `idx`, each code as `c.<id>` (the `code` message's fields as JSON) and `have`, `{id: revision}` of the codes it has saved, in `@system.storage`. Without storage it works from what the phone sends while it's open. Names and contents are only shown, never sent back.
 
-Codes are drawn like Navigate's arrow: black blocks on a white panel, one per run of dark modules, a run identical to the one in the row above merged into it. 2D codes get floor(200 / `w`) px modules; barcodes 180 px bars, floor(308 / `h`) px each. A random-looking QR needs about 100 blocks at version 3 (29 modules with the quiet zone) and about 770 at version 10 (65), so the phone keeps codes small: it refuses a 2D code whose modules would be under 4 px (anything bigger than a version 7 QR code, 45 modules) and a barcode whose bars would be under 2 px (more than 154 modules). It encodes QR codes at the lowest error correction, which gives the biggest modules.
+Codes are drawn like Navigate's arrow: black blocks on a white panel, one per run of dark modules, a run identical to the one in the row above merged into it. 2D codes get floor(200 / `w`) px modules; barcodes 180 px bars, floor(288 / `h`) px each on a Band 10 (the 320 px panel less its 16 px quiet zones; a taller page adds its extra height). A random-looking QR needs about 100 blocks at version 3 (29 modules with the quiet zone) and about 770 at version 10 (65), so the phone keeps codes small: it refuses a 2D code whose modules would be under 4 px (anything bigger than a version 7 QR code, 45 modules) and a barcode whose bars would be under 2 px (more than 154 modules). It encodes QR codes at the lowest error correction, which gives the biggest modules.
 
 ### Google Maps' notification
 

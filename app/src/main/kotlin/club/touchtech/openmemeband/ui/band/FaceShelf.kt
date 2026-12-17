@@ -54,6 +54,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.Picture
+import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.alerts.SearchField
 import club.touchtech.openmemeband.ui.components.Footnote
@@ -337,6 +338,7 @@ internal enum class FaceFilter { ALL, REMOVABLE, BUILT_IN }
 /** Every face on the band, as a grid or a list, with search and filters for big collections. */
 @Composable
 fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel = viewModel()) {
+    val seen by androidx.compose.ui.platform.LocalContext.current.lastSeen.value.collectAsStateWithLifecycle()
     val navigator = nav
     val faces by vm.faces.collectAsStateWithLifecycle()
     val apps by vm.apps.collectAsStateWithLifecycle()
@@ -423,6 +425,7 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
                                     face,
                                     index = i,
                                     preview = previews[face.id],
+                                    aspect = faceAspect(seen.model),
                                     enabled = !working,
                                     reserveDelete = anyRemovable,
                                     onUse = { vm.setFace(face, Route.Faces) },

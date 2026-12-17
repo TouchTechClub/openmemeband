@@ -130,10 +130,16 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     val settings = hub.state
     val findingBand = hub.find.findingBand
     val phoneRinging = hub.find.phoneRinging
-    val wearingMode = hub.find.wearingMode
+    val wearingMode = hub.wearingMode
     val weather = hub.weather.snapshot
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
+
+    /** The saved band's device profile (by model code once it has connected, else by name). */
+    val profile = hub.support.profile
+
+    /** Feature key → what the saved band answered before; see [club.touchtech.openmemeband.features.BandSupport]. */
+    val support = hub.support.known
 
     /** The last model, firmware and battery seen, kept across restarts (app-wide store). */
     val lastSeen: StateFlow<LastSeen> = application.lastSeen.value
@@ -370,6 +376,9 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
 
     /** Whether the community face store is turned on, for its row's subtitle. */
     val storeEnabled: StateFlow<Boolean> = application.communityStore.enabled
+
+    /** The saved band can't take band apps: install offers are hidden and explained instead. */
+    val bandAppsUnavailable = hub.support.bandAppsUnavailable
 
     /** Face ID → preview, and package → icon, from files that went through this app. */
     val facePreviews: StateFlow<Map<String, Picture>> = hub.files.previews.faces

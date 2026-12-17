@@ -42,6 +42,8 @@ import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.NotificationForwarder
 import club.touchtech.openmemeband.features.QuickReplies
+import club.touchtech.openmemeband.protocol.features.ScreenOnForNotifications
+import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PushedScreen
@@ -54,6 +56,9 @@ import club.touchtech.openmemeband.ui.lists.ListsEntryViewModel
 import club.touchtech.openmemeband.ui.lists.SosAlertsRow
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
+import club.touchtech.openmemeband.ui.settings.AskOnOpen
+import club.touchtech.openmemeband.ui.settings.rememberBandSetting
+import club.touchtech.openmemeband.ui.settings.rowNote
 import club.touchtech.openmemeband.ui.theme.Omb
 
 /** Notifications, calls, phone controls, calendar and contacts: everything the band is told about. */
@@ -87,6 +92,9 @@ fun AlertsScreen() {
     val camera = rememberCameraRemote()
     val entries: ListsEntryViewModel = viewModel()
     val sosShown by entries.sosVisible.collectAsStateWithLifecycle()
+    val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
+    // Screen on for notifications is read for the first time only from here (spec-notifications-calls-find.md §1.8).
+    AskOnOpen(viewModel, SettingKind.SCREEN_ON_NOTIFICATIONS)
 
     PermissionSheets(perms) { perm, ok ->
         permTick++
@@ -154,6 +162,8 @@ fun AlertsScreen() {
                     viewModel.update { it.copy(followPhoneDnd = on) }
                 }
             }
+            // A band setting: hidden until this band has answered its read.
+            if (SettingKind.SCREEN_ON_NOTIFICATIONS !in unsupported) row { ScreenOnRow(viewModel) }
             val rulePackages = (s.allowedApps + s.appRules.keys).toList()
             if (rulePackages.isNotEmpty()) {
                 row {
@@ -282,6 +292,22 @@ fun AlertsScreen() {
             onDismiss = { picking = null },
         )
     }
+}
+
+/** Whether the band lights its screen for a notification: the band's own setting (Notification.7). */
+@Composable
+private fun ScreenOnRow(viewModel: FeaturesViewModel) {
+    val (state, raw) = rememberBandSetting(SettingKind.SCREEN_ON_NOTIFICATIONS, viewModel)
+    val screen = raw?.let { ScreenOnForNotifications.read(it) }
+    SwitchListRow(
+        stringResource(R.string.alerts_light_up),
+        if (screen != null) stringResource(R.string.alerts_light_up_sub) else state.rowNote(),
+        checked = screen?.on == true,
+        enabled = screen != null,
+        icon = R.drawable.ic_light_mode,
+        iconContainer = Omb.colors.sunContainer,
+        iconContent = Omb.colors.onSunContainer,
+    ) { on -> if (raw != null) viewModel.writeSetting(SettingKind.SCREEN_ON_NOTIFICATIONS, ScreenOnForNotifications(on).applyTo(raw)) }
 }
 
 /** An eyebrow over a rounded group; the eyebrow's own top padding makes the 20 dp gap between sections. */

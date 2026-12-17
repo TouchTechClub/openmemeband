@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.data
 
 import android.content.Context
+import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,6 +40,12 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
                 previous = state
             }
         }
+    }
+
+    /** Forgets it all, when another band is chosen: none of it is about the new one. */
+    fun forget() {
+        _value.value = LastSeen()
+        prefs.edit { clear() }
     }
 
     private fun remember(state: LinkState.Connected) {

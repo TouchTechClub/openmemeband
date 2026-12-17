@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.health
 
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.activity.ActivityCoverage
 import club.touchtech.openmemeband.protocol.activity.ActivityFile
 import club.touchtech.openmemeband.protocol.activity.ActivityKind
 import club.touchtech.openmemeband.protocol.activity.DailyDetailsParser
@@ -10,6 +11,11 @@ import club.touchtech.openmemeband.protocol.activity.Parsed
 
 /** Turns a stored raw file into table rows. Failures are recorded on the raw file, never thrown. */
 class HealthIngest(private val store: HealthStore) {
+    private val notParsed = java.util.concurrent.ConcurrentSkipListSet<String>()
+
+    /** File kinds (type, subtype, version) no parser reads yet, seen since the app started. */
+    val notParsedYet: Set<String> get() = notParsed.toSortedSet()
+
     fun ingest(file: ActivityFile) {
         val id = file.id
         val result: Parsed<*>? = runCatching {
@@ -29,7 +35,14 @@ class HealthIngest(private val store: HealthStore) {
             return
         }
         if (result == null) {
-            LogBook.i("Activity: no parser for ${id.kind.label} v${id.version} (subtype ${id.subtype}); kept raw")
+            // The note stays "no parser" either way: the device report's file census counts by it.
+            val unknown = ActivityCoverage.notParsedYet(id)
+            if (unknown != null) {
+                notParsed += unknown
+                LogBook.i("Activity: $unknown not parsed yet; kept raw")
+            } else {
+                LogBook.i("Activity: ${ActivityCoverage.label(id)} has a parser but gave nothing; kept raw")
+            }
             store.markParsed(id, ok = false, note = "no parser")
             return
         }

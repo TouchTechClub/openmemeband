@@ -14,6 +14,7 @@ import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
+import club.touchtech.openmemeband.protocol.report.ActivityFileStats
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -294,6 +295,20 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             scoreUpdate.bindLong(2, start)
             return scoreUpdate.executeUpdateDelete() > 0
         }
+    }
+
+    /**
+     * For the device report: per kind and version of raw file, how many there are and what became
+     * of them. Counts only; no times, notes or contents.
+     */
+    fun rawFileStats(): List<ActivityFileStats> = readableDatabase.rawQuery(
+        "SELECT type, subtype, detail, version, COUNT(*), " +
+            "SUM(parsed = 1), SUM(parsed = -1 AND note = '$NO_PARSER'), SUM(parsed = -1 AND (note IS NULL OR note != '$NO_PARSER')), " +
+            "SUM(parsed IS NULL OR parsed = 0) " +
+            "FROM raw_files GROUP BY type, subtype, detail, version",
+        null,
+    ).use { c ->
+        c.map { ActivityFileStats(it.getInt(0), it.getInt(1), it.getInt(2), it.getInt(3), it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7), it.getInt(8)) }
     }
 
     /** Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty. */
@@ -1000,6 +1015,9 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         private const val SUMMARY_V4 = "steps_offset INTEGER, steps_band INTEGER, kcal_offset INTEGER, kcal_band INTEGER"
 
         @Volatile private var instance: HealthStore? = null
+
+        /** The note HealthIngest leaves on a raw file it has no parser for. */
+        private const val NO_PARSER = "no parser"
 
         /** The `file` value on sleeps and workouts that came from a Mi Fitness export. */
         const val IMPORT_FILE = "mifitness-export"

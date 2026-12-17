@@ -29,7 +29,7 @@ System.11:
 
 - The same message at System.11 is also used by do-not-disturb sync (2/23). It is a generic "mode + time window" message.
 - **Window.** OpenMemeBand keeps a scheduled window at least one hour long: if start → end is under an hour, it moves the other end (end = start + 1 h, or start = end − 1 h). The window may cross midnight.
-- **Capability bit.** Bit `0x10000` of the capability word marks always-on display support. The word comes in the login confirmation: account field 33 holds `1` ok, `2` capability, `3` capability v2 (see [pairing-and-auth.md](pairing-and-auth.md)). When the bit is clear, don't send 2/65.
+- **Capability bit.** Bit `0x10000` of the capability word marks always-on display support. The word comes in the login confirmation: account field 33 holds `1` ok, `2` capability, `3` capability v2 (see [pairing-and-auth.md](pairing-and-auth.md)). When the bit is clear, don't send 2/65. A set bit doesn't prove support (below, and [spec-band-settings-extra.md](spec-band-settings-extra.md) §8).
 - **Writes.** Start from the bytes the band sent, then patch field 1, 2 or 3 only if it changed. Keep fields 3/4 inside the times, and fields 4/5, as they came.
 
 **On the Band 10 (firmware 3.2.7):** the capability word has the AOD bit set, but the band answers 2/65 with status 1 (refused). Its always-on display is set on the band itself. No other command for it is known. OpenMemeBand hides the setting once the band refuses it (remembered per band).

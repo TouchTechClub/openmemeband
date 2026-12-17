@@ -14,6 +14,7 @@ import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.SettingKind
+import club.touchtech.openmemeband.protocol.features.WearMode
 import java.io.File
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -48,6 +50,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         scope,
         manager.settings.settings.map { it.band?.address },
         context.lastSeen.value.map { it.model },
+        manager.settings.settings.map { it.band?.name },
+        connection.capabilities,
     )
     val notifications = NotificationForwarder(context, connection, scope, current)
     val calls = CallAlerts(context, connection, current)
@@ -56,7 +60,15 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val music = MusicControl(context, connection, current)
     val alarms = BandAlarms(connection)
     val schedule = BandSchedule(connection, scope) { connection.capabilities.value?.tasks }
-    val bandSettings = BandSettingsSync(connection, scope, support) { connection.capabilities.value }
+    val bandSettings = BandSettingsSync(connection, scope, support)
+
+    /**
+     * How the band is worn: the wear mode setting once the band has answered its read, else what
+     * the band last reported on its own (2/42). Null when neither is known.
+     */
+    val wearingMode: StateFlow<Int?> = combine(bandSettings.values, find.wearingMode) { values, pushed ->
+        values[SettingKind.WEAR_MODE]?.let { WearMode.read(it)?.mode } ?: pushed
+    }.stateIn(scope, SharingStarted.Eagerly, null)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
     val files = BandFiles(context, connection, scope) { icons.busy }
     val bandApps = BandAppLink(connection, scope, files.apps)
@@ -209,6 +221,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     }
 
     private fun dispatch(event: Incoming) {
+        rememberListAnswer(event)
         when (event) {
             is Incoming.DismissedOnBand, is Incoming.OpenOnPhone -> notifications.onBand(event)
             is Incoming.UploadAnswer -> if (files.awaitingUploadAnswer) files.onBand(event) else icons.onBand(event)
@@ -223,8 +236,11 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.AppPrepared, is Incoming.AppChanged -> files.onBand(event)
             is Incoming.AppStatusRequest, is Incoming.AppMessage -> bandApps.onBand(event)
             Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply, is Incoming.CannedReplies -> calls.onBand(event)
-            Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet, is Incoming.WearingMode ->
+            Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet -> find.onBand(event)
+            is Incoming.WearingMode -> {
                 find.onBand(event)
+                bandSettings.onBand(event)
+            }
             is Incoming.WeatherRequest, is Incoming.WeatherLocations -> weather.onBand(event)
             Incoming.MusicRequest, is Incoming.MediaButton -> music.onBand(event)
             is Incoming.AlarmList, is Incoming.AlarmsChanged -> alarms.onBand(event)
@@ -241,10 +257,32 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 if (event.status != null && event.status != 0) LogBook.w("Band answered ${event.type}/${event.subtype} with status ${event.status}")
             }
             is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec
-            is Incoming.ScreenOnForNotifications -> LogBook.i("Band setting: $event")
             is Incoming.ActivityFileIds, is Incoming.Realtime, is Incoming.Workout -> health.onBand(event)
             is Incoming.ContactLookup -> contacts.onBand(event)
             is Incoming.CameraRemoteState -> camera.onBand(event)
+        }
+    }
+
+    /**
+     * Remembers per band whether it offers alarms, world clocks, tasks and band apps, from the list
+     * reads the app sends anyway. Only an explicit "not supported" with no list hides one; any
+     * other status, or no answer, changes nothing.
+     */
+    private fun rememberListAnswer(event: Incoming) {
+        val (key, status, empty) = when (event) {
+            is Incoming.AlarmList -> Triple(BandSupport.ALARMS, event.status, event.alarms.isEmpty())
+            is Incoming.WorldClockList -> Triple(BandSupport.WORLD_CLOCKS, event.status, event.codes.isEmpty())
+            is Incoming.TaskList -> Triple(BandSupport.TASKS, event.status, event.tasks.isEmpty())
+            is Incoming.AppList -> Triple(BandSupport.BAND_APPS, event.status, event.apps.isEmpty())
+            else -> return
+        }
+        when (Incoming.listAnswer(status, empty)) {
+            true -> support.record(key, offered = true)
+            false -> {
+                LogBook.i("Band said it doesn't offer $key (status $status)")
+                support.record(key, offered = false)
+            }
+            null -> LogBook.w("Band answered the $key list with status $status; not remembered")
         }
     }
 

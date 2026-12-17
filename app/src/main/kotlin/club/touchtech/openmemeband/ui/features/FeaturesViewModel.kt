@@ -33,7 +33,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     val settings: StateFlow<FeatureState> = hub.state
     val recentApps = hub.notifications.recentApps
-    val wearingMode = hub.find.wearingMode
+    val wearingMode = hub.wearingMode
     val weather = hub.weather.snapshot
     val weatherError = hub.weather.lastError
     val bandApps = hub.files.apps
@@ -126,6 +126,9 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun retrySetting(kind: SettingKind) = hub.bandSettings.retry(kind)
+
+    /** A page showing [kinds] opened: settings the band hasn't answered yet may be asked for now. */
+    fun pageOpened(vararg kinds: SettingKind) = hub.bandSettings.askOnOpen(kinds.toList())
 
     fun matchPhoneLanguage() {
         val code = hub.bandSettings.matchPhoneLanguage()

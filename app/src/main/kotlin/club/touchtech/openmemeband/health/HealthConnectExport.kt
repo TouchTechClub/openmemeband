@@ -23,8 +23,11 @@ import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Percentage
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.SleepStage
+import club.touchtech.openmemeband.protocol.devices.DeviceKind
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -120,7 +123,8 @@ class HealthConnectExport(private val context: Context, private val store: Healt
 
     private suspend fun write(granted: Set<String>, from: Long, to: Long): Map<String, Int> {
         val version = System.currentTimeMillis()
-        fun meta(id: String) = Metadata.autoRecorded(DEVICE, "omb-$id", version)
+        val device = device(context.lastSeen.value.value.model)
+        fun meta(id: String) = Metadata.autoRecorded(device, "omb-$id", version)
         fun can(kind: kotlin.reflect.KClass<out Record>) = HealthPermission.getWritePermission(kind) in granted
         val records = ArrayList<Record>()
         val counts = linkedMapOf<String, Int>()
@@ -261,7 +265,17 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         private const val CHUNK = 1000
         private const val FIRST_EXPORT_DAYS = 30L
         private const val WINDOW = 14 * 86_400L
-        private val DEVICE = Device(Device.TYPE_FITNESS_BAND, "Xiaomi", "Smart Band 10")
+
+        /**
+         * The band the data came from, by the model code it last reported: "Xiaomi" and "Smart Band 10"
+         * for a Band 10. An unknown model goes in as its raw code, and a watch as a watch.
+         */
+        internal fun device(modelCode: String?): Device {
+            val profile = DeviceRegistry.byModelCode(modelCode)
+            val type = if (profile?.kind == DeviceKind.WATCH) Device.TYPE_WATCH else Device.TYPE_FITNESS_BAND
+            val model = profile?.retailName?.removePrefix("Xiaomi ") ?: modelCode?.trim()?.ifEmpty { null }
+            return Device(type, "Xiaomi", model)
+        }
 
         val PERMISSIONS: Set<String> = setOf(
             HealthPermission.getWritePermission(StepsRecord::class),

@@ -43,6 +43,7 @@ object AppBackup {
         "shared_prefs/band_support.xml",
         "shared_prefs/calendar_feed.xml",
         "shared_prefs/health_connect.xml",
+        "shared_prefs/make_it_yours.xml",
         "shared_prefs/phone_gps.xml",
         "shared_prefs/star_nudge.xml",
     )

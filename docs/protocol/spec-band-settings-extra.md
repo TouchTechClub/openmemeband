@@ -1,6 +1,6 @@
-# Workout heart-rate alert, night mode, wrist, restart/reset/unpair, heart-rate broadcast
+# Workout heart-rate alert, night mode, wrist, restart/reset/unpair, heart-rate broadcast, wear mode, Vitality reminders, capability word
 
-OpenMemeBand's code: `protocol/.../features/DeviceSettings.kt` (`SettingKind.NIGHT_MODE`, `NightModeSettings`, `WorkoutHeartRateAlert`, `DeviceSettings.eraseAndUnpair`) and `features/BandSettingsSync.kt`.
+OpenMemeBand's code: `protocol/.../features/DeviceSettings.kt` (`SettingKind.NIGHT_MODE`, `NightModeSettings`, `WorkoutHeartRateAlert`, `DeviceSettings.eraseAndUnpair`, `SettingKind.WEAR_MODE`, `WearMode`, `SettingKind.VITALITY_REMINDER`, `VitalityReminders`), `protocol/.../features/BandCapabilities.kt`, `features/BandSettingsSync.kt` and `features/BandSupport.kt`.
 
 ## Summary
 
@@ -12,10 +12,12 @@ OpenMemeBand's code: `protocol/.../features/DeviceSettings.kt` (`SettingKind.NIG
 | Restart | No command known | — |
 | Factory reset = unpair | 2/0, System.1 = 1 ("erase all") | Not yet confirmed on hardware |
 | Heart-rate broadcast | No command known; a switch on the band | — |
+| Wear mode | 2/14 read, 2/15 write, System.35 field 3; band push 2/42 (§6) | Not yet confirmed on hardware: the band pushes 2/42, the read and write are untried |
+| Vitality reminders | 8/35 read, 8/36 write, Health.14 (§7) | Not yet confirmed on hardware |
 
-None of these features has a known bit in the login capability word. Read the setting, and hide it when the band refuses the read or stays silent.
+Wear mode and Vitality reminders each have a bit in the login capability word (§8). The other features here have none. Read the setting, and hide it when the band refuses the read or stays silent.
 
-**Capability word.** A test Band 10 reports `0xf7efff3f`. Only bits `0x40` (MIUI SOS), `0x80` (course schedule), `0x100000` (unknown) and `0x8000000` (track navigation) are clear. The always-on display bit `0x10000` is set, yet the band refuses 2/65 ([spec-display-layout.md](spec-display-layout.md) §1), so the word over-reports.
+**Capability word.** A test Band 10 reports `0xf7efff3f`. Only bits `0x40` (MIUI SOS), `0x80` (course schedule), `0x100000` (unknown) and `0x8000000` (track navigation) are clear. The always-on display bit `0x10000` is set, yet the band refuses 2/65 ([spec-display-layout.md](spec-display-layout.md) §1), so the word over-reports. See §8.
 
 ## 1. Workout high heart-rate alert (Health.8 field 6)
 
@@ -63,7 +65,7 @@ System.23:
 
 No command is known for the wrist side on these bands.
 
-- The wearing-mode message System.35 has fields 1–9. Fields 1–3 are known: notification options, DND sync and wearing mode ("Worn as"). Fields 4–9 are unknown, and none of them is known to be the wrist side. Don't guess.
+- The wearing-mode message System.35 has fields 1–9. Fields 1–3 are known: notification options, DND sync and wearing mode (§6). Fields 4–9 are unknown, and none of them is known to be the wrist side. Don't guess.
 - The Band 10's wrist is set on the band, if it has the option at all.
 
 ## 4. Restart, factory reset, unpair
@@ -89,3 +91,65 @@ OpenMemeBand: Band tab → last row "Erase and unpair band". It opens a sheet th
 
 - No phone command is known for it.
 - Xiaomi's Band 10 product page and FAQ say the band can broadcast real-time heart rate over BLE to devices that support the standard heart-rate profile, and that it must be turned on manually on the band. Where the switch sits in the band's menus isn't documented there.
+
+## 6. Wear mode (System.34 and System.35, 2/14 and 2/15)
+
+Where the band is worn: on the wrist, in a shoe clip or on a necklace. All four commands are System (type 2, `Command.4`).
+
+| Command | Direction | Body |
+|---|---|---|
+| 2/14 | P→B | `System{34: MiscSettingGet{1: setting}}` with setting = 4, the wearing mode (2 is DND sync, [spec-notifications-calls-find.md](spec-notifications-calls-find.md) §5.2) |
+| 2/14 | B→P | `System{35: MiscSettingSet{3: WearingMode{1: mode}}}` |
+| 2/15 | P→B | `System{35: MiscSettingSet{3: WearingMode{1: mode}}}`, with no other MiscSettingSet field |
+| 2/42 | B→P | The same MiscSettingSet, when the mode is changed on the band. No reply ([spec-weather-music-schedule.md](spec-weather-music-schedule.md) §4.1) |
+
+WearingMode field 1 (uint32): 0 = wrist, 1 = shoe clip, 2 = necklace.
+
+- **Capability bit** `0x400` (§8). When it's clear, don't send 2/14.
+- MiscSettingSet carries other settings too: field 1 notification options, field 2 DND sync ([spec-weather-music-schedule.md](spec-weather-music-schedule.md) §4.1). Write field 3 alone and never echo the other fields back.
+- A 2/14 reply without field 3 doesn't answer the read.
+- A refusal is a status-only reply (`Command.100` = 1), as for the other settings. The band answers 2/15 with an echo or a status; read again with 2/14 to see what it kept.
+
+**On the Band 10:** the capability bit is set, and the band sends 2/42 with mode 0 (wrist) after login. 2/14 and 2/15 are **not yet confirmed on hardware**.
+
+OpenMemeBand (`SettingKind.WEAR_MODE`, `WearMode`): the card "Where you wear it" on Display & lock. The first 2/14 is sent only when that page is opened; once the band has answered, it's read at connect like the other settings. Until then the page shows the mode from 2/42, read-only.
+
+## 7. Vitality reminders (Health.14, 8/35 and 8/36)
+
+8/35 with no body reads Health.14. 8/36 with Health.14 writes it. Health is `Command.10`.
+
+Health.14:
+
+| Field | Type | Meaning |
+|---|---|---|
+| 1 | bool | 7-day reminder: the band tells you when the 7-day Vitality score reaches a new stage |
+| 2 | bool | Daily limit reminder: the band tells you when today's points reach the most a day can add |
+
+- **Capability bit** `0x1000` (§8). When it's clear, don't send 8/35.
+- Read, patch fields 1 and 2, and write the whole message back, keeping fields you don't know.
+- The Vitality score itself comes in the activity files ([spec-hrv-vo2-load.md](spec-hrv-vo2-load.md) §7).
+
+**On the Band 10:** the capability bit is set. 8/35 and 8/36 are **not yet confirmed on hardware**.
+
+OpenMemeBand (`SettingKind.VITALITY_REMINDER`, `VitalityReminders`): the row "Vitality reminders" under Band health tracking → Reminders & schedules, with both switches in a sheet. The first 8/35 is sent only when that page is opened, as for wear mode (§6).
+
+## 8. Capability word
+
+The band sends two capability words in its login confirmation: DeviceConfirm field 2, and a second word in field 3 ([pairing-and-auth.md](pairing-and-auth.md) §1). Each bit stands for one feature.
+
+- **A set bit over-reports.** A test Band 10 (`0xf7efff3f`) sets the always-on display bit but refuses 2/65 ([spec-display-layout.md](spec-display-layout.md) §1), and sets the fall-detection bit `0x8000` without having fall detection ([spec-sos-todo-cycle.md](spec-sos-todo-cycle.md) §1). A set bit is only a hint: the band still has to answer the read.
+- **A clear bit is reliable.** The band doesn't have the feature: hide it and don't send its read.
+- When a band sends no word, go by its answers alone.
+
+Bits that gate a setting or page:
+
+| Bit | Feature | Commands | Band 10 (`0xf7efff3f`) |
+|---|---|---|---|
+| `0x400` | Wear mode | 2/14, 2/15 (§6) | set |
+| `0x800` | Vibration patterns | 2/46–2/61 ([spec-vibration.md](spec-vibration.md) §1) | set |
+| `0x1000` | Vitality reminders | 8/35, 8/36 (§7) | set |
+| `0x2000` | Goal-reached alert | 8/21, 8/22, Health.13 `{1 enabled bool}` | set |
+| `0x10000` | Always-on display | 2/65, 2/66 ([spec-display-layout.md](spec-display-layout.md) §1) | set, but 2/65 is refused |
+| `0x20000` | Tasks keep a done state | 17/14 list ([spec-sos-todo-cycle.md](spec-sos-todo-cycle.md) §2) | set |
+
+OpenMemeBand keeps the bit-to-feature table in `BandCapabilities.FEATURE_BITS`. When the word from the last login has a clear bit, `BandSupport` remembers the feature as not offered for that band, and no read is sent. A set bit changes nothing: the feature still shows only after the band answers. Bit `0x20000` decides how the task list behaves rather than whether it shows.

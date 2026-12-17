@@ -179,8 +179,21 @@ How to implement:
 
 ### 1.8 Screen on for notifications (same service)
 
-- 7/6 with an empty Notification field: the band answers 7/6 with field 7 (bool).
-- 7/7 with field 7 sets it.
+Whether the band lights its screen when a notification arrives. Not yet confirmed on hardware.
+
+| Command | Direction | Body |
+|---|---|---|
+| 7/6 | P→B | none |
+| 7/6 | B→P | `Notification{7: bool}`: true = the screen turns on |
+| 7/7 | P→B | `Notification{7: bool}` |
+
+- Field 7 is a bare bool, not a message.
+- proto2 may leave out a false bool. A 7/6 reply that has the Notification field but no field 7 means false. A reply with no Notification field at all doesn't answer the read.
+- No capability bit is known for it. A refusal is a status-only reply (`Command.100` = 1).
+- The band answers 7/7 with an echo or a status. Read again with 7/6 to see what it kept.
+- The misc notification options in MiscSettingSet field 1 (§5.2) include a separate wakeScreen option. How the two relate is not known.
+
+OpenMemeBand (`SettingKind.SCREEN_ON_NOTIFICATIONS`, `ScreenOnForNotifications`): the row "Light up for notifications" on the Notifications page. The first 7/6 is sent only when that page is opened; once the band has answered, it's read at connect like the other settings.
 
 Related misc settings are in §5.
 
@@ -296,7 +309,7 @@ Status: not yet confirmed on hardware.
 | Item | Command | Payload | Notes |
 |---|---|---|---|
 | DND state | 2/23 (possibly 2/34) | `System{11: DoNotDisturb{1: status}}`, where status 0 = enabled and 2 = disabled | The subtype and direction are not confirmed. See also [spec-weather-music-schedule.md](spec-weather-music-schedule.md) §4.2. |
-| DND sync toggle, read | 2/14 | `System{34: MiscSettingGet{1: setting = 2}}`, where 2 = dndSync | answer shape not known |
+| DND sync toggle, read | 2/14 | `System{34: MiscSettingGet{1: setting = 2}}`, where 2 = dndSync (4 = wearing mode, [spec-band-settings-extra.md](spec-band-settings-extra.md) §6) | answer shape not known |
 | DND sync toggle, write | 2/15 | `System{35: MiscSettingSet{2: DndSync{1: enabled 0/1}}}` | |
 | Misc notification settings | 2/15 | `MiscSettingSet{1: MiscNotificationSettings{1: wakeScreen, 2: onlyWhenPhoneLocked, 3: onlyWhenWorn}}`, each 0 = leave unchanged, 1 = enable, 2 = disable (field 3 uses only 1 and 2) | |
 | Misc change made on the band | 2/42 | `System{35: MiscSettingSet{…}}` | The band reports a change it made (seen: wearing mode). Read it and update local preferences. |
@@ -328,7 +341,7 @@ Answers to the phone's own requests (7/6, 7/9, any `status`-only acks) should ju
 
 ## 7. Connect-time sequence for these services (after login)
 
-1. 7/6: read screen-on-for-notifications.
+1. 7/6: read screen-on-for-notifications. OpenMemeBand sends it at connect only to a band that has answered it before (§1.8).
 2. 7/9 with field 8 = 1: read the canned replies and their min/max.
 3. Optional: 7/12 to push the user's canned replies if they differ.
 4. Keep the id → package/key maps across short reconnects. Don't clear them on reconnect, so dismisses and opens for notifications sent before a drop still resolve.
