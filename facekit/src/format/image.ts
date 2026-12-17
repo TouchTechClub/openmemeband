@@ -30,6 +30,11 @@ export interface EncodeImageOptions {
   optimizePaletteOrder?: boolean
   /** When compressing, pick the smallest lossless representation among palette/32-bit and compressed/uncompressed (default: true). */
   autoFormat?: boolean
+  /**
+   * Store every image as a 256-colour palette image (sign 0x10), never as 32-bit pixels, for devices whose own faces
+   * only use palettes. An image with more colours is reduced to 256 (dithered) first.
+   */
+  paletteOnly?: boolean
 }
 
 export interface CroppedImage {
@@ -217,13 +222,20 @@ export function encodeRgbaBlock(
   trueColor = false,
   options: EncodeImageOptions = {},
 ): EncodedImage {
-  const { rgba, width, height } = image
+  const paletteOnly = options.paletteOnly ?? false
+  if (paletteOnly) trueColor = false
   const optimalRle = options.optimalRle ?? true
   const normalizeTransparent = options.normalizeTransparent ?? true
   const optimizePaletteOrder = options.optimizePaletteOrder ?? true
   const autoFormat = options.autoFormat ?? true
 
-  const indexed = trueColor ? undefined : indexedPixels(rgba, normalizeTransparent, optimizePaletteOrder, optimalRle)
+  let indexed = trueColor ? undefined : indexedPixels(image.rgba, normalizeTransparent, optimizePaletteOrder, optimalRle)
+  if (paletteOnly && !indexed) {
+    image = quantizeRgba(image, 256, true)
+    indexed = indexedPixels(image.rgba, normalizeTransparent, optimizePaletteOrder, optimalRle)
+    if (!indexed) throw new Error('internal: an image reduced to 256 colours still has more')
+  }
+  const { rgba, width, height } = image
   if (!compress || !autoFormat) {
     const sign = indexed ? 0x10 : 0
     const bytesPerPixel = indexed ? 1 : 4
@@ -262,7 +274,7 @@ export function encodeRgbaBlock(
   // Exact lower bounds avoid allocating/encoding 32-bit BGRA when it cannot beat the best palette payload.
   const minBgraRleLength = 8 + Math.ceil(pixelCount / 127) * 5
   const bgraRawLength = pixelCount * 4
-  if (!bestPayload || minBgraRleLength < bestPayload.length || bgraRawLength < bestPayload.length) {
+  if (!paletteOnly && (!bestPayload || minBgraRleLength < bestPayload.length || bgraRawLength < bestPayload.length)) {
     const bgra = rgbaToBgra(rgba, normalizeTransparent)
     if (!bestPayload || minBgraRleLength < bestPayload.length) {
       consider(0, true, compressedPayload(bgra, 4, false, optimalRle), 257)
@@ -302,6 +314,7 @@ function makeListBlock(width: number, height: number, sign: number, compressed: 
 }
 
 export function encodeRgbaList(images: RgbaImage[], compress: boolean, options: EncodeImageOptions = {}): EncodedImage {
+  const paletteOnly = options.paletteOnly ?? false
   if (images.length === 0 || images.length > 255) throw new Error('Image lists must contain 1–255 images')
   const first = images[0]
   if (!first) throw new Error('Image list is empty')
@@ -316,6 +329,7 @@ export function encodeRgbaList(images: RgbaImage[], compress: boolean, options: 
   const optimizePaletteOrder = options.optimizePaletteOrder ?? true
   const autoFormat = options.autoFormat ?? true
 
+  if (paletteOnly) images = images.map((image) => indexedPixels(image.rgba, normalizeTransparent, optimizePaletteOrder, optimalRle) ? image : quantizeRgba(image, 256, true))
   const palettes = images.map((image) => indexedPixels(image.rgba, normalizeTransparent, optimizePaletteOrder, optimalRle))
   const indexed = palettes.every((palette) => palette !== undefined)
   const maxPaletteColors = indexed ? Math.max(...palettes.map((palette) => palette?.colors ?? 0)) : 257
@@ -366,7 +380,7 @@ export function encodeRgbaList(images: RgbaImage[], compress: boolean, options: 
 
   const minBgraRleTotal = frameCount * (4 + 8 + Math.ceil(pixelCount / 127) * 5)
   const bgraRawTotal = frameCount * pixelCount * 4
-  if (!bestPayloads || minBgraRleTotal < bestTotalLength || bgraRawTotal < bestTotalLength) {
+  if (!paletteOnly && (!bestPayloads || minBgraRleTotal < bestTotalLength || bgraRawTotal < bestTotalLength)) {
     const bgras = images.map((image) => rgbaToBgra(image.rgba, normalizeTransparent))
     if (!bestPayloads || minBgraRleTotal < bestTotalLength) {
       const rlePayloads = bgras.map((raw) => compressedPayload(raw, 4, false, optimalRle))

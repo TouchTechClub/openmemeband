@@ -10,6 +10,17 @@ import { APP_IDS, LUA_APP_ID } from '../format/pack.ts'
 import { DEFAULT_SIMULATION, SOURCE_BY_NAME, SOURCES, sourceValue, sourceValues, type DataSource } from '../format/sources.ts'
 import { formatNumber, type Align } from '../render/draw.ts'
 import { compileTemplate, compileWhen, hasPlaceholder, parseValues, plainNumber } from './template.ts'
+import { cornerRadius, DEFAULT_TARGET_ID, DESIGN_SCREEN, type ScreenGeometry } from '../targets.ts'
+
+/** The screen a page is laid out for: its target ID (set as data-target on <html>) and its geometry. */
+export interface PageScreen extends ScreenGeometry { id: string }
+
+export const DESIGN_PAGE: PageScreen = { id: DEFAULT_TARGET_ID, ...DESIGN_SCREEN }
+
+/** The CSS custom properties and <html> attributes a face can use to adapt to its target. */
+export function screenCss(screen: PageScreen): string {
+  return `:root{--omb-screen-width:${screen.width}px;--omb-screen-height:${screen.height}px;--omb-screen-radius:${cornerRadius(screen)}px;--omb-screen-shape:${screen.shape}}`
+}
 
 export const ORIGIN = 'https://face.invalid'
 const MAX_FRAMES = 255
@@ -110,8 +121,8 @@ export function facePageFile(root: string, pathname: string): string | null {
 }
 
 /** Opens a page that can only load files from the project folder and Facekit's fonts: no network, no scripts. */
-export async function openFacePage(browser: Browser, projectDir: string): Promise<Page> {
-  const page = await browser.newPage({ viewport: { width: 212, height: 520 }, deviceScaleFactor: 1 })
+export async function openFacePage(browser: Browser, projectDir: string, screen: ScreenGeometry = DESIGN_SCREEN): Promise<Page> {
+  const page = await browser.newPage({ viewport: { width: screen.width, height: screen.height }, deviceScaleFactor: 1 })
   const root = path.resolve(projectDir)
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url())
@@ -258,7 +269,7 @@ async function fitFrame(frame: RgbaImage, width: number, height: number, fit: 'f
 }
 
 /** Turns one data-omb-anim element into an animation layer: frames fitted to its box and clipped to the screen. */
-async function renderAnimation(projectDir: string, info: AnimInfo, name: string, warnings: string[]): Promise<Layer | null> {
+async function renderAnimation(projectDir: string, info: AnimInfo, name: string, warnings: string[], screen: ScreenGeometry): Promise<Layer | null> {
   if (info.nested) throw new FaceHtmlError(`${name}: data-omb-anim can't sit inside a data-omb element, row or slot`)
   if (info.tag !== 'IMG') throw new FaceHtmlError(`${name}: put data-omb-anim on an <img> whose src is a GIF or animated WebP`)
   const url = new URL(info.src || 'about:blank')
@@ -314,7 +325,7 @@ async function renderAnimation(projectDir: string, info: AnimInfo, name: string,
   const fit = fits[info.objectFit as keyof typeof fits] ?? 'fill'
   if (info.objectFit === 'none' || info.objectFit === 'scale-down') warnings.push(`${name}: object-fit "${info.objectFit}" is drawn as "contain"`)
   if (info.objectFit !== 'fill' && info.objectPosition !== '50% 50%') warnings.push(`${name}: object-position is ignored; the frames are centred in the box`)
-  const clip = { l: Math.max(0, box.l), t: Math.max(0, box.t), r: Math.min(212, box.r), b: Math.min(520, box.b) }
+  const clip = { l: Math.max(0, box.l), t: Math.max(0, box.t), r: Math.min(screen.width, box.r), b: Math.min(screen.height, box.b) }
   if (clip.r <= clip.l || clip.b <= clip.t) {
     warnings.push(`${name}: the animation is off screen; skipped`)
     return null
@@ -328,14 +339,28 @@ async function renderAnimation(projectDir: string, info: AnimInfo, name: string,
   return { kind: 'animation', name, x: clip.l, y: clip.t, frames, intervalMs: Math.min(interval, 0xffff), repeat, smooth: smoothFlag(info.smooth) }
 }
 
+export interface RenderOptions {
+  /** The screen the page is laid out on (the page's viewport must match it). Default: the Band 10's 212×520. */
+  screen?: PageScreen
+  /** Warn about content that reaches past the screen's edges. */
+  checkEdges?: boolean
+}
+
 /** Loads one HTML file of the project with the given style's CSS variables and returns its layers. */
-export async function renderScreen(page: Page, projectDir: string, htmlFile: string, vars: Record<string, string>, label: string): Promise<Screen> {
+export async function renderScreen(page: Page, projectDir: string, htmlFile: string, vars: Record<string, string>, label: string, options: RenderOptions = {}): Promise<Screen> {
   const warnings: string[] = []
+  const screen = options.screen ?? DESIGN_PAGE
+  const W = screen.width
+  const H = screen.height
   const rel = path.relative(projectDir, htmlFile).split(path.sep).join('/')
   const response = await page.goto(`${ORIGIN}/${rel}`, { waitUntil: 'load' })
   if (!response?.ok()) throw new FaceHtmlError(`Couldn't load ${rel}`)
   const varCss = Object.entries(vars).map(([k, v]) => `${k}:${v}!important`).join(';')
-  await page.addStyleTag({ content: `${BASE_CSS}\n:root{${varCss}}` })
+  await page.addStyleTag({ content: `${BASE_CSS}\n${screenCss(screen)}\n:root{${varCss}}` })
+  await page.evaluate(({ id, shape }) => {
+    document.documentElement.setAttribute('data-target', id)
+    document.documentElement.setAttribute('data-shape', shape)
+  }, { id: screen.id, shape: screen.shape })
   await page.evaluate(async () => {
     await Promise.all([...document.fonts].map((f) => f.load().catch(() => undefined)))
     await document.fonts.ready
@@ -471,7 +496,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     })
   })
 
-  const shot = async (iso: boolean): Promise<RgbaImage> => pngToRgba(await page.screenshot({ clip: { x: 0, y: 0, width: 212, height: 520 }, omitBackground: iso, animations: 'disabled', caret: 'hide' }))
+  const shot = async (iso: boolean): Promise<RgbaImage> => pngToRgba(await page.screenshot({ clip: { x: 0, y: 0, width: W, height: H }, omitBackground: iso, animations: 'disabled', caret: 'hide' }))
 
   // Lay the page out with sample values (not the raw {v} text), so static parts placed next to live ones (an icon
   // beside a number in a flex row) sit where they would on a real day. Every element goes back to its sample after
@@ -507,12 +532,16 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     }, { i: live.index, w: Math.ceil(widest) })
   }
   for (const live of lives) await toSample(live)
+  if (options.checkEdges) {
+    const past = await offScreenElements(page)
+    if (past.length) warnings.push(`${label}: ${past.slice(0, 5).join(', ')}${past.length > 5 ? ` and ${past.length - 5} more` : ''} reach${past.length === 1 ? 'es' : ''} past the ${W}×${H} screen's edge and ${past.length === 1 ? 'is' : 'are'} cut there`)
+  }
 
   // Background: everything except the live elements, flattened onto black.
   await page.evaluate(() => document.documentElement.classList.add('omb-bg'))
   const bgShot = await shot(false)
   await page.evaluate(() => document.documentElement.classList.remove('omb-bg'))
-  const bgPng = await sharp(Buffer.from(bgShot.rgba), { raw: { width: 212, height: 520, channels: 4 } }).flatten({ background: '#000' }).png().toBuffer()
+  const bgPng = await sharp(Buffer.from(bgShot.rgba), { raw: { width: W, height: H, channels: 4 } }).flatten({ background: '#000' }).png().toBuffer()
   const background = await pngToRgba(bgPng)
   let lit = 0
   for (let i = 0; i < background.rgba.length; i += 4) if (background.rgba[i]! + background.rgba[i + 1]! + background.rgba[i + 2]! > 24) lit++
@@ -521,12 +550,12 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
 
   // Fill elements that ask for the background behind them (covers).
   const bgUrl = `data:image/png;base64,${bgPng.toString('base64')}`
-  await page.evaluate((url) => {
+  await page.evaluate(({ url, W, H }) => {
     document.querySelectorAll<HTMLElement>('[data-omb-fill="background"]').forEach((f) => {
       const r = f.getBoundingClientRect()
-      Object.assign(f.style, { backgroundImage: `url(${url})`, backgroundSize: '212px 520px', backgroundPosition: `${-r.left}px ${-r.top}px`, backgroundRepeat: 'no-repeat', backgroundOrigin: 'border-box' })
+      Object.assign(f.style, { backgroundImage: `url(${url})`, backgroundSize: `${W}px ${H}px`, backgroundPosition: `${-r.left}px ${-r.top}px`, backgroundRepeat: 'no-repeat', backgroundOrigin: 'border-box' })
     })
-  }, bgUrl)
+  }, { url: bgUrl, W, H })
 
   await page.evaluate(() => document.documentElement.classList.add('omb-iso'))
   const rowItems = new Map<number, Map<number, Layer>>()
@@ -581,7 +610,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
   // Animations are drawn in page order among the live parts: above those before them, below those after.
   const animLayers: { at: number; layer: Layer }[] = []
   for (const anim of anims) {
-    const layer = await renderAnimation(projectDir, anim, `${label} ${anim.label}`, warnings)
+    const layer = await renderAnimation(projectDir, anim, `${label} ${anim.label}`, warnings, screen)
     if (layer) animLayers.push({ at: anim.livesBefore, layer })
   }
   const animsAt = (i: number) => { for (const a of animLayers) if (a.at === i) layers.push(a.layer) }
@@ -701,13 +730,54 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     if (app === undefined) throw new FaceHtmlError(`${name}: data-omb-tap="${tap.app}" isn't a band app. Known: ${Object.keys(APP_IDS).join(', ')}, lua`)
     const l = Math.max(0, Math.round(tap.box.l))
     const t = Math.max(0, Math.round(tap.box.t))
-    const r = Math.min(212, Math.round(tap.box.r))
-    const b = Math.min(520, Math.round(tap.box.b))
+    const r = Math.min(W, Math.round(tap.box.r))
+    const b = Math.min(H, Math.round(tap.box.b))
     if (r - l < 1 || b - t < 1) throw new FaceHtmlError(`${name}: the tap area is empty or off screen`)
     if (r - l < 40 || b - t < 40) warnings.push(`${name}: the tap area is ${r - l}×${b - t}px; make it at least 40×40 so a finger can hit it`)
     layers.push({ kind: 'tap', name, x: l, y: t, width: r - l, height: b - t, app })
   }
-  return { layers, warnings, litShare: lit / (212 * 520) }
+  return { layers, warnings, litShare: lit / (W * H) }
+}
+
+/**
+ * Visible elements that draw something (text, a picture, a live part) and reach past the viewport, after cutting
+ * them to their clipping ancestors. Named by id, data-omb-name, or tag and class.
+ */
+async function offScreenElements(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const W = window.innerWidth
+    const H = window.innerHeight
+    const out: string[] = []
+    const draws = (el: Element) => ['IMG', 'SVG', 'svg', 'CANVAS', 'PICTURE'].includes(el.tagName)
+      || [...el.attributes].some((a) => a.name === 'data-omb' || a.name === 'data-omb-anim' || a.name === 'data-omb-slot' || a.name === 'data-omb-row')
+      || [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && !!n.textContent?.trim())
+    for (const el of document.body.querySelectorAll('*')) {
+      if (!draws(el) || el.closest('[data-omb-off]') || el.parentElement?.closest('svg')) continue
+      const cs = getComputedStyle(el)
+      if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      let l = r.left
+      let t = r.top
+      let rr = r.right
+      let b = r.bottom
+      for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+        const s = getComputedStyle(a)
+        if (s.overflow === 'visible' && s.overflowX === 'visible' && s.overflowY === 'visible' && s.clipPath === 'none') continue
+        const ar = a.getBoundingClientRect()
+        l = Math.max(l, ar.left)
+        t = Math.max(t, ar.top)
+        rr = Math.min(rr, ar.right)
+        b = Math.min(b, ar.bottom)
+      }
+      if (rr <= l || b <= t) continue
+      if (l < -1 || t < -1 || rr > W + 1 || b > H + 1) {
+        const name = el.id || el.getAttribute('data-omb-name') || `<${el.tagName.toLowerCase()}${el.classList.length ? `.${[...el.classList].join('.')}` : ''}>`
+        if (!out.includes(name)) out.push(name)
+      }
+    }
+    return out
+  })
 }
 
 /** Whether a live element becomes a digit set ('number') or one image per value ('frames'). */

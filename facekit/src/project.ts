@@ -2,6 +2,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { z } from 'zod'
+import { DEFAULT_TARGET_ID, TARGET_IDS } from './targets.ts'
 
 export const MAX_STYLES = 8
 export const MAX_FACE_BYTES = 6 * 1024 * 1024
@@ -20,6 +21,13 @@ export const faceJsonSchema = z.object({
   version: z.string().regex(/^\d+\.\d+\.\d+$/, 'version is major.minor.patch, like 1.0.0'),
   id: z.string().regex(/^[1-9]\d{8}$/, 'id is 9 digits, not starting with 0').optional(),
   store: z.object({ slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,47}$/) }).strict().optional(),
+  /** Screens to build for (targets.json). Default: ["band-212x520"], the Smart Band 10 and 11. */
+  targets: z.array(z.enum(TARGET_IDS)).min(1).refine((ids) => new Set(ids).size === ids.length, 'list each target once').optional(),
+  /**
+   * false (default): the HTML is laid out for 212×520, and other targets get that layout scaled to fit.
+   * true: the HTML is rendered at every target's own size (data-target, --omb-screen-* and media queries tell it which).
+   */
+  responsive: z.boolean().optional(),
   lua: z.object({
     entry: z.string().regex(/^[A-Za-z0-9_-]+\.lua$/, 'entry is a .lua file name in lua/, like main.lua').default('main.lua'),
     mode: z.enum(['face', 'app']),
@@ -86,6 +94,11 @@ export async function loadProject(dir: string): Promise<Project> {
 
 export function randomFaceId(): string {
   return String(100_000_000 + Math.floor(Math.random() * 900_000_000))
+}
+
+/** The targets a face builds for (face.json "targets", or the default). */
+export function targetsOf(face: FaceJson): string[] {
+  return face.targets?.length ? face.targets : [DEFAULT_TARGET_ID]
 }
 
 /** Style list with at least one entry (a face without styles has one unnamed style). */

@@ -1050,6 +1050,13 @@ export interface MultiStyleOptions extends PackOptions {
   oneBasedSingles?: boolean
   /** Let previews use the indexed (256-colour) encoding when they fit it, instead of forcing true colour. */
   indexedPreviews?: boolean
+  /**
+   * 'band10' (default): a normal and an always-on record for every style, and the header values checked on a Band 10
+   * (0x1E at least 14, 0x04 = 3). 'device': the header values the other devices' own faces use (0x04 = 0x10000,
+   * 0x1E = 2 for styles or slots + 4 when there is an always-on record) and an always-on record only for a style that
+   * has always-on elements, so one style without an always-on screen is a single record.
+   */
+  records?: 'band10' | 'device'
 }
 
 function shiftSingles(face: PreparedFace): void {
@@ -1070,7 +1077,7 @@ export async function packMultiStyle(id: string, name: string, styles: StyleInpu
   if (!/^\d{9}$/.test(id)) throw new Error('Face IDs must be exactly 9 digits')
   if (styles.length < 1) throw new Error('A face needs at least one style')
   const oneBasedSingles = Boolean(options.oneBasedSingles)
-  const prepared = []
+  const prepared: { style: StyleInput; normal: PreparedFace; aod: PreparedFace; preview: Uint8Array }[] = []
   for (const style of styles) {
     const normal = await prepareFace(style.definition.elementsNormal, style.images.normal, compress, options, style.definition.files)
     const aod = await prepareFace(style.definition.elementsAod, style.images.aod, compress, options)
@@ -1078,15 +1085,20 @@ export async function packMultiStyle(id: string, name: string, styles: StyleInpu
     const preview = await preparePreviewBlock(style.images.normal, style.definition.previewImg || 'preview', compress, !options.indexedPreviews, options)
     prepared.push({ style, normal, aod, preview })
   }
+  const device = options.records === 'device'
+  const withAod = (p: { style: StyleInput }) => !device || p.style.definition.elementsAod.length > 0
+  const recordCount = prepared.reduce((n, p) => n + (withAod(p) ? 2 : 1), 0)
   const recordSize = FACE_HEADER_SIZE + STYLE_NAME_SIZE
-  let offset = MAIN_HEADER_SIZE + prepared.length * 2 * recordSize
+  let offset = MAIN_HEADER_SIZE + recordCount * recordSize
   const records: Uint8Array[] = []
   const body: Uint8Array[] = []
   const blockPool = options.dedupeAcrossRecords ? createByteMap<number>() : undefined
   const facePool = options.dedupeAcrossRecords ? createByteMap<number>() : undefined
   let firstPreview = 0
 
-  for (const { style, normal, aod, preview } of prepared) {
+  for (const p of prepared) {
+    const { style, normal, aod, preview } = p
+    const hasAod = withAod(p)
     let normalDefinitionStart: number
     let previewOffset: number
     let aodDefinitionStart: number
@@ -1109,7 +1121,7 @@ export async function packMultiStyle(id: string, name: string, styles: StyleInpu
       if (prevAlloc.emitted) body.push(prevAlloc.emitted)
       offset = prevAlloc.nextOffset
 
-      const reusedAod = blockPool && facePool ? findReusableFace(aod, blockPool, facePool, oneBasedSingles) : undefined
+      const reusedAod = !hasAod ? -1 : blockPool && facePool ? findReusableFace(aod, blockPool, facePool, oneBasedSingles) : undefined
       if (reusedAod !== undefined) {
         aodDefinitionStart = reusedAod
       } else {
@@ -1142,7 +1154,7 @@ export async function packMultiStyle(id: string, name: string, styles: StyleInpu
         offset = normalRes.nextOffset
       }
 
-      const reusedAod = blockPool && facePool ? findReusableFace(aod, blockPool, facePool, oneBasedSingles) : undefined
+      const reusedAod = !hasAod ? -1 : blockPool && facePool ? findReusableFace(aod, blockPool, facePool, oneBasedSingles) : undefined
       if (reusedAod !== undefined) {
         aodDefinitionStart = reusedAod
       } else {
@@ -1158,15 +1170,25 @@ export async function packMultiStyle(id: string, name: string, styles: StyleInpu
 
     if (!firstPreview) firstPreview = previewOffset
     const normalHeader = makeFaceHeader(normal, normalDefinitionStart, previewOffset)
-    const aodHeader = makeFaceHeader(aod, aodDefinitionStart, 0)
     writeU32LE(normalHeader, 0, 0x80000000)
-    writeU32LE(aodHeader, 0, 0x80000000)
-    records.push(normalHeader, styleNameBlock(style.name, 0), aodHeader, styleNameBlock(style.name, 1))
+    records.push(normalHeader, styleNameBlock(style.name, 0))
+    if (hasAod) {
+      const aodHeader = makeFaceHeader(aod, aodDefinitionStart, 0)
+      writeU32LE(aodHeader, 0, 0x80000000)
+      records.push(aodHeader, styleNameBlock(style.name, 1))
+    }
   }
-  const main = makeMainHeader({ id, name } as FaceDefinition, prepared.length * 2, firstPreview)
-  // The band only offers its style picker when this is at least 14 (tested: 5 styles with 12 hide it, with 14 show it).
-  writeU16LE(main, 0x1e, Math.max(14, prepared.length * 2 + 2))
-  writeU32LE(main, 0x04, 3)
+  const main = makeMainHeader({ id, name } as FaceDefinition, recordCount, firstPreview)
+  if (device) {
+    // As in the devices' own faces: 0x04 = face version 1.0, 0x1E = 2 (styles or editable slots) | 4 (always-on).
+    const editable = prepared.some((p) => p.normal.editables.length > 0)
+    writeU16LE(main, 0x1e, (prepared.length > 1 || editable ? 2 : 0) | (recordCount > prepared.length ? 4 : 0))
+    writeU32LE(main, 0x04, 0x10000)
+  } else {
+    // The band only offers its style picker when this is at least 14 (tested: 5 styles with 12 hide it, with 14 show it).
+    writeU16LE(main, 0x1e, Math.max(14, prepared.length * 2 + 2))
+    writeU32LE(main, 0x04, 3)
+  }
   writeU16LE(main, 0x16, 1)
   const binary = concatenate([main, ...records, ...body])
   if (binary.length !== offset) throw new Error(`multi-style layout mismatch: ${binary.length} vs ${offset}`)

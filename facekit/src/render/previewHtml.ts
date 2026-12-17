@@ -1,13 +1,29 @@
-// A single self-contained preview.html: the decoded face drawn in a band frame, with a style switcher and sliders.
-// It draws from the built file's own images with the same rules as the band, so what you see is what installs.
+// A single self-contained preview.html: the decoded face drawn in a device frame, with target and style switchers and
+// sliders. It draws from the built file's own images with the same rules as the device, so what you see is what installs.
 import { createHash } from 'node:crypto'
 import type { RgbaImage } from '../format/image.ts'
 import { DEFAULT_SIMULATION, EXTRA_DEFAULTS, WEATHER } from '../format/sources.ts'
 import { toPng } from '../compile/colours.ts'
 import type { DrawElement } from './draw.ts'
 import type { DecodedFace } from './decode.ts'
+import { cornerRadius, DEFAULT_TARGET_ID, targetById, type ScreenGeometry } from '../targets.ts'
 
-export async function previewHtml(face: DecodedFace): Promise<string> {
+/** One built target to show: its face file, decoded, and the screen it is for. */
+export interface PreviewTarget {
+  id: string
+  /** Shown on the target switcher, e.g. the device names. */
+  label: string
+  screen: ScreenGeometry
+  face: DecodedFace
+}
+
+/** preview.html for one face (the Band 10's screen) or for several targets of one face, with a switcher. */
+export async function previewHtml(input: DecodedFace | PreviewTarget[]): Promise<string> {
+  const targets: PreviewTarget[] = Array.isArray(input)
+    ? input
+    : [{ id: DEFAULT_TARGET_ID, label: targetById(DEFAULT_TARGET_ID).devices.join(', '), screen: targetById(DEFAULT_TARGET_ID), face: input }]
+  if (!targets.length) throw new Error('Nothing to preview')
+  const face = targets[0]!.face
   const urls: string[] = []
   const index = new Map<string, number>()
   const ref = async (img: RgbaImage): Promise<number> => {
@@ -62,9 +78,13 @@ export async function previewHtml(face: DecodedFace): Promise<string> {
     }
   }
   const encode = async (els: DrawElement[] | null) => els === null ? null : Promise.all(els.map(encodeOne))
-  const styles = []
-  for (const s of face.styles) styles.push({ name: s.name, normal: await encode(s.normal), aod: await encode(s.aod) })
-  const data = JSON.stringify({ name: face.name, id: face.id, styles, urls, sim: { ...DEFAULT_SIMULATION, ...EXTRA_DEFAULTS }, weather: WEATHER })
+  const list = []
+  for (const t of targets) {
+    const styles = []
+    for (const s of t.face.styles) styles.push({ name: s.name, normal: await encode(s.normal), aod: await encode(s.aod) })
+    list.push({ id: t.id, label: t.label, w: t.screen.width, h: t.screen.height, r: cornerRadius(t.screen), styles })
+  }
+  const data = JSON.stringify({ name: face.name, id: face.id, targets: list, urls, sim: { ...DEFAULT_SIMULATION, ...EXTRA_DEFAULTS }, weather: WEATHER })
   return TEMPLATE.replace('/*DATA*/null', () => data.replaceAll('</', '<\\/')).replaceAll('%NAME%', escapeHtml(face.name))
 }
 
@@ -80,9 +100,8 @@ const TEMPLATE = `<!doctype html>
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif}
 main{display:flex;flex-wrap:wrap;gap:32px;padding:24px;justify-content:center}
-.band{padding:22px 16px;border-radius:140px;background:linear-gradient(160deg,#3a3c42,#1d1e22);box-shadow:0 20px 60px #0009,inset 0 0 0 2px #4a4d55}
-canvas{display:block;width:212px;height:520px;border-radius:106px;background:#000;image-rendering:pixelated}
-.big canvas{width:424px;height:1040px;border-radius:212px}
+.band{align-self:flex-start;padding:22px 16px;border-radius:140px;background:linear-gradient(160deg,#3a3c42,#1d1e22);box-shadow:0 20px 60px #0009,inset 0 0 0 2px #4a4d55}
+canvas{display:block;background:#000;image-rendering:pixelated}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:280px;max-width:360px;display:flex;flex-direction:column;gap:12px;align-self:flex-start}
 h1{font-size:18px;margin:0}
 .muted{color:var(--muted);font-size:12px}
@@ -96,9 +115,10 @@ select,input[type=datetime-local]{width:100%;background:#0d0e10;color:var(--text
 .chips button.on{border-color:var(--accent);color:var(--accent)}
 </style></head><body>
 <main>
-<div class="band" id="frame"><canvas id="c" width="212" height="520"></canvas></div>
+<div class="band" id="frame"><canvas id="c"></canvas></div>
 <div class="panel">
 <div><h1 id="title"></h1><div class="muted" id="sub"></div></div>
+<div class="chips" id="targets"></div>
 <div class="chips" id="styles"></div>
 <label class="row"><span>Screen</span><select id="screen"><option value="normal">Normal</option><option value="aod">Always-on</option></select></label>
 <label class="row"><span>Time</span><input type="datetime-local" id="time" step="60"></label>
@@ -115,12 +135,28 @@ select,input[type=datetime-local]{width:100%;background:#0d0e10;color:var(--text
 const D = /*DATA*/null;
 const imgs = D.urls.map((u) => { const i = new Image(); i.src = u; return i; });
 const sim = Object.assign({}, D.sim);
-let style = 0;
+let style = 0, target = 0, zoom = 1;
+const T = () => D.targets[target];
 const SL = [['battery','Battery',0,100],['steps','Steps',0,99999],['calories','Calories',0,9999],['heartRate','Heart rate',0,220],['sleepHours','Hours slept',0,14],['temperature','Temperature',-40,50],['stress','Stress',0,100]];
 const $ = (id) => document.getElementById(id);
-$('title').textContent = D.name; $('sub').textContent = 'ID ' + D.id + ' · ' + D.styles.length + (D.styles.length > 1 ? ' styles' : ' style');
-D.styles.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { style = i; animStart = performance.now(); draw(); }; $('styles').appendChild(b); });
-if (!D.styles.some((s) => s.aod)) $('screen').disabled = true;
+$('title').textContent = D.name;
+function sub() { $('sub').textContent = 'ID ' + D.id + ' · ' + T().styles.length + (T().styles.length > 1 ? ' styles' : ' style') + ' · ' + T().w + '×' + T().h + ' · ' + T().label; }
+function size() {
+  const c = $('c'), t = T(); c.width = t.w; c.height = t.h;
+  c.style.width = t.w * zoom + 'px'; c.style.height = t.h * zoom + 'px'; c.style.borderRadius = t.r * zoom + 'px';
+  $('frame').style.borderRadius = (t.r * zoom + 18) + 'px';
+}
+function styleChips() {
+  $('styles').innerHTML = '';
+  T().styles.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { style = i; animStart = performance.now(); draw(); }; $('styles').appendChild(b); });
+  $('screen').disabled = !T().styles.some((s) => s.aod);
+}
+if (D.targets.length > 1) D.targets.forEach((t, i) => {
+  const b = document.createElement('button'); b.textContent = t.id; b.title = t.label;
+  b.onclick = () => { target = i; style = Math.min(style, T().styles.length - 1); styleChips(); size(); sub(); animStart = performance.now(); draw(); };
+  $('targets').appendChild(b);
+});
+styleChips(); size(); sub();
 for (const [k, label, min, max] of SL) {
   const l = document.createElement('label'); l.innerHTML = '<span>' + label + '</span><input type="range" min="' + min + '" max="' + max + '"><span class="out"></span>';
   const r = l.querySelector('input'), o = l.querySelector('.out'); r.value = sim[k]; o.textContent = sim[k];
@@ -131,13 +167,13 @@ $('weather').onchange = (e) => { sim.weather = Number(e.target.value); draw(); }
 $('time').value = sim.time.slice(0, 16); $('time').oninput = (e) => { sim.time = e.target.value + ':00'; draw(); };
 $('h12').onchange = (e) => { sim.hour12 = e.target.value === '1'; draw(); };
 const slotNames = [];
-for (const st of D.styles) for (const e of [...st.normal, ...(st.aod || [])]) if (e.k === 's') e.opts.forEach((o, i) => { slotNames[i] = slotNames[i] ? slotNames[i] + ' / ' + o.name : o.name; });
+for (const st of D.targets[0].styles) for (const e of [...st.normal, ...(st.aod || [])]) if (e.k === 's') e.opts.forEach((o, i) => { slotNames[i] = slotNames[i] ? slotNames[i] + ' / ' + o.name : o.name; });
 if (slotNames.length) {
   $('slotrow').hidden = false;
   slotNames.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i === 0 ? 'Default: ' : 'Option ' + (i + 1) + ': ') + n; $('slot').appendChild(o); });
 }
 sim.slotOption = 0; $('slot').onchange = (e) => { sim.slotOption = Number(e.target.value); draw(); };
-$('screen').onchange = draw; $('zoom').onchange = (e) => { $('frame').classList.toggle('big', e.target.value === '2'); };
+$('screen').onchange = draw; $('zoom').onchange = (e) => { zoom = Number(e.target.value); size(); draw(); };
 function value(src) {
   const d = new Date(sim.time), h = d.getHours();
   switch (src) {
@@ -213,11 +249,12 @@ function drawEl(c, e) {
 }
 function draw() {
   document.querySelectorAll('#styles button').forEach((b, i) => b.classList.toggle('on', i === style));
-  const c = $('c').getContext('2d'); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(0, 0, 212, 520);
-  const s = D.styles[style]; const els = $('screen').value === 'aod' && s.aod ? s.aod : s.normal;
+  document.querySelectorAll('#targets button').forEach((b, i) => b.classList.toggle('on', i === target));
+  const c = $('c').getContext('2d'); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#000'; c.fillRect(0, 0, T().w, T().h);
+  const s = T().styles[style]; const els = $('screen').value === 'aod' && s.aod ? s.aod : s.normal;
   for (const e of els) drawEl(c, e);
 }
-const hasAnim = D.styles.some((s) => [...s.normal, ...(s.aod || [])].some((e) => e.k === 'm'));
+const hasAnim = D.targets.some((t) => t.styles.some((s) => [...s.normal, ...(s.aod || [])].some((e) => e.k === 'm')));
 if (hasAnim) {
   $('replay').hidden = false;
   $('replay').onclick = () => { animStart = performance.now(); };

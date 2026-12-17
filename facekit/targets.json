@@ -1,0 +1,58 @@
+[
+  {
+    "id": "band-212x520",
+    "width": 212,
+    "height": 520,
+    "shape": "capsule",
+    "radius": 106,
+    "devices": ["Xiaomi Smart Band 10", "Xiaomi Smart Band 11"],
+    "kind": "band",
+    "testedOnDevice": true,
+    "preview": { "width": 106, "height": 260 },
+    "records": "band10",
+    "paletteOnly": false,
+    "lua": true
+  },
+  {
+    "id": "band-192x490",
+    "width": 192,
+    "height": 490,
+    "shape": "capsule",
+    "radius": 96,
+    "devices": ["Xiaomi Smart Band 9"],
+    "kind": "band",
+    "testedOnDevice": false,
+    "preview": { "width": 122, "height": 310 },
+    "records": "named",
+    "paletteOnly": true,
+    "lua": false
+  },
+  {
+    "id": "band-336x480",
+    "width": 336,
+    "height": 480,
+    "shape": "rounded-rectangle",
+    "radius": 48,
+    "devices": ["Xiaomi Smart Band 9 Pro", "Xiaomi Smart Band 10 Pro"],
+    "kind": "band",
+    "testedOnDevice": false,
+    "preview": { "width": 230, "height": 328 },
+    "records": "named",
+    "paletteOnly": true,
+    "lua": false
+  },
+  {
+    "id": "watch-432x514",
+    "width": 432,
+    "height": 514,
+    "shape": "rounded-rectangle",
+    "radius": 108,
+    "devices": ["Redmi Watch 5", "Redmi Watch 6"],
+    "kind": "watch",
+    "testedOnDevice": false,
+    "preview": { "width": 432, "height": 514 },
+    "records": "named",
+    "paletteOnly": true,
+    "lua": false
+  }
+]

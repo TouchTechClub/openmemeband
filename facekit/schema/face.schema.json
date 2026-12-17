@@ -58,6 +58,22 @@
       ],
       "additionalProperties": false
     },
+    "targets": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "band-212x520",
+          "band-192x490",
+          "band-336x480",
+          "watch-432x514"
+        ]
+      }
+    },
+    "responsive": {
+      "type": "boolean"
+    },
     "lua": {
       "type": "object",
       "properties": {

@@ -13,6 +13,7 @@ import { inspectFace } from '../src/format/binary.ts'
 import type { RgbaImage } from '../src/format/image.ts'
 import { readPng } from '../src/compile/colours.ts'
 import { DEFAULT_SIMULATION, sourceValue } from '../src/format/sources.ts'
+import { targetById, type ScreenGeometry } from '../src/targets.ts'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const haveChromium = !!process.env.FACEKIT_CHROMIUM || existsSync(chromium.executablePath())
@@ -27,11 +28,20 @@ const pillMasked = (img: RgbaImage, size: [number, number] = [212, 520]) => {
   expect(alpha(img, w >> 1, h >> 1)).toBe(255)
 }
 
+/** A full-screen picture cut to a target's shape: transparent outside its corners, opaque in the middle. */
+const shapeMasked = (img: RgbaImage, screen: ScreenGeometry) => {
+  expect([img.width, img.height]).toEqual([screen.width, screen.height])
+  const { width: w, height: h } = screen
+  for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) expect(alpha(img, x!, y!)).toBe(0)
+  expect(alpha(img, w >> 1, h >> 1)).toBe(255)
+}
+
 const CASES = [
-  { dir: 'examples/glacier-classic', id: '918407665', styles: ['Blue', 'Ember', 'Aurora', 'Sakura', 'Midnight'] },
-  { dir: 'examples/orbit-bands', id: '918407662', styles: ['Green', 'Ember', 'Ice', 'Synthwave', 'Graphite'] },
-  { dir: 'templates/basic', id: '712345678', styles: ['Mint', 'Coral'] },
+  { dir: 'examples/glacier-classic', id: '918407665', styles: ['Blue', 'Ember', 'Aurora', 'Sakura', 'Midnight'], targets: ['band-212x520', 'band-192x490'] },
+  { dir: 'examples/orbit-bands', id: '918407662', styles: ['Green', 'Ember', 'Ice', 'Synthwave', 'Graphite'], targets: ['band-212x520'] },
+  { dir: 'templates/basic', id: '712345678', styles: ['Mint', 'Coral'], targets: ['band-212x520', 'band-192x490', 'band-336x480', 'watch-432x514'] },
 ]
+const targetFiles = (target: string, styles: string[]) => ['face.face', ...styles.map((_, i) => `preview-${i}.png`), 'preview-aod.png', 'sheet.png', 'frames.png'].map((f) => `${target}/${f}`)
 
 describe.skipIf(!haveChromium)('facekit build', () => {
   let browser: Browser
@@ -56,15 +66,23 @@ describe.skipIf(!haveChromium)('facekit build', () => {
         expect(r.ok).toBe(true)
         expect(r.report.styles).toEqual(c.styles)
         expect(r.report.hasAod).toBe(true)
-        expect(r.report.files).toEqual(['face.face', ...c.styles.map((_, i) => `preview-${i}.png`), 'preview-aod.png', 'sheet.png', 'frames.png'])
+        expect(r.report.warnings).toEqual([])
+        expect(r.report.formatVersion).toBe(2)
+        expect(r.report.files).toEqual(c.targets.flatMap((t) => targetFiles(t, c.styles)))
+        expect(r.report.targets.map((t) => [t.id, t.ok, t.errors, t.warnings])).toEqual(c.targets.map((t) => [t, true, [], []]))
+        // No face file outside the target folders: each one only suits its own devices.
+        expect(existsSync(path.join(r.outDir, 'face.face'))).toBe(false)
       })
 
-      it('writes the face file the report describes', async () => {
+      it('writes the face files the report describes', async () => {
         const r = results.get(c.dir)!
-        const face = await readFile(path.join(r.outDir, 'face.face'))
-        expect(face.length).toBe(r.report.size)
-        expect(face.length).toBeLessThanOrEqual(6 * 1024 * 1024)
-        expect(createHash('sha256').update(face).digest('hex')).toBe(r.report.sha256)
+        for (const t of r.report.targets) {
+          const face = await readFile(path.join(r.outDir, t.id, 'face.face'))
+          expect(face.length).toBe(t.size)
+          expect(face.length).toBeLessThanOrEqual(6 * 1024 * 1024)
+          expect(createHash('sha256').update(face).digest('hex')).toBe(t.sha256)
+        }
+        expect([r.report.size, r.report.sha256]).toEqual([r.report.targets[0]!.size, r.report.targets[0]!.sha256])
       })
 
       it('has the ID, the styles and the style-picker header', async () => {
@@ -101,8 +119,35 @@ describe.skipIf(!haveChromium)('facekit build', () => {
           expect(bg.kind).toBe('image')
           if (bg.kind === 'image') pillMasked(bg.image)
         }
-        pillMasked(await readPng(path.join(r.outDir, 'preview-0.png')))
+        pillMasked(await readPng(path.join(r.outDir, 'band-212x520', 'preview-0.png')))
       })
+
+      if (c.targets.length > 1) {
+        it('builds the other targets at their own size, in the layout their devices use', () => {
+          const r = results.get(c.dir)!
+          for (const t of r.targets.slice(1)) {
+            const target = targetById(t.id)
+            const face = t.face!
+            const view = new DataView(face.buffer, face.byteOffset, face.byteLength)
+            expect(view.getUint32(0x04, true)).toBe(0x10000)
+            expect(view.getUint32(0x14, true)).toBe(0x10000)
+            expect(view.getUint16(0x1e, true)).toBe(6) // styles + always-on
+            const inspection = inspectFace(face)
+            expect(inspection.warnings).toEqual([])
+            expect(inspection.header.namedFaces).toBe(true)
+            // Palette images only, as these devices' own faces.
+            const images = inspection.faces.flatMap((f) => f.definitions).filter((d) => d.type === 2 || d.type === 3)
+            expect(images.length).toBeGreaterThan(0)
+            expect(images.every((d) => face[d.offset] === 0x10)).toBe(true)
+            expect(t.decoded!.styles.map((s) => s.name)).toEqual(c.styles)
+            for (const s of t.decoded!.styles) {
+              expect([s.preview!.width, s.preview!.height]).toEqual([target.preview.width, target.preview.height])
+              const bg = s.normal[0]!
+              if (bg.kind === 'image') shapeMasked(bg.image, target)
+            }
+          }
+        })
+      }
     })
   }
 
@@ -159,7 +204,7 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     const result = await buildProject(dir, { id: '712345682', out: path.join(tmp, 'lua-face'), browser })
     expect(result.report.errors).toEqual([])
     expect(result.decoded!.styles[0]!.normal.map((e) => e.kind)).toEqual(['image', 'lua', 'number'])
-    const preview = await readPng(path.join(tmp, 'lua-face', 'preview-0.png'))
+    const preview = await readPng(path.join(tmp, 'lua-face', 'band-212x520', 'preview-0.png'))
     const px = (x: number, y: number) => Array.from(preview.rgba.subarray((y * 212 + x) * 4, (y * 212 + x) * 4 + 3))
     expect(px(106, 60)).toEqual([0x11, 0x22, 0x33]) // static background
     expect(px(45, 285)).toEqual([255, 0, 0]) // the script's box over it
@@ -193,7 +238,7 @@ local function later() dataman.subscribe('weatherCondition', green, function() e
     await cp(path.join(ROOT, 'templates/basic/assets'), path.join(dir, 'assets'), { recursive: true })
     const result = await buildProject(dir, { id: '712345680', out: path.join(tmp, 'slots'), browser })
     expect(result.report.errors).toEqual([])
-    const face = await readFile(path.join(tmp, 'slots', 'face.face'))
+    const face = await readFile(path.join(tmp, 'slots', 'band-212x520', 'face.face'))
     // The band only offers its face editor for the multi-style layout: normal + always-on records, flags 14.
     expect(face[0x1e]).toBe(14)
     const slots = result.decoded!.styles[0]!.normal.filter((e) => e.kind === 'slot')
@@ -279,6 +324,35 @@ local function later() dataman.subscribe('weatherCondition', green, function() e
   it('is deterministic: the same source and ID give the same bytes', async () => {
     const c = CASES[2]!
     const again = await buildProject(path.join(ROOT, c.dir), { id: c.id, out: path.join(tmp, 'again'), browser })
-    expect(again.report.sha256).toBe(results.get(c.dir)!.report.sha256)
-  })
+    expect(again.report.targets.map((t) => t.sha256)).toEqual(results.get(c.dir)!.report.targets.map((t) => t.sha256))
+  }, 180_000)
+
+  it('builds one target with --target, and refuses targets a face cannot use', async () => {
+    const one = await buildProject(path.join(ROOT, 'templates/basic'), { id: '712345678', out: path.join(tmp, 'one'), browser, target: 'band-192x490' })
+    expect(one.report.targets.map((t) => t.id)).toEqual(['band-192x490'])
+    expect(one.report.files).toEqual(targetFiles('band-192x490', ['Mint', 'Coral']))
+    expect(one.report.sha256).toBe(results.get('templates/basic')!.report.targets[1]!.sha256)
+    const missing = await buildProject(path.join(ROOT, 'examples/orbit-bands'), { id: '712345678', out: path.join(tmp, 'missing'), browser, target: 'band-192x490' })
+    expect(missing.ok).toBe(false)
+    expect(missing.report.errors.join(' ')).toMatch(/band-192x490/)
+
+    // A fixed 212×520 layout doesn't go on a watch, and Lua only runs on the Band 10.
+    const dir = path.join(tmp, 'targets-src')
+    await cp(path.join(ROOT, 'test/fixtures/lua-face'), dir, { recursive: true })
+    const json = JSON.parse(await readFile(path.join(dir, 'face.json'), 'utf8'))
+    await writeFile(path.join(dir, 'face.json'), JSON.stringify({ ...json, targets: ['band-212x520', 'band-192x490'] }))
+    const mixed = await buildProject(dir, { id: '712345684', out: path.join(tmp, 'targets'), browser })
+    expect(mixed.ok).toBe(true)
+    expect(mixed.report.targets.map((t) => t.ok)).toEqual([true, false])
+    expect(mixed.report.targets[1]!.errors.join(' ')).toMatch(/Lua faces build only for band-212x520/)
+    expect(mixed.report.files.every((f) => f.startsWith('band-212x520/'))).toBe(true)
+
+    const watch = path.join(tmp, 'watch-src')
+    await cp(path.join(ROOT, 'test/fixtures/widgets'), watch, { recursive: true })
+    const widgets = JSON.parse(await readFile(path.join(watch, 'face.json'), 'utf8'))
+    await writeFile(path.join(watch, 'face.json'), JSON.stringify({ ...widgets, targets: ['watch-432x514'] }))
+    const fixed = await buildProject(watch, { id: '712345685', out: path.join(tmp, 'watch'), browser })
+    expect(fixed.ok).toBe(false)
+    expect(fixed.report.targets[0]!.errors.join(' ')).toMatch(/"responsive": true/)
+  }, 180_000)
 })

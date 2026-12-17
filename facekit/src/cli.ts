@@ -9,7 +9,8 @@ import { buildProject, type BuildResult } from './build.ts'
 import { assetPath } from './paths.ts'
 import { exists, loadProject } from './project.ts'
 import { decodeFaceFile } from './render/decode.ts'
-import { previewHtml } from './render/previewHtml.ts'
+import { previewHtml, type PreviewTarget } from './render/previewHtml.ts'
+import { DEFAULT_TARGET_ID, TARGETS, targetById } from './targets.ts'
 import { DEFAULT_SIMULATION, SOURCES } from './format/sources.ts'
 import { launchBrowser } from './compile/html.ts'
 import { makeLuaPreview } from './lua/preview.ts'
@@ -19,7 +20,7 @@ import { unpackFace } from './unpack.ts'
 
 const program = new Command()
 const version = JSON.parse(await readFile(assetPath('package.json'), 'utf8')).version as string
-program.name('facekit').description('Make Xiaomi Smart Band 10 watch faces from HTML and CSS').version(version)
+program.name('facekit').description('Make watch faces for Xiaomi Smart Bands and Redmi Watches from HTML and CSS').version(version)
 
 const kb = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`)
 
@@ -29,10 +30,16 @@ function printBuild(result: BuildResult, quiet = false): void {
   for (const e of r.errors) console.error(`error: ${e}`)
   if (!result.ok) { console.error(`Build failed. Report: ${path.join(result.outDir, 'report.json')}`); return }
   if (quiet) return
-  console.log(`\n${r.name} ${r.version} · ID ${r.id} · ${r.styles.length} style${r.styles.length > 1 ? 's' : ''} (${r.styles.join(', ')})${r.hasAod ? ' + always-on' : ''} · ${kb(r.size)}`)
-  console.log(`  face:    ${path.join(result.outDir, 'face.face')}`)
-  console.log(`  sheet:   ${path.join(result.outDir, 'sheet.png')}   ← show this to approve the design`)
-  console.log(`  frames:  ${path.join(result.outDir, 'frames.png')}`)
+  console.log(`\n${r.name} ${r.version} · ID ${r.id} · ${r.styles.length} style${r.styles.length > 1 ? 's' : ''} (${r.styles.join(', ')})${r.hasAod ? ' + always-on' : ''}`)
+  for (const t of r.targets) {
+    const target = targetById(t.id)
+    const dir = path.join(result.outDir, t.id)
+    console.log(`\n${t.id} · ${target.devices.join(', ')}${target.testedOnDevice ? '' : ' (not yet tested on the device)'}`)
+    if (!t.ok) { console.log(`  failed: ${t.errors[0] ?? 'see report.json'}`); continue }
+    console.log(`  face:    ${path.join(dir, 'face.face')} · ${kb(t.size)}`)
+    console.log(`  sheet:   ${path.join(dir, 'sheet.png')}   ← show this to approve the design`)
+    console.log(`  frames:  ${path.join(dir, 'frames.png')}`)
+  }
 }
 
 program.command('init')
@@ -56,13 +63,14 @@ program.command('build')
   .option('--id <id>', '9-digit face ID (default: face.json "id", else a fresh random one)')
   .option('--out <dir>', 'output folder (default: <dir>/dist)')
   .option('--json', 'print report.json only')
-  .option('--no-small-preview', 'embed a full 212×520 preview (about 80 KB more per style)')
+  .option('--target <id>', `build one target only (${TARGETS.map((t) => t.id).join(', ')}); it must be in face.json "targets"`)
+  .option('--no-small-preview', "embed a full-screen preview (about 80 KB more per style on a Band 10)")
   .option('--no-share-across-styles', "store each style's data separately, even where it is identical")
   .option('--allow-unconfirmed-topics', 'build a Lua face that subscribes to dataman topics no band has confirmed (can bootloop the band)')
-  .description('build face.face, previews decoded from it, sheet.png, frames.png and report.json')
-  .action(async (dir: string, opts: { id?: string; out?: string; json?: boolean; smallPreview?: boolean; shareAcrossStyles?: boolean; allowUnconfirmedTopics?: boolean }) => {
+  .description('build <target>/face.face for every target, previews decoded from it, sheet.png, frames.png and report.json')
+  .action(async (dir: string, opts: { id?: string; out?: string; json?: boolean; target?: string; smallPreview?: boolean; shareAcrossStyles?: boolean; allowUnconfirmedTopics?: boolean }) => {
     const result = await buildProject(dir, {
-      id: opts.id, allowUnconfirmedTopics: opts.allowUnconfirmedTopics, out: opts.out, log: opts.json ? undefined : (l) => console.log(l),
+      id: opts.id, target: opts.target, allowUnconfirmedTopics: opts.allowUnconfirmedTopics, out: opts.out, log: opts.json ? undefined : (l) => console.log(l),
       size: { smallPreview: opts.smallPreview, shareAcrossStyles: opts.shareAcrossStyles },
     })
     if (opts.json) console.log(JSON.stringify(result.report, null, 2))
@@ -78,7 +86,11 @@ program.command('check')
     try {
       const result = await buildProject(dir, { out: tmp })
       printBuild(result, true)
-      if (result.ok) console.log(`OK: ${result.report.styles.length} style(s), ${kb(result.report.size)}, ${result.report.warnings.length} warning(s)`)
+      if (result.ok) {
+        const r = result.report
+        console.log(`OK: ${r.styles.length} style(s), ${r.warnings.length} warning(s)`)
+        for (const t of r.targets) console.log(`  ${t.id}: ${t.ok ? kb(t.size) : `failed (${t.errors.length} error${t.errors.length === 1 ? '' : 's'})`}`)
+      }
       process.exitCode = result.ok ? 0 : 1
     } finally {
       await rm(tmp, { recursive: true, force: true })
@@ -86,34 +98,51 @@ program.command('check')
   })
 
 program.command('preview')
-  .argument('<target>', 'face project folder (built first) or a .face/.bin file')
+  .argument('<source>', 'face project folder (built first) or a .face/.bin file')
   .option('--out <file>', 'where to write preview.html')
-  .description('write preview.html: the built face in a band frame with a style switcher and sliders (no server needed)')
-  .action(async (target: string, opts: { out?: string }) => {
-    let faceFile = target
+  .option('--target <id>', 'a project: preview this target only; a face file: the screen it is for (default: guessed from its background)')
+  .description('write preview.html: the built face in a device frame with target and style switchers and sliders (no server needed)')
+  .action(async (source: string, opts: { out?: string; target?: string }) => {
     let outFile = opts.out
-    if ((await stat(target)).isDirectory()) {
-      const result = await buildProject(target, { log: (l) => console.log(l) })
+    const shown: PreviewTarget[] = []
+    if ((await stat(source)).isDirectory()) {
+      const result = await buildProject(source, { target: opts.target, log: (l) => console.log(l) })
       printBuild(result)
       if (!result.ok) { process.exitCode = 1; return }
-      faceFile = path.join(result.outDir, 'face.face')
+      for (const t of result.targets) {
+        if (!t.ok || !t.decoded) continue
+        const target = targetById(t.id)
+        shown.push({ id: t.id, label: target.devices.join(', '), screen: target, face: t.decoded })
+      }
       outFile ??= path.join(result.outDir, 'preview.html')
+    } else {
+      const decoded = decodeFaceFile(new Uint8Array(await readFile(source)))
+      const target = targetById(opts.target ?? guessTarget(decoded))
+      shown.push({ id: target.id, label: target.devices.join(', '), screen: target, face: decoded })
+      outFile ??= source.replace(/\.(face|bin)$/i, '') + '.preview.html'
     }
-    outFile ??= faceFile.replace(/\.(face|bin)$/i, '') + '.preview.html'
-    const decoded = decodeFaceFile(new Uint8Array(await readFile(faceFile)))
-    if (decoded.styles.some((s) => s.normal.some((e) => e.kind === 'lua'))) {
+    if (shown.some((t) => t.face.styles.some((s) => s.normal.some((e) => e.kind === 'lua')))) {
       // What the script draws at the default values; the sliders don't re-run it.
       const browser = await launchBrowser()
       try {
-        const lua = makeLuaPreview(browser, decoded.files, [])
-        for (const style of decoded.styles) style.normal = await withLua(style.normal, DEFAULT_SIMULATION, lua)
+        for (const t of shown) {
+          const lua = makeLuaPreview(browser, t.face.files, [])
+          for (const style of t.face.styles) style.normal = await withLua(style.normal, DEFAULT_SIMULATION, lua)
+        }
       } finally {
         await browser.close()
       }
     }
-    await writeFile(outFile, await previewHtml(decoded))
+    await writeFile(outFile, await previewHtml(shown))
     console.log(`Preview: ${path.resolve(outFile)}`)
   })
+
+/** The target whose screen a face file's background fills, else the Band 10's. */
+function guessTarget(face: ReturnType<typeof decodeFaceFile>): string {
+  const bg = face.styles[0]?.normal.find((e) => e.kind === 'image' && e.x === 0 && e.y === 0)
+  const size = bg?.kind === 'image' ? `${bg.image.width}x${bg.image.height}` : ''
+  return TARGETS.find((t) => t.id.endsWith(`-${size}`))?.id ?? DEFAULT_TARGET_ID
+}
 
 program.command('unpack')
   .argument('<face>', '.face or .bin file')

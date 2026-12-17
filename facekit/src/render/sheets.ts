@@ -10,6 +10,7 @@ import type { LuaPreview } from '../lua/preview.ts'
 import type { DecodedFace } from './decode.ts'
 import { assetPath } from '../paths.ts'
 import { readFile } from 'node:fs/promises'
+import { cornerRadius, DESIGN_SCREEN, type ScreenGeometry } from '../targets.ts'
 
 export interface SheetCase { label: string; sim: Simulation }
 
@@ -26,42 +27,46 @@ export async function withLua(elements: DrawElement[], sim: Simulation, lua?: Lu
   return Promise.all(elements.map(async (e) => (e.kind === 'lua' ? { ...e, image: (await lua.layer(e.script, sim)) ?? undefined } : e)))
 }
 
-/** One style or case as the band shows it: drawn on black and masked to the display shape. */
-export async function renderTile(face: DecodedFace, styleIndex: number, kind: 'normal' | 'aod', sim: Simulation = DEFAULT_SIMULATION, lua?: LuaPreview): Promise<RgbaImage> {
+/** One style or case as the device shows it: drawn on black and masked to the display shape. */
+export async function renderTile(
+  face: DecodedFace, styleIndex: number, kind: 'normal' | 'aod', sim: Simulation = DEFAULT_SIMULATION, lua?: LuaPreview, screen: ScreenGeometry = DESIGN_SCREEN,
+): Promise<RgbaImage> {
   const style = face.styles[styleIndex]!
   const elements = kind === 'aod' ? style.aod ?? [] : style.normal
-  return maskToDisplay(drawElements(await withLua(elements, sim, lua), sim))
+  return maskToDisplay(drawElements(await withLua(elements, sim, lua), sim, screen), screen)
 }
 
-export async function sheetPng(browser: Browser, face: DecodedFace, hasAod: boolean, lua?: LuaPreview): Promise<Buffer> {
+export async function sheetPng(browser: Browser, face: DecodedFace, hasAod: boolean, lua?: LuaPreview, screen: ScreenGeometry = DESIGN_SCREEN, title = ''): Promise<Buffer> {
   const tiles: { label: string; png: Buffer }[] = []
-  for (const [i, s] of face.styles.entries()) tiles.push({ label: face.styles.length > 1 ? s.name : 'Default', png: await toPng(await renderTile(face, i, 'normal', DEFAULT_SIMULATION, lua)) })
-  if (hasAod) for (const [i, s] of face.styles.entries()) tiles.push({ label: `Always-on${face.styles.length > 1 ? ` · ${s.name}` : ''}`, png: await toPng(await renderTile(face, i, 'aod')) })
-  for (const c of SHEET_CASES) tiles.push({ label: c.label, png: await toPng(await renderTile(face, 0, 'normal', c.sim, lua)) })
+  const tile = async (i: number, kind: 'normal' | 'aod', sim: Simulation, withScript = true) => toPng(await renderTile(face, i, kind, sim, withScript ? lua : undefined, screen))
+  for (const [i, s] of face.styles.entries()) tiles.push({ label: face.styles.length > 1 ? s.name : 'Default', png: await tile(i, 'normal', DEFAULT_SIMULATION) })
+  if (hasAod) for (const [i, s] of face.styles.entries()) tiles.push({ label: `Always-on${face.styles.length > 1 ? ` · ${s.name}` : ''}`, png: await tile(i, 'aod', DEFAULT_SIMULATION, false) })
+  for (const c of SHEET_CASES) tiles.push({ label: c.label, png: await tile(0, 'normal', c.sim) })
   // Lua apps: the screen a launcher opens, as it first appears.
   const launchers = new Set<string>()
   for (const el of face.styles[0]?.normal ?? []) if (el.kind === 'group' && el.script) launchers.add(el.script)
   for (const script of launchers) {
-    const screen = lua ? await lua.app(script, DEFAULT_SIMULATION) : null
-    if (screen) tiles.push({ label: `Lua app (${script.slice(script.lastIndexOf('/') + 1)})`, png: await toPng(await maskToDisplay(screen)) })
+    const app = lua ? await lua.app(script, DEFAULT_SIMULATION) : null
+    if (app) tiles.push({ label: `Lua app (${script.slice(script.lastIndexOf('/') + 1)})`, png: await toPng(await maskToDisplay(app, screen)) })
   }
   // Editable slots: one tile per extra option (every slot switched to its option n at once).
   const slotNames: string[][] = []
   for (const el of face.styles[0]?.normal ?? []) if (el.kind === 'slot') el.options.forEach((o, i) => { (slotNames[i] ??= []).push(o.name) })
   for (let i = 1; i < slotNames.length; i++) {
-    tiles.push({ label: `Slots: ${slotNames[i]!.join(' / ')}`, png: await toPng(await renderTile(face, 0, 'normal', { ...DEFAULT_SIMULATION, slotOption: i })) })
+    tiles.push({ label: `Slots: ${slotNames[i]!.join(' / ')}`, png: await tile(0, 'normal', { ...DEFAULT_SIMULATION, slotOption: i }, false) })
   }
   const font = (await readFile(assetPath('fonts/Barlow-SemiBold.woff2'))).toString('base64')
-  const perRow = Math.min(6, tiles.length)
+  const perRow = Math.min(screen.width > 300 ? 4 : 6, tiles.length)
+  const { width: w, height: h } = screen
   const html = `<!doctype html><html><head><style>
 @font-face{font-family:Label;src:url(data:font/woff2;base64,${font}) format('woff2')}
 body{margin:0;background:#16171b;font-family:Label,sans-serif;color:#d7dae0}
 .h{padding:14px 18px 0;font-size:18px;color:#fff}
-.g{display:grid;grid-template-columns:repeat(${perRow},212px);gap:18px;padding:14px 18px 18px}
+.g{display:grid;grid-template-columns:repeat(${perRow},${w}px);gap:18px;padding:14px 18px 18px}
 .t{display:flex;flex-direction:column;gap:6px;font-size:13px}
-img{display:block;width:212px;height:520px;outline:1px solid #2b2d33;border-radius:106px}
-</style></head><body><div class="h">${escapeHtml(face.name)} · ID ${face.id}</div><div class="g">${tiles.map((t) => `<div class="t"><div>${escapeHtml(t.label)}</div><img src="data:image/png;base64,${t.png.toString('base64')}"></div>`).join('')}</div></body></html>`
-  const page = await browser.newPage({ viewport: { width: 18 + perRow * 230, height: 800 }, deviceScaleFactor: 1 })
+img{display:block;width:${w}px;height:${h}px;outline:1px solid #2b2d33;border-radius:${cornerRadius(screen)}px}
+</style></head><body><div class="h">${escapeHtml(face.name)} · ID ${face.id}${title ? ` · ${escapeHtml(title)}` : ''}</div><div class="g">${tiles.map((t) => `<div class="t"><div>${escapeHtml(t.label)}</div><img src="data:image/png;base64,${t.png.toString('base64')}"></div>`).join('')}</div></body></html>`
+  const page = await browser.newPage({ viewport: { width: 18 + perRow * (w + 18), height: 800 }, deviceScaleFactor: 1 })
   try {
     await page.setContent(html, { waitUntil: 'load' })
     await page.evaluate(async () => { await document.fonts.ready })

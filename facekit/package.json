@@ -1,7 +1,7 @@
 {
   "name": "@openmemeband/facekit",
   "version": "0.1.0",
-  "description": "Make Xiaomi Smart Band 10 watch faces from HTML and CSS, preview them exactly, and publish them to the OpenMemeBand community store",
+  "description": "Make watch faces for Xiaomi Smart Bands and Redmi Watches from HTML and CSS, preview them exactly, and publish them to the OpenMemeBand community store",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -12,6 +12,7 @@
   },
   "files": [
     "dist",
+    "targets.json",
     "schema",
     "skill",
     "templates",

@@ -3,28 +3,37 @@
 //   carousel shows them as a square box;
 // - the display draws in 16-bit colour, so smooth gradients show steps unless they are dithered to RGB565 first;
 // - images with at most 256 colours are stored as palette images, which are far smaller.
+// Other targets (src/targets.ts) have their own screen size and shape; every helper takes the screen, defaulting to
+// the Band 10's.
 import sharp from 'sharp'
 import type { RgbaImage } from '../format/image.ts'
+import { cornerRadius, DESIGN_SCREEN, type ScreenGeometry } from '../targets.ts'
 
-export const WIDTH = 212
-export const HEIGHT = 520
-export const PILL_RADIUS = 106
+export const WIDTH = DESIGN_SCREEN.width
+export const HEIGHT = DESIGN_SCREEN.height
+export const PILL_RADIUS = DESIGN_SCREEN.radius
 
-let maskCache: Uint8Array | undefined
+const maskCache = new Map<string, Uint8Array>()
 /** Alpha of the display shape, 0–255 per pixel. */
-export async function displayMask(): Promise<Uint8Array> {
-  if (maskCache) return maskCache
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}"><rect width="${WIDTH}" height="${HEIGHT}" rx="${PILL_RADIUS}" ry="${PILL_RADIUS}" fill="#fff"/></svg>`
+export async function displayMask(screen: ScreenGeometry = DESIGN_SCREEN): Promise<Uint8Array> {
+  const { width, height } = screen
+  const r = cornerRadius(screen)
+  const key = `${width}x${height}r${r}`
+  const cached = maskCache.get(key)
+  if (cached) return cached
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" rx="${r}" ry="${r}" fill="#fff"/></svg>`
   const { data } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  maskCache = Uint8Array.from({ length: WIDTH * HEIGHT }, (_, i) => data[i * 4 + 3]!)
-  return maskCache
+  const mask = Uint8Array.from({ length: width * height }, (_, i) => data[i * 4 + 3]!)
+  maskCache.set(key, mask)
+  return mask
 }
 
-export const isFullScreen = (img: { width: number; height: number }): boolean => img.width === WIDTH && img.height === HEIGHT
+export const isFullScreen = (img: { width: number; height: number }, screen: ScreenGeometry = DESIGN_SCREEN): boolean =>
+  img.width === screen.width && img.height === screen.height
 
-export async function maskToDisplay(img: RgbaImage): Promise<RgbaImage> {
-  if (!isFullScreen(img)) return img
-  const mask = await displayMask()
+export async function maskToDisplay(img: RgbaImage, screen: ScreenGeometry = DESIGN_SCREEN): Promise<RgbaImage> {
+  if (!isFullScreen(img, screen)) return img
+  const mask = await displayMask(screen)
   const rgba = new Uint8Array(img.rgba)
   for (let i = 0; i < mask.length; i++) rgba[i * 4 + 3] = Math.round((rgba[i * 4 + 3]! * mask[i]!) / 255)
   return { rgba, width: img.width, height: img.height }
@@ -130,12 +139,14 @@ export interface ReduceOptions {
   smooth?: boolean
   /** Colours for parts (default 64). */
   partColours?: number
+  /** The screen full-screen layers and previews are masked to (default: the Band 10's). */
+  screen?: ScreenGeometry
 }
 
 /** Prepares an image for packing: masks full-screen layers and reduces colours the way that looked right on a band. */
 export async function reduceForBand(img: RgbaImage, role: ImageRole, options: ReduceOptions = {}): Promise<{ image: RgbaImage; smooth: boolean }> {
-  if (role === 'preview') return { image: await quantize(await maskToDisplay(img), 256, true), smooth: false }
-  const masked = role === 'full' ? await maskToDisplay(img) : img
+  if (role === 'preview') return { image: await quantize(await maskToDisplay(img, options.screen), 256, true), smooth: false }
+  const masked = role === 'full' ? await maskToDisplay(img, options.screen) : img
   const smooth = options.smooth ?? gradientScore(masked) >= SMOOTH_THRESHOLD
   if (smooth) return { image: await smooth256(masked), smooth }
   if (role === 'full') return { image: await quantize(masked, 256, true), smooth }
@@ -145,6 +156,13 @@ export async function reduceForBand(img: RgbaImage, role: ImageRole, options: Re
 export async function readPng(file: string | Buffer): Promise<RgbaImage> {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   return { rgba: new Uint8Array(data), width: info.width, height: info.height }
+}
+
+/** High-quality resize (alpha-aware), for scaling a 212×520 layout's pictures to another screen. */
+export async function resizeImage(img: RgbaImage, width: number, height: number): Promise<RgbaImage> {
+  if (img.width === width && img.height === height) return img
+  const { data } = await (await raw(img)).resize({ width, height, fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true })
+  return { rgba: new Uint8Array(data), width, height }
 }
 
 export async function toPng(img: RgbaImage): Promise<Buffer> {

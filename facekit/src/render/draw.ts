@@ -132,7 +132,7 @@ export function handAngle(el: Extract<DrawElement, { kind: 'hand' }>, value: num
 }
 
 /** Draws `src` rotated by `degrees` about (pivotX, pivotY) inside it, with that point landing on (cx, cy). */
-export function blitRotated(dst: Uint8Array, src: RgbaImage, cx: number, cy: number, pivotX: number, pivotY: number, degrees: number): void {
+export function blitRotated(dst: Uint8Array, src: RgbaImage, cx: number, cy: number, pivotX: number, pivotY: number, degrees: number, width = WIDTH, height = HEIGHT): void {
   const r = (degrees * Math.PI) / 180
   const cos = Math.cos(r)
   const sin = Math.sin(r)
@@ -142,9 +142,9 @@ export function blitRotated(dst: Uint8Array, src: RgbaImage, cx: number, cy: num
     return [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos]
   })
   const x0 = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[0]!))))
-  const x1 = Math.min(WIDTH - 1, Math.ceil(Math.max(...corners.map((c) => c[0]!))))
+  const x1 = Math.min(width - 1, Math.ceil(Math.max(...corners.map((c) => c[0]!))))
   const y0 = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[1]!))))
-  const y1 = Math.min(HEIGHT - 1, Math.ceil(Math.max(...corners.map((c) => c[1]!))))
+  const y1 = Math.min(height - 1, Math.ceil(Math.max(...corners.map((c) => c[1]!))))
   const px = (x: number, y: number, k: number): number =>
     x < 0 || y < 0 || x >= src.width || y >= src.height ? 0 : src.rgba[(y * src.width + x) * 4 + k]!
   for (let y = y0; y <= y1; y++) {
@@ -168,7 +168,7 @@ export function blitRotated(dst: Uint8Array, src: RgbaImage, cx: number, cy: num
         for (let k = 0; k < 3; k++) c[k]! += px(qx, qy, k) * pa
       })
       if (a <= 0.002) continue
-      const d = (y * WIDTH + x) * 4
+      const d = (y * width + x) * 4
       for (let k = 0; k < 3; k++) dst[d + k] = Math.round((c[k]! / a) * a + dst[d + k]! * (1 - a))
       dst[d + 3] = 255
     }
@@ -182,11 +182,14 @@ export function progressShare(valueStart: number, valueEnd: number, value: numbe
 }
 
 /** Blits only the pixels of `src` for which keep(x, y) (image coordinates) is true. */
-function blitWhere(dst: Uint8Array, src: RgbaImage, x0: number, y0: number, keep: (x: number, y: number) => boolean): void {
+function blitWhere(dst: Canvas, src: RgbaImage, x0: number, y0: number, keep: (x: number, y: number) => boolean): void {
   const masked = new Uint8Array(src.rgba)
   for (let y = 0; y < src.height; y++) for (let x = 0; x < src.width; x++) if (!keep(x + 0.5, y + 0.5)) masked[(y * src.width + x) * 4 + 3] = 0
-  blit(dst, { rgba: masked, width: src.width, height: src.height }, x0, y0)
+  blit(dst.rgba, { rgba: masked, width: src.width, height: src.height }, x0, y0, dst.width, dst.height)
 }
+
+/** An opaque drawing surface: the screen being drawn. */
+type Canvas = RgbaImage
 
 /** Width an element takes in a flex row for the current values. */
 function itemWidth(el: DrawElement, sim: Simulation): number {
@@ -226,47 +229,49 @@ export function flexLayout(group: Extract<DrawElement, { kind: 'group' }>, sim: 
   })
 }
 
-function drawOne(rgba: Uint8Array, el: DrawElement, sim: Simulation): void {
-  if (el.kind === 'image') blit(rgba, el.image, el.x, el.y)
+function drawOne(c: Canvas, el: DrawElement, sim: Simulation): void {
+  const put = (img: RgbaImage, x: number, y: number) => blit(c.rgba, img, x, y, c.width, c.height)
+  if (el.kind === 'image') put(el.image, el.x, el.y)
   else if (el.kind === 'animation') {
-    if (el.frames[0]) blit(rgba, el.frames[0], el.x, el.y)
+    if (el.frames[0]) put(el.frames[0], el.x, el.y)
   } else if (el.kind === 'lua') {
-    if (el.image) blit(rgba, el.image, el.x, el.y)
+    if (el.image) put(el.image, el.x, el.y)
   } else if (el.kind === 'hand') {
-    blitRotated(rgba, el.image, el.x + el.pivotX, el.y + el.pivotY, el.pivotX, el.pivotY, handAngle(el, handValue(el.source, sim)))
+    blitRotated(c.rgba, el.image, el.x + el.pivotX, el.y + el.pivotY, el.pivotX, el.pivotY, handAngle(el, handValue(el.source, sim)), c.width, c.height)
   } else if (el.kind === 'arc') {
-    blit(rgba, el.background, el.x, el.y)
+    put(el.background, el.x, el.y)
     const share = progressShare(el.valueStart, el.valueEnd, sourceValue(el.source, sim))
     const sweep = share * (el.angleEnd - el.angleStart)
-    blitWhere(rgba, el.image, el.x, el.y, (x, y) => {
+    blitWhere(c, el.image, el.x, el.y, (x, y) => {
       // Clockwise from 12 o'clock, measured from the start angle.
       let a = (Math.atan2(x - el.pivotX, el.pivotY - y) * 180) / Math.PI - el.angleStart
       a = ((a % 360) + 360) % 360
       return sweep >= 0 ? a <= sweep : a >= 360 + sweep
     })
   } else if (el.kind === 'bar') {
-    blit(rgba, el.background, el.x, el.y)
+    put(el.background, el.x, el.y)
     const share = progressShare(el.valueStart, el.valueEnd, sourceValue(el.source, sim))
     const dx = el.endX - el.startX
     const dy = el.endY - el.startY
     const len2 = dx * dx + dy * dy || 1
-    blitWhere(rgba, el.image, el.x, el.y, (x, y) => ((x - el.startX) * dx + (y - el.startY) * dy) / len2 <= share)
+    blitWhere(c, el.image, el.x, el.y, (x, y) => ((x - el.startX) * dx + (y - el.startY) * dy) / len2 <= share)
   } else if (el.kind === 'group') {
-    for (const c of el.flex ? flexLayout(el, sim) : el.children) drawOne(rgba, c, sim)
+    for (const child of el.flex ? flexLayout(el, sim) : el.children) drawOne(c, child, sim)
   } else if (el.kind === 'slot') {
     const option = el.options[Math.min(sim.slotOption ?? 0, el.options.length - 1)]
-    for (const c of option?.children ?? []) drawOne(rgba, c, sim)
+    for (const child of option?.children ?? []) drawOne(c, child, sim)
   } else if (el.kind === 'list') {
     const frame = el.frames[pickFrame(el.values, sourceValue(el.source, sim))]
-    if (frame) blit(rgba, frame, el.x, el.y)
+    if (frame) put(frame, el.x, el.y)
   } else {
-    for (const g of numberLayout(el, sourceValue(el.source, sim))) blit(rgba, g.image, g.x, el.y)
+    for (const g of numberLayout(el, sourceValue(el.source, sim))) put(g.image, g.x, el.y)
   }
 }
 
-export function drawElements(elements: DrawElement[], sim: Simulation): RgbaImage {
-  const rgba = new Uint8Array(WIDTH * HEIGHT * 4)
-  for (let i = 3; i < rgba.length; i += 4) rgba[i] = 255
-  for (const el of elements) drawOne(rgba, el, sim)
-  return { rgba, width: WIDTH, height: HEIGHT }
+/** Draws a screen of `size` (default: the Band 10's 212×520). */
+export function drawElements(elements: DrawElement[], sim: Simulation, size: { width: number; height: number } = { width: WIDTH, height: HEIGHT }): RgbaImage {
+  const canvas: Canvas = { rgba: new Uint8Array(size.width * size.height * 4), width: size.width, height: size.height }
+  for (let i = 3; i < canvas.rgba.length; i += 4) canvas.rgba[i] = 255
+  for (const el of elements) drawOne(canvas, el, sim)
+  return canvas
 }

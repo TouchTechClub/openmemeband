@@ -1,6 +1,6 @@
 # Facekit
 
-Facekit turns an HTML/CSS design into a Xiaomi Smart Band 10 watch face (`.face`). It also renders exact previews from the built file and can publish faces to the OpenMemeBand community store.
+Facekit turns an HTML/CSS design into a Xiaomi Smart Band 10 watch face (`.face`). The same source can also build for other Xiaomi bands and watches that use the same face format (see [Targets](#targets)). It also renders exact previews from the built file and can publish faces to the OpenMemeBand community store.
 
 You design the face as one static 212×520 web page and mark the live parts (time, date, battery, steps…) with `data-omb` attributes. Facekit renders the page in Chromium and splits it into the images the band draws. It then packs them, decodes the packed file again and draws the previews from it, so what you see is what installs.
 
@@ -8,11 +8,11 @@ Facekit is built for AI agents as well as people. [`skill/SKILL.md`](skill/SKILL
 
 ```sh
 npx @openmemeband/facekit init my-face      # or bunx; from a checkout: bun src/cli.ts …
-npx @openmemeband/facekit build my-face     # → my-face/dist/face.face, previews, sheet.png, report.json
+npx @openmemeband/facekit build my-face     # → my-face/dist/band-212x520/face.face, previews, sheet.png; dist/report.json
 npx @openmemeband/facekit preview my-face   # → my-face/dist/preview.html with sliders
 ```
 
-To install a face, copy `dist/face.face` to the phone and open OpenMemeBand → **Band → Faces & apps → Install face from file**.
+To install a face, copy `dist/band-212x520/face.face` (or the folder for your device) to the phone and open OpenMemeBand → **Band → Faces & apps → Install face from file**.
 
 ## Requirements
 
@@ -24,7 +24,7 @@ To install a face, copy `dist/face.face` to the phone and open OpenMemeBand → 
 ```
 my-face/
   face.json      metadata + styles (schema/face.schema.json)
-  main.html      the normal face, 212×520
+  main.html      the normal face, 212×520 (or each target's size with "responsive": true)
   aod.html       optional always-on face: keep it small and mostly black
   assets/        images and fonts the HTML uses, by relative path
   lua/           optional Lua script and its files (see Lua below)
@@ -42,6 +42,8 @@ my-face/
   "tags": ["minimal", "blue"],           // up to 8
   "version": "1.0.0",
   "id": "918407665",                     // optional fixed 9-digit band ID; normally leave it out
+  "targets": ["band-212x520", "band-192x490"], // optional; the devices to build for (default: the Band 10 only)
+  "responsive": true,                    // optional; render main.html at each target's own size (see Targets)
   "styles": [                            // optional, up to 8; each one sets CSS custom properties on :root
     { "name": "Blue",  "vars": { "--accent": "#9adbff" } },
     { "name": "Ember", "vars": { "--accent": "#ff8a4c" } }
@@ -53,9 +55,38 @@ Every build gets a fresh random band ID unless you pass `--id` or set `"id"`. Th
 
 Styles are colour or layout variants, and they all go into **one** face file. On the band, you long-press the face to pick a style. Each style renders the same HTML with its `vars` applied to `:root`, so write colours as `var(--accent)` and so on.
 
+## Targets
+
+A target is one screen size and the face format its devices read. One source builds a separate face file for each target listed in `face.json` `"targets"`. Without `"targets"`, Facekit builds for the Band 10 only, exactly as before.
+
+| Target | Devices | Screen | Notes |
+|---|---|---|---|
+| `band-212x520` | Xiaomi Smart Band 10, Smart Band 11 | 212×520 pill (radius 106) | The default. Tested on a Band 10. Lua works only here |
+| `band-192x490` | Xiaomi Smart Band 9 | 192×490 pill (radius 96) | Palette images only |
+| `band-336x480` | Xiaomi Smart Band 9 Pro, Smart Band 10 Pro | 336×480 rounded rectangle (radius 48) | Palette images only |
+| `watch-432x514` | Redmi Watch 5, Redmi Watch 6 | 432×514 rounded rectangle (radius 108) | Palette images only. Needs `"responsive": true` |
+
+**Only `band-212x520` has been tested on a device.** The other targets follow the layout of those devices' own faces, but nobody has installed a Facekit build on them yet. Treat those builds as experimental, and keep a way to switch back to a stock face. Other models, such as the Smart Band 8 Pro, Redmi Watch 4 and Redmi Watch 6 Active, use a different file format and are not targets.
+
+The files differ per target in more than size. The Band 10 file keeps a normal and an always-on record for every style and the header values checked on that band. The other targets get the header values and record layout their devices' own faces use: an always-on record only for styles that have one, and every image stored as a 256-colour palette image. Their face-list preview also has the size those devices use.
+
+### Two ways to cover several screens
+
+**Scaled (the default).** Facekit renders the page once at 212×520 and scales every part to fit each target, centred. This suits the Smart Band 9, which is a slightly smaller pill. On a wider screen the scaled layout leaves black bars at the sides, and Facekit warns about it. Watch targets refuse a scaled build.
+
+**Responsive (`"responsive": true`).** Facekit renders the page once per target at that target's own size, so the layout can use the whole screen. The page gets these hooks:
+
+- `<html data-target="band-336x480" data-shape="rounded-rectangle">`, for selectors such as `[data-shape="rounded-rectangle"] .time { … }` or `[data-target="band-192x490"] …`.
+- CSS custom properties on `:root`: `--omb-screen-width`, `--omb-screen-height` and `--omb-screen-radius` (in px), and `--omb-screen-shape` (`capsule` or `rounded-rectangle`). For example, `body { width: var(--omb-screen-width); height: var(--omb-screen-height) }` and `font-size: calc(var(--omb-screen-width) * 0.3)`.
+- Media queries: the viewport is the target's screen, so `@media (min-width: 300px)` and `@media (min-aspect-ratio: 3/5)` work.
+
+The starter template (`facekit init`) is responsive and builds for all four targets. Each target's `sheet.png` shows what to check, and Facekit warns when a live part reaches past a target's edge or into its rounded corners, where the device cuts it off.
+
+Facekit doesn't write a face file to the top of `dist/`: each file suits only its own devices, so you always pick one from a target folder.
+
 ## Writing the HTML
 
-- The page is a fixed 212×520 canvas. Use absolute positions in CSS pixels. The display is a pill shape: Facekit masks the corners (radius 106) on full-screen layers, so keep content away from the rounded ends.
+- The page is a fixed 212×520 canvas (each target's size when the face is responsive; see [Targets](#targets)). Use absolute positions in CSS pixels. The display is a pill shape: Facekit masks the corners (radius 106) on full-screen layers, so keep content away from the rounded ends.
 - HTML and CSS only. Scripts, event handlers, iframes, video, audio, canvas and any `http(s):` URL are rejected. The renderer blocks all network access.
 - Fonts: load every font with `@font-face`. Facekit comes with Barlow and Barlow Condensed (Medium, SemiBold, Bold) and Urbanist Bold, linked as `url(/@facekit/fonts/Barlow-Bold.woff2)`; see `fonts/` for the file names. Put any other font in `assets/` with a licence that allows redistribution, such as the OFL. A system font renders differently on another machine and in the store builder, so Facekit warns about any unbundled font.
 - Everything that isn't inside a `data-omb` element becomes **one background image**. Gradients, shadows, SVG and filters are all fine there.
@@ -252,6 +283,7 @@ my-face/
 
   `batteryLevel` and `weatherCondition` are rejected (use `systemStatusBattery`), `healthCalorie` and `healthSleepScore` send nothing, and the `…String…` topics send a number, not text.
 - The store doesn't take Lua faces yet.
+- Lua builds only for `band-212x520`. Any other target listed in `"targets"` fails with an error, and the Band 10 build still goes ahead.
 
 What the band has been seen to run:
 
@@ -281,7 +313,7 @@ Set `bg_opa`, `border_width` and `pad_all` on every object: LVGL's defaults draw
 
 | | |
 |---|---|
-| Screen | 212×520, pill-shaped (corner radius 106) |
+| Screen | 212×520, pill-shaped (corner radius 106). Other targets: see [Targets](#targets) |
 | Face file | 6 MB at most. Above about 4.5 MB is untested |
 | Styles | 8 at most, all in one file |
 | Frames per live element or animation | 255 at most |
@@ -295,9 +327,9 @@ Ways to shrink a big face: use fewer styles, use numbers instead of frames, use 
 | Command | What |
 |---|---|
 | `facekit init <dir> [--name]` | New project from the starter template |
-| `facekit build <dir> [--id <9 digits>] [--out <dir>] [--json]` | Build. Writes `face.face`, `preview-<n>.png`, `preview-aod.png`, `sheet.png`, `frames.png` and `report.json`. Exits 0 when the face built; otherwise `report.json` lists `errors`. To keep files small, the preview embedded for the band's face list is 106×260 and data identical across styles is stored once; `--no-small-preview` and `--no-share-across-styles` turn these off |
+| `facekit build <dir> [--id <9 digits>] [--target <id>] [--out <dir>] [--json]` | Build every target in `face.json`, or only `--target`. Writes `<target>/face.face`, `preview-<n>.png`, `preview-aod.png`, `sheet.png` and `frames.png` per target, and one `report.json`. A target that fails doesn't stop the others. Exits 0 when at least one target built; otherwise `report.json` lists `errors`. To keep files small, the preview embedded for the band's face list is 106×260 and data identical across styles is stored once; `--no-small-preview` and `--no-share-across-styles` turn these off |
 | `facekit check <dir>` | Build into a temporary folder and print warnings and errors |
-| `facekit preview <dir \| file.face> [--out]` | Write a self-contained `preview.html`: style chips, normal/always-on, time, 12/24 h, sliders for every source |
+| `facekit preview <dir \| file.face> [--target <id>] [--out]` | Write a self-contained `preview.html`: target and style chips, normal/always-on, time, 12/24 h, sliders for every source. For a `.face` file, `--target` says which screen it's for (Facekit guesses from its background otherwise) |
 | `facekit unpack <file.face> <dir>` | Write every image of a built face, plus `elements.json` |
 | `facekit sources` | List data sources and weather codes |
 | `facekit install-browser [--with-deps]` | Download the Chromium build the renderer expects (not needed with `FACEKIT_CHROMIUM`) |
@@ -308,14 +340,23 @@ Ways to shrink a big face: use fewer styles, use numbers instead of frames, use 
 
 ### `facekit build` output
 
+```
+dist/
+  report.json
+  band-212x520/   face.face  preview-0.png …  preview-aod.png  sheet.png  frames.png
+  band-192x490/   …          (one folder per target that built)
+```
+
 | File | What |
 |---|---|
-| `face.face` | The installable face, with every style in one file. Not written when the build has errors |
-| `preview-<n>.png` | Style *n* as the band draws it, decoded from `face.face` |
-| `preview-aod.png` | The always-on screen of the first style |
-| `sheet.png` | Contact sheet: every style, always-on screens, 12 h/24 h and wide-value cases |
-| `frames.png` | Every image in the file on a grid |
-| `report.json` | `{formatVersion, id, name, version, styles, hasAod, size, sha256, files, warnings, errors}` |
+| `<target>/face.face` | The installable face for that target's devices, with every style in one file. Not written when the target has errors |
+| `<target>/preview-<n>.png` | Style *n* as the device draws it, decoded from that `face.face` |
+| `<target>/preview-aod.png` | The always-on screen of the first style |
+| `<target>/sheet.png` | Contact sheet: every style, always-on screens, 12 h/24 h and wide-value cases |
+| `<target>/frames.png` | Every image in the file on a grid |
+| `report.json` | `{formatVersion: 2, id, name, version, styles, hasAod, size, sha256, files, warnings, errors, targets}` |
+
+In `report.json`, `targets` has one entry per target built: `{id, ok, errors, warnings, size, sha256}`. `files` lists paths relative to `dist/`, such as `band-212x520/face.face`. The top-level `size` and `sha256` are those of the first target that built. The top-level `warnings` and `errors` hold the project's own messages once, plus each target's, prefixed with the target ID when there are several targets.
 
 ## Publishing
 
@@ -335,7 +376,7 @@ const result = await buildProject('my-face', { id: '712345678' })
 
 ## Format notes
 
-The face file layout (headers, multi-style records, widget definitions, the image codec) is described in [`docs/protocol/spec-face-rpk-formats.md`](../docs/protocol/spec-face-rpk-formats.md). Facekit writes multi-style faces as one file with a normal and an always-on record per style, and sets the main-header field the band uses to show its style picker.
+The face file layout (headers, multi-style records, widget definitions, the image codec) is described in [`docs/protocol/spec-face-rpk-formats.md`](../docs/protocol/spec-face-rpk-formats.md). Facekit writes multi-style faces as one file with a normal and an always-on record per style, and sets the main-header field the band uses to show its style picker. For the other targets it writes the record layout and header values those devices' own faces use (see [Targets](#targets)).
 
 ## Licence
 

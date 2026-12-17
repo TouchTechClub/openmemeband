@@ -10,6 +10,10 @@
     "gradient"
   ],
   "version": "1.4.0",
+  "targets": [
+    "band-212x520",
+    "band-192x490"
+  ],
   "styles": [
     {
       "name": "Blue",

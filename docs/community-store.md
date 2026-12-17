@@ -17,7 +17,7 @@ No binary uploaded by a stranger ever reaches a band. The store only serves face
 ```
 my-face/
   face.json      metadata + styles
-  main.html      the 212×520 normal face
+  main.html      the normal face: 212×520, or each target's size when "responsive" is true
   aod.html       optional always-on face (keep it small and mostly black)
   assets/        images and fonts the HTML uses (relative paths only)
 ```
@@ -34,6 +34,8 @@ my-face/
   "tags": ["minimal", "nature"],
   "version": "1.2.0",
   "id": "918407665",                 // 9-digit band ID; `facekit build --id` overrides it, and the store always assigns its own
+  "targets": ["band-212x520", "band-192x490"], // optional; default ["band-212x520"] (Smart Band 10 / 11)
+  "responsive": true,                // optional; render the page at each target's own size instead of scaling 212×520
   "store": { "slug": "glacier-classic" },   // written by `facekit publish` after the first publish
   "styles": [                        // optional; each style = CSS custom properties applied to :root
     { "name": "Blue",  "vars": { "--accent": "#9adbff" } },
@@ -42,38 +44,57 @@ my-face/
 }
 ```
 
+Targets are the screens a face builds for: `band-212x520` (Smart Band 10, 11), `band-192x490` (Smart Band 9), `band-336x480` (Smart Band 9 Pro, 10 Pro) and `watch-432x514` (Redmi Watch 5, 6). The list lives in `facekit/targets.json`. Only `band-212x520` has been tested on a device. Lua faces build only for `band-212x520`, and watch targets need `"responsive": true`.
+
 The HTML is static: no scripts and no network. Live parts are marked with `data-omb` attributes, described in `facekit/README.md`. The build hides the live parts to render the background. It then renders each live part's glyphs and frames in that element's own style, and lays them out where the element sits.
 
 ## 2. `facekit build` output (the builder's contract)
 
 ```
-facekit build <projectDir> [--id <9 digits>] [--out <dir>]   (default out: <projectDir>/dist)
+facekit build <projectDir> [--id <9 digits>] [--target <id>] [--out <dir>]   (default out: <projectDir>/dist)
 ```
 
-Writes:
+Builds every target in `face.json` `"targets"` (or only `--target`). Each target that builds gets its own folder:
+
+```
+dist/
+  report.json
+  <target>/
+    face.face  preview-<n>.png  preview-aod.png  sheet.png  frames.png
+```
 
 | File | What |
 |---|---|
-| `face.face` | The installable face: all styles in one file |
-| `preview-<n>.png` | Style *n* (0-based) as the band draws it, decoded from `face.face`, 212×520, pill-masked |
-| `preview-aod.png` | The AOD face, if there is one |
-| `sheet.png` | Contact sheet: every style, AOD, and the wide-value and 12 h/24 h cases |
-| `frames.png` | Every image and frame in the file on a grid, for moderation, so nothing can hide in a frame that the previews never show |
-| `report.json` | See below |
+| `<target>/face.face` | The installable face for that target's devices: all styles in one file |
+| `<target>/preview-<n>.png` | Style *n* (0-based) as the device draws it, decoded from that `face.face`, at the target's screen size and cut to its shape |
+| `<target>/preview-aod.png` | The AOD face, if there is one |
+| `<target>/sheet.png` | Contact sheet: every style, AOD, and the wide-value and 12 h/24 h cases |
+| `<target>/frames.png` | Every image and frame in the file on a grid, for moderation, so nothing can hide in a frame that the previews never show |
+| `report.json` | One for the whole build; see below |
+
+There is no `face.face` at the top of `dist/`. A face file suits only its own target's devices, so a reader always picks one from a target folder.
 
 ```jsonc
 // report.json
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "918407665", "name": "Glacier Classic", "version": "1.2.0",
   "styles": ["Blue", "Ember"], "hasAod": true,
-  "size": 2712345, "sha256": "<hex of face.face>",
-  "files": ["face.face", "preview-0.png", "preview-1.png", "preview-aod.png", "sheet.png", "frames.png"],
-  "warnings": ["…"], "errors": []
+  "size": 2712345, "sha256": "<hex of the first built target's face.face>",
+  "files": ["band-212x520/face.face", "band-212x520/preview-0.png", "…", "band-192x490/face.face", "…"],
+  "warnings": ["…"], "errors": [],
+  "targets": [
+    { "id": "band-212x520", "ok": true, "errors": [], "warnings": [], "size": 2712345, "sha256": "<hex>" },
+    { "id": "band-192x490", "ok": true, "errors": [], "warnings": ["…"], "size": 2601234, "sha256": "<hex>" }
+  ]
 }
 ```
 
-Exit code 0 means the face built. When it is not 0, `report.json` still exists and lists `errors`. A face may have at most 8 styles and at most 6 MB.
+- `targets` has one entry per target the build tried, in `face.json` order. `ok` means `<target>/face.face` was written; `size` and `sha256` describe it (0 and `null` when not).
+- The top-level `size` and `sha256` are those of the first target that built, and `files` lists paths relative to `dist/`.
+- The top-level `warnings` and `errors` hold the project's own messages once, plus every target's, prefixed `"<target>: "` when there are several targets.
+
+A target that fails doesn't stop the others. Exit code 0 means at least one target built. When it is not 0, `report.json` still exists and lists `errors`. A face may have at most 8 styles, and each target's file at most 6 MB.
 
 ## 3. How the store builds
 
