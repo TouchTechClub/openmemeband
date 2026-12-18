@@ -6,8 +6,22 @@ import club.touchtech.openmemeband.protocol.wire.ProtoWriter
 import java.io.ByteArrayInputStream
 import java.util.zip.ZipInputStream
 
-/** A watch face on the band (4/0 reply). */
-public data class WatchFace(val id: String, val name: String, val current: Boolean, val canRemove: Boolean)
+/**
+ * A watch face on the band (4/0 reply, or one face from 4/7 or 4/14). The fields after [canRemove]
+ * are what the band says about editing it (`FaceInfo` 6, 9, 13 and 15, spec §1.3): [style] is the
+ * current style's name, [slots] the widget in each editable slot, [styleColorIndex] the colour.
+ * Null or empty when the band left them out.
+ */
+public data class WatchFace(
+    val id: String,
+    val name: String,
+    val current: Boolean,
+    val canRemove: Boolean,
+    val canEdit: Boolean = false,
+    val style: String? = null,
+    val styleColorIndex: Int? = null,
+    val slots: List<FaceSlotItem> = emptyList(),
+)
 
 /** A quick app on the band (20/0 reply). The fingerprint is needed to uninstall it. */
 public class BandApp(
@@ -78,10 +92,50 @@ public object Watchfaces {
     internal fun parseList(face: ProtoMessage?): List<WatchFace> =
         face?.message(F_LIST)?.messages(1).orEmpty().mapNotNull(::parseFace)
 
+    /**
+     * 4/11: edit face [id] (spec §1.10). `setCurrent` (field 2) is required by the message, so it is
+     * always sent; the rest is just [edit]. Not yet confirmed on hardware; build it through
+     * [FaceEditChoices.request], which checks the edit against what the band reported.
+     */
+    public fun editRequest(id: String, edit: FaceEdit, setCurrent: Boolean): ByteArray = command(SUB_EDIT) {
+        message(
+            F_EDIT_REQUEST,
+            ProtoWriter().string(1, id).bool(2, setCurrent).apply {
+                when (edit) {
+                    is FaceEdit.Style -> string(6, edit.name)
+                    is FaceEdit.Slots -> edit.items.forEach { item ->
+                        message(12, ProtoWriter().string(1, item.slotId).string(2, item.widgetId).apply { item.posIndex?.let { uint(3, it) } })
+                    }
+                    is FaceEdit.StyleColour -> uint(14, edit.index)
+                }
+            },
+        )
+    }
+
     /** One `FaceInfo`; null without an ID. */
     internal fun parseFace(f: ProtoMessage): WatchFace? {
         val id = f.string(1)?.takeIf { it.isNotEmpty() } ?: return null
-        return WatchFace(id, f.string(2).orEmpty(), f.bool(3) ?: false, f.bool(4) ?: false)
+        return WatchFace(
+            id = id,
+            name = f.string(2).orEmpty(),
+            current = f.bool(3) ?: false,
+            canRemove = f.bool(4) ?: false,
+            canEdit = f.bool(6) ?: false,
+            style = f.string(9)?.takeIf { it.isNotEmpty() },
+            styleColorIndex = if (f.has(15)) f.int(15) else null,
+            slots = f.messages(13).mapNotNull { s ->
+                val slot = s.string(1)?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                FaceSlotItem(slot, s.string(2).orEmpty(), if (s.has(3)) s.int(3) else null)
+            },
+        )
+    }
+
+    /** `Watchface.13` of a 4/11 reply, or the command status when the band sent no field 13. */
+    internal fun parseEditAnswer(face: ProtoMessage?, status: Int?): Incoming.FaceEdited {
+        val r = face?.message(F_EDIT_RESPONSE)
+        // The code is a required field, so it should always be there; without it the answer is unclear
+        // (null) and the face read afterwards decides.
+        return Incoming.FaceEdited(r?.string(1)?.takeIf { it.isNotEmpty() }, if (r != null) r.int(2) else status)
     }
 
     /** `Watchface.17` of a 4/15; null when it carries none. */
@@ -110,7 +164,9 @@ public object Watchfaces {
     /** Ask for the current face; the reply carries it in [F_FACE]. */
     public const val SUB_GET_CURRENT: Int = 7
     internal const val SUB_DATA_LIST = 10
-    internal const val SUB_EDIT = 11
+
+    /** Edit a face (style, colour, slot widgets); the band answers in [F_EDIT_RESPONSE]. */
+    public const val SUB_EDIT: Int = 11
 
     /** B→P after a background-image upload (type 48). Not used. */
     internal const val SUB_IMAGE_RESULT = 12
@@ -140,6 +196,12 @@ public object Watchfaces {
 
     /** `{1: start index}` in a 4/0 request, for a band that pages its list. */
     internal const val F_LIST_REQUEST = 16
+
+    /** `EditRequest` in a [SUB_EDIT] request. */
+    internal const val F_EDIT_REQUEST = 12
+
+    /** `EditResponse {1: id, 2: code}` in a [SUB_EDIT] reply. */
+    internal const val F_EDIT_RESPONSE = 13
 
     /** `{1: type, 2: id, 3: next current id}` in a [SUB_FACE_EVENT]. */
     internal const val F_FACE_EVENT = 17

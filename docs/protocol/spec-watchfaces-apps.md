@@ -48,8 +48,8 @@ A oneof: exactly one of these fields is set.
 | 9 | prepareReply | msg `FacePrepareReply` | 4/4 reply, long form. Not yet confirmed on hardware |
 | 10 | face | msg `FaceInfo` | 4/7 and 4/14 replies: one face. Not yet confirmed on hardware |
 | 11 | dataList | msg `{1: repeated i32}` | 4/10 reply (complication data types) |
-| 12 | edit | msg | 4/11, editing a face (slots, colours, photos). Not covered here |
-| 13 | editReply | msg | 4/11 reply. Not covered here |
+| 12 | edit | msg `EditRequest` | 4/11 request: change a face's style, colour or slot widgets (§1.10). Not yet confirmed on hardware |
+| 13 | editReply | msg `EditResponse` | 4/11 reply (§1.10). Not yet confirmed on hardware |
 | 14 | imageResult | msg `{1: i32 code, 2: str id, 3: str backgroundImage}` | 4/12. Not covered here |
 | 15 | fontResult | msg `{1: u32 code, 2: str id}` (id = the font's md5) | 4/13. Not covered here |
 | 16 | listRequest | msg `{1: u32 startIndex req}` | 4/0 request for a later page (§1.3). Not yet confirmed on hardware |
@@ -68,13 +68,13 @@ A oneof: exactly one of these fields is set.
 | 3 | REMOVE_PHOTO | P→B | Removes a photo from a photo face. Not covered here |
 | 7 | GET_CURRENT | P→B; B→P reply | request: type and subtype only, no `Command.6`; reply `Watchface.10` = the current face (§1.8). Not yet confirmed on hardware |
 | 10 | DATA_LIST | P→B; B→P reply | reply `Watchface.11` |
-| 11 | EDIT | P→B; B→P reply | request `Watchface.12`; reply `Watchface.13`. Not covered here |
+| 11 | EDIT | P→B; B→P reply | request `Watchface.12`; reply `Watchface.13` (§1.10). Not yet confirmed on hardware |
 | 12 | IMAGE_RESULT | B→P, after a background-image upload (type 48) | `Watchface.14`. Not covered here |
 | 13 | FONT_RESULT | B→P, after a face font upload (type 53) | `Watchface.15`. Not covered here |
 | 14 | GET_ONE | P→B; B→P reply | request `Watchface.2 = id`; reply `Watchface.10` (§1.8). Not yet confirmed on hardware |
 | 15 | FACE_EVENT | B→P, unsolicited | `Watchface.17`: a face was switched, deleted or changed on the band (§1.8). Not yet confirmed on hardware |
 
-Subtypes 3 and 11–13 are not used by OpenMemeBand.
+Subtypes 3, 12 and 13 are not used by OpenMemeBand.
 
 ### 1.3 `WatchfaceList` (4/0 reply) and `FaceInfo`
 
@@ -96,7 +96,7 @@ Subtypes 3 and 11–13 are not used by OpenMemeBand.
 | 10 | dataList | repeated i32 | Complication data types the face supports |
 | 11 | supportImageFormat | i32 | Photo faces |
 | 12 | backgroundImageList | repeated str | MD5 strings |
-| 13 | slotItems | repeated msg | Complication slots |
+| 13 | slotItems | repeated msg `{1: str slotId req, 2: str widgetId req, 3: u32 posIndex}` | The widget in each editable slot (§1.10) |
 | 14 | foregroundColor | bytes | |
 | 15 | styleColorIndex | u32 | |
 | 16 | supportImageGroup | bool | Photo-album face |
@@ -281,6 +281,65 @@ The band drops a second System request that comes right after another, so send 2
 - Reads it when the faces page opens with the band connected, and again after an install or delete, but only if the band answered before on that connection. Never in a loop. After two unanswered reads, or a reply without field 44, it stops asking until the next connection.
 - Shows "X free of Y on the band" under the install buttons. Without an answer the line stays hidden.
 - Before installing a picked file larger than the free space, it shows the same advice as for prepare code 3 (§1.6), with both sizes, and lets the user install anyway: the band's own answer to 4/4 or 20/1 has the last word. Whether the figures really are bytes, and whether they count the space faces and apps can use, is not yet confirmed.
+
+### 1.10 Editing a face (4/11)
+
+Changes a face that is already on the band, without installing it again: its style, its style colour, or the widget in one of its editable slots. This is the same kind of change the band's own editor makes (press and hold the face). **Nothing in this section is confirmed on hardware yet.**
+
+**Request.** P→B: `Watchface{12: EditRequest}`.
+
+| # | Name | Type | Notes |
+|---|---|---|---|
+| 1 | id | str **req** | The face |
+| 2 | setCurrent | bool **req** | Make the face current as well. Always present (proto2 required) |
+| 3 | backgroundColor | str | Older editors. Not used |
+| 4 | backgroundImage | str | MD5 of a photo sent with a type-48 upload. Not used |
+| 5 | backgroundImageSize | u32 | Not used |
+| 6 | style | str | The style's name, as in `FaceInfo.9` |
+| 7 | dataList | repeated i32 | Older complication data types. Not used |
+| 8 | backgroundImageList | repeated str | Photo faces. Not used |
+| 9 | backgroundImageSizeList | repeated u32 | Photo faces. Not used |
+| 10 | orderImageList | repeated str | Photo order. Not used |
+| 11 | deleteAllImages | bool | Photo faces. Not used |
+| 12 | slotItemList | repeated msg `{1: str slotId req, 2: str widgetId req, 3: u32 posIndex}` | The widget for each slot |
+| 13 | foregroundColor | bytes | `FF r g b`. Not used |
+| 14 | styleColorIndex | u32 | The style colour |
+| 15 | imageGroupList | msg | Photo-album faces. Not used |
+| 16 | literal | msg | Custom text on the face (with a font sent as a type-53 upload). Not used |
+| 17 | themeColor | u32 | Newer firmware. Not used |
+| 18 | themeColorList | repeated | Newer firmware. Not used |
+
+**Reply.** 4/11 with `Watchface{13: EditResponse}`:
+
+| # | Name | Type | Notes |
+|---|---|---|---|
+| 1 | id | str **req** | The face |
+| 2 | code | i32 **req** | Below |
+| 3 | canAcceptImageCount | u32 | Photo faces |
+| 4 | expectedSliceLength | u32 | Photo faces: the part size for the upload that follows |
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Success, but storage is low |
+| 2 | Failed: not enough storage |
+| 3 | Failed: invalid parameter |
+| 4 | Failed |
+
+After a change the band is expected to send a face event of type 2 (§1.8) for the face.
+
+**Where the values come from.** `FaceInfo` (§1.3) has the face's current `style` (9), `slotItems` (13) and `styleColorIndex` (15), and `canEdit` (6). It does **not** list the other styles, colours or widgets a face has; those are in the face file:
+- **Styles** are the face file's normal records in a multi-style layout ([spec-face-rpk-formats.md](spec-face-rpk-formats.md) §1.3). Each record's 0x48-byte name block starts with the style name (UTF-8, up to 0x44 bytes). The u32 at block +0x44 has bit 0 set for an AOD record; the rest of it is the byte length of a u32 list that follows the block (the style's colour indices). So a record is 0x58 + 0x48 + that length bytes long.
+- **Style colours.** Main header 0x18 is the number of u32 colours (`0x00RRGGBB`) in a table right after the main header. A style's colour list holds indices into that table.
+- **Slots** are a record's type-8 definitions whose record has mode 0: `u8 count, 0, u8 mode, 0`, then `count` × u32 references to type-9 options (`u24 index | u8 type`). Each option's name is 36 bytes of UTF-8, or `FF FF FF FF` plus a reference to a type-6 localised string. A slot ID is `0x08000000 | index` and a widget ID is the option's reference (`0x09000000 | index`), both written as unsigned decimal text. Each style has its own slots.
+
+**What OpenMemeBand does:**
+- Reads the face file's styles, colours and slots when a face is installed through the app, or when the user picks the face's file in the editor (it isn't installed again). Without the file, nothing is offered.
+- Offers a change only where the band's report and the file agree: the band's current style must be one of the file's style names, and every slot and current widget the band reports must be in the current style's slots. Colours are offered only when the style's colour list is 0, 1, 2… (so a list position and a table index are the same number) and the band reported a colour. Anything else is left out, and the log says why.
+- One change per request, sent only when the user taps Send: `{1: id, 2: true}` plus **one** of field 6, field 12 or field 14. Field 12 always carries every slot the band reported, in its order and with its `posIndex`, with one widget changed. Nothing else is sent.
+- `setCurrent` is always true. Mi Fitness sends it that way, and for the current face it changes nothing. What the band does with false is not known, so it is avoided.
+- Before sending it reads the face again (4/14, or the list when 4/14 gets no answer) and checks the change against that. It waits 10 s for the reply, then reads the face once more and reports what changed. The request, the reply code and the face before and after go to the log.
+- The first time, the editor explains that this is experimental and asks the user to try one change on one face.
 
 ---
 
@@ -547,3 +606,4 @@ General rules:
 6. What do 22/1 control 3 and 20/10 mean?
 7. Does the Band 10 page its face list, send face events (4/15), or answer 4/7 and 4/14? Does it set the face-events bit (second word `0x400000`)?
 8. Does the Band 10 answer 2/62, and are the figures bytes of space faces and apps can use?
+9. Does the Band 10 accept 4/11 edits? Does `FaceInfo.9` carry the style's name from the face file, and are slot and widget IDs the decimal references described in §1.10? Is `styleColorIndex` a position in the style's colour list or an index into the colour table?

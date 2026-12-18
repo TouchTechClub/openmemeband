@@ -74,6 +74,12 @@ public sealed interface Incoming {
      */
     public data class FaceInfo(val subtype: Int, val face: WatchFace?, val status: Int? = null) : Incoming
 
+    /**
+     * 4/11 reply: what the band made of a face edit. [code] is one of [FaceEditResult]; null when
+     * the reply had neither `Watchface.13` nor a status. [id] is the face, when the band says.
+     */
+    public data class FaceEdited(val id: String?, val code: Int?) : Incoming
+
     /** 4/15: a face was switched, removed or changed on the band itself. */
     public data class FaceChanged(val event: FaceEvent) : Incoming
 
@@ -303,6 +309,7 @@ public sealed interface Incoming {
                         Watchfaces.SUB_GET_CURRENT, Watchfaces.SUB_GET_ONE ->
                             FaceInfo(subtype, f?.message(Watchfaces.F_FACE)?.let(Watchfaces::parseFace), cmd.int(STATUS))
                         Watchfaces.SUB_FACE_EVENT -> Watchfaces.parseEvent(f)?.let(::FaceChanged)
+                        Watchfaces.SUB_EDIT -> Watchfaces.parseEditAnswer(f, cmd.int(STATUS))
                         else -> null
                     }
                 }

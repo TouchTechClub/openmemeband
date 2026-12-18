@@ -242,7 +242,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 bandApps.onBand(event)
                 navigation.onBandAppsChanged()
             }
-            is Incoming.AppPrepared, is Incoming.AppChanged, is Incoming.FaceInfo, is Incoming.FaceChanged -> files.onBand(event)
+            is Incoming.AppPrepared, is Incoming.AppChanged, is Incoming.FaceInfo, is Incoming.FaceChanged, is Incoming.FaceEdited -> files.onBand(event)
             is Incoming.Storage -> storage.onBand(event)
             is Incoming.AppStatusRequest, is Incoming.AppMessage -> bandApps.onBand(event)
             Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply, is Incoming.CannedReplies -> calls.onBand(event)
