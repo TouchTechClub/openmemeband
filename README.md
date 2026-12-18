@@ -23,7 +23,7 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 - **Phone alerts**: notifications with app icons, calls, find band and find phone, silent mode.
 - **On the band**: weather, music control, alarms, tasks, world clocks, calendar and favourite contacts, watch faces and band apps.
 - **Health**: activity, heart rate, sleep and workouts synced from the band, with trends such as training load, HRV and a daily readiness score.
-- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, analytics or ads. Only two things go online: weather, which sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com), and the update check, which downloads the latest release's details and APK from GitHub (once a day while the app is open; it can be turned off).
+- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, ads or tracking. Only three things go online: weather, which sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com); the update check, which downloads the latest release's details and APK from GitHub (once a day while the app is open; it can be turned off); and, only if you turn it on, the community face store at store.omb.touchtech.club, which gets the IDs of the watch faces on your band and a random ID made just for the store. A later version will offer anonymous crash reports, only if you agree. See the [privacy policy](PRIVACY.md).
 - **Band apps**: Navigate (turn-by-turn directions on the band) and QR codes, installed from the app.
 
 ## Supported devices
@@ -92,6 +92,7 @@ To move to a new phone or reinstall, use Settings → Data → **Back up** and *
 
 - [Band protocol and file formats](docs/protocol/README.md)
 - [Contributing](CONTRIBUTING.md)
+- [Privacy policy](PRIVACY.md)
 
 ## Building
 
@@ -108,3 +109,5 @@ OpenMemeBand is free and open source. If you find it useful and want to support 
 ## Licence
 
 [MIT](LICENSE). Fonts are under the SIL Open Font License ([licence](docs/licenses/fonts-OFL.txt)), the app's icons are Material Symbols by Google under the Apache License 2.0 ([licence](docs/licenses/material-symbols-Apache-2.0.txt)), and world clock city data comes partly from [GeoNames](https://www.geonames.org/) under CC BY 4.0 ([notice](docs/licenses/geonames-CC-BY-4.0.txt)). Xiaomi, Mi and Smart Band are trademarks of their owners and are used here only to say which devices the app works with.
+
+The names of AI apps and coding agents in the app (such as ChatGPT, Claude, Gemini, Grok, Codex and T3 Code) are trademarks of their owners. They're used only to say which apps the app can hand a prompt to, and OpenMemeBand isn't affiliated with or endorsed by them. No logos ship in this repository or the app: an installed app's icon comes from the phone, and the community store may serve the others. Neither is covered by the MIT licence.

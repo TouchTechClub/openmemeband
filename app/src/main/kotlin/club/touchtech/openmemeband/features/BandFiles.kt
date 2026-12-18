@@ -12,6 +12,7 @@ import club.touchtech.openmemeband.protocol.features.BandFilesFormat
 import club.touchtech.openmemeband.protocol.features.DataUpload
 import club.touchtech.openmemeband.protocol.features.FaceEvent
 import club.touchtech.openmemeband.protocol.features.FaceListPages
+import club.touchtech.openmemeband.protocol.features.FaceStore
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.QuickApps
 import club.touchtech.openmemeband.protocol.features.WatchFace
@@ -37,6 +38,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** What a file from outside the store is, for the question asked before it's installed. */
+enum class OutsideFile { FACE, FACE_WITH_SCRIPT, APP }
+
+// Asks the user whether to install a file from outside the store.
+typealias ConfirmInstall = suspend (file: OutsideFile) -> Boolean
+
 /** Where an install or other face/app action stands, for the card. */
 sealed interface FileJob {
     data object Idle : FileJob
@@ -47,6 +54,10 @@ sealed interface FileJob {
     /** A result; [at] is when it came in (elapsed realtime), so its card's timer runs from then, not from when it's shown. */
     sealed interface Finished {
         val at: Long
+    }
+
+    companion object {
+        const val DOWNLOADING = "Downloading"
     }
 }
 
@@ -349,8 +360,121 @@ class BandFiles(
         "App removed"
     }
 
-    fun installFace(uri: Uri) = job("Reading the file") {
-        var data = read(uri)
+    /** Installs a face file the user picked; [confirm] asks first (see [confirmFace]). */
+    fun installFace(uri: Uri, confirm: ConfirmInstall? = null) = job("Reading the file") {
+        val data = read(uri)
+        confirmFace(data, confirm)
+        installFaceData(data).message
+    }
+
+    /** Installs a face file that's already in memory, e.g. one opened from another app. */
+    fun installFace(data: ByteArray) = job("Reading the file") {
+        if (data.isEmpty()) throw Stop("The file is empty")
+        if (data.size > BandFilesFormat.MAX_BYTES) throw Stop("The file is too big")
+        installFaceData(data).message
+    }
+
+    /**
+     * Installs a face from the community store. [download] fetches and checks the file, reporting
+     * 0–1 progress, inside this job so the card shows it. Once the new face is on the band and
+     * current, the older versions in [replaces] are deleted from the band.
+     */
+    fun installStoreFace(replaces: Collection<String>, download: suspend (onProgress: (Float) -> Unit) -> ByteArray) = job(FileJob.DOWNLOADING) {
+        val data = downloaded(download)
+        val installed = installFaceData(data)
+        if (replaces.isEmpty()) return@job installed.message
+        val faces = refreshFaces() ?: return@job installed.message
+        if (faces.none { it.id == installed.id && it.current }) {
+            LogBook.i("Store update: the new face isn't current, so the old version stays")
+            return@job installed.message
+        }
+        val old = FaceStore.oldVersionsToRemove(replaces, faces)
+        if (old.isEmpty()) return@job installed.message
+        _job.value = FileJob.Working("Removing the old version")
+        var kept = 0
+        for (id in old) {
+            val ok = request(Watchfaces.delete(id), "delete old watch face version", SHORT_MS) { (it as? Incoming.FaceAnswer)?.takeIf { a -> a.subtype == Watchfaces.SUB_DELETE } }
+            if (ok?.ok == true) previews.deleteFace(id) else kept++
+        }
+        refreshFaces()
+        LogBook.i("Store update: removed ${old.size - kept} of ${old.size} old versions")
+        if (kept > 0) "${installed.message}. The old version is still on the band; delete it from the list." else "Face updated: ${installed.name}"
+    }
+
+    /**
+     * Installs a face or an app file that [download] fetches, reporting 0–1 progress, inside this
+     * job. A face goes past [confirm] first.
+     */
+    fun installDownload(confirm: ConfirmInstall? = null, download: suspend (onProgress: (Float) -> Unit) -> ByteArray) = job(FileJob.DOWNLOADING) {
+        val data = downloaded(download)
+        when {
+            BandFilesFormat.face(data) != null -> {
+                confirmFace(data, confirm)
+                installFaceData(data).message
+            }
+            BandFilesFormat.app(data) != null -> {
+                confirmApp(data, confirm)
+                installAppData(data)
+            }
+            else -> throw Stop("This isn't a watch face or band app file")
+        }
+    }
+
+    /** Installs a face or an app file opened from another app; [confirm] asks first. */
+    fun installFile(uri: Uri, confirm: ConfirmInstall? = null) = job("Reading the file") {
+        val data = read(uri)
+        when {
+            BandFilesFormat.face(data) != null -> {
+                confirmFace(data, confirm)
+                installFaceData(data).message
+            }
+            BandFilesFormat.app(data) != null -> {
+                confirmApp(data, confirm)
+                installAppData(data)
+            }
+            else -> throw Stop("This isn't a watch face or band app file")
+        }
+    }
+
+    private suspend fun downloaded(download: suspend (onProgress: (Float) -> Unit) -> ByteArray): ByteArray = try {
+        download { _job.value = FileJob.Working(FileJob.DOWNLOADING, it.coerceIn(0f, 1f)) }
+    } catch (e: DownloadException) {
+        throw Stop(e.message ?: "The download failed")
+    } catch (e: java.io.IOException) {
+        LogBook.w("Download failed: ${e.message ?: e.javaClass.simpleName}")
+        throw Stop("Couldn't download the file. Check your internet connection and try again.")
+    }
+
+    private class Installed(val id: String, val name: String, val message: String)
+
+    /**
+     * For a face that isn't from the store: asks [confirm] whether to go on, saying whether the face
+     * runs a script, and ends the job quietly on no.
+     */
+    private suspend fun confirmFace(data: ByteArray, confirm: ConfirmInstall?) {
+        if (confirm == null || BandFilesFormat.face(data) == null) return
+        val script = BandFilesFormat.faceHasScript(data)
+        LogBook.i("Face from outside the store; script: ${script ?: "can't tell"}")
+        ask(confirm, if (script == true) OutsideFile.FACE_WITH_SCRIPT else OutsideFile.FACE)
+    }
+
+    /** The same for a band app, which always runs code on the band. */
+    private suspend fun confirmApp(data: ByteArray, confirm: ConfirmInstall?) {
+        if (confirm == null || BandFilesFormat.app(data) == null) return
+        LogBook.i("App from outside the store")
+        ask(confirm, OutsideFile.APP)
+    }
+
+    private suspend fun ask(confirm: ConfirmInstall, file: OutsideFile) {
+        _job.value = FileJob.Working("Waiting for your OK")
+        if (!confirm(file)) throw Declined()
+    }
+
+    /** The user chose not to install; the job ends with no message. */
+    private class Declined : Exception()
+
+    private suspend fun installFaceData(input: ByteArray): Installed {
+        var data = input
         val file = BandFilesFormat.face(data)
         LogBook.i("Face file: ${data.size} bytes, format ${file?.format ?: "unknown"}, has id ${file?.id != null}, header ${BandFilesFormat.header(data)}")
         if (file == null) throw Stop("This isn't a watch face file the band knows")
@@ -361,6 +485,7 @@ class BandFiles(
             data = BandFilesFormat.withId(data, id)
             LogBook.i("Face file had a placeholder ID; gave it a new ${id.length}-digit one")
         }
+        val name = file.name ?: id
 
         _job.value = FileJob.Working("Asking the band")
         val prep = request(Watchfaces.prepare(id, data.size), "watch face install request", SHORT_MS) { it as? Incoming.FacePrepared }
@@ -371,7 +496,7 @@ class BandFiles(
                 request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
                 refreshFaces()
                 withContext(Dispatchers.IO) { previews.saveFace(id, data) }
-                return@job "That face was already on the band; it's now the current one"
+                return Installed(id, name, "That face was already on the band; it's now the current one")
             }
             prep.status != Watchfaces.OK -> throw Stop(faceStatusText(prep.status, prep.canReplace))
         }
@@ -386,11 +511,17 @@ class BandFiles(
         val faces = refreshFaces()
         if (faces != null && faces.none { it.id == id }) throw Stop("The band didn't keep the face")
         withContext(Dispatchers.IO) { previews.saveFace(id, data) }
-        "Face installed: ${file.name ?: id}"
+        return Installed(id, name, "Face installed: $name")
     }
 
-    fun installApp(uri: Uri) = job("Reading the file") {
+    /** Installs a band app file the user picked; [confirm] asks first (see [confirmApp]). */
+    fun installApp(uri: Uri, confirm: ConfirmInstall? = null) = job("Reading the file") {
         val data = read(uri)
+        confirmApp(data, confirm)
+        installAppData(data)
+    }
+
+    private suspend fun installAppData(data: ByteArray): String {
         val app = BandFilesFormat.app(data) ?: throw Stop("This isn't a band app (.rpk) file")
         LogBook.i("App file: ${data.size} bytes, version code ${app.versionCode}")
 
@@ -423,7 +554,7 @@ class BandFiles(
         }
         if (apps != null && now == null) throw Stop("The band didn't keep the app")
         withContext(Dispatchers.IO) { previews.saveAppIcon(app.packageName, data) }
-        "App installed: ${app.name}"
+        return "App installed: ${app.name}"
     }
 
     fun clearResult() {
@@ -440,6 +571,9 @@ class BandFiles(
         running = scope.launch {
             _job.value = try {
                 FileJob.Done(block())
+            } catch (_: Declined) {
+                LogBook.i("Install cancelled before sending")
+                FileJob.Idle
             } catch (e: Stop) {
                 FileJob.Failed(e.message ?: "Failed")
             } catch (e: kotlinx.coroutines.CancellationException) {

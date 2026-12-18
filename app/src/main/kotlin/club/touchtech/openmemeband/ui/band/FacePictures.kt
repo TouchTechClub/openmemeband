@@ -52,7 +52,7 @@ private object PictureCache {
 
 /** [picture] decoded off the main thread; null until it's ready or when it can't be read. */
 @Composable
-private fun rememberPicture(picture: Picture?): ImageBitmap? {
+internal fun rememberPicture(picture: Picture?): ImageBitmap? {
     val ready by produceState(picture?.let(PictureCache::get), picture) {
         value = picture?.let { PictureCache.get(it) ?: withContext(Dispatchers.IO) { PictureCache.load(it) } }
     }
@@ -67,7 +67,7 @@ private val DEFAULT_ASPECT = checkNotNull(DeviceRegistry.SMART_BAND_10.screen).a
 
 /**
  * A face as a little band: its preview on the band's black glass inside a bezel, or, with no
- * preview, a plain tile in [swatch]. The current face gets a primary bezel.
+ * preview, a tile in [swatch] with a watch mark. The current face gets a primary bezel.
  */
 @Composable
 internal fun FaceThumb(
@@ -83,8 +83,10 @@ internal fun FaceThumb(
     val c = Omb.colors
     val image = rememberPicture(picture)
     val bezel = if (current) 3.dp else 2.dp
-    val outer = RoundedCornerShape(screenWidth * 0.45f)
-    val inner = RoundedCornerShape(screenWidth * 0.45f - bezel)
+    // The band's screen is a full pill, and face previews are masked to it; a tighter corner shows
+    // the preview's transparent corners as dark slivers.
+    val outer = RoundedCornerShape(percent = 50)
+    val inner = RoundedCornerShape(percent = 50)
     Box(
         modifier
             .size(screenWidth + bezel * 2, screenWidth / aspect + bezel * 2)
@@ -102,8 +104,17 @@ internal fun FaceThumb(
                 contentScale = ContentScale.Crop,
                 filterQuality = FilterQuality.Medium,
             )
+        } else {
+            NoPreviewMark(current, screenWidth * 0.44f)
         }
     }
+}
+
+/** The watch mark on a face tile that has no preview, in the tile's on-colour. */
+@Composable
+internal fun NoPreviewMark(current: Boolean, size: Dp) {
+    val c = Omb.colors
+    Icon(painterResource(R.drawable.ic_watch), null, Modifier.size(size), tint = (if (current) c.onPrimary else c.text).copy(alpha = 0.45f))
 }
 
 /** A band app's own icon (round on the band), or [fallback] when we have none. */

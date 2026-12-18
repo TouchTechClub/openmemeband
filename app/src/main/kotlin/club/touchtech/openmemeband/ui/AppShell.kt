@@ -69,9 +69,11 @@ import club.touchtech.openmemeband.ui.alerts.AppRulesScreen
 import club.touchtech.openmemeband.ui.alerts.FavouriteContactsScreen
 import club.touchtech.openmemeband.ui.alerts.QuickRepliesScreen
 import club.touchtech.openmemeband.ui.band.AlarmsScreen
+import club.touchtech.openmemeband.ui.band.AllFacesScreen
 import club.touchtech.openmemeband.ui.band.BandTab
 import club.touchtech.openmemeband.ui.band.FacesAppsScreen
 import club.touchtech.openmemeband.ui.band.QrCodesScreen
+import club.touchtech.openmemeband.ui.band.StoreScreen
 import club.touchtech.openmemeband.ui.band.TasksScreen
 import club.touchtech.openmemeband.ui.band.WorldClocksScreen
 import club.touchtech.openmemeband.ui.bandsettings.BandLayoutScreen
@@ -244,6 +246,21 @@ fun AppShell(startOnSetup: Boolean) {
             navigator.push(Route.QrCodes)
         }
     }
+    // A watch face file opened from another app: Faces & apps installs it.
+    val faceFile by SharedToApp.faceFile.collectAsState()
+    LaunchedEffect(faceFile, navigator.setupRoot) {
+        if (faceFile != null && !navigator.setupRoot && navigator.top != Route.FacesApps) {
+            navigator.select(Tab.BAND)
+            navigator.push(Route.FacesApps)
+        }
+    }
+    val storeLink by SharedToApp.storeLink.collectAsState()
+    LaunchedEffect(storeLink, navigator.setupRoot) {
+        if (storeLink != null && !navigator.setupRoot) {
+            navigator.select(Tab.BAND)
+            navigator.push(Route.Store(SharedToApp.consumeStoreLink() ?: "/"))
+        }
+    }
     val entry = navigator.top?.let { PushedEntry(navigator.stack.size, it) }
     val slide = remember { ScreenSlide(entry) }
     val chartFocus = remember { ChartFocus() }
@@ -375,6 +392,8 @@ private fun RouteScreen(route: Route) {
         Route.Tasks -> TasksScreen()
         Route.WorldClocks -> WorldClocksScreen()
         Route.FacesApps -> FacesAppsScreen()
+        Route.Faces -> AllFacesScreen()
+        is Route.Store -> StoreScreen(route.path)
         Route.Navigation -> NavigationScreen()
         Route.QrCodes -> QrCodesScreen()
         Route.DisplayLock -> DisplayLockScreen()

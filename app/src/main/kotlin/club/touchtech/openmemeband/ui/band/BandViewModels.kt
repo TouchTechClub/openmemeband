@@ -5,10 +5,12 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.annotation.StringRes
+import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.communityStore
 import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -17,7 +19,10 @@ import club.touchtech.openmemeband.features.AlarmBook
 import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.BundledApps
 import club.touchtech.openmemeband.features.City
+import club.touchtech.openmemeband.features.ConfirmInstall
+import club.touchtech.openmemeband.features.Downloads
 import club.touchtech.openmemeband.features.FileJob
+import club.touchtech.openmemeband.features.OutsideFile
 import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.TaskBook
 import club.touchtech.openmemeband.features.TaskDuplicates
@@ -32,6 +37,7 @@ import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.protocol.features.WorldClocks
 import club.touchtech.openmemeband.ui.nav.Route
 import java.time.ZoneId
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -338,6 +344,9 @@ class WorldClocksViewModel(application: Application) : BandScreenViewModel(appli
     }
 }
 
+/** A face or app from outside the store waiting for the user's OK. */
+class InstallConfirm(val file: OutsideFile, internal val answer: CompletableDeferred<Boolean>)
+
 /**
  * A picked file looks bigger than the room the band says it has left. The band decides in the end
  * (its storage figure isn't yet confirmed on hardware), so the user can still go ahead.
@@ -349,6 +358,9 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     val apps = hub.files.apps
     val job = hub.files.job
     val settings = hub.state
+
+    /** Whether the community face store is turned on, for its row's subtitle. */
+    val storeEnabled: StateFlow<Boolean> = application.communityStore.enabled
 
     /** Room left on the band; null when it hasn't answered on this connection (the line is hidden then). */
     val storage: StateFlow<StorageSpace?> = hub.storage.space
@@ -379,7 +391,7 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         val hint = _roomHint.value ?: return
         _roomHint.value = null
         LogBook.i("Installing anyway, past the free-space hint")
-        if (start(from, hint.name)) if (hint.app) hub.files.installApp(hint.uri) else hub.files.installFace(hint.uri)
+        if (start(from, hint.name)) if (hint.app) hub.files.installApp(hint.uri, askFirst) else hub.files.installFace(hint.uri, askFirst)
     }
 
     fun dismissRoomHint() {
@@ -396,6 +408,31 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     /** The name of the file being installed, for the progress card; kept only in memory. */
     private val _fileName = MutableStateFlow<String?>(null)
     val fileName: StateFlow<String?> = _fileName.asStateFlow()
+
+    /** A face or app from outside the store, waiting for the user's OK before it goes to the band. */
+    private val _confirm = MutableStateFlow<InstallConfirm?>(null)
+    val confirm: StateFlow<InstallConfirm?> = _confirm.asStateFlow()
+
+    private val askFirst: ConfirmInstall = { file ->
+        val answer = CompletableDeferred<Boolean>()
+        _confirm.value = InstallConfirm(file, answer)
+        try {
+            answer.await()
+        } finally {
+            _confirm.value = null
+        }
+    }
+
+    /** The user's answer to [confirm]: install anyway, or not. */
+    fun answerConfirm(install: Boolean) {
+        _confirm.value?.answer?.complete(install)
+    }
+
+    override fun onCleared() {
+        // Leaving the screen with the question open means no, so the install doesn't wait forever.
+        _confirm.value?.answer?.complete(false)
+        super.onCleared()
+    }
 
     /** Both lists, or null until each has been read on this connection. */
     val loaded: StateFlow<Boolean> = combine(faces, apps) { f, a -> f != null && a != null }
@@ -459,16 +496,29 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         }
     }
 
+    /** A face or app file opened from another app. */
+    fun installOpened(uri: Uri, from: Route) {
+        if (start(from, nameAndSize(uri).first)) hub.files.installFile(uri, askFirst)
+    }
+
     fun installFace(uri: Uri, from: Route) {
         val (name, size) = nameAndSize(uri)
         if (holdForRoom(uri, app = false, name, size, from)) return
-        if (start(from, name)) hub.files.installFace(uri)
+        if (start(from, name)) hub.files.installFace(uri, askFirst)
     }
 
     fun installApp(uri: Uri, from: Route) {
         val (name, size) = nameAndSize(uri)
         if (holdForRoom(uri, app = true, name, size, from)) return
-        if (start(from, name)) hub.files.installApp(uri)
+        if (start(from, name)) hub.files.installApp(uri, askFirst)
+    }
+
+    /** Downloads the face or app file at [url], an https link, and installs it. */
+    fun installFromLink(url: String, from: Route) {
+        val context = getApplication<Application>()
+        if (start(from, url.toUri().lastPathSegment)) {
+            hub.files.installDownload(askFirst) { progress -> Downloads.fetch(context, url, "link", sha256 = null, followRedirects = true, progress) }
+        }
     }
 
     fun setFace(face: WatchFace, from: Route) {

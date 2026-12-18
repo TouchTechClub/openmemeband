@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "name": "Widgets",
+  "description": "Tap areas, flex rows, arc and bar progress.",
+  "author": "Facekit tests",
+  "license": "CC0-1.0",
+  "tags": ["test"],
+  "version": "1.0.0",
+  "styles": [{ "name": "Default", "vars": {} }]
+}

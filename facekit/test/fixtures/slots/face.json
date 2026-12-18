@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "name": "Slots",
+  "description": "Two editable slots: a ring that shows steps, battery, heart rate or stress, and a line that shows the date, weather or calories.",
+  "author": "Facekit tests",
+  "license": "CC0-1.0",
+  "tags": ["test"],
+  "version": "1.0.0",
+  "styles": [{ "name": "Default", "vars": {} }]
+}

@@ -1,0 +1,8 @@
+{
+  "formatVersion": 1,
+  "name": "Lua face fixture",
+  "author": "Facekit tests",
+  "license": "CC0-1.0",
+  "version": "1.0.0",
+  "lua": { "mode": "face" }
+}
