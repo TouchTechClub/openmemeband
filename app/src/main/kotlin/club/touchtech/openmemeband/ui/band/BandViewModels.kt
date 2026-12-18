@@ -26,8 +26,12 @@ import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.BandAlarm
 import club.touchtech.openmemeband.protocol.features.BandApp
+import club.touchtech.openmemeband.protocol.features.BandFilesFormat
 import club.touchtech.openmemeband.protocol.features.BandNotification
 import club.touchtech.openmemeband.protocol.features.BandTask
+import club.touchtech.openmemeband.protocol.features.FaceEdit
+import club.touchtech.openmemeband.protocol.features.FaceEditChoices
+import club.touchtech.openmemeband.protocol.features.FaceFileMap
 import club.touchtech.openmemeband.protocol.features.StorageSpace
 import club.touchtech.openmemeband.protocol.features.TaskDraft
 import club.touchtech.openmemeband.protocol.features.WatchFace
@@ -456,12 +460,92 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     private val _jobFrom = MutableStateFlow<Route?>(null)
     val jobFrom: StateFlow<Route?> = _jobFrom.asStateFlow()
 
-    /** Notes who started a job and what file it's for, unless one is already running (that one keeps its card). */
-    private fun start(from: Route, name: String?): Boolean {
+    /** The current or last job is a face edit (its card says so). */
+    private val _jobIsEdit = MutableStateFlow(false)
+    val jobIsEdit: StateFlow<Boolean> = _jobIsEdit.asStateFlow()
+
+    /** Notes who started a job and what file (or face, for an edit) it's for, unless one is already running (that one keeps its card). */
+    private fun start(from: Route, name: String?, edit: Boolean = false): Boolean {
         if (job.value is FileJob.Working) return false
         _jobFrom.value = from
         _fileName.value = name
+        _jobIsEdit.value = edit
         return true
+    }
+
+    /** Face ID → what its file says can be edited, and each style's preview. */
+    val faceEditMaps: StateFlow<Map<String, FaceFileMap>> = hub.files.previews.edits.maps
+    val stylePreviews: StateFlow<Map<String, Map<Int, Picture>>> = hub.files.previews.edits.stylePreviews
+
+    private val editPrefs = application.getSharedPreferences(EDIT_PREFS, Context.MODE_PRIVATE)
+    private val _editIntroSeen = MutableStateFlow(editPrefs.getBoolean(K_EDIT_INTRO, false))
+
+    /** The one-time "editing is experimental" explanation was read. */
+    val editIntroSeen: StateFlow<Boolean> = _editIntroSeen.asStateFlow()
+
+    fun editIntroDone() {
+        editPrefs.edit().putBoolean(K_EDIT_INTRO, true).apply()
+        _editIntroSeen.value = true
+        LogBook.i("Face editing: experimental note read")
+    }
+
+    /** Faces whose edit options went to the log on this screen, so reopening the sheet doesn't repeat them. */
+    private val loggedChoices = mutableSetOf<String>()
+
+    /** Logs once what can be edited on a face and, when something is off, why. */
+    fun logEditChoices(choices: FaceEditChoices) {
+        val key = "${choices.face.id}/${choices.face.style}/${choices.face.styleColorIndex}/${choices.face.slots}"
+        if (!loggedChoices.add(key)) return
+        LogBook.i(
+            "Face edit options for ${choices.face.id}: ${choices.styles.size} styles, ${choices.colours.size} colours, ${choices.slots.size} slots" +
+                (if (choices.notes.isEmpty()) "" else "; off: " + choices.notes.joinToString("; ")),
+        )
+    }
+
+    /** The edit sheet for [face] opened: read the face from the band again. */
+    fun onEditOpen(face: WatchFace) = hub.files.onEditOpen(face.id)
+
+    /** Sends one change to [face], after the user tapped Send. */
+    fun editFace(face: WatchFace, edit: FaceEdit, name: String, from: Route) {
+        if (start(from, name, edit = true)) hub.files.editFace(face, edit)
+    }
+
+    /**
+     * Reads the edit map (and preview) from a face file the user picked for [face], without
+     * installing it. The file must carry the same face ID.
+     */
+    fun readFaceFile(face: WatchFace, uri: Uri) {
+        val context = getApplication<Application>()
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val data = context.contentResolver.openInputStream(uri)?.use { input ->
+                        val out = java.io.ByteArrayOutputStream()
+                        val buf = ByteArray(1 shl 16)
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            if (out.size() > BandFilesFormat.MAX_BYTES) return@runCatching R.string.fe_file_failed
+                        }
+                        out.toByteArray()
+                    } ?: return@runCatching R.string.fe_file_failed
+                    val id = BandFilesFormat.face(data)?.id
+                    LogBook.i("Face file picked for editing: ${data.size} bytes, ${if (id == face.id) "same face" else "another face or no ID"}")
+                    when {
+                        id != face.id -> R.string.fe_file_wrong
+                        else -> {
+                            hub.files.previews.saveFace(face.id, data)
+                            if (face.id in hub.files.previews.edits.maps.value) R.string.fe_file_read else R.string.fe_file_nothing
+                        }
+                    }
+                }.getOrElse {
+                    LogBook.w("Couldn't read a face file for editing", it)
+                    R.string.fe_file_failed
+                }
+            }
+            say(result)
+        }
     }
 
     /** Installs (or updates) one of the apps bundled in this APK, through the same path as a picked .rpk. */
@@ -533,4 +617,9 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
             name to size
         }
     }.getOrNull() ?: (null to null)
+
+    private companion object {
+        const val EDIT_PREFS = "face_edit"
+        const val K_EDIT_INTRO = "intro_seen"
+    }
 }

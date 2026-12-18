@@ -11,6 +11,9 @@ import club.touchtech.openmemeband.protocol.features.AppFile
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.BandFilesFormat
 import club.touchtech.openmemeband.protocol.features.DataUpload
+import club.touchtech.openmemeband.protocol.features.FaceEdit
+import club.touchtech.openmemeband.protocol.features.FaceEditChoices
+import club.touchtech.openmemeband.protocol.features.FaceEditResult
 import club.touchtech.openmemeband.protocol.features.FaceEvent
 import club.touchtech.openmemeband.protocol.features.FaceListPages
 import club.touchtech.openmemeband.protocol.features.Incoming
@@ -342,6 +345,100 @@ class BandFiles(
         "Face deleted"
     }
 
+    /**
+     * Sends one change to face [face] (4/11, spec §1.10), after the user tapped for it. Not yet
+     * confirmed on hardware, so it reads the face again first and checks [edit] against that fresh
+     * report and the face file's map ([FaceEditChoices]): the band only gets a style, colour or
+     * widget it already reported or listed for this face. Then it waits for the answer, reads the
+     * face once more and says what happened. Request, answer and the face before and after go to
+     * the log.
+     */
+    fun editFace(face: WatchFace, edit: FaceEdit) = job(text(R.string.fe_step_checking)) {
+        val map = previews.edits.maps.value[face.id] ?: throw Stop(text(R.string.fe_no_map))
+        val before = readFace(face.id) ?: throw Stop(text(R.string.fe_face_unread))
+        LogBook.i("Face before the edit: ${editState(before)}")
+        val choices = FaceEditChoices.of(before, map)
+        choices.problem(edit)?.let {
+            LogBook.w("Face edit not sent: $it (notes: ${choices.notes.joinToString("; ").ifEmpty { "none" }})")
+            throw Stop(text(R.string.fe_changed_on_band))
+        }
+        val bytes = choices.request(edit)
+        LogBook.i("Face edit request (4/11): ${choices.describe(edit)}")
+
+        _job.value = FileJob.Working(text(R.string.fe_step_sending))
+        val answer = request(bytes, "face edit request", EDIT_MS) { it as? Incoming.FaceEdited }
+        LogBook.i(
+            "Face edit answer: " + when (answer) {
+                null -> "none within ${EDIT_MS / 1000} s"
+                else -> "code ${FaceEditResult.name(answer.code)}, id " + when (answer.id) {
+                    null -> "not given"
+                    face.id -> "same"
+                    else -> "different"
+                }
+            },
+        )
+
+        _job.value = FileJob.Working(text(R.string.fe_step_reading))
+        val after = readFace(face.id)
+        LogBook.i("Face after the edit: ${after?.let(::editState) ?: "couldn't read it"}")
+        val applied = after?.let { applied(it, edit) }
+        if (after != null) LogBook.i("Face edit check: the face ${if (applied == true) "shows" else "doesn't show"} the change")
+        val code = answer?.code
+        when (code) {
+            FaceEditResult.SUCCESS -> if (applied == false) text(R.string.fe_done_unseen) else text(R.string.fe_done)
+            FaceEditResult.SUCCESS_LOW_STORAGE -> text(R.string.fe_done_low_storage)
+            FaceEditResult.FAILED_LOW_STORAGE -> throw Stop(text(R.string.fe_failed_low_storage))
+            FaceEditResult.INVALID_PARAM -> throw Stop(text(R.string.fe_failed_invalid))
+            FaceEditResult.FAILED -> throw Stop(text(R.string.fe_failed))
+            null -> when {
+                applied == true -> text(R.string.fe_done_no_answer)
+                answer == null -> throw Stop(text(R.string.fe_no_answer))
+                else -> throw Stop(text(R.string.fe_unclear))
+            }
+            else -> throw Stop(text(R.string.fe_failed_code, code))
+        }
+    }
+
+    /**
+     * The edit sheet for [id] opened: read that face again (4/14, or the list), so the sheet shows
+     * the band's latest style and slots. A read only, never repeated on its own.
+     */
+    fun onEditOpen(id: String) {
+        if (!connection.isReady || busy) return
+        scope.launch {
+            faceSync.withLock {
+                try {
+                    readFace(id)
+                } catch (_: Stop) {
+                    // Not connected any more.
+                }
+            }
+        }
+    }
+
+    /**
+     * The face as the band has it now: 4/14, or the whole list when 4/14 gets no answer. The list
+     * is updated with it. Null when the band has no such face or doesn't answer.
+     */
+    private suspend fun readFace(id: String): WatchFace? {
+        askFace(id)?.let { face ->
+            putFace(face)
+            return face
+        }
+        return refreshFaces()?.firstOrNull { it.id == id }
+    }
+
+    /** What the band reports about editing [face], for the log: style names and IDs only. */
+    private fun editState(face: WatchFace): String =
+        "face ${face.id}, current ${face.current}, canEdit ${face.canEdit}, style ${face.style?.let { "\"$it\"" } ?: "none"}, " +
+            "styleColorIndex ${face.styleColorIndex ?: "none"}, slots [" + face.slots.joinToString(", ") { "${it.slotId}=${it.widgetId}" + (it.posIndex?.let { p -> " @$p" } ?: "") } + "]"
+
+    private fun applied(face: WatchFace, edit: FaceEdit): Boolean = when (edit) {
+        is FaceEdit.Style -> face.style == edit.name
+        is FaceEdit.StyleColour -> face.styleColorIndex == edit.index
+        is FaceEdit.Slots -> edit.items.all { item -> face.slots.any { it.slotId == item.slotId && it.widgetId == item.widgetId } }
+    }
+
     fun uninstallApp(app: BandApp) = job("Removing app") {
         if (!app.canRemove) throw Stop("This app comes with the band and can't be removed")
         if (!connection.send(QuickApps.uninstall(app), "uninstall band app")) throw Stop("Not connected")
@@ -666,6 +763,9 @@ class BandFiles(
 
     private companion object {
         const val SHORT_MS = 8_000L
+
+        /** How long to wait for the band's answer to a face edit. */
+        const val EDIT_MS = 10_000L
 
         /** Unanswered 4/7 requests on one connection before it stops asking. */
         const val MAX_SILENT = 2

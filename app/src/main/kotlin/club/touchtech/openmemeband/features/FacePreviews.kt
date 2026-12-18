@@ -37,6 +37,9 @@ class FacePreviews(context: Context, scope: CoroutineScope) {
     /** Package → its icon PNG. */
     val apps: StateFlow<Map<String, Picture>> = _apps.asStateFlow()
 
+    /** What each face file says can be edited, read from the same files as the previews. */
+    val edits = FaceEditMaps(context, scope)
+
     init {
         scope.launch(Dispatchers.IO) {
             val faces = scan(faceDir) { isFaceId(it) }
@@ -47,11 +50,12 @@ class FacePreviews(context: Context, scope: CoroutineScope) {
     }
 
     /**
-     * Decodes the preview in [face] (a whole .bin) and saves it for [id]. Returns false when the file
-     * has no preview we can read. Call off the main thread.
+     * Decodes the preview in [face] (a whole .bin) and saves it for [id], with the file's edit map
+     * ([edits]). Returns false when the file has no preview we can read. Call off the main thread.
      */
     fun saveFace(id: String, face: ByteArray): Boolean {
         if (!isFaceId(id)) return false
+        edits.save(id, face)
         val image = FacePreview.decode(face)
         if (image == null) {
             LogBook.i("Face file has no preview we can read")
@@ -82,6 +86,7 @@ class FacePreviews(context: Context, scope: CoroutineScope) {
         if (!isFaceId(id)) return
         File(faceDir, "$id.png").delete()
         _faces.update { it - id }
+        edits.delete(id)
     }
 
     private inline fun write(dir: File, key: String, body: (java.io.OutputStream) -> Unit): File? = runCatching {

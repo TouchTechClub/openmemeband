@@ -97,6 +97,10 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val storage by vm.storage.collectAsStateWithLifecycle()
     val roomHint by vm.roomHint.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
+    val editMaps by vm.faceEditMaps.collectAsStateWithLifecycle()
+    val stylePreviews by vm.stylePreviews.collectAsStateWithLifecycle()
+    val editIntroSeen by vm.editIntroSeen.collectAsStateWithLifecycle()
+    val jobIsEdit by vm.jobIsEdit.collectAsStateWithLifecycle()
     val seen by androidx.compose.ui.platform.LocalContext.current.lastSeen.value.collectAsStateWithLifecycle()
     val lastBattery = (link as? club.touchtech.openmemeband.data.LinkState.Connected)?.battery?.levelPercent ?: seen.battery
     val setupState by setup.state.collectAsStateWithLifecycle()
@@ -104,6 +108,9 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val connect = rememberConnectAction(setup)
     var confirmFace by remember { mutableStateOf<WatchFace?>(null) }
     var confirmApp by remember { mutableStateOf<BandApp?>(null) }
+    // The face whose edit sheet is open, by ID, so the sheet follows the band's latest report for it.
+    var editId by rememberSaveable { mutableStateOf<String?>(null) }
+    val editing = editId?.let { id -> faces?.firstOrNull { it.id == id } }
     val working = job is FileJob.Working
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -141,9 +148,13 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
 
     val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.installFace(it, Route.FacesApps) } }
     val pickApp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.installApp(it, Route.FacesApps) } }
+    val pickEditFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val face = editing
+        if (uri != null && face != null) vm.readFaceFile(face, uri)
+    }
 
     PushedScreen(title = stringResource(R.string.band_row_faces), onBack = { navigator.back() }, state = list) {
-        if (job != FileJob.Idle && jobFrom == Route.FacesApps) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
+        if (job != FileJob.Idle && jobFrom == Route.FacesApps) item(key = "job") { JobCard(job, fileName, vm::clearResult, edit = jobIsEdit) }
         val f = faces
         val a = apps
         if (phase != ListPhase.READY || f == null || a == null) {
@@ -174,6 +185,11 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                 reserveDelete = anyRemovable,
                                 onUse = { vm.setFace(face, Route.FacesApps) },
                                 onDelete = { confirmFace = face },
+                                onEdit = if (face.canEdit) {
+                                    { editId = face.id }
+                                } else {
+                                    null
+                                },
                             )
                         }
                     }
@@ -283,6 +299,28 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         }
     }
 
+    // Each time a sheet opens: read that face again, so it shows what the band has now.
+    LaunchedEffect(editId) { editing?.let(vm::onEditOpen) }
+    editing?.let { face ->
+        val name = faceName(face)
+        FaceEditSheet(
+            face = face,
+            map = editMaps[face.id],
+            stylePreviews = stylePreviews[face.id].orEmpty(),
+            aspect = faceAspect(seen.model),
+            introSeen = editIntroSeen,
+            enabled = !working && link is club.touchtech.openmemeband.data.LinkState.Connected,
+            onIntroDone = vm::editIntroDone,
+            onPickFile = { pickEditFile.launch(arrayOf("*/*")) },
+            onChoices = vm::logEditChoices,
+            onSend = { edit ->
+                vm.editFace(face, edit, name, Route.FacesApps)
+                editId = null
+                scope.launch { list.animateScrollToItem(0) }
+            },
+            onDismiss = { editId = null },
+        )
+    }
     confirmFace?.let { face ->
         ConfirmDialog(
             question = stringResource(R.string.fa_delete_face_q, faceName(face)),
@@ -362,7 +400,7 @@ private fun ListHeading(title: String, count: String?) {
  * accessibility settings ask for), and the X clears it straight away.
  */
 @Composable
-internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
+internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit, edit: Boolean = false) {
     val c = Omb.colors
     val (bg, fg) = when (job) {
         is FileJob.Failed -> c.roseContainer to c.onRoseContainer
@@ -403,11 +441,19 @@ internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                val title = when (job) {
-                    is FileJob.Working -> fileName?.let { stringResource(R.string.band_installing_named, it) } ?: stringResource(R.string.band_installing)
-                    is FileJob.Done -> stringResource(R.string.band_install_done)
-                    is FileJob.Failed -> stringResource(R.string.band_install_failed)
-                    FileJob.Idle -> ""
+                val title = when {
+                    edit -> when (job) {
+                        is FileJob.Working -> fileName?.let { stringResource(R.string.fe_editing, it) } ?: stringResource(R.string.fe_editing_face)
+                        is FileJob.Done -> stringResource(R.string.fe_edited)
+                        is FileJob.Failed -> stringResource(R.string.fe_edit_failed)
+                        FileJob.Idle -> ""
+                    }
+                    else -> when (job) {
+                        is FileJob.Working -> fileName?.let { stringResource(R.string.band_installing_named, it) } ?: stringResource(R.string.band_installing)
+                        is FileJob.Done -> stringResource(R.string.band_install_done)
+                        is FileJob.Failed -> stringResource(R.string.band_install_failed)
+                        FileJob.Idle -> ""
+                    }
                 }
                 Text(title, style = Omb.text.rowTitle, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val sub = when (job) {
@@ -466,6 +512,7 @@ private fun FaceRow(
     reserveDelete: Boolean,
     onUse: () -> Unit,
     onDelete: () -> Unit,
+    onEdit: (() -> Unit)?,
 ) {
     val c = Omb.colors
     val swatch = faceSwatch(index, face.current)
@@ -493,6 +540,7 @@ private fun FaceRow(
             }
             if (sub != null) Text(sub, style = Omb.text.rowSub, color = c.textSecondary)
         }
+        if (onEdit != null) RowIconButton(R.drawable.ic_edit, stringResource(R.string.fe_edit_named, name), enabled, onEdit)
         if (face.current) {
             Row(
                 Modifier.height(32.dp).clip(CircleShape).background(c.primary).padding(horizontal = 12.dp),
@@ -604,7 +652,11 @@ private fun SuggestedAppRow(name: String, desc: String, icon: Picture?, @Drawabl
 }
 
 @Composable
-private fun TrashButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+private fun TrashButton(label: String, enabled: Boolean, onClick: () -> Unit) = RowIconButton(R.drawable.ic_delete_outline, label, enabled, onClick)
+
+/** A 44 dp round icon button at the end of a row. */
+@Composable
+private fun RowIconButton(@DrawableRes icon: Int, label: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .size(44.dp)
@@ -613,6 +665,6 @@ private fun TrashButton(label: String, enabled: Boolean, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.ic_delete_outline), null, Modifier.size(22.dp), tint = Omb.colors.text.copy(alpha = if (enabled) 1f else 0.4f))
+        Icon(painterResource(icon), null, Modifier.size(22.dp), tint = Omb.colors.text.copy(alpha = if (enabled) 1f else 0.4f))
     }
 }
