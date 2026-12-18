@@ -60,6 +60,7 @@ import club.touchtech.openmemeband.health.PhoneGps
 import club.touchtech.openmemeband.health.RouteExport
 import club.touchtech.openmemeband.health.SportCodes
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbShapes
@@ -265,9 +266,10 @@ private fun LiveCard(gps: PhoneGps.State) {
             }
         }
         val none = stringResource(R.string.workouts_none)
+        val system = LocalUnits.current.system
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Figure(gps.heartRate?.toString() ?: none, stringResource(R.string.workouts_live_bpm), Omb.text.figureL, c.onPrimary, Modifier.weight(1f))
-            Figure(gps.distanceM?.let { km(it, 2) } ?: none, stringResource(R.string.workouts_unit_km), Omb.text.figureL, c.onPrimary, Modifier.weight(1f))
+            Figure(gps.distanceM?.let { distance(it, system, 2) } ?: none, distanceUnit(system), Omb.text.figureL, c.onPrimary, Modifier.weight(1f))
             Figure(count(gps.fixes), stringResource(R.string.workouts_live_locations), Omb.text.figureL, c.onPrimary, Modifier.weight(1f))
         }
         if (gps.fixes == 0) Text(stringResource(R.string.workouts_live_waiting), style = Omb.text.rowSub, color = c.onPrimary)
@@ -280,7 +282,7 @@ private fun LiveCard(gps: PhoneGps.State) {
 @Composable
 private fun summaryLine(w: HealthStore.Workout): String = listOfNotNull(
     clock(w.seconds()),
-    w.shownDistance()?.let { stringResource(R.string.workouts_value_km, km(it)) },
+    w.shownDistance()?.let { distanceWithUnit(it) },
     w.kcal?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_value_kcal, count(it)) },
     w.avgHr?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_value_avg, it) },
 ).take(3).joinToString(" · ")
@@ -395,10 +397,11 @@ private fun ExpandedCard(
             }
         }
 
-        // Headline figures: time, km, kcal, avg bpm, in four equal columns.
+        val system = LocalUnits.current.system
+        // Headline figures: time, km/mi, kcal, avg bpm, in four equal columns.
         val figures = listOfNotNull(
             clock(w.seconds()) to stringResource(R.string.workouts_unit_time),
-            w.shownDistance()?.let { km(it) to stringResource(R.string.workouts_unit_km) },
+            w.shownDistance()?.let { distance(it, system) to distanceUnit(system) },
             w.kcal?.takeIf { it > 0 }?.let { count(it) to stringResource(R.string.workouts_unit_kcal) },
             w.avgHr?.takeIf { it > 0 }?.let { it.toString() to stringResource(R.string.workouts_unit_avg_bpm) },
         )

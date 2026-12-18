@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -118,7 +119,7 @@ private fun StepsTile(d: DayData, live: RealtimeStats?, isToday: Boolean, standi
                 Text(steps?.let(::formatInt) ?: "—", style = OmbType.figureXL, color = c.onMintContainer)
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                d.distanceM?.let { InfoChip(stringResource(R.string.today_km, formatKm(it)), R.drawable.ic_straighten, content = c.onMintContainer) }
+                d.distanceM?.let { InfoChip(formatDistance(it), R.drawable.ic_straighten, content = c.onMintContainer) }
                 standing?.let { InfoChip(stringResource(R.string.today_stood, it, standingTarget), R.drawable.ic_accessibility, content = c.onMintContainer) }
             }
         }
@@ -202,12 +203,13 @@ private fun StressTile(d: DayData, modifier: Modifier) {
         Text(value?.toString() ?: "—", style = OmbType.figureL, color = c.onSunContainer)
         Sparkline(d.stress, c.onSunContainer, stringResource(R.string.h_stress))
         Spacer(Modifier.weight(1f))
+        val locale = LocalConfiguration.current.locales[0]
         val min = d.stress.minOfOrNull { it.second }
         val max = d.stress.maxOfOrNull { it.second }
         val meta = when {
             value != null && min != null && max != null && min != max ->
-                stringResource(R.string.today_stress_range_meta, stressLevel(value).replaceFirstChar { it.titlecase() }, min, max)
-            value != null -> stressLevel(value).replaceFirstChar { it.titlecase() }
+                stringResource(R.string.today_stress_range_meta, stressLevel(value).replaceFirstChar { it.titlecase(locale) }, min, max)
+            value != null -> stressLevel(value).replaceFirstChar { it.titlecase(locale) }
             else -> stringResource(R.string.today_no_readings)
         }
         Text(meta, style = Omb.text.meta, color = c.onSunContainer)

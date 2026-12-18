@@ -69,6 +69,7 @@ import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.RowGroupScope
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.formatClockTime
 import club.touchtech.openmemeband.ui.components.nearbyPermissionSpec
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.Route
@@ -76,8 +77,6 @@ import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 // ------------------------------------------------------------------ Small helpers
 
@@ -114,8 +113,8 @@ internal fun bandConnected(): Boolean {
     return link is LinkState.Connected
 }
 
-internal fun formatDayTime(t: DayTime): String =
-    LocalTime.of(t.hour, t.minute).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+@Composable
+internal fun formatDayTime(t: DayTime): String = formatClockTime(LocalTime.of(t.hour, t.minute))
 
 // ------------------------------------------------------------------ Rows
 

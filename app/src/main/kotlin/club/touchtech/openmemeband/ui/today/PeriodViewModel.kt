@@ -66,7 +66,7 @@ enum class Period(val pages: Int) {
 
     companion object {
         /** The week starts on the phone's locale's first day, as the "This week" card does. */
-        fun firstDayOfWeek(): DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+        fun firstDayOfWeek(locale: Locale = Locale.getDefault()): DayOfWeek = WeekFields.of(locale).firstDayOfWeek
     }
 }
 

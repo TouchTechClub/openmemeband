@@ -34,6 +34,7 @@
     <string name="today_unit_steps">Steps a day</string>
     <string name="today_unit_standing">Hours with some standing</string>
     <string name="today_unit_distance">Kilometres</string>
+    <string name="today_unit_distance_mi">Miles</string>
     <string name="today_of_kcal">of %1$s kcal</string>
     <string name="today_of_hours">of %1$d h</string>
     <plurals name="today_of_sessions">
@@ -41,7 +42,8 @@
         <item quantity="other">of %d sessions</item>
     </plurals>
     <string name="today_of_steps">of %1$s steps</string>
-    <string name="today_of_km">of %1$d km</string>
+    <string name="today_of_km">of %1$s km</string>
+    <string name="today_of_mi">of %1$s mi</string>
     <string name="today_headline_no_goals">Pick up to three daily goals to fill this card.</string>
     <string name="today_headline_nothing_yet">Nothing counted yet today. Your band will fill this in.</string>
     <string name="today_headline_no_data">Nothing was recorded this day.</string>
@@ -66,6 +68,7 @@
         <item quantity="other">%d more hours of standing.</item>
     </plurals>
     <string name="today_left_distance">%1$s km to go.</string>
+    <string name="today_left_distance_mi">%1$s mi to go.</string>
 
     <!-- Tiles -->
     <string name="today_heart">Heart</string>
@@ -81,6 +84,7 @@
     <string name="today_stress_medium">medium</string>
     <string name="today_stress_high">high</string>
     <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
     <string name="today_stood">%1$d of %2$d h stood</string>
     <string name="today_no_sleep">No sleep recorded</string>
     <string name="today_sleep_meta">Score %1$d · %2$s–%3$s</string>
@@ -141,6 +145,7 @@
     <string name="today_nothing_recorded">nothing recorded</string>
     <string name="today_bpm_value">%1$d bpm</string>
     <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
     <string name="today_hr_settings">Measuring and alerts</string>
     <string name="today_settings_generic">Measuring and alerts on the band</string>
     <string name="today_hr_off">Off</string>
