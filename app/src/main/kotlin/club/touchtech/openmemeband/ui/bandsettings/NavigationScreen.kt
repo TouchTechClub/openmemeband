@@ -44,6 +44,7 @@ import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.MapsNavigation
 import club.touchtech.openmemeband.features.NotificationForwarder
 import club.touchtech.openmemeband.protocol.features.BandApp
+import club.touchtech.openmemeband.protocol.features.NavCue
 import club.touchtech.openmemeband.ui.alerts.Perm
 import club.touchtech.openmemeband.ui.alerts.PermissionSheets
 import club.touchtech.openmemeband.ui.alerts.rememberPermissionFlow
@@ -86,6 +87,8 @@ fun NavigationScreen() {
     val fileName by files.fileName.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
+    val capabilities by context.bandManager.connection.capabilities.collectAsStateWithLifecycle()
+    val canPreviewVibration = link is LinkState.Connected && capabilities?.vibrationPatterns == true
     val navigator = nav
     val perms = rememberPermissionFlow()
     val resume = rememberResumeTick()
@@ -147,6 +150,24 @@ fun NavigationScreen() {
                         enabled = s.navOn,
                     ) { on -> viewModel.update { it.copy(navAutoOpen = on) } }
                 }
+                row {
+                    SwitchListRow(
+                        stringResource(R.string.bandsettings_nav_vibration),
+                        stringResource(R.string.bandsettings_nav_vibration_sub),
+                        checked = s.navVibration,
+                        enabled = s.navOn,
+                    ) { on -> viewModel.update { it.copy(navVibration = on) } }
+                }
+            }
+        }
+        val needsVibUpdate = installed && !appsUnavailable && version != null && version < MapsNavigation.VIBRATION_APP_MIN_VERSION
+        if (s.navOn && s.navVibration) {
+            item {
+                VibrationPatternsCard(
+                    canPreview = canPreviewVibration,
+                    needsUpdate = needsVibUpdate,
+                    onPreview = { viewModel.previewNavVibration(it) },
+                )
             }
         }
         item { ShowsCard() }
@@ -310,6 +331,75 @@ private fun BandPreview() {
             Text(stringResource(R.string.bandsettings_nav_preview_street), style = Omb.text.meta.copy(lineHeight = 15.sp), color = c.inverseOnSurface, textAlign = TextAlign.Center)
             Spacer(Modifier.weight(1f))
             Text(stringResource(R.string.bandsettings_nav_preview_eta), style = Omb.text.meta, color = c.mintContainer)
+        }
+    }
+}
+
+@Composable
+private fun VibrationPatternsCard(canPreview: Boolean, needsUpdate: Boolean, onPreview: (NavCue) -> Unit) {
+    val c = Omb.colors
+    val rows = listOf(
+        Triple(NavCue.LEFT, R.string.bandsettings_nav_vib_left, R.string.bandsettings_nav_vib_left_rhythm),
+        Triple(NavCue.RIGHT, R.string.bandsettings_nav_vib_right, R.string.bandsettings_nav_vib_right_rhythm),
+        Triple(NavCue.UTURN, R.string.bandsettings_nav_vib_uturn, R.string.bandsettings_nav_vib_uturn_rhythm),
+        Triple(NavCue.STRAIGHT, R.string.bandsettings_nav_vib_straight, R.string.bandsettings_nav_vib_straight_rhythm),
+        Triple(NavCue.ARRIVAL, R.string.bandsettings_nav_vib_arrival, R.string.bandsettings_nav_vib_arrival_rhythm),
+    )
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(c.surfaceContainer).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(painterResource(R.drawable.ic_vibration), null, Modifier.size(18.dp), tint = c.primary)
+            Text(stringResource(R.string.bandsettings_nav_vib_legend), style = Omb.text.rowTitle, color = c.text)
+        }
+        rows.forEach { (cue, titleRes, rhythmRes) ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(c.surface)
+                    .then(if (canPreview) Modifier.clickable(role = Role.Button) { onPreview(cue) } else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(titleRes), style = Omb.text.rowTitle, color = c.text)
+                    Text(stringResource(rhythmRes), style = Omb.text.meta, color = c.textSecondary)
+                }
+                PulseBars(cue.durationsMs)
+                if (canPreview) {
+                    Icon(painterResource(R.drawable.ic_play_arrow), null, Modifier.size(16.dp), tint = c.textSecondary)
+                }
+            }
+        }
+        if (needsUpdate) {
+            Text(stringResource(R.string.bandsettings_nav_vib_update_note), style = Omb.text.meta, color = c.primary)
+        }
+        Text(
+            stringResource(if (canPreview) R.string.bandsettings_nav_vib_hint_test else R.string.bandsettings_nav_vib_hint),
+            style = Omb.text.meta,
+            color = c.textSecondary,
+        )
+    }
+}
+
+/** Visual dot/dash bars representing motor-on segments (index 0, 2, 4…) in [durationsMs]. */
+@Composable
+private fun PulseBars(durationsMs: List<Int>) {
+    val c = Omb.colors
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        durationsMs.forEachIndexed { index, ms ->
+            if (index % 2 == 0) {
+                Box(
+                    Modifier
+                        .width(if (ms > 200) 24.dp else 8.dp)
+                        .height(8.dp)
+                        .clip(CircleShape)
+                        .background(c.primary),
+                )
+            }
         }
     }
 }

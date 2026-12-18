@@ -1,8 +1,8 @@
 {
   "package": "club.touchtech.openmemeband.nav",
   "name": "Navigate",
-  "versionName": "0.8.0",
-  "versionCode": 13,
+  "versionName": "0.9.0",
+  "versionCode": 14,
   "minAPILevel": 1,
   "icon": "/common/icon-128.png",
   "deviceTypeList": ["watch"],
