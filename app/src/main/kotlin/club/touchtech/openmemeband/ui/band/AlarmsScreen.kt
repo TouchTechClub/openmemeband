@@ -1,8 +1,6 @@
 package club.touchtech.openmemeband.ui.band
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,38 +15,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.placeCursorAtEnd
-import androidx.compose.foundation.text.input.selectAll
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -58,9 +43,9 @@ import club.touchtech.openmemeband.protocol.features.BandAlarm
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.OmbSwitch
+import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.SectionTitle
-import club.touchtech.openmemeband.ui.components.Segmented
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -74,6 +59,7 @@ fun AlarmsScreen(vm: AlarmsViewModel = viewModel(), setup: SetupViewModel = view
     val (phase, retry) = rememberListPhase(link, setupState.isReady, book != null)
     val connect = rememberConnectAction(setup)
     var editing by remember { mutableStateOf<BandAlarm?>(null) }
+    var pickingNewTime by remember { mutableStateOf(false) }
     CollectBandMessages(vm.messages)
 
     val current = book
@@ -106,28 +92,47 @@ fun AlarmsScreen(vm: AlarmsViewModel = viewModel(), setup: SetupViewModel = view
             ExtendedFab(
                 stringResource(R.string.band_new_alarm),
                 R.drawable.ic_add,
-                onClick = { if (full) vm.full(max) else editing = BandAlarm(null, 7, 0, AlarmRepeat.ONCE, 0, enabled = true, smart = false) },
+                onClick = { if (full) vm.full(max) else pickingNewTime = true },
                 modifier = Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.navigationBars).padding(end = 16.dp, bottom = 24.dp),
                 dimmed = full,
             )
         }
     }
 
-    editing?.let { alarm ->
-        AlarmEditorSheet(
-            alarm = alarm,
-            onSave = {
-                if (alarm.id == null || it != alarm) vm.save(it)
-                editing = null
+    // A new alarm starts with the time picker; the sheet with repeat and smart wake follows.
+    if (pickingNewTime) {
+        OmbTimePickerDialog(
+            hour = NEW_ALARM_HOUR,
+            minute = 0,
+            onPick = { h, m ->
+                pickingNewTime = false
+                editing = BandAlarm(null, h, m, AlarmRepeat.ONCE, 0, enabled = true, smart = false)
             },
-            onDelete = {
-                vm.delete(alarm)
-                editing = null
-            },
-            onDismiss = { editing = null },
+            onDismiss = { pickingNewTime = false },
         )
     }
+
+    editing?.let { alarm ->
+        // Keyed by the alarm, so the sheet always starts from the alarm that was tapped.
+        key(alarm) {
+            AlarmEditorSheet(
+                alarm = alarm,
+                onSave = {
+                    vm.save(it)
+                    editing = null
+                },
+                onDelete = {
+                    vm.delete(alarm)
+                    editing = null
+                },
+                onDismiss = { editing = null },
+            )
+        }
+    }
 }
+
+/** The hour the time picker opens on for a new alarm. */
+private const val NEW_ALARM_HOUR = 7
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -163,16 +168,21 @@ private fun AlarmCard(alarm: BandAlarm, onEdit: () -> Unit, onToggle: (Boolean) 
 
 // ------------------------------------------------------------------ Editor
 
+/**
+ * The alarm editor. Its fields start from [alarm] as the band has it; the time is changed with the
+ * system-style time picker. An existing alarm can only be saved once something differs from it.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AlarmEditorSheet(alarm: BandAlarm, onSave: (BandAlarm) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
     val is24 = is24Hour()
     val loc = locale()
-    var hour by remember { mutableIntStateOf(alarm.hour.coerceIn(0, 23)) }
-    var minute by remember { mutableIntStateOf(alarm.minute.coerceIn(0, 59)) }
-    var repeat by remember { mutableStateOf(alarm.repeat) }
-    var mask by remember { mutableIntStateOf(alarm.dayMask()) }
-    var smart by remember { mutableStateOf(alarm.smart) }
+    var hour by remember(alarm) { mutableIntStateOf(alarm.hour.coerceIn(0, 23)) }
+    var minute by remember(alarm) { mutableIntStateOf(alarm.minute.coerceIn(0, 59)) }
+    var repeat by remember(alarm) { mutableStateOf(alarm.repeat) }
+    var mask by remember(alarm) { mutableIntStateOf(alarm.dayMask()) }
+    var smart by remember(alarm) { mutableStateOf(alarm.smart) }
+    var pickingTime by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     fun pick(mode: AlarmRepeat) {
@@ -195,25 +205,53 @@ private fun AlarmEditorSheet(alarm: BandAlarm, onSave: (BandAlarm) -> Unit, onDe
         }
     }
 
+    // The alarm as the sheet has it now. Saving switches it on, as setting an alarm does.
+    val draft = alarm.copy(
+        hour = hour,
+        minute = minute,
+        repeat = repeat,
+        rawRepeat = alarm.rawRepeat, // only used for OTHER
+        days = when (repeat) {
+            AlarmRepeat.OTHER -> alarm.days
+            AlarmRepeat.CUSTOM -> mask
+            else -> 0
+        },
+        smart = smart,
+        enabled = true,
+    )
+    // What the band has, in the same form: a custom alarm's days masked the way the sheet shows them.
+    val asSaved = alarm.copy(
+        hour = alarm.hour.coerceIn(0, 23),
+        minute = alarm.minute.coerceIn(0, 59),
+        days = when (alarm.repeat) {
+            AlarmRepeat.OTHER -> alarm.days
+            AlarmRepeat.CUSTOM -> alarm.dayMask()
+            else -> 0
+        },
+        enabled = true,
+    )
+    val changed = alarm.id == null || draft != asSaved
+    val valid = repeat != AlarmRepeat.CUSTOM || mask != 0
+
     OmbSheet(onDismiss) {
         Text(stringResource(if (alarm.id == null) R.string.alarms_new else R.string.alarms_edit), style = BandType.sheetTitle, color = Omb.colors.text)
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val shownHour = if (is24) hour else (hour % 12).let { if (it == 0) 12 else it }
-                TimeBox(
-                    value = shownHour,
-                    range = if (is24) 0..23 else 1..12,
-                    label = stringResource(R.string.band_hour),
-                    onValue = { h -> hour = if (is24) h else (h % 12) + if (hour >= 12) 12 else 0 },
-                )
-                Text(":", style = BandType.editorTime.copy(fontSize = BandType.editorTime.fontSize * 0.875f), color = Omb.colors.text)
-                TimeBox(value = minute, range = 0..59, label = stringResource(R.string.band_minute), onValue = { minute = it })
+        val clock = clockText(hour, minute, is24, loc)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(Omb.colors.surfaceContainer)
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.set_pick_time)) { pickingTime = true }
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                Text(clock.time, style = BandType.editorTime, color = Omb.colors.text, maxLines = 1)
+                if (clock.amPm != null) {
+                    Text(" " + clock.amPm, style = Omb.text.figureM, color = Omb.colors.text, maxLines = 1, modifier = Modifier.padding(bottom = 14.dp))
+                }
             }
-            if (!is24) {
-                val am = clockText(9, 0, false, loc).amPm ?: "AM"
-                val pm = clockText(21, 0, false, loc).amPm ?: "PM"
-                Segmented(listOf(false to am, true to pm), hour >= 12, { pmOn -> hour = hour % 12 + if (pmOn) 12 else 0 })
-            }
+            Icon(painterResource(R.drawable.ic_edit), null, Modifier.size(22.dp), tint = Omb.colors.primary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTitle(stringResource(R.string.band_repeat), Modifier.padding(top = 0.dp))
@@ -245,24 +283,22 @@ private fun AlarmEditorSheet(alarm: BandAlarm, onSave: (BandAlarm) -> Unit, onDe
         SheetActions(
             onDelete = if (alarm.id != null) ({ confirmDelete = true }) else null,
             onCancel = onDismiss,
-            saveEnabled = repeat != AlarmRepeat.CUSTOM || mask != 0,
-            onSave = {
-                onSave(
-                    alarm.copy(
-                        hour = hour,
-                        minute = minute,
-                        repeat = repeat,
-                        rawRepeat = alarm.rawRepeat, // only used for OTHER
-                        days = when (repeat) {
-                            AlarmRepeat.OTHER -> alarm.days
-                            AlarmRepeat.CUSTOM -> mask
-                            else -> 0
-                        },
-                        smart = smart,
-                        enabled = true,
-                    ),
-                )
+            saveEnabled = valid && changed,
+            onSave = { onSave(draft) },
+        )
+    }
+
+    if (pickingTime) {
+        OmbTimePickerDialog(
+            hour = hour,
+            minute = minute,
+            onPick = { h, m ->
+                hour = h
+                minute = m
+                pickingTime = false
             },
+            onDismiss = { pickingTime = false },
+            is24Hour = is24,
         )
     }
 
@@ -275,54 +311,6 @@ private fun AlarmEditorSheet(alarm: BandAlarm, onSave: (BandAlarm) -> Unit, onDe
                 onDelete()
             },
             onDismiss = { confirmDelete = false },
-        )
-    }
-}
-
-/** A 128×104 hour or minute box you type into; outlined in primary while focused. */
-@Composable
-internal fun TimeBox(value: Int, range: IntRange, label: String, onValue: (Int) -> Unit) {
-    val c = Omb.colors
-    var focused by remember { mutableStateOf(false) }
-    val field = remember { TextFieldState("%02d".format(value)) }
-    val current by rememberUpdatedState(value)
-    val report by rememberUpdatedState(onValue)
-    // Shown as two digits again whenever the value changes, typed or from outside.
-    LaunchedEffect(value) { field.setTextAndPlaceCursorAtEnd("%02d".format(value)) }
-    LaunchedEffect(field) {
-        snapshotFlow { field.text.toString() }.collect { typed ->
-            typed.toIntOrNull()?.takeIf { it in range && it != current }?.let(report)
-        }
-    }
-    val shape = RoundedCornerShape(20.dp)
-    Box(
-        Modifier
-            .width(128.dp)
-            .height(104.dp)
-            .clip(shape)
-            .background(if (focused) c.primaryContainer else c.surfaceContainer)
-            .then(if (focused) Modifier.border(BorderStroke(2.dp, c.primary), shape) else Modifier),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicTextField(
-            state = field,
-            // Digits only, the last two typed, cursor kept at the end.
-            inputTransformation = {
-                val digits = asCharSequence().filter(Char::isDigit).takeLast(2).toString()
-                if (digits != asCharSequence().toString()) replace(0, length, digits)
-                placeCursorAtEnd()
-            },
-            lineLimits = TextFieldLineLimits.SingleLine,
-            textStyle = BandType.editorTime.copy(color = if (focused) c.onPrimaryContainer else c.text, textAlign = TextAlign.Center),
-            cursorBrush = SolidColor(c.primary),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Next),
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = label }
-                .onFocusChanged {
-                    focused = it.isFocused
-                    if (it.isFocused) field.edit { selectAll() } else field.setTextAndPlaceCursorAtEnd("%02d".format(value))
-                },
         )
     }
 }

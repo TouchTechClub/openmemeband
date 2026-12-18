@@ -83,14 +83,38 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
         groupSleeps(all, zone)
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Loaded days by the day as it was grouped, so a day already seen (or read ahead) shows at once. */
+    private val dayCache = object : LinkedHashMap<SleepDays.Day<HealthStore.Sleep>, LoadedSleepDay>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<SleepDays.Day<HealthStore.Sleep>, LoadedSleepDay>?) = size > CACHE
+    }
+
+    private var dayCacheVersion = 0L
+
+    /** [day] with its details, if it has been loaded since the store last changed. */
+    fun cachedDay(day: SleepDays.Day<HealthStore.Sleep>): LoadedSleepDay? = synchronized(dayCache) {
+        val version = store.changes.value
+        if (version != dayCacheVersion) {
+            dayCache.clear()
+            dayCacheVersion = version
+        }
+        dayCache[day]
+    }
+
+    /** Counts up whenever the store changes; a day's details are read again when it does. */
+    val version: StateFlow<Long> get() = store.changes
+
     /** Loads stages, HRV and score for one sleep day off the main thread. */
-    suspend fun loadDay(day: SleepDays.Day<HealthStore.Sleep>): LoadedSleepDay = withContext(Dispatchers.IO) {
+    suspend fun loadDay(day: SleepDays.Day<HealthStore.Sleep>): LoadedSleepDay = cachedDay(day) ?: withContext(Dispatchers.IO) {
+        val version = store.changes.value
         val mainStages = store.stages(day.main.start)
         val mainHrv = if (day.main.nap) null else store.hrvFor(day.main.start, day.main.end)
         val mainNight = SleepNight(day.main, mainStages, mainHrv)
         val score = SleepScores.of(store, day.main, mainStages)
         val extras = day.extras.map { s -> SleepNight(s, store.stages(s.start), null) }
-        LoadedSleepDay(day.date, mainNight, score, extras)
+        LoadedSleepDay(day.date, mainNight, score, extras).also {
+            // Kept only if nothing was synced while it was being read; otherwise it may already be old.
+            synchronized(dayCache) { if (version == dayCacheVersion && version == store.changes.value) dayCache[day] = it }
+        }
     }
 
     fun cachedPeriod(period: Period, start: LocalDate): SleepPeriodData? =

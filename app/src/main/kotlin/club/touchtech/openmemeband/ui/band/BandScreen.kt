@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -61,7 +61,6 @@ import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.StatusBanner
-import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.TabScreen
 import club.touchtech.openmemeband.ui.components.Tone
 import club.touchtech.openmemeband.ui.components.corners
@@ -84,7 +83,7 @@ internal sealed interface CardMode {
     /** The user turned the connection off. */
     data object Stopped : CardMode
 
-    /** Connecting or between attempts; the connection banner above says how it's going. */
+    /** Connecting or between attempts; the connection banner under the card says how it's going. */
     data object Busy : CardMode
 
     /** Something failed; the card explains it and offers the fix. */
@@ -150,16 +149,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
     val fix = rememberFixAction(setup, connect)
 
     TabScreen {
-        item {
-            TabHeader(stringResource(R.string.tab_band)) {
-                Box(
-                    Modifier.size(44.dp).clip(CircleShape).background(Omb.colors.surfaceContainer).clickable(role = Role.Button) { navigator.push(Route.Settings) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.band_settings), Modifier.size(22.dp), tint = Omb.colors.text)
-                }
-            }
-        }
         if (ringing) {
             item {
                 StatusBanner(
@@ -172,9 +161,7 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 )
             }
         }
-        if (mode == CardMode.NotSetUp || mode == CardMode.Busy) {
-            item { ConnectionBanner(onOpenDetails = { showErrors = true }, vm = setup) }
-        }
+        // The band itself leads the tab; Settings and Find band live on its card.
         item {
             DeviceCard(
                 mode = mode,
@@ -182,6 +169,9 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 lastSeen = lastSeen,
                 wearing = wearing,
                 now = now,
+                finding = finding,
+                onSettings = { navigator.push(Route.Settings) },
+                onFind = { vm.findBand(!finding) },
                 onRefresh = setup::refreshBattery,
                 onDisconnect = setup::disconnect,
                 onConnect = connect,
@@ -189,11 +179,8 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 onWhy = { showErrors = true },
             )
         }
-        item {
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FindBandTile(connected, finding, Modifier.weight(1f).fillMaxHeight()) { vm.findBand(!finding) }
-                TestAlertTile(connected, Modifier.weight(1f).fillMaxHeight(), vm::sendTestAlert)
-            }
+        if (mode == CardMode.NotSetUp || mode == CardMode.Busy) {
+            item { ConnectionBanner(onOpenDetails = { showErrors = true }, vm = setup) }
         }
         item {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -279,6 +266,9 @@ private fun DeviceCard(
     lastSeen: LastSeen,
     wearing: Int?,
     now: ZonedDateTime,
+    finding: Boolean,
+    onSettings: () -> Unit,
+    onFind: () -> Unit,
     onRefresh: () -> Unit,
     onDisconnect: () -> Unit,
     onConnect: () -> Unit,
@@ -296,35 +286,63 @@ private fun DeviceCard(
         Modifier.fillMaxWidth().clip(OmbShapes.hero).background(c.primaryContainer).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            BandRender(if (mode == CardMode.Connected) clockText(now.hour, now.minute, is24Hour(), locale()).time else "– –")
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatusChip(mode, state)
-                Text(name, style = Omb.text.cardTitle.copy(fontSize = 20.sp, lineHeight = 1.2.em), color = c.onPrimaryContainer)
-                if (battery != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.width(64.dp).height(12.dp).clip(CircleShape).background(c.surface)) {
-                            Box(Modifier.fillMaxWidth(battery.coerceIn(0, 100) / 100f).fillMaxHeight().clip(CircleShape).background(c.primary))
+        Box {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                BandRender(if (mode == CardMode.Connected) clockText(now.hour, now.minute, is24Hour(), locale()).time else "– –")
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // The chip's line stays clear of the Settings button in the corner.
+                    Box(Modifier.padding(end = 40.dp)) { StatusChip(mode, state) }
+                    Text(name, style = Omb.text.cardTitle.copy(fontSize = 20.sp, lineHeight = 1.2.em), color = c.onPrimaryContainer)
+                    // Connected with no reading yet, the line is still there to ask for one.
+                    if (battery != null || link != null) {
+                        val refreshLabel = stringResource(R.string.conn_refresh)
+                        Row(
+                            // While connected, the battery line is also how you ask the band for a fresh reading.
+                            Modifier
+                                .clip(CircleShape)
+                                .then(if (link != null) Modifier.clickable(role = Role.Button, onClickLabel = refreshLabel, onClick = onRefresh) else Modifier)
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(Modifier.width(64.dp).height(12.dp).clip(CircleShape).background(c.surface)) {
+                                if (battery != null) Box(Modifier.fillMaxWidth(battery.coerceIn(0, 100) / 100f).fillMaxHeight().clip(CircleShape).background(c.primary))
+                            }
+                            val ago = if (link == null) lastSeen.batteryAt?.let { at ->
+                                DateUtils.getRelativeTimeSpanString(at, now.toInstant().toEpochMilli(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
+                            } else null
+                            Text(
+                                (battery?.let { stringResource(R.string.conn_battery_value, it) } ?: "– –") + (ago?.let { " · $it" } ?: ""),
+                                style = Omb.text.figureS.copy(fontSize = 15.sp, letterSpacing = 0.sp),
+                                color = c.onPrimaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (charging) Icon(painterResource(R.drawable.ic_bolt), stringResource(R.string.band_charging), Modifier.size(16.dp), tint = c.onPrimaryContainer)
+                            if (link != null) Icon(painterResource(R.drawable.ic_refresh), null, Modifier.size(16.dp), tint = c.onPrimaryContainer.copy(alpha = 0.7f))
                         }
-                        val ago = if (link == null) lastSeen.batteryAt?.let { at ->
-                            DateUtils.getRelativeTimeSpanString(at, now.toInstant().toEpochMilli(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
-                        } else null
-                        Text(
-                            stringResource(R.string.conn_battery_value, battery) + (ago?.let { " · $it" } ?: ""),
-                            style = Omb.text.figureS.copy(fontSize = 15.sp, letterSpacing = 0.sp),
-                            color = c.onPrimaryContainer,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (charging) Icon(painterResource(R.drawable.ic_bolt), stringResource(R.string.band_charging), Modifier.size(16.dp), tint = c.onPrimaryContainer)
                     }
+                    val meta = listOfNotNull(
+                        (info?.firmware ?: lastSeen.firmware)?.let { stringResource(R.string.band_firmware, it) },
+                        info?.serialNumber?.let(::serialTail) ?: lastSeen.serialTail,
+                        wearing?.let { stringResource(wornAs(it)) },
+                    )
+                    if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = Omb.text.meta, color = c.onPrimaryContainer)
                 }
-                val meta = listOfNotNull(
-                    (info?.firmware ?: lastSeen.firmware)?.let { stringResource(R.string.band_firmware, it) },
-                    info?.serialNumber?.let(::serialTail) ?: lastSeen.serialTail,
-                    wearing?.let { stringResource(wornAs(it)) },
-                )
-                if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = Omb.text.meta, color = c.onPrimaryContainer)
+            }
+            // App settings, tucked into the card's top corner.
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 8.dp, y = (-8).dp)
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(c.surface.copy(alpha = 0.6f))
+                    .clickable(role = Role.Button, onClick = onSettings),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.band_settings), Modifier.size(22.dp), tint = c.onPrimaryContainer)
             }
         }
         val note = when (mode) {
@@ -335,10 +353,10 @@ private fun DeviceCard(
         if (note != null) Text(note, style = Omb.text.rowSub, color = c.onPrimaryContainer)
         when (mode) {
             CardMode.Connected -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val dark = c.isDark
+                // Find band buzzes it until this is tapped again.
                 DeviceButton(
-                    stringResource(R.string.conn_refresh), R.drawable.ic_refresh, onRefresh, Modifier.weight(1f),
-                    container = if (dark) c.onPrimaryContainer else c.surface, content = if (dark) c.primaryContainer else c.onPrimaryContainer,
+                    stringResource(if (finding) R.string.band_find_stop else R.string.feat_find_band), R.drawable.ic_vibration, onFind, Modifier.weight(1f),
+                    container = c.primary, content = c.onPrimary,
                 )
                 DeviceButton(stringResource(R.string.conn_disconnect), R.drawable.ic_link_off, onDisconnect, Modifier.weight(1f), outlined = true)
             }
@@ -431,61 +449,6 @@ internal fun wornAs(mode: Int): Int = when (mode) {
 }
 
 // ------------------------------------------------------------------ Quick actions
-
-@Composable
-private fun FindBandTile(connected: Boolean, finding: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val c = Omb.colors
-    Column(
-        modifier
-            .alpha(if (connected) 1f else 0.4f)
-            .clip(corners(28.dp, 28.dp, 56.dp, 28.dp))
-            .background(c.primary)
-            .clickable(enabled = connected, role = Role.Button, onClick = onClick)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(c.onPrimary.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_vibration), null, Modifier.size(22.dp), tint = c.onPrimary)
-        }
-        Column(Modifier.weight(1f, fill = false)) {
-            Text(stringResource(if (finding) R.string.band_find_stop else R.string.feat_find_band), style = Omb.text.cardTitle, color = c.onPrimary)
-            Text(
-                stringResource(
-                    when {
-                        !connected -> R.string.band_connect_first
-                        finding -> R.string.band_find_buzzing
-                        else -> R.string.band_find_sub
-                    },
-                ),
-                style = Omb.text.meta,
-                color = c.onPrimary,
-            )
-        }
-    }
-}
-
-@Composable
-private fun TestAlertTile(connected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val c = Omb.colors
-    Column(
-        modifier
-            .alpha(if (connected) 1f else 0.5f)
-            .clip(corners(28.dp, 28.dp, 28.dp, 56.dp))
-            .background(c.surfaceContainer)
-            .clickable(enabled = connected, role = Role.Button, onClick = onClick)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(c.primaryContainer), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_notifications_active), null, Modifier.size(22.dp), tint = c.onPrimaryContainer)
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Text(stringResource(R.string.band_test_alert), style = Omb.text.cardTitle, color = c.text)
-            Text(stringResource(if (connected) R.string.band_test_alert_sub else R.string.band_connect_first), style = Omb.text.meta, color = c.textSecondary)
-        }
-    }
-}
 
 @Composable
 private fun AlarmsTile(book: club.touchtech.openmemeband.features.AlarmBook?, connected: Boolean, modifier: Modifier, onClick: () -> Unit) {

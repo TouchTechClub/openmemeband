@@ -23,16 +23,13 @@ import club.touchtech.openmemeband.features.TaskBook
 import club.touchtech.openmemeband.features.TaskDuplicates
 import club.touchtech.openmemeband.features.WorldCities
 import club.touchtech.openmemeband.lastSeen
-import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.BandAlarm
 import club.touchtech.openmemeband.protocol.features.BandApp
-import club.touchtech.openmemeband.protocol.features.BandNotification
 import club.touchtech.openmemeband.protocol.features.BandTask
 import club.touchtech.openmemeband.protocol.features.TaskDraft
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.protocol.features.WorldClocks
 import club.touchtech.openmemeband.ui.nav.Route
-import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -173,24 +170,6 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
 
     fun stopRinging() = hub.find.stopRinging(tellBand = true)
 
-    fun sendTestAlert() {
-        val app = getApplication<Application>()
-        val ok = manager.connection.send(
-            Alerts.notify(
-                BandNotification(
-                    id = TEST_ID,
-                    packageName = app.packageName,
-                    appName = app.getString(R.string.app_name),
-                    title = app.getString(R.string.band_test_title),
-                    body = app.getString(R.string.band_test_body),
-                    postedAt = LocalDateTime.now(),
-                ),
-            ),
-            "test notification",
-        )
-        say(if (ok) R.string.band_test_sent else R.string.band_not_connected)
-    }
-
     /**
      * Erases the band and its pairing. The saved key stops working
      * once the band is erased, so the background connection is switched off and the key cleared.
@@ -208,7 +187,6 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     }
 
     private companion object {
-        const val TEST_ID = 1
         const val ERASE_SETTLE_MS = 2_000L
     }
 }

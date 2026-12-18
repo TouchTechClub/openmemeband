@@ -240,4 +240,8 @@
     <string name="h_data_reparse">Re-read files</string>
     <string name="h_data_share">Share files</string>
     <string name="notif_workout_gps">Sharing location with your band\'s workout</string>
+    <!-- Chart accessibility actions (TalkBack): step through a chart's values, open the one read out -->
+    <string name="chart_next_value">Next value</string>
+    <string name="chart_previous_value">Previous value</string>
+    <string name="chart_open_value">Open</string>
 </resources>

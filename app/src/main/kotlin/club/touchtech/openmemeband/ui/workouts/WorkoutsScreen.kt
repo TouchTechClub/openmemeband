@@ -1,6 +1,17 @@
 package club.touchtech.openmemeband.ui.workouts
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColor
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +70,7 @@ import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.TabScreen
+import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
@@ -112,18 +124,18 @@ fun WorkoutsTab(health: HealthViewModel = viewModel(), vm: WorkoutsViewModel = v
             all.isEmpty() -> item(key = "empty") { EmptyCard() }
             else -> shown.forEachIndexed { i, w ->
                 item(key = w.start) {
+                    val isOpen = w.start == open
                     val previousIsRow = i > 0 && shown[i - 1].start != open
-                    if (w.start == open) {
-                        ExpandedCard(
-                            w = w,
-                            vm = vm,
-                            onCollapse = { openKey = NONE },
-                            onOpen = { n.push(Route.Workout(w.start)) },
-                            onShare = health::shareRoute,
-                        )
-                    } else {
-                        WorkoutRow(w, if (previousIsRow) Modifier.pullUp(4.dp) else Modifier) { openKey = w.start }
-                    }
+                    WorkoutCard(
+                        w = w,
+                        open = isOpen,
+                        tight = !isOpen && previousIsRow,
+                        vm = vm,
+                        onExpand = { openKey = w.start },
+                        onCollapse = { openKey = NONE },
+                        onOpen = { n.push(Route.Workout(w.start)) },
+                        onShare = health::shareRoute,
+                    )
                 }
             }
         }
@@ -273,16 +285,54 @@ private fun summaryLine(w: HealthStore.Workout): String = listOfNotNull(
     w.avgHr?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_value_avg, it) },
 ).take(3).joinToString(" · ")
 
+/**
+ * One workout in the list: a row that opens into the full card and folds back, both ways animated.
+ * [tight] pulls a row up to the row above it (the designs' 8 dp between rows).
+ */
 @Composable
-private fun WorkoutRow(w: HealthStore.Workout, modifier: Modifier, onClick: () -> Unit) {
+private fun WorkoutCard(
+    w: HealthStore.Workout,
+    open: Boolean,
+    tight: Boolean,
+    vm: WorkoutsViewModel,
+    onExpand: () -> Unit,
+    onCollapse: () -> Unit,
+    onOpen: () -> Unit,
+    onShare: (Long, RouteExport.Format) -> Unit,
+) {
+    val c = Omb.colors
+    val transition = updateTransition(open, label = "workout")
+    val corner by transition.animateDp(transitionSpec = { tween(FOLD_MS) }, label = "corner") { if (it) 32.dp else 20.dp }
+    val container by transition.animateColor(transitionSpec = { tween(FOLD_MS) }, label = "container") { if (it) c.sunContainer else c.surfaceContainer }
+    val pull by animateDpAsState(if (tight) 4.dp else 0.dp, tween(FOLD_MS), label = "pull")
+    Box(Modifier.pullUp(pull).fillMaxWidth().clip(RoundedCornerShape(corner)).background(container)) {
+        transition.AnimatedContent(
+            transitionSpec = {
+                // The card grows or shrinks to the new content while the old fades out and the new fades in.
+                (fadeIn(tween(FOLD_MS - FADE_OUT_MS, delayMillis = FADE_OUT_MS)) togetherWith fadeOut(tween(FADE_OUT_MS)))
+                    .using(SizeTransform(clip = false) { _, _ -> tween(FOLD_MS, easing = FastOutSlowInEasing) })
+            },
+        ) { isOpen ->
+            if (isOpen) {
+                ExpandedCard(w, vm, onCollapse, onOpen, onShare)
+            } else {
+                WorkoutRow(w, onExpand)
+            }
+        }
+    }
+}
+
+private const val FOLD_MS = 300
+private const val FADE_OUT_MS = 90
+
+@Composable
+private fun WorkoutRow(w: HealthStore.Workout, onClick: () -> Unit) {
     val c = Omb.colors
     val sport = Sports.of(w)
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
-            .clip(OmbShapes.inner)
-            .background(c.surfaceContainer)
             .clickable(onClickLabel = stringResource(R.string.workouts_expand), onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -315,8 +365,6 @@ private fun ExpandedCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(OmbShapes.tile)
-            .background(c.sunContainer)
             .animateContentSize()
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -363,7 +411,8 @@ private fun ExpandedCard(
         if (hr.size > 1) {
             val label = stringResource(R.string.h_heart_rate)
             Column(
-                Modifier.fillMaxWidth().clip(OmbShapes.inner).background(wash).padding(12.dp),
+                // Shaped background rather than a clip, so the chart's bubble can rise past the header.
+                Modifier.fillMaxWidth().chartCard(OmbShapes.inner).background(wash, OmbShapes.inner).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -372,7 +421,7 @@ private fun ExpandedCard(
                     val max = w.maxHr ?: hr.maxOf { it.second }
                     Text(stringResource(R.string.workouts_hr_max, max), style = Omb.text.meta, color = fg)
                 }
-                HeartChart(hr, line = fg, fill = fg.copy(alpha = 0.12f), height = 56.dp, description = label, modifier = Modifier.fillMaxWidth())
+                HeartChart(hr, line = fg, fill = fg.copy(alpha = 0.12f), height = 56.dp, description = label, modifier = Modifier.fillMaxWidth(), workoutStart = w.start)
             }
         }
 

@@ -224,6 +224,7 @@
     <string name="sleep_asleep">Asleep</string>
     <string name="sleep_in_bed">In bed %1$s → %2$s · %3$s</string>
     <string name="sleep_stages_title">Stages through the night</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">The band didn’t record stages for this sleep.</string>
     <string name="sleep_deep">Deep</string>
     <string name="sleep_light">Light</string>

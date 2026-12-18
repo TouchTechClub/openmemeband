@@ -13,12 +13,12 @@ import club.touchtech.openmemeband.protocol.activity.ManualKind
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -44,8 +44,8 @@ data class DayData(
     val avgSpo2: Int?,
     val vitality: Int?,
     val vitalityToday: Int?,
-    /** Steps per hour of the day. */
-    val hourlySteps: List<Int>,
+    /** Steps per hour of the day; null for an hour with no reading at all (not worn, not synced). */
+    val hourlySteps: List<Int?>,
     /** (seconds since local midnight, value) */
     val heartRate: List<Pair<Int, Int>>,
     val stress: List<Pair<Int, Int>>,
@@ -73,9 +73,25 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
     private val _toast = MutableStateFlow<String?>(null)
     val toast: StateFlow<String?> = _toast.asStateFlow()
 
-    val dayData: StateFlow<DayData?> = combine(store.changes, _day) { _, d -> load(d) }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    private val days = DayCache(store.changes, ::load)
+
+    /** What's already known about [date], to show before [dayData] has loaded it afresh. */
+    fun cachedDay(date: LocalDate): DayData? = days.cached(date)
+
+    /** One day's data for a pager page, reloaded when the store changes. */
+    fun dayData(date: LocalDate): Flow<DayData> = days.flow(date)
+
+    /** Reads the days next to [date] ahead of time, so stepping to one shows it without a wait. */
+    fun warmAround(date: LocalDate) {
+        val today = LocalDate.now()
+        // Only the latest day's neighbours matter; stepping on quickly drops the read-ahead before it.
+        warming?.cancel()
+        warming = viewModelScope.launch {
+            listOf(date.minusDays(1), date.plusDays(1), date.minusDays(2)).filter { !it.isAfter(today) }.forEach { days.warm(it) }
+        }
+    }
+
+    private var warming: Job? = null
 
     val nights: StateFlow<List<SleepNight>?> = store.changes.map {
         val now = System.currentTimeMillis() / 1000
@@ -180,8 +196,13 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         val summary = store.summary(start - 3 * 3600, start + 3 * 3600)
         val manual = store.manual(start, end)
         fun rel(t: Long) = (t - start).toInt()
-        val hourly = MutableList(24) { 0 }
-        minutes.forEach { m -> m.steps?.let { hourly[(rel(m.time) / 3600).coerceIn(0, 23)] += it } }
+        val hourly = MutableList<Int?>(24) { null }
+        minutes.forEach { m ->
+            m.steps?.let {
+                val h = (rel(m.time) / 3600).coerceIn(0, 23)
+                hourly[h] = (hourly[h] ?: 0) + it
+            }
+        }
         val minuteSteps = minutes.mapNotNull { it.steps }.takeIf { it.isNotEmpty() }?.sum()
         val hrs = minutes.mapNotNull { m -> m.hr?.let { rel(m.time) to it } } +
             manual.filter { it.kind == ManualKind.HEART_RATE }.map { rel(it.time) to it.value }

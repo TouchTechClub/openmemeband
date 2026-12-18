@@ -40,7 +40,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.OmbShapes
+import club.touchtech.openmemeband.ui.components.chartCard
+import club.touchtech.openmemeband.ui.components.dimmedUnless
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.theme.OmbType
 import java.time.LocalDate
@@ -76,7 +79,7 @@ private fun ArrowButton(@DrawableRes icon: Int, description: String, enabled: Bo
 @Composable
 fun DetailCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().clip(OmbShapes.group).background(Omb.colors.surfaceContainer).padding(18.dp),
+        modifier.fillMaxWidth().chartCard(OmbShapes.group).clip(OmbShapes.group).background(Omb.colors.surfaceContainer).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         content = content,
     )
@@ -184,32 +187,44 @@ data class WeekBar(val date: LocalDate, val value: Int?, val color: Color)
 
 /**
  * The "This week" bars: up to [height] tall, scaled to the week's best day (or the goal, when the
- * goal line shows). Days without a value get a flat 6 dp stub.
+ * goal line shows). Days without a value get a flat 6 dp stub. With [tip], touching a bar shows
+ * what [tip] says about that day.
  */
 @Composable
-fun WeekBars(bars: List<WeekBar>, selected: LocalDate, height: Dp, description: String, goal: Int? = null, goalColor: Color? = null) {
+fun WeekBars(
+    bars: List<WeekBar>,
+    selected: LocalDate,
+    height: Dp,
+    description: String,
+    goal: Int? = null,
+    goalColor: Color? = null,
+    tip: (@Composable (WeekBar) -> String?)? = null,
+) {
     val c = Omb.colors
     val top = (listOfNotNull(bars.mapNotNull { it.value }.maxOrNull(), goal.takeIf { goalColor != null }).maxOrNull() ?: 1).coerceAtLeast(1)
+    val gap = 8.dp
     Column(Modifier.semantics(mergeDescendants = true) { contentDescription = description }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.fillMaxWidth().height(height)) {
-            Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                bars.forEach { b ->
-                    if (b.value == null || b.value <= 0) {
-                        Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(c.textSecondary.copy(alpha = 0.2f)))
-                    } else {
-                        val h = (height * (b.value / top.toFloat())).coerceAtLeast(10.dp)
-                        Box(Modifier.weight(1f).height(h).clip(RoundedCornerShape(10.dp)).background(b.color))
+        ChartScrub(slots = if (tip == null) 0 else bars.size, tip = { i -> bars.getOrNull(i)?.let { tip?.invoke(it) } }, modifier = Modifier.fillMaxWidth(), mirrorInRtl = true) { picked ->
+            Box(Modifier.fillMaxWidth().height(height)) {
+                Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Bottom) {
+                    bars.forEachIndexed { i, b ->
+                        if (b.value == null || b.value <= 0) {
+                            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(c.textSecondary.copy(alpha = 0.2f)))
+                        } else {
+                            val h = (height * (b.value / top.toFloat())).coerceAtLeast(10.dp)
+                            Box(Modifier.weight(1f).height(h).clip(RoundedCornerShape(10.dp)).background(b.color.dimmedUnless(i == picked, picked != null)))
+                        }
+                    }
+                }
+                if (goal != null && goalColor != null) {
+                    Canvas(Modifier.fillMaxWidth().height(height)) {
+                        val y = size.height * (1 - goal / top.toFloat())
+                        drawLine(goalColor, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
                     }
                 }
             }
-            if (goal != null && goalColor != null) {
-                Canvas(Modifier.fillMaxWidth().height(height)) {
-                    val y = size.height * (1 - goal / top.toFloat())
-                    drawLine(goalColor, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
-                }
-            }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
             bars.forEach { b ->
                 val isSelected = b.date == selected
                 Text(
