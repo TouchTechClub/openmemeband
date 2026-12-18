@@ -417,7 +417,7 @@ Whether the band replies to 45 or 46 is **Not yet confirmed on hardware**. OpenM
 | # | Meaning |
 |---|---|
 | 1 | Today's cumulative step count |
-| 2 | Today's calories (kcal, probably) |
+| 2 | Calories (kcal), but **not** the band's daily active figure: on a Band 10 (firmware 3.2.7) it read 549 while the band's face and the synced daily summary said 453–454, at identical steps. OpenMemeBand doesn't show it once a summary exists. |
 | 3 | Grows during activity. Maybe active minutes or distance (**Not yet confirmed on hardware**). |
 | 4 | Current heart rate, bpm. Values ≤ 10 mean "still measuring". |
 | 5 | Seen as 0. Meaning unknown. |
@@ -446,7 +446,8 @@ Whether the band replies to 45 or 46 is **Not yet confirmed on hardware**. OpenM
   1. 8 s after login, so the connect-time burst (weather, music, alarms, settings) finishes first;
   2. when the user opens a health screen, at most every 5 minutes;
   3. every hour in the background while connected, with reason = 1 in 8/1;
-  4. 5 s after the band reports a finished workout (8/26 status 3), so the workout files exist.
+  4. 5 s after the band reports a finished workout (8/26 status 3), so the workout files exist;
+  5. every minute while a screen watches the live stream (8/45), because the stream's calories don't match the band's own figure and the screens show the daily summary's instead.
 - Avoid syncing while a file upload (watch face, icons) is using the link.
 
 ---
