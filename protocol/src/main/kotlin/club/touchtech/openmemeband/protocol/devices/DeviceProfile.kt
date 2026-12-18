@@ -76,6 +76,11 @@ public data class DeviceProfile(
     val bandAppsFail: Boolean = false,
     /** Set when the device is known not to work with the app at all, with the reason. */
     val unsupported: Unsupported? = null,
+    /**
+     * True when the device expects the old codes for Indonesian (`in`) and Hebrew (`iw`) in the
+     * language setting, rather than `id` and `he` ([BandLanguage]).
+     */
+    val legacyLanguageCodes: Boolean = false,
 ) {
     /** Tested or reported to work. A device that is [unsupported] never is. */
     val isRecognised: Boolean get() = tier != SupportTier.UNKNOWN && unsupported == null

@@ -19,6 +19,9 @@ private val NIGHT_MODE = FeatureKeys.setting(SettingKind.NIGHT_MODE)
  * mode, night mode, SOS, camera remote and world clocks are hidden where the list leaves them out.
  * For a model sold in several editions, only what none of them has is hidden. The Band 10's list is
  * the one tested on the band itself.
+ *
+ * Some older models expect the old codes for Indonesian and Hebrew in the language setting
+ * ([DeviceProfile.legacyLanguageCodes]).
  */
 public object DeviceRegistry {
     /**
@@ -105,6 +108,7 @@ public object DeviceRegistry {
         tier = SupportTier.COMMUNITY_TESTED,
         neverOffers = setOf(RAISE_TO_WAKE, FeatureKeys.CAMERA_REMOTE),
         bandAppsFail = true,
+        legacyLanguageCodes = true,
     )
 
     // Untested: these connect over classic Bluetooth like the Band 10, but nobody has reported on
@@ -114,6 +118,7 @@ public object DeviceRegistry {
     public val SMART_BAND_8_PRO: DeviceProfile = untested(
         "smart_band_8_pro", "Xiaomi Smart Band 8 Pro", DeviceKind.BAND, ScreenSize(336, 480), ScreenShape.RECTANGLE, hasGps = true,
         never = setOf(RAISE_TO_WAKE, NIGHT_MODE, FeatureKeys.SOS, FeatureKeys.CAMERA_REMOTE),
+        legacyLanguage = true,
     )
 
     public val SMART_BAND_9_PRO: DeviceProfile = untested(
@@ -135,6 +140,7 @@ public object DeviceRegistry {
     public val REDMI_WATCH_4: DeviceProfile = untested(
         "redmi_watch_4", "Redmi Watch 4", DeviceKind.WATCH, ScreenSize(390, 450), ScreenShape.RECTANGLE, hasGps = true,
         never = setOf(RAISE_TO_WAKE, NIGHT_MODE, FeatureKeys.CAMERA_REMOTE),
+        legacyLanguage = true,
     )
 
     public val REDMI_WATCH_5: DeviceProfile = untested(
@@ -146,6 +152,7 @@ public object DeviceRegistry {
     public val REDMI_WATCH_5_ACTIVE: DeviceProfile = untested(
         "redmi_watch_5_active", "Redmi Watch 5 Active", DeviceKind.WATCH, ScreenSize(320, 385), ScreenShape.RECTANGLE, hasGps = false,
         never = setOf(RAISE_TO_WAKE, FeatureKeys.CAMERA_REMOTE),
+        legacyLanguage = true,
     )
 
     /** The NFC edition advertises the same name, so it matches this profile too. */
@@ -199,6 +206,7 @@ public object DeviceRegistry {
         "xiaomi_watch_s3", "Xiaomi Watch S3", DeviceKind.WATCH, ScreenSize(466, 466), ScreenShape.ROUND, hasGps = true,
         names = listOf("Xiaomi Watch S3", "Xiaomi Watch S3 eSIM"),
         never = setOf(RAISE_TO_WAKE, NIGHT_MODE, FeatureKeys.CAMERA_REMOTE),
+        legacyLanguage = true,
     )
 
     /** The eSIM model adds "eSIM" to its name. The 41 mm model is its own device. */
@@ -232,12 +240,14 @@ public object DeviceRegistry {
         "smart_band_7_pro", "Xiaomi Smart Band 7 Pro", DeviceKind.BAND, Unsupported.BLUETOOTH_LE_ONLY,
         ScreenSize(280, 456), ScreenShape.RECTANGLE,
         names = listOf("Xiaomi Smart Band 7 Pro"),
+        legacyLanguage = true,
     )
 
     public val SMART_BAND_8: DeviceProfile = unsupported(
         "smart_band_8", "Xiaomi Smart Band 8", DeviceKind.BAND, Unsupported.BLUETOOTH_LE_ONLY,
         ScreenSize(192, 490), ScreenShape.CAPSULE,
         names = listOf("Xiaomi Smart Band 8"),
+        legacyLanguage = true,
     )
 
     /** The Active bands advertise with or without "Smart": "Xiaomi Band 9 Active A1B2". */
@@ -310,11 +320,13 @@ public object DeviceRegistry {
     public val XIAOMI_WATCH_2: DeviceProfile = unsupported(
         "xiaomi_watch_2", "Xiaomi Watch 2", DeviceKind.WATCH, Unsupported.WEAR_OS,
         ScreenSize(466, 466), ScreenShape.ROUND,
+        legacyLanguage = true,
     )
 
     public val XIAOMI_WATCH_2_PRO: DeviceProfile = unsupported(
         "xiaomi_watch_2_pro", "Xiaomi Watch 2 Pro", DeviceKind.WATCH, Unsupported.WEAR_OS,
         ScreenSize(466, 466), ScreenShape.ROUND,
+        legacyLanguage = true,
     )
 
     /**
@@ -436,7 +448,8 @@ public object DeviceRegistry {
 
     /**
      * An untested device; it advertises [names], its retail name unless said otherwise, never
-     * offers [never] and installs faces built for [faceTarget].
+     * offers [never], installs faces built for [faceTarget] and, with [legacyLanguage], takes the
+     * old language codes.
      */
     private fun untested(
         id: String,
@@ -448,6 +461,7 @@ public object DeviceRegistry {
         names: List<String> = listOf(retailName),
         never: Set<String> = emptySet(),
         faceTarget: String? = null,
+        legacyLanguage: Boolean = false,
     ) = DeviceProfile(
         id = id,
         retailName = retailName,
@@ -459,9 +473,10 @@ public object DeviceRegistry {
         tier = SupportTier.UNKNOWN,
         neverOffers = never,
         faceTarget = faceTarget,
+        legacyLanguageCodes = legacyLanguage,
     )
 
-    /** A device that can't work with the app, for [reason]. */
+    /** A device that can't work with the app, for [reason]; [legacyLanguage] as for [untested]. */
     private fun unsupported(
         id: String,
         retailName: String,
@@ -471,6 +486,7 @@ public object DeviceRegistry {
         shape: ScreenShape? = null,
         names: List<String> = emptyList(),
         notNames: List<String> = emptyList(),
+        legacyLanguage: Boolean = false,
     ) = DeviceProfile(
         id = id,
         retailName = retailName,
@@ -481,6 +497,7 @@ public object DeviceRegistry {
         kind = kind,
         tier = SupportTier.UNKNOWN,
         unsupported = reason,
+        legacyLanguageCodes = legacyLanguage,
     )
 
     private fun longest(

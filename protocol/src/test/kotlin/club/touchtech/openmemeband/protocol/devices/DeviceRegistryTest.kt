@@ -203,6 +203,17 @@ class DeviceRegistryTest {
         assertEquals(listOf(r.XIAOMI_WATCH_5), r.all.filter { it.unsupported == Unsupported.LOCAL_PAIRING })
     }
 
+    @Test
+    fun `only the older models take the old language codes`() {
+        val legacy = listOf(
+            r.REDMI_WATCH_5_LITE, r.SMART_BAND_8_PRO, r.REDMI_WATCH_4, r.REDMI_WATCH_5_ACTIVE, r.XIAOMI_WATCH_S3,
+            r.SMART_BAND_7_PRO, r.SMART_BAND_8, r.XIAOMI_WATCH_2, r.XIAOMI_WATCH_2_PRO,
+        )
+        assertEquals(legacy, r.all.filter { it.legacyLanguageCodes })
+        assertFalse(r.SMART_BAND_10.legacyLanguageCodes)
+        assertFalse(r.REDMI_WATCH_5.legacyLanguageCodes)
+        assertFalse(r.UNRECOGNISED.legacyLanguageCodes)
+    }
 
     @Test
     fun `devices that can't work with the app say why`() {

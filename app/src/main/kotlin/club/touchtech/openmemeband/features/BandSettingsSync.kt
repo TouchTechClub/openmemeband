@@ -2,6 +2,7 @@ package club.touchtech.openmemeband.features
 
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.devices.BandLanguage
 import club.touchtech.openmemeband.protocol.features.AodSettings
 import club.touchtech.openmemeband.protocol.features.BandMenu
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
@@ -221,10 +222,14 @@ class BandSettingsSync(
         return code.takeIf { connection.send(DeviceSettings.language(code), "language $code") }
     }
 
-    /** The shape the band expects: lowercase language and country, e.g. `en_in`. */
+    /**
+     * The shape the band expects: lowercase language and country, e.g. `en_in`. Older models take
+     * the old codes for Indonesian and Hebrew ([BandLanguage]).
+     */
     fun phoneLanguage(): String {
         val locale = Locale.getDefault()
-        return listOf(locale.language, locale.country).filter { it.isNotEmpty() }.joinToString("_").lowercase(Locale.ROOT)
+        val legacy = support.profile.value?.legacyLanguageCodes == true
+        return BandLanguage.code(locale.language, locale.country, legacy)
     }
 
     fun onBand(event: Incoming) {
