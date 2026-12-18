@@ -34,7 +34,7 @@ As the phone sees it after the transport layer has reassembled the file:
 | 4 | 1 | **i8** | Time zone offset in **15-minute units**, signed (`0x04` = +01:00, `0xF4` = −03:00). Offset in seconds = value × 900. |
 | 5 | 1 | u8 | File version (per file kind, see §0) |
 | 6 | 1 | u8 | Flags: bit 7 = **type** (0 daily/activity, 1 sport); bits 6..2 = **subtype** (5 bits); bits 1..0 = **detail type** (0 details, 1 summary, 2 GPS track, 3 heart-rate recovery) |
-| 7 | 1 | u8 | Reserved, always `0x00` |
+| 7 | 1 | u8 | Encryption / compression mode: one nibble each (which nibble is which is not confirmed). `0x00` (plain, uncompressed) on every file seen. |
 | 8 | V | bytes | **Validity header**. V depends on file kind and version (§0). |
 | 8+V | n | bytes | Body |
 | end−4 | 4 | u32 | CRC-32 (standard zlib/IEEE polynomial) over every byte before it, little-endian. The examples in §5 check out. |
@@ -149,7 +149,7 @@ v1 has no SpO₂, stress, light or body momentum.
 
 ### 2.6 Reading loop and robustness
 
-1. Check and drop the last 4 bytes (CRC). Skip the 8-byte ID + reserved byte. Read V header bytes.
+1. Check and drop the last 4 bytes (CRC). Skip the 7-byte ID and the mode byte. Read V header bytes.
 2. Work out which groups are present and which sub-fields are valid **once**, from the header and version.
 3. Repeat until the body is used up. For each record, read the present groups in order. Read the extra byte when the abnormal flag is valid and set. Then advance the time by 60 s.
 4. If fewer bytes remain than a whole record, stop and keep what was decoded.
@@ -237,7 +237,7 @@ On-demand readings (taken from the band's HR, SpO₂, stress or temperature scre
 
 ### 4.1 Version 2 (header length 0)
 
-The body follows the reserved byte directly. Records repeat while at least 5 bytes remain before the CRC.
+The body follows the mode byte directly. Records repeat while at least 5 bytes remain before the CRC.
 
 | Offset | Size | Type | Meaning |
 |---|---|---|---|
@@ -281,7 +281,7 @@ File time 2026-11-20 08:00:00 UTC (`0x6AFFFE00`), zone +01:00, version 4. 49 byt
 | `04` | zone 4 × 15 min = +01:00 |
 | `04` | version 4 |
 | `00` | flags: daily, subtype 0, details |
-| `00` | reserved |
+| `00` | mode: plain |
 | `BE 0C CC FC C8 C0` | header nibbles: G0 `B` (present, B+C valid, A not), G1 `E` (present, A+B), G2 `0` (**absent**), G3 `C`, G4 `C`, G5 `C`, G6 `F` (A+B+C), G7 `C`, G8 `C`, G9 `8` (**present but nothing valid**), G10 `C`, spare `0` |
 
 Record length = G0 2 + G1 1 + G3 2 + G4 1 + G5 1 + G6 2 + G7 1 + G8 1 + G9 2 + G10 2 = 15 bytes, plus 1 when the abnormal flag is set.
@@ -330,7 +330,7 @@ Same day. Version 2, flags `0x18`. 33 bytes:
 
 | Bytes | Decoded |
 |---|---|
-| `00 FE FF 6A 04 02 18 00` | ID (version 2, manual) + reserved. No validity header. |
+| `00 FE FF 6A 04 02 18 00` | ID (version 2, manual) + mode byte. No validity header. |
 | `2C FF FF 6A 12 62` | 08:05:00, SpO₂ (L=1), **98 %** |
 | `58 00 00 6B 13 00` | 08:10:00, stress (L=1), 0 → **failed measurement, drop** |
 | `84 01 00 6B 44 5A 0E 00 00` | 08:15:00, temperature (L=4): skin `0x0E5A` = **36.74 °C**, body 0 → absent |
