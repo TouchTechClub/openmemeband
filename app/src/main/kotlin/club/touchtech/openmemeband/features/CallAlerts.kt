@@ -3,6 +3,7 @@ package club.touchtech.openmemeband.features
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -13,6 +14,7 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.ContactsContract
 import android.telecom.TelecomManager
@@ -23,6 +25,8 @@ import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.Incoming
+import club.touchtech.openmemeband.protocol.rules.CallAlertTracker
+import club.touchtech.openmemeband.protocol.rules.CallRingingAction
 import java.time.LocalDateTime
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,10 +50,10 @@ class CallAlerts(
     private val connection: BandConnection,
     private val settings: () -> FeatureState,
 ) {
-    @Volatile private var ringing = false
-    private var shownNumber: String? = null
+    private val tracker = CallAlertTracker()
     private var mutedVolume: Int? = null
     private var calls = 0
+    private var callsSkipped = 0
     private var smsSent = 0
     private var smsFailed = 0
     private var answers = 0
@@ -89,11 +93,24 @@ class CallAlerts(
         }
     }
 
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_ON -> onScreenState(interactive = true)
+                Intent.ACTION_SCREEN_OFF -> onScreenState(interactive = false)
+            }
+        }
+    }
+
     /** Listens for call state; needs READ_PHONE_STATE (and READ_CALL_LOG for the number). */
     fun start() {
         val filter = IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED)
         runCatching { ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED) }
             .onFailure { LogBook.w("Couldn't listen for calls", it) }
+        val screenFilter = IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) }
+        runCatching { ContextCompat.registerReceiver(context, screenReceiver, screenFilter, ContextCompat.RECEIVER_EXPORTED) }
+            .onSuccess { synchronized(this) { tracker.initScreen(isScreenInteractive()) } }
+            .onFailure { LogBook.w("Couldn't listen for screen state", it) }
         runCatching {
             ContextCompat.registerReceiver(context, smsSentReceiver, IntentFilter(ACTION_SMS_SENT), ContextCompat.RECEIVER_NOT_EXPORTED)
         }.onFailure { LogBook.w("Couldn't listen for SMS results", it) }
@@ -149,27 +166,59 @@ class CallAlerts(
     private fun answerAllowed(): Boolean =
         wantAnswerEntry() && _quickReplies.value?.replies?.contains(ANSWER_REPLY) == true
 
+    private fun isScreenInteractive(): Boolean =
+        context.getSystemService(PowerManager::class.java)?.isInteractive == true
+
+    private fun isKeyguardLocked(): Boolean =
+        context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
+
+    @Synchronized
+    private fun onScreenState(interactive: Boolean) {
+        if (interactive) tracker.onScreenOn(SystemClock.elapsedRealtime()) else tracker.onScreenOff()
+    }
+
     @Synchronized
     private fun onPhoneState(state: String?, number: String?) {
         when (state) {
             TelephonyManager.EXTRA_STATE_RINGING -> {
-                if (!settings().callsOn) return
-                // The broadcast comes twice when we may read the number: once without, once with it.
-                // The second one re-sends id 0 with the number, which replaces the first on the band.
-                if (ringing && (number == null || number == shownNumber)) return
-                if (!ringing) calls++
-                ringing = true
-                shownNumber = number
-                val name = number?.let(::contactName)
-                connection.send(
-                    Alerts.incomingCall(name, number, LocalDateTime.now(), repliesAllowed = (number != null && smsRepliesAllowed()) || answerAllowed()),
-                    "incoming call (number ${if (number != null) "known" else "hidden"}, contact ${name != null})",
-                )
+                val s = settings()
+                // Only query system services when suppression is enabled; combining interactive,
+                // keyguard lock and wake grace avoids suppressing calls that wake a pocketed phone.
+                val checkScreen = s.callsOn && s.skipCallsWhenScreenOn
+                val screenInteractive = checkScreen && isScreenInteractive()
+                val keyguardLocked = !checkScreen || isKeyguardLocked()
+                when (
+                    val action = tracker.onRinging(
+                        callsOn = s.callsOn,
+                        skipWhenScreenOn = s.skipCallsWhenScreenOn,
+                        screenInteractive = screenInteractive,
+                        keyguardLocked = keyguardLocked,
+                        number = number,
+                        nowMs = SystemClock.elapsedRealtime(),
+                    )
+                ) {
+                    CallRingingAction.Ignore -> return
+                    CallRingingAction.Suppressed -> {
+                        callsSkipped++
+                        LogBook.i("Incoming call skipped (screen on and unlocked)")
+                    }
+                    is CallRingingAction.Alert -> {
+                        if (action.first) calls++
+                        val name = action.number?.let(::contactName)
+                        connection.send(
+                            Alerts.incomingCall(
+                                name,
+                                action.number,
+                                LocalDateTime.now(),
+                                repliesAllowed = (action.number != null && smsRepliesAllowed()) || answerAllowed(),
+                            ),
+                            "incoming call (number ${if (action.number != null) "known" else "hidden"}, contact ${name != null})",
+                        )
+                    }
+                }
             }
             TelephonyManager.EXTRA_STATE_OFFHOOK, TelephonyManager.EXTRA_STATE_IDLE -> {
-                if (!ringing) return
-                ringing = false
-                shownNumber = null
+                if (!tracker.onCallEnded()) return
                 connection.send(Alerts.callEnded(), "call ended")
                 restoreRinger()
             }
@@ -256,7 +305,7 @@ class CallAlerts(
     /** "Answer call" was picked on the band: pick up. */
     @SuppressLint("MissingPermission") // checked on the first line
     private fun answerCall() {
-        val ok = ringing && granted(Manifest.permission.ANSWER_PHONE_CALLS) && runCatching {
+        val ok = tracker.ringing && granted(Manifest.permission.ANSWER_PHONE_CALLS) && runCatching {
             @Suppress("DEPRECATION") // still works with ANSWER_PHONE_CALLS; the replacement needs a full InCallService
             context.getSystemService(TelecomManager::class.java).acceptRingingCall()
         }.onFailure { LogBook.w("Couldn't answer the call", it) }.isSuccess
@@ -265,7 +314,7 @@ class CallAlerts(
             answers++
             LogBook.i("Call answered from the band")
         } else {
-            LogBook.w("Answer from the band refused (ringing $ringing, permission ${granted(Manifest.permission.ANSWER_PHONE_CALLS)})")
+            LogBook.w("Answer from the band refused (ringing ${tracker.ringing}, permission ${granted(Manifest.permission.ANSWER_PHONE_CALLS)})")
         }
         connection.send(Alerts.smsReplyResult(sent = ok), "answer result")
     }
@@ -283,7 +332,7 @@ class CallAlerts(
     /** TelecomManager.silenceRinger needs a system permission, so mute the ring stream until the call stops ringing. */
     @Synchronized
     private fun silenceRinger() {
-        if (!ringing || mutedVolume != null) return
+        if (!tracker.ringing || mutedVolume != null) return
         val audio = context.getSystemService(AudioManager::class.java)
         runCatching {
             mutedVolume = audio.getStreamVolume(AudioManager.STREAM_RING)
@@ -313,9 +362,10 @@ class CallAlerts(
     private fun granted(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     fun report(): List<String> = listOf(
-        "Calls on: ${settings().callsOn}; phone state: ${granted(Manifest.permission.READ_PHONE_STATE)}, " +
+        "Calls on: ${settings().callsOn}, skip when screen on: ${settings().skipCallsWhenScreenOn}; " +
+            "phone state: ${granted(Manifest.permission.READ_PHONE_STATE)}, " +
             "call log (number): ${granted(Manifest.permission.READ_CALL_LOG)}, contacts: ${granted(Manifest.permission.READ_CONTACTS)}, " +
-            "end calls: ${granted(Manifest.permission.ANSWER_PHONE_CALLS)}; calls shown since start: $calls",
+            "end calls: ${granted(Manifest.permission.ANSWER_PHONE_CALLS)}; calls shown since start: $calls, skipped: $callsSkipped",
         "Quick replies: ${_quickReplies.value?.let { "${it.replies.size} on band (min ${it.min}, max ${it.max}), answer entry ${ANSWER_REPLY in it.replies}" } ?: "not read"}; " +
             "SMS permission: ${granted(Manifest.permission.SEND_SMS)}; replies sent $smsSent, failed $smsFailed; answered from the band $answers",
     )
