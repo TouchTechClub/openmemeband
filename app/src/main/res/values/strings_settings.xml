@@ -240,12 +240,4 @@
     <!-- Developer page -->
     <string name="settings_dev_section_troubleshooting">Troubleshooting</string>
     <string name="settings_dev_section_protocol">Protocol tools</string>
-    <string name="settings_dev_section_experimental">Experimental</string>
-    <string name="settings_resumable_uploads">Resumable uploads</string>
-    <string name="settings_resumable_uploads_sub">A face or app upload that stops carries on from where it stopped next time, and files over 10 MiB are sent 10 MiB at a time. Run the test below first.</string>
-    <string name="settings_resume_test">Test resume</string>
-    <string name="settings_resume_test_sub">Reinstalls %1$s on your band: sends about half, stops on purpose, then installs again and checks that the band asks only for the rest. Takes under a minute; keep the band close.</string>
-    <string name="settings_resume_test_run">Run test</string>
-    <string name="settings_resume_test_none">This build has no band app to test with.</string>
-    <string name="settings_resume_test_unavailable">Your band can’t take band apps, so the test can’t run.</string>
 </resources>

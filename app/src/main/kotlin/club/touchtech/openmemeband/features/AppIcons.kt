@@ -17,8 +17,6 @@ class AppIcons(
     private val connection: BandConnection,
     /** Packages we may have sent notifications for; the band's query can be cut short. */
     private val knownPackages: () -> Collection<String>,
-    /** The experimental "Resumable uploads" setting. */
-    private val resumableUploads: () -> Boolean = { false },
 ) {
     private class Upload(val packageName: String, val data: ByteArray, val md5: ByteArray)
 
@@ -55,12 +53,6 @@ class AppIcons(
                 upload = null
                 if (event.ack.errno != 0) return LogBook.w("Band refused the icon for ${u.packageName}: errno ${event.ack.errno}")
                 if (event.ack.md5 != null && !event.ack.md5.contentEquals(u.md5)) return LogBook.w("Band acked a different upload; dropped")
-                if (event.ack.resumePosition > 0) {
-                    if (!resumableUploads() || event.ack.resumePosition >= u.data.size) {
-                        return LogBook.w("Band wanted to resume the icon for ${u.packageName} from byte ${event.ack.resumePosition} of ${u.data.size}; skipped")
-                    }
-                    LogBook.i("Resuming the icon for ${u.packageName} from byte ${event.ack.resumePosition} of ${u.data.size}")
-                }
                 val parts = DataUpload.parts(DataUpload.TYPE_ICON, u.data, event.ack.resumePosition, event.ack.chunkSize)
                 if (connection.sendBulk(parts, "icon for ${u.packageName}")) sent++
                 offered = null

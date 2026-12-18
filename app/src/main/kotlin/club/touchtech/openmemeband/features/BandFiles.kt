@@ -7,13 +7,9 @@ import androidx.annotation.StringRes
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
-import club.touchtech.openmemeband.protocol.features.AppFile
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.BandFilesFormat
 import club.touchtech.openmemeband.protocol.features.DataUpload
-import club.touchtech.openmemeband.protocol.features.FaceEdit
-import club.touchtech.openmemeband.protocol.features.FaceEditChoices
-import club.touchtech.openmemeband.protocol.features.FaceEditResult
 import club.touchtech.openmemeband.protocol.features.FaceEvent
 import club.touchtech.openmemeband.protocol.features.FaceListPages
 import club.touchtech.openmemeband.protocol.features.Incoming
@@ -64,8 +60,6 @@ class BandFiles(
     private val connection: BandConnection,
     private val scope: CoroutineScope,
     private val iconUploadBusy: () -> Boolean,
-    /** The experimental "Resumable uploads" setting: resume a stopped upload and send big files in rounds. */
-    private val resumableUploads: () -> Boolean = { false },
 ) {
     private val _faces = MutableStateFlow<List<WatchFace>?>(null)
     val faces: StateFlow<List<WatchFace>?> = _faces.asStateFlow()
@@ -345,100 +339,6 @@ class BandFiles(
         "Face deleted"
     }
 
-    /**
-     * Sends one change to face [face] (4/11, spec §1.10), after the user tapped for it. Not yet
-     * confirmed on hardware, so it reads the face again first and checks [edit] against that fresh
-     * report and the face file's map ([FaceEditChoices]): the band only gets a style, colour or
-     * widget it already reported or listed for this face. Then it waits for the answer, reads the
-     * face once more and says what happened. Request, answer and the face before and after go to
-     * the log.
-     */
-    fun editFace(face: WatchFace, edit: FaceEdit) = job(text(R.string.fe_step_checking)) {
-        val map = previews.edits.maps.value[face.id] ?: throw Stop(text(R.string.fe_no_map))
-        val before = readFace(face.id) ?: throw Stop(text(R.string.fe_face_unread))
-        LogBook.i("Face before the edit: ${editState(before)}")
-        val choices = FaceEditChoices.of(before, map)
-        choices.problem(edit)?.let {
-            LogBook.w("Face edit not sent: $it (notes: ${choices.notes.joinToString("; ").ifEmpty { "none" }})")
-            throw Stop(text(R.string.fe_changed_on_band))
-        }
-        val bytes = choices.request(edit)
-        LogBook.i("Face edit request (4/11): ${choices.describe(edit)}")
-
-        _job.value = FileJob.Working(text(R.string.fe_step_sending))
-        val answer = request(bytes, "face edit request", EDIT_MS) { it as? Incoming.FaceEdited }
-        LogBook.i(
-            "Face edit answer: " + when (answer) {
-                null -> "none within ${EDIT_MS / 1000} s"
-                else -> "code ${FaceEditResult.name(answer.code)}, id " + when (answer.id) {
-                    null -> "not given"
-                    face.id -> "same"
-                    else -> "different"
-                }
-            },
-        )
-
-        _job.value = FileJob.Working(text(R.string.fe_step_reading))
-        val after = readFace(face.id)
-        LogBook.i("Face after the edit: ${after?.let(::editState) ?: "couldn't read it"}")
-        val applied = after?.let { applied(it, edit) }
-        if (after != null) LogBook.i("Face edit check: the face ${if (applied == true) "shows" else "doesn't show"} the change")
-        val code = answer?.code
-        when (code) {
-            FaceEditResult.SUCCESS -> if (applied == false) text(R.string.fe_done_unseen) else text(R.string.fe_done)
-            FaceEditResult.SUCCESS_LOW_STORAGE -> text(R.string.fe_done_low_storage)
-            FaceEditResult.FAILED_LOW_STORAGE -> throw Stop(text(R.string.fe_failed_low_storage))
-            FaceEditResult.INVALID_PARAM -> throw Stop(text(R.string.fe_failed_invalid))
-            FaceEditResult.FAILED -> throw Stop(text(R.string.fe_failed))
-            null -> when {
-                applied == true -> text(R.string.fe_done_no_answer)
-                answer == null -> throw Stop(text(R.string.fe_no_answer))
-                else -> throw Stop(text(R.string.fe_unclear))
-            }
-            else -> throw Stop(text(R.string.fe_failed_code, code))
-        }
-    }
-
-    /**
-     * The edit sheet for [id] opened: read that face again (4/14, or the list), so the sheet shows
-     * the band's latest style and slots. A read only, never repeated on its own.
-     */
-    fun onEditOpen(id: String) {
-        if (!connection.isReady || busy) return
-        scope.launch {
-            faceSync.withLock {
-                try {
-                    readFace(id)
-                } catch (_: Stop) {
-                    // Not connected any more.
-                }
-            }
-        }
-    }
-
-    /**
-     * The face as the band has it now: 4/14, or the whole list when 4/14 gets no answer. The list
-     * is updated with it. Null when the band has no such face or doesn't answer.
-     */
-    private suspend fun readFace(id: String): WatchFace? {
-        askFace(id)?.let { face ->
-            putFace(face)
-            return face
-        }
-        return refreshFaces()?.firstOrNull { it.id == id }
-    }
-
-    /** What the band reports about editing [face], for the log: style names and IDs only. */
-    private fun editState(face: WatchFace): String =
-        "face ${face.id}, current ${face.current}, canEdit ${face.canEdit}, style ${face.style?.let { "\"$it\"" } ?: "none"}, " +
-            "styleColorIndex ${face.styleColorIndex ?: "none"}, slots [" + face.slots.joinToString(", ") { "${it.slotId}=${it.widgetId}" + (it.posIndex?.let { p -> " @$p" } ?: "") } + "]"
-
-    private fun applied(face: WatchFace, edit: FaceEdit): Boolean = when (edit) {
-        is FaceEdit.Style -> face.style == edit.name
-        is FaceEdit.StyleColour -> face.styleColorIndex == edit.index
-        is FaceEdit.Slots -> edit.items.all { item -> face.slots.any { it.slotId == item.slotId && it.widgetId == item.widgetId } }
-    }
-
     fun uninstallApp(app: BandApp) = job("Removing app") {
         if (!app.canRemove) throw Stop("This app comes with the band and can't be removed")
         if (!connection.send(QuickApps.uninstall(app), "uninstall band app")) throw Stop("Not connected")
@@ -494,67 +394,15 @@ class BandFiles(
         val app = BandFilesFormat.app(data) ?: throw Stop("This isn't a band app (.rpk) file")
         LogBook.i("App file: ${data.size} bytes, version code ${app.versionCode}")
 
-        prepareApp(app, data)
+        _job.value = FileJob.Working("Asking the band")
+        val prep = request(QuickApps.prepare(app.packageName, app.versionCode, data.size), "band app install request", SHORT_MS) { it as? Incoming.AppPrepared }
+            ?: throw Stop("The band didn't answer")
+        LogBook.i("Band answered the app install request: status ${prep.status}")
+        if (prep.status != Watchfaces.OK) throw Stop(appStatusText(prep.status))
         val before = _apps.value?.firstOrNull { it.packageName == app.packageName }
 
         upload(DataUpload.TYPE_APP, data, "band app")
 
-        awaitAppInstalled(app, data, before)
-    }
-
-    /**
-     * Checks that the band resumes a stopped upload, before the "Resumable uploads" setting is
-     * trusted (not yet confirmed on hardware). Reinstalls [bundled], one of the band apps that come
-     * with this app: sends about half of it and stops, then installs it again and expects the band to
-     * ask only for the rest. Whatever happens the second go sends the whole remainder, so the app
-     * ends up installed as normal.
-     */
-    fun testResume(bundled: BundledApp) = job(text(R.string.resume_test_step_reading)) {
-        val data = withContext(Dispatchers.IO) { context.assets.open(bundled.asset).use { it.readBytes() } }
-        val app = bundled.manifest
-        LogBook.i("Resume test: ${app.packageName} version code ${app.versionCode}, ${data.size} bytes")
-        val before = _apps.value?.firstOrNull { it.packageName == app.packageName }
-
-        prepareApp(app, data)
-        val first = upload(DataUpload.TYPE_APP, data, "band app (resume test, first half)", resume = true, stopAt = 0.5f)
-        LogBook.i("Resume test: stopped after ${first.sent} of ${data.size} bytes (started from ${first.from})")
-
-        _job.value = FileJob.Working(text(R.string.resume_test_step_pause))
-        val meanwhile = withTimeoutOrNull(RESUME_PAUSE_MS) {
-            replies.mapNotNull { e -> e.takeIf { it is Incoming.UploadCancelled || it is Incoming.AppChanged } }.first()
-        }
-        LogBook.i("Resume test: while stopped the band sent ${meanwhile?.let { it::class.simpleName } ?: "nothing"}")
-
-        // The band may still be holding the stopped upload for a moment.
-        prepareApp(app, data, busyRetries = 3)
-        val kept = first.from + first.sent
-        val second = upload(DataUpload.TYPE_APP, data, "band app (resume test, rest)", resume = true, resumeAtMost = kept)
-        LogBook.i("Resume test: the band asked to resume from ${second.from} (we had sent up to $kept)")
-        val installed = awaitAppInstalled(app, data, before)
-        LogBook.i("Resume test: $installed")
-        if (second.from == 0) throw Stop(text(R.string.resume_test_started_over))
-        text(R.string.resume_test_passed, kb(second.from), kb(data.size))
-    }
-
-    /**
-     * Sends the 20/1 install request for [app] and stops unless the band says go. A busy answer is
-     * asked again up to [busyRetries] times, 2 s apart.
-     */
-    private suspend fun prepareApp(app: AppFile, data: ByteArray, busyRetries: Int = 0) {
-        _job.value = FileJob.Working("Asking the band")
-        var tries = 0
-        while (true) {
-            val prep = request(QuickApps.prepare(app.packageName, app.versionCode, data.size), "band app install request", SHORT_MS) { it as? Incoming.AppPrepared }
-                ?: throw Stop("The band didn't answer")
-            LogBook.i("Band answered the app install request: status ${prep.status}")
-            if (prep.status == Watchfaces.OK) return
-            if (prep.status != Watchfaces.BUSY || tries++ >= busyRetries) throw Stop(appStatusText(prep.status))
-            delay(2_000)
-        }
-    }
-
-    /** After the upload: waits for the band's install result and checks the app list. [before] is the copy that was there. */
-    private suspend fun awaitAppInstalled(app: AppFile, data: ByteArray, before: BandApp?): String {
         _job.value = FileJob.Working("Installing on the band", 0.99f)
         val done = withTimeoutOrNull(APP_RESULT_MS) { replies.mapNotNull { (it as? Incoming.AppChanged)?.takeIf { c -> c.subtype != QuickApps.SUB_UNINSTALL } }.first() }
         LogBook.i(
@@ -575,7 +423,7 @@ class BandFiles(
         }
         if (apps != null && now == null) throw Stop("The band didn't keep the app")
         withContext(Dispatchers.IO) { previews.saveAppIcon(app.packageName, data) }
-        return "App installed: ${app.name}"
+        "App installed: ${app.name}"
     }
 
     fun clearResult() {
@@ -653,24 +501,7 @@ class BandFiles(
     private suspend fun refreshApps(): List<BandApp>? =
         request(QuickApps.listRequest(), "band app list request", SHORT_MS) { (it as? Incoming.AppList)?.apps }
 
-    /** Where an upload started ([from], the band's resume point) and how many file bytes went this time. */
-    private class Sent(val from: Int, val sent: Int)
-
-    /**
-     * Sends [data] over the 22/0 upload. With [resume] (the experimental setting, off by default)
-     * a band that already has the start of this file gets only the rest, and files over 10 MiB go
-     * in rounds; off, an upload the band wants to resume is refused as before. [stopAt] (resume
-     * test only) stops after that share of the parts; [resumeAtMost] refuses a resume point past
-     * what we know we sent.
-     */
-    private suspend fun upload(
-        type: Int,
-        data: ByteArray,
-        what: String,
-        resume: Boolean = resumableUploads(),
-        stopAt: Float? = null,
-        resumeAtMost: Int = data.size - 1,
-    ): Sent {
+    private suspend fun upload(type: Int, data: ByteArray, what: String) {
         // Let an icon upload that's already waiting finish first.
         var waited = 0
         while (iconUploadBusy() && waited < 10_000) {
@@ -686,37 +517,21 @@ class BandFiles(
         LogBook.i("Band answered the $what upload: errno ${ack.errno}, resume ${ack.resumePosition}, chunk ${ack.chunkSize}")
         if (ack.errno != 0) throw Stop("The band refused the upload (error ${ack.errno})")
         if (ack.md5 != null && !ack.md5.contentEquals(md5)) throw Stop("The band answered a different upload")
-        val from = when {
-            ack.resumePosition <= 0 -> 0
-            !resume -> throw Stop("The band wanted to resume an earlier upload; try again in a minute")
-            ack.resumePosition > resumeAtMost -> throw Stop(text(R.string.upload_resume_bad_point, ack.resumePosition, data.size))
-            else -> ack.resumePosition.also { LogBook.i("Resuming the $what upload from byte $it of ${data.size}") }
-        }
+        if (ack.resumePosition > 0) throw Stop("The band wanted to resume an earlier upload; try again in a minute")
 
-        val parts = DataUpload.parts(type, data, from, ack.chunkSize, if (resume) DataUpload.ROUND_BYTES else 0)
-        val sending = stopAt?.let { share ->
-            if (parts.size < 2) throw Stop(text(R.string.resume_test_too_small))
-            parts.subList(0, (parts.size * share).toInt().coerceIn(1, parts.size - 1))
-        } ?: parts
-        if (resume && data.size - from > DataUpload.ROUND_BYTES) LogBook.i("Sending the $what in rounds of ${DataUpload.ROUND_BYTES / (1024 * 1024)} MiB")
-        // Progress counts the bytes the band already had.
-        val already = from.toFloat() / data.size
+        val parts = DataUpload.parts(type, data, 0, ack.chunkSize)
         val done = CompletableDeferred<String?>()
-        _job.value = FileJob.Working("Sending", already * 0.98f)
+        _job.value = FileJob.Working("Sending", 0f)
         val started = connection.sendBulkPaced(
-            sending,
+            parts,
             what,
             cancelled = { bandCancelled },
-            onProgress = { sent, _ -> _job.value = FileJob.Working("Sending", (already + (1 - already) * sent.toFloat() / parts.size) * 0.98f) },
+            onProgress = { sent, total -> _job.value = FileJob.Working("Sending", sent.toFloat() / total * 0.98f) },
             onDone = { done.complete(it) },
         )
         if (!started) throw Stop("Not connected")
-        done.await()?.let { throw Stop(if (resume) text(R.string.upload_stopped_resumable, it) else "Sending stopped: $it") }
-        val blobBytes = sending.sumOf { it.size - 4 }
-        return Sent(from, (blobBytes - DataUpload.HEADER_BYTES).coerceIn(0, data.size - from))
+        done.await()?.let { throw Stop("Sending stopped: $it") }
     }
-
-    private fun kb(bytes: Int): String = "%.1f".format(java.util.Locale.ROOT, bytes / 1024f)
 
     /**
      * What a refusal code from the band means (spec §1.6), for a face. [canReplace] is the band
@@ -764,15 +579,9 @@ class BandFiles(
     private companion object {
         const val SHORT_MS = 8_000L
 
-        /** How long to wait for the band's answer to a face edit. */
-        const val EDIT_MS = 10_000L
-
         /** Unanswered 4/7 requests on one connection before it stops asking. */
         const val MAX_SILENT = 2
         const val FACE_RESULT_MS = 80_000L
         const val APP_RESULT_MS = 120_000L
-
-        /** How long the resume test waits between stopping and starting again. */
-        const val RESUME_PAUSE_MS = 3_000L
     }
 }

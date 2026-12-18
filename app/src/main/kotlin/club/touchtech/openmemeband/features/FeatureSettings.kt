@@ -65,11 +65,6 @@ data class FeatureState(
     val dailyGoals: List<DailyGoal> = DailyGoal.DEFAULTS,
     /** Steps, calories, standing and moving goals also go to the band (inside the saved profile). */
     val sendGoalsToBand: Boolean = true,
-    /**
-     * Experimental, off by default: a stopped face, app or icon upload carries on from where it
-     * stopped, and files over 10 MiB go in rounds. Not yet confirmed on hardware; Diagnostics has a test.
-     */
-    val resumableUploads: Boolean = false,
 ) {
     fun ruleFor(packageName: String): AppRule = appRules[packageName] ?: AppRule()
 
@@ -115,7 +110,6 @@ class FeatureSettings(private val context: Context) {
             p[THEME_MODE] = new.themeMode.name
             p[DAILY_GOALS] = DailyGoal.encode(new.dailyGoals)
             p[SEND_GOALS] = new.sendGoalsToBand
-            p[RESUMABLE_UPLOADS] = new.resumableUploads
         }
     }
 
@@ -145,7 +139,6 @@ class FeatureSettings(private val context: Context) {
         themeMode = p[THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
         dailyGoals = p[DAILY_GOALS]?.let(DailyGoal::decode) ?: DailyGoal.DEFAULTS,
         sendGoalsToBand = p[SEND_GOALS] != false,
-        resumableUploads = p[RESUMABLE_UPLOADS] == true,
     )
 
     private fun encodeProfile(u: UserProfile) = listOf(
@@ -204,6 +197,5 @@ class FeatureSettings(private val context: Context) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DAILY_GOALS = stringPreferencesKey("daily_goals")
         val SEND_GOALS = booleanPreferencesKey("send_goals_to_band")
-        val RESUMABLE_UPLOADS = booleanPreferencesKey("resumable_uploads")
     }
 }
