@@ -101,7 +101,7 @@ The band caches one icon per package. When it shows a notification from a packag
 | 2 | phone → band | 7/15 | `iconReply` (field 14) = `NotificationIconPackage{1: full package}`, only if the phone has an icon. If it doesn't, send nothing; the band keeps its generic icon. |
 | 3 | band → phone | 7/15 | `iconRequest` (field 15) = `NotificationIconRequest`, see below. |
 | 4 | phone → band | 22/0 | `DataUpload{1: DataUploadRequest{1: type = 50, 2: md5 (16 bytes) of raw pixels, 3: size in bytes}}` |
-| 5 | band → phone | 22/0 | `DataUpload{2: DataUploadAck{1: md5, 2: errno, 4: resumePosition, 5: chunkSize}}`. If `errno != 0`, abort. If `chunkSize` is absent, use 2048. |
+| 5 | band → phone | 22/0 | `DataUpload{2: DataUploadAck{1: md5, 2: errno, 4: resumePosition, 5: chunkSize}}`. If `errno != 0`, abort. If `chunkSize` is absent, use 4096. |
 | 6 | phone → band | channel 2 frames | The upload blob, see below. |
 
 `NotificationIconRequest` fields:
@@ -123,7 +123,7 @@ Pixel formats (raw pixels, row-major, top-left first, no header or compression):
 Which `pixelFormat` and `size` the Band 10 asks for is not yet confirmed. Log the first request and support all six.
 
 **Upload blob (bulk-data channel 2, opcode 1 = plaintext, not encrypted):**
-1. Build `inner = 0x00 | type u8 (50) | md5[16] | totalLen u32 LE | pixels[resumePosition..]`.
+1. Build `inner = 0x00 | type u8 (50) | md5[16] | length u32 LE | pixels[resumePosition..]`, where `length` is the number of pixel bytes that follow (`size − resumePosition`; the full size when starting from 0). The md5 is always over all the pixels. Resuming is not yet confirmed on hardware ([spec-watchfaces-apps.md](spec-watchfaces-apps.md) §3).
 2. Build `blob = inner | crc32(inner) u32 LE`, using standard CRC-32 (zlib).
 3. Split `blob` into parts of `chunkSize − 4` bytes each.
 4. Send each part as `partCount u16 LE | partIndex u16 LE (1-based) | part bytes` in its own channel-2 DATA frame. Each frame is acked by the transport as usual.

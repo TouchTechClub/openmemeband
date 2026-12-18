@@ -116,30 +116,64 @@ public object DataUpload {
         )
     }
 
+    /** The blob header: encrypt flag, type, md5 and length. */
+    public const val HEADER_BYTES: Int = 22
+
+    /** Bytes of file data per round when a big file goes in rounds (see [parts]). */
+    public const val ROUND_BYTES: Int = 10 * 1024 * 1024
+
     /**
-     * The bulk-channel parts: `0x00 | type | md5 | total length u32 LE | data from resume`, a
-     * CRC-32 of all that, split into numbered parts that each fit [chunkSize] with their 4-byte header.
+     * The bulk-channel parts: `0x00 | type | md5 | length u32 LE | data from resume`, a CRC-32 of
+     * all that, split into numbered parts that each fit [chunkSize] with their 4-byte header.
+     *
+     * Resuming from [resumePosition] sends only the data from that point on; the length field is then the
+     * remaining length, the CRC covers the header and the remaining data, the md5 is still that of
+     * the whole file, and the part numbers start again from 1.
+     *
+     * With [roundBytes] > 0, the remaining data goes in rounds of that many bytes: the header only
+     * at the start of the first, the CRC only at the end of the last. Each round is cut into parts
+     * of its own (so a round's last part can be short), the part numbers run on across rounds, and
+     * every part carries the count for all rounds together. A file that fits one round comes out
+     * the same as with no rounds.
      */
-    public fun parts(uploadType: Int, data: ByteArray, resumePosition: Int, chunkSize: Int): List<ByteArray> {
-        val inner = ByteArrayOutputStream()
-        inner.write(0)
-        inner.write(uploadType)
-        inner.write(md5(data))
-        inner.writeLe32(data.size.toLong())
-        inner.write(data, resumePosition.coerceIn(0, data.size), data.size - resumePosition.coerceIn(0, data.size))
-        val body = inner.toByteArray()
-        val crc = CRC32().apply { update(body) }.value
-        val blob = ByteArrayOutputStream().apply { write(body); writeLe32(crc) }.toByteArray()
+    public fun parts(uploadType: Int, data: ByteArray, resumePosition: Int, chunkSize: Int, roundBytes: Int = 0): List<ByteArray> {
+        val from = resumePosition.coerceIn(0, data.size)
+        val rest = data.size - from
+        val header = ByteArrayOutputStream(HEADER_BYTES).apply {
+            write(0)
+            write(uploadType)
+            write(md5(data))
+            writeLe32(rest.toLong())
+        }.toByteArray()
+        val crc = CRC32().apply {
+            update(header)
+            update(data, from, rest)
+        }.value
+
+        val round = if (roundBytes > 0) roundBytes else maxOf(rest, 1)
+        val rounds = maxOf(1, (rest + round - 1) / round)
+        val blobs = (0 until rounds).map { r ->
+            val start = from + r * round
+            val length = minOf(round, data.size - start)
+            ByteArrayOutputStream().apply {
+                if (r == 0) write(header)
+                write(data, start, length)
+                if (r == rounds - 1) writeLe32(crc)
+            }.toByteArray()
+        }
 
         val room = chunkSize - 4
-        val count = (blob.size + room - 1) / room
-        return (0 until count).map { i ->
-            val part = blob.copyOfRange(i * room, minOf(blob.size, (i + 1) * room))
-            ByteArrayOutputStream().apply {
-                write(count and 0xFF); write(count ushr 8 and 0xFF)
-                write((i + 1) and 0xFF); write((i + 1) ushr 8 and 0xFF)
-                write(part)
-            }.toByteArray()
+        val count = blobs.sumOf { (it.size + room - 1) / room }
+        var index = 0
+        return blobs.flatMap { blob ->
+            (0 until (blob.size + room - 1) / room).map { i ->
+                index++
+                ByteArrayOutputStream().apply {
+                    write(count and 0xFF); write(count ushr 8 and 0xFF)
+                    write(index and 0xFF); write(index ushr 8 and 0xFF)
+                    write(blob, i * room, minOf(room, blob.size - i * room))
+                }.toByteArray()
+            }
         }
     }
 
