@@ -1,13 +1,16 @@
 package club.touchtech.openmemeband.ui.trends
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.SleepScores
+import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.SleepDays
+import club.touchtech.openmemeband.protocol.activity.SleepParsers
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.ui.health.SleepNight
 import club.touchtech.openmemeband.ui.today.Period
@@ -17,11 +20,14 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** One day on the Sleep screen with full stage/HRV/score details loaded for display. */
@@ -30,6 +36,12 @@ data class LoadedSleepDay(
     val main: SleepNight,
     val score: NightScore?,
     val extras: List<SleepNight>,
+    /**
+     * The main night came from a band sleep file that holds no beat-to-beat (RR) intervals at all
+     * for it, so no HRV can be worked out (the band stops recording them when its sleep tracking
+     * settings change, e.g. after a reset). False when it simply had too few clean beats.
+     */
+    val noBeats: Boolean = false,
 )
 
 /** One day inside a Sleep Week or Month period view. */
@@ -111,10 +123,43 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
         val mainNight = SleepNight(day.main, mainStages, mainHrv)
         val score = SleepScores.of(store, day.main, mainStages)
         val extras = day.extras.map { s -> SleepNight(s, store.stages(s.start), null) }
-        LoadedSleepDay(day.date, mainNight, score, extras).also {
+        val noBeats = !day.main.nap && mainHrv == null && mainStages.isNotEmpty() &&
+            asleepMinutes(day.main) >= MIN_HRV_MINUTES && lacksBeats(day.main)
+        LoadedSleepDay(day.date, mainNight, score, extras, noBeats).also {
             // Kept only if nothing was synced while it was being read; otherwise it may already be old.
             synchronized(dayCache) { if (version == dayCacheVersion && version == store.changes.value) dayCache[day] = it }
         }
+    }
+
+    /** True when the sleep's band file is an all-day sleep file without a single RR beat inside the sleep. */
+    private fun lacksBeats(s: HealthStore.Sleep): Boolean = runCatching {
+        val file = store.sleepRawFile(s.start) ?: return@runCatching false
+        val rr = SleepParsers.rrIntervals(file) ?: return@runCatching false
+        val from = s.start * 1000
+        val to = s.end * 1000
+        rr.timesMs.none { it in from until to }
+    }.getOrDefault(false)
+
+    /** Only touched off the main thread: the first read loads the file from disk. */
+    private val notes by lazy { application.getSharedPreferences("sleep_notes", Context.MODE_PRIVATE) }
+
+    /** When the card was closed in this session; earlier closings are read from [notes]. */
+    private val noBeatsClosedNow = MutableStateFlow<Long?>(null)
+
+    /**
+     * The "no HRV" card is hidden on nights that ended at or before this time (Unix s); null shows
+     * it on every such night. Once closed it stays hidden until the band records HRV again, so it
+     * comes back only for nights after that, when the beats go missing anew.
+     */
+    val noBeatsHiddenThrough: StateFlow<Long?> = combine(store.changes, noBeatsClosedNow) { _, closedNow ->
+        val at = closedNow ?: notes.getLong(K_NO_BEATS_DISMISSED, 0L).takeIf { it > 0 }
+        at?.let { store.hrv(it, Long.MAX_VALUE).firstOrNull()?.end ?: Long.MAX_VALUE }
+    }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Long.MAX_VALUE)
+
+    fun dismissNoBeats() {
+        val now = System.currentTimeMillis() / 1000
+        noBeatsClosedNow.value = now
+        viewModelScope.launch(Dispatchers.IO) { notes.edit().putLong(K_NO_BEATS_DISMISSED, now).apply() }
     }
 
     fun cachedPeriod(period: Period, start: LocalDate): SleepPeriodData? =
@@ -187,6 +232,10 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val CACHE = 24
+
+        /** An hour asleep: the least that can give a nightly HRV (NightlyHrv.MIN_WINDOWS 5-minute windows). */
+        private const val MIN_HRV_MINUTES = (NightlyHrv.MIN_WINDOWS * NightlyHrv.WINDOW_S / 60).toInt()
+        private const val K_NO_BEATS_DISMISSED = "no_beats_dismissed_at"
 
         fun asleepMinutes(s: HealthStore.Sleep): Int =
             listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
