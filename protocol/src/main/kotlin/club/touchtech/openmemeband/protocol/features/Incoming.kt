@@ -176,6 +176,13 @@ public sealed interface Incoming {
     /** Reply to 8/20: the band's period history, or null when the reply had none (with [status] if it sent one). */
     public data class CycleRecords(val periods: List<BandPeriod>?, val status: Int?) : Incoming
 
+    /**
+     * 23/17 ([start]) or 23/18: the band asks the phone to start or stop sending phone-usage stats
+     * (23/19), which it uses for sleep detection. Known, not supported: no reply is sent, and none
+     * is expected (spec-band-settings-extra.md §9).
+     */
+    public data class PhoneUsageRequest(val start: Boolean) : Incoming
+
     /** 2/42: the wearing mode was changed on the band ([WearMode]: 0 wrist, 1 shoe clip, 2 necklace). */
     public data class WearingMode(val mode: Int) : Incoming
 
@@ -289,6 +296,11 @@ public sealed interface Incoming {
                         else -> null
                     }
                 }
+                TYPE_INTERCONNECTION -> when (subtype) {
+                    SUB_REGISTER_PHONE_USAGE -> PhoneUsageRequest(start = true)
+                    SUB_UNREGISTER_PHONE_USAGE -> PhoneUsageRequest(start = false)
+                    else -> null
+                }
                 TYPE_SCHEDULE -> when (subtype) {
                     SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
                     Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@run AlarmList(emptyList(), 0, cmd.int(STATUS)))
@@ -377,6 +389,9 @@ public sealed interface Incoming {
 
         private const val STATUS = 100
         private const val TYPE_SCHEDULE = 17
+        private const val TYPE_INTERCONNECTION = 23
+        private const val SUB_REGISTER_PHONE_USAGE = 17
+        private const val SUB_UNREGISTER_PHONE_USAGE = 18
         private val ALARM_CHANGES = setOf(Alarms.SUB_CREATE, Alarms.SUB_EDIT, 3, Alarms.SUB_DELETE, Alarms.SUB_TOGGLE)
         private const val SUB_HOLIDAY = 7
         private const val SUB_TODO_REQUEST = 21

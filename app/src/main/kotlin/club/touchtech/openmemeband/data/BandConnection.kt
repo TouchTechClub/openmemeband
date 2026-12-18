@@ -383,8 +383,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             }
             is BandEvent.Unhandled -> {
                 val decoded = Incoming.parse(event.type, event.subtype, event.command)
-                // Once-a-second streams: delivered, not logged.
-                if (decoded is Incoming.Realtime || (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats)) {
+                // Once-a-second streams: delivered, not logged. Phone-usage requests are logged once by the feature hub.
+                if (decoded is Incoming.Realtime ||
+                    (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
+                    decoded is Incoming.PhoneUsageRequest
+                ) {
                     _incoming.tryEmit(decoded)
                     return
                 }

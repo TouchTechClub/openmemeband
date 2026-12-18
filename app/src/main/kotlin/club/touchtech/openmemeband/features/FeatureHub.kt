@@ -83,6 +83,9 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
 
     private var holidayAsks = 0
 
+    /** The band's 23/17 and 23/18 (phone-usage stats for sleep detection) are logged once per run. */
+    @Volatile private var phoneUsageLogged = false
+
     private val ringerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (connection.isReady) find.sendSilentMode()
@@ -249,6 +252,14 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.EmergencyInfo, is Incoming.EmergencyChanged, is Incoming.SosHelp, Incoming.SosHelpEnded -> sos.onBand(event)
             is Incoming.CycleRecords -> cycle.onBand(event)
             is Incoming.Ignored -> Unit // read and left unanswered on purpose, see the specs
+            // Known, not supported, and no reply is expected (spec-band-settings-extra.md §9).
+            is Incoming.PhoneUsageRequest -> if (!phoneUsageLogged) {
+                phoneUsageLogged = true
+                LogBook.i(
+                    "Band asked to ${if (event.start) "start" else "stop"} phone-usage stats (23/${if (event.start) 17 else 18}) " +
+                        "for its sleep detection; not supported, no reply sent. Logged once per run.",
+                )
+            }
             is Incoming.VibrationList, is Incoming.VibrationPlayed -> Unit // only asked for by the 0.0.20-alpha1 probe
             is Incoming.Setting -> bandSettings.onBand(event)
             is Incoming.Ack -> {
