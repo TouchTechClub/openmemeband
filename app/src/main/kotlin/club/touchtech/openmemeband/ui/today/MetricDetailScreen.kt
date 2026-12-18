@@ -282,21 +282,21 @@ private fun LazyListScope.stepsDetail(x: DetailContext) {
         val c = Omb.colors
         val clock = rememberClock()
         val now = x.nowHour
-        val max = d.hourlySteps.maxOrNull()?.coerceAtLeast(1) ?: 1
-        val peak = d.hourlySteps.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }
+        val max = d.hourlySteps.filterNotNull().maxOrNull()?.coerceAtLeast(1) ?: 1
+        val peak = d.hourlySteps.withIndex().maxByOrNull { it.value ?: 0 }?.takeIf { (it.value ?: 0) > 0 }
         DetailCard {
-            CardHeader(stringResource(R.string.today_by_hour), peak?.let { stringResource(R.string.today_peak_at, formatInt(it.value), clock.hour(it.index)) })
+            CardHeader(stringResource(R.string.today_by_hour), peak?.let { stringResource(R.string.today_peak_at, formatInt(it.value ?: 0), clock.hour(it.index)) })
             val bars = d.hourlySteps.mapIndexed { i, v ->
                 when {
                     now != null && i > now -> Bar(null, c.textSecondary.copy(alpha = 0.2f))
-                    now != null && i == now -> Bar(v / max.toFloat(), c.primary)
-                    v == 0 -> Bar(null, c.onMintContainer.copy(alpha = 0.8f))
+                    now != null && i == now -> Bar((v ?: 0) / max.toFloat(), c.primary)
+                    v == null || v == 0 -> Bar(null, c.onMintContainer.copy(alpha = 0.8f))
                     else -> Bar(v / max.toFloat(), c.onMintContainer.copy(alpha = 0.8f))
                 }
             }
             ChartWithAxis(c.textSecondary) {
                 Bars(bars, 120.dp, stringResource(R.string.h_steps_by_hour)) { h ->
-                    if (now != null && h > now) null else hourTip(clock, h, stepsText(d.hourlySteps[h]))
+                    if (now != null && h > now) null else hourTip(clock, h, d.hourlySteps[h]?.let { stepsText(it) } ?: stringResource(R.string.today_nothing_recorded))
                 }
             }
         }
@@ -366,7 +366,13 @@ private fun LazyListScope.weekCard(x: DetailContext, kind: GoalKind, value: (Wee
                 goal = goal,
                 goalColor = if (steps) null else c.textSecondary.copy(alpha = 0.7f),
             ) { bar ->
-                bar.value?.let { v -> stringResource(R.string.today_sub, dayName(bar.date), if (steps) stepsText(v) else stringResource(R.string.today_kcal, formatInt(v))) }
+                val v = bar.value
+                when {
+                    v != null -> stringResource(R.string.today_sub, dayName(bar.date), if (steps) stepsText(v) else stringResource(R.string.today_kcal, formatInt(v)))
+                    // Days still to come have nothing to say; past ones without a sync say so.
+                    !bar.date.isAfter(today) -> stringResource(R.string.today_sub, dayName(bar.date), stringResource(R.string.today_nothing_recorded))
+                    else -> null
+                }
             }
         }
     }
@@ -905,16 +911,16 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
         val hs = x.dayStart + h * 3600
         ex.workouts.firstOrNull { it.start < hs + 3600 && it.end > hs }
     }
-    val max = ex.hourlyKcal.maxOrNull()?.coerceAtLeast(1) ?: 1
+    val max = ex.hourlyKcal.filterNotNull().maxOrNull()?.coerceAtLeast(1) ?: 1
     val bars = ex.hourlyKcal.mapIndexed { h, v ->
         when {
             now != null && h > now -> Bar(null, c.textSecondary.copy(alpha = 0.2f))
-            v <= 0 -> Bar(null, c.primary)
+            v == null || v <= 0 -> Bar(null, c.primary)
             workoutHours[h] != null -> Bar(v / max.toFloat(), c.sunContainer)
             else -> Bar(v / max.toFloat(), c.primary)
         }
     }
-    val peak = ex.hourlyKcal.withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }
+    val peak = ex.hourlyKcal.withIndex().maxByOrNull { it.value ?: 0 }?.takeIf { (it.value ?: 0) > 0 }
     val note = peak?.let { p ->
         val w = workoutHours[p.index]
         if (w != null) stringResource(R.string.today_sub, clock.hour(p.index), Sports.of(w).name) else stringResource(R.string.today_peak_hour, clock.hour(p.index))
@@ -926,7 +932,7 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
                 if (now != null && h > now) {
                     null
                 } else {
-                    val kcal = stringResource(R.string.today_kcal, formatInt(ex.hourlyKcal[h]))
+                    val kcal = ex.hourlyKcal[h]?.let { stringResource(R.string.today_kcal, formatInt(it)) } ?: stringResource(R.string.today_nothing_recorded)
                     hourTip(clock, h, workoutHours[h]?.let { stringResource(R.string.today_sub, kcal, Sports.of(it).name) } ?: kcal)
                 }
             }

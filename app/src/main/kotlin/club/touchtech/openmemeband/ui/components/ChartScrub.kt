@@ -56,15 +56,21 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -90,6 +96,10 @@ private const val PICK_SHOWN_MS = 4_000L
  * as a drawn chart does; [mirrorInRtl] is for charts laid out as a row, whose first slot is on the
  * right in a right-to-left layout. [guide] draws a vertical line through the picked slot, for line
  * charts.
+ *
+ * With TalkBack or a keyboard the chart offers "next value" and "previous value" actions, which
+ * step through the slots [tip] has something to say about; the picked one is read out as the
+ * chart's state, and "open" calls [onOpen] on it.
  */
 @Composable
 fun ChartScrub(
@@ -107,6 +117,10 @@ fun ChartScrub(
     var picked by remember(slots) { mutableStateOf<Int?>(null) }
     var touches by remember { mutableIntStateOf(0) }
     var holding by remember { mutableStateOf(false) }
+    // Which way an accessibility action is stepping past slots with nothing to say (0 for a touch).
+    var stepping by remember(slots) { mutableIntStateOf(0) }
+    // The last slot shown, so stepping carries on from it after the pick has cleared itself.
+    var lastShown by remember(slots) { mutableStateOf<Int?>(null) }
     val haptics = LocalHapticFeedback.current
     val focus = LocalChartFocus.current
     val layer = LocalChartLayer.current
@@ -127,7 +141,30 @@ fun ChartScrub(
     val text = asked?.let { tip(it) }
     // The slot on show; none while there's nothing to say about the one touched.
     val shown = asked.takeIf { text != null }
-    LaunchedEffect(asked, text, holding) { if (asked != null && text == null && !holding) picked = null }
+    LaunchedEffect(asked, text, holding) {
+        when {
+            asked == null || holding -> Unit
+            text != null -> {
+                stepping = 0
+                lastShown = asked
+            }
+            // Stepping by accessibility action: go on to the next slot that has something to say.
+            stepping != 0 -> picked = (asked + stepping).takeIf { it in 0 until slots }.also { if (it == null) stepping = 0 }
+            else -> picked = null
+        }
+    }
+    fun step(by: Int) {
+        if (slots <= 0) return
+        val from = picked ?: lastShown
+        val next = if (from == null) (if (by > 0) 0 else slots - 1) else from + by
+        if (next !in 0 until slots) return
+        stepping = by
+        touches++
+        picked = next
+    }
+    val nextLabel = stringResource(R.string.chart_next_value)
+    val previousLabel = stringResource(R.string.chart_previous_value)
+    val openLabel = stringResource(R.string.chart_open_value)
     LaunchedEffect(picked, touches, holding) {
         if (picked != null && !holding) {
             delay(PICK_SHOWN_MS)
@@ -140,6 +177,16 @@ fun ChartScrub(
 
     Box(
         modifier
+            .semantics {
+                if (slots > 0) {
+                    customActions = listOfNotNull(
+                        CustomAccessibilityAction(nextLabel) { step(1); true },
+                        CustomAccessibilityAction(previousLabel) { step(-1); true },
+                        if (onOpen != null && shown != null) CustomAccessibilityAction(openLabel) { openNow?.invoke(shown); true } else null,
+                    )
+                }
+                if (text != null) stateDescription = text
+            }
             .onGloballyPositioned {
                 chartAt[0] = it
                 focus?.chart(me, it.boundsInRoot())
@@ -214,7 +261,8 @@ fun ChartScrub(
             // Sits just above the chart, centred on the slot and kept inside the chart's width.
             Box(
                 Modifier.matchParentSize().layout { measurable, constraints ->
-                    val bubble = measurable.measure(Constraints())
+                    // No wider than the chart: a longer text is cut short rather than cut off by the card.
+                    val bubble = measurable.measure(Constraints(maxWidth = constraints.maxWidth))
                     val x = (constraints.maxWidth * at - bubble.width / 2f).roundToInt()
                         .coerceIn(0, (constraints.maxWidth - bubble.width).coerceAtLeast(0))
                     layout(constraints.maxWidth, constraints.maxHeight) { bubble.place(x, -bubble.height - 6.dp.roundToPx()) }
@@ -226,6 +274,7 @@ fun ChartScrub(
                     color = Omb.colors.surface,
                     maxLines = 1,
                     softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         // Before the padding, so it is the whole pill that is measured.
                         .onGloballyPositioned {

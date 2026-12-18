@@ -123,19 +123,24 @@ private fun StepsTile(d: DayData, live: RealtimeStats?, isToday: Boolean, standi
             }
         }
         val now = if (isToday) LocalTime.now().hour else null
-        val max = d.hourlySteps.maxOrNull()?.coerceAtLeast(1) ?: 1
+        val max = d.hourlySteps.filterNotNull().maxOrNull()?.coerceAtLeast(1) ?: 1
         val bars = d.hourlySteps.mapIndexed { i, v ->
             when {
                 now != null && i > now -> Bar(null, c.onMintContainer.copy(alpha = 0.15f))
-                now != null && i == now -> Bar(v / max.toFloat(), c.primary)
-                else -> Bar(v / max.toFloat(), c.onMintContainer)
+                now != null && i == now -> Bar((v ?: 0) / max.toFloat(), c.primary)
+                else -> Bar((v ?: 0) / max.toFloat(), c.onMintContainer)
             }
         }
         val clock = rememberClock()
         // Hold and slide to read an hour; a plain tap still opens the steps screen.
         ChartWithAxis(c.onMintContainer) {
             Bars(bars, 64.dp, stringResource(R.string.h_steps_by_hour), tapToPick = false) { h ->
-                if (now != null && h > now) null else stringResource(R.string.today_sub, clock.hour(h), stepsText(d.hourlySteps[h]))
+                if (now != null && h > now) {
+                    null
+                } else {
+                    val v = d.hourlySteps[h]
+                    stringResource(R.string.today_sub, clock.hour(h), if (v != null) stepsText(v) else stringResource(R.string.today_nothing_recorded))
+                }
             }
         }
     }

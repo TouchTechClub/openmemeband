@@ -3,10 +3,12 @@ package club.touchtech.openmemeband.ui.health
 import android.os.SystemClock
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
@@ -14,7 +16,8 @@ import kotlinx.coroutines.withContext
  * on to one that was read ahead, shows it at once. Each entry remembers the store version it was
  * loaded at ([versions]) and is loaded again once the store has moved on, or once it is over a
  * minute old: some of what a day shows counts from the clock (hours of recovery left), not only
- * from what is stored. [cached] still gives the old entry meanwhile.
+ * from what is stored. Today's page is read again every minute while it is watched, for the same
+ * reason. [cached] still gives the old entry meanwhile.
  */
 internal class DayCache<T : Any>(private val versions: StateFlow<Long>, private val load: (LocalDate) -> T) {
     private class Entry<T>(val version: Long, val loadedAt: Long, val value: T)
@@ -26,8 +29,17 @@ internal class DayCache<T : Any>(private val versions: StateFlow<Long>, private 
     /** What's cached for [date], possibly from before the last sync; null if never loaded. */
     fun cached(date: LocalDate): T? = synchronized(cache) { cache[date]?.value }
 
-    /** The day, loaded again whenever the store changes. */
-    fun flow(date: LocalDate): Flow<T> = versions.map { version -> at(date, version) }.flowOn(Dispatchers.IO)
+    /** The day, loaded again whenever the store changes, and every minute while it is today. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun flow(date: LocalDate): Flow<T> = versions.flatMapLatest { version ->
+        kotlinx.coroutines.flow.flow {
+            emit(at(date, version))
+            while (date == LocalDate.now()) {
+                delay(FRESH_MS)
+                emit(at(date, version))
+            }
+        }
+    }.flowOn(Dispatchers.IO)
 
     /** Loads [date] now if it isn't there yet, so a page that opens on it has something to show. */
     suspend fun warm(date: LocalDate) {

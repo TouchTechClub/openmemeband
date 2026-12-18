@@ -142,7 +142,8 @@ internal fun DayBars(
     if (tip == null) {
         bars(modifier, null)
     } else {
-        ChartScrub(slots = values.size, tip = tip, modifier = modifier.then(width), tapToPick = tapToPick, mirrorInRtl = true) { picked -> bars(Modifier, picked) }
+        // Nothing to read on any day: no hold either (it would dim the app over an empty chart).
+        ChartScrub(slots = if (values.all { it == null }) 0 else values.size, tip = tip, modifier = modifier.then(width), tapToPick = tapToPick, mirrorInRtl = true) { picked -> bars(Modifier, picked) }
     }
 }
 

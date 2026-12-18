@@ -540,7 +540,7 @@ private fun RestingTile(t: Trends, previous: Int?, modifier: Modifier, onClick: 
         }
         val resting = t.days.map { it.restingHr }
         ChartScrub(
-            slots = resting.size,
+            slots = if (resting.all { it == null }) 0 else resting.size,
             tip = { i -> dayTip(t, i, resting.getOrNull(i)?.let { stringResource(R.string.today_bpm_value, it) }) },
             modifier = Modifier.fillMaxWidth(),
             center = { i -> if (resting.size <= 1) 0.5f else i / (resting.size - 1f) },

@@ -411,7 +411,8 @@ private fun ExpandedCard(
         if (hr.size > 1) {
             val label = stringResource(R.string.h_heart_rate)
             Column(
-                Modifier.fillMaxWidth().chartCard(OmbShapes.inner).clip(OmbShapes.inner).background(wash).padding(12.dp),
+                // Shaped background rather than a clip, so the chart's bubble can rise past the header.
+                Modifier.fillMaxWidth().chartCard(OmbShapes.inner).background(wash, OmbShapes.inner).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

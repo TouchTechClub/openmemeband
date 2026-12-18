@@ -290,7 +290,9 @@ internal fun LazyListScope.spo2Period(x: PeriodContext) {
         val bars = x.days.map { d ->
             ChartBar(
                 d.date, null, d.avgSpo2?.toFloat(), c.primary, listOfNotNull(d.minSpo2?.let { it.toFloat() to c.onRoseContainer }),
-                tip = d.avgSpo2?.let { stringResource(R.string.today_percent, it) },
+                // A day with only a lowest reading still has its red dot to read.
+                tip = d.avgSpo2?.let { stringResource(R.string.today_percent, it) }
+                    ?: d.minSpo2?.let { stringResource(R.string.today_lowest_value, it) },
             )
         }
         DetailCard {

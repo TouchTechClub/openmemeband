@@ -321,6 +321,17 @@ fun AppShell(startOnSetup: Boolean) {
                         saveable.SaveableStateProvider("route:${shown.depth}:${shown.route}") {
                             CompositionLocalProvider(LocalChartLayer provides shown) { RouteScreen(shown.route) }
                         }
+                        // A screen on its way out (or being covered) takes no taps: a second Back on one
+                        // sliding away would pop the screen under it too. Laid over it, so it gets them first.
+                        if (slide.moving && shown != slide.to) {
+                            Box(
+                                Modifier.matchParentSize().pointerInput(Unit) {
+                                    awaitPointerEventScope {
+                                        while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }

@@ -45,8 +45,8 @@ import kotlinx.coroutines.launch
 data class DayExtras(
     val date: LocalDate,
     val inputs: GoalInputs,
-    /** Active kcal per hour of the day. */
-    val hourlyKcal: List<Int>,
+    /** Active kcal per hour of the day; null for an hour with no reading at all. */
+    val hourlyKcal: List<Int?>,
     /** Workouts that started that day, oldest first. */
     val workouts: List<HealthStore.Workout>,
     /** The night that ended that morning (naps only when there was no night). */
@@ -232,8 +232,13 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val minutes = store.minutes(s, e)
         val allWorkouts = store.workouts(200)
         val sleeps = store.sleeps(s - 86_400, e)
-        val hourly = MutableList(24) { 0 }
-        minutes.forEach { m -> m.activeKcal?.let { hourly[((m.time - s) / 3600).toInt().coerceIn(0, 23)] += it } }
+        val hourly = MutableList<Int?>(24) { null }
+        minutes.forEach { m ->
+            m.activeKcal?.let {
+                val h = ((m.time - s) / 3600).toInt().coerceIn(0, 23)
+                hourly[h] = (hourly[h] ?: 0) + it
+            }
+        }
         val endingToday = sleeps.filter { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
         val night = (endingToday.filter { !it.nap }.ifEmpty { endingToday }).maxByOrNull { it.end - it.start }
         val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
@@ -248,7 +253,8 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
                 val a = store.aggregate(ds, ds + 86_400)
                 val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
                 val totals = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, summary?.toSummaryCounters())
-                WeekDay(d, totals.steps ?: 0, totals.activeKcal ?: 0)
+                // Null, not 0, for a day with nothing synced, so the chart can say "nothing recorded".
+                WeekDay(d, totals.steps, totals.activeKcal)
             }
         }
         val nightData = night?.let { SleepNight(it, store.stages(it.start)) }
