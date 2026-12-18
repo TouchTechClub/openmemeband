@@ -340,11 +340,51 @@ const CLOCK_EVERY_MS = 5000
 const DOTS = [[18, 410], [20, 429], [26, 446], [36, 462], [50, 476], [66, 486], [83, 492], [102, 494],
   [121, 492], [138, 486], [154, 476], [168, 462], [178, 446], [184, 429], [186, 410]]
 
+// Fallback vibration patterns via @system.vibrator for bands without confirmed 2/59 support.
+// Matches Google Maps' long/short haptic convention (r: — • •, l: • • —, u: — • —, s: —, a: — — —).
+// Spaced past Vela's ~1000 ms 'long' duration so consecutive pulses never merge into one buzz.
+const VIB_PATTERNS = {
+  l: [{ m: 'short', d: 0 }, { m: 'short', d: 260 }, { m: 'long', d: 520 }],
+  r: [{ m: 'long', d: 0 }, { m: 'short', d: 1150 }, { m: 'short', d: 1410 }],
+  u: [{ m: 'long', d: 0 }, { m: 'short', d: 1150 }, { m: 'long', d: 1410 }],
+  s: [{ m: 'long', d: 0 }],
+  a: [{ m: 'long', d: 0 }, { m: 'long', d: 1200 }, { m: 'long', d: 2400 }]
+}
+
 let link = null
 let lastKey = null
 let screenKept = false
 let closeTimer = null
+let vibTimers = []
+let activeVibCode = ''
 let progress = -1
+
+function clearVibration() {
+  for (let i = 0; i < vibTimers.length; i++) clearTimeout(vibTimers[i])
+  vibTimers = []
+  activeVibCode = ''
+}
+
+function playVibration(code) {
+  if (!vibrator) return
+  const seq = VIB_PATTERNS[code]
+  if (!seq) return
+  clearVibration()
+  activeVibCode = code
+  for (let i = 0; i < seq.length; i++) {
+    const step = seq[i]
+    const isLast = i === seq.length - 1
+    if (step.d === 0) {
+      try { vibrator.vibrate({ mode: step.m }) } catch (err) {}
+      if (isLast) activeVibCode = ''
+    } else {
+      vibTimers.push(setTimeout(() => {
+        try { vibrator.vibrate({ mode: step.m }) } catch (err) {}
+        if (isLast) activeVibCode = ''
+      }, step.d))
+    }
+  }
+}
 let traffic = null // 15 colours from the phone ('tc'), '' where traffic is normal
 let clockTimer = null
 // From the phone ('clock'): its UTC offset and 12/24-hour setting. Until then, the band's own zone.
@@ -452,6 +492,7 @@ export default {
 
   onDestroy() {
     if (clockTimer) clearInterval(clockTimer)
+    clearVibration()
     this.keepOn(false)
     if (closeTimer) clearTimeout(closeTimer)
     if (link) link.stop()
@@ -489,7 +530,7 @@ export default {
 
   onMessage(msg) {
     if (msg.t === 'nav') this.showStep(msg)
-    else if (msg.t === 'end') this.showEnd()
+    else if (msg.t === 'end') this.showEnd(msg)
     else if (msg.t === 'idle') this.showIdle()
     else if (msg.t === 'clock') {
       if (typeof msg.o === 'number') offsetMin = msg.o
@@ -521,9 +562,12 @@ export default {
     if (p !== progress || trafficChanged) { progress = p; this.updateDots() }
     this.keepOn(true)
 
+    const phoneControlsVib = typeof m.v === 'string'
+    if (phoneControlsVib && m.v) playVibration(m.v)
+
     if (m.k && m.k !== lastKey) {
       if (!m.g) { this.send({ t: 'need' }); return }
-      if (lastKey !== null && vibrator) { try { vibrator.vibrate({ mode: 'short' }) } catch (err) {} }
+      if (!phoneControlsVib && lastKey !== null && vibrator) { try { vibrator.vibrate({ mode: 'short' }) } catch (err) {} }
       lastKey = m.k
       this.rows = gridRuns(m.g)
     }
@@ -536,7 +580,13 @@ export default {
     else this.dots = dotsFor(0, ACCENT)
   },
 
-  showEnd() {
+  showEnd(m) {
+    if (m && typeof m.v === 'string' && m.v) {
+      playVibration(m.v)
+    } else if (activeVibCode !== 'a') {
+      // Cancel any pending maneuver buzz, while preserving an in-progress arrival sequence.
+      clearVibration()
+    }
     this.state = 'arrived'
     this.instr = ''
     this.rows = []

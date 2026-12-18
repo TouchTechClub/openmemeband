@@ -9,6 +9,7 @@ import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.WeatherFeed
 import club.touchtech.openmemeband.features.WeatherPlace
+import club.touchtech.openmemeband.protocol.features.NavCue
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val search: StateFlow<PlaceSearch> = _search.asStateFlow()
 
     private val _toast = MutableStateFlow<String?>(null)
+    private var lastNavPreviewAt = 0L
 
     /** One-shot result messages. */
     val toast: StateFlow<String?> = _toast.asStateFlow()
@@ -106,6 +108,15 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     fun probeDisplay() = hub.probeDisplay()
 
+    fun previewNavVibration(cue: NavCue) {
+        val now = System.currentTimeMillis()
+        if (now - lastNavPreviewAt < NAV_PREVIEW_DEBOUNCE_MS) return
+        lastNavPreviewAt = now
+        if (!hub.navigation.previewVibration(cue)) {
+            _toast.value = "Couldn’t vibrate the band."
+        }
+    }
+
     init {
         viewModelScope.launch { hub.schedule.messages.collect { _toast.value = it } }
     }
@@ -140,5 +151,9 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     fun toastShown() {
         _toast.value = null
+    }
+
+    private companion object {
+        const val NAV_PREVIEW_DEBOUNCE_MS = 1_000L
     }
 }
