@@ -53,8 +53,11 @@ public sealed interface Incoming {
 
     // Watch faces and quick apps
 
-    /** Reply to 4/0. */
-    public data class FaceList(val faces: List<WatchFace>) : Incoming
+    /**
+     * Reply to 4/0. [nextIndex] is non-zero when the band has more faces to send: ask again from
+     * there (see [FaceListPages]).
+     */
+    public data class FaceList(val faces: List<WatchFace>, val nextIndex: Int = 0) : Incoming
 
     /** Reply to 4/1 (set current) or 4/2 (delete). */
     public data class FaceAnswer(val subtype: Int, val ok: Boolean) : Incoming
@@ -71,8 +74,12 @@ public sealed interface Incoming {
     /** Reply to 20/1. 0 means go ahead. */
     public data class AppPrepared(val status: Int) : Incoming
 
-    /** 20/2 after an app upload, or a 20/3 answer to an uninstall. */
-    public data class AppChanged(val subtype: Int) : Incoming
+    /**
+     * 20/2 after an app upload, or a 20/3 answer to an uninstall. For 20/2, [code] is the install
+     * result (`QuickApps.INSTALL_*`) and [packageName] the app it is about, each null when the band
+     * left it out.
+     */
+    public data class AppChanged(val subtype: Int, val code: Int? = null, val packageName: String? = null) : Incoming
 
     /** 20/6: a band app started and asks whether its phone side is there. Answer with 20/7. */
     public class AppStatusRequest(public val packageName: String, public val fingerprint: ByteArray?) : Incoming {
@@ -270,7 +277,7 @@ public sealed interface Incoming {
                 }
                 Watchfaces.TYPE -> cmd.message(Watchfaces.F_COMMAND).let { f ->
                     when (subtype) {
-                        Watchfaces.SUB_LIST -> FaceList(Watchfaces.parseList(f))
+                        Watchfaces.SUB_LIST -> FaceList(Watchfaces.parseList(f), Watchfaces.parseNextIndex(f))
                         Watchfaces.SUB_SET, Watchfaces.SUB_DELETE -> FaceAnswer(subtype, f?.bool(Watchfaces.F_OK) ?: false)
                         Watchfaces.SUB_PREPARE -> {
                             val reply = f?.message(Watchfaces.F_PREPARE_REPLY)
@@ -287,7 +294,8 @@ public sealed interface Incoming {
                     when (subtype) {
                         QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r), cmd.int(STATUS))
                         QuickApps.SUB_PREPARE -> AppPrepared(r?.message(3)?.int(1) ?: cmd.int(STATUS) ?: -1)
-                        QuickApps.SUB_INSTALLED, QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
+                        QuickApps.SUB_INSTALLED -> r?.message(QuickApps.F_INSTALL_RESULT).let { AppChanged(subtype, it?.int(1), it?.string(2)) }
+                        QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
                         QuickApps.SUB_STATUS_REQUEST -> r?.message(5)?.let { ref -> ref.string(1)?.let { AppStatusRequest(it, ref.bytes(2)) } }
                         QuickApps.SUB_UNKNOWN_10 -> Ignored(type, subtype)
                         QuickApps.SUB_MESSAGE_FROM_BAND -> r?.message(9)?.let { m ->

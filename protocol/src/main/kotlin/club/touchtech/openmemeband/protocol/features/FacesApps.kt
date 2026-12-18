@@ -27,16 +27,32 @@ public class BandApp(
 
 /** Watch faces, type 4, Command field 6 (docs/protocol/spec-watchfaces-apps.md §1). */
 public object Watchfaces {
-    /** 4/4 status codes (spec §1.6). */
+    /**
+     * 4/4 status codes (spec §1.6). The band uses the same codes when it refuses a quick-app
+     * install (20/1) or a file upload (22/0).
+     */
     public const val OK: Int = 0
     public const val BUSY: Int = 1
     public const val ALREADY_INSTALLED: Int = 2
     public const val NO_SPACE: Int = 3
     public const val LOW_BATTERY: Int = 4
-    public const val TOO_MANY: Int = 7
 
-    /** 4/0 */
-    public fun listRequest(): ByteArray = command(SUB_LIST) {}
+    /** The band has a newer version of this face (or app). */
+    public const val DOWNGRADE: Int = 5
+    public const val NOT_SUPPORTED: Int = 6
+    public const val TOO_MANY: Int = 7
+    public const val NETWORK_ERROR: Int = 8
+    public const val TOO_HOT: Int = 9
+    public const val TOO_COLD: Int = 10
+    public const val FAILED: Int = 255
+
+    /**
+     * 4/0. With [startIndex] 0 the body is empty, as for every band so far. A band that pages its
+     * list (spec §1.3) gives the next start index in its reply; ask again with that.
+     */
+    public fun listRequest(startIndex: Int = 0): ByteArray = command(SUB_LIST) {
+        if (startIndex > 0) message(F_LIST_REQUEST, ProtoWriter().uint(1, startIndex))
+    }
 
     /** 4/1 */
     public fun setCurrent(id: String): ByteArray = command(SUB_SET) { string(F_ID, id) }
@@ -44,7 +60,10 @@ public object Watchfaces {
     /** 4/2 */
     public fun delete(id: String): ByteArray = command(SUB_DELETE) { string(F_ID, id) }
 
-    /** 4/4: announce a face of [size] bytes before uploading it. */
+    /**
+     * 4/4: announce a face of [size] bytes before uploading it. Field 3 (version code), 4 (compression
+     * mode) and 5 (store licence) are left out.
+     */
     public fun prepare(id: String, size: Int): ByteArray = command(SUB_PREPARE) { message(F_INSTALL_START, ProtoWriter().string(1, id).uint(2, size)) }
 
     internal fun parseList(face: ProtoMessage?): List<WatchFace> =
@@ -52,6 +71,9 @@ public object Watchfaces {
             val id = f.string(1) ?: return@mapNotNull null
             WatchFace(id, f.string(2).orEmpty(), f.bool(3) ?: false, f.bool(4) ?: false)
         }
+
+    /** `WatchfaceList.2`: where the next page starts; 0 or absent when this was the last page. */
+    internal fun parseNextIndex(face: ProtoMessage?): Int = face?.message(F_LIST)?.int(F_LIST_NEXT_INDEX)?.takeIf { it > 0 } ?: 0
 
     private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
         ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
@@ -61,15 +83,105 @@ public object Watchfaces {
     internal const val SUB_LIST = 0
     public const val SUB_SET: Int = 1
     public const val SUB_DELETE: Int = 2
+
+    /** Remove a photo from a photo face. Not used. */
+    internal const val SUB_REMOVE_PHOTO = 3
     internal const val SUB_PREPARE = 4
     internal const val SUB_RESULT = 5
+    internal const val SUB_DELETE_MANY = 6
+
+    /** Ask for the current face; the reply carries it in [F_FACE]. Not used. */
+    internal const val SUB_GET_CURRENT = 7
+    internal const val SUB_DATA_LIST = 10
+    internal const val SUB_EDIT = 11
+
+    /** B→P after a background-image upload (type 48). Not used. */
+    internal const val SUB_IMAGE_RESULT = 12
+
+    /** B→P after a font upload (type 53). Not used. */
+    internal const val SUB_FONT_RESULT = 13
+
+    /** Ask for one face by ID; the reply carries it in [F_FACE]. Not used. */
+    internal const val SUB_GET_ONE = 14
+
+    /** B→P: a face was switched, deleted or changed on the band ([F_FACE_EVENT]). Not used. */
+    internal const val SUB_FACE_EVENT = 15
+
     internal const val F_LIST = 1
     internal const val F_ID = 2
+
+    /** A file path (string). Not used. */
+    internal const val F_PATH = 3
     internal const val F_OK = 4
     internal const val F_STATUS = 5
     internal const val F_INSTALL_START = 6
     internal const val F_RESULT = 7
     internal const val F_PREPARE_REPLY = 9
+
+    /** One `FaceInfo`, the reply to [SUB_GET_CURRENT] and [SUB_GET_ONE]. */
+    internal const val F_FACE = 10
+
+    /** `{1: start index}` in a 4/0 request, for a band that pages its list. */
+    internal const val F_LIST_REQUEST = 16
+
+    /** `{1: type, 2: id, 3: next current id}` in a [SUB_FACE_EVENT]. */
+    internal const val F_FACE_EVENT = 17
+
+    /** `WatchfaceList.2`, the next page's start index. */
+    internal const val F_LIST_NEXT_INDEX = 2
+}
+
+/**
+ * Joins the pages of a 4/0 reply (spec §1.3). Feed every [Incoming.FaceList] to [onPage]: it says
+ * whether to ask for another page or gives the whole list. A band that doesn't page gives the
+ * whole list at once, so its first reply comes back unchanged. At most [maxPages] pages are read,
+ * and a next index that doesn't move forward ends the list, so a confused band can't loop.
+ */
+public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
+    public sealed interface Step {
+        /** Ask for the page starting at [startIndex] (`Watchfaces.listRequest(startIndex)`). */
+        public data class More(val startIndex: Int) : Step
+
+        /** The whole list. [cut] is true when it ended early at the page cap or a bad next index. */
+        public data class Done(val faces: List<WatchFace>, val cut: Boolean = false) : Step
+    }
+
+    private val faces = mutableListOf<WatchFace>()
+    private var pages = 0
+    private var lastStart = 0
+
+    /** True while a paged list is part-way in. */
+    public val inProgress: Boolean
+        @Synchronized get() = pages > 0
+
+    @Synchronized
+    public fun onPage(page: Incoming.FaceList): Step {
+        faces += page.faces
+        pages++
+        val next = page.nextIndex
+        return when {
+            next <= 0 -> done(cut = false)
+            next <= lastStart || pages >= maxPages -> done(cut = true)
+            else -> {
+                lastStart = next
+                Step.More(next)
+            }
+        }
+    }
+
+    /** Drop a part-read list (after a disconnect, or when its next page never came). */
+    @Synchronized
+    public fun reset() {
+        faces.clear()
+        pages = 0
+        lastStart = 0
+    }
+
+    private fun done(cut: Boolean): Step.Done = Step.Done(faces.distinctBy { it.id }, cut).also { reset() }
+
+    public companion object {
+        public const val MAX_PAGES: Int = 20
+    }
 }
 
 /** Quick apps (RPK), type 20, Command field 22 (spec-watchfaces-apps.md §2). */
@@ -117,8 +229,16 @@ public object QuickApps {
     private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
         ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
 
+    /** `Rpk.4.1`, the result code in 20/2 after an install. */
+    public const val INSTALL_OK: Int = 0
+    public const val INSTALL_FAILED: Int = 1
+
+    /** The band couldn't verify the app's signature. */
+    public const val INSTALL_SIGNATURE_FAILED: Int = 2
+
     internal const val TYPE = 20
     internal const val F_COMMAND = 22
+    internal const val F_INSTALL_RESULT = 4
     internal const val SUB_LIST = 0
     internal const val SUB_PREPARE = 1
     internal const val SUB_INSTALLED = 2

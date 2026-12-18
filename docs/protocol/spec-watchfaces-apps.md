@@ -38,17 +38,22 @@ A oneof: exactly one of these fields is set.
 | # | Name | Type | Used in |
 |---|---|---|---|
 | 1 | list | msg `WatchfaceList` | 4/0 reply |
-| 2 | faceId | str | 4/1 and 4/2 requests |
-| 3 | (string) | str | Unknown use |
+| 2 | faceId | str | 4/1, 4/2 and 4/14 requests |
+| 3 | path | str | A file path. Not used by OpenMemeBand |
 | 4 | ok | bool | 4/1 and 4/2 replies. On the wire it is a varint 1 |
 | 5 | prepareStatus | i32 | 4/4 reply, short form (see §1.5) |
 | 6 | installStart | msg `FaceInstallStart` | 4/4 request |
 | 7 | installResult | msg `FaceInstallResult` | 4/5 (B→P) |
 | 8 | removeList | msg `{1: repeated msg {1: str faceId}}` | 4/6 batch delete. Not yet confirmed on hardware |
 | 9 | prepareReply | msg `FacePrepareReply` | 4/4 reply, long form. Not yet confirmed on hardware |
+| 10 | face | msg `FaceInfo` | 4/7 and 4/14 replies: one face. Not yet confirmed on hardware |
 | 11 | dataList | msg `{1: repeated i32}` | 4/10 reply (complication data types) |
 | 12 | edit | msg | 4/11, editing a face (slots, colours, photos). Not covered here |
-| 13–15 | | msg | Edit and photo-face results. Not covered here |
+| 13 | editReply | msg | 4/11 reply. Not covered here |
+| 14 | imageResult | msg `{1: i32 code, 2: str id, 3: str backgroundImage}` | 4/12. Not covered here |
+| 15 | fontResult | msg `{1: u32 code, 2: str id}` (id = the font's md5) | 4/13. Not covered here |
+| 16 | listRequest | msg `{1: u32 startIndex req}` | 4/0 request for a later page (§1.3). Not yet confirmed on hardware |
+| 17 | faceEvent | msg `{1: u32 type req, 2: str id req, 3: str nextCurrentId}` | 4/15. Not covered here |
 
 ### 1.2 Subtypes
 
@@ -60,14 +65,22 @@ A oneof: exactly one of these fields is set.
 | 4 | PREPARE_INSTALL | P→B; B→P reply | request `Watchface.6`; reply `Watchface.5` or `Watchface.9` |
 | 5 | INSTALL_RESULT | B→P, unsolicited, after the upload | `Watchface.7`. Not yet confirmed on hardware |
 | 6 | DELETE_MANY | P→B | `Watchface.8`. Not yet confirmed on hardware |
+| 3 | REMOVE_PHOTO | P→B | Removes a photo from a photo face. Not covered here |
+| 7 | GET_CURRENT | P→B; B→P reply | reply `Watchface.10` = the current face. Not yet confirmed on hardware |
 | 10 | DATA_LIST | P→B; B→P reply | reply `Watchface.11` |
-| 11 | EDIT | P→B | `Watchface.12` |
+| 11 | EDIT | P→B; B→P reply | request `Watchface.12`; reply `Watchface.13`. Not covered here |
+| 12 | IMAGE_RESULT | B→P, after a background-image upload (type 48) | `Watchface.14`. Not covered here |
+| 13 | FONT_RESULT | B→P, after a face font upload (type 53) | `Watchface.15`. Not covered here |
+| 14 | GET_ONE | P→B; B→P reply | request `Watchface.2 = id`; reply `Watchface.10`. Not yet confirmed on hardware |
+| 15 | FACE_EVENT | B→P, unsolicited | `Watchface.17`: a face was switched, deleted or changed on the band. Not yet confirmed on hardware |
 
-No subtype 3 is known.
+Subtypes 3, 7 and 11–15 are not used by OpenMemeBand.
 
 ### 1.3 `WatchfaceList` (4/0 reply) and `FaceInfo`
 
-`WatchfaceList`: field 1 is a repeated `FaceInfo`.
+`WatchfaceList`: field 1 is a repeated `FaceInfo`; field 2 (u32 `nextIndex`) is where the next page starts.
+
+**Paging.** A band may send its list in pages. While `WatchfaceList.2` is non-zero, send 4/0 again with `Watchface{16: {1: nextIndex}}` and join the pages; 0 or absent means that was the last page. The Band 10 has always sent its whole list at once, so paging is not yet confirmed on hardware. OpenMemeBand sends the first 4/0 with an empty body, as before, reads at most 20 pages, and stops if the next index doesn't move forward.
 
 | # | Name | Type | Notes |
 |---|---|---|---|
@@ -89,7 +102,12 @@ No subtype 3 is known.
 | 16 | supportImageGroup | bool | Photo-album face |
 | 17 | imageGroup | msg | Photo list (`{md5, size}` pairs) and max count (default 8) |
 | 18 | onTrial | bool | Paid face in trial mode |
-| 19 | (msg) | msg | Unknown |
+| 19 | literalItems | msg | Custom text on the face |
+| 20 | supportVideoFormat | i32 | Video faces |
+| 21 | themeColor | u32 | |
+| 22 | themeColorList | repeated u32 | |
+
+Fields 19–22 are not yet confirmed on hardware.
 
 A client needs only fields 1–4 to list, switch and delete faces. Fields 5 onward are for editing faces and are optional.
 
@@ -120,7 +138,7 @@ A client needs only fields 1–4 to list, switch and delete faces. Fields 5 onwa
 | 1 | id | str | Face ID, digits. Must match the ID inside the file |
 | 2 | size | u32 | Size of the `.bin` in bytes |
 | 3 | versionCode | u64 | Store version. 0, or left out, when unknown |
-| 4 | (u32) | u32 | Unknown. Leave it out |
+| 4 | compressMode | u32 | Compression modes the phone supports. Leave it out (no compression) |
 | 5 | license | msg `{1: str license, 2: str sign, 3: u32 trialSeconds}` | Paid or trial store faces only. A self-built face installs on a Band 10 without it |
 
 **`FacePrepareReply`** (`Watchface.9`, B→P). Not yet confirmed on hardware.
@@ -129,7 +147,7 @@ A client needs only fields 1–4 to list, switch and delete faces. Fields 5 onwa
 |---|---|---|---|
 | 1 | id | str | |
 | 2 | code | i32 **req** | 0 = go ahead, otherwise §1.6 |
-| 3 | (u32) | u32 | Unknown |
+| 3 | compressMode | u32 | The compression mode the band picked. 0 or absent when nothing was offered |
 | 4 | sliceLength | u32 | Part size for a band that doesn't support the 22/0 handshake. Otherwise the chunk size comes from the 22/0 ack |
 | 5 | canReplace | bool | Set with a non-zero code when storage is full but the band can replace the current face. If the user agrees, start the upload anyway; no further message is needed |
 
@@ -139,10 +157,11 @@ A client needs only fields 1–4 to list, switch and delete faces. Fields 5 onwa
 |---|---|---|---|
 | 1 | id | str **req** | Must match the face being installed |
 | 2 | code | i32 **req** | 2 or 3 = installed (see step 7); anything else = failed |
-| 3 | (bool) | bool | Unknown, 0 when seen |
-| 4 | (i32) | i32 | Unknown, 0 when seen |
-| 5 | (u32) | u32 | Unknown |
-| 6 | (bool) | bool | Unknown |
+| 3 | supportEdit | bool | The face can be edited. 0 when seen |
+| 4 | supportImageFormat | i32 | Pixel format for photos. 0 when seen |
+| 5 | supportMaxImageCount | u32 | Most photos the face takes |
+| 6 | supportImageGroup | bool | Photo-album face |
+| 7 | supportVideoFormat | i32 | Video faces. Not yet confirmed on hardware |
 
 ### 1.6 Prepare-install status codes (4/4 reply)
 
@@ -155,10 +174,18 @@ The code is in `Watchface.5`, or in `Watchface.9.2`.
 | 2 | Already installed. The band keeps its copy; sending 4/1 then makes it current. The file is **not** replaced | Confirmed on a Band 10 |
 | 3 | Not enough storage | Not yet confirmed on hardware |
 | 4 | Battery too low | Not yet confirmed on hardware |
+| 5 | Downgrade: the band has a newer version | Not yet confirmed on hardware |
+| 6 | Not supported | Not yet confirmed on hardware |
 | 7 | Too many faces | Not yet confirmed on hardware |
-| other | Failure | |
+| 8 | Network error | Not yet confirmed on hardware |
+| 9 | Band too hot | Not yet confirmed on hardware |
+| 10 | Band too cold | Not yet confirmed on hardware |
+| 255 | Failed | Not yet confirmed on hardware |
+| other | Failure. Show the code | |
 
-When `Watchface.9.5` (`canReplace`) is true with a non-zero code, the band is full but can replace the current face.
+The same codes answer a quick-app install (20/1, `Rpk.3.1`) and an upload request (22/0).
+
+When `Watchface.9.5` (`canReplace`) is true with a non-zero code, the band is full but can replace the current face. OpenMemeBand then tells the user that deleting one face should make enough room.
 
 The same codes can also come back as the 4/5 result code after a failed upload. On that path, 2 and 3 mean success, so in practice only 1 and 4 show up as failures there.
 
@@ -199,7 +226,7 @@ All integers are little-endian.
 
 **Size limits:**
 - The band refuses through codes 3, 7 or `canReplace`.
-- The upload format caps a file at 65 535 parts × (chunk size − 4) bytes, about 128 MiB at a 2048-byte chunk.
+- The upload format caps a file at 65 535 parts × (chunk size − 4) bytes, about 256 MiB at a 4096-byte chunk.
 - OpenMemeBand caps uploads at 32 MiB. Real Band 10 faces are a few hundred KB to a few MB.
 
 ---
@@ -212,8 +239,8 @@ All integers are little-endian.
 |---|---|---|---|
 | 1 | list | msg `{1: repeated RpkApp}` | 20/0 reply |
 | 2 | installStart | msg `RpkInstallStart` | 20/1 request |
-| 3 | installReply | msg `{1: i32 status req, 2: u32}` | 20/1 reply. Field 1 is the status. Field 2 is unknown, probably a part size like `FacePrepareReply.4` |
-| 4 | appStatus | msg `{1: i32, then a oneof of 2: str package or 3: RpkApp}` | Probably the "installed" notice or another app-state change. Not yet confirmed on hardware |
+| 3 | installReply | msg `{1: i32 status req, 2: u32 sliceLength}` | 20/1 reply. Field 1 is the status (§1.6 codes). Field 2 is a part size, like `FacePrepareReply.4` |
+| 4 | installResult | msg `{1: i32 code req, 2: str package, 3: RpkApp}` | 20/2 after an install. Code 0 = installed, 1 = failed, 2 = the band couldn't verify the app's signature. Not yet confirmed on hardware |
 | 5 | app | msg `RpkRef` | 20/3 uninstall request; 20/6 status request |
 | 6 | launch | msg `{1: RpkRef app, 2: str targetPackage}` | 20/4 |
 | 7 | permissions | msg `{1: repeated {1: RpkRef, 2: repeated i32}}` | App permissions. Not covered here |
@@ -242,7 +269,7 @@ All integers are little-endian.
 |---|---|---|---|---|
 | 0 | LIST | P→B empty; B→P reply | reply `Rpk.1` | Confirmed on a Band 10 |
 | 1 | INSTALL_PREPARE | P→B; B→P reply | request `Rpk.2`; reply `Rpk.3` | Confirmed on a Band 10 |
-| 2 | INSTALLED | B→P, after the upload | Body not parsed (maybe `Rpk.4`) | Not yet confirmed on hardware |
+| 2 | INSTALLED | B→P, after the upload | `Rpk.4` with the result code | Not yet confirmed on hardware |
 | 3 | UNINSTALL | P→B; sometimes B→P | `Rpk.5`. The band often sends no reply, so ask for the list straight away | Not yet confirmed on hardware |
 | 4 | LAUNCH | P→B | `Rpk.6`. The app's own package name works as the target | Confirmed on a Band 10 |
 | 6 | APP_STATUS_REQUEST | B→P | `Rpk.5` = the app that started. It asks whether its phone side is there. Sent whenever the app opens, including when it is opened on the band | Confirmed on a Band 10 |
@@ -265,11 +292,11 @@ Keep the fingerprint for each package: uninstall, launch and messages need it.
 | Step | Dir | Command | Payload / rule |
 |---|---|---|---|
 | 1 | P→B | 20/1 | `Rpk{2: {1: package, 2: versionCode, 3: size}}` |
-| 2 | B→P | 20/1 | `Rpk{3: {1: status}}`. 0 = go ahead. Any other value: stop. The failure codes are not yet known; storage full and busy are likely causes |
+| 2 | B→P | 20/1 | `Rpk{3: {1: status}}`. 0 = go ahead. Any other value: stop and show its meaning from §1.6 |
 | 3 | P→B | 22/0 | Upload request with type **64**, the md5 of the `.rpk` and its size (§3) |
 | 4 | B→P | 22/0 | Upload ack |
 | 5 | P→B | channel 2 | Upload parts |
-| 6 | B→P | 20/2 | "Installed". No timeout is known; use the face one (80 s) |
+| 6 | B→P | 20/2 | `Rpk{4: {1: code, 2: package}}`. Wait up to **120 s**. Code 0 = installed, 1 = failed, 2 = signature check failed (the likeliest failure for an app signed by its author). Not yet confirmed on hardware |
 | 7 | P→B | 20/0 | Refresh the list and check the package is now in it |
 
 **Uninstall**
@@ -316,18 +343,23 @@ Only the type differs. The type byte is `kind × 16 + subkind`:
 |---|---|
 | Watch face | 16 (1·16 + 0) |
 | Firmware | 32 (2·16 + 0) |
+| Silent firmware update | 47 (2·16 + 15) |
+| Photo / face background image | 48 (3·16 + 0) |
 | Notification icon | 50 (3·16 + 2) |
+| Card cover | 51 (3·16 + 3) |
+| Face font (TTF), answered by 4/13 | 53 (3·16 + 5) |
+| Music cover | 56 (3·16 + 8) |
 | Quick app | 64 (4·16 + 0) |
 
-Types 16 and 64 are confirmed on a Band 10.
+Types 16 and 64 are confirmed on a Band 10. OpenMemeBand uses only 16, 50 and 64; 47, 48, 51, 53 and 56 are not yet confirmed on hardware.
 
 Rules for large files:
 
 | Topic | Rule |
 |---|---|
-| Ack field 3 (u32) | Present; meaning unknown. Ignore it |
-| Chunk size | Ack field 5. When it is missing, use **2048**. Some bands send 4096. The Band 10's value is not yet confirmed: log it |
-| Request field 4 (u32) | Optional. Leave it out |
+| Ack field 3 (u32) | The compression mode the band picked. Ignore it |
+| Chunk size | Ack field 5, including the 4-byte part header. When it is missing, use **4096**. The Band 10's value is not yet confirmed: log it |
+| Request field 4 (u32) | Compression modes the phone supports. Optional; leave it out |
 | Bands without the 22/0 handshake | Send the parts at `FacePrepareReply.4`, or 4096. The Band 10 supports the handshake, so treat a "not supported" answer as an error |
 | Resume (ack field 4 > 0) | Send `data[resume..]`. It is not settled whether the length field in the blob header must then be the full size or the size minus the offset; the CRC covers header + data from the offset. Not yet confirmed on hardware. Start from 0. If the band asks for a resume offset > 0, log it, abort and retry once later |
 | Part numbering | 1..N across the whole blob. The header goes in the first part and the CRC in the last |
@@ -337,9 +369,9 @@ Rules for large files:
 | Ack timeout | 8 s for the 22/0 ack |
 | Disconnect | The upload fails. There is no automatic resume. Tell the user and let them retry |
 
-**Upload control, 22/1.** Not yet confirmed on hardware. `DataUpload.3` is `{1: i32 control, 2: u32, 3: bytes}`.
+**Upload control, 22/1.** Not yet confirmed on hardware. `DataUpload.3` is `{1: i32 control, 2: u32 type, 3: bytes md5}`: the type byte and md5 of the upload it is about.
 - B→P: control **3** means the band cancelled the transfer. Stop sending at once and report "the band cancelled".
-- P→B: control 1 pauses and control 2 cancels. The meaning of field 2 is unknown. A client doesn't need to send these.
+- P→B: control 1 pauses and control 2 cancels. A client doesn't need to send these.
 
 Run only one upload at a time. If the band asks for a notification icon (7/15) during a face or app upload, defer or skip it.
 
@@ -372,6 +404,7 @@ General rules:
 **Watch face: list**
 1. Send 4/0 with an empty body. Wait 8 s for 4/0.
 2. Read `Watchface.1.1[]` and keep `{id, name, isCurrent, canRemove}`.
+3. If `Watchface.1.2` is non-zero, send 4/0 with `{16: {1: nextIndex}}` and add that page, until the next index is 0 (§1.3). Cap the number of pages.
 
 **Watch face: set current**
 1. Send 4/1 `{2: id}`. Wait 8 s for 4/1.
@@ -400,7 +433,7 @@ General rules:
    - Send 22/0 `{1: {1: 16, 2: md5, 3: size}}`. Wait 8 s for the 22/0 ack.
    - Stop if errno ≠ 0, or if the ack's md5 is present and different.
    - If resume > 0, abort (§3).
-   - Chunk size: the ack's field 5, or 2048 if it's missing.
+   - Chunk size: the ack's field 5, or 4096 if it's missing.
 4. **Send the parts.**
    - Build them as in §3.
    - Send them on channel 2 with a small in-flight window.
@@ -409,7 +442,7 @@ General rules:
 5. **Wait for the result.**
    - Wait up to **80 s** for 4/5 with `{7: {1: id, 2: code}}`.
    - Code 2 or 3, with a matching ID, means installed.
-   - Any other code means failed: map 1 and 4 with §1.6, and use "Couldn't install" for the rest.
+   - Any other code means failed: map it with §1.6, and use "Couldn't install (code n)" for the rest.
    - **If no 4/5 arrives in time**, don't fail yet: do step 6 and judge by the list.
 6. **Make it current.**
    - Unless the code was 3, send 4/1 `{2: id}` and wait 8 s.
@@ -425,11 +458,12 @@ General rules:
    - Refuse if `package` is missing, or the size is 0 or over 32 MiB.
 2. **Prepare.**
    - Send 20/1 `{2: {1: package, 2: versionCode, 3: size}}`. Wait 8 s for 20/1.
-   - `Rpk.3.1 == 0` means go on. Anything else: stop and log the code.
+   - `Rpk.3.1 == 0` means go on. Anything else: stop, log the code and show its meaning from §1.6.
 3. **Handshake.** As for faces, with type **64**.
 4. **Send the parts.** As for faces.
 5. **Wait for the result.**
-   - Wait up to 80 s for 20/2, then send 20/0.
+   - Wait up to **120 s** for 20/2, then send 20/0.
+   - Read `Rpk.4.1`: 1 means failed, 2 means the band rejected the signature. Show that, unless the list plainly shows the new version (the code is not yet confirmed on hardware).
    - Success means the package is in the list, with the new `versionCode` if it had one.
    - If no 20/2 arrives, still send 20/0 and judge by the list.
 
@@ -443,7 +477,7 @@ General rules:
 1. Send 20/4 `{6: {1: {1: package, 2: fingerprint}, 2: package}}`.
 2. Success is a 20/6 for that package within 8 s.
 
-**Errors to show the user.** Busy, low battery, no storage, too many faces, already installed, band cancelled, timed out, disconnected, and "this file isn't a Band 10 face/app".
+**Errors to show the user.** The §1.6 codes (busy, low battery, no storage, newer version on the band, too many faces, too hot or cold, and so on), already installed, signature rejected (apps), band cancelled, timed out, disconnected, and "this file isn't a Band 10 face/app".
 
 ---
 
@@ -454,4 +488,5 @@ General rules:
 3. What chunk size does the Band 10 put in the 22/0 ack for large files? Does it ever ask for a resume offset, and if so which length field (full or remaining) is right?
 4. What are the RPK prepare failure codes? Does 20/3 get a reply?
 5. What exactly is the RPK fingerprint (a digest of the signing certificate)?
-6. What do 22/1 control 3, 20/10 and the unknown fields (ack field 3, `FacePrepareReply.3`, `Rpk.3.2`) mean?
+6. What do 22/1 control 3 and 20/10 mean?
+7. Does the Band 10 page its face list, send face events (4/15), or answer 4/7 and 4/14?

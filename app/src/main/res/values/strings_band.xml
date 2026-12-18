@@ -231,6 +231,25 @@
     <string name="band_nav_app_update">Update available: %1$s</string>
     <string name="band_install">Install</string>
     <string name="band_update">Update</string>
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">The band is busy. Try again in a moment.</string>
+    <string name="band_install_low_battery">The band’s battery is too low. Charge it and try again.</string>
+    <string name="band_install_not_supported">The band doesn’t support this.</string>
+    <string name="band_install_network">The band reported a network error. Try again.</string>
+    <string name="band_install_too_hot">The band is too warm to install right now. Let it cool down and try again.</string>
+    <string name="band_install_too_cold">The band is too cold to install right now. Let it warm up and try again.</string>
+    <string name="band_face_no_space">Not enough room on the band. Delete some faces and try again.</string>
+    <string name="band_face_no_space_replace">Not enough room on the band, but deleting one face should be enough. Delete a face and try again.</string>
+    <string name="band_face_too_many">The band can’t hold more faces. Delete one first.</string>
+    <string name="band_face_downgrade">The band already has a newer version of this face.</string>
+    <string name="band_face_failed">The band couldn’t install the face.</string>
+    <string name="band_face_code">The band couldn’t install the face (code %1$d).</string>
+    <string name="band_app_no_space">Not enough room on the band. Remove an app or some faces and try again.</string>
+    <string name="band_app_downgrade">The band already has a newer version of this app.</string>
+    <string name="band_app_failed">The band couldn’t install the app.</string>
+    <string name="band_app_code">The band said no (code %1$d). It may be busy or out of space.</string>
+    <string name="band_app_signature_failed">The band rejected the app’s signature. If this app is already on the band with a different signature (from another source), remove it first. Otherwise the file may be damaged or not signed.</string>
+    <string name="band_app_result_code">The band couldn’t install the app (code %1$d).</string>
 
     <!-- Notifications -->
     <string name="band_notif_sub">band connection</string>
