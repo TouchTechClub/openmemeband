@@ -41,6 +41,8 @@ data class FeatureState(
     /** The weather place follows the phone's rough location instead of staying put. */
     val weatherFollow: Boolean = false,
     val fahrenheit: Boolean = false,
+    /** Metric (km, cm, kg) or imperial (mi, ft/in, lb) across the app. */
+    val unitSystem: UnitSystem = UnitSystem.METRIC,
     /** Google Maps directions go to the Navigate band app. */
     val navOn: Boolean = true,
     /** Navigate opens on the band by itself when directions start. */
@@ -63,12 +65,26 @@ data class FeatureState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Up to three daily goals shown on Today (the goal card and the dots under each day). */
     val dailyGoals: List<DailyGoal> = DailyGoal.DEFAULTS,
+    /** The unit system the saved [GoalKind.DISTANCE] goal target was authored in (km or mi). */
+    val distanceGoalUnit: UnitSystem = UnitSystem.METRIC,
     /** Steps, calories, standing and moving goals also go to the band (inside the saved profile). */
     val sendGoalsToBand: Boolean = true,
 ) {
     fun ruleFor(packageName: String): AppRule = appRules[packageName] ?: AppRule()
 
     val globalRules: GlobalRules get() = GlobalRules(quietHours, followPhoneDnd, skipWhenScreenOn)
+
+    val unitPrefs: UnitPrefs get() = UnitPrefs(unitSystem, fahrenheit)
+
+    /**
+     * Switches the app's unit system and aligns temperature (°F/°C) when the system actually
+     * changes. Reselecting the current system is a no-op so an independent °F/°C override stays
+     * intact; saved daily goals are never rewritten.
+     */
+    fun withUnitSystem(next: UnitSystem): FeatureState {
+        if (next == unitSystem) return this
+        return copy(unitSystem = next, fahrenheit = next == UnitSystem.IMPERIAL)
+    }
 }
 
 private val Context.featureStore: DataStore<Preferences> by preferencesDataStore(name = "features")
@@ -96,6 +112,7 @@ class FeatureSettings(private val context: Context) {
             if (new.weatherPlace != null) p[PLACE] = encodePlace(new.weatherPlace) else p.remove(PLACE)
             p[WEATHER_FOLLOW] = new.weatherFollow
             p[FAHRENHEIT] = new.fahrenheit
+            p[UNIT_SYSTEM] = new.unitSystem.name
             p[NAV_ON] = new.navOn
             p[NAV_AUTO_OPEN] = new.navAutoOpen
             if (new.profile != null) p[PROFILE] = encodeProfile(new.profile) else p.remove(PROFILE)
@@ -109,6 +126,7 @@ class FeatureSettings(private val context: Context) {
             p[APP_RULES] = NotificationRules.encode(new.appRules)
             p[THEME_MODE] = new.themeMode.name
             p[DAILY_GOALS] = DailyGoal.encode(new.dailyGoals)
+            p[DISTANCE_GOAL_UNIT] = new.distanceGoalUnit.name
             p[SEND_GOALS] = new.sendGoalsToBand
         }
     }
@@ -127,6 +145,7 @@ class FeatureSettings(private val context: Context) {
         weatherPlace = p[PLACE]?.let(::decodePlace),
         weatherFollow = p[WEATHER_FOLLOW] == true,
         fahrenheit = p[FAHRENHEIT] == true,
+        unitSystem = UnitSystem.parse(p[UNIT_SYSTEM]),
         navOn = p[NAV_ON] != false,
         navAutoOpen = p[NAV_AUTO_OPEN] != false,
         profile = p[PROFILE]?.let(::decodeProfile),
@@ -138,6 +157,7 @@ class FeatureSettings(private val context: Context) {
         appRules = NotificationRules.decode(p[APP_RULES]),
         themeMode = p[THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
         dailyGoals = p[DAILY_GOALS]?.let(DailyGoal::decode) ?: DailyGoal.DEFAULTS,
+        distanceGoalUnit = UnitSystem.parse(p[DISTANCE_GOAL_UNIT]),
         sendGoalsToBand = p[SEND_GOALS] != false,
     )
 
@@ -185,6 +205,7 @@ class FeatureSettings(private val context: Context) {
         val PLACE = stringPreferencesKey("weather_place")
         val WEATHER_FOLLOW = booleanPreferencesKey("weather_follow")
         val FAHRENHEIT = booleanPreferencesKey("fahrenheit")
+        val UNIT_SYSTEM = stringPreferencesKey("unit_system")
         val NAV_ON = booleanPreferencesKey("nav_on")
         val NAV_AUTO_OPEN = booleanPreferencesKey("nav_auto_open")
         val PROFILE = stringPreferencesKey("profile")
@@ -196,6 +217,7 @@ class FeatureSettings(private val context: Context) {
         val APP_RULES = stringPreferencesKey("app_rules")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DAILY_GOALS = stringPreferencesKey("daily_goals")
+        val DISTANCE_GOAL_UNIT = stringPreferencesKey("distance_goal_unit")
         val SEND_GOALS = booleanPreferencesKey("send_goals_to_band")
     }
 }

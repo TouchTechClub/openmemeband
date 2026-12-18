@@ -59,6 +59,8 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.ui.LocalSnackbar
 import club.touchtech.openmemeband.ui.components.OmbSheet
@@ -82,8 +84,22 @@ fun DailyGoalsSheet(vm: TodayViewModel, onDismiss: () -> Unit) {
     val unsupported by vm.unsupportedSettings.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
-    val goals = remember { mutableStateListOf<DailyGoal>().apply { addAll(settings.dailyGoals) } }
-    var send by remember { mutableStateOf(settings.sendGoalsToBand) }
+    val originalDistance = settings.dailyGoals.firstOrNull { it.kind == GoalKind.DISTANCE }
+    val goals = remember(settings.dailyGoals, settings.unitSystem, settings.distanceGoalUnit) {
+        mutableStateListOf<DailyGoal>().apply {
+            addAll(
+                settings.dailyGoals.map { g ->
+                    if (g.kind == GoalKind.DISTANCE && settings.distanceGoalUnit != settings.unitSystem) {
+                        g.copy(target = Units.convertDistanceGoal(g.target, settings.distanceGoalUnit, settings.unitSystem, GoalKind.DISTANCE.min, GoalKind.DISTANCE.max))
+                    } else {
+                        g
+                    }
+                },
+            )
+        }
+    }
+    var distanceEdited by remember(settings.dailyGoals, settings.unitSystem, settings.distanceGoalUnit) { mutableStateOf(false) }
+    var send by remember(settings.sendGoalsToBand) { mutableStateOf(settings.sendGoalsToBand) }
     val bandBuzz = vm.goalAlert(values)
     var buzz by remember(bandBuzz) { mutableStateOf(bandBuzz) }
     val snackbar = LocalSnackbar.current
@@ -98,7 +114,9 @@ fun DailyGoalsSheet(vm: TodayViewModel, onDismiss: () -> Unit) {
             Text(stringResource(R.string.today_goals_title), style = Omb.text.sheetTitle, color = c.text)
             Text(stringResource(R.string.today_goals_sub), style = Omb.text.chip.copy(fontWeight = Omb.text.body.fontWeight, lineHeight = 20.sp), color = c.textSecondary)
         }
-        GoalRows(goals, Modifier.bleed(8.dp))
+        GoalRows(goals, settings.unitSystem, Modifier.bleed(8.dp)) { kind ->
+            if (kind == GoalKind.DISTANCE) distanceEdited = true
+        }
         Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 stringResource(if (goals.size < DailyGoal.MAX) R.string.today_goals_add else R.string.today_goals_swap).uppercase(),
@@ -108,7 +126,8 @@ fun DailyGoalsSheet(vm: TodayViewModel, onDismiss: () -> Unit) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 GoalKind.entries.filter { k -> goals.none { it.kind == k } }.forEach { kind ->
                     GoalChip(kind) {
-                        val goal = DailyGoal(kind, DailyGoal.defaultTarget(kind))
+                        if (kind == GoalKind.DISTANCE) distanceEdited = true
+                        val goal = DailyGoal(kind, DailyGoal.defaultTarget(kind, settings.unitSystem))
                         if (goals.size < DailyGoal.MAX) goals += goal else goals[goals.lastIndex] = goal
                     }
                 }
@@ -141,7 +160,13 @@ fun DailyGoalsSheet(vm: TodayViewModel, onDismiss: () -> Unit) {
             PillButton(
                 stringResource(R.string.today_goals_save),
                 onClick = {
-                    val result = vm.saveGoals(goals.toList(), send, buzz.takeIf { connected })
+                    val savedGoals = if (!distanceEdited && originalDistance != null) {
+                        goals.map { if (it.kind == GoalKind.DISTANCE) originalDistance else it }
+                    } else {
+                        goals.toList()
+                    }
+                    val savedDistanceUnit = if (distanceEdited) settings.unitSystem else settings.distanceGoalUnit
+                    val result = vm.saveGoals(savedGoals, send, buzz.takeIf { connected }, savedDistanceUnit)
                     val message = messages.getValue(result)
                     vm.viewModelScope.launch { snackbar.showSnackbar(message) }
                     onDismiss()
@@ -162,7 +187,7 @@ private fun Modifier.bleed(each: Dp) = layout { measurable, constraints ->
 }
 
 @Composable
-private fun GoalRows(goals: MutableList<DailyGoal>, modifier: Modifier) {
+private fun GoalRows(goals: MutableList<DailyGoal>, unitSystem: UnitSystem, modifier: Modifier, onTargetEdited: (GoalKind) -> Unit) {
     val density = LocalDensity.current
     val slot = with(density) { (76.dp + 8.dp).toPx() }
     var dragging by remember { mutableStateOf<GoalKind?>(null) }
@@ -173,6 +198,7 @@ private fun GoalRows(goals: MutableList<DailyGoal>, modifier: Modifier) {
                 val isDragging = dragging == goal.kind
                 GoalRow(
                     goal = goal,
+                    unitSystem = unitSystem,
                     canRemove = goals.size > 1,
                     modifier = Modifier.zIndex(if (isDragging) 1f else 0f).graphicsLayer { translationY = if (isDragging) offset else 0f },
                     grip = Modifier.pointerInput(goal.kind) {
@@ -202,7 +228,10 @@ private fun GoalRows(goals: MutableList<DailyGoal>, modifier: Modifier) {
                             }
                         }
                     },
-                    onChange = { target -> goals.indexOfFirst { it.kind == goal.kind }.takeIf { it >= 0 }?.let { goals[it] = goal.copy(target = target) } },
+                    onChange = { target ->
+                        onTargetEdited(goal.kind)
+                        goals.indexOfFirst { it.kind == goal.kind }.takeIf { it >= 0 }?.let { goals[it] = goal.copy(target = target) }
+                    },
                     onRemove = { goals.removeAll { it.kind == goal.kind } },
                 )
             }
@@ -211,7 +240,7 @@ private fun GoalRows(goals: MutableList<DailyGoal>, modifier: Modifier) {
 }
 
 @Composable
-private fun GoalRow(goal: DailyGoal, canRemove: Boolean, modifier: Modifier, grip: Modifier, onChange: (Int) -> Unit, onRemove: () -> Unit) {
+private fun GoalRow(goal: DailyGoal, unitSystem: UnitSystem, canRemove: Boolean, modifier: Modifier, grip: Modifier, onChange: (Int) -> Unit, onRemove: () -> Unit) {
     val c = Omb.colors
     val kind = goal.kind
     val (disc, onDisc) = kind.discColors()
@@ -229,7 +258,7 @@ private fun GoalRow(goal: DailyGoal, canRemove: Boolean, modifier: Modifier, gri
         }
         Column(Modifier.weight(1f)) {
             Text(stringResource(kind.label), style = Omb.text.cardTitle, color = c.text, maxLines = 1)
-            Text(stringResource(kind.unitLabel), style = Omb.text.rowSub, color = c.textSecondary, maxLines = 1)
+            Text(stringResource(kind.unitLabel(unitSystem)), style = Omb.text.rowSub, color = c.textSecondary, maxLines = 1)
         }
         Row(Modifier.height(44.dp).clip(CircleShape).background(c.surface), verticalAlignment = Alignment.CenterVertically) {
             val atMin = goal.target <= kind.min

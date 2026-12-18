@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +51,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.health.ActivitySyncer
 import club.touchtech.openmemeband.ui.components.ConnectionBanner
 import club.touchtech.openmemeband.ui.components.OmbShapes
@@ -99,7 +101,7 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
                     trailing = { BandButton(battery, connected) { navigator.select(Tab.BAND) } },
                 )
                 Spacer14()
-                WeekStrip(strip, day, settings.dailyGoals, live) { health.shiftDay(ChronoUnit.DAYS.between(day, it)) }
+                WeekStrip(strip, day, settings.dailyGoals, settings.unitSystem, settings.distanceGoalUnit, live) { health.shiftDay(ChronoUnit.DAYS.between(day, it)) }
                 ConnectionBanner(Modifier.padding(top = 14.dp))
                 UpdateCard(Modifier.padding(top = 14.dp))
                 if (showStarNudge) StarNudgeCard(onDone = vm::starNudgeDone, modifier = Modifier.padding(top = 14.dp))
@@ -119,9 +121,15 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
                     // Until the day's extras load, the strip already knows its goal inputs.
                     val stored = dayExtras?.inputs ?: strip?.firstOrNull { it.date == date }?.inputs ?: GoalInputs.EMPTY
                     val inputs = if (isToday) stored.withLive(dayLive) else stored
-                    val progress = inputs.progress(settings.dailyGoals)
+                    val progress = inputs.progress(settings.dailyGoals, settings.unitSystem, settings.distanceGoalUnit)
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        GoalCard(progress, goalHeadline(progress, isToday, inputs.hasData || dayLive != null), onEdit = { editing = true })
+                        GoalCard(
+                            progress = progress,
+                            headline = goalHeadline(progress, isToday, inputs.hasData || dayLive != null, settings.unitSystem),
+                            distanceGoalUnit = settings.distanceGoalUnit,
+                            displaySystem = settings.unitSystem,
+                            onEdit = { editing = true },
+                        )
                         when {
                             d == null -> Unit
                             !d.hasData && dayLive == null && dayExtras?.night == null -> EmptyDay()
@@ -228,6 +236,8 @@ private fun WeekStrip(
     strip: List<StripDay>?,
     selected: LocalDate,
     goals: List<club.touchtech.openmemeband.features.DailyGoal>,
+    unitSystem: UnitSystem,
+    distanceGoalUnit: UnitSystem,
     live: club.touchtech.openmemeband.protocol.activity.RealtimeStats?,
     onSelect: (LocalDate) -> Unit,
 ) {
@@ -238,7 +248,7 @@ private fun WeekStrip(
         days.forEach { sd ->
             val on = sd.date == selected
             val inputs = if (sd.date == today) sd.inputs.withLive(live) else sd.inputs
-            val met = inputs.progress(goals).map { it.met }
+            val met = inputs.progress(goals, unitSystem, distanceGoalUnit).map { it.met }
             Column(
                 Modifier
                     .width(46.dp)
@@ -275,7 +285,13 @@ private fun WeekStrip(
 
 /** The primary goal card: headline sentence, edit button, up to three rings. */
 @Composable
-private fun GoalCard(progress: List<GoalProgress>, headline: String, onEdit: () -> Unit) {
+private fun GoalCard(
+    progress: List<GoalProgress>,
+    headline: String,
+    distanceGoalUnit: UnitSystem,
+    displaySystem: UnitSystem,
+    onEdit: () -> Unit,
+) {
     val c = Omb.colors
     Column(
         Modifier.fillMaxWidth().clip(OmbShapes.hero).background(c.primary).padding(20.dp),
@@ -298,15 +314,16 @@ private fun GoalCard(progress: List<GoalProgress>, headline: String, onEdit: () 
         }
         if (progress.isNotEmpty()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                progress.forEach { p -> GoalRingTile(p, Modifier.weight(1f)) }
+                progress.forEach { p -> GoalRingTile(p, distanceGoalUnit, displaySystem, Modifier.weight(1f)) }
             }
         }
     }
 }
 
 @Composable
-private fun GoalRingTile(p: GoalProgress, modifier: Modifier) {
+private fun GoalRingTile(p: GoalProgress, distanceGoalUnit: UnitSystem, displaySystem: UnitSystem, modifier: Modifier) {
     val c = Omb.colors
+    val locale = LocalConfiguration.current.locales[0]
     val met = p.met
     val bg = when {
         met && c.isDark -> c.onPrimary
@@ -333,8 +350,8 @@ private fun GoalRingTile(p: GoalProgress, modifier: Modifier) {
             GoalRing(p.fraction, track, arc)
             Icon(painterResource(if (met) R.drawable.ic_check else p.goal.kind.icon), null, Modifier.size(22.dp), tint = fg)
         }
-        Text(p.figure(), style = OmbType.figureL.copy(fontSize = 26.sp, letterSpacing = (-0.65).sp), color = fg, maxLines = 1)
-        Text(goalOf(p.goal), style = Omb.text.meta, color = fg, maxLines = 1, textAlign = TextAlign.Center)
+        Text(p.figure(locale), style = OmbType.figureL.copy(fontSize = 26.sp, letterSpacing = (-0.65).sp), color = fg, maxLines = 1)
+        Text(goalOf(p.goal, distanceGoalUnit, displaySystem), style = Omb.text.meta, color = fg, maxLines = 1, textAlign = TextAlign.Center)
     }
 }
 

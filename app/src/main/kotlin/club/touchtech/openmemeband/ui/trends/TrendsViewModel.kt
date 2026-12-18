@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.ReadinessCalc
@@ -303,7 +305,7 @@ data class GoalDays(val goal: DailyGoal, val met: List<Boolean>?, val hasData: L
 }
 
 /** Met / not met per day for each goal, from what the store has. */
-fun goalDays(goals: List<DailyGoal>, page: TrendPage): List<GoalDays> {
+fun goalDays(goals: List<DailyGoal>, page: TrendPage, distanceGoalUnit: UnitSystem = UnitSystem.METRIC): List<GoalDays> {
     val days = page.trends.days
     return goals.map { g ->
         val values: List<Int?> = when (g.kind) {
@@ -316,7 +318,7 @@ fun goalDays(goals: List<DailyGoal>, page: TrendPage): List<GoalDays> {
         }
         val target = when (g.kind) {
             GoalKind.SLEEP -> g.target * 60
-            GoalKind.DISTANCE -> g.target * 1000
+            GoalKind.DISTANCE -> Units.distanceGoalMetres(g.target, distanceGoalUnit)
             else -> g.target
         }
         GoalDays(

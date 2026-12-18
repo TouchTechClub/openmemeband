@@ -62,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.SharedToApp
+import club.touchtech.openmemeband.features.UnitPrefs
 import club.touchtech.openmemeband.ui.alerts.AlertsScreen
 import club.touchtech.openmemeband.ui.alerts.AppPickerScreen
 import club.touchtech.openmemeband.ui.alerts.AppRulesListScreen
@@ -109,6 +110,9 @@ val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("No snac
 
 /** How many floating action buttons are on screen; while there's one, snackbars sit above it. */
 val LocalFabCount = staticCompositionLocalOf<androidx.compose.runtime.MutableIntState> { error("No FAB counter") }
+
+/** Active display units (metric/imperial and °C/°F), provided at the activity root. */
+val LocalUnits = staticCompositionLocalOf { UnitPrefs() }
 
 /** A pushed screen and how deep in the stack it is (1 = right on top of a tab). */
 private data class PushedEntry(val depth: Int, val route: Route)

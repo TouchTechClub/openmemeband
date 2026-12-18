@@ -125,7 +125,10 @@
     <string name="prof_edit">Edit profile and goals</string>
     <string name="prof_set">Set profile and goals</string>
     <string name="prof_height">Height (cm)</string>
+    <string name="prof_height_ft">Height (ft)</string>
+    <string name="prof_height_in">Height (in)</string>
     <string name="prof_weight">Weight (kg)</string>
+    <string name="prof_weight_lb">Weight (lb)</string>
     <string name="prof_birthday">Birthday</string>
     <string name="prof_sex">Sex (for calorie estimates)</string>
     <string name="prof_male">Male</string>
@@ -136,6 +139,7 @@
     <string name="prof_moving">Moving minutes</string>
     <string name="prof_goal_alert">Vibrate when a goal is reached</string>
     <string name="prof_invalid">Check the values: height 100–250 cm, weight 20–300 kg, goals above 0.</string>
+    <string name="prof_invalid_imperial">Check the values: height 3′ 4″–8′ 2″ (0–11 in), weight 45–660 lb, goals above 0.</string>
     <string name="set_hr_title">Heart rate</string>
     <string name="set_hr_on">Measure through the day</string>
     <string name="set_hr_interval">How often</string>

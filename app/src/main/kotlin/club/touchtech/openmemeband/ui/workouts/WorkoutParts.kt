@@ -1,6 +1,5 @@
 package club.touchtech.openmemeband.ui.workouts
 
-import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -32,7 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,10 +42,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.ChartScrub
+import club.touchtech.openmemeband.ui.components.formatClockTime
 import club.touchtech.openmemeband.ui.theme.Bricolage
 import club.touchtech.openmemeband.ui.theme.Omb
 import java.text.NumberFormat
@@ -69,37 +72,60 @@ internal fun HealthStore.Workout.shownPace(): Int? = avgPaceS?.takeIf { it > 0 &
 
 // ---------------------------------------------------------------- Numbers
 
-private val locale: Locale get() = Locale.getDefault()
+@Composable
+private fun uiLocale(): Locale = LocalConfiguration.current.locales[0]
 
 internal fun HealthStore.Workout.seconds(): Int = durationS ?: (end - start).toInt()
 
 /** 28:41, or 1:05:12 past an hour. */
+@Composable
 internal fun clock(seconds: Int): String {
+    val locale = uiLocale()
     val h = seconds / 3600
     val m = seconds % 3600 / 60
     val s = seconds % 60
     return if (h > 0) String.format(locale, "%d:%02d:%02d", h, m, s) else String.format(locale, "%d:%02d", m, s)
 }
 
-/** 5:31 */
-internal fun pace(secondsPerKm: Int): String = String.format(locale, "%d:%02d", secondsPerKm / 60, secondsPerKm % 60)
+/** 5:31 (already in seconds per display unit). */
+@Composable
+internal fun pace(secondsPerUnit: Int): String = Units.formatPace(secondsPerUnit, uiLocale())
 
-internal fun km(metres: Int, decimals: Int = 1): String = String.format(locale, "%.${decimals}f", metres / 1000.0)
+/** 5:31 /km or 8:53 /mi from canonical seconds per km. */
+@Composable
+internal fun paceWithUnit(secondsPerKm: Int, system: UnitSystem = LocalUnits.current.system): String = stringResource(
+    if (system == UnitSystem.IMPERIAL) R.string.workouts_value_pace_mi else R.string.workouts_value_pace,
+    Units.formatPaceFromKm(secondsPerKm, system, uiLocale()),
+)
 
-internal fun count(n: Int): String = NumberFormat.getIntegerInstance().format(n)
+@Composable
+internal fun distance(metres: Int, system: UnitSystem, decimals: Int = 1): String =
+    Units.formatDistance(metres, system, decimals, uiLocale())
 
-internal fun oneDecimal(v: Double): String = String.format(locale, "%.1f", v)
+@Composable
+internal fun distanceUnit(system: UnitSystem = LocalUnits.current.system): String =
+    stringResource(if (system == UnitSystem.IMPERIAL) R.string.workouts_unit_mi else R.string.workouts_unit_km)
+
+@Composable
+internal fun distanceWithUnit(metres: Int, system: UnitSystem = LocalUnits.current.system, decimals: Int = 1): String = stringResource(
+    if (system == UnitSystem.IMPERIAL) R.string.workouts_value_mi else R.string.workouts_value_km,
+    distance(metres, system, decimals),
+)
+
+@Composable
+internal fun count(n: Int): String = NumberFormat.getIntegerInstance(uiLocale()).format(n)
+
+@Composable
+internal fun oneDecimal(v: Double): String = String.format(uiLocale(), "%.1f", v)
 
 // ---------------------------------------------------------------- Dates
-
-private fun timeFormat(context: Context): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm"))
 
 private fun at(epoch: Long): ZonedDateTime = Instant.ofEpochSecond(epoch).atZone(ZoneId.systemDefault())
 
 /** "Today", "Yesterday" or "Wed 25 Nov" (with the year when it isn't this one). */
 @Composable
 internal fun dayName(epoch: Long): String {
+    val locale = uiLocale()
     val dt = at(epoch)
     val today = LocalDate.now()
     return when (dt.toLocalDate()) {
@@ -107,13 +133,13 @@ internal fun dayName(epoch: Long): String {
         today.minusDays(1) -> stringResource(R.string.workouts_yesterday)
         else -> {
             val skeleton = if (dt.year == today.year) "EEEdMMM" else "EEEdMMMy"
-            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton)).format(dt)
+            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(dt)
         }
     }
 }
 
 @Composable
-internal fun timeOfDay(epoch: Long): String = timeFormat(LocalContext.current).format(at(epoch))
+internal fun timeOfDay(epoch: Long): String = formatClockTime(epoch)
 
 /** "Today, 13:10" */
 @Composable
@@ -195,23 +221,35 @@ internal enum class Stat { PACE, CADENCE, ASCENT, STEPS, STRIDE, EFFECT, LOAD }
 
 /** The [order]ed stats this workout has, as (label, value). */
 @Composable
-internal fun workoutStats(w: HealthStore.Workout, order: List<Stat>): List<Pair<String, String>> = order.mapNotNull { stat ->
-    when (stat) {
-        Stat.PACE -> w.shownPace()?.let { stringResource(R.string.h_pace) to stringResource(R.string.workouts_value_pace, pace(it)) }
-        Stat.CADENCE -> w.avgCadence?.takeIf { it > 0 }?.let { stringResource(R.string.h_cadence) to stringResource(R.string.workouts_value_spm, it) }
-        Stat.ASCENT -> w.ascentM?.takeIf { it > 0 && Sports.of(w).outdoor }?.let { stringResource(R.string.h_ascent) to stringResource(R.string.workouts_value_m, count(it)) }
-        Stat.STEPS -> w.steps?.takeIf { it > 0 }?.let { stringResource(R.string.h_steps) to count(it) }
-        Stat.STRIDE -> {
-            val d = w.shownDistance()
-            val s = w.steps
-            if (d != null && s != null && s > 0 && Sports.of(w).pace) {
-                stringResource(R.string.workouts_stride) to stringResource(R.string.workouts_value_m, String.format(locale, "%.2f", d.toDouble() / s))
-            } else {
-                null
+internal fun workoutStats(w: HealthStore.Workout, order: List<Stat>): List<Pair<String, String>> {
+    val system = LocalUnits.current.system
+    val imperial = system == UnitSystem.IMPERIAL
+    return order.mapNotNull { stat ->
+        when (stat) {
+            Stat.PACE -> w.shownPace()?.let { stringResource(R.string.h_pace) to paceWithUnit(it, system) }
+            Stat.CADENCE -> w.avgCadence?.takeIf { it > 0 }?.let { stringResource(R.string.h_cadence) to stringResource(R.string.workouts_value_spm, it) }
+            Stat.ASCENT -> w.ascentM?.takeIf { it > 0 && Sports.of(w).outdoor }?.let {
+                stringResource(R.string.h_ascent) to stringResource(
+                    if (imperial) R.string.workouts_value_ft else R.string.workouts_value_m,
+                    count(Units.elevation(it, system)),
+                )
             }
+            Stat.STEPS -> w.steps?.takeIf { it > 0 }?.let { stringResource(R.string.h_steps) to count(it) }
+            Stat.STRIDE -> {
+                val d = w.shownDistance()
+                val s = w.steps
+                if (d != null && s != null && s > 0 && Sports.of(w).pace) {
+                    stringResource(R.string.workouts_stride) to stringResource(
+                        if (imperial) R.string.workouts_value_ft else R.string.workouts_value_m,
+                        Units.formatStride(d.toDouble() / s, system, uiLocale()),
+                    )
+                } else {
+                    null
+                }
+            }
+            Stat.EFFECT -> w.effect?.takeIf { it > 0 }?.let { stringResource(R.string.h_effect) to oneDecimal(it) }
+            Stat.LOAD -> w.load?.takeIf { it > 0 }?.let { stringResource(R.string.h_load) to count(it) }
         }
-        Stat.EFFECT -> w.effect?.takeIf { it > 0 }?.let { stringResource(R.string.h_effect) to oneDecimal(it) }
-        Stat.LOAD -> w.load?.takeIf { it > 0 }?.let { stringResource(R.string.h_load) to count(it) }
     }
 }
 

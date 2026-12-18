@@ -62,7 +62,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.NightScore
+import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.Segmented
@@ -130,6 +133,7 @@ fun TrendsTab() {
                     back = back,
                     syncLine = syncLine,
                     goals = goals,
+                    distanceGoalUnit = settings.distanceGoalUnit,
                     stepGoal = stepGoal,
                     onShift = { d -> scope.launch { pager.animateScrollToPage((p + d).coerceIn(0, count - 1)) } },
                 )
@@ -139,7 +143,16 @@ fun TrendsTab() {
 }
 
 @Composable
-private fun TrendsPage(range: TrendRange, end: LocalDate, back: Int, syncLine: String, goals: List<DailyGoal>, stepGoal: Int, onShift: (Int) -> Unit) {
+private fun TrendsPage(
+    range: TrendRange,
+    end: LocalDate,
+    back: Int,
+    syncLine: String,
+    goals: List<DailyGoal>,
+    distanceGoalUnit: UnitSystem,
+    stepGoal: Int,
+    onShift: (Int) -> Unit,
+) {
     val vm: TrendsViewModel = viewModel()
     val navigator = nav
     val data by remember(range, end) { vm.page(range, end) }.collectAsStateWithLifecycle()
@@ -157,7 +170,7 @@ private fun TrendsPage(range: TrendRange, end: LocalDate, back: Int, syncLine: S
             item(key = "empty") { EmptyCard() }
             return@LazyColumn
         }
-        if (goals.isNotEmpty()) item(key = "goals") { GoalsCard(goalDays(goals, page), t.range) }
+        if (goals.isNotEmpty()) item(key = "goals") { GoalsCard(goalDays(goals, page, distanceGoalUnit), t.range) }
         val sleepGoalH = goals.firstOrNull { it.kind == GoalKind.SLEEP }?.target ?: 8
         item(key = "sleep") { SleepTrendCard(t, page.sleepScores, sleepGoalH) { navigator.push(Route.Sleep) } }
         item(key = "row1") {
@@ -514,9 +527,13 @@ private fun StepsTile(t: Trends, goal: Int, modifier: Modifier, onClick: () -> U
         ) { i -> dayTip(t, i, t.days.getOrNull(i)?.steps?.let { numbers.format(it) }) }
         val total = t.total { it.steps }
         if (total != null) {
-            val km = t.total { it.distanceM }?.let { stringResource(R.string.trends_km, String.format(locale, "%.1f", it / 1000.0)) }
+            val units = LocalUnits.current
+            val distance = t.total { it.distanceM }?.let {
+                val formatted = Units.formatDistance(it, units.system, decimals = 1, locale = locale)
+                stringResource(if (units.imperial) R.string.trends_mi else R.string.trends_km, formatted)
+            }
             TileMeta(
-                if (km != null) stringResource(R.string.trends_steps_meta, numbers.format(total), km) else stringResource(R.string.trends_steps_total, numbers.format(total)),
+                if (distance != null) stringResource(R.string.trends_steps_meta, numbers.format(total), distance) else stringResource(R.string.trends_steps_total, numbers.format(total)),
                 on,
             )
             TileMeta(stringResource(R.string.trends_goal_met_days, t.days.count { (it.steps ?: 0) >= goal }, t.days.size), on)
