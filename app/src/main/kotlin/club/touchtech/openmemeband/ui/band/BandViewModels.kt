@@ -481,6 +481,20 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         }
     }
 
+    /**
+     * The bundled band app the resume test (Diagnostics) reinstalls: one already on the band if
+     * there is one, QR codes first. Null in builds without bundled apps.
+     */
+    val resumeTestApp: StateFlow<BundledApp?> = combine(bundledQr, bundledNav, apps) { qr, nav, onBand ->
+        val bundled = listOfNotNull(qr, nav)
+        val installed = onBand.orEmpty().map { it.packageName }.toSet()
+        bundled.firstOrNull { it.manifest.packageName in installed } ?: bundled.firstOrNull()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun testResume(app: BundledApp, from: Route) {
+        if (start(from, app.manifest.name)) hub.files.testResume(app)
+    }
+
     fun installFace(uri: Uri, from: Route) {
         val (name, size) = nameAndSize(uri)
         if (holdForRoom(uri, app = false, name, size, from)) return

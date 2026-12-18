@@ -30,6 +30,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.diagnostics.LogExport
+import club.touchtech.openmemeband.features.FileJob
+import club.touchtech.openmemeband.ui.band.FacesAppsViewModel
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.PillButton
@@ -41,13 +43,15 @@ import club.touchtech.openmemeband.ui.nav.SettingsPage
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-/** Diagnostics & developer: share logs, the device report, and the band message inspector. */
+/** Diagnostics & developer: share logs, the device report, the band message inspector and experimental settings. */
 @Composable
-internal fun DeveloperPage(setup: SetupViewModel = viewModel()) {
+internal fun DeveloperPage(setup: SetupViewModel = viewModel(), features: FeaturesViewModel = viewModel(), files: FacesAppsViewModel = viewModel()) {
     val navigator = nav
     val setupState by setup.state.collectAsStateWithLifecycle()
+    val settings by features.settings.collectAsStateWithLifecycle()
 
     PushedScreen(stringResource(R.string.settings_developer_hub_title), onBack = { navigator.back() }) {
         settingsSection(R.string.settings_dev_section_troubleshooting) {
@@ -73,6 +77,56 @@ internal fun DeveloperPage(setup: SetupViewModel = viewModel()) {
                     iconContainer = Omb.colors.sunContainer,
                     iconContent = Omb.colors.onSunContainer,
                 ) { navigator.push(Route.SettingsSub(SettingsPage.INSPECTOR)) }
+            }
+        }
+
+        settingsSection(R.string.settings_dev_section_experimental) {
+            row {
+                SettingsSwitchRow(
+                    stringResource(R.string.settings_resumable_uploads),
+                    stringResource(R.string.settings_resumable_uploads_sub),
+                    checked = settings.resumableUploads,
+                    icon = R.drawable.ic_upload_file,
+                    iconContainer = Omb.colors.roseContainer,
+                    iconContent = Omb.colors.onRoseContainer,
+                ) { on -> features.update { it.copy(resumableUploads = on) } }
+            }
+        }
+        item { ResumeTestCard(files) }
+    }
+}
+
+/** One tap: reinstall a bundled band app, stopping halfway, and report whether the band resumed. */
+@Composable
+private fun ResumeTestCard(files: FacesAppsViewModel) {
+    val here = Route.SettingsSub(SettingsPage.DEVELOPER)
+    val job by files.job.collectAsStateWithLifecycle()
+    val jobFrom by files.jobFrom.collectAsStateWithLifecycle()
+    val unavailable by files.bandAppsUnavailable.collectAsStateWithLifecycle()
+    val app by files.resumeTestApp.collectAsStateWithLifecycle()
+    val connected = bandConnected()
+    SettingsCard(stringResource(R.string.settings_resume_test)) {
+        val test = app
+        when {
+            unavailable -> BodyNote(stringResource(R.string.settings_resume_test_unavailable))
+            test == null -> BodyNote(stringResource(R.string.settings_resume_test_none))
+            else -> {
+                BodyNote(stringResource(R.string.settings_resume_test_sub, test.manifest.name))
+                PillButton(
+                    stringResource(R.string.settings_resume_test_run),
+                    { files.testResume(test, here) },
+                    style = PillStyle.TONAL,
+                    enabled = connected && job !is FileJob.Working,
+                )
+                if (!connected) BodyNote(stringResource(R.string.inspector_not_connected), error = true)
+            }
+        }
+        if (jobFrom == here) {
+            when (val j = job) {
+                is FileJob.Working -> BodyNote(j.progress?.let { stringResource(R.string.band_step_percent, j.step, (it * 100).roundToInt()) } ?: j.step)
+                is FileJob.Done -> BodyNote(j.message)
+                is FileJob.Failed -> BodyNote(j.message, error = true)
+                FileJob.Idle -> Unit
             }
         }
     }

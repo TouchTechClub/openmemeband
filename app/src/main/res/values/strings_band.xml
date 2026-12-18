@@ -261,4 +261,12 @@
     <string name="band_notif_in_reach">%1$s is in reach</string>
     <string name="band_notif_hide">Hide this</string>
     <string name="band_find_phone_silent">Ringing even though the phone is on silent</string>
+    <!-- Resumable uploads (experimental) and the resume test in Diagnostics -->
+    <string name="upload_stopped_resumable">Sending stopped: %1$s. Install it again to carry on from where it stopped.</string>
+    <string name="upload_resume_bad_point">The band asked to carry on from byte %1$d of %2$d, which doesn’t match this upload, so nothing more went. Install it again.</string>
+    <string name="resume_test_step_reading">Reading the test app</string>
+    <string name="resume_test_step_pause">Stopped halfway on purpose · waiting</string>
+    <string name="resume_test_too_small">The test app is too small to stop halfway.</string>
+    <string name="resume_test_started_over">Resume didn’t work: the band started the upload over instead of carrying on. The app reinstalled fine. Leave resumable uploads off.</string>
+    <string name="resume_test_passed">Resume works: the band kept %1$s KB of %2$s KB and asked only for the rest, and the app reinstalled fine. You can turn on resumable uploads.</string>
 </resources>

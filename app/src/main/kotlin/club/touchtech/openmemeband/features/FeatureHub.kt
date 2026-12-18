@@ -69,8 +69,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val wearingMode: StateFlow<Int?> = combine(bandSettings.values, find.wearingMode) { values, pushed ->
         values[SettingKind.WEAR_MODE]?.let { WearMode.read(it)?.mode } ?: pushed
     }.stateIn(scope, SharingStarted.Eagerly, null)
-    val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
-    val files = BandFiles(context, connection, scope) { icons.busy }
+    val icons = AppIcons(context, connection, { notifications.recentApps.value + state.value.allowedApps }) { state.value.resumableUploads }
+    val files = BandFiles(context, connection, scope, { icons.busy }) { state.value.resumableUploads }
     val storage = StorageLeft(connection, scope) { bandSettings.awaitConnectReads() }
     val bandApps = BandAppLink(connection, scope, files.apps)
     val navigation = MapsNavigation(context, bandApps, scope, current)
