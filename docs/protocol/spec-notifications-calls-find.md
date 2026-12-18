@@ -28,14 +28,14 @@ Notation:
 | 0 | NOTIFICATION_SEND | phone → band | 3 (`Notification2`) |
 | 1 | NOTIFICATION_DISMISS | both | 4 (`NotificationDismiss`) |
 | 2 | CALL_REJECT | band → phone | none |
-| 5 | CALL_IGNORE (mute) | band → phone | none |
+| 5 | INCOMING_CALL_MUTE | band → phone (mute tapped on the call screen); phone → band (see §2.3) | none |
 | 6 | SCREEN_ON_ON_NOTIFICATIONS_GET | phone → band (empty); band → phone (answer) | 7 (bool) |
 | 7 | SCREEN_ON_ON_NOTIFICATIONS_SET | phone → band | 7 (bool) |
 | 8 | OPEN_ON_PHONE | band → phone | 2 (`NotificationId`) |
 | 9 | CANNED_MESSAGES_GET | phone → band (request); band → phone (answer) | 8 (request flag), 9 (`ReplyMsg`) |
 | 12 | CANNED_MESSAGES_SET | phone → band | 9 (`ReplyMsg`) |
 | 13 | CALL_REPLY_SEND (SMS quick reply) | band → phone | 12 (`NotificationReply`) |
-| 14 | CALL_REPLY_ACK | phone → band | 13 (uint32 status) |
+| 14 | REPLY_RESULT | phone → band | 13 (SMS reply result) or 11 (notification action reply result), see §2.3 |
 | 15 | NOTIFICATION_ICON_REQUEST | both (see 1.4) | 14 phone → band, 15 band → phone |
 | 16 | NOTIFICATION_ICON_QUERY | band → phone | 16 (`NotificationIconPackage`) |
 
@@ -52,7 +52,8 @@ Subtypes 3, 4, 10 and 11 have no known use. Whether one of them is "accept call"
 | 8 | cannedRequest (unknown8) | uint32 | phone sets 1 when it sends 7/9 |
 | 9 | cannedMessages | ReplyMsg | 7/9 answer, 7/12 set |
 | 12 | notificationReply | NotificationReply | 7/13 |
-| 13 | notificationReplyStatus | uint32 | 7/14: 0 = success, 1 = failure |
+| 11 | actionReplyResult | int32 | 7/14 after a reply to a notification action: 0 = ok, 2 = notification not found, 4 = failed. Not used by OpenMemeBand (§1.6) |
+| 13 | smsReplyResult | int32 | 7/14 after an SMS quick reply: 0 = ok, 4 = failed (§2.3) |
 | 14 | iconReply | NotificationIconPackage | phone → band, 7/15 |
 | 15 | iconRequest | NotificationIconRequest | band → phone, 7/15 |
 | 16 | iconQuery | NotificationIconPackage | band → phone, 7/16 |
@@ -72,7 +73,7 @@ Status: confirmed on a Band 10.
 | 5 | body | string | **yes, may be `""`** | Message text. The band may show nothing without a body, so always send it, even if empty. |
 | 6 | timestamp | string | yes | Local wall-clock time as `yyyyMMdd'T'HHmmss`, e.g. `20261113T142530`. No zone or offset. Use the notification's post time. |
 | 7 | id | uint32 | yes | The phone's handle for this notification. The band returns it on dismiss and open. Values must be unique and stable while the notification is live. |
-| 8 | isCall | bool | calls only | `true` for an incoming call (see §2). Leave unset for normal notifications. |
+| 8 | callType | enum | calls only | 1 = incoming call (see §2), 3 = outgoing call. Values 4 and 5 exist; their meaning is not known. Leave unset for normal notifications. On the wire, 1 is the same byte as a `true` bool. |
 | 11 | repliesAllowed | bool | calls only | Shows quick SMS replies on the call screen. It does nothing for normal notifications (§1.6). |
 | 12 | key | string | optional | The Android `StatusBarNotification.getKey()` string, shaped `user|package|id|tag|uid` (e.g. `0|com.foo|123|null|10234`). Needed for "open on phone". |
 | 13 | openOnPhone | bool | optional | `true` shows an "Open on phone" button. Only works when `key` is set. |
@@ -212,10 +213,10 @@ Status: incoming call, reject and mute are confirmed on a Band 10.
 | 5 body | phone number, or `"?"`; must not be empty |
 | 6 timestamp | now, in the same format as §1.3 |
 | 7 id | `0` (fixed) |
-| 8 isCall | `true`, which switches the band to its call screen (reject / mute and the call vibration pattern) |
+| 8 callType | `1` (incoming call), which switches the band to its call screen (reject / mute and the call vibration pattern) |
 | 11 repliesAllowed | `true` only if the phone holds `SEND_SMS` and canned replies are configured |
 
-No key and no openOnPhone. Outgoing calls are not sent to the band at all.
+No key and no openOnPhone. Outgoing calls are not sent to the band at all. (Mi Fitness sends one with callType 3; what the band shows for it is not yet confirmed on hardware.)
 
 ### 2.2 Call answered, ended or missed (phone → band)
 
@@ -234,6 +235,8 @@ How to implement: listen to `TelephonyCallback` (API 31+) or `PhoneStateListener
 |---|---|---|---|
 | Reject | 7/2 | none | End the ringing call: `TelecomManager.endCall()` (API 28+, needs `ANSWER_PHONE_CALLS`). Then send 2.2. |
 | Mute / ignore | 7/5 | none | Silence only the ringer and keep the call ringing: `TelecomManager.silenceRinger()` if permitted, otherwise mute the ring stream until the call state changes and then restore it. |
+
+7/5 also exists phone → band, with no body: Mi Fitness sends it when the phone's ringtone stops while a call is still ringing (muted on the phone). It is a report for diagnostics, not a command to mute the band. OpenMemeBand never sends it; what the band does with it is not known.
 | Quick reply (SMS) | 7/13 | `notificationReply` (field 12) = `NotificationReply`, see below | Send the SMS, reject the call, then answer with 7/14. |
 | Accept | none | The band has no accept command. The Band 10 has no mic or speaker. | See "Answer from the band" below. |
 
@@ -246,9 +249,11 @@ How to implement: listen to `TelephonyCallback` (API 31+) or `PhoneStateListener
 After a 7/13 reply:
 1. Send the SMS to `number` with `SmsManager`.
 2. End the call.
-3. Send 7/14 with `notificationReplyStatus` (field 13) = 0 on success or 1 on failure.
+3. Send 7/14 with `smsReplyResult` (field 13) = 0 on success or 4 on failure. Send field 13 alone: the Notification fields are a oneof.
 
-Ack after the `SmsManager` sent-intent fires. How long the band waits for 7/14, and what it shows on timeout, is not known. If `number` or `message` is missing, ack 1 at once.
+Ack after the `SmsManager` sent-intent fires. How long the band waits for 7/14, and what it shows on timeout, is not known. If `number` or `message` is missing, ack 4 at once.
+
+A reply to a notification action (newer firmware, not used by OpenMemeBand, §1.6) is answered with field 11 instead: 0 = ok, 2 = notification not found, 4 = failed. Not yet confirmed on hardware.
 
 **Answer from the band.** OpenMemeBand adds an "Answer call" entry to the canned replies (7/12). A 7/13 with that text answers the call with `TelecomManager.acceptRingingCall()`. Seen on a Band 10: after any quick reply the band itself sends 7/2 (reject) about 60 ms later, so the phone ignores a 7/2 for 5 s after "Answer call". Moving the answered call to the speaker from a companion app doesn't work on Android 17 (`setCommunicationDevice` returns true but the call stays on the earpiece, because the dialer owns the route). It would need an `InCallService` bound through `MANAGE_ONGOING_CALLS`, i.e. the companion-device watch profile.
 
@@ -308,13 +313,15 @@ Status: not yet confirmed on hardware.
 
 | Item | Command | Payload | Notes |
 |---|---|---|---|
-| DND state | 2/23 (possibly 2/34) | `System{11: DoNotDisturb{1: status}}`, where status 0 = enabled and 2 = disabled | The subtype and direction are not confirmed. See also [spec-weather-music-schedule.md](spec-weather-music-schedule.md) §4.2. |
-| DND sync toggle, read | 2/14 | `System{34: MiscSettingGet{1: setting = 2}}`, where 2 = dndSync (4 = wearing mode, [spec-band-settings-extra.md](spec-band-settings-extra.md) §6) | answer shape not known |
+| DND state, read | 2/22 | phone → band, no body; the band answers with System.11 | |
+| DND state, set | 2/23, both directions | `System{11: DoNotDisturb{1: status}}`, where status 0 = enabled and 2 = disabled | Phone → band when the phone's DND changes; band → phone when it's changed on the band (mirror it to the phone's DND). See also [spec-weather-music-schedule.md](spec-weather-music-schedule.md) §4.2. |
+| No DND permission | 2/64 | phone → band, `System{45: {1: 1}}` | The phone tells the band it lacks DND access (`ACCESS_NOTIFICATION_POLICY`), so it can't follow the band's DND. |
+| DND sync toggle, read | 2/14 | `System{34: MiscSettingGet{1: 2}}`. Field 1 is a bitmask: bit k asks for MiscSettingSet field k+1, so 2 asks for field 2, DND sync (4 asks for field 3, the wearing mode, [spec-band-settings-extra.md](spec-band-settings-extra.md) §6) | the answer is MiscSettingSet with field 2 |
 | DND sync toggle, write | 2/15 | `System{35: MiscSettingSet{2: DndSync{1: enabled 0/1}}}` | |
-| Misc notification settings | 2/15 | `MiscSettingSet{1: MiscNotificationSettings{1: wakeScreen, 2: onlyWhenPhoneLocked, 3: onlyWhenWorn}}`, each 0 = leave unchanged, 1 = enable, 2 = disable (field 3 uses only 1 and 2) | |
-| Misc change made on the band | 2/42 | `System{35: MiscSettingSet{…}}` | The band reports a change it made (seen: wearing mode). Read it and update local preferences. |
+| Misc notification settings | 2/15 | `MiscSettingSet{1: MiscNotificationSettings{1: wakeScreen, 2: onlyWhenPhoneLocked, 3: onlyWhenWorn, 4: wristDrop}}`, each 0 = leave unchanged, 1 = enable, 2 = disable (field 3 uses only 1 and 2; field 4 is an enum 0–2 whose meaning is not known) | |
+| Misc change made on the band | 2/42 | `System{35: MiscSettingSet{…}}` | The band reports a change it made (seen: wearing mode; field 2 carries DND sync). Read it and update local preferences. |
 
-Recommendation: don't send any DND command. Accept 2/23 and 2/42 and log them. Do phone-side filtering ("don't forward while the phone is in DND") instead.
+Recommendation: don't send any DND command. Accept 2/23 and 2/42 and log them. Do phone-side filtering ("don't forward while the phone is in DND") instead. OpenMemeBand sends none of these DND commands.
 
 ## 6. Things the band sends unprompted
 
@@ -324,9 +331,9 @@ Every one of these must be routed to a handler, even if it only logs. Unknown ty
 |---|---|---|
 | 7/1 | dismissed on the band | none; cancel on the phone if enabled |
 | 7/2 | reject call | none; end the call, then send the 2.2 dismiss |
-| 7/5 | mute call | none; silence the ringer |
+| 7/5 | mute tapped on the call screen | none; silence the ringer |
 | 7/8 | open on phone | none |
-| 7/13 | SMS quick reply | **required: 7/14** with status 0 or 1 |
+| 7/13 | SMS quick reply | **required: 7/14** with field 13 = 0 (ok) or 4 (failed) |
 | 7/16 | icon query | **required: 7/15** with `iconReply` if the phone has the icon, otherwise nothing |
 | 7/15 (field 15) | icon pixel request | **required: start the 22/0 upload** if status is 0 |
 | 22/0 (field 2) | upload ack | **required: send the channel-2 parts** if errno is 0 |
@@ -334,7 +341,7 @@ Every one of these must be routed to a handler, even if it only logs. Unknown ty
 | 2/18 | "found it" pressed on the band | none |
 | 2/43 | phone silent mode query | **required: 2/44** |
 | 2/45 | phone silent mode set | none; apply it |
-| 2/23 | band DND changed (not confirmed) | none known |
+| 2/23 | DND changed on the band (not yet confirmed on hardware) | none known |
 | 2/42 | misc setting changed on the band | none |
 
 Answers to the phone's own requests (7/6, 7/9, any `status`-only acks) should just update state.
@@ -352,5 +359,5 @@ Answers to the phone's own requests (7/6, 7/9, any `status`-only acks) should ju
 - The `pixelFormat` and `size` the Band 10 uses in 7/15, and whether it confirms the upload (§1.4).
 - Whether the band acks 7/0, and the band's own timeouts for find band and find phone (§1.3, §3, §4).
 - Subtypes 7/3, 7/4, 7/10 and 7/11 (§1.1).
-- The DND subtype, 2/23 or 2/34, and its direction (§5.2).
+- Whether the Band 10 sends 2/23 when its DND changes, and answers 2/22 (§5.2).
 - Navigation notifications use a separate path and are out of scope here.
