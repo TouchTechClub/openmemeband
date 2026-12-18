@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Build
 import android.provider.CalendarContract
 import android.provider.Settings
-import android.text.format.DateFormat
 import android.util.LruCache
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -73,12 +72,10 @@ import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PermissionSpec
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
+import club.touchtech.openmemeband.ui.components.formatClockMinute
 import club.touchtech.openmemeband.ui.settings.MultiPermissionItem
 import club.touchtech.openmemeband.ui.settings.MultiPermissionSheet
 import club.touchtech.openmemeband.ui.theme.Omb
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -115,9 +112,9 @@ fun Context.openListenerSettings() {
     }
 }
 
-/** A minute of the day in the phone's short time format ("23:00", "11:00 PM"). */
-fun clockText(minuteOfDay: Int): String =
-    LocalTime.of(minuteOfDay / 60 % 24, minuteOfDay % 60).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+/** A minute of the day in the phone's 12/24-hour time format ("23:00", "11:00 PM"). */
+@Composable
+fun clockText(minuteOfDay: Int): String = formatClockMinute(minuteOfDay)
 
 /** The app's label, or the package name if it's gone. */
 fun Context.appLabel(packageName: String): String = runCatching {

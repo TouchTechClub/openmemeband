@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -39,6 +41,8 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.features.ThemeMode
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.HealthConnectExport
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.PermissionSheet
@@ -88,7 +92,7 @@ fun SettingsScreen(
             row {
                 SettingsNavRow(
                     stringResource(R.string.settings_daily_goals),
-                    dailyGoalsSummary(s.dailyGoals),
+                    dailyGoalsSummary(s.dailyGoals, s.distanceGoalUnit, s.unitSystem),
                     icon = R.drawable.ic_target,
                     iconContainer = Omb.colors.sunContainer,
                     iconContent = Omb.colors.onSunContainer,
@@ -97,7 +101,7 @@ fun SettingsScreen(
             row {
                 SettingsNavRow(
                     stringResource(R.string.settings_profile),
-                    profileSummary(s.profile),
+                    profileSummary(s.profile, s.unitSystem),
                     icon = R.drawable.ic_accessibility,
                     iconContainer = Omb.colors.primaryContainer,
                     iconContent = Omb.colors.onPrimaryContainer,
@@ -131,6 +135,7 @@ fun SettingsScreen(
 
         settingsSection(R.string.settings_section_app) {
             row { ThemeRow(s.themeMode) { mode -> features.update { it.copy(themeMode = mode) } } }
+            row { UnitsRow(s.unitSystem, s.fahrenheit) { system -> features.update { it.withUnitSystem(system) } } }
             if (updater.enabled) {
                 row {
                     val state by updater.state.collectAsStateWithLifecycle()
@@ -208,23 +213,71 @@ private fun ThemeOption(@DrawableRes icon: Int, label: String, on: Boolean, modi
     }
 }
 
+// ------------------------------------------------------------------ Units
+
+/** Metric / Imperial choice in the App group: title, active unit summary, and two equal pills. */
+@Composable
+private fun UnitsRow(selected: UnitSystem, fahrenheit: Boolean, onSelect: (UnitSystem) -> Unit) {
+    val temp = stringResource(if (fahrenheit) R.string.settings_units_f else R.string.settings_units_c)
+    val sub = stringResource(
+        if (selected == UnitSystem.IMPERIAL) R.string.settings_units_imperial_sub else R.string.settings_units_metric_sub,
+        temp,
+    )
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.settings_units), style = Omb.text.rowTitle, color = Omb.colors.text)
+            Text(sub, style = Omb.text.rowSub, color = Omb.colors.textSecondary)
+        }
+        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            UnitOption(stringResource(R.string.settings_units_metric), selected == UnitSystem.METRIC, Modifier.weight(1f)) { onSelect(UnitSystem.METRIC) }
+            UnitOption(stringResource(R.string.settings_units_imperial), selected == UnitSystem.IMPERIAL, Modifier.weight(1f)) { onSelect(UnitSystem.IMPERIAL) }
+        }
+    }
+}
+
+@Composable
+private fun UnitOption(label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = Omb.colors
+    val bg = if (on) c.primary else c.surface
+    val fg = if (on) c.onPrimary else c.text
+    Row(
+        modifier
+            .height(48.dp)
+            .clip(OmbShapes.inner)
+            .background(bg)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics { this.selected = on },
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = fg)
+    }
+}
+
 // ------------------------------------------------------------------ Goals
 
 /** "Calories 600 · sleep 8 h · 1 workout". */
 @Composable
-private fun dailyGoalsSummary(goals: List<DailyGoal>): String {
+private fun dailyGoalsSummary(goals: List<DailyGoal>, distanceGoalUnit: UnitSystem, displaySystem: UnitSystem): String {
     if (goals.isEmpty()) return stringResource(R.string.settings_goals_none)
+    val locale = LocalConfiguration.current.locales[0]
     val parts = goals.map { g ->
         when (g.kind) {
             GoalKind.CALORIES -> stringResource(R.string.settings_goal_calories, g.target)
             GoalKind.SLEEP -> stringResource(R.string.settings_goal_sleep, g.target)
             GoalKind.WORKOUT -> pluralStringResource(R.plurals.settings_goal_workouts, g.target, g.target)
-            GoalKind.STEPS -> stringResource(R.string.settings_goal_steps, "%,d".format(g.target))
+            GoalKind.STEPS -> stringResource(R.string.settings_goal_steps, String.format(locale, "%,d", g.target))
             GoalKind.STANDING -> stringResource(R.string.settings_goal_standing, g.target)
-            GoalKind.DISTANCE -> stringResource(R.string.settings_goal_distance, g.target)
+            GoalKind.DISTANCE -> stringResource(
+                if (displaySystem == UnitSystem.IMPERIAL) R.string.settings_goal_distance_mi else R.string.settings_goal_distance,
+                Units.formatDistanceGoal(g.target, distanceGoalUnit, displaySystem, locale),
+            )
         }
     }
-    return parts.joinToString(" · ").replaceFirstChar { it.titlecase() }
+    return parts.joinToString(" · ").replaceFirstChar { it.titlecase(locale) }
 }
 
 // ------------------------------------------------------------------ Health Connect and GPS

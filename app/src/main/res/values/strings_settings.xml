@@ -12,6 +12,15 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_system">System</string>
 
+    <!-- Units -->
+    <string name="settings_units">Units</string>
+    <string name="settings_units_metric">Metric</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
     <!-- Sections -->
     <string name="settings_section_goals">Goals &amp; profile</string>
 
@@ -26,9 +35,10 @@
     </plurals>
     <string name="settings_goal_steps">%1$s steps</string>
     <string name="settings_goal_standing">%1$d h standing</string>
-    <string name="settings_goal_distance">%1$d km</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
     <string name="settings_profile">Profile</string>
-    <string name="settings_profile_summary">%1$d cm · %2$s kg · stays on phone and band</string>
+    <string name="settings_profile_summary">%1$s · %2$s · stays on phone and band</string>
     <string name="settings_profile_none">Not set · stays on phone and band</string>
     <string name="settings_profile_you">You</string>
     <string name="settings_profile_where">On phone and band</string>
@@ -36,7 +46,9 @@
     <string name="settings_profile_weight">Weight</string>
     <string name="settings_profile_sex">Sex</string>
     <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
     <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
     <string name="settings_profile_band_goals">Goals on the band</string>
     <string name="settings_goal_alert_title">Goal reached</string>
 

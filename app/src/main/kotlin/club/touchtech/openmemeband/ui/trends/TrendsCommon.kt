@@ -42,11 +42,10 @@ import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.health.ActivitySyncer
 import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.dimmedUnless
+import club.touchtech.openmemeband.ui.components.formatClockTime
 import club.touchtech.openmemeband.ui.theme.Omb
-import java.time.Instant
-import java.time.ZoneId
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.delay
 
@@ -71,8 +70,11 @@ internal fun hm(minutes: Int): String =
 internal fun span(minutes: Int): String =
     if (minutes >= 60) stringResource(R.string.trends_span_hmin, minutes / 60, minutes % 60) else stringResource(R.string.trends_span_min, minutes)
 
-internal fun clock(seconds: Long, locale: Locale): String =
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()))
+@Composable
+internal fun clock(seconds: Long): String = formatClockTime(seconds)
+
+@Composable
+internal fun formatLocalTime(time: LocalTime): String = formatClockTime(time)
 
 /** "Synced 4 min ago" (or lower-case, to follow another phrase); ticks every minute. */
 @Composable

@@ -10,6 +10,7 @@ import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.ReadinessCalc
 import club.touchtech.openmemeband.health.ReadinessDay
@@ -151,12 +152,22 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
      * standing) are copied into the profile, which the feature hub sends on change.
      * [buzz] is written to the band's goal alert when it differs from what the band has.
      */
-    fun saveGoals(goals: List<DailyGoal>, sendToBand: Boolean, buzz: Boolean?): SaveResult {
+    fun saveGoals(
+        goals: List<DailyGoal>,
+        sendToBand: Boolean,
+        buzz: Boolean?,
+        distanceGoalUnit: UnitSystem = settings.value.distanceGoalUnit,
+    ): SaveResult {
         val profile = settings.value.profile
         val changesProfile = sendToBand && profile != null && profile.withGoals(goals) != profile
         hub.update { s ->
             val p = s.profile
-            s.copy(dailyGoals = goals, sendGoalsToBand = sendToBand, profile = if (sendToBand && p != null) p.withGoals(goals) else p)
+            s.copy(
+                dailyGoals = goals,
+                distanceGoalUnit = distanceGoalUnit,
+                sendGoalsToBand = sendToBand,
+                profile = if (sendToBand && p != null) p.withGoals(goals) else p,
+            )
         }
         val raw = bandSettings.value[SettingKind.GOAL_ALERT]
         var wrote = false

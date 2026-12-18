@@ -70,6 +70,12 @@ android {
         buildConfig = true
     }
 
+    testOptions {
+        unitTests.all {
+            it.useJUnitPlatform()
+        }
+    }
+
     sourceSets {
         // CI puts the signed band apps here (bandapps/omb-nav.rpk) before assembling; local builds
         // without them just don't offer the bundled install.
@@ -96,4 +102,9 @@ dependencies {
     // Reads the password-protected Mi Fitness export (ZipCrypto or AES). Apache-2.0.
     implementation(libs.zip4j)
     implementation(libs.zxing.core)
+
+    testImplementation(kotlin("test"))
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }

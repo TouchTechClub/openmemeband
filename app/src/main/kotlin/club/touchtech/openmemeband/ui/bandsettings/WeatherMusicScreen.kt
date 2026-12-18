@@ -47,6 +47,7 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.NotificationForwarder
 import club.touchtech.openmemeband.features.PhoneLocation
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.features.WeatherSnapshot
 import club.touchtech.openmemeband.protocol.features.Weather
 import club.touchtech.openmemeband.ui.alerts.CardSwitch
@@ -69,14 +70,12 @@ import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.SwitchListRow
+import club.touchtech.openmemeband.ui.components.formatClockTime
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.features.PlaceSearch
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import kotlin.math.roundToInt
 
 /** Weather sent to the band (place, units) and the band's music controls. */
 @Composable
@@ -171,7 +170,7 @@ fun WeatherMusicScreen() {
                             snap != null && snap.place == place -> stringResource(
                                 R.string.bandsettings_weather_place_sub,
                                 name,
-                                snap.fetchedAt.atZone(ZoneId.systemDefault()).toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
+                                formatClockTime(snap.fetchedAt.atZone(ZoneId.systemDefault()).toLocalTime()),
                             )
                             else -> name
                         },
@@ -291,7 +290,7 @@ private fun locationPermissionSpec() = PermissionSpec(
     laterLabel = stringResource(R.string.perm_not_now),
 )
 
-private fun FeatureState.shown(celsius: Int): Int = if (fahrenheit) (celsius * 9 / 5.0 + 32).roundToInt() else celsius
+private fun FeatureState.shown(celsius: Int): Int = Units.temperatureInt(celsius, fahrenheit)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

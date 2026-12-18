@@ -130,7 +130,7 @@ internal fun LazyListScope.stepsPeriod(x: PeriodContext) {
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatCard(
                 R.drawable.ic_straighten, stringResource(R.string.h_distance),
-                x.total { it.distanceM }?.let { stringResource(R.string.today_km, formatKm(it)) } ?: DASH,
+                x.total { it.distanceM }?.let { formatDistance(it) } ?: DASH,
                 end = false, Modifier.weight(1f).fillMaxHeight(),
             )
             StatCard(
@@ -139,7 +139,7 @@ internal fun LazyListScope.stepsPeriod(x: PeriodContext) {
             )
         }
     }
-    dayList(x) { d -> DayRowText(d.steps?.let(::formatInt), d.distanceM?.let { stringResource(R.string.today_km, formatKm(it)) }) }
+    dayList(x) { d -> DayRowText(d.steps?.let(::formatInt), d.distanceM?.let { formatDistance(it) }) }
 }
 
 // ------------------------------------------------------------------ Heart rate

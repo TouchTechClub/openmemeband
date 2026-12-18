@@ -23,15 +23,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
+import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
@@ -49,17 +53,29 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** The Settings row's line: "178 cm · 74 kg · stays on phone and band". */
+/** The Settings row's line: "178 cm · 74 kg · stays on phone and band" (or imperial equivalent). */
 @Composable
-internal fun profileSummary(p: UserProfile?): String =
+internal fun profileSummary(p: UserProfile?, system: UnitSystem = LocalUnits.current.system): String =
     if (p == null) {
         stringResource(R.string.settings_profile_none)
     } else {
-        stringResource(R.string.settings_profile_summary, p.heightCm, formatWeight(p.weightKg))
+        stringResource(R.string.settings_profile_summary, formatHeight(p.heightCm, system), formatWeight(p.weightKg, system))
     }
 
-private fun formatWeight(kg: Float): String =
-    if (kg % 1f == 0f) kg.toInt().toString() else String.format(Locale.getDefault(), "%.1f", kg)
+@Composable
+private fun formatHeight(cm: Int, system: UnitSystem): String = if (system == UnitSystem.IMPERIAL) {
+    val (ft, inch) = Units.cmToFeetInches(cm)
+    stringResource(R.string.settings_ft_in, ft, inch)
+} else {
+    stringResource(R.string.settings_cm, cm)
+}
+
+@Composable
+private fun formatWeight(kg: Float, system: UnitSystem): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val value = Units.formatWeightValue(kg, system, locale)
+    return stringResource(if (system == UnitSystem.IMPERIAL) R.string.settings_lb else R.string.settings_kg, value)
+}
 
 /** Profile and goals (sent to the band with the user info) plus the goal-reached vibration. */
 @Composable
@@ -68,6 +84,7 @@ internal fun ProfilePage(features: FeaturesViewModel = viewModel()) {
     val s by features.settings.collectAsStateWithLifecycle()
     val unsupported by features.unsupportedSettings.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf(false) }
+    val locale = LocalConfiguration.current.locales[0]
     val p = s.profile
     PushedScreen(stringResource(R.string.settings_profile), onBack = { navigator.back() }) {
         item {
@@ -83,9 +100,9 @@ internal fun ProfilePage(features: FeaturesViewModel = viewModel()) {
                     Text(stringResource(R.string.prof_none), style = Omb.text.body, color = Omb.colors.textSecondary)
                 } else {
                     InnerGroup {
-                        ValueRow(stringResource(R.string.settings_profile_height), stringResource(R.string.settings_cm, p.heightCm))
+                        ValueRow(stringResource(R.string.settings_profile_height), formatHeight(p.heightCm, s.unitSystem))
                         InnerDivider()
-                        ValueRow(stringResource(R.string.settings_profile_weight), stringResource(R.string.settings_kg, formatWeight(p.weightKg)))
+                        ValueRow(stringResource(R.string.settings_profile_weight), formatWeight(p.weightKg, s.unitSystem))
                         InnerDivider()
                         ValueRow(stringResource(R.string.prof_birthday), p.birthday.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
                         InnerDivider()
@@ -103,7 +120,7 @@ internal fun ProfilePage(features: FeaturesViewModel = viewModel()) {
             item { SectionTitle(stringResource(R.string.settings_profile_band_goals)) }
             item {
                 RowGroup {
-                    row { ValueRow(stringResource(R.string.prof_steps), "%,d".format(p.goalSteps)) }
+                    row { ValueRow(stringResource(R.string.prof_steps), String.format(locale, "%,d", p.goalSteps)) }
                     row { ValueRow(stringResource(R.string.prof_calories), p.goalCalories.toString()) }
                     row { ValueRow(stringResource(R.string.prof_standing), p.goalStandingHours.toString()) }
                     row { ValueRow(stringResource(R.string.prof_moving), p.goalMovingMinutes.toString()) }
@@ -124,7 +141,7 @@ internal fun ProfilePage(features: FeaturesViewModel = viewModel()) {
         }
     }
     if (editing) {
-        ProfileEditorSheet(p, onSave = { features.saveProfile(it); editing = false }, onDismiss = { editing = false })
+        ProfileEditorSheet(p, system = s.unitSystem, onSave = { features.saveProfile(it); editing = false }, onDismiss = { editing = false })
     }
 }
 
@@ -138,20 +155,44 @@ private fun ValueRow(label: String, value: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ProfileEditorSheet(current: UserProfile?, onSave: (UserProfile) -> Unit, onDismiss: () -> Unit) {
-    var height by remember { mutableStateOf(current?.heightCm?.toString() ?: "") }
-    var weight by remember { mutableStateOf(current?.weightKg?.let { String.format(Locale.ROOT, "%.1f", it) } ?: "") }
-    var birthday by remember { mutableStateOf(current?.birthday ?: LocalDate.of(1995, 1, 1)) }
-    var sex by remember { mutableIntStateOf(current?.sex ?: 1) }
-    var steps by remember { mutableStateOf((current?.goalSteps ?: 8_000).toString()) }
-    var calories by remember { mutableStateOf((current?.goalCalories ?: 350).toString()) }
-    var standing by remember { mutableStateOf((current?.goalStandingHours ?: 12).toString()) }
-    var moving by remember { mutableStateOf((current?.goalMovingMinutes ?: 30).toString()) }
+internal fun ProfileEditorSheet(
+    current: UserProfile?,
+    system: UnitSystem = LocalUnits.current.system,
+    onSave: (UserProfile) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val imperial = system == UnitSystem.IMPERIAL
+    val initialFtIn = current?.heightCm?.let(Units::cmToFeetInches)
+    val initialCmText = current?.heightCm?.toString() ?: ""
+    val initialFeetText = initialFtIn?.first?.toString() ?: ""
+    val initialInchesText = initialFtIn?.second?.toString() ?: ""
+    val initialWeightText = current?.weightKg?.let { kg ->
+        val shown = if (imperial) Units.kgToLb(kg) else kg.toDouble()
+        String.format(Locale.ROOT, "%.1f", shown)
+    } ?: ""
+
+    var height by remember(current, system) { mutableStateOf(initialCmText) }
+    var feet by remember(current, system) { mutableStateOf(initialFeetText) }
+    var inches by remember(current, system) { mutableStateOf(initialInchesText) }
+    var weight by remember(current, system) { mutableStateOf(initialWeightText) }
+    var birthday by remember(current) { mutableStateOf(current?.birthday ?: LocalDate.of(1995, 1, 1)) }
+    var sex by remember(current) { mutableIntStateOf(current?.sex ?: 1) }
+    var steps by remember(current) { mutableStateOf((current?.goalSteps ?: 8_000).toString()) }
+    var calories by remember(current) { mutableStateOf((current?.goalCalories ?: 350).toString()) }
+    var standing by remember(current) { mutableStateOf((current?.goalStandingHours ?: 12).toString()) }
+    var moving by remember(current) { mutableStateOf((current?.goalMovingMinutes ?: 30).toString()) }
     var pickingDate by remember { mutableStateOf(false) }
 
+    val heightUnchanged = if (imperial) {
+        feet.trim() == initialFeetText && inches.trim() == initialInchesText
+    } else {
+        height.trim() == initialCmText
+    }
+    val weightUnchanged = weight.trim() == initialWeightText
+
     val parsed = run {
-        val h = height.trim().toIntOrNull()?.takeIf { it in 100..250 }
-        val w = weight.trim().replace(',', '.').toFloatOrNull()?.takeIf { it in 20f..300f }
+        val h = Units.parseProfileHeightCm(imperial, height, feet, inches, heightUnchanged, current?.heightCm)
+        val w = Units.parseProfileWeightKg(imperial, weight, weightUnchanged, current?.weightKg)
         val st = steps.trim().toIntOrNull()?.takeIf { it in 1..100_000 }
         val ca = calories.trim().toIntOrNull()?.takeIf { it in 1..10_000 }
         val sh = standing.trim().toIntOrNull()?.takeIf { it in 1..24 }
@@ -165,9 +206,17 @@ internal fun ProfileEditorSheet(current: UserProfile?, onSave: (UserProfile) -> 
 
     OmbSheet(onDismiss) {
         Text(stringResource(R.string.prof_title), style = Omb.text.sheetTitle, color = Omb.colors.text)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NumberField(stringResource(R.string.prof_height), height, Modifier.weight(1f)) { height = it }
-            NumberField(stringResource(R.string.prof_weight), weight, Modifier.weight(1f), decimal = true) { weight = it }
+        if (imperial) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NumberField(stringResource(R.string.prof_height_ft), feet, Modifier.weight(1f)) { feet = it }
+                NumberField(stringResource(R.string.prof_height_in), inches, Modifier.weight(1f)) { inches = it }
+            }
+            NumberField(stringResource(R.string.prof_weight_lb), weight, Modifier.fillMaxWidth(), decimal = true) { weight = it }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NumberField(stringResource(R.string.prof_height), height, Modifier.weight(1f)) { height = it }
+                NumberField(stringResource(R.string.prof_weight), weight, Modifier.weight(1f), decimal = true) { weight = it }
+            }
         }
         InnerGroupOnContainer {
             TimeLikeRow(stringResource(R.string.prof_birthday), birthday.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) { pickingDate = true }
@@ -184,8 +233,9 @@ internal fun ProfileEditorSheet(current: UserProfile?, onSave: (UserProfile) -> 
             NumberField(stringResource(R.string.prof_moving), moving, Modifier.weight(1f)) { moving = it }
         }
         // Only complain once something's been typed; a fresh editor just has Save disabled.
-        if (parsed == null && (height.isNotBlank() || weight.isNotBlank())) {
-            Text(stringResource(R.string.prof_invalid), style = Omb.text.rowSub, color = Omb.colors.error)
+        val hasInput = if (imperial) feet.isNotBlank() || inches.isNotBlank() || weight.isNotBlank() else height.isNotBlank() || weight.isNotBlank()
+        if (parsed == null && hasInput) {
+            Text(stringResource(if (imperial) R.string.prof_invalid_imperial else R.string.prof_invalid), style = Omb.text.rowSub, color = Omb.colors.error)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton(stringResource(R.string.alarms_save), { parsed?.let(onSave) }, Modifier.fillMaxWidth(), large = true, enabled = parsed != null)

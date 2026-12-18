@@ -39,10 +39,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
 import club.touchtech.openmemeband.health.Sports
 import club.touchtech.openmemeband.protocol.activity.Training
+import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.PushedScreen
@@ -55,18 +57,19 @@ import club.touchtech.openmemeband.ui.trends.effectLevelLabel
 import club.touchtech.openmemeband.ui.trends.loadLevelLabel
 import kotlin.math.roundToInt
 
-/** What the screen has read: the workout (null when it's gone) and, once loaded, its extras. */
-private class Loaded(val workout: HealthStore.Workout?, val extras: WorkoutExtras?)
+/** What the screen has read: the workout (null when it's gone) and, once loaded, its extras for [system]. */
+private class Loaded(val workout: HealthStore.Workout?, val extras: WorkoutExtras?, val system: UnitSystem)
 
 @Composable
 fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: WorkoutsViewModel = viewModel()) {
     val n = nav
-    // Re-read when the store changes (a sync can fill in the summary or the route).
+    val units = LocalUnits.current
+    // Re-read when the store or unit system changes (a sync can fill in the summary or route; units affect splits).
     val workouts by health.workouts.collectAsStateWithLifecycle()
-    val loaded by produceState<Loaded?>(null, start, workouts) {
+    val loaded by produceState<Loaded?>(null, start, workouts, units.system) {
         val w = vm.workout(start)
-        value = Loaded(w, value?.extras.takeIf { value?.workout == w })
-        if (w != null) value = Loaded(w, vm.extras(w))
+        value = Loaded(w, value?.extras.takeIf { value?.workout == w && value?.system == units.system }, units.system)
+        if (w != null) value = Loaded(w, vm.extras(w, units.system), units.system)
     }
     val w = loaded?.workout
     if (w == null) {
@@ -105,6 +108,7 @@ private fun Hero(w: HealthStore.Workout, sport: Sports.Sport) {
     val c = Omb.colors
     val fg = c.onSunContainer
     val wash = c.surface.copy(alpha = if (c.isDark) 0.4f else 0.7f)
+    val system = LocalUnits.current.system
     val distance = w.shownDistance()
     Column(
         Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.sunContainer).padding(20.dp),
@@ -112,10 +116,10 @@ private fun Hero(w: HealthStore.Workout, sport: Sports.Sport) {
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(if (distance != null) km(distance) else clock(w.seconds()), style = heroFigure, color = fg, modifier = Modifier.alignByBaseline())
+                Text(if (distance != null) distance(distance, system) else clock(w.seconds()), style = heroFigure, color = fg, modifier = Modifier.alignByBaseline())
                 if (distance != null) {
                     Text(
-                        stringResource(R.string.workouts_unit_km),
+                        distanceUnit(system),
                         style = Omb.text.cardTitle.copy(fontSize = 17.sp, fontWeight = Omb.text.meta.fontWeight),
                         color = fg,
                         modifier = Modifier.alignByBaseline(),
@@ -129,7 +133,7 @@ private fun Hero(w: HealthStore.Workout, sport: Sports.Sport) {
         val cells = listOfNotNull(
             if (distance != null) stringResource(R.string.workouts_time) to clock(w.seconds()) else null,
             w.kcal?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_calories) to stringResource(R.string.workouts_value_kcal, count(it)) },
-            w.shownPace()?.let { stringResource(R.string.workouts_avg_pace) to stringResource(R.string.workouts_value_pace, pace(it)) },
+            w.shownPace()?.let { stringResource(R.string.workouts_avg_pace) to paceWithUnit(it, system) },
             w.avgHr?.takeIf { it > 0 }?.let { stringResource(R.string.workouts_avg_hr) to stringResource(R.string.workouts_value_bpm, it) },
         ).take(3)
         if (cells.isNotEmpty()) {
@@ -265,19 +269,26 @@ private fun ZoneRows(zones: HeartZones, colors: List<Color>, workoutSeconds: Int
 @Composable
 private fun SplitsCard(splits: List<Split>) {
     val c = Omb.colors
+    val imperial = LocalUnits.current.imperial
     val full = splits.filter { it.full }
     val fastest = full.minByOrNull { it.paceS }
     val slowestPace = full.maxOf { it.paceS }
     val fastestPace = fastest?.paceS ?: slowestPace
     fun fraction(p: Int): Float = if (slowestPace == fastestPace) 1f else (0.6f + 0.4f * (slowestPace - p) / (slowestPace - fastestPace).toFloat()).coerceIn(0.3f, 1f)
     Card {
-        val note = fastest?.let { stringResource(R.string.workouts_fastest_km, splits.indexOf(it) + 1, pace(it.paceS)) }
+        val note = fastest?.let {
+            stringResource(
+                if (imperial) R.string.workouts_fastest_mi else R.string.workouts_fastest_km,
+                splits.indexOf(it) + 1,
+                pace(it.paceS),
+            )
+        }
         CardHead(stringResource(R.string.workouts_splits), note)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             splits.forEachIndexed { i, split ->
                 Row(Modifier.height(28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        if (split.full) "${i + 1}" else oneDecimal(split.km),
+                        if (split.full) "${i + 1}" else oneDecimal(split.units),
                         style = Omb.text.rowSub.copy(fontWeight = Omb.text.meta.fontWeight),
                         color = c.textSecondary,
                         modifier = Modifier.width(28.dp),

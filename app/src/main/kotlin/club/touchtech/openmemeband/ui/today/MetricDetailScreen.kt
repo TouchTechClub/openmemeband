@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +56,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.Sports
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
@@ -62,6 +64,7 @@ import club.touchtech.openmemeband.protocol.features.HeartRateSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.SpO2Settings
 import club.touchtech.openmemeband.protocol.features.StressSettings
+import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbTopBar
@@ -80,7 +83,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -123,7 +125,8 @@ fun MetricDetailScreen(
     var period by rememberSaveable { mutableStateOf(Period.DAY) }
     var editing by rememberSaveable { mutableStateOf(false) }
     val today = LocalDate.now()
-    val firstDay = remember { Period.firstDayOfWeek() }
+    val locale = LocalConfiguration.current.locales[0]
+    val firstDay = remember(locale) { Period.firstDayOfWeek(locale) }
 
     val title = stringResource(
         when (metric) {
@@ -308,7 +311,7 @@ private fun LazyListScope.stepsDetail(x: DetailContext) {
             ?: d.activity.withLive(x.live.takeIf { x.isToday }).activeKcal
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard(R.drawable.ic_straighten, stringResource(R.string.h_distance), d.distanceM?.let { stringResource(R.string.today_km, formatKm(it)) } ?: dash, end = false, Modifier.weight(1f).fillMaxHeight())
+                StatCard(R.drawable.ic_straighten, stringResource(R.string.h_distance), d.distanceM?.let { formatDistance(it) } ?: dash, end = false, Modifier.weight(1f).fillMaxHeight())
                 StatCard(R.drawable.ic_local_fire, stringResource(R.string.today_active_calories), active?.let { stringResource(R.string.today_kcal, formatInt(it)) } ?: dash, end = true, Modifier.weight(1f).fillMaxHeight())
             }
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -493,12 +496,21 @@ private fun HeartDayCard(d: DayData) {
 private fun ManualGroup(manual: List<club.touchtech.openmemeband.health.HealthStore.Manual>) {
     val c = Omb.colors
     val clock = rememberClock()
+    val units = LocalUnits.current
+    val locale = LocalConfiguration.current.locales[0]
     val latest = listOf(ManualKind.HEART_RATE, ManualKind.BLOOD_PRESSURE, ManualKind.TEMPERATURE).mapNotNull { k -> manual.lastOrNull { it.kind == k } }
     val rows = latest.map { m ->
         val (icon, title, value) = when (m.kind) {
             ManualKind.HEART_RATE -> Triple(R.drawable.ic_favorite, stringResource(R.string.h_heart_rate), stringResource(R.string.today_bpm_value, m.value))
             ManualKind.BLOOD_PRESSURE -> Triple(R.drawable.ic_monitor_heart, stringResource(R.string.h_bp), "${m.value}/${m.value2 ?: "—"}")
-            else -> Triple(R.drawable.ic_thermostat, stringResource(R.string.h_skin_temp), stringResource(R.string.today_celsius, "%.1f".format(Locale.getDefault(), m.value / 100.0)))
+            else -> Triple(
+                R.drawable.ic_thermostat,
+                stringResource(R.string.h_skin_temp),
+                stringResource(
+                    if (units.fahrenheit) R.string.today_fahrenheit else R.string.today_celsius,
+                    Units.formatTemperature(m.value / 100.0, units.fahrenheit, locale),
+                ),
+            )
         }
         Triple(icon, title to readingTime(m.time, clock), value)
     }

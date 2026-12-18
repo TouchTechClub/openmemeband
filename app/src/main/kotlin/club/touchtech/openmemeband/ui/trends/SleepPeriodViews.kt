@@ -60,8 +60,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Locale
 import kotlin.math.min
 
 private const val DASH = "—"
@@ -151,10 +149,9 @@ internal fun LazyListScope.sleepPeriod(
 
     if (avgBed != null && avgWake != null) {
         item(key = "schedule") {
-            val locale = uiLocale()
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard(R.drawable.ic_bedtime, stringResource(R.string.sleep_avg_bedtime), formatLocalTime(avgBed, locale), end = false, Modifier.weight(1f).fillMaxHeight())
-                StatCard(R.drawable.ic_alarm, stringResource(R.string.sleep_avg_wake), formatLocalTime(avgWake, locale), end = true, Modifier.weight(1f).fillMaxHeight())
+                StatCard(R.drawable.ic_bedtime, stringResource(R.string.sleep_avg_bedtime), formatLocalTime(avgBed), end = false, Modifier.weight(1f).fillMaxHeight())
+                StatCard(R.drawable.ic_alarm, stringResource(R.string.sleep_avg_wake), formatLocalTime(avgWake), end = true, Modifier.weight(1f).fillMaxHeight())
             }
         }
     }
@@ -212,12 +209,11 @@ internal fun LazyListScope.sleepPeriod(
             item(key = "list-title") { SectionTitle(stringResource(R.string.sleep_night_by_night)) }
             item(key = "list") {
                 val c = Omb.colors
-                val locale = uiLocale()
                 RowGroup {
                     past.forEach { d ->
                         row {
                             val sub = buildList {
-                                d.main?.let { add("${clock(it.start, locale)} → ${clock(it.end, locale)}") }
+                                d.main?.let { add("${clock(it.start)} → ${clock(it.end)}") }
                                 d.score?.let { add(stringResource(R.string.sleep_row_score, it.value)) }
                                 if (d.extras.isNotEmpty()) add(pluralStringResource(R.plurals.sleep_row_naps, d.extras.size, d.extras.size))
                             }.joinToString(" · ").ifEmpty { null }
@@ -370,6 +366,3 @@ private fun averageSleepClock(epochs: List<Long>, shiftHour: Int): LocalTime? {
     val totalMin = (Math.round(avgOffset).toInt() + shiftMin) % (24 * 60)
     return LocalTime.of(totalMin / 60, totalMin % 60)
 }
-
-private fun formatLocalTime(time: LocalTime, locale: Locale): String =
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(time)
