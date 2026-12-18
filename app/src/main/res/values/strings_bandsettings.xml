@@ -57,6 +57,8 @@
     <string name="bandsettings_wear_wrist">Wrist</string>
     <string name="bandsettings_wear_clip">Shoe clip</string>
     <string name="bandsettings_wear_necklace">Necklace</string>
+    <!-- A wearing mode the band reported that has no known name; %1$d is its number. -->
+    <string name="bandsettings_wear_other">Other (%1$d)</string>
     <string name="bandsettings_lock_sub">Set the PIN on the band. It’s never shown or kept here.</string>
     <string name="bandsettings_lock_required">A payment card on the band keeps the lock switched on.</string>
     <string name="bandsettings_aod_title">Always-on display</string>

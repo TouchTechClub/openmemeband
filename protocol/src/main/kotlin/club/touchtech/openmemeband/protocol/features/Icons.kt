@@ -86,7 +86,16 @@ public object DataUpload {
     public const val TYPE_ICON: Int = 50
     public const val TYPE_WATCHFACE: Int = 16
     public const val TYPE_APP: Int = 64
-    private const val DEFAULT_CHUNK = 2048
+
+    /** Other type bytes the upload carries (spec §3). Not used. */
+    public const val TYPE_SILENT_FIRMWARE: Int = 47
+    public const val TYPE_BACKGROUND_IMAGE: Int = 48
+    public const val TYPE_CARD_COVER: Int = 51
+    public const val TYPE_FACE_FONT: Int = 53
+    public const val TYPE_MUSIC_COVER: Int = 56
+
+    /** Part size, including the 4-byte part header, when the ack gives none. */
+    private const val DEFAULT_CHUNK = 4096
 
     public fun md5(data: ByteArray): ByteArray = MessageDigest.getInstance("MD5").digest(data)
 

@@ -34,6 +34,17 @@ public object Alerts {
     public const val CALL_PACKAGE: String = "phone"
     public const val CALL_ID: Int = 0
 
+    /**
+     * Notification3 field 8 is a call type, not a flag: absent for a normal notification, 1 for an
+     * incoming call, 3 for an outgoing call (not sent by OpenMemeBand); 4 and 5 exist with no known
+     * meaning. See spec §1.3.
+     */
+    public const val CALL_TYPE_INCOMING: Int = 1
+
+    /** 7/14 result values (spec §2.3). A notification action reply can also answer 2, "notification not found". */
+    public const val REPLY_OK: Int = 0
+    public const val REPLY_FAILED: Int = 4
+
     private val STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss", Locale.ROOT)
 
     /** 7/0: shows a notification. */
@@ -53,7 +64,7 @@ public object Alerts {
         return notificationCommand(SUB_SEND) { message(F_NOTIFICATION2, ProtoWriter().message(1, inner)) }
     }
 
-    /** 7/0 with the call flag: the band shows its call screen with reject and mute. */
+    /** 7/0 with call type [CALL_TYPE_INCOMING]: the band shows its call screen with reject and mute. */
     public fun incomingCall(callerName: String?, number: String?, postedAt: LocalDateTime, repliesAllowed: Boolean): ByteArray {
         val inner = ProtoWriter()
             .string(1, CALL_PACKAGE)
@@ -63,7 +74,7 @@ public object Alerts {
             .string(5, number?.takeIf { it.isNotBlank() } ?: "?")
             .string(6, STAMP.format(postedAt))
             .uint(7, CALL_ID)
-            .bool(8, true)
+            .uint(F_CALL_TYPE, CALL_TYPE_INCOMING)
         if (repliesAllowed) inner.bool(11, true)
         return notificationCommand(SUB_SEND) { message(F_NOTIFICATION2, ProtoWriter().message(1, inner)) }
     }
@@ -82,9 +93,12 @@ public object Alerts {
         return notificationCommand(SUB_DISMISS) { message(F_DISMISS, list) }
     }
 
-    /** 7/14: answers the band's SMS quick reply (7/13). */
+    /**
+     * 7/14: answers the band's SMS quick reply (7/13) with Notification.13: [REPLY_OK] or
+     * [REPLY_FAILED]. (A reply to a notification action would use field 11 instead; spec §2.3.)
+     */
     public fun smsReplyResult(sent: Boolean): ByteArray =
-        notificationCommand(SUB_REPLY_ACK) { uint(F_REPLY_STATUS, if (sent) 0 else 1) }
+        notificationCommand(SUB_REPLY_ACK) { uint(F_SMS_REPLY_RESULT, if (sent) REPLY_OK else REPLY_FAILED) }
 
     /** 7/9: asks for the call quick replies and how many the band takes. */
     public fun cannedRepliesRequest(): ByteArray =
@@ -150,7 +164,10 @@ public object Alerts {
     internal const val SUB_SEND = 0
     internal const val SUB_DISMISS = 1
     internal const val SUB_CALL_REJECT = 2
+
+    /** Band → phone: mute was tapped on the call screen (confirmed on a Band 10). OpenMemeBand never sends 7/5 (spec §2.3). */
     internal const val SUB_CALL_MUTE = 5
+
     internal const val SUB_SCREEN_ON_GET = 6
     internal const val SUB_OPEN_ON_PHONE = 8
     internal const val SUB_CANNED_GET = 9
@@ -168,7 +185,10 @@ public object Alerts {
     internal const val F_CANNED_REQUEST = 8
     internal const val F_CANNED = 9
     internal const val F_SMS_REPLY = 12
-    internal const val F_REPLY_STATUS = 13
+    internal const val F_CALL_TYPE = 8
+
+    /** 7/14 result for an SMS quick reply. A notification action reply's result is field 11 (not used). */
+    internal const val F_SMS_REPLY_RESULT = 13
     internal const val F_ICON_REPLY = 14
     internal const val F_ICON_REQUEST = 15
     internal const val F_ICON_QUERY = 16

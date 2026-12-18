@@ -6,6 +6,27 @@ public enum class SleepStage { AWAKE, LIGHT, DEEP, REM, SLEEPING, OUT_OF_BED }
 public data class SleepSegment(val start: Long, val end: Long, val stage: SleepStage)
 
 /**
+ * The band's own HRV summary of a sleep (all-day sleep v6, docs/protocol/spec-activity-sleep-workouts.md
+ * §2.4). How the band works it out isn't known, so it isn't RMSSD; the unit is probably ms. Each value
+ * is null when the band marked it invalid.
+ */
+public data class BandHrv(
+    val average: Int? = null,
+    val standardDeviation: Int? = null,
+    val median: Int? = null,
+    val lowerPercentile: Int? = null,
+    val upperPercentile: Int? = null,
+    val middlePercentile: Int? = null,
+    /** When the band worked the summary out, Unix seconds. */
+    val time: Long? = null,
+    val max: Int? = null,
+    val min: Int? = null,
+    /** The band's usual range for this person. */
+    val baselineMax: Int? = null,
+    val baselineMin: Int? = null,
+)
+
+/**
  * One sleep, from a night-sleep, nap or all-day sleep file. [source] is the file subtype
  * (3 night, 2 nap, 8 all-day): a night file wins over an all-day file covering the same time.
  */
@@ -23,6 +44,19 @@ public data class SleepSession(
     val awakeMin: Int? = null,
     val avgHr: Int? = null,
     val avgSpo2: Int? = null,
+    /** All-day sleep v4+: how well you breathed during the sleep, 40–100. */
+    val breathingQuality: Int? = null,
+    /** All-day sleep v5+: the share of the time in bed spent asleep, %. */
+    val efficiencyPct: Int? = null,
+    /** All-day sleep v5+: how long it took to fall asleep, seconds. */
+    val fallAsleepSec: Int? = null,
+    /** All-day sleep v5+: time in bed, seconds. */
+    val inBedSec: Int? = null,
+    /** All-day sleep v5+: when you got into and out of bed, Unix seconds. */
+    val bedTime: Long? = null,
+    val outOfBedTime: Long? = null,
+    /** All-day sleep v6: the band's HRV summary. */
+    val bandHrv: BandHrv? = null,
 ) {
     /** Minutes in each stage, from the segments when the report didn't say. */
     public fun minutes(stage: SleepStage): Int = segments.filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
@@ -53,11 +87,11 @@ public object SleepParsers {
     public const val SUB_NIGHT: Int = 3
     public const val SUB_ALL_DAY: Int = 8
 
-    /** Whether [parse] reads this subtype and version: night v1–2, nap v2, all-day (8, and 7) v1–5. */
+    /** Whether [parse] reads this subtype and version: night v1–2, nap v2, all-day (8, and 7) v1–6. */
     public fun supports(subtype: Int, version: Int): Boolean = when (subtype) {
         SUB_NIGHT -> version in 1..2
         SUB_NAP -> version == 2
-        SUB_ALL_DAY, 7 -> version in 1..5
+        SUB_ALL_DAY, 7 -> version in 1..6
         else -> false
     }
 
@@ -171,29 +205,76 @@ public object SleepParsers {
         val finished: Int,
         val bed: Long,
         val wake: Long,
+        val header: AllDayHeader,
         val series: List<Series>?,
         val packets: List<Packet>,
         val notes: List<String>,
     )
 
+    /** The all-day file's header fields after bed and wake-up time (v4+), each null when invalid or absent. */
+    private class AllDayHeader(
+        val quality: Int? = null,
+        val efficiency: Int? = null,
+        val fallAsleep: Int? = null,
+        val inBed: Int? = null,
+        val goBed: Long? = null,
+        val leaveBed: Long? = null,
+        val hrv: BandHrv? = null,
+    )
+
+    /**
+     * Reads the header fields after the wake-up time. Validity bits (§1.3): bed 0, wake 1, quality 2,
+     * the five v5 fields 3–7, the eleven v6 HRV summary fields 8–18. A field takes its bytes even
+     * when its bit is clear.
+     */
+    private fun readHeader(r: Reader, validity: ByteArray, v: Int): AllDayHeader {
+        fun valid(i: Int) = bit(validity, i)
+        val quality = if (v >= 4) r.u8().takeIf { valid(2) && it in 40..100 } else null
+        if (v < 5) return AllDayHeader(quality)
+        val efficiency = r.u8().takeIf { valid(3) && it in 1..100 }
+        val fallAsleep = r.u32().takeIf { valid(4) && it < 86_400 }?.toInt()
+        val inBed = r.u32().takeIf { valid(5) && it in 1 until 86_400 }?.toInt()
+        val goBed = r.u32().takeIf { valid(6) && it > 0 }
+        val leaveBed = r.u32().takeIf { valid(7) && it > 0 }
+        val hrv = if (v >= 6) {
+            fun value(i: Int) = r.u16().takeIf { valid(i) && it in 1..0xFFFE }
+            val average = value(8)
+            val sd = value(9)
+            val median = value(10)
+            val lower = value(11)
+            val upper = value(12)
+            val middle = value(13)
+            val time = r.u32().takeIf { valid(14) && it > 0 }
+            val max = value(15)
+            val min = value(16)
+            val baseMax = value(17)
+            val baseMin = value(18)
+            BandHrv(average, sd, median, lower, upper, middle, time, max, min, baseMax, baseMin).takeIf { it != BandHrv() }
+        } else {
+            null
+        }
+        return AllDayHeader(quality, efficiency, fallAsleep, inBed, goBed, leaveBed, hrv)
+    }
+
     private fun readAllDay(file: ActivityFile): AllDay? {
         val v = file.id.version
-        if (v !in 1..5) return null
+        if (v !in 1..6) return null
         val p = file.payload
-        val validitySize = if (v >= 5) 2 else 1
+        val validitySize = when { v >= 6 -> 3; v >= 5 -> 2; else -> 1 }
         val validity = p.copyOfRange(0, validitySize)
         val r = Reader(p, validitySize)
+        // The finished flag has no validity bit in any version; bit 0 is the bed time.
         val finished = r.u8()
         val bed = r.u32()
         val wake = r.u32()
-        if (v >= 4) r.u8()
-        if (v >= 5) r.skip(17)
+        val header = readHeader(r, validity, v)
         val seriesStart = r.pos
         val notes = ArrayList<String>()
 
-        // Which bit holds the "HR series present" flag isn't certain; take the reading that lines up.
-        // The finished flag, bed, wake (+ quality from v4, + five v5 header fields) each take a bit first.
-        val base = when { v >= 5 -> 8; v >= 4 -> 3; else -> 2 }
+        // The series flags follow the header fields' bits: bed and wake (bits 0–1), + quality from v4,
+        // + five v5 header fields, + eleven v6 HRV summary fields (v5 confirmed on a Band 10). In case
+        // a firmware differs, a later bit is tried when the series don't line up with the packets.
+        val base = when { v >= 6 -> 19; v >= 5 -> 8; v >= 4 -> 3; else -> 2 }
         val candidates = (listOf(base, base + 1) + (base + 2..base + 7)).distinct()
         var series: List<Series>? = null
         var packetsAt = -1
@@ -209,7 +290,7 @@ public object SleepParsers {
             packetsAt = indexOf(p, MAGIC, seriesStart)
         }
         val packets = if (packetsAt >= 0) packets(p, packetsAt) else emptyList()
-        return AllDay(finished, bed, wake, series, packets, notes)
+        return AllDay(finished, bed, wake, header, series, packets, notes)
     }
 
     private fun allDay(file: ActivityFile): Parsed<List<SleepSession>>? {
@@ -264,7 +345,28 @@ public object SleepParsers {
         if (sessions.isEmpty() && finished == 1 && bed > 0 && wake > bed && wake - bed < 20 * 3600) {
             sessions += SleepSession(bed, wake, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap = false, segments = emptyList(), avgHr = avgHr, avgSpo2 = avgSpo2)
         }
+        withHeader(sessions, d)
         return Parsed(sessions, notes, census(v, all))
+    }
+
+    /**
+     * The header describes one sleep: the session that overlaps its bed–wake window most, or the
+     * longest one when the window is missing. That session gets the header fields.
+     */
+    private fun withHeader(sessions: MutableList<SleepSession>, d: AllDay) {
+        val h = d.header
+        if (sessions.isEmpty() || listOf(h.quality, h.efficiency, h.fallAsleep, h.inBed, h.goBed, h.leaveBed, h.hrv).all { it == null }) return
+        fun overlap(s: SleepSession) = if (d.wake > d.bed && d.bed > 0) minOf(s.end, d.wake) - maxOf(s.start, d.bed) else 0
+        val best = sessions.indices.maxWith(compareBy<Int>({ overlap(sessions[it]) }, { sessions[it].end - sessions[it].start }))
+        sessions[best] = sessions[best].copy(
+            breathingQuality = h.quality,
+            efficiencyPct = h.efficiency,
+            fallAsleepSec = h.fallAsleep,
+            inBedSec = h.inBed,
+            bedTime = h.goBed,
+            outOfBedTime = h.leaveBed,
+            bandHrv = h.hrv,
+        )
     }
 
     /**
@@ -329,24 +431,37 @@ public object SleepParsers {
 
     private fun List<SleepSegment>.minutesOf(stage: SleepStage) = filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
 
+    /** [kind]: 0 HR, 1 SpO2, 2 snore, 3 HRV. */
     private class Series(val kind: Int, val values: List<Int>)
 
-    /** Reads the HR, SpO2 and snore series for flags starting at [bit]; null if the bytes don't line up. */
+    /** The series in file order, as (kind, bytes per value): HR, SpO2, then HRV from v6, then snore from v3. */
+    private fun seriesLayout(v: Int): List<Pair<Int, Int>> = when {
+        v >= 6 -> listOf(0 to 1, 1 to 1, 3 to 2, 2 to 4)
+        v >= 3 -> listOf(0 to 1, 1 to 1, 2 to 4)
+        else -> listOf(0 to 1, 1 to 1)
+    }
+
+    /** Reads the series whose flags start at [bit]; null if the bytes don't line up. */
     private fun readSeries(p: ByteArray, at: Int, validity: ByteArray, bit: Int, v: Int): Pair<List<Series>, Int>? {
-        if (bit + 2 >= validity.size * 8) return null
-        val kinds = listOf(0, 1) + if (v >= 3) listOf(2) else emptyList()
+        val layout = seriesLayout(v)
+        if (bit + layout.size - 1 >= validity.size * 8) return null
         val r = Reader(p, at)
         val out = ArrayList<Series>()
         try {
-            for (k in kinds) {
-                if (!bit(validity, bit + k)) continue
+            for ((i, kindSize) in layout.withIndex()) {
+                val (k, size) = kindSize
+                if (!bit(validity, bit + i)) continue
                 val interval = r.u16()
                 val count = r.u16()
-                if (v >= 2) r.u32()
-                if (interval !in 1..3600 || count > 20_000) return null
-                val size = if (k == 2) 4 else 1
+                if (count > 20_000 || (count > 0 && interval !in 1..3600)) return null
+                // The first sample's time (v2+) is only there when the series has samples.
+                if (v >= 2 && count > 0) r.u32()
                 if (count * size > r.remaining) return null
-                val values = if (size == 1) List(count) { r.u8() } else List(count) { r.skip(4); 0 }
+                val values = when (size) {
+                    1 -> List(count) { r.u8() }
+                    2 -> List(count) { r.u16() }
+                    else -> List(count) { r.skip(size); 0 }
+                }
                 out += Series(k, values)
             }
         } catch (_: IndexOutOfBoundsException) {

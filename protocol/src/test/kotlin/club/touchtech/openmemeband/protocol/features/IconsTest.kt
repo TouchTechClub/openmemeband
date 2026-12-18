@@ -70,6 +70,6 @@ class IconsTest {
             .toByteArray()
         assertEquals(Incoming.UploadAnswer(UploadAck(md5, 0, 0, 4096)), Incoming.parse(22, 0, reply))
         val noChunk = ProtoWriter().uint(1, 22).uint(2, 0).message(24, ProtoWriter().message(2, ProtoWriter().uint(2, 3))).toByteArray()
-        assertEquals(Incoming.UploadAnswer(UploadAck(null, 3, 0, 2048)), Incoming.parse(22, 0, noChunk))
+        assertEquals(Incoming.UploadAnswer(UploadAck(null, 3, 0, 4096)), Incoming.parse(22, 0, noChunk))
     }
 }

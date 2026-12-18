@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.ui.band
 
 import android.os.SystemClock
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
@@ -41,6 +42,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,12 +64,14 @@ import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.QrCodes
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.BandApp
+import club.touchtech.openmemeband.protocol.features.StorageSpace
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.NavRow
+import club.touchtech.openmemeband.ui.components.OmbDialog
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
@@ -95,6 +99,8 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val appsUnavailable by vm.bandAppsUnavailable.collectAsStateWithLifecycle()
     val previews by vm.facePreviews.collectAsStateWithLifecycle()
     val appIcons by vm.appIcons.collectAsStateWithLifecycle()
+    val storage by vm.storage.collectAsStateWithLifecycle()
+    val roomHint by vm.roomHint.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
     val seen by androidx.compose.ui.platform.LocalContext.current.lastSeen.value.collectAsStateWithLifecycle()
     val lastBattery = (link as? club.touchtech.openmemeband.data.LinkState.Connected)?.battery?.levelPercent ?: seen.battery
@@ -127,6 +133,26 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val openedFace by SharedToApp.faceFile.collectAsStateWithLifecycle()
     LaunchedEffect(openedFace, phase, working) {
         if (openedFace != null && phase == ListPhase.READY && !working) SharedToApp.consumeFaceFile()?.let { vm.installOpened(it, Route.FacesApps) }
+    }
+    // Once per visit (not again on rotation): check the list against the band's faces. Before the
+    // lists are in, the ones read at connect are on their way and there's nothing to check.
+    var checkedFaces by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!checkedFaces) {
+            checkedFaces = true
+            vm.onOpen()
+        }
+    }
+    // The room left: read once per visit and connection, once the lists are in.
+    val ready = phase == ListPhase.READY
+    var storageAsked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(ready) {
+        if (!ready) {
+            storageAsked = false
+        } else if (!storageAsked) {
+            storageAsked = true
+            vm.refreshStorage()
+        }
     }
 
     val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.installFace(it, Route.FacesApps) } }
@@ -267,6 +293,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 }
             }
         }
+        storage?.let { space -> item(key = "storage") { StorageLine(space) } }
         // Only when the band is low: big files need it above about 20 %.
         if ((lastBattery ?: 100) < 30) item(key = "battery") {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
@@ -357,6 +384,9 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             onDismiss = { linkSheet = false },
         )
     }
+    roomHint?.let { hint ->
+        RoomHintDialog(hint, onInstall = { vm.installAnyway(Route.FacesApps) }, onDismiss = vm::dismissRoomHint)
+    }
     confirmApp?.let { app ->
         ConfirmDialog(
             question = stringResource(R.string.fa_remove_app_q, app.name.ifBlank { app.packageName }),
@@ -366,6 +396,44 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 confirmApp = null
             },
             onDismiss = { confirmApp = null },
+        )
+    }
+}
+
+/** "1.2 MB free of 8 MB on the band", under the install buttons; shown only once the band has said. */
+@Composable
+private fun StorageLine(space: StorageSpace) {
+    val context = LocalContext.current
+    val free = Formatter.formatShortFileSize(context, space.free)
+    val total = Formatter.formatShortFileSize(context, space.total)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
+        Icon(painterResource(R.drawable.ic_sd_storage), null, Modifier.size(16.dp), tint = Omb.colors.textSecondary)
+        Text(
+            stringResource(R.string.band_storage_free, free, total),
+            style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight),
+            color = Omb.colors.textSecondary,
+        )
+    }
+}
+
+/**
+ * The picked file looks bigger than the room the band says it has left. Same advice as when the
+ * band refuses for lack of room, plus the sizes; the band has the last word, so it can go ahead.
+ */
+@Composable
+private fun RoomHintDialog(hint: RoomHint, onInstall: () -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    OmbDialog(
+        onDismiss = onDismiss,
+        title = { Text(stringResource(R.string.band_room_title)) },
+        confirmButton = { PillButton(stringResource(R.string.band_install_anyway), onInstall, style = PillStyle.TEXT, content = Omb.colors.primary) },
+        dismissButton = { PillButton(stringResource(R.string.cancel), onDismiss, style = PillStyle.TEXT) },
+    ) {
+        Text(stringResource(if (hint.app) R.string.band_app_no_space else R.string.band_face_no_space), style = Omb.text.body, color = Omb.colors.text)
+        Text(
+            stringResource(R.string.band_room_sizes, Formatter.formatShortFileSize(context, hint.size), Formatter.formatShortFileSize(context, hint.free)),
+            style = Omb.text.body,
+            color = Omb.colors.textSecondary,
         )
     }
 }

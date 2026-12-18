@@ -62,6 +62,7 @@ object DeviceReportExport {
         val connected = live != null
         val caps = if (connected) manager.connection.capabilities.value?.device else null
         val capsV2 = if (connected) manager.connection.capabilitiesV2.value else null
+        val capsV3 = if (connected) manager.connection.capabilitiesV3.value else null
         val apps = if (connected) hub.files.apps.value else null
         val faces = if (connected) hub.files.faces.value else null
 
@@ -79,6 +80,7 @@ object DeviceReportExport {
             firmware = pick(live?.firmware, memory?.firmware, older?.firmware),
             capabilities = pick(caps, memory?.capabilities, null),
             capabilitiesV2 = pick(capsV2, memory?.capabilitiesV2, null),
+            capabilitiesV3 = pick(capsV3, memory?.capabilitiesV3, null),
             featureAnswers = if (band == null) emptyMap() else hub.support.known.value,
             activityFiles = runCatching { HealthStore.get(context).rawFileStats() }.onFailure { LogBook.w("Device report: reading raw files failed", it) }.getOrNull(),
             faces = faces?.let { f -> ItemCount(f.size, f.count { it.canRemove }) },

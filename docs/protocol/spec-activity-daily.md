@@ -34,7 +34,7 @@ As the phone sees it after the transport layer has reassembled the file:
 | 4 | 1 | **i8** | Time zone offset in **15-minute units**, signed (`0x04` = +01:00, `0xF4` = −03:00). Offset in seconds = value × 900. |
 | 5 | 1 | u8 | File version (per file kind, see §0) |
 | 6 | 1 | u8 | Flags: bit 7 = **type** (0 daily/activity, 1 sport); bits 6..2 = **subtype** (5 bits); bits 1..0 = **detail type** (0 details, 1 summary, 2 GPS track, 3 heart-rate recovery) |
-| 7 | 1 | u8 | Reserved, always `0x00` |
+| 7 | 1 | u8 | Encryption / compression mode: one nibble each (which nibble is which is not confirmed). `0x00` (plain, uncompressed) on every file seen. |
 | 8 | V | bytes | **Validity header**. V depends on file kind and version (§0). |
 | 8+V | n | bytes | Body |
 | end−4 | 4 | u32 | CRC-32 (standard zlib/IEEE polynomial) over every byte before it, little-endian. The examples in §5 check out. |
@@ -96,7 +96,7 @@ Groups in byte order. "Min v" is the first file version that contains the group.
 
 | Group (nibble #) | Size | Min v | Sub-field A (`0x4`) | Sub-field B (`0x2`) | Sub-field C (`0x1`) |
 |---|---|---|---|---|---|
-| G0 (0) | u16 | 2 | bit 15: "include sleep" flag (meaning unknown in v2+) | bit 14: **abnormal-HR flag**. If 1, the record has the extra byte below. | bits 0–13: **steps** (0–16383) |
+| G0 (0) | u16 | 2 | bit 15: unused in v3–v4 (not known for v2). In v5 (which OpenMemeBand does not read yet) it is an "in daylight" flag. | bit 14: **abnormal-HR flag**. If 1, the record has the extra byte below. | bits 0–13: **steps** (0–16383) |
 | G1 (1) | u8 | 2 | bits 6–7: **activity type** (2 bits; values unknown) | bits 0–5: **active calories**, kcal (0–63) | – |
 | G2 (2) | u8 | 2 | bits 5–7: **activity intensity level** (3 bits). Only meaningful from v3. | bits 0–4: **sport type** (5 bits; probably the running workout's subtype, not confirmed) | – |
 | G3 (3) | u16 | 2 | **distance**, metres | – | – |
@@ -149,7 +149,7 @@ v1 has no SpO₂, stress, light or body momentum.
 
 ### 2.6 Reading loop and robustness
 
-1. Check and drop the last 4 bytes (CRC). Skip the 8-byte ID + reserved byte. Read V header bytes.
+1. Check and drop the last 4 bytes (CRC). Skip the 7-byte ID and the mode byte. Read V header bytes.
 2. Work out which groups are present and which sub-fields are valid **once**, from the header and version.
 3. Repeat until the body is used up. For each record, read the present groups in order. Read the extra byte when the abnormal flag is valid and set. Then advance the time by 60 s.
 4. If fewer bytes remain than a whole record, stop and keep what was decoded.
@@ -211,10 +211,10 @@ The file timestamp identifies the day. Whether it is always local midnight is **
 | 27 | u16 | 5 | total 7-day Vitality | rolling score (PAI-like) |
 | 28 | u8 | 5 | suggested activity type | 0 none, 1 running |
 | 29 | u8 | 5 | suggested activity duration | probably minutes (not confirmed) |
-| 30 | **i16** | 6 | physical fitness status | **signed**: the only signed field in the file |
-| 31 | u16 | 6 | physical fitness level | −1 none, 0 low, 1 normal, 2 good, 3 high (mapping to this slot not confirmed) |
-| 32 | u16 | 6 | fatigue level | – |
-| 33 | u16 | 6 | physical status stress | – |
+| 30 | **i16** | 6 | TSB (training stress balance, "form") | **signed**, the only signed field in the file: fitness minus fatigue |
+| 31 | u16 | 6 | CTL (chronic training load, "fitness") | load points, not a level code |
+| 32 | u16 | 6 | ATL (acute training load, "fatigue") | load points |
+| 33 | u16 | 6 | TSS (training stress score) | – |
 
 Training slots 14 and 21–33 are covered in more depth in [spec-hrv-vo2-load.md](spec-hrv-vo2-load.md).
 
@@ -237,7 +237,7 @@ On-demand readings (taken from the band's HR, SpO₂, stress or temperature scre
 
 ### 4.1 Version 2 (header length 0)
 
-The body follows the reserved byte directly. Records repeat while at least 5 bytes remain before the CRC.
+The body follows the mode byte directly. Records repeat while at least 5 bytes remain before the CRC.
 
 | Offset | Size | Type | Meaning |
 |---|---|---|---|
@@ -281,7 +281,7 @@ File time 2026-11-20 08:00:00 UTC (`0x6AFFFE00`), zone +01:00, version 4. 49 byt
 | `04` | zone 4 × 15 min = +01:00 |
 | `04` | version 4 |
 | `00` | flags: daily, subtype 0, details |
-| `00` | reserved |
+| `00` | mode: plain |
 | `BE 0C CC FC C8 C0` | header nibbles: G0 `B` (present, B+C valid, A not), G1 `E` (present, A+B), G2 `0` (**absent**), G3 `C`, G4 `C`, G5 `C`, G6 `F` (A+B+C), G7 `C`, G8 `C`, G9 `8` (**present but nothing valid**), G10 `C`, spare `0` |
 
 Record length = G0 2 + G1 1 + G3 2 + G4 1 + G5 1 + G6 2 + G7 1 + G8 1 + G9 2 + G10 2 = 15 bytes, plus 1 when the abnormal flag is set.
@@ -330,7 +330,7 @@ Same day. Version 2, flags `0x18`. 33 bytes:
 
 | Bytes | Decoded |
 |---|---|
-| `00 FE FF 6A 04 02 18 00` | ID (version 2, manual) + reserved. No validity header. |
+| `00 FE FF 6A 04 02 18 00` | ID (version 2, manual) + mode byte. No validity header. |
 | `2C FF FF 6A 12 62` | 08:05:00, SpO₂ (L=1), **98 %** |
 | `58 00 00 6B 13 00` | 08:10:00, stress (L=1), 0 → **failed measurement, drop** |
 | `84 01 00 6B 44 5A 0E 00 00` | 08:15:00, temperature (L=4): skin `0x0E5A` = **36.74 °C**, body 0 → absent |
@@ -391,5 +391,5 @@ Use the record's own offset (zone byte × 900 s) for the `startZoneOffset`, `end
 3. How much of the day a details file spans, and whether a file is re-sent as the day goes on (overlap and upsert behaviour).
 4. Units: distance in metres, total calories with or without resting energy, recovery time in hours, suggested activity duration in minutes.
 5. The bit order of the standing bitmap (hour 0 = LSB of the first byte?).
-6. The meaning of G0.A ("include sleep"), the G1.A activity-type codes and the G2.B sport type.
+6. The G1.A activity-type codes and the G2.B sport type as a real band sends them.
 7. Whether 255 ever shows up as an HR, SpO₂ or body-energy sentinel.

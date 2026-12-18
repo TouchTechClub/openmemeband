@@ -53,8 +53,11 @@ public sealed interface Incoming {
 
     // Watch faces and quick apps
 
-    /** Reply to 4/0. */
-    public data class FaceList(val faces: List<WatchFace>) : Incoming
+    /**
+     * Reply to 4/0. [nextIndex] is non-zero when the band has more faces to send: ask again from
+     * there (see [FaceListPages]).
+     */
+    public data class FaceList(val faces: List<WatchFace>, val nextIndex: Int = 0) : Incoming
 
     /** Reply to 4/1 (set current) or 4/2 (delete). */
     public data class FaceAnswer(val subtype: Int, val ok: Boolean) : Incoming
@@ -65,14 +68,27 @@ public sealed interface Incoming {
     /** 4/5 after a face upload: [code] 2 or 3 means installed. */
     public data class FaceInstalled(val id: String, val code: Int) : Incoming
 
+    /**
+     * Reply to 4/7 (current face) or 4/14 (one face): [face] is null when the reply carried none,
+     * then [status] (`Command.100`) may say why.
+     */
+    public data class FaceInfo(val subtype: Int, val face: WatchFace?, val status: Int? = null) : Incoming
+
+    /** 4/15: a face was switched, removed or changed on the band itself. */
+    public data class FaceChanged(val event: FaceEvent) : Incoming
+
     /** Reply to 20/0. [status] is the reply's `Command.100`, null when absent (see [listAnswer]). */
     public data class AppList(val apps: List<BandApp>, val status: Int? = null) : Incoming
 
     /** Reply to 20/1. 0 means go ahead. */
     public data class AppPrepared(val status: Int) : Incoming
 
-    /** 20/2 after an app upload, or a 20/3 answer to an uninstall. */
-    public data class AppChanged(val subtype: Int) : Incoming
+    /**
+     * 20/2 after an app upload, or a 20/3 answer to an uninstall. For 20/2, [code] is the install
+     * result (`QuickApps.INSTALL_*`) and [packageName] the app it is about, each null when the band
+     * left it out.
+     */
+    public data class AppChanged(val subtype: Int, val code: Int? = null, val packageName: String? = null) : Incoming
 
     /** 20/6: a band app started and asks whether its phone side is there. Answer with 20/7. */
     public class AppStatusRequest(public val packageName: String, public val fingerprint: ByteArray?) : Incoming {
@@ -176,6 +192,13 @@ public sealed interface Incoming {
     /** Reply to 8/20: the band's period history, or null when the reply had none (with [status] if it sent one). */
     public data class CycleRecords(val periods: List<BandPeriod>?, val status: Int?) : Incoming
 
+    /**
+     * 23/17 ([start]) or 23/18: the band asks the phone to start or stop sending phone-usage stats
+     * (23/19), which it uses for sleep detection. Known, not supported: no reply is sent, and none
+     * is expected (spec-band-settings-extra.md §9).
+     */
+    public data class PhoneUsageRequest(val start: Boolean) : Incoming
+
     /** 2/42: the wearing mode was changed on the band ([WearMode]: 0 wrist, 1 shoe clip, 2 necklace). */
     public data class WearingMode(val mode: Int) : Incoming
 
@@ -187,6 +210,9 @@ public sealed interface Incoming {
 
     /** Reply to 2/59 (play now): the command [status] and the System.43 [ack], whichever the band sent. */
     public data class VibrationPlayed(val status: Int?, val ack: Int?) : Incoming
+
+    /** Reply to 2/62. [space] is null when it carried no usable System.44; then [status] may say why. */
+    public data class Storage(val space: StorageSpace?, val status: Int?) : Incoming
 
     public companion object {
         /** `Command.100` for "not supported" (0 is OK; spec-weather-music-schedule.md). */
@@ -247,6 +273,7 @@ public sealed interface Incoming {
                 when (subtype) {
                     Vibration.SUB_LIST -> return@run VibrationList(Vibration.parse(cmd.message(Alerts.F_COMMAND_SYSTEM)), cmd.int(STATUS))
                     Vibration.SUB_PLAY -> return@run VibrationPlayed(cmd.int(STATUS), Vibration.ack(cmd.message(Alerts.F_COMMAND_SYSTEM)))
+                    BandStorage.SUB_GET -> return@run Storage(BandStorage.parse(cmd.message(Alerts.F_COMMAND_SYSTEM)), cmd.int(STATUS))
                 }
             }
             when (type) {
@@ -263,7 +290,7 @@ public sealed interface Incoming {
                 }
                 Watchfaces.TYPE -> cmd.message(Watchfaces.F_COMMAND).let { f ->
                     when (subtype) {
-                        Watchfaces.SUB_LIST -> FaceList(Watchfaces.parseList(f))
+                        Watchfaces.SUB_LIST -> FaceList(Watchfaces.parseList(f), Watchfaces.parseNextIndex(f))
                         Watchfaces.SUB_SET, Watchfaces.SUB_DELETE -> FaceAnswer(subtype, f?.bool(Watchfaces.F_OK) ?: false)
                         Watchfaces.SUB_PREPARE -> {
                             val reply = f?.message(Watchfaces.F_PREPARE_REPLY)
@@ -273,6 +300,9 @@ public sealed interface Incoming {
                             )
                         }
                         Watchfaces.SUB_RESULT -> f?.message(Watchfaces.F_RESULT)?.let { FaceInstalled(it.string(1).orEmpty(), it.int(2) ?: -1) }
+                        Watchfaces.SUB_GET_CURRENT, Watchfaces.SUB_GET_ONE ->
+                            FaceInfo(subtype, f?.message(Watchfaces.F_FACE)?.let(Watchfaces::parseFace), cmd.int(STATUS))
+                        Watchfaces.SUB_FACE_EVENT -> Watchfaces.parseEvent(f)?.let(::FaceChanged)
                         else -> null
                     }
                 }
@@ -280,7 +310,8 @@ public sealed interface Incoming {
                     when (subtype) {
                         QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r), cmd.int(STATUS))
                         QuickApps.SUB_PREPARE -> AppPrepared(r?.message(3)?.int(1) ?: cmd.int(STATUS) ?: -1)
-                        QuickApps.SUB_INSTALLED, QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
+                        QuickApps.SUB_INSTALLED -> r?.message(QuickApps.F_INSTALL_RESULT).let { AppChanged(subtype, it?.int(1), it?.string(2)) }
+                        QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
                         QuickApps.SUB_STATUS_REQUEST -> r?.message(5)?.let { ref -> ref.string(1)?.let { AppStatusRequest(it, ref.bytes(2)) } }
                         QuickApps.SUB_UNKNOWN_10 -> Ignored(type, subtype)
                         QuickApps.SUB_MESSAGE_FROM_BAND -> r?.message(9)?.let { m ->
@@ -288,6 +319,11 @@ public sealed interface Incoming {
                         }
                         else -> null
                     }
+                }
+                TYPE_INTERCONNECTION -> when (subtype) {
+                    SUB_REGISTER_PHONE_USAGE -> PhoneUsageRequest(start = true)
+                    SUB_UNREGISTER_PHONE_USAGE -> PhoneUsageRequest(start = false)
+                    else -> null
                 }
                 TYPE_SCHEDULE -> when (subtype) {
                     SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
@@ -377,6 +413,9 @@ public sealed interface Incoming {
 
         private const val STATUS = 100
         private const val TYPE_SCHEDULE = 17
+        private const val TYPE_INTERCONNECTION = 23
+        private const val SUB_REGISTER_PHONE_USAGE = 17
+        private const val SUB_UNREGISTER_PHONE_USAGE = 18
         private val ALARM_CHANGES = setOf(Alarms.SUB_CREATE, Alarms.SUB_EDIT, 3, Alarms.SUB_DELETE, Alarms.SUB_TOGGLE)
         private const val SUB_HOLIDAY = 7
         private const val SUB_TODO_REQUEST = 21

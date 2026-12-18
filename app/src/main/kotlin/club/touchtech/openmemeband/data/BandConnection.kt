@@ -112,7 +112,10 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     private val _capabilities = MutableStateFlow<BandCapabilities?>(null)
 
-    /** The capability word from this login, or null before login or when the band left it out. */
+    /**
+     * The capability words from this login (with the second and third when the band sent them), or
+     * null before login or when the band left the first one out.
+     */
     val capabilities: StateFlow<BandCapabilities?> = _capabilities.asStateFlow()
 
     private val _unsupportedTransport = MutableStateFlow<Failure.UnsupportedTransport?>(null)
@@ -128,11 +131,17 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     /** The second capability word from this login, or null before login or when the band left it out. For device reports. */
     val capabilitiesV2: StateFlow<Long?> = _capabilitiesV2.asStateFlow()
 
+    private val _capabilitiesV3 = MutableStateFlow<Long?>(null)
+
+    /** The third capability word (64 bits) from this login, or null before login or when the band left it out. For device reports. */
+    val capabilitiesV3: StateFlow<Long?> = _capabilitiesV3.asStateFlow()
+
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
         _state.value = LinkState.Connecting
         _capabilities.value = null
         _capabilitiesV2.value = null
+        _capabilitiesV3.value = null
         val device = context.getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address)
             ?: return@withContext Outcome(LinkError.CANT_REACH, false).also { note("No Bluetooth adapter") }
         val sock = try {
@@ -374,8 +383,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             }
             is BandEvent.Unhandled -> {
                 val decoded = Incoming.parse(event.type, event.subtype, event.command)
-                // Once-a-second streams: delivered, not logged.
-                if (decoded is Incoming.Realtime || (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats)) {
+                // Once-a-second streams: delivered, not logged. Phone-usage requests are logged once by the feature hub.
+                if (decoded is Incoming.Realtime ||
+                    (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
+                    decoded is Incoming.PhoneUsageRequest
+                ) {
                     _incoming.tryEmit(decoded)
                     return
                 }
@@ -399,9 +411,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 if (!_activity.tryEmit(event)) note("Activity event dropped: $event")
             }
             is BandEvent.Capabilities -> {
-                note("Band capabilities: ${event.device?.let { "0x" + it.toString(16) } ?: "none"}, v2 ${event.v2?.let { "0x" + it.toString(16) } ?: "none"}")
-                _capabilities.value = event.device?.let(::BandCapabilities)
+                fun hex(word: Long?) = word?.let { "0x" + java.lang.Long.toUnsignedString(it, 16) } ?: "none"
+                note("Band capabilities: ${hex(event.device)}, v2 ${hex(event.v2)}, v3 ${hex(event.v3)}")
+                _capabilities.value = event.device?.let { BandCapabilities(it, event.v2, event.v3) }
                 _capabilitiesV2.value = event.v2
+                _capabilitiesV3.value = event.v3
             }
             is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }

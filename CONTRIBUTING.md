@@ -36,7 +36,7 @@ OpenMemeBand sorts devices into three support tiers. Each known device has an en
 | **Community-tested** | Users say the core features work. Nobody on the team has checked. | A device report and a filled feature table, see [Community-tested](#community-tested) |
 | **Untested** | Listed in the registry but nobody has reported on it, or any other Xiaomi wearable. You can still set it up; the app warns that it's untested. | Nothing. A report helps move it up |
 
-Some devices can't work with the app yet: they only connect over Bluetooth LE, or they run Wear OS. Their registry entries say why (`unsupported`), and setup shows the reason instead of trying to connect. If you think the reason is wrong for your device, open an issue with its device report.
+Some devices can't work with the app yet: they only connect over Bluetooth LE, they run Wear OS, or (the Xiaomi Watch 5) they pair without a Xiaomi account. Their registry entries say why (`unsupported`), and setup shows the reason instead of trying to connect. If you think the reason is wrong for your device, open an issue with its device report.
 
 Whatever the tier, a feature the device doesn't offer is hidden for that device, not shown and failing.
 

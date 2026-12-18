@@ -41,13 +41,14 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 | Redmi Watch 3, 3 Active; Xiaomi Watch S1, S1 Active | Untested | May use an older connection protocol, which the app can't speak yet |
 | Other Xiaomi wearables | Untested | Can be set up, with a warning that it's untested |
 | Xiaomi Smart Band 7 Pro, 8, 8 Active, 9 Active, 11 Active; Mi Smart Band 4C; Redmi Smart Band 2, Redmi Smart Band Pro; Redmi Watch 2, 2 Lite; POCO Watch; Mi Watch (Color Sport), Mi Watch Lite | Not supported yet | They only connect over Bluetooth LE; the app connects over classic Bluetooth |
-| Xiaomi Watch 2, 2 Pro, Xiaomi Watch 5 | Not supported | Wear OS watches pair and connect in a different way |
+| Xiaomi Watch 5 | Not supported yet | It pairs with a code and no Xiaomi account, which the app can't do yet |
+| Xiaomi Watch 2, 2 Pro | Not supported | Wear OS watches pair and connect in a different way |
 | Mi Band 7 and older | Not supported | A different connection protocol |
 
 - **Tested**: we have seen every feature the app shows work on this device.
 - **Community-tested**: users told us the core features work. We haven't checked, and some features may be missing or behave differently.
 - **Untested**: nobody has reported on it yet. The devices named above connect the same way as the Band 10, so they're likely to work.
-- **Not supported (yet)**: the app can't connect to it. For the Bluetooth LE and Wear OS devices above, setup says so instead of trying.
+- **Not supported (yet)**: the app can't connect to it. For the Bluetooth LE, Wear OS and Xiaomi Watch 5 devices above, setup says so instead of trying.
 
 Features a device doesn't offer are hidden for it. To report how your device works, or to help move it up a tier, see [New device support](CONTRIBUTING.md#new-device-support). The app makes a device report you can paste into the issue: Settings → Diagnostics & developer → **Device report**.
 

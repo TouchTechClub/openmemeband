@@ -79,7 +79,7 @@ internal object BandType {
     /** The home clock on World clocks: 56. */
     val homeTime = Omb.text.figureXL.copy(fontSize = 56.sp, lineHeight = 1.036.em, letterSpacing = (-1.4).sp)
 
-    /** The hour and minute boxes of the alarm editor: 64. */
+    /** The time in the alarm editor: 64. */
     val editorTime = Omb.text.figureXL.copy(fontSize = 64.sp, lineHeight = 1.2.em, letterSpacing = 0.sp)
 
     /** Sheet titles: shared scale (26 / 800). */

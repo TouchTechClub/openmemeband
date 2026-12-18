@@ -78,14 +78,13 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
     val connected = link is LinkState.Connected
     val battery by vm.battery.collectAsStateWithLifecycle()
     val day by health.day.collectAsStateWithLifecycle()
-    val data by health.dayData.collectAsStateWithLifecycle()
     val live by health.live.collectAsStateWithLifecycle()
     val sync by health.sync.collectAsStateWithLifecycle()
     val strip by vm.strip.collectAsStateWithLifecycle()
-    val extras by vm.extras.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val showStarNudge by vm.showStarNudge.collectAsStateWithLifecycle()
     LaunchedEffect(day) { vm.setDay(day) }
+    WarmNeighbourDays(health, vm, day)
     LaunchedEffect(connected) { if (connected) health.syncIfStale() }
     val today = LocalDate.now()
     LiveWatch(health, connected && day == today)
@@ -115,8 +114,8 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
                 HorizontalPager(pager, Modifier.fillMaxWidth().fullBleed(16.dp), key = { it }, verticalAlignment = Alignment.Top) { page ->
                     val date = Period.DAY.startAt(page, today)
                     val isToday = date == today
-                    val d = kept(data?.takeIf { it.date == date })
-                    val dayExtras = kept(extras?.takeIf { it.date == date })
+                    val d = dayDataOf(health, date)
+                    val dayExtras = dayExtrasOf(vm, date)
                     val dayLive = live.takeIf { isToday }
                     // Until the day's extras load, the strip already knows its goal inputs.
                     val stored = dayExtras?.inputs ?: strip?.firstOrNull { it.date == date }?.inputs ?: GoalInputs.EMPTY

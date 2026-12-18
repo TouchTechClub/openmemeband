@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,7 +35,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.protocol.activity.SleepStage
+import club.touchtech.openmemeband.ui.components.ChartScrub
+import club.touchtech.openmemeband.ui.components.dimmedUnless
 import club.touchtech.openmemeband.ui.theme.Omb
+import kotlin.math.roundToInt
 
 /** One bar of a bar chart: its height as 0..1 of the chart, or null for a flat placeholder. */
 data class Bar(val fraction: Float?, val color: Color)
@@ -42,9 +46,32 @@ data class Bar(val fraction: Float?, val color: Color)
 /**
  * A row of rounded bars sharing the width (the hourly charts). A null fraction draws the 4 dp
  * "nothing here" stub, fully rounded, in [Bar.color]; real bars never go below 4 dp.
+ *
+ * With [tip] the bars can be touched: a tap, or a hold and slide, picks a bar and shows what [tip]
+ * says about it. [tapToPick] false keeps plain taps for a tile underneath.
  */
 @Composable
-fun Bars(bars: List<Bar>, height: Dp, description: String, modifier: Modifier = Modifier, gap: Dp = 3.dp, radius: Dp = 2.dp) {
+fun Bars(
+    bars: List<Bar>,
+    height: Dp,
+    description: String,
+    modifier: Modifier = Modifier,
+    gap: Dp = 3.dp,
+    radius: Dp = 2.dp,
+    tapToPick: Boolean = true,
+    tip: (@Composable (Int) -> String?)? = null,
+) {
+    if (tip == null) {
+        BarsCanvas(bars, height, description, modifier, gap, radius, picked = null)
+    } else {
+        ChartScrub(slots = bars.size, tip = tip, modifier = modifier.fillMaxWidth(), tapToPick = tapToPick) { picked ->
+            BarsCanvas(bars, height, description, Modifier, gap, radius, picked)
+        }
+    }
+}
+
+@Composable
+private fun BarsCanvas(bars: List<Bar>, height: Dp, description: String, modifier: Modifier, gap: Dp, radius: Dp, picked: Int?) {
     Canvas(modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
         if (bars.isEmpty()) return@Canvas
         val g = gap.toPx()
@@ -54,7 +81,7 @@ fun Bars(bars: List<Bar>, height: Dp, description: String, modifier: Modifier = 
             val x = i * (w + g)
             val h = if (b.fraction == null) stub else (size.height * b.fraction).coerceAtLeast(stub)
             val r = if (b.fraction == null) stub / 2 else radius.toPx()
-            drawRoundRect(b.color, Offset(x, size.height - h), Size(w, h), CornerRadius(r))
+            drawRoundRect(b.color.dimmedUnless(i == picked, picked != null), Offset(x, size.height - h), Size(w, h), CornerRadius(r))
         }
     }
 }
@@ -143,7 +170,10 @@ fun MiniHypnogram(stages: List<HealthStore.Stage>, start: Long, end: Long, descr
 
 /**
  * A day-long line (x = seconds since midnight) with optional fill under it and a dashed
- * reference line. Breaks where readings are more than [gap] seconds apart.
+ * reference line. Breaks where readings are more than [LineSeries.gap] seconds apart.
+ *
+ * With [tip] the first series can be touched: a tap, or a hold and slide, picks the nearest point
+ * and shows what [tip] says about it (its second of the day and value).
  */
 @Composable
 fun DayLine(
@@ -156,25 +186,49 @@ fun DayLine(
     reference: Float? = null,
     referenceColor: Color = Color.Transparent,
     grid: Color? = null,
+    tip: (@Composable (second: Int, value: Int) -> String?)? = null,
 ) {
-    Canvas(modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
-        val range = (hi - lo).takeIf { it > 0 } ?: 1f
-        fun x(t: Int) = size.width * t / 86_400f
-        fun y(v: Float) = size.height * (1 - (v - lo) / range)
-        if (grid != null) {
-            val stroke = 1.dp.toPx()
-            val half = stroke / 2f
-            drawLine(grid, Offset(0f, half), Offset(size.width, half), stroke)
-            drawLine(grid, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), stroke)
-            drawLine(grid, Offset(0f, size.height - half), Offset(size.width, size.height - half), stroke)
+    val lines = remember(series) { series.map { it to it.bucketed() } }
+    val range = (hi - lo).takeIf { it > 0 } ?: 1f
+    val markFill = Omb.colors.surface
+    val chart: @Composable (Pair<Int, Float>?) -> Unit = { mark ->
+        Canvas(Modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
+            fun x(t: Int) = size.width * t / 86_400f
+            fun y(v: Float) = size.height * (1 - (v - lo) / range)
+            if (grid != null) {
+                val stroke = 1.dp.toPx()
+                val half = stroke / 2f
+                drawLine(grid, Offset(0f, half), Offset(size.width, half), stroke)
+                drawLine(grid, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), stroke)
+                drawLine(grid, Offset(0f, size.height - half), Offset(size.width, size.height - half), stroke)
+            }
+            if (reference != null) {
+                drawLine(
+                    referenceColor, Offset(0f, y(reference)), Offset(size.width, y(reference)), 2.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
+                )
+            }
+            lines.forEach { (s, pts) -> drawSeries(s, pts, ::x, ::y) }
+            // The picked point, ringed in the line's colour.
+            val first = lines.firstOrNull()?.first
+            if (mark != null && first != null) {
+                val at = Offset(x(mark.first), y(mark.second).coerceIn(0f, size.height))
+                drawCircle(first.color, first.width.toPx() * 2.2f, at)
+                drawCircle(markFill, first.width.toPx() * 1.1f, at)
+            }
         }
-        if (reference != null) {
-            drawLine(
-                referenceColor, Offset(0f, y(reference)), Offset(size.width, y(reference)), 2.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())),
-            )
-        }
-        series.forEach { s -> drawSeries(s, ::x, ::y) }
+    }
+    val points = lines.firstOrNull()?.second.orEmpty()
+    if (tip == null || points.isEmpty()) {
+        Box(modifier) { chart(null) }
+    } else {
+        ChartScrub(
+            slots = points.size,
+            tip = { i -> points.getOrNull(i)?.let { tip(it.first, it.second.roundToInt()) } },
+            modifier = modifier.fillMaxWidth(),
+            center = { i -> (points.getOrNull(i)?.first ?: 0) / 86_400f },
+            guide = lines.first().first.color.copy(alpha = 0.35f),
+        ) { picked -> chart(picked?.let(points::getOrNull)) }
     }
 }
 
@@ -190,8 +244,11 @@ data class LineSeries(
     val bucket: Int = 15 * 60,
 )
 
-private fun DrawScope.drawSeries(s: LineSeries, x: (Int) -> Float, y: (Float) -> Float) {
-    val pts = s.points.groupBy { it.first / s.bucket }.toSortedMap().map { (k, v) -> (k * s.bucket + s.bucket / 2) to v.map { it.second }.average().toFloat() }
+/** The series as it is drawn: (second of the day, average) per [LineSeries.bucket], in time order. */
+private fun LineSeries.bucketed(): List<Pair<Int, Float>> =
+    points.groupBy { it.first / bucket }.toSortedMap().map { (k, v) -> (k * bucket + bucket / 2) to v.map { it.second }.average().toFloat() }
+
+private fun DrawScope.drawSeries(s: LineSeries, pts: List<Pair<Int, Float>>, x: (Int) -> Float, y: (Float) -> Float) {
     if (pts.isEmpty()) return
     val runs = mutableListOf(mutableListOf(pts.first()))
     pts.drop(1).forEach { p -> if (p.first - runs.last().last().first > s.gap) runs += mutableListOf(p) else runs.last() += p }

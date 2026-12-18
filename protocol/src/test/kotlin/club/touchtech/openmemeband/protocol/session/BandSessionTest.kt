@@ -44,7 +44,7 @@ class BandSessionTest {
             h.stages,
         )
         assertEquals(phone, h.band.phoneSeen)
-        assertEquals(listOf(BandEvent.Capabilities(0x30040, 5)), h.events.filterIsInstance<BandEvent.Capabilities>())
+        assertEquals(listOf(BandEvent.Capabilities(0x30040, 5, 0x4001000)), h.events.filterIsInstance<BandEvent.Capabilities>())
 
         h.session.requestBattery()
         h.session.requestDeviceInfo()
@@ -87,6 +87,19 @@ class BandSessionTest {
     }
 
     @Test
+    fun `keeps the third capability word, all 64 bits, and null when the band leaves it out`() {
+        val wide = Harness(bandKey = key, capV3 = 0x8000_0000_0400_0000UL.toLong())
+        wide.session.start()
+        wide.pump()
+        assertEquals(0x8000_0000_0400_0000UL.toLong(), wide.events.filterIsInstance<BandEvent.Capabilities>().single().v3)
+
+        val none = Harness(bandKey = key, capV3 = null)
+        none.session.start()
+        none.pump()
+        assertEquals(BandEvent.Capabilities(0x30040, 5, null), none.events.filterIsInstance<BandEvent.Capabilities>().single())
+    }
+
+    @Test
     fun `wrong key is detected before we answer the band`() {
         val h = Harness(bandKey = Random(2).nextBytes(16))
         h.session.start()
@@ -124,8 +137,14 @@ class BandSessionTest {
         assertEquals(1, h.events.filterIsInstance<BandEvent.Battery>().size)
     }
 
-    private inner class Harness(bandKey: ByteArray, bound: Boolean = true, transportVersion: Int = 2, val chunkSize: Int = 1 shl 20) {
-        val band = FakeBand(bandKey, bound, transportVersion)
+    private inner class Harness(
+        bandKey: ByteArray,
+        bound: Boolean = true,
+        transportVersion: Int = 2,
+        val chunkSize: Int = 1 shl 20,
+        capV3: Long? = 0x4001000,
+    ) {
+        val band = FakeBand(bandKey, bound, transportVersion, capV3)
         val events = mutableListOf<BandEvent>()
         val stages get() = events.filterIsInstance<BandEvent.StageChanged>().map { it.stage }
         val session = BandSession(
@@ -149,7 +168,12 @@ class BandSessionTest {
  * The band's side of the protocol, written against the documented wire format with
  * BouncyCastle for all crypto, so it doesn't share code paths with what it's testing.
  */
-private class FakeBand(private val authKey: ByteArray, private val bound: Boolean, private val transportVersion: Int) {
+private class FakeBand(
+    private val authKey: ByteArray,
+    private val bound: Boolean,
+    private val transportVersion: Int,
+    private val capV3: Long?,
+) {
     private val out = ArrayDeque<ByteArray>()
     private val reader = SppV2Reader()
     private var versionDone = false
@@ -236,7 +260,11 @@ private class FakeBand(private val authKey: ByteArray, private val bound: Boolea
                     model = info.string(3)!!,
                     region = info.string(5)!!,
                 )
-                reply(1, 27, encrypt = false) { message(3, ProtoWriter().message(33, ProtoWriter().bool(1, true).uint(2, 0x30040).uint(3, 5))) }
+                reply(1, 27, encrypt = false) {
+                    val confirm = ProtoWriter().bool(1, true).uint(2, 0x30040).uint(3, 5)
+                    capV3?.let { confirm.uint(4, it) }
+                    message(3, ProtoWriter().message(33, confirm))
+                }
             }
             2 to 3 -> {
                 val c = cmd.message(4)!!.message(4)!!

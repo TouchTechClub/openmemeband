@@ -34,6 +34,9 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val settings: StateFlow<FeatureState> = hub.state
     val recentApps = hub.notifications.recentApps
     val wearingMode = hub.wearingMode
+
+    /** The login capability words, for options that depend on a bit (the wear modes on offer). */
+    val capabilities = connection.capabilities
     val weather = hub.weather.snapshot
     val weatherError = hub.weather.lastError
     val bandApps = hub.files.apps

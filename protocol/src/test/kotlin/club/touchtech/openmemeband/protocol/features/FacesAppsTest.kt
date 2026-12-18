@@ -7,7 +7,9 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class FacesAppsTest {
     private fun put(buf: ByteArray, at: Int, text: String) = text.toByteArray().copyInto(buf, at)
@@ -131,6 +133,94 @@ class FacesAppsTest {
 
         val result = ProtoWriter().uint(1, 4).uint(2, 5).message(6, ProtoWriter().message(7, ProtoWriter().string(1, "365001234").uint(2, 2))).toByteArray()
         assertEquals(Incoming.FaceInstalled("365001234", 2), Incoming.parse(4, 5, result))
+    }
+
+    private fun listPage(next: Int?, vararg ids: String): ByteArray {
+        val list = ProtoWriter()
+        ids.forEach { list.message(1, ProtoWriter().string(1, it).string(2, "Face $it").bool(3, it == "1").bool(4, it != "1")) }
+        next?.let { list.uint(2, it) }
+        return ProtoWriter().uint(1, 4).uint(2, 0).message(6, ProtoWriter().message(1, list)).toByteArray()
+    }
+
+    @Test
+    fun `face list request is empty from the start and carries the start index after`() {
+        val empty = ProtoWriter().uint(1, 4).uint(2, 0).message(6, ProtoWriter()).toByteArray()
+        assertEquals(empty.toList(), Watchfaces.listRequest().toList())
+        val second = ProtoMessage.parse(Watchfaces.listRequest(5))
+        assertEquals(0, second.int(2))
+        assertEquals(5, second.message(6)!!.message(16)!!.int(1))
+    }
+
+    @Test
+    fun `face list reply reads the next index`() {
+        assertEquals(0, (Incoming.parse(4, 0, listPage(null, "1")) as Incoming.FaceList).nextIndex)
+        assertEquals(0, (Incoming.parse(4, 0, listPage(0, "1")) as Incoming.FaceList).nextIndex)
+        assertEquals(2, (Incoming.parse(4, 0, listPage(2, "1", "2")) as Incoming.FaceList).nextIndex)
+    }
+
+    @Test
+    fun `an unpaged face list passes straight through`() {
+        val pages = FaceListPages()
+        val page = Incoming.parse(4, 0, listPage(null, "1", "2")) as Incoming.FaceList
+        assertEquals(FaceListPages.Step.Done(page.faces), pages.onPage(page))
+        assertFalse(pages.inProgress)
+        // And again, with nothing left over from the first list.
+        assertEquals(FaceListPages.Step.Done(page.faces), pages.onPage(page))
+    }
+
+    @Test
+    fun `paged face lists are joined`() {
+        val pages = FaceListPages()
+        val first = Incoming.parse(4, 0, listPage(2, "1", "2")) as Incoming.FaceList
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(first))
+        assertTrue(pages.inProgress)
+        val second = Incoming.parse(4, 0, listPage(4, "3", "4")) as Incoming.FaceList
+        assertEquals(FaceListPages.Step.More(4), pages.onPage(second))
+        val last = Incoming.parse(4, 0, listPage(0, "5")) as Incoming.FaceList
+        val done = pages.onPage(last) as FaceListPages.Step.Done
+        assertEquals(listOf("1", "2", "3", "4", "5"), done.faces.map { it.id })
+        assertFalse(done.cut)
+        assertFalse(pages.inProgress)
+    }
+
+    @Test
+    fun `a face list that keeps paging is cut off`() {
+        val pages = FaceListPages(maxPages = 3)
+        assertEquals(FaceListPages.Step.More(1), pages.onPage(Incoming.FaceList(listOf(WatchFace("a", "", false, true)), 1)))
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(WatchFace("b", "", false, true)), 2)))
+        val done = pages.onPage(Incoming.FaceList(listOf(WatchFace("c", "", false, true)), 3)) as FaceListPages.Step.Done
+        assertEquals(listOf("a", "b", "c"), done.faces.map { it.id })
+        assertTrue(done.cut)
+
+        // A next index that doesn't move forward ends the list too, without repeats.
+        val stuck = FaceListPages()
+        assertEquals(FaceListPages.Step.More(2), stuck.onPage(Incoming.FaceList(listOf(WatchFace("a", "", false, true)), 2)))
+        val again = stuck.onPage(Incoming.FaceList(listOf(WatchFace("a", "", false, true)), 2)) as FaceListPages.Step.Done
+        assertEquals(listOf("a"), again.faces.map { it.id })
+        assertTrue(again.cut)
+    }
+
+    @Test
+    fun `a reset drops a part-read face list`() {
+        val pages = FaceListPages()
+        pages.onPage(Incoming.FaceList(listOf(WatchFace("a", "", false, true)), 1))
+        pages.reset()
+        assertFalse(pages.inProgress)
+        val done = pages.onPage(Incoming.FaceList(listOf(WatchFace("b", "", false, true)))) as FaceListPages.Step.Done
+        assertEquals(listOf("b"), done.faces.map { it.id })
+    }
+
+    @Test
+    fun `app install result code is read`() {
+        fun result(body: ProtoWriter?) = ProtoWriter().uint(1, 20).uint(2, 2)
+            .message(22, ProtoWriter().apply { body?.let { message(4, it) } }).toByteArray()
+        assertEquals(
+            Incoming.AppChanged(2, QuickApps.INSTALL_SIGNATURE_FAILED, "com.example.timer"),
+            Incoming.parse(20, 2, result(ProtoWriter().uint(1, 2).string(2, "com.example.timer"))),
+        )
+        assertEquals(Incoming.AppChanged(2, QuickApps.INSTALL_OK, null), Incoming.parse(20, 2, result(ProtoWriter().uint(1, 0))))
+        assertEquals(Incoming.AppChanged(2, null, null), Incoming.parse(20, 2, result(null)))
+        assertEquals(Incoming.AppChanged(3), Incoming.parse(20, 3, ProtoWriter().uint(1, 20).uint(2, 3).toByteArray()))
     }
 
     @Test

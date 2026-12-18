@@ -19,6 +19,7 @@ import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
 import club.touchtech.openmemeband.starNudge
+import club.touchtech.openmemeband.ui.health.DayCache
 import club.touchtech.openmemeband.ui.health.SleepNight
 import java.time.Instant
 import java.time.LocalDate
@@ -28,6 +29,8 @@ import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,13 +39,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** What the Today screen and the metric details need beyond [club.touchtech.openmemeband.ui.health.DayData]. */
 data class DayExtras(
     val date: LocalDate,
     val inputs: GoalInputs,
-    /** Active kcal per hour of the day. */
-    val hourlyKcal: List<Int>,
+    /** Active kcal per hour of the day; null for an hour with no reading at all. */
+    val hourlyKcal: List<Int?>,
     /** Workouts that started that day, oldest first. */
     val workouts: List<HealthStore.Workout>,
     /** The night that ended that morning (naps only when there was no night). */
@@ -101,9 +105,25 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val extras: StateFlow<DayExtras?> = combine(store.changes, shownDay) { _, d -> loadExtras(d) }
-        .flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    private val extrasByDay = DayCache(store.changes, ::loadExtras)
+
+    /** What's already known about [date]'s extras, to show before [extras] has loaded them afresh. */
+    fun cachedExtras(date: LocalDate): DayExtras? = extrasByDay.cached(date)
+
+    /** One day's extras for a pager page, reloaded when the store changes. */
+    fun extras(date: LocalDate): Flow<DayExtras> = extrasByDay.flow(date)
+
+    /** Reads the days next to [date] ahead of time, so stepping to one shows it without a wait. */
+    fun warmAround(date: LocalDate) {
+        val today = LocalDate.now()
+        // Only the latest day's neighbours matter; stepping on quickly drops the read-ahead before it.
+        warming?.cancel()
+        warming = viewModelScope.launch {
+            listOf(date.minusDays(1), date.plusDays(1), date.minusDays(2)).filter { !it.isAfter(today) }.forEach { extrasByDay.warm(it) }
+        }
+    }
+
+    private var warming: Job? = null
 
     /** The target for [kind]: the daily goal if set, else the band profile's, else the default. */
     fun target(kind: GoalKind): Int {
@@ -212,8 +232,13 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val minutes = store.minutes(s, e)
         val allWorkouts = store.workouts(200)
         val sleeps = store.sleeps(s - 86_400, e)
-        val hourly = MutableList(24) { 0 }
-        minutes.forEach { m -> m.activeKcal?.let { hourly[((m.time - s) / 3600).toInt().coerceIn(0, 23)] += it } }
+        val hourly = MutableList<Int?>(24) { null }
+        minutes.forEach { m ->
+            m.activeKcal?.let {
+                val h = ((m.time - s) / 3600).toInt().coerceIn(0, 23)
+                hourly[h] = (hourly[h] ?: 0) + it
+            }
+        }
         val endingToday = sleeps.filter { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
         val night = (endingToday.filter { !it.nap }.ifEmpty { endingToday }).maxByOrNull { it.end - it.start }
         val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
@@ -228,7 +253,8 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
                 val a = store.aggregate(ds, ds + 86_400)
                 val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
                 val totals = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, summary?.toSummaryCounters())
-                WeekDay(d, totals.steps ?: 0, totals.activeKcal ?: 0)
+                // Null, not 0, for a day with nothing synced, so the chart can say "nothing recorded".
+                WeekDay(d, totals.steps, totals.activeKcal)
             }
         }
         val nightData = night?.let { SleepNight(it, store.stages(it.start)) }

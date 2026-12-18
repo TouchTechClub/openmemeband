@@ -157,6 +157,7 @@ class ActivitySyncer(
         while (inbox.tryReceive().isSuccess) Unit
         _status.update { it.copy(running = true, step = "Listing files", done = 0, total = 0) }
         var stored = 0
+        var notified = false
         var result = "Nothing new"
         try {
             val ids = LinkedHashSet<ActivityFileId>()
@@ -178,10 +179,13 @@ class ActivitySyncer(
                 _status.update { it.copy(done = i + 1) }
             }
             if (stored > 0) store.notifyChanged()
+            notified = true
             result = if (queue.isEmpty()) "Nothing new" else "$stored of ${queue.size} files"
             LogBook.i("Activity: sync done, $result")
             runCatching { afterSync(stored) }.onFailure { LogBook.w("After-sync step failed", it) }
         } finally {
+            // Cut short (the link dropped, or an error): what was stored before that still has to show.
+            if (!notified && stored > 0) store.notifyChanged()
             val now = System.currentTimeMillis()
             prefs.edit().putLong("last", now).putString("result", result).apply()
             _status.update { it.copy(running = false, step = null, lastSyncMillis = now, lastResult = result) }

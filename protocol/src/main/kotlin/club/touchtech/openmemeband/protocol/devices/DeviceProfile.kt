@@ -25,6 +25,12 @@ public enum class Unsupported {
 
     /** A Wear OS watch: it pairs and logs in a different way. */
     WEAR_OS,
+
+    /**
+     * It pairs straight with the phone using a code, with no Xiaomi account, and logs in with what
+     * that pairing gives it. The app can't pair that way yet.
+     */
+    LOCAL_PAIRING,
 }
 
 /** A screen's size in pixels. */
@@ -70,6 +76,11 @@ public data class DeviceProfile(
     val bandAppsFail: Boolean = false,
     /** Set when the device is known not to work with the app at all, with the reason. */
     val unsupported: Unsupported? = null,
+    /**
+     * True when the device expects the old codes for Indonesian (`in`) and Hebrew (`iw`) in the
+     * language setting, rather than `id` and `he` ([BandLanguage]).
+     */
+    val legacyLanguageCodes: Boolean = false,
 ) {
     /** Tested or reported to work. A device that is [unsupported] never is. */
     val isRecognised: Boolean get() = tier != SupportTier.UNKNOWN && unsupported == null

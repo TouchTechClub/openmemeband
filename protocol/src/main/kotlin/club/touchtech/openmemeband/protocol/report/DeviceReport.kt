@@ -51,6 +51,8 @@ public data class DeviceReportInput(
     val capabilities: Seen<Long>?,
     /** The second capability word from login, when the band sends one. */
     val capabilitiesV2: Seen<Long>?,
+    /** The third capability word from login (64 bits), when the band sends one. */
+    val capabilitiesV3: Seen<Long>?,
     /** Feature key ([FeatureKeys]) → offered (true) or not (false), as remembered for this band. */
     val featureAnswers: Map<String, Boolean>,
     /** Kinds of activity file received, from every band this phone has synced. */
@@ -99,8 +101,9 @@ public object DeviceReport {
             "Support tier" to (profile?.tier?.let(::tierName) ?: "none"),
             profile?.unsupported?.let { "Not supported" to unsupportedReason(it) },
             "Capabilities" to seen("capabilities", input.capabilities, ::hex),
-            // The second word is optional: a band that sent the first one but not this one doesn't have it.
+            // The second and third words are optional: a band that sent the first one but not these doesn't have them.
             "Capabilities v2" to (input.capabilitiesV2?.let { seen("capabilities v2", it, ::hex) } ?: if (input.capabilities != null) "not sent" else NOT_KNOWN),
+            "Capabilities v3" to (input.capabilitiesV3?.let { seen("capabilities v3", it, ::hex) } ?: if (input.capabilities != null) "not sent" else NOT_KNOWN),
         )
 
         val text = buildString {
@@ -207,11 +210,13 @@ public object DeviceReport {
     private fun unsupportedReason(reason: Unsupported) = when (reason) {
         Unsupported.BLUETOOTH_LE_ONLY -> "Bluetooth LE only"
         Unsupported.WEAR_OS -> "Wear OS"
+        Unsupported.LOCAL_PAIRING -> "Pairs without a Xiaomi account"
     }
 
     private fun count(c: ItemCount?) = c?.let { "${it.total} (${it.removable} removable)" }
 
-    private fun hex(v: Long) = "0x" + v.toString(16)
+    // Unsigned: the third word is a full 64-bit value.
+    private fun hex(v: Long) = "0x" + java.lang.Long.toUnsignedString(v, 16)
 
     private fun cell(v: String) = v.replace("|", "\\|").replace('\n', ' ')
 

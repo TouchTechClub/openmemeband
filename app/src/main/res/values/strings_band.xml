@@ -15,14 +15,6 @@
     <string name="band_ringing_title">Your band is looking for this phone</string>
     <string name="band_ringing_sub">The phone is ringing, even on silent.</string>
     <string name="band_find_stop">Stop buzzing</string>
-    <string name="band_find_buzzing">Buzzing until you stop it</string>
-    <string name="band_find_sub">Buzzes until you stop it</string>
-    <string name="band_connect_first">Connect first</string>
-    <string name="band_test_alert">Test alert</string>
-    <string name="band_test_alert_sub">Sends a sample notification</string>
-    <string name="band_test_title">Test alert</string>
-    <string name="band_test_body">If you can read this, alerts reach your band.</string>
-    <string name="band_test_sent">Test alert sent to the band</string>
     <string name="band_not_connected">Not connected.</string>
     <string name="band_alarms">Alarms</string>
     <string name="band_off">Off</string>
@@ -135,8 +127,6 @@
     <string name="band_once">Once</string>
     <string name="band_once_on">Once · %1$s</string>
     <string name="band_custom">Custom</string>
-    <string name="band_hour">Hour</string>
-    <string name="band_minute">Minute</string>
     <string name="band_smart_sub">Wakes you up to 30 minutes early, in light sleep</string>
     <string name="band_alarm_other_note">This alarm was set in another app. Saving keeps its repeat unless you pick a new one.</string>
     <string name="band_delete_alarm_q">Delete the %1$s alarm?</string>
@@ -262,6 +252,10 @@
     <string name="fa_ai_share_title">Send the prompt to</string>
     <string name="fa_ai_close">Close</string>
     <string name="band_battery_note" formatted="false">Big files need the band above about 20% battery.</string>
+    <string name="band_storage_free">%1$s free of %2$s on the band</string>
+    <string name="band_room_title">The band may be full</string>
+    <string name="band_room_sizes">This file is %1$s and the band has %2$s free.</string>
+    <string name="band_install_anyway">Install anyway</string>
     <string name="band_installing">Installing</string>
     <string name="band_installing_named">Installing %1$s</string>
     <string name="band_install_done">Installed</string>
@@ -274,6 +268,25 @@
     <string name="band_nav_app_update">Update available: %1$s</string>
     <string name="band_install">Install</string>
     <string name="band_update">Update</string>
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">The band is busy. Try again in a moment.</string>
+    <string name="band_install_low_battery">The band’s battery is too low. Charge it and try again.</string>
+    <string name="band_install_not_supported">The band doesn’t support this.</string>
+    <string name="band_install_network">The band reported a network error. Try again.</string>
+    <string name="band_install_too_hot">The band is too warm to install right now. Let it cool down and try again.</string>
+    <string name="band_install_too_cold">The band is too cold to install right now. Let it warm up and try again.</string>
+    <string name="band_face_no_space">Not enough room on the band. Delete some faces and try again.</string>
+    <string name="band_face_no_space_replace">Not enough room on the band, but deleting one face should be enough. Delete a face and try again.</string>
+    <string name="band_face_too_many">The band can’t hold more faces. Delete one first.</string>
+    <string name="band_face_downgrade">The band already has a newer version of this face.</string>
+    <string name="band_face_failed">The band couldn’t install the face.</string>
+    <string name="band_face_code">The band couldn’t install the face (code %1$d).</string>
+    <string name="band_app_no_space">Not enough room on the band. Remove an app or some faces and try again.</string>
+    <string name="band_app_downgrade">The band already has a newer version of this app.</string>
+    <string name="band_app_failed">The band couldn’t install the app.</string>
+    <string name="band_app_code">The band said no (code %1$d). It may be busy or out of space.</string>
+    <string name="band_app_signature_failed">The band rejected the app’s signature. If this app is already on the band with a different signature (from another source), remove it first. Otherwise the file may be damaged or not signed.</string>
+    <string name="band_app_result_code">The band couldn’t install the app (code %1$d).</string>
 
     <!-- Notifications -->
     <string name="band_notif_sub">band connection</string>

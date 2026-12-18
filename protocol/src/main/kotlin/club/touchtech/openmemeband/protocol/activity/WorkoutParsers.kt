@@ -65,7 +65,13 @@ public data class GpsPoint(val time: Long, val lat: Double, val lon: Double, val
 public object WorkoutParsers {
     private class Field(val id: Int, val size: Int, val float: Boolean, val since: Int, val conditional: Char? = null)
 
-    private class Family(val fields: String, val validity: Map<Int, Int> = emptyMap())
+    /**
+     * [validity] holds the validity size of every version we know, 1 up to the newest. A newer
+     * version may insert or drop fields, so it is not read with the old layout (see [knownVersion]).
+     */
+    private class Family(val fields: String, val validity: Map<Int, Int>) {
+        val newestVersion: Int = validity.keys.max()
+    }
 
     private fun table(vararg ranges: Pair<IntRange, Int>) = ranges.flatMap { (r, n) -> r.map { it to n } }.toMap()
 
@@ -77,7 +83,9 @@ public object WorkoutParsers {
         val outdoor = Family(OUTDOOR_SPORT, table(1..3 to 4, 4..4 to 5))
         listOf(1, 2, 4, 5).forEach { put(it, outdoor) }
         put(6, Family(OUTDOOR_SPORT.replace(" 13:4 14:2", "").replace(" 96:2@4", ""), table(1..3 to 4, 4..4 to 5)))
-        put(15, Family(OUTDOOR_SPORT.replace("@4", "@3"), table(1..2 to 4, 3..3 to 5)))
+        // Hiking is the outdoor list one version earlier: total calories from v1, field 4 and the
+        // anaerobic effect from v2, the course fields from v3.
+        put(15, Family(OUTDOOR_SPORT.replace("7:2@2 4:4@3 26:4f@3", "7:2 4:4@2 26:4f@2").replace("@4", "@3"), table(1..2 to 4, 3..3 to 5)))
         put(
             23,
             Family(
@@ -208,16 +216,17 @@ public object WorkoutParsers {
         }
     }
 
-    /** The families we can decode (summary). */
-    public fun supportsSummary(subtype: Int): Boolean = subtype in FAMILIES
+    /** Whether [summary] reads this family and version: versions newer than our table are left raw. */
+    public fun supportsSummary(subtype: Int, version: Int): Boolean = FAMILIES[subtype]?.let { version in 1..it.newestVersion } ?: false
 
     public fun summary(file: ActivityFile): Parsed<WorkoutSummary>? {
         val id = file.id
-        val all = fields(id.subtype) ?: return null
         val v = id.version
+        if (!supportsSummary(id.subtype, v)) return null
+        val all = fields(id.subtype) ?: return null
         val present = all.filter { it.since <= v }
         val bits = present.count { it.conditional == null }
-        val validitySize = FAMILIES.getValue(id.subtype).validity[v] ?: ((bits + 7) / 8)
+        val validitySize = FAMILIES.getValue(id.subtype).validity.getValue(v)
         check(validitySize == (bits + 7) / 8) { "workout summary ${id.subtype} v$v: validity $validitySize bytes but $bits fields" }
         val p = file.payload
         if (p.size < validitySize) return null
@@ -304,7 +313,11 @@ public object WorkoutParsers {
 
     // --- details (per-second records) ---
 
-    /** Group sizes and the version each appears in; then which group is HR, distance, etc. */
+    /**
+     * Group sizes and the version each appears in; then which group is HR, distance, etc. [validity]
+     * holds every version we know, 1 up to the newest: later versions change group sizes and the
+     * segment header, so they are left raw.
+     */
     private class DetailFamily(
         val altitudeHeader: Boolean,
         val segmentFields: List<Pair<Int, Int>>,
@@ -316,7 +329,9 @@ public object WorkoutParsers {
         val altitude: Int? = null,
         val speed: Int? = null,
         val cadence: Int? = null,
-    )
+    ) {
+        val newestVersion: Int = validity.keys.max()
+    }
 
     private val DETAILS: Map<Int, DetailFamily> = buildMap {
         put(
@@ -353,22 +368,23 @@ public object WorkoutParsers {
             8,
             DetailFamily(false, listOf(1 to 2, 4 to 4), listOf(1 to 1, 1 to 1, 1 to 3, 1 to 3), table(1..2 to 1, 3..4 to 2), hr = 0),
         )
-        put(16, DetailFamily(false, listOf(1 to 2), listOf(1 to 1, 1 to 1), emptyMap(), hr = 0))
+        put(16, DetailFamily(false, listOf(1 to 2), listOf(1 to 1, 1 to 1), table(1..2 to 1), hr = 0))
         put(13, DetailFamily(false, listOf(1 to 2, 4 to 3), listOf(1 to 1, 1 to 1, 1 to 1), table(1..4 to 2), hr = 0))
         put(7, DetailFamily(false, listOf(1 to 3, 4 to 4), listOf(1 to 1, 1 to 1, 1 to 1, 1 to 1, 2 to 5, 2 to 6, 1 to 6), table(1..1 to 1, 2..4 to 2, 5..5 to 3, 6..6 to 4), hr = 1, cadence = 6))
     }
 
-    /** The families whose details file [details] reads. */
-    public fun supportsDetails(subtype: Int): Boolean = subtype in DETAILS
+    /** Whether [details] reads this family and version: versions newer than our table are left raw. */
+    public fun supportsDetails(subtype: Int, version: Int): Boolean = DETAILS[subtype]?.let { version in 1..it.newestVersion } ?: false
 
     /** The GPS file versions [gps] reads. */
     public fun supportsGps(version: Int): Boolean = version in 1..3
 
     public fun details(file: ActivityFile): Parsed<WorkoutDetails>? {
         val id = file.id
-        val fam = DETAILS[id.subtype] ?: return null
         val v = id.version
-        val validitySize = fam.validity[v] ?: (fam.groups.size + 1) / 2
+        if (!supportsDetails(id.subtype, v)) return null
+        val fam = DETAILS.getValue(id.subtype)
+        val validitySize = fam.validity.getValue(v)
         val p = file.payload
         if (p.size < validitySize) return null
         val nibbles = IntArray(validitySize * 2) { i -> (Bytes.u8(p, i / 2) shr if (i % 2 == 0) 4 else 0) and 0xF }

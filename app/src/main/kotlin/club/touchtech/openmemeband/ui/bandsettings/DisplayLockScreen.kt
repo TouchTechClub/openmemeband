@@ -67,6 +67,7 @@ fun DisplayLockScreen() {
     val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
     val noAnswer by viewModel.noAnswerSettings.collectAsStateWithLifecycle()
     val wearing by viewModel.wearingMode.collectAsStateWithLifecycle()
+    val capabilities by viewModel.capabilities.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
@@ -158,19 +159,20 @@ fun DisplayLockScreen() {
             }
         }
         // Shown once this band has answered the wear mode read; hidden while it never has.
+        // A band with the necklace capability bit has no shoe clip mode. A mode with no known name
+        // shows as "Other (n)" while it's current, and is only written if the user picks another.
         if (SettingKind.WEAR_MODE !in unsupported) item {
             val mode = values[SettingKind.WEAR_MODE]?.let { WearMode.read(it) }
             BandCard(stringResource(R.string.bandsettings_wear_title)) {
                 if (connected && mode != null) {
                     ChoicePills(
-                        WearMode.MODES.map {
-                            it to stringResource(
-                                when (it) {
-                                    WearMode.WRIST -> R.string.bandsettings_wear_wrist
-                                    WearMode.SHOE_CLIP -> R.string.bandsettings_wear_clip
-                                    else -> R.string.bandsettings_wear_necklace
-                                },
-                            )
+                        WearMode.options(mode.mode, capabilities?.necklaceMode == true).map {
+                            it to when (it) {
+                                WearMode.WRIST -> stringResource(R.string.bandsettings_wear_wrist)
+                                WearMode.SHOE_CLIP -> stringResource(R.string.bandsettings_wear_clip)
+                                WearMode.NECKLACE -> stringResource(R.string.bandsettings_wear_necklace)
+                                else -> stringResource(R.string.bandsettings_wear_other, it)
+                            }
                         },
                         mode.mode,
                     ) { viewModel.writeSetting(SettingKind.WEAR_MODE, WearMode(it).toRaw()) }

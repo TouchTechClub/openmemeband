@@ -32,8 +32,8 @@ class SleepScoreTest {
     fun `the band's own night file scores close to our estimate`() {
         // Night report from the sleep-parser fixture: the band said 82. Bed 23:10 at UTC+1, 435 min, one wake-up.
         val n = SleepScore.Night(95, 270, 70, 5, 1, 0x6B00C538L, 3600, SleepStage.LIGHT, null)
-        // deep 24 + light 9 + REM 19 + bedtime 16 + one wake-up 4 + light ending 3.5 + no previous 5.5 = 81
-        assertEquals(81, SleepScore.score(n))
+        // deep 24 + light 9 + REM 22 + bedtime 16 + one wake-up 4 + light ending 3.5 + no previous 5.5 = 84
+        assertEquals(84, SleepScore.score(n))
     }
 
     @Test
@@ -59,8 +59,13 @@ class SleepScoreTest {
         assertEquals(19.0, SleepScore.deepPoints(61))
         assertEquals(12.0, SleepScore.lightPoints(55))
         assertEquals(6.0, SleepScore.lightPoints(66))
+        assertEquals(20.0, SleepScore.remPoints(10))
+        assertEquals(22.0, SleepScore.remPoints(11))
+        assertEquals(22.0, SleepScore.remPoints(20))
         assertEquals(24.0, SleepScore.remPoints(25))
-        assertEquals(14.0, SleepScore.remPoints(31))
+        assertEquals(22.0, SleepScore.remPoints(26))
+        assertEquals(22.0, SleepScore.remPoints(35))
+        assertEquals(20.0, SleepScore.remPoints(36))
     }
 
     @Test

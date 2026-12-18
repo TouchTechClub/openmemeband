@@ -76,11 +76,11 @@ public object SleepScore {
     }
 
     internal fun remPoints(pct: Int): Double = when {
-        pct <= 10 -> 14.0
-        pct <= 20 -> 19.0
+        pct <= 10 -> 20.0
+        pct <= 20 -> 22.0
         pct <= 25 -> 24.0
-        pct <= 30 -> 19.0
-        else -> 14.0
+        pct <= 35 -> 22.0
+        else -> 20.0
     }
 
     /** Local bedtime as hours since midnight (23:30 is 23.5); later than about 22–23 h costs points. */
