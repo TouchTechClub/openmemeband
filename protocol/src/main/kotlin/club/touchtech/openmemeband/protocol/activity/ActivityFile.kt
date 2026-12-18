@@ -88,15 +88,18 @@ public enum class ActivityKind(public val label: String) {
     }
 }
 
-/** A whole file as reassembled from the band: ID, the reserved byte, then header + body, then CRC-32 (LE). */
+/**
+ * A whole file as reassembled from the band: ID, the encryption/compression mode byte (0, plain, on
+ * every file seen), then header + body, then CRC-32 (LE).
+ */
 public class ActivityFile(public val id: ActivityFileId, public val raw: ByteArray) {
-    /** Everything between the reserved byte and the CRC. */
+    /** Everything between the mode byte and the CRC. */
     public val payload: ByteArray get() = raw.copyOfRange(SIZE_PREFIX, raw.size - 4)
 
     public val crcOk: Boolean get() = checkCrc(raw)
 
     public companion object {
-        /** ID + reserved byte. */
+        /** ID + mode byte. */
         public const val SIZE_PREFIX: Int = ActivityFileId.SIZE + 1
 
         public fun parse(raw: ByteArray): ActivityFile {

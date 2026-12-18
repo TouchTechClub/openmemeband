@@ -43,7 +43,7 @@ import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlinx.coroutines.launch
 
-/** Diagnostics & developer: share logs, and the band message inspector. */
+/** Diagnostics & developer: share logs, the device report, and the band message inspector. */
 @Composable
 internal fun DeveloperPage(setup: SetupViewModel = viewModel()) {
     val navigator = nav
@@ -52,6 +52,15 @@ internal fun DeveloperPage(setup: SetupViewModel = viewModel()) {
     PushedScreen(stringResource(R.string.settings_developer_hub_title), onBack = { navigator.back() }) {
         settingsSection(R.string.settings_dev_section_troubleshooting) {
             row { ShareLogsRow() }
+            row {
+                SettingsNavRow(
+                    stringResource(R.string.device_report_title),
+                    stringResource(R.string.device_report_sub),
+                    icon = R.drawable.ic_phone_android,
+                    iconContainer = Omb.colors.mintContainer,
+                    iconContent = Omb.colors.onMintContainer,
+                ) { navigator.push(Route.SettingsSub(SettingsPage.DEVICE_REPORT)) }
+            }
         }
 
         settingsSection(R.string.settings_dev_section_protocol) {

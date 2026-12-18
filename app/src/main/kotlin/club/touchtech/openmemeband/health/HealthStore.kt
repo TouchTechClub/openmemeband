@@ -14,6 +14,7 @@ import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
+import club.touchtech.openmemeband.protocol.report.ActivityFileStats
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -302,6 +303,20 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
+    /**
+     * For the device report: per kind and version of raw file, how many there are and what became
+     * of them. Counts only; no times, notes or contents.
+     */
+    fun rawFileStats(): List<ActivityFileStats> = readableDatabase.rawQuery(
+        "SELECT type, subtype, detail, version, COUNT(*), " +
+            "SUM(parsed = 1), SUM(parsed = -1 AND note = '$NO_PARSER'), SUM(parsed = -1 AND (note IS NULL OR note != '$NO_PARSER')), " +
+            "SUM(parsed IS NULL OR parsed = 0) " +
+            "FROM raw_files GROUP BY type, subtype, detail, version",
+        null,
+    ).use { c ->
+        c.map { ActivityFileStats(it.getInt(0), it.getInt(1), it.getInt(2), it.getInt(3), it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7), it.getInt(8)) }
+    }
+
     /** Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty. */
     fun dump(table: String, orderBy: String, header: (columns: Array<String>) -> Unit, row: (Cursor) -> Unit) {
         require(table in EXPORT_TABLES)
@@ -375,10 +390,11 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         val vitalityHigh: Int?,
         val vitalitySuggestType: Int?,
         val vitalitySuggestMin: Int?,
-        val fitnessStatus: Int?,
-        val fitnessLevel: Int?,
-        val fatigueLevel: Int?,
-        val trainingStress: Int?,
+        // Summary slots 30–33; the column names (fitness_status … training_stress) predate the labels.
+        val tsb: Int?,
+        val ctl: Int?,
+        val atl: Int?,
+        val tss: Int?,
         val stepsOffset: Int,
         val stepsBand: Int?,
         val kcalOffset: Int,
@@ -402,8 +418,8 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             loadDay = c.int(16), loadWeek = c.int(17), recoveryHours = c.int(18),
             updatedAt = if (c.isNull(19)) null else c.getLong(19), loadLevel = c.int(20),
             vitalityLow = c.int(21), vitalityMedium = c.int(22), vitalityHigh = c.int(23),
-            vitalitySuggestType = c.int(24), vitalitySuggestMin = c.int(25), fitnessStatus = c.int(26),
-            fitnessLevel = c.int(27), fatigueLevel = c.int(28), trainingStress = c.int(29),
+            vitalitySuggestType = c.int(24), vitalitySuggestMin = c.int(25), tsb = c.int(26),
+            ctl = c.int(27), atl = c.int(28), tss = c.int(29),
             stepsOffset = c.int(30) ?: 0, stepsBand = c.int(31), kcalOffset = c.int(32) ?: 0, kcalBand = c.int(33),
         )
     }
@@ -472,10 +488,10 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 putOrNull("vitality_high", s.vitalityHigh ?: old?.vitalityHigh)
                 putOrNull("vitality_suggest_type", s.vitalitySuggestedType ?: old?.vitalitySuggestType)
                 putOrNull("vitality_suggest_min", s.vitalitySuggestedMin ?: old?.vitalitySuggestMin)
-                putOrNull("fitness_status", s.fitnessStatus ?: old?.fitnessStatus)
-                putOrNull("fitness_level", s.fitnessLevel ?: old?.fitnessLevel)
-                putOrNull("fatigue_level", s.fatigueLevel ?: old?.fatigueLevel)
-                putOrNull("training_stress", s.trainingStress ?: old?.trainingStress)
+                putOrNull("fitness_status", s.tsb ?: old?.tsb)
+                putOrNull("fitness_level", s.ctl ?: old?.ctl)
+                putOrNull("fatigue_level", s.atl ?: old?.atl)
+                putOrNull("training_stress", s.tss ?: old?.tss)
                 put("steps_offset", merged.stepsOffset)
                 putOrNull("steps_band", merged.stepsBand)
                 put("kcal_offset", merged.kcalOffset)
@@ -496,10 +512,10 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         putOrNull("vitality_high", s.vitalityHigh)
         putOrNull("vitality_suggest_type", s.vitalitySuggestedType)
         putOrNull("vitality_suggest_min", s.vitalitySuggestedMin)
-        putOrNull("fitness_status", s.fitnessStatus)
-        putOrNull("fitness_level", s.fitnessLevel)
-        putOrNull("fatigue_level", s.fatigueLevel)
-        putOrNull("training_stress", s.trainingStress)
+        putOrNull("fitness_status", s.tsb)
+        putOrNull("fitness_level", s.ctl)
+        putOrNull("fatigue_level", s.atl)
+        putOrNull("training_stress", s.tss)
     }
 
     /** Fills the schema-2 columns of a stored day from its raw summary. */
@@ -1006,6 +1022,9 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         private const val SUMMARY_V4 = "steps_offset INTEGER, steps_band INTEGER, kcal_offset INTEGER, kcal_band INTEGER"
 
         @Volatile private var instance: HealthStore? = null
+
+        /** The note HealthIngest leaves on a raw file it has no parser for. */
+        private const val NO_PARSER = "no parser"
 
         /** The `file` value on sleeps and workouts that came from a Mi Fitness export. */
         const val IMPORT_FILE = "mifitness-export"

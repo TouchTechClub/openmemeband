@@ -1,8 +1,8 @@
 package club.touchtech.openmemeband.protocol.keyimport
 
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** Synthetic log lines in the shape Mi Fitness writes (no real keys). */
 class MiFitnessLogsTest {
@@ -24,7 +24,7 @@ class MiFitnessLogsTest {
         assertEquals("Xiaomi Smart Band 10   ", found.name)
         assertEquals("miwear.watch.o66gl", found.model)
         assertEquals("4A:81", found.maskedMac)
-        assertTrue(found.isMiBand10)
+        assertEquals(DeviceRegistry.SMART_BAND_10, found.profile)
     }
 
     @Test
@@ -40,6 +40,16 @@ class MiFitnessLogsTest {
         assertEquals("4A:81", results[0].maskedMac)
         assertEquals("Redmi Watch 5", results[1].name)
         assertEquals("11:22", results[1].maskedMac)
+    }
+
+    @Test
+    fun `lists the tested band, then bands reported to work, then the rest`() {
+        val thirdKey = "0123456789abcdef0123456789abcdef"
+        val logs = MiFitnessLogs()
+        logs.scanLine(device(otherKey, "Redmi Watch 5", "miwear.watch.x1", "11:22"))
+        logs.scanLine(device(thirdKey, "Xiaomi Smart Band 9", "miwear.watch.x2", "33:44"))
+        logs.scanLine(device(bandKey, "Xiaomi Smart Band 10", "miwear.watch.o66gl", "4A:81"))
+        assertEquals(listOf(bandKey, thirdKey, otherKey), logs.results().map { it.key.toHex() })
     }
 
     @Test

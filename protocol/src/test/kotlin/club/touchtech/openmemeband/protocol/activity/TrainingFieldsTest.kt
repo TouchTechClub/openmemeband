@@ -4,7 +4,9 @@ import java.io.ByteArrayOutputStream
 import java.util.zip.CRC32
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * Training fields (docs/protocol/spec-hrv-vo2-load.md §8.1) and the census lines (§8.2), on
@@ -53,7 +55,7 @@ class TrainingFieldsTest {
         assertEquals(62, s.vitalityTotal)
         assertEquals(1, s.vitalitySuggestedType)
         assertNull(s.vitalitySuggestedMin)
-        assertNull(s.fitnessStatus)
+        assertNull(s.tsb)
         assertEquals("summary v5 census: valid 14 21 22 23 24 25 26 27 28; invalid 29", parsed.census)
     }
 
@@ -64,14 +66,14 @@ class TrainingFieldsTest {
     }
 
     @Test
-    fun `daily summary v6 maps the fitness status slots, 30 signed`() {
-        val values = mapOf(30 to 0xFFF4L, 31 to 2L, 32 to 55L, 33 to 70L)
+    fun `daily summary v6 maps TSB, CTL, ATL and TSS, TSB signed`() {
+        val values = mapOf(30 to 0xFFF4L, 31 to 43L, 32 to 55L, 33 to 70L)
         val parsed = DailySummaryParser.parse(summary(6, 5, 34, values, values.keys))!!
         assertEquals(emptyList(), parsed.notes)
-        assertEquals(-12, parsed.value.fitnessStatus)
-        assertEquals(2, parsed.value.fitnessLevel)
-        assertEquals(55, parsed.value.fatigueLevel)
-        assertEquals(70, parsed.value.trainingStress)
+        assertEquals(-12, parsed.value.tsb)
+        assertEquals(43, parsed.value.ctl)
+        assertEquals(55, parsed.value.atl)
+        assertEquals(70, parsed.value.tss)
         assertEquals("summary v6 census: valid 30 31 32 33; invalid 14 21 22 23 24 25 26 27 28 29", parsed.census)
     }
 
@@ -143,6 +145,54 @@ class TrainingFieldsTest {
         assertEquals(28, parsed.value.recoveryHours)
         assertNull(parsed.value.anaerobicEffect, "field 26 is invalid here")
         assertEquals("workout summary 23 v6 census: valid 27 29 109; invalid 25 26 107 108 110 111 117 152; absent -", parsed.census)
+    }
+
+    private val hiking =
+        "1:4 2:4 3:4 5:4 6:2 8:4 9:4 12:4f 13:4 14:2 16:1 17:1 18:1 19-23:4f 25:4f 27:1 28:1 29:2 30-34:4 7:2 4:4@2 26:4f@2 " +
+            "90:1@3 C 91:1@3 92:4@3 93:2@3 94:4@3 95:4@3 96:2@3"
+
+    @Test
+    fun `hiking v1 has total calories and v2 adds field 4 and the anaerobic effect`() {
+        val values = mapOf<Int, Number>(1 to 1795246200L, 2 to 1795249800L, 3 to 3600, 6 to 300, 7 to 380, 4 to 5, 26 to 1.5f, 29 to 12)
+        // Hiking v1: 28 bits, v2: 30 bits, both in 4 validity bytes.
+        val v1 = WorkoutParsers.summary(file("78 48 01 6B 04 01 BD 00", workoutBody(hiking, 1, 4, values, values.keys)))!!
+        assertEquals(emptyList(), v1.notes)
+        assertEquals(380, v1.value.totalKcal)
+        assertEquals(12, v1.value.recoveryHours)
+        assertNull(v1.value.anaerobicEffect, "field 26 starts at v2")
+        val v2 = WorkoutParsers.summary(file("78 48 01 6B 04 02 BD 00", workoutBody(hiking, 2, 4, values, values.keys)))!!
+        assertEquals(emptyList(), v2.notes)
+        assertEquals(380, v2.value.totalKcal)
+        assertEquals(1.5f, v2.value.anaerobicEffect!!, 0.001f)
+        assertEquals(15, v2.value.sport)
+    }
+
+    @Test
+    fun `workout summaries and details newer than our tables are left raw`() {
+        val values = mapOf<Int, Number>(1 to 1795246200L, 2 to 1795249800L, 3 to 3600)
+        // FreeTraining v12 is the newest layout we have; v13 adds fields and must not be read with v12's.
+        val v12 = workoutBody(freeTraining, 12, 7, values, values.keys)
+        assertEquals(3600, WorkoutParsers.summary(file("78 48 01 6B 04 0C A1 00", v12))!!.value.durationS)
+        assertNull(WorkoutParsers.summary(file("78 48 01 6B 04 0D A1 00", v12 + ByteArray(10))))
+        assertNull(WorkoutParsers.summary(file("78 48 01 6B 04 00 A1 00", v12)))
+        assertTrue(WorkoutParsers.supportsSummary(8, 12))
+        assertFalse(WorkoutParsers.supportsSummary(8, 13))
+        assertFalse(WorkoutParsers.supportsSummary(23, 9))
+        assertFalse(WorkoutParsers.supportsSummary(3, 14))
+        assertFalse(WorkoutParsers.supportsSummary(9, 8))
+        // Details: outdoor run v8 and cycling v5 are the newest we read.
+        assertTrue(WorkoutParsers.supportsDetails(22, 8))
+        assertFalse(WorkoutParsers.supportsDetails(22, 9))
+        assertTrue(WorkoutParsers.supportsDetails(23, 5))
+        assertFalse(WorkoutParsers.supportsDetails(23, 6))
+        assertTrue(WorkoutParsers.supportsDetails(16, 2))
+        assertFalse(WorkoutParsers.supportsDetails(16, 3))
+        val details = ByteArrayOutputStream().apply {
+            write(hex("CC CC CC CC"))
+            le(100f.toRawBits().toLong(), 4); le(1, 4); le(1795246200, 4); write(0x7F); le(10, 4)
+            write(1); write(120); le(1000, 4); le(50, 2); le(180, 2); write(80); le(0, 2)
+        }.toByteArray()
+        assertNull(WorkoutParsers.details(file("78 48 01 6B 04 07 DC 00", details)))
     }
 
     // --- all-day sleep packets (spec-activity-sleep-workouts.md §2.5) ---

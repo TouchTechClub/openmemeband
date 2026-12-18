@@ -62,7 +62,6 @@ internal fun ConnectionPage(setup: SetupViewModel = viewModel()) {
                 ) { navigator.push(Route.Setup) }
             }
         }
-
         settingsSection(R.string.settings_conn_section_background) {
             row { CompanionRow(setupState.band?.address) }
             row { HideNotificationRow() }

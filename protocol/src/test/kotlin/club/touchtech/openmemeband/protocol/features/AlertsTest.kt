@@ -38,7 +38,7 @@ class AlertsTest {
         assertEquals(7, n3.int(7))
         assertEquals("0|com.example.chat|1|null|10234", n3.string(12))
         assertEquals(true, n3.bool(13))
-        assertNull(n3.bool(8))
+        assertNull(n3.int(8), "a normal notification has no call type")
     }
 
     @Test
@@ -50,6 +50,8 @@ class AlertsTest {
         assertEquals("+911234", n3.string(5))
         assertEquals(0, n3.int(7))
         assertTrue(n3.has(7), "id 0 must be written explicitly")
+        // Field 8 is the call type; 1 (incoming) is the same byte the band has always been sent.
+        assertEquals(Alerts.CALL_TYPE_INCOMING, n3.int(8))
         assertEquals(true, n3.bool(8))
         assertNull(n3.bool(11))
     }
@@ -77,9 +79,13 @@ class AlertsTest {
         val silent = ProtoMessage.parse(Alerts.phoneSilentMode(true))
         assertEquals(44, silent.int(2))
         assertEquals(true, silent.message(4)!!.message(37)!!.message(1)!!.bool(1))
-        val ack = ProtoMessage.parse(Alerts.smsReplyResult(sent = false))
-        assertEquals(14, ack.int(2))
-        assertEquals(1, ack.message(9)!!.int(13))
+        val failed = ProtoMessage.parse(Alerts.smsReplyResult(sent = false))
+        assertEquals(14, failed.int(2))
+        assertEquals(setOf(13), failed.message(9)!!.fieldNumbers, "an SMS reply result is Notification.13 alone")
+        assertEquals(4, failed.message(9)!!.int(13), "4 = failed")
+        val sent = ProtoMessage.parse(Alerts.smsReplyResult(sent = true)).message(9)!!
+        assertTrue(sent.has(13), "0 must be written explicitly")
+        assertEquals(0, sent.int(13))
     }
 
     @Test

@@ -2,8 +2,8 @@ package club.touchtech.openmemeband.features
 
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.devices.BandLanguage
 import club.touchtech.openmemeband.protocol.features.AodSettings
-import club.touchtech.openmemeband.protocol.features.BandCapabilities
 import club.touchtech.openmemeband.protocol.features.BandMenu
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
@@ -12,11 +12,14 @@ import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.NightModeSettings
 import club.touchtech.openmemeband.protocol.features.OffWristLock
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
+import club.touchtech.openmemeband.protocol.features.ScreenOnForNotifications
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.SleepModeSettings
 import club.touchtech.openmemeband.protocol.features.SpO2Settings
 import club.touchtech.openmemeband.protocol.features.StandingSettings
 import club.touchtech.openmemeband.protocol.features.StressSettings
+import club.touchtech.openmemeband.protocol.features.VitalityReminders
+import club.touchtech.openmemeband.protocol.features.WearMode
 import club.touchtech.openmemeband.protocol.features.WorkoutList
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -28,21 +31,26 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Health monitoring, raise to wake and sleep mode, as the band reports them. Values are the raw
  * bytes the band sent; the UI reads them with the typed views and writes back patched copies.
  * What the band answers is remembered per band in [support], so settings it doesn't offer stay
  * hidden from the start of the next session.
+ *
+ * Settings in [ASK_FIRST] are read at connect only once this band has answered them. Until then
+ * they're hidden, and the first read is sent only when the user opens the page they live on
+ * ([askOnOpen]).
  */
 class BandSettingsSync(
     private val connection: BandConnection,
     private val scope: CoroutineScope,
     private val support: BandSupport,
-    private val capabilities: () -> BandCapabilities?,
 ) {
     private val _values = MutableStateFlow<Map<SettingKind, ByteArray>>(emptyMap())
     val values: StateFlow<Map<SettingKind, ByteArray>> = _values.asStateFlow()
@@ -59,32 +67,75 @@ class BandSettingsSync(
     /** Reads still waiting for an answer, each with its give-up timer. */
     private val waiting = ConcurrentHashMap<SettingKind, Job>()
 
+    /** The reads sent after login are done (false again once disconnected). */
+    private val connectReadsDone = MutableStateFlow(false)
+
     /**
      * Settings to hide: not answered this session, and either refused (now or in an earlier
      * session) or silent now without ever having answered. A setting the band answered before
      * stays shown through a silent session; some models don't have every setting and ignore
-     * those reads.
+     * those reads. [ASK_FIRST] settings stay hidden until this band has answered them once.
      */
     val unsupported: StateFlow<Set<SettingKind>> = combine(_values, refused, silent, support.known) { values, no, quiet, known ->
         SettingKind.entries.filter { k ->
             val memory = known[BandSupport.setting(k)]
-            k !in values && (k in no || memory == false || (k in quiet && memory != true))
+            when {
+                k in values -> false
+                k in ASK_FIRST -> k in no || memory != true
+                else -> k in no || memory == false || (k in quiet && memory != true)
+            }
         }.toSet()
     }.stateIn(scope, SharingStarted.Eagerly, emptySet())
 
     /**
      * Reads every setting, one at a time. Sent in one burst after login, the band answered the
      * first request per service and silently dropped the next (2/44 then 2/24, 17/0 then 17/8).
+     * [ASK_FIRST] settings are left out until this band has answered them once.
      */
     fun refreshAll(then: () -> Unit = {}) {
         scope.launch {
-            SettingKind.entries.forEach {
+            SettingKind.entries.filter { it !in ASK_FIRST || answeredBefore(it) }.forEach {
                 refresh(it)
                 delay(READ_SPACING_MS)
             }
+            connectReadsDone.value = true
             then()
         }
     }
+
+    /** Waits (at most [CONNECT_READS_WAIT_MS]) until the setting reads sent at connect are done. */
+    suspend fun awaitConnectReads() {
+        withTimeoutOrNull(CONNECT_READS_WAIT_MS) { connectReadsDone.first { it } }
+    }
+
+    /**
+     * The user opened a page with [kinds] on it. An [ASK_FIRST] setting this band hasn't answered
+     * yet (or refused, or ignored, in an earlier session) gets one read now, after the reads sent
+     * at connect. Settings the band already answered were read at connect, so they aren't asked again here.
+     */
+    fun askOnOpen(kinds: Collection<SettingKind>) {
+        val first = kinds.filter { it in ASK_FIRST }
+        if (first.isEmpty()) return
+        scope.launch {
+            withTimeoutOrNull(CONNECT_READS_WAIT_MS) { connectReadsDone.first { it } }
+            first.forEach { kind ->
+                if (!connection.isReady) return@launch
+                if (kind in _values.value || waiting.containsKey(kind) || answeredBefore(kind)) return@forEach
+                if (support.never(BandSupport.setting(kind))) {
+                    refused.update { it + kind }
+                    return@forEach
+                }
+                LogBook.i("Asking the band for ${kind.name.lowercase()} (first read on this band, page opened)")
+                refused.update { it - kind }
+                silent.update { it - kind }
+                // One try only: a band that ignores it stays hidden until the page is opened again.
+                read(kind, attempt = MAX_ATTEMPTS)
+                delay(READ_SPACING_MS)
+            }
+        }
+    }
+
+    private fun answeredBefore(kind: SettingKind) = support.known.value[BandSupport.setting(kind)] == true
 
     /** "Try again" from the screen: forget the earlier silence and ask once more. */
     fun retry(kind: SettingKind) {
@@ -92,8 +143,14 @@ class BandSettingsSync(
         refresh(kind)
     }
 
-    /** A setting this band refused before gets one try per session, so it can come back if a firmware update adds it. */
-    fun refresh(kind: SettingKind) = read(kind, attempt = if (support.known.value[BandSupport.setting(kind)] == false) MAX_ATTEMPTS else 1)
+    /**
+     * A setting this band refused before gets one try per session, so it can come back if a firmware
+     * update adds it. An [ASK_FIRST] setting is read here only once the band has answered it ([askOnOpen]).
+     */
+    fun refresh(kind: SettingKind) {
+        if (kind in ASK_FIRST && kind !in _values.value && !answeredBefore(kind)) return
+        read(kind, attempt = if (support.known.value[BandSupport.setting(kind)] == false) MAX_ATTEMPTS else 1)
+    }
 
     /**
      * Developer probe: reads [kinds] again one at a time, even ones the capability word rules out,
@@ -117,13 +174,8 @@ class BandSettingsSync(
     }
 
     private fun read(kind: SettingKind, attempt: Int, probing: Boolean = false) {
+        // Not on this model, or its capability bit is clear (spec-band-settings-extra.md §8).
         if (!probing && support.never(BandSupport.setting(kind))) {
-            refused.update { it + kind }
-            return
-        }
-        if (!probing && kind == SettingKind.ALWAYS_ON_DISPLAY && capabilities()?.alwaysOnDisplay == false) {
-            // Always-on display needs this bit (spec-display-layout.md §1).
-            if (kind !in refused.value) LogBook.i("No always-on display bit in the band's capabilities; not reading it")
             refused.update { it + kind }
             return
         }
@@ -151,6 +203,7 @@ class BandSettingsSync(
     fun onDisconnected() {
         waiting.values.forEach { it.cancel() }
         waiting.clear()
+        connectReadsDone.value = false
         _values.value = emptyMap()
         refused.value = emptySet()
         silent.value = emptySet()
@@ -174,10 +227,14 @@ class BandSettingsSync(
         return code.takeIf { connection.send(DeviceSettings.language(code), "language $code") }
     }
 
-    /** The shape the band expects: lowercase language and country, e.g. `en_in`. */
+    /**
+     * The shape the band expects: lowercase language and country, e.g. `en_in`. Older models take
+     * the old codes for Indonesian and Hebrew ([BandLanguage]).
+     */
     fun phoneLanguage(): String {
         val locale = Locale.getDefault()
-        return listOf(locale.language, locale.country).filter { it.isNotEmpty() }.joinToString("_").lowercase(Locale.ROOT)
+        val legacy = support.profile.value?.legacyLanguageCodes == true
+        return BandLanguage.code(locale.language, locale.country, legacy)
     }
 
     fun onBand(event: Incoming) {
@@ -186,6 +243,7 @@ class BandSettingsSync(
                 // Only keep bytes the screens can read; a malformed setting would crash them.
                 waiting.remove(event.kind)?.cancel()
                 if (!readable(event.kind, event.raw)) return LogBook.w("Band sent an unreadable ${event.kind.name.lowercase()} setting")
+                if (event.kind in ASK_FIRST && !answeredBefore(event.kind)) LogBook.i("Band answered ${event.kind.name.lowercase()} for the first time")
                 _values.update { it + (event.kind to event.raw) }
                 refused.update { it - event.kind }
                 silent.update { it - event.kind }
@@ -201,21 +259,34 @@ class BandSettingsSync(
                 }
                 SettingKind.forGet(event.type, event.subtype)?.let { kind ->
                     if (event.status == 1) {
+                        if (kind in ASK_FIRST) LogBook.i("Band refused ${kind.name.lowercase()}")
                         waiting.remove(kind)?.cancel()
                         refused.update { it + kind }
                         support.record(BandSupport.setting(kind), offered = false)
                     }
                 }
             }
+            // Changed on the band (2/42). Only kept once the band has answered the read: the push alone doesn't show the setting.
+            is Incoming.WearingMode -> if (SettingKind.WEAR_MODE in _values.value) {
+                _values.update { it + (SettingKind.WEAR_MODE to WearMode(event.mode).toRaw()) }
+            }
             else -> Unit
         }
     }
 
-    private companion object {
-        const val READ_TIMEOUT_MS = 5_000L
-        const val READ_SPACING_MS = 400L
-        const val MAX_ATTEMPTS = 2
-        const val PROBE_SPACING_MS = 12_000L
+    companion object {
+        private const val READ_TIMEOUT_MS = 5_000L
+        private const val READ_SPACING_MS = 400L
+        private const val MAX_ATTEMPTS = 2
+        private const val PROBE_SPACING_MS = 12_000L
+        private const val CONNECT_READS_WAIT_MS = 30_000L
+
+        /**
+         * Settings whose read has not been tried on a test band yet. They are never read
+         * automatically on a band that hasn't answered them; the first read waits for the user
+         * to open their page, and every step is logged.
+         */
+        val ASK_FIRST: Set<SettingKind> = setOf(SettingKind.WEAR_MODE, SettingKind.VITALITY_REMINDER, SettingKind.SCREEN_ON_NOTIFICATIONS)
     }
 
     private fun readable(kind: SettingKind, raw: ByteArray): Boolean = runCatching {
@@ -232,6 +303,9 @@ class BandSettingsSync(
             SettingKind.APP_MENU -> BandMenu.read(raw)
             SettingKind.WORKOUT_LIST -> WorkoutList.read(raw)
             SettingKind.NIGHT_MODE -> NightModeSettings.read(raw)
+            SettingKind.WEAR_MODE -> checkNotNull(WearMode.read(raw))
+            SettingKind.VITALITY_REMINDER -> VitalityReminders.read(raw)
+            SettingKind.SCREEN_ON_NOTIFICATIONS -> ScreenOnForNotifications.read(raw)
         }
     }.isSuccess
 

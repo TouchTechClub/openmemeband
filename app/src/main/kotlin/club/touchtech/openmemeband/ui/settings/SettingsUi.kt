@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -297,6 +298,17 @@ internal fun rememberBandSetting(kind: SettingKind, features: FeaturesViewModel)
         else -> BandValueState.READY
     }
     return state to raw.takeIf { state == BandValueState.READY }
+}
+
+/**
+ * Marks a page that shows [kinds]: while it's open and the band is connected, settings this band
+ * hasn't answered yet get their first read (`BandSettingsSync.askOnOpen`). Never at connect.
+ */
+@Composable
+internal fun AskOnOpen(features: FeaturesViewModel, vararg kinds: SettingKind) {
+    val link by LocalContext.current.bandManager.link.collectAsStateWithLifecycle()
+    val connected = link is LinkState.Connected
+    LaunchedEffect(connected) { if (connected) features.pageOpened(*kinds) }
 }
 
 /** The subtitle a Settings row shows while its band value isn't there. */

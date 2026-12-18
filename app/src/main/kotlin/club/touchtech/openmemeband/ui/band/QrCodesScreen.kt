@@ -97,7 +97,10 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
     val found by vm.found.collectAsStateWithLifecycle()
     val reading by vm.reading.collectAsStateWithLifecycle()
     val apps by files.apps.collectAsStateWithLifecycle()
-    val bundled by files.bundledQr.collectAsStateWithLifecycle()
+    val shippedQr by files.bundledQr.collectAsStateWithLifecycle()
+    val appsUnavailable by files.bandAppsUnavailable.collectAsStateWithLifecycle()
+    // Nothing to install or update on a band that can't take band apps.
+    val bundled = shippedQr.takeUnless { appsUnavailable }
     val job by files.job.collectAsStateWithLifecycle()
     val jobFrom by files.jobFrom.collectAsStateWithLifecycle()
     val fileName by files.fileName.collectAsStateWithLifecycle()
@@ -140,7 +143,7 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
     Box(Modifier.fillMaxSize()) {
         PushedScreen(title = stringResource(R.string.qrc_title), onBack = { navigator.back() }, subtitle = subtitle, state = list) {
             if (job != FileJob.Idle && jobFrom == Route.QrCodes) item(key = "job") { JobCard(job, fileName, files::clearResult) }
-            if (apps != null && app == null) item(key = "install") { InstallCard(bundled, busy = working) { files.installBundled(bundled, Route.QrCodes) } }
+            if (apps != null && app == null) item(key = "install") { InstallCard(bundled, appsUnavailable, busy = working) { files.installBundled(bundled, Route.QrCodes) } }
             if (reading) item(key = "reading") { ReadingRow() }
             if (codes.isEmpty()) {
                 item(key = "empty") { EmptyCard() }
@@ -272,7 +275,7 @@ private fun CodeThumb(code: BandCode?, size: Dp) {
 }
 
 @Composable
-private fun InstallCard(bundled: BundledApp?, busy: Boolean, onInstall: () -> Unit) {
+private fun InstallCard(bundled: BundledApp?, unavailable: Boolean, busy: Boolean, onInstall: () -> Unit) {
     val c = Omb.colors
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(c.mintContainer).padding(20.dp),
@@ -282,7 +285,13 @@ private fun InstallCard(bundled: BundledApp?, busy: Boolean, onInstall: () -> Un
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.qrc_install_title), style = Omb.text.cardTitle, color = c.onMintContainer)
             Text(
-                stringResource(if (bundled != null) R.string.qrc_install_body else R.string.qrc_install_missing),
+                stringResource(
+                    when {
+                        unavailable -> R.string.band_apps_unavailable_body
+                        bundled != null -> R.string.qrc_install_body
+                        else -> R.string.qrc_install_missing
+                    },
+                ),
                 style = Omb.text.rowSub,
                 color = c.onMintContainer,
             )

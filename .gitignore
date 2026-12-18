@@ -25,3 +25,6 @@ captures/
 docs/testing/
 docs/research/
 tools/re/
+
+# Kotlin build session data
+.kotlin/

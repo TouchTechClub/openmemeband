@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Make it yours</string>
+    <string name="miy_optional">Optional</string>
+    <string name="miy_dismiss">Dismiss</string>
+    <string name="miy_sub">Turn on what you want, now or later in Settings.</string>
+    <string name="miy_hc_sub">Export steps, sleep, heart rate and workouts</string>
+    <string name="miy_hc_done">Exporting · %1$d of %2$d kinds allowed</string>
+    <string name="miy_alerts_title">Call &amp; message alerts</string>
+    <string name="miy_alerts_sub">Mirror notifications and incoming calls on your band</string>
+    <string name="miy_alerts_some">%1$d of %2$d permissions allowed</string>
+    <string name="miy_companion_done">Active · reconnects when nearby</string>
+    <string name="miy_profile_title">Profile &amp; goals</string>
+    <string name="miy_profile_sub">Height, weight and daily band goals</string>
+    <string name="miy_done">Done</string>
+</resources>

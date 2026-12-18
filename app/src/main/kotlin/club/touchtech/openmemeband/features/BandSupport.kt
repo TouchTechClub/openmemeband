@@ -3,13 +3,21 @@ package club.touchtech.openmemeband.features
 import android.content.Context
 import androidx.core.content.edit
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.devices.DeviceProfile
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
+import club.touchtech.openmemeband.protocol.devices.FeatureKeys
+import club.touchtech.openmemeband.protocol.features.BandCapabilities
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -19,32 +27,84 @@ import kotlinx.coroutines.launch
  * silent without ever having answered. Silence never undoes an earlier answer: a busy band can stay
  * quiet for a while after login. Every connection still asks once, so a band that answers later
  * shows the feature from then on.
+ *
+ * Alarms, world clocks, tasks and band apps work the other way round: they show unless the band
+ * answered their list read with "not supported" (see `Incoming.listAnswer`); silence leaves them shown.
+ *
+ * The login capability word can rule a feature out too: a clear bit means the band doesn't have
+ * it ([BandCapabilities.rulesOut]). A set bit proves nothing (the words over-report), so the band
+ * still has to answer. With no word known, nothing is ruled out this way.
  */
-class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?>, model: Flow<String?>) {
+class BandSupport(
+    context: Context,
+    scope: CoroutineScope,
+    address: Flow<String?>,
+    model: Flow<String?>,
+    name: Flow<String?>,
+    capabilities: Flow<BandCapabilities?>,
+) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _known = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
     @Volatile private var band: String? = null
 
-    @Volatile private var bandModel: String? = null
+    /** What the saved band's device profile never offers (empty when it isn't known). */
+    @Volatile private var profileNever: Set<String> = emptySet()
 
-    /** Features this band's model never offers: hidden, and never asked for. */
-    fun never(key: String): Boolean = neverFor(bandModel).contains(key)
+    /** What the saved band's last capability words rule out (empty until it sends them). */
+    @Volatile private var ruledOut: Set<String> = emptySet()
+
+    /** The capability words from the saved band's last login in this process, for the feature status. */
+    @Volatile private var words: BandCapabilities? = null
+
+    /**
+     * Features this band's model never offers, or its capability word rules out: hidden, and
+     * never asked for.
+     */
+    fun never(key: String): Boolean = key in profileNever || key in ruledOut
 
     /** Feature key → true (offered) or false (refused) for the saved band; missing means never answered. */
     val known: StateFlow<Map<String, Boolean>> = _known.asStateFlow()
 
+    /**
+     * The saved band's device profile: by the model code it reported, else by its Bluetooth name.
+     * Null for a device that doesn't look like a Xiaomi wearable at all.
+     */
+    val profile: StateFlow<DeviceProfile?> = combine(model, name) { m, n -> DeviceRegistry.identify(m, n) }
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /**
+     * Band apps (.rpk) can't be used on the saved band: its model is known to fail installs, or the
+     * band said it has no quick apps. Unknown stays false, so the install offers show as before.
+     */
+    val bandAppsUnavailable: StateFlow<Boolean> = combine(profile, _known) { p, k -> p?.bandAppsFail == true || k[BAND_APPS] == false }
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
     init {
         scope.launch {
-            model.distinctUntilChanged().collect { m ->
-                bandModel = m
-                _known.value = _known.value + neverFor(m).associateWith { false }
+            profile.collect { p ->
+                profileNever = p?.neverOffers.orEmpty()
+                _known.value = _known.value + profileNever.associateWith { false }
             }
         }
         scope.launch {
             address.distinctUntilChanged().collect { a ->
                 band = a
-                _known.value = (if (a == null) emptyMap() else load(a)) + neverFor(bandModel).associateWith { false }
+                ruledOut = emptySet()
+                words = null
+                _known.value = (if (a == null) emptyMap() else load(a)) + profileNever.associateWith { false }
+            }
+        }
+        scope.launch {
+            // Only a word from a login counts; null (connecting, or none sent) changes nothing.
+            capabilities.distinctUntilChanged().filterNotNull().collect { caps ->
+                val out = caps.rulesOut()
+                ruledOut = out
+                words = caps
+                out.forEach { key ->
+                    if (_known.value[key] != false) LogBook.i("Capability words $caps have no bit for $key; hidden without asking")
+                    store(key, offered = false)
+                }
             }
         }
     }
@@ -52,6 +112,10 @@ class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?
     /** Stores what the band just said about [key]. Logs the feature and the answer only. */
     fun record(key: String, offered: Boolean) {
         if (never(key)) return
+        store(key, offered)
+    }
+
+    private fun store(key: String, offered: Boolean) {
         val a = band ?: return
         if (_known.value[key] == offered) return
         _known.value = _known.value + (key to offered)
@@ -67,35 +131,23 @@ class BandSupport(context: Context, scope: CoroutineScope, address: Flow<String?
     private fun prefix(a: String) = "${a.uppercase()}|"
 
     fun report(): List<String> = listOf(
+        "Device profile: " + (profile.value?.let { "${it.id} (${it.tier.name.lowercase()})" } ?: "not a known Xiaomi wearable") +
+            "; band apps ${if (bandAppsUnavailable.value) "unavailable" else "offered"}" +
+            "; capability words: ${words ?: "not sent yet"}" +
+            "; they rule out: ${ruledOut.sorted().joinToString().ifEmpty { "nothing" }}",
         "Remembered for this band: " + _known.value.entries.sortedBy { it.key }
             .joinToString { "${it.key} ${if (it.value) "yes" else "no"}" }.ifEmpty { "nothing yet" },
     )
 
     companion object {
         private const val PREFS = "band_support"
-        const val SOS = "sos"
-        const val CAMERA_REMOTE = "camera_remote"
+        const val SOS = FeatureKeys.SOS
+        const val CAMERA_REMOTE = FeatureKeys.CAMERA_REMOTE
+        const val ALARMS = FeatureKeys.ALARMS
+        const val WORLD_CLOCKS = FeatureKeys.WORLD_CLOCKS
+        const val TASKS = FeatureKeys.TASKS
+        const val BAND_APPS = FeatureKeys.BAND_APPS
 
-        fun setting(kind: SettingKind): String = "setting_" + kind.name.lowercase()
-
-        /**
-         * Per model, what the band refuses or never answers (Band 10, fw 3.2.7, tested 2026-11-28):
-         * always-on display is refused, raise to wake and sleep mode go unanswered, and there's no
-         * SOS or camera remote. Set AOD on the band itself.
-         */
-        private val NEVER: Map<String, Set<String>> = mapOf(
-            "M2459" to setOf(
-                setting(SettingKind.ALWAYS_ON_DISPLAY),
-                setting(SettingKind.RAISE_TO_WAKE),
-                setting(SettingKind.SLEEP_MODE),
-                SOS,
-                CAMERA_REMOTE,
-            ),
-        )
-
-        fun neverFor(model: String?): Set<String> {
-            val m = model?.trim().orEmpty()
-            return NEVER.entries.firstOrNull { m.startsWith(it.key) }?.value.orEmpty()
-        }
+        fun setting(kind: SettingKind): String = FeatureKeys.setting(kind)
     }
 }

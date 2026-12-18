@@ -1,8 +1,8 @@
 # OpenMemeBand
 
-An open-source Android companion app for the **Xiaomi Smart Band 10**. It talks to the band directly over Bluetooth and keeps your data on your phone.
+An open-source Android companion app for Xiaomi bands, built on the **Xiaomi Smart Band 10**. It talks to the band directly over Bluetooth and keeps your data on your phone.
 
-> Status: alpha. Built and tested against one Band 10; expect rough edges. Other bands are not supported yet ([help add one](CONTRIBUTING.md#new-device-support)).
+> Status: alpha. Built and tested against one Band 10; expect rough edges. Users report that it mostly works on several other Xiaomi bands, but we haven't tested those ourselves (see [Supported devices](#supported-devices)).
 
 OpenMemeBand is an independent project. It is not made by, endorsed by or affiliated with Xiaomi.
 
@@ -25,6 +25,32 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 - **Health**: activity, heart rate, sleep and workouts synced from the band, with trends such as training load, HRV and a daily readiness score.
 - **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, analytics or ads. Only two things go online: weather, which sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com), and the update check, which downloads the latest release's details and APK from GitHub (once a day while the app is open; it can be turned off).
 - **Band apps**: Navigate (turn-by-turn directions on the band) and QR codes, installed from the app.
+
+## Supported devices
+
+| Device | Tier | Notes |
+|---|---|---|
+| Xiaomi Smart Band 10 | Tested | The band the app is built and tested on |
+| Xiaomi Smart Band 9 | Community-tested | |
+| Xiaomi Smart Band 10 Pro | Community-tested | |
+| Xiaomi Smart Band 11 | Community-tested | |
+| Redmi Watch 5 Lite | Community-tested | Installing band apps (Navigate, QR codes) fails |
+| Xiaomi Smart Band 8 Pro, 9 Pro | Untested | Likely to work |
+| Redmi Watch 4, 5, 5 Active, 6, 6 Active, 6 Lite, Move | Untested | Likely to work |
+| Xiaomi Watch S1 Pro, S3, S4, S4 41mm, S5 41mm, S5 46mm | Untested | Likely to work |
+| Redmi Watch 3, 3 Active; Xiaomi Watch S1, S1 Active | Untested | May use an older connection protocol, which the app can't speak yet |
+| Other Xiaomi wearables | Untested | Can be set up, with a warning that it's untested |
+| Xiaomi Smart Band 7 Pro, 8, 8 Active, 9 Active, 11 Active; Mi Smart Band 4C; Redmi Smart Band 2, Redmi Smart Band Pro; Redmi Watch 2, 2 Lite; POCO Watch; Mi Watch (Color Sport), Mi Watch Lite | Not supported yet | They only connect over Bluetooth LE; the app connects over classic Bluetooth |
+| Xiaomi Watch 5 | Not supported yet | It pairs with a code and no Xiaomi account, which the app can't do yet |
+| Xiaomi Watch 2, 2 Pro | Not supported | Wear OS watches pair and connect in a different way |
+| Mi Band 7 and older | Not supported | A different connection protocol |
+
+- **Tested**: we have seen every feature the app shows work on this device.
+- **Community-tested**: users told us the core features work. We haven't checked, and some features may be missing or behave differently.
+- **Untested**: nobody has reported on it yet. The devices named above connect the same way as the Band 10, so they're likely to work.
+- **Not supported (yet)**: the app can't connect to it. For the Bluetooth LE, Wear OS and Xiaomi Watch 5 devices above, setup says so instead of trying.
+
+Features a device doesn't offer are hidden for it. To report how your device works, or to help move it up a tier, see [New device support](CONTRIBUTING.md#new-device-support). The app makes a device report you can paste into the issue: Settings → Diagnostics & developer → **Device report**.
 
 ## Install
 
@@ -81,4 +107,4 @@ OpenMemeBand is free and open source. If you find it useful and want to support 
 
 ## Licence
 
-[MIT](LICENSE). Fonts are under the SIL Open Font License ([licence](docs/licenses/fonts-OFL.txt)), the app's icons are Material Symbols by Google under the Apache License 2.0 ([licence](docs/licenses/material-symbols-Apache-2.0.txt)), and world clock city data comes partly from [GeoNames](https://www.geonames.org/) under CC BY 4.0 ([notice](docs/licenses/geonames-CC-BY-4.0.txt)). Xiaomi, Mi and Smart Band are trademarks of their owners and are used here only to say which device the app works with.
+[MIT](LICENSE). Fonts are under the SIL Open Font License ([licence](docs/licenses/fonts-OFL.txt)), the app's icons are Material Symbols by Google under the Apache License 2.0 ([licence](docs/licenses/material-symbols-Apache-2.0.txt)), and world clock city data comes partly from [GeoNames](https://www.geonames.org/) under CC BY 4.0 ([notice](docs/licenses/geonames-CC-BY-4.0.txt)). Xiaomi, Mi and Smart Band are trademarks of their owners and are used here only to say which devices the app works with.

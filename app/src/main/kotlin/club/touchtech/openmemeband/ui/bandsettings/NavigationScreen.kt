@@ -80,6 +80,7 @@ fun NavigationScreen() {
     val status by viewModel.navigation.collectAsStateWithLifecycle()
     val apps by viewModel.bandApps.collectAsStateWithLifecycle()
     val bundled by files.bundledNav.collectAsStateWithLifecycle()
+    val appsUnavailable by files.bandAppsUnavailable.collectAsStateWithLifecycle()
     val job by files.job.collectAsStateWithLifecycle()
     val jobFrom by files.jobFrom.collectAsStateWithLifecycle()
     val fileName by files.fileName.collectAsStateWithLifecycle()
@@ -102,7 +103,8 @@ fun NavigationScreen() {
         status.active && link is LinkState.Connected -> NavState.ACTIVE
         else -> NavState.READY
     }
-    val shipped = bundled
+    // Nothing to install or update on a band that can't take band apps.
+    val shipped = bundled.takeUnless { appsUnavailable }
     val version = app?.versionCode
     val subtitle = when {
         !installed -> stringResource(R.string.bandsettings_nav_app_sub_missing)
@@ -119,6 +121,7 @@ fun NavigationScreen() {
                 state = state,
                 autoOpen = s.navAutoOpen,
                 canInstall = shipped != null,
+                appsUnavailable = appsUnavailable,
                 busy = working,
                 onFix = {
                     when (state) {
@@ -226,7 +229,7 @@ private fun AppGroup(app: BandApp, bundled: BundledApp?, enabled: Boolean, onUpd
 }
 
 @Composable
-private fun PreviewCard(state: NavState, autoOpen: Boolean, canInstall: Boolean, busy: Boolean, onFix: () -> Unit) {
+private fun PreviewCard(state: NavState, autoOpen: Boolean, canInstall: Boolean, appsUnavailable: Boolean, busy: Boolean, onFix: () -> Unit) {
     val c = Omb.colors
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(c.mintContainer).padding(20.dp),
@@ -263,7 +266,11 @@ private fun PreviewCard(state: NavState, autoOpen: Boolean, canInstall: Boolean,
                         NavState.READY -> if (autoOpen) R.string.bandsettings_nav_body_ready else R.string.bandsettings_nav_body_manual
                         NavState.ACTIVE -> R.string.bandsettings_nav_body_active
                         NavState.OFF -> R.string.bandsettings_nav_body_off
-                        NavState.MISSING -> if (canInstall) R.string.bandsettings_nav_body_missing else R.string.bandsettings_nav_body_missing_no_file
+                        NavState.MISSING -> when {
+                            appsUnavailable -> R.string.band_apps_unavailable_body
+                            canInstall -> R.string.bandsettings_nav_body_missing
+                            else -> R.string.bandsettings_nav_body_missing_no_file
+                        }
                         NavState.NO_ACCESS -> R.string.bandsettings_nav_body_no_access
                     },
                 ),

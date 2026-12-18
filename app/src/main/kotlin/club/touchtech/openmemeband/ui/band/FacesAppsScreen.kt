@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.ui.band
 
 import android.os.SystemClock
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
@@ -40,6 +41,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -58,15 +60,20 @@ import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.QrCodes
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.BandApp
+import club.touchtech.openmemeband.protocol.features.StorageSpace
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.IconTile
+import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.ListRow
+import club.touchtech.openmemeband.ui.components.OmbDialog
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.StatusBanner
+import club.touchtech.openmemeband.ui.components.Tone
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
@@ -84,8 +91,11 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val fileName by vm.fileName.collectAsStateWithLifecycle()
     val bundledNav by vm.bundledNav.collectAsStateWithLifecycle()
     val bundledQr by vm.bundledQr.collectAsStateWithLifecycle()
+    val appsUnavailable by vm.bandAppsUnavailable.collectAsStateWithLifecycle()
     val previews by vm.facePreviews.collectAsStateWithLifecycle()
     val appIcons by vm.appIcons.collectAsStateWithLifecycle()
+    val storage by vm.storage.collectAsStateWithLifecycle()
+    val roomHint by vm.roomHint.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
     val seen by androidx.compose.ui.platform.LocalContext.current.lastSeen.value.collectAsStateWithLifecycle()
     val lastBattery = (link as? club.touchtech.openmemeband.data.LinkState.Connected)?.battery?.levelPercent ?: seen.battery
@@ -107,6 +117,27 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         scope.launch { list.animateScrollToItem(0) }
     }
     CollectBandMessages(vm.messages)
+
+    // Once per visit (not again on rotation): check the list against the band's faces. Before the
+    // lists are in, the ones read at connect are on their way and there's nothing to check.
+    var checkedFaces by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!checkedFaces) {
+            checkedFaces = true
+            vm.onOpen()
+        }
+    }
+    // The room left: read once per visit and connection, once the lists are in.
+    val ready = phase == ListPhase.READY
+    var storageAsked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(ready) {
+        if (!ready) {
+            storageAsked = false
+        } else if (!storageAsked) {
+            storageAsked = true
+            vm.refreshStorage()
+        }
+    }
 
     val pickFace = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.installFace(it, Route.FacesApps) } }
     val pickApp = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.installApp(it, Route.FacesApps) } }
@@ -138,6 +169,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                 face,
                                 index = i,
                                 preview = previews[face.id],
+                                aspect = faceAspect(seen.model),
                                 enabled = !working,
                                 reserveDelete = anyRemovable,
                                 onUse = { vm.setFace(face, Route.FacesApps) },
@@ -160,7 +192,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                         row {
                             if (app.packageName == MapsNavigation.NAV_APP) {
                                 OurAppRow(
-                                    app, bundledNav, appIcons[app.packageName], R.drawable.ic_navigation,
+                                    app, bundledNav.takeUnless { appsUnavailable }, appIcons[app.packageName], R.drawable.ic_navigation,
                                     name = stringResource(R.string.band_nav_app_name),
                                     sub = stringResource(R.string.band_nav_app_settings),
                                     enabled = !working,
@@ -169,7 +201,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                 )
                             } else if (app.packageName == QrCodes.APP) {
                                 OurAppRow(
-                                    app, bundledQr, appIcons[app.packageName], R.drawable.ic_qr_code,
+                                    app, bundledQr.takeUnless { appsUnavailable }, appIcons[app.packageName], R.drawable.ic_qr_code,
                                     name = stringResource(R.string.qrc_title),
                                     sub = stringResource(R.string.qrc_app_open),
                                     enabled = !working,
@@ -184,8 +216,20 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 }
             }
         }
-        val suggestNav = bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP }
-        val suggestQr = bundledQr != null && a.none { it.packageName == QrCodes.APP }
+        val suggestNav = !appsUnavailable && bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP }
+        val suggestQr = !appsUnavailable && bundledQr != null && a.none { it.packageName == QrCodes.APP }
+        if (appsUnavailable) {
+            item(key = "apps-unavailable") {
+                StatusBanner(
+                    Tone.INFO,
+                    Indicator.DASHED,
+                    stringResource(R.string.band_apps_unavailable_title),
+                    stringResource(R.string.band_apps_unavailable_body),
+                    null,
+                    {},
+                )
+            }
+        }
         if (suggestNav || suggestQr) {
             item(key = "suggested-head") { SectionTitle(stringResource(R.string.band_suggested)) }
             item(key = "suggested") {
@@ -215,18 +259,21 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                     enabled = !working,
                     icon = R.drawable.ic_upload_file,
                 )
-                PillButton(
-                    stringResource(R.string.band_install_app),
-                    { pickApp.launch(arrayOf("*/*")) },
-                    Modifier.weight(1f),
-                    style = PillStyle.OUTLINED,
-                    large = true,
-                    enabled = !working,
-                    icon = R.drawable.ic_upload_file,
-                    content = Omb.colors.primary,
-                )
+                if (!appsUnavailable) {
+                    PillButton(
+                        stringResource(R.string.band_install_app),
+                        { pickApp.launch(arrayOf("*/*")) },
+                        Modifier.weight(1f),
+                        style = PillStyle.OUTLINED,
+                        large = true,
+                        enabled = !working,
+                        icon = R.drawable.ic_upload_file,
+                        content = Omb.colors.primary,
+                    )
+                }
             }
         }
+        storage?.let { space -> item(key = "storage") { StorageLine(space) } }
         // Only when the band is low: big files need it above about 20 %.
         if ((lastBattery ?: 100) < 30) item(key = "battery") {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
@@ -247,6 +294,9 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             onDismiss = { confirmFace = null },
         )
     }
+    roomHint?.let { hint ->
+        RoomHintDialog(hint, onInstall = { vm.installAnyway(Route.FacesApps) }, onDismiss = vm::dismissRoomHint)
+    }
     confirmApp?.let { app ->
         ConfirmDialog(
             question = stringResource(R.string.fa_remove_app_q, app.name.ifBlank { app.packageName }),
@@ -256,6 +306,44 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 confirmApp = null
             },
             onDismiss = { confirmApp = null },
+        )
+    }
+}
+
+/** "1.2 MB free of 8 MB on the band", under the install buttons; shown only once the band has said. */
+@Composable
+private fun StorageLine(space: StorageSpace) {
+    val context = LocalContext.current
+    val free = Formatter.formatShortFileSize(context, space.free)
+    val total = Formatter.formatShortFileSize(context, space.total)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
+        Icon(painterResource(R.drawable.ic_sd_storage), null, Modifier.size(16.dp), tint = Omb.colors.textSecondary)
+        Text(
+            stringResource(R.string.band_storage_free, free, total),
+            style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight),
+            color = Omb.colors.textSecondary,
+        )
+    }
+}
+
+/**
+ * The picked file looks bigger than the room the band says it has left. Same advice as when the
+ * band refuses for lack of room, plus the sizes; the band has the last word, so it can go ahead.
+ */
+@Composable
+private fun RoomHintDialog(hint: RoomHint, onInstall: () -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    OmbDialog(
+        onDismiss = onDismiss,
+        title = { Text(stringResource(R.string.band_room_title)) },
+        confirmButton = { PillButton(stringResource(R.string.band_install_anyway), onInstall, style = PillStyle.TEXT, content = Omb.colors.primary) },
+        dismissButton = { PillButton(stringResource(R.string.cancel), onDismiss, style = PillStyle.TEXT) },
+    ) {
+        Text(stringResource(if (hint.app) R.string.band_app_no_space else R.string.band_face_no_space), style = Omb.text.body, color = Omb.colors.text)
+        Text(
+            stringResource(R.string.band_room_sizes, Formatter.formatShortFileSize(context, hint.size), Formatter.formatShortFileSize(context, hint.free)),
+            style = Omb.text.body,
+            color = Omb.colors.textSecondary,
         )
     }
 }
@@ -373,6 +461,7 @@ private fun FaceRow(
     face: WatchFace,
     index: Int,
     preview: Picture?,
+    aspect: Float,
     enabled: Boolean,
     reserveDelete: Boolean,
     onUse: () -> Unit,
@@ -392,6 +481,7 @@ private fun FaceRow(
             current = face.current,
             swatch = swatch,
             contentDescription = stringResource(R.string.band_preview_of, name),
+            aspect = aspect,
         )
         Column(Modifier.weight(1f)) {
             Text(name, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)

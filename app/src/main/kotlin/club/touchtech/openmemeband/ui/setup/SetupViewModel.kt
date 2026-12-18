@@ -12,12 +12,18 @@ import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.data.RawCommand
 import club.touchtech.openmemeband.data.SavedBand
+import club.touchtech.openmemeband.features
+import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.auth.AuthKey
+import club.touchtech.openmemeband.protocol.devices.DeviceProfile
+import club.touchtech.openmemeband.protocol.devices.SupportTier
 import club.touchtech.openmemeband.protocol.keyimport.FoundKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -84,6 +90,17 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SetupUiState())
 
+    /**
+     * The saved band's device profile: from the model code it reported once connected, else from
+     * its Bluetooth name, so the tier can change after the first connection.
+     */
+    val profile: StateFlow<DeviceProfile?> = application.features.support.profile
+
+    /** The band's refusal of the connection protocol, when this run of the app saw one. */
+    val refusal: StateFlow<ProtocolRefusal?> = manager.connection.unsupportedTransport
+        .map { seen -> seen?.let { ProtocolRefusal(it.version) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /** Turns the background connection on. Caller must hold BLUETOOTH_CONNECT (checked in the UI). */
     fun connect() = manager.setKeepConnected(true)
 
@@ -103,7 +120,9 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val status = try {
                 val found = LogImport.findKeys(getApplication(), uri)
-                val bands = found.filter { it.isMiBand10 }
+                // A tested band wins; with none, a band reported to work.
+                val bands = found.filter { it.profile?.tier == SupportTier.TESTED }
+                    .ifEmpty { found.filter { it.profile?.isRecognised == true } }
                 when {
                     found.isEmpty() -> ImportStatus.NothingFound
                     bands.size == 1 -> fill(bands.single())
@@ -146,6 +165,9 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
 
     fun chooseBand(device: PairedDevice) {
         viewModelScope.launch {
+            // What was last seen (model, firmware, battery) belongs to the band being replaced.
+            val old = repository.settings.first().band?.address
+            if (old != null && !device.address.equals(old, ignoreCase = true)) getApplication<Application>().lastSeen.forget()
             repository.saveBand(SavedBand(device.address, device.name))
             closePicker()
         }

@@ -21,5 +21,6 @@ fun SettingsSubScreen(page: SettingsPage) {
         SettingsPage.SYNCED_DATA -> SyncedDataPage()
         SettingsPage.IMPORT_MI_FITNESS -> ImportMiFitnessPage()
         SettingsPage.INSPECTOR -> InspectorPage()
+        SettingsPage.DEVICE_REPORT -> DeviceReportPage()
     }
 }

@@ -1,14 +1,14 @@
 <template>
   <!-- Halo palette, like Navigate. One page: the list, no codes yet, or one code. -->
-  <div class="page">
-    <scroll if="{{ state === 'list' }}" class="listPage" scroll-y="true">
+  <div class="page" style="height: {{ pageH }}px;">
+    <scroll if="{{ state === 'list' }}" class="listPage" scroll-y="true" style="height: {{ pageH }}px;">
       <text class="label">QR CODES</text>
       <div for="{{ (n, row) in rows }}" class="row" onclick="openAt(n)">
         <text class="rowText">{{ row.n }}</text>
       </div>
     </scroll>
 
-    <div if="{{ state === 'empty' }}" class="column">
+    <div if="{{ state === 'empty' }}" class="column" style="height: {{ pageH }}px;">
       <image class="emptyIcon" src="/common/logo.png"></image>
       <text class="statusTitle">No codes yet</text>
       <text class="statusDetail">Add them in OpenMemeBand on your phone</text>
@@ -174,6 +174,7 @@
 
 <script>
 import { createLink } from '../../../../shared/link.js'
+import { DESIGN_W, DESIGN_H, readPageHeight } from '../../../../shared/screen.js'
 
 // Each module on its own: a missing one must not take the page down.
 let interconnect = null
@@ -182,11 +183,17 @@ let storage = null
 try { interconnect = require('@system.interconnect') } catch (e) {}
 try { brightness = require('@system.brightness') } catch (e) {}
 try { storage = require('@system.storage') } catch (e) {}
+let device = null
+try { device = require('@system.device') } catch (e) {}
 
 // Codes are drawn with plain blocks: loading a picture sent from the phone froze the band
 // (Navigate 0.1.0, bandapp/README.md).
-const SCREEN_W = 212
-const SCREEN_H = 520
+// Layout px: the framework scales px by the screen's width / designWidth (212), so the page is
+// always 212 px wide and the panels below take the same share of any band's width. Its height
+// is DESIGN_H (520) on a Band 10 and more on a taller capsule (bandapp/shared/screen.js); codes
+// are centred in it.
+const SCREEN_W = DESIGN_W
+let screenH = DESIGN_H
 const MAX_CODES = 30
 const MAX_MODULES = 400
 
@@ -200,7 +207,7 @@ const M_NAME_H = 52 // two lines
 // zone above and below (up to 10 modules, at least 16 px).
 const B_PANEL_W = 196
 const B_BAR_W = 180
-const B_MAX_H = 320
+const B_MAX_H = 320 // on a Band 10; a taller page gives the bars its extra height
 const B_QUIET_MIN = 16
 const B_QUIET_MODULES = 10
 const B_NAME_GAP = 8
@@ -234,6 +241,7 @@ let mem = {} // id -> code, for codes storage couldn't keep
 let cache = {}
 let preloading = false
 let current = null // the code showing
+let shown = null // the code drawn for it, if it has been
 let needIds = []
 let needTries = 0
 let needTimer = null
@@ -350,7 +358,7 @@ function layoutFor(code) {
     const s = Math.max(1, Math.min(Math.floor(M_PANEL / code.w), Math.floor(M_MAX_H / code.h)))
     const pw = s * code.w
     const ph = s * code.h
-    const top = Math.max(B_MIN_TOP, Math.round((SCREEN_H - (ph + M_NAME_GAP + M_NAME_H + BACK_GAP + BACK_H)) / 2))
+    const top = Math.max(B_MIN_TOP, Math.round((screenH - (ph + M_NAME_GAP + M_NAME_H + BACK_GAP + BACK_H)) / 2))
     return {
       panel: { l: Math.round((SCREEN_W - pw) / 2), t: top, w: pw, h: ph, r: Math.min(14, 4 * s) },
       rects: rects.map((r) => ({ l: r.x * s, t: r.y * s, w: r.w * s, h: r.h * s })),
@@ -361,14 +369,15 @@ function layoutFor(code) {
     }
   }
   // Already rotated by the phone: rows are bars, top to bottom.
+  const maxH = B_MAX_H + screenH - DESIGN_H
   const sx = Math.max(1, Math.floor(B_BAR_W / code.w))
-  const sy = Math.max(1, Math.floor((B_MAX_H - 2 * B_QUIET_MIN) / code.h))
-  const quiet = Math.max(0, Math.min(B_QUIET_MODULES * sy, Math.floor((B_MAX_H - sy * code.h) / 2)))
+  const sy = Math.max(1, Math.floor((maxH - 2 * B_QUIET_MIN) / code.h))
+  const quiet = Math.max(0, Math.min(B_QUIET_MODULES * sy, Math.floor((maxH - sy * code.h) / 2)))
   const ph = sy * code.h + 2 * quiet
   const ox = Math.floor((B_PANEL_W - sx * code.w) / 2)
   const text = B_NAME_H + (code.x ? B_X_H : 0)
   const block = ph + B_NAME_GAP + text + BACK_GAP + BACK_H
-  const top = Math.max(B_MIN_TOP, Math.round((SCREEN_H - block) / 2))
+  const top = Math.max(B_MIN_TOP, Math.round((screenH - block) / 2))
   return {
     panel: { l: Math.round((SCREEN_W - B_PANEL_W) / 2), t: top, w: B_PANEL_W, h: ph, r: 12 },
     rects: rects.map((r) => ({ l: ox + r.x * sx, t: quiet + r.y * sy, w: r.w * sx, h: r.h * sy })),
@@ -379,12 +388,14 @@ function layoutFor(code) {
   }
 }
 
-const WAIT_TOP = Math.round((SCREEN_H - (184 + M_NAME_GAP + M_NAME_H + BACK_GAP + BACK_H)) / 2)
-const WAIT_BACK_TOP = WAIT_TOP + 184 + M_NAME_GAP + M_NAME_H + BACK_GAP
+// Where the "Getting it from your phone…" box and the text under it go.
+const waitTop = () => Math.round((screenH - (184 + M_NAME_GAP + M_NAME_H + BACK_GAP + BACK_H)) / 2)
+const WAIT_TOP = waitTop()
 
 export default {
   private: {
     state: 'start',
+    pageH: DESIGN_H,
     rows: [],
     ready: false,
     panel: { l: 0, t: WAIT_TOP, w: 0, h: 0, r: 0 },
@@ -392,13 +403,21 @@ export default {
     nameClass: 'nameM',
     nameTop: WAIT_TOP + 184 + M_NAME_GAP,
     xTop: 0,
-    backTop: WAIT_BACK_TOP,
+    backTop: WAIT_TOP + 184 + M_NAME_GAP + M_NAME_H + BACK_GAP,
     curName: '',
     curX: '',
     waitText: ''
   },
 
   onInit() {
+    // A taller capsule than the Band 10's: lay out again for its height.
+    readPageHeight(device, (h) => {
+      screenH = h
+      this.pageH = h
+      if (this.state !== 'code') return
+      if (this.ready && shown) this.drawCode(shown)
+      else this.waitAt()
+    })
     // Show what's saved straight away, then let the phone bring it up to date. Don't wait
     // for storage for long: the link opens STORAGE_WAIT_MS in at the latest.
     let started = false
@@ -577,11 +596,9 @@ export default {
     if (pendingShow === id) pendingShow = null
     current = { id }
     this.ready = false
+    shown = null
     this.rects = []
-    this.panel = { l: 0, t: WAIT_TOP, w: 0, h: 0, r: 0 }
-    this.nameClass = 'nameM'
-    this.nameTop = WAIT_TOP + 184 + M_NAME_GAP
-    this.backTop = WAIT_BACK_TOP
+    this.waitAt()
     this.curName = e.n
     this.curX = ''
     this.waitText = ''
@@ -611,7 +628,17 @@ export default {
     })
   },
 
+  // Before a code is drawn: the waiting box, and the name and Back under it.
+  waitAt() {
+    const top = waitTop()
+    this.panel = { l: 0, t: top, w: 0, h: 0, r: 0 }
+    this.nameClass = 'nameM'
+    this.nameTop = top + 184 + M_NAME_GAP
+    this.backTop = top + 184 + M_NAME_GAP + M_NAME_H + BACK_GAP
+  },
+
   drawCode(code) {
+    shown = code
     const lay = layoutFor(code)
     this.panel = lay.panel
     this.rects = lay.rects
@@ -627,6 +654,7 @@ export default {
 
   closeCode() {
     current = null
+    shown = null
     this.lower()
     this.ready = false
     this.rects = []

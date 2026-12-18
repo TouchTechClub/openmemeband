@@ -8,6 +8,10 @@ import club.touchtech.openmemeband.protocol.wire.ProtoWriter
  * Band settings that are read with one subtype and written with another. The app keeps the raw
  * bytes the band sent and changes only the fields the user touched, so settings we don't model
  * survive. See docs/protocol/spec-weather-music-schedule.md §3.4 and §4.2.
+ *
+ * Most settings are a message at [bodyField]. A [scalar] setting is a bare number or bool there
+ * instead; its raw bytes are kept as the one-field message `{1: value}` so the typed views read
+ * and patch it like the others.
  */
 public enum class SettingKind(
     internal val type: Int,
@@ -15,6 +19,7 @@ public enum class SettingKind(
     internal val setSubtype: Int,
     internal val commandField: Int,
     internal val bodyField: Int,
+    internal val scalar: Boolean = false,
 ) {
     HEART_RATE(8, 10, 11, 10, 8),
     SPO2(8, 8, 9, 10, 7),
@@ -32,6 +37,16 @@ public enum class SettingKind(
 
     // Night mode (screen dimming): docs/protocol/spec-band-settings-extra.md §2.
     NIGHT_MODE(2, 10, 11, 4, 23),
+
+    // Where the band is worn (wrist, shoe clip, necklace): spec-band-settings-extra.md §6.
+    // The read carries System.34 asking for the wearing mode; the reply and the write are System.35.
+    WEAR_MODE(2, 14, 15, 4, 35),
+
+    // Vitality reminders (Health.14): spec-band-settings-extra.md §7.
+    VITALITY_REMINDER(8, 35, 36, 10, 14),
+
+    // Screen on for notifications (Notification.7, a bool): spec-notifications-calls-find.md §1.8.
+    SCREEN_ON_NOTIFICATIONS(7, 6, 7, 9, 7, scalar = true),
     ;
 
     public companion object {
@@ -44,15 +59,25 @@ public enum class SettingKind(
 }
 
 public object DeviceSettings {
-    /** Asks the band for the current value; it answers with the same type/subtype. */
-    public fun request(kind: SettingKind): ByteArray = ProtoWriter().uint(1, kind.type).uint(2, kind.getSubtype).toByteArray()
+    /**
+     * Asks the band for the current value; it answers with the same type/subtype. Only the wear
+     * mode read has a body: System.34 {1: 4} names the setting wanted (spec-band-settings-extra.md §6).
+     */
+    public fun request(kind: SettingKind): ByteArray {
+        val w = ProtoWriter().uint(1, kind.type).uint(2, kind.getSubtype)
+        if (kind == SettingKind.WEAR_MODE) w.message(kind.commandField, ProtoWriter().message(F_MISC_GET, ProtoWriter().uint(1, MISC_WEARING_MODE)))
+        return w.toByteArray()
+    }
 
     /** Writes the whole setting back (as read, with the user's changes patched in). */
-    public fun write(kind: SettingKind, raw: ByteArray): ByteArray = ProtoWriter()
-        .uint(1, kind.type)
-        .uint(2, kind.setSubtype)
-        .message(kind.commandField, ProtoWriter().bytes(kind.bodyField, raw))
-        .toByteArray()
+    public fun write(kind: SettingKind, raw: ByteArray): ByteArray {
+        val body = if (kind.scalar) {
+            ProtoWriter().uint(kind.bodyField, ProtoMessage.parse(raw).uint(1) ?: 0L)
+        } else {
+            ProtoWriter().bytes(kind.bodyField, raw)
+        }
+        return ProtoWriter().uint(1, kind.type).uint(2, kind.setSubtype).message(kind.commandField, body).toByteArray()
+    }
 
     /** 2/6: the band's display language, as a lowercase locale such as `en_us`. */
     public fun language(code: String): ByteArray = ProtoWriter()
@@ -89,10 +114,23 @@ public object DeviceSettings {
 
     private const val RESET_ERASE_ALL = 1
 
+    /** System.34, MiscSettingGet: which misc setting a 2/14 read asks for. */
+    private const val F_MISC_GET = 34
+
+    /** MiscSettingGet.1 value for the wearing mode. */
+    private const val MISC_WEARING_MODE = 4
+
     internal fun parse(kind: SettingKind, cmd: ProtoMessage): ByteArray? {
+        if (kind.scalar) {
+            // proto2 may leave out a false bool: a reply with the service message but no field means 0.
+            val value = cmd.message(kind.commandField)?.let { it.uint(kind.bodyField) ?: 0L } ?: return null
+            return ProtoWriter().uint(1, value).toByteArray()
+        }
         val body = cmd.message(kind.commandField)?.bytes(kind.bodyField) ?: return null
         // The lock reply can carry the PIN (field 2). Keep only the state so it never reaches memory dumps or logs.
         if (kind == SettingKind.OFF_WRIST_LOCK) return ProtoWriter().uint(1, ProtoMessage.parse(body).int(1) ?: 0).toByteArray()
+        // A misc-setting reply without the wearing mode doesn't answer the wear mode read.
+        if (kind == SettingKind.WEAR_MODE && WearMode.read(body) == null) return null
         return body
     }
 }
@@ -121,6 +159,75 @@ public data class GoalAlertSettings(val enabled: Boolean) {
 
     public companion object {
         public fun read(raw: ByteArray): GoalAlertSettings = GoalAlertSettings(ProtoMessage.parse(raw).bool(1) ?: false)
+    }
+}
+
+/**
+ * Where the band is worn: System.35 (MiscSettingSet) field 3 {1 mode}. [mode] is [WRIST], [SHOE_CLIP]
+ * or [NECKLACE]; the band may also send a value with no known meaning (3 is valid on the wire), which
+ * is shown as it is and never written back unless the user picks a mode. Read with 2/14, written with
+ * 2/15, and pushed by the band with 2/42 when it's changed there. See spec-band-settings-extra.md §6.
+ */
+public data class WearMode(val mode: Int) {
+    /**
+     * A fresh MiscSettingSet with only the wearing mode. The other fields of that message are
+     * other settings, so they're never echoed back.
+     */
+    public fun toRaw(): ByteArray = ProtoWriter().message(F_WEARING_MODE, ProtoWriter().uint(1, mode)).toByteArray()
+
+    public companion object {
+        public const val WRIST: Int = 0
+        public const val SHOE_CLIP: Int = 1
+        public const val NECKLACE: Int = 2
+
+        /** The modes in the order to offer them. */
+        public val MODES: List<Int> = listOf(WRIST, SHOE_CLIP, NECKLACE)
+
+        /**
+         * The modes to offer: [MODES], without the shoe clip on a band with the necklace capability bit
+         * ([BandCapabilities.necklaceMode]). The [current] mode is added at the end when it isn't one
+         * of them (an unknown value, or a shoe clip the band reports anyway), so it shows as selected.
+         */
+        public fun options(current: Int?, necklaceMode: Boolean): List<Int> {
+            val offered = if (necklaceMode) MODES - SHOE_CLIP else MODES
+            return if (current == null || current in offered) offered else offered + current
+        }
+
+        private const val F_WEARING_MODE = 3
+
+        /** Null when [raw] carries no wearing mode. */
+        public fun read(raw: ByteArray): WearMode? = ProtoMessage.parse(raw).message(F_WEARING_MODE)?.let { WearMode(it.int(1) ?: WRIST) }
+    }
+}
+
+/**
+ * Health.14: the band's Vitality reminders. [sevenDay] tells when the 7-day Vitality score reaches
+ * a new stage; [dailyLimit] tells when today's points have reached the most a day can add.
+ * Read with 8/35, written with 8/36. See spec-band-settings-extra.md §7.
+ */
+public data class VitalityReminders(val sevenDay: Boolean, val dailyLimit: Boolean) {
+    val anyOn: Boolean get() = sevenDay || dailyLimit
+
+    public fun applyTo(raw: ByteArray): ByteArray = ProtoPatch(raw).bool(1, sevenDay).bool(2, dailyLimit).toByteArray()
+
+    public companion object {
+        public fun read(raw: ByteArray): VitalityReminders {
+            val m = ProtoMessage.parse(raw)
+            return VitalityReminders(sevenDay = m.bool(1) ?: false, dailyLimit = m.bool(2) ?: false)
+        }
+    }
+}
+
+/**
+ * Notification.7: the band lights its screen when a notification arrives. Read with 7/6, written
+ * with 7/7. A scalar setting, so the raw bytes are `{1: value}` ([SettingKind]). See
+ * spec-notifications-calls-find.md §1.8.
+ */
+public data class ScreenOnForNotifications(val on: Boolean) {
+    public fun applyTo(raw: ByteArray): ByteArray = ProtoPatch(raw).bool(1, on).toByteArray()
+
+    public companion object {
+        public fun read(raw: ByteArray): ScreenOnForNotifications = ScreenOnForNotifications(ProtoMessage.parse(raw).bool(1) ?: false)
     }
 }
 

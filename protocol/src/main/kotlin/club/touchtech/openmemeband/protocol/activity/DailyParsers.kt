@@ -62,11 +62,15 @@ public data class DailySummary(
     val vitalitySuggestedType: Int? = null,
     /** Slot 29, probably minutes. */
     val vitalitySuggestedMin: Int? = null,
-    /** v6 slots 30–33 (spec-hrv-vo2-load.md §4.3); 30 is signed. Mapping unconfirmed. */
-    val fitnessStatus: Int? = null,
-    val fitnessLevel: Int? = null,
-    val fatigueLevel: Int? = null,
-    val trainingStress: Int? = null,
+    /**
+     * v6 slots 30–33, the band's own fitness/fatigue model (spec-hrv-vo2-load.md §4.3): training
+     * stress balance or "form" (signed: fitness minus fatigue), chronic load or fitness, acute load
+     * or fatigue, and training stress score. Not yet seen on hardware.
+     */
+    val tsb: Int? = null,
+    val ctl: Int? = null,
+    val atl: Int? = null,
+    val tss: Int? = null,
 ) {
     val standingHours: Int? get() = standingMask?.let(Integer::bitCount)
 }
@@ -131,6 +135,7 @@ public object DailyDetailsParser {
                 val b = n and 2 != 0
                 val c = n and 1 != 0
                 s = when (g) {
+                    // Bit 15 (flag A) is unused up to v4; v5, which we don't read, uses it for "in daylight".
                     0 -> {
                         abnormal = b && (raw shr 14 and 1) == 1
                         s.copy(abnormalHr = if (b) abnormal else null, steps = if (c) raw and 0x3FFF else null)
@@ -273,10 +278,10 @@ public object DailySummaryParser {
                 vitalityTotal = int(27),
                 vitalitySuggestedType = int(28),
                 vitalitySuggestedMin = int(29),
-                fitnessStatus = values.getOrNull(30)?.toInt()?.toShort()?.toInt(),
-                fitnessLevel = int(31),
-                fatigueLevel = int(32),
-                trainingStress = int(33),
+                tsb = values.getOrNull(30)?.toInt()?.toShort()?.toInt(),
+                ctl = int(31),
+                atl = int(32),
+                tss = int(33),
             ),
             notes,
             census,
