@@ -158,6 +158,14 @@ Bits that gate a setting or page:
 | `0x10000` | Always-on display | 2/65, 2/66 ([spec-display-layout.md](spec-display-layout.md) §1) | set, but 2/65 is refused |
 | `0x20000` | Tasks keep a done state | 17/14 list ([spec-sos-todo-cycle.md](spec-sos-todo-cycle.md) §2) | set |
 
+Second word (DeviceConfirm field 3):
+
+| Bit | Feature | Commands | Band 10 |
+|---|---|---|---|
+| `0x400000` | Face events: the band reports faces switched, deleted or changed on the band | 4/15 ([spec-watchfaces-apps.md](spec-watchfaces-apps.md) §1.8) | not known yet |
+
+This bit doesn't hide anything. Without it, OpenMemeBand reads the whole face list again when the faces page opens.
+
 Third word (DeviceConfirm field 4):
 
 | Bit | Feature | Commands | Band 10 |

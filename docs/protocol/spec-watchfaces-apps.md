@@ -53,7 +53,7 @@ A oneof: exactly one of these fields is set.
 | 14 | imageResult | msg `{1: i32 code, 2: str id, 3: str backgroundImage}` | 4/12. Not covered here |
 | 15 | fontResult | msg `{1: u32 code, 2: str id}` (id = the font's md5) | 4/13. Not covered here |
 | 16 | listRequest | msg `{1: u32 startIndex req}` | 4/0 request for a later page (§1.3). Not yet confirmed on hardware |
-| 17 | faceEvent | msg `{1: u32 type req, 2: str id req, 3: str nextCurrentId}` | 4/15. Not covered here |
+| 17 | faceEvent | msg `{1: u32 type req, 2: str id req, 3: str nextCurrentId}` | 4/15 (§1.8). Not yet confirmed on hardware |
 
 ### 1.2 Subtypes
 
@@ -66,15 +66,15 @@ A oneof: exactly one of these fields is set.
 | 5 | INSTALL_RESULT | B→P, unsolicited, after the upload | `Watchface.7`. Not yet confirmed on hardware |
 | 6 | DELETE_MANY | P→B | `Watchface.8`. Not yet confirmed on hardware |
 | 3 | REMOVE_PHOTO | P→B | Removes a photo from a photo face. Not covered here |
-| 7 | GET_CURRENT | P→B; B→P reply | reply `Watchface.10` = the current face. Not yet confirmed on hardware |
+| 7 | GET_CURRENT | P→B; B→P reply | request: type and subtype only, no `Command.6`; reply `Watchface.10` = the current face (§1.8). Not yet confirmed on hardware |
 | 10 | DATA_LIST | P→B; B→P reply | reply `Watchface.11` |
 | 11 | EDIT | P→B; B→P reply | request `Watchface.12`; reply `Watchface.13`. Not covered here |
 | 12 | IMAGE_RESULT | B→P, after a background-image upload (type 48) | `Watchface.14`. Not covered here |
 | 13 | FONT_RESULT | B→P, after a face font upload (type 53) | `Watchface.15`. Not covered here |
-| 14 | GET_ONE | P→B; B→P reply | request `Watchface.2 = id`; reply `Watchface.10`. Not yet confirmed on hardware |
-| 15 | FACE_EVENT | B→P, unsolicited | `Watchface.17`: a face was switched, deleted or changed on the band. Not yet confirmed on hardware |
+| 14 | GET_ONE | P→B; B→P reply | request `Watchface.2 = id`; reply `Watchface.10` (§1.8). Not yet confirmed on hardware |
+| 15 | FACE_EVENT | B→P, unsolicited | `Watchface.17`: a face was switched, deleted or changed on the band (§1.8). Not yet confirmed on hardware |
 
-Subtypes 3, 7 and 11–15 are not used by OpenMemeBand.
+Subtypes 3 and 11–13 are not used by OpenMemeBand.
 
 ### 1.3 `WatchfaceList` (4/0 reply) and `FaceInfo`
 
@@ -228,6 +228,59 @@ All integers are little-endian.
 - The band refuses through codes 3, 7 or `canReplace`.
 - The upload format caps a file at 65 535 parts × (chunk size − 4) bytes, about 256 MiB at a 4096-byte chunk.
 - OpenMemeBand caps uploads at 32 MiB. Real Band 10 faces are a few hundred KB to a few MB.
+- The band's free storage can be read with 2/62 (§1.9).
+
+### 1.8 Live face sync: get current (4/7), get one (4/14), face events (4/15)
+
+The user can switch or delete faces on the band itself. These three commands keep the phone's list right without reading the whole list each time. All three are **not yet confirmed on hardware**.
+
+**Get current face (4/7).** P→B: `Command{1: 4, 2: 7}`, with no `Command.6`. The band answers 4/7 with `Watchface{10: FaceInfo}` (§1.3), the current face. A reply with no field 10, or none within 8 s, means the band doesn't do it: keep the list as it is.
+
+**Get one face (4/14).** P→B: `Watchface{2: id}`. The band answers 4/14 with `Watchface{10: FaceInfo}` for that face.
+
+**Face events (4/15, B→P, unsolicited).** `Watchface.17`, no reply expected:
+
+| # | Name | Type | Notes |
+|---|---|---|---|
+| 1 | type | u32 **req** | What happened (below). proto2 leaves out 0 |
+| 2 | id | str **req** | The face it is about |
+| 3 | nextCurrentId | str | With type 1: the face the band switched to |
+
+| Type | Meaning | What to do |
+|---|---|---|
+| 0 | `id` became the current face on the band | Mark it current. If it isn't in the list, ask for it with 4/14 and add it |
+| 1 | `id` was deleted on the band | Drop it. Mark `nextCurrentId` current (ask with 4/14 if it isn't in the list) |
+| 2 | `id` was added or changed on the band | Ask for it with 4/14; replace it in the list or add it |
+| other | | Read the whole list again |
+
+**Capability bit.** A band that sends face events sets bit `0x400000` in the **second** capability word (DeviceConfirm field 3, see [spec-band-settings-extra.md](spec-band-settings-extra.md) §8). A client may then skip re-reading the whole list after its own 4/1 and 4/2. Not yet confirmed on hardware. Don't confuse it with bit `0x400000` of the first word (§4).
+
+**What OpenMemeBand does:**
+- After the first face list of a connection, it logs whether the face-events bit is set and sends one 4/7. The log says, once per run, whether the band answered 4/7, 4/14 and whether it sent any 4/15.
+- On a face event it updates the list in place. Whatever it can't place (an unknown face that 4/14 doesn't return, an empty ID, an unknown type) makes it read the whole list again (4/0).
+- When the faces page opens: with the face-events bit, one 4/7 to check the current face; without it, the whole list again, which also shows faces switched or deleted on the band. Nothing is polled.
+- After two unanswered 4/7 requests on one connection it stops sending 4/7 until the next connection.
+
+### 1.9 Storage left (2/62)
+
+Free space for faces and apps. Type 2 (System), `Command.4`. Not yet confirmed on hardware.
+
+- **Request.** P→B: `Command{1: 2, 2: 62}`, no body.
+- **Reply.** 2/62 with `System{44: StorageInfo}`:
+
+| # | Name | Type | Notes |
+|---|---|---|---|
+| 1 | used | u64 **req** | Bytes in use. proto2 may leave out 0 |
+| 2 | total | u64 **req** | Bytes in all |
+
+Free = total − used. Ignore a reply with no total, or with more used than total.
+
+The band drops a second System request that comes right after another, so send 2/62 on its own, after the setting reads sent at connect.
+
+**What OpenMemeBand does:**
+- Reads it when the faces page opens with the band connected, and again after an install or delete, but only if the band answered before on that connection. Never in a loop. After two unanswered reads, or a reply without field 44, it stops asking until the next connection.
+- Shows "X free of Y on the band" under the install buttons. Without an answer the line stays hidden.
+- Before installing a picked file larger than the free space, it shows the same advice as for prepare code 3 (§1.6), with both sizes, and lets the user install anyway: the band's own answer to 4/4 or 20/1 has the last word. Whether the figures really are bytes, and whether they count the space faces and apps can use, is not yet confirmed.
 
 ---
 
@@ -390,7 +443,7 @@ Run only one upload at a time. If the band asks for a notification icon (7/15) d
 | Capability bits | The login capability word has bit 0x400000 ("faces come as a zip", which changes only how a store packages faces, not the wire) and 0x20000000 ("trial faces"). Not yet confirmed on hardware |
 | Chunk size | Not yet confirmed. Log the ack |
 | Quick-app signature | The band installs apps signed with a self-made, self-signed certificate. Confirmed on a Band 10 |
-| Free storage, max faces | Unknown. The band reports them through prepare codes 3 and 7 |
+| Free storage, max faces | Free storage: 2/62 (§1.9), not yet confirmed on hardware. Max faces: unknown; the band reports it through prepare code 7 |
 
 ---
 
@@ -489,4 +542,5 @@ General rules:
 4. What are the RPK prepare failure codes? Does 20/3 get a reply?
 5. What exactly is the RPK fingerprint (a digest of the signing certificate)?
 6. What do 22/1 control 3 and 20/10 mean?
-7. Does the Band 10 page its face list, send face events (4/15), or answer 4/7 and 4/14?
+7. Does the Band 10 page its face list, send face events (4/15), or answer 4/7 and 4/14? Does it set the face-events bit (second word `0x400000`)?
+8. Does the Band 10 answer 2/62, and are the figures bytes of space faces and apps can use?

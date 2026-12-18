@@ -219,6 +219,10 @@
     <string name="band_install_face">Face (.bin)</string>
     <string name="band_install_app">App (.rpk)</string>
     <string name="band_battery_note" formatted="false">Big files need the band above about 20% battery.</string>
+    <string name="band_storage_free">%1$s free of %2$s on the band</string>
+    <string name="band_room_title">The band may be full</string>
+    <string name="band_room_sizes">This file is %1$s and the band has %2$s free.</string>
+    <string name="band_install_anyway">Install anyway</string>
     <string name="band_installing">Installing</string>
     <string name="band_installing_named">Installing %1$s</string>
     <string name="band_install_done">Installed</string>

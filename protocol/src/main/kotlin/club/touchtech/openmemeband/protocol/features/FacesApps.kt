@@ -66,11 +66,28 @@ public object Watchfaces {
      */
     public fun prepare(id: String, size: Int): ByteArray = command(SUB_PREPARE) { message(F_INSTALL_START, ProtoWriter().string(1, id).uint(2, size)) }
 
+    /**
+     * 4/7: ask which face is current. Only type and subtype, no body. The band answers 4/7 with
+     * that face in `Watchface.10` (spec §1.8). Not yet confirmed on hardware.
+     */
+    public fun currentRequest(): ByteArray = ProtoWriter().uint(1, TYPE).uint(2, SUB_GET_CURRENT).toByteArray()
+
+    /** 4/14: ask for one face by [id]; the band answers 4/14 with it in `Watchface.10`. Not yet confirmed on hardware. */
+    public fun faceRequest(id: String): ByteArray = command(SUB_GET_ONE) { string(F_ID, id) }
+
     internal fun parseList(face: ProtoMessage?): List<WatchFace> =
-        face?.message(F_LIST)?.messages(1).orEmpty().mapNotNull { f ->
-            val id = f.string(1) ?: return@mapNotNull null
-            WatchFace(id, f.string(2).orEmpty(), f.bool(3) ?: false, f.bool(4) ?: false)
-        }
+        face?.message(F_LIST)?.messages(1).orEmpty().mapNotNull(::parseFace)
+
+    /** One `FaceInfo`; null without an ID. */
+    internal fun parseFace(f: ProtoMessage): WatchFace? {
+        val id = f.string(1)?.takeIf { it.isNotEmpty() } ?: return null
+        return WatchFace(id, f.string(2).orEmpty(), f.bool(3) ?: false, f.bool(4) ?: false)
+    }
+
+    /** `Watchface.17` of a 4/15; null when it carries none. */
+    internal fun parseEvent(face: ProtoMessage?): FaceEvent? = face?.message(F_FACE_EVENT)?.let { e ->
+        FaceEvent(e.int(1) ?: -1, e.string(2).orEmpty(), e.string(3)?.takeIf { it.isNotEmpty() })
+    }
 
     /** `WatchfaceList.2`: where the next page starts; 0 or absent when this was the last page. */
     internal fun parseNextIndex(face: ProtoMessage?): Int = face?.message(F_LIST)?.int(F_LIST_NEXT_INDEX)?.takeIf { it > 0 } ?: 0
@@ -90,8 +107,8 @@ public object Watchfaces {
     internal const val SUB_RESULT = 5
     internal const val SUB_DELETE_MANY = 6
 
-    /** Ask for the current face; the reply carries it in [F_FACE]. Not used. */
-    internal const val SUB_GET_CURRENT = 7
+    /** Ask for the current face; the reply carries it in [F_FACE]. */
+    public const val SUB_GET_CURRENT: Int = 7
     internal const val SUB_DATA_LIST = 10
     internal const val SUB_EDIT = 11
 
@@ -101,10 +118,10 @@ public object Watchfaces {
     /** B→P after a font upload (type 53). Not used. */
     internal const val SUB_FONT_RESULT = 13
 
-    /** Ask for one face by ID; the reply carries it in [F_FACE]. Not used. */
-    internal const val SUB_GET_ONE = 14
+    /** Ask for one face by ID; the reply carries it in [F_FACE]. */
+    public const val SUB_GET_ONE: Int = 14
 
-    /** B→P: a face was switched, deleted or changed on the band ([F_FACE_EVENT]). Not used. */
+    /** B→P: a face was switched, deleted or changed on the band ([F_FACE_EVENT]). */
     internal const val SUB_FACE_EVENT = 15
 
     internal const val F_LIST = 1
@@ -129,6 +146,26 @@ public object Watchfaces {
 
     /** `WatchfaceList.2`, the next page's start index. */
     internal const val F_LIST_NEXT_INDEX = 2
+}
+
+/**
+ * 4/15 from the band: something happened to a face on the band itself (spec §1.8). Sent only by a
+ * band with [BandCapabilities.faceEvents]. Not yet confirmed on hardware.
+ *
+ * [id] is the face it is about (empty if the band left it out). For [REMOVED], [nextCurrentId] is
+ * the face the band switched to, when it says.
+ */
+public data class FaceEvent(val type: Int, val id: String, val nextCurrentId: String? = null) {
+    public companion object {
+        /** The user picked [id] as the current face on the band. */
+        public const val SWITCHED: Int = 0
+
+        /** [id] was deleted on the band; [nextCurrentId] is current now. */
+        public const val REMOVED: Int = 1
+
+        /** [id] was added or changed on the band (for example its style); ask for it again. */
+        public const val CHANGED: Int = 2
+    }
 }
 
 /**

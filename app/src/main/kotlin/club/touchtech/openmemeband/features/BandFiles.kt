@@ -10,6 +10,7 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.BandFilesFormat
 import club.touchtech.openmemeband.protocol.features.DataUpload
+import club.touchtech.openmemeband.protocol.features.FaceEvent
 import club.touchtech.openmemeband.protocol.features.FaceListPages
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.QuickApps
@@ -29,7 +30,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -80,6 +84,18 @@ class BandFiles(
 
     @Volatile private var bandCancelled = false
 
+    /** Face events and the reads they start go one at a time, so two can't race on the list. */
+    private val faceSync = Mutex()
+
+    /** 4/7 was sent after this connection's first face list. */
+    @Volatile private var currentAsked = false
+
+    /** 4/7 requests the band left unanswered on this connection; after [MAX_SILENT] it isn't asked again until the next one. */
+    @Volatile private var currentSilent = 0
+
+    /** First-time log lines (once per run each), so the log shows whether this band does 4/7, 4/14 and 4/15. */
+    private val firstSeen = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
     /** True between our 22/0 request and the band's answer, so the answer comes here and not to the icons. */
     @Volatile var awaitingUploadAnswer = false
         private set
@@ -98,6 +114,23 @@ class BandFiles(
         _faces.value = null
         _apps.value = null
         facePages.reset()
+        currentAsked = false
+        currentSilent = 0
+    }
+
+    /**
+     * The faces page opened. With face events (4/15) the list is kept up to date as things change
+     * on the band, so only the current face is checked (4/7). Without them, the list is read again,
+     * which also shows what was switched or deleted on the band. A read, never repeated on its own.
+     */
+    fun onFacesScreenOpen() {
+        // Not read yet: the list sent at connect is on its way. A job re-reads the list when it ends.
+        if (!connection.isReady || busy || _faces.value == null) return
+        scope.launch {
+            faceSync.withLock {
+                if (connection.capabilities.value?.faceEvents == true) askCurrent("faces page opened") else relist()
+            }
+        }
     }
 
     fun onBand(event: Incoming) {
@@ -115,6 +148,10 @@ class BandFiles(
                         _faces.value = step.faces
                         LogBook.i("Band has ${step.faces.size} watch faces (${step.faces.count { it.canRemove }} removable)")
                         replies.tryEmit(Incoming.FaceList(step.faces))
+                        if (!currentAsked) {
+                            currentAsked = true
+                            onFirstFaceList()
+                        }
                         return
                     }
                 }
@@ -123,6 +160,7 @@ class BandFiles(
                 _apps.value = event.apps.sortedBy { it.name.lowercase() }
                 LogBook.i("Band has ${event.apps.size} apps (${event.apps.count { it.canRemove }} removable)")
             }
+            is Incoming.FaceChanged -> scope.launch { faceSync.withLock { onFaceEvent(event.event) } }
             is Incoming.UploadAnswer -> awaitingUploadAnswer = false
             Incoming.UploadCancelled -> {
                 bandCancelled = true
@@ -131,6 +169,158 @@ class BandFiles(
             else -> Unit
         }
         replies.tryEmit(event)
+    }
+
+    /**
+     * After this connection's first face list: log whether the band says it sends face events, and
+     * ask for the current face (4/7) once, so the log shows whether the band answers it.
+     */
+    private fun onFirstFaceList() {
+        val events = connection.capabilities.value?.faceEvents
+        LogBook.i(
+            "Face events (4/15): " + when (events) {
+                true -> "the band says it sends them (capability bit set); the face list follows changes made on the band"
+                false -> "not offered by this band (capability bit clear); the list is read again when the faces page opens"
+                null -> "unknown (no capability words); the list is read again when the faces page opens"
+            },
+        )
+        scope.launch { faceSync.withLock { askCurrent("after connecting") } }
+    }
+
+    /**
+     * 4/7: which face is current. Marks it in the list, or reads the list again when the band
+     * names a face the list doesn't have. No answer changes nothing.
+     */
+    private suspend fun askCurrent(reason: String) {
+        if (currentSilent >= MAX_SILENT || !connection.isReady) return
+        val info = try {
+            request(Watchfaces.currentRequest(), "current watch face request ($reason)", SHORT_MS) {
+                (it as? Incoming.FaceInfo)?.takeIf { i -> i.subtype == Watchfaces.SUB_GET_CURRENT }
+            }
+        } catch (_: Stop) {
+            return
+        }
+        val face = info?.face
+        if (face == null) {
+            currentSilent = if (info == null) currentSilent + 1 else MAX_SILENT
+            once("4/7 none") {
+                LogBook.i(
+                    "Get current face (4/7): " +
+                        (if (info == null) "no answer within ${SHORT_MS / 1000} s" else "answered without a face (status ${info.status ?: "none"})") +
+                        "; the face list stays as it is. Logged once per run.",
+                )
+            }
+            return
+        }
+        currentSilent = 0
+        once("4/7 face") { LogBook.i("Get current face (4/7): the band answers it (first answer this run)") }
+        val known = _faces.value?.any { it.id == face.id }
+        when {
+            known == null -> Unit
+            known -> markCurrent(face.id, "get current face")
+            else -> {
+                LogBook.i("Get current face (4/7): the band's current face isn't in the list; reading the list again")
+                relist()
+            }
+        }
+    }
+
+    /** 4/14: one face by [id], or null when the band doesn't answer with it. */
+    private suspend fun askFace(id: String): WatchFace? {
+        val info = try {
+            request(Watchfaces.faceRequest(id), "watch face request (one face)", SHORT_MS) {
+                (it as? Incoming.FaceInfo)?.takeIf { i -> i.subtype == Watchfaces.SUB_GET_ONE }
+            }
+        } catch (_: Stop) {
+            return null
+        }
+        val face = info?.face?.takeIf { it.id == id }
+        if (face == null) {
+            once("4/14 none") {
+                LogBook.i(
+                    "Get one face (4/14): " +
+                        when {
+                            info == null -> "no answer within ${SHORT_MS / 1000} s"
+                            info.face == null -> "answered without a face (status ${info.status ?: "none"})"
+                            else -> "answered with a different face"
+                        } + "; reading the whole list instead. Logged once per run.",
+                )
+            }
+        } else {
+            once("4/14 face") { LogBook.i("Get one face (4/14): the band answers it (first answer this run)") }
+        }
+        return face
+    }
+
+    /**
+     * 4/15: a face was switched, removed or changed on the band. Updates the list in place where
+     * it can; anything it can't place (an unknown face that 4/14 doesn't return, an unknown event
+     * type) reads the whole list again.
+     */
+    private suspend fun onFaceEvent(e: FaceEvent) {
+        val known = _faces.value?.any { it.id == e.id }
+        val what = when (e.type) {
+            FaceEvent.SWITCHED -> "switched"
+            FaceEvent.REMOVED -> "removed"
+            FaceEvent.CHANGED -> "added or changed"
+            else -> "type ${e.type}"
+        }
+        once("4/15") { LogBook.i("Face events (4/15): the band sent its first face event this run") }
+        LogBook.i("Face event from the band: $what (${if (known == true) "a face in the list" else "a face not in the list"})")
+        // Not read yet on this connection: the list on its way has the change already.
+        val faces = _faces.value ?: return
+        if (e.id.isEmpty()) {
+            relist()
+            return
+        }
+        when (e.type) {
+            FaceEvent.SWITCHED -> if (known == true) {
+                markCurrent(e.id, "face event")
+            } else {
+                askFace(e.id)?.let { putFace(it.copy(current = true)) } ?: relist()
+            }
+            FaceEvent.REMOVED -> {
+                val wasCurrent = faces.firstOrNull { it.id == e.id }?.current == true
+                _faces.update { list -> list?.filterNot { it.id == e.id } }
+                val next = e.nextCurrentId
+                when {
+                    next != null && _faces.value?.any { it.id == next } == true -> markCurrent(next, "face event")
+                    next != null -> askFace(next)?.let { putFace(it.copy(current = true)) } ?: relist()
+                    wasCurrent -> relist()
+                }
+            }
+            FaceEvent.CHANGED -> askFace(e.id)?.let(::putFace) ?: relist()
+            else -> relist()
+        }
+    }
+
+    /** Marks [id] as the only current face, if it's in the list. */
+    private fun markCurrent(id: String, why: String) {
+        val before = _faces.value?.firstOrNull { it.current }?.id
+        _faces.update { list -> list?.map { it.copy(current = it.id == id) } }
+        if (before != id) LogBook.i("Current face changed on the band ($why); list updated")
+    }
+
+    /** Puts [face] in the list (replacing one with its ID, or at the end). A current face makes the others not current. */
+    private fun putFace(face: WatchFace) {
+        _faces.update { list ->
+            list ?: return@update null
+            val others = if (face.current) list.map { it.copy(current = false) } else list
+            if (others.any { it.id == face.id }) others.map { if (it.id == face.id) face else it } else others + face
+        }
+    }
+
+    /** Reads the whole face list again, for face sync: losing the link on the way just ends it. */
+    private suspend fun relist() {
+        try {
+            refreshFaces()
+        } catch (_: Stop) {
+            // Not connected any more: the next connection reads the list anyway.
+        }
+    }
+
+    private inline fun once(key: String, log: () -> Unit) {
+        if (firstSeen.add(key)) log()
     }
 
     fun setCurrentFace(face: WatchFace) = job("Switching face") {
@@ -388,6 +578,9 @@ class BandFiles(
 
     private companion object {
         const val SHORT_MS = 8_000L
+
+        /** Unanswered 4/7 requests on one connection before it stops asking. */
+        const val MAX_SILENT = 2
         const val FACE_RESULT_MS = 80_000L
         const val APP_RESULT_MS = 120_000L
     }

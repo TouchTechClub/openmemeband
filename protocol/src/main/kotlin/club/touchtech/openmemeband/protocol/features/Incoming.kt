@@ -68,6 +68,15 @@ public sealed interface Incoming {
     /** 4/5 after a face upload: [code] 2 or 3 means installed. */
     public data class FaceInstalled(val id: String, val code: Int) : Incoming
 
+    /**
+     * Reply to 4/7 (current face) or 4/14 (one face): [face] is null when the reply carried none,
+     * then [status] (`Command.100`) may say why.
+     */
+    public data class FaceInfo(val subtype: Int, val face: WatchFace?, val status: Int? = null) : Incoming
+
+    /** 4/15: a face was switched, removed or changed on the band itself. */
+    public data class FaceChanged(val event: FaceEvent) : Incoming
+
     /** Reply to 20/0. [status] is the reply's `Command.100`, null when absent (see [listAnswer]). */
     public data class AppList(val apps: List<BandApp>, val status: Int? = null) : Incoming
 
@@ -202,6 +211,9 @@ public sealed interface Incoming {
     /** Reply to 2/59 (play now): the command [status] and the System.43 [ack], whichever the band sent. */
     public data class VibrationPlayed(val status: Int?, val ack: Int?) : Incoming
 
+    /** Reply to 2/62. [space] is null when it carried no usable System.44; then [status] may say why. */
+    public data class Storage(val space: StorageSpace?, val status: Int?) : Incoming
+
     public companion object {
         /** `Command.100` for "not supported" (0 is OK; spec-weather-music-schedule.md). */
         public const val STATUS_NOT_SUPPORTED: Int = 1
@@ -261,6 +273,7 @@ public sealed interface Incoming {
                 when (subtype) {
                     Vibration.SUB_LIST -> return@run VibrationList(Vibration.parse(cmd.message(Alerts.F_COMMAND_SYSTEM)), cmd.int(STATUS))
                     Vibration.SUB_PLAY -> return@run VibrationPlayed(cmd.int(STATUS), Vibration.ack(cmd.message(Alerts.F_COMMAND_SYSTEM)))
+                    BandStorage.SUB_GET -> return@run Storage(BandStorage.parse(cmd.message(Alerts.F_COMMAND_SYSTEM)), cmd.int(STATUS))
                 }
             }
             when (type) {
@@ -287,6 +300,9 @@ public sealed interface Incoming {
                             )
                         }
                         Watchfaces.SUB_RESULT -> f?.message(Watchfaces.F_RESULT)?.let { FaceInstalled(it.string(1).orEmpty(), it.int(2) ?: -1) }
+                        Watchfaces.SUB_GET_CURRENT, Watchfaces.SUB_GET_ONE ->
+                            FaceInfo(subtype, f?.message(Watchfaces.F_FACE)?.let(Watchfaces::parseFace), cmd.int(STATUS))
+                        Watchfaces.SUB_FACE_EVENT -> Watchfaces.parseEvent(f)?.let(::FaceChanged)
                         else -> null
                     }
                 }

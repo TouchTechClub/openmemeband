@@ -32,8 +32,17 @@ public data class BandCapabilities(val device: Long, val v2: Long? = null, val v
     /** Wear mode exists: the first word's [WEAR_MODE] bit, or [necklaceMode]. */
     public val wearMode: Boolean get() = has(WEAR_MODE) || necklaceMode
 
+    /**
+     * The band reports face changes made on the band itself (4/15, [FaceEvent]); second word.
+     * Without it, re-read the face list instead (spec-watchfaces-apps.md §1.8).
+     */
+    public val faceEvents: Boolean get() = hasV2(V2_FACE_EVENTS)
+
     /** A bit of the first word. */
     public fun has(bit: Long): Boolean = device and bit != 0L
+
+    /** A bit of the second word; false when the band sent none. */
+    public fun hasV2(bit: Long): Boolean = (v2 ?: 0L) and bit != 0L
 
     /** A bit of the third word; false when the band sent none. */
     public fun hasV3(bit: Long): Boolean = (v3 ?: 0L) and bit != 0L
@@ -58,6 +67,9 @@ public data class BandCapabilities(val device: Long, val v2: Long? = null, val v
         public const val GOAL_REACHED: Long = 0x2000
         public const val AOD: Long = 0x10000
         public const val TODO: Long = 0x20000
+
+        /** Second word: the band sends face events (4/15). */
+        public const val V2_FACE_EVENTS: Long = 0x400000
 
         /** Third word: necklace wear mode; the shoe clip mode isn't offered then. */
         public const val V3_NECKLACE_MODE: Long = 0x4000000

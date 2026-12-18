@@ -71,6 +71,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     }.stateIn(scope, SharingStarted.Eagerly, null)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
     val files = BandFiles(context, connection, scope) { icons.busy }
+    val storage = StorageLeft(connection, scope) { bandSettings.awaitConnectReads() }
     val bandApps = BandAppLink(connection, scope, files.apps)
     val navigation = MapsNavigation(context, bandApps, scope, current)
     val qrCodes = QrCodes(context, bandApps, scope)
@@ -162,6 +163,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     alarms.onDisconnected()
                     schedule.onDisconnected()
                     files.onDisconnected()
+                    storage.onDisconnected()
                     bandApps.onDisconnected()
                     bandSettings.onDisconnected()
                     icons.reset()
@@ -173,6 +175,10 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     camera.onDisconnected()
                 }
             }
+        }
+        scope.launch {
+            // An install or delete changed what's on the band: re-read the room left (only if the band answered it before).
+            files.job.collect { if (it is FileJob.Done) storage.refreshAfterChange() }
         }
         scope.launch {
             // Refresh while connected; the band also asks on its own (10/3).
@@ -236,7 +242,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 bandApps.onBand(event)
                 navigation.onBandAppsChanged()
             }
-            is Incoming.AppPrepared, is Incoming.AppChanged -> files.onBand(event)
+            is Incoming.AppPrepared, is Incoming.AppChanged, is Incoming.FaceInfo, is Incoming.FaceChanged -> files.onBand(event)
+            is Incoming.Storage -> storage.onBand(event)
             is Incoming.AppStatusRequest, is Incoming.AppMessage -> bandApps.onBand(event)
             Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply, is Incoming.CannedReplies -> calls.onBand(event)
             Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet -> find.onBand(event)
@@ -298,7 +305,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     }
 
     private fun report(): List<String> =
-        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + bandApps.report() + navigation.report() + qrCodes.report() + bandSettings.report() + health.report() +
+        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + storage.report() + bandApps.report() + navigation.report() + qrCodes.report() + bandSettings.report() + health.report() +
             calendar.report() + contacts.report() + sos.report() + cycle.report() + camera.report() + support.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",

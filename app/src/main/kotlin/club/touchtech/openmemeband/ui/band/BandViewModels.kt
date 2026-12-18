@@ -28,6 +28,7 @@ import club.touchtech.openmemeband.protocol.features.BandAlarm
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.BandNotification
 import club.touchtech.openmemeband.protocol.features.BandTask
+import club.touchtech.openmemeband.protocol.features.StorageSpace
 import club.touchtech.openmemeband.protocol.features.TaskDraft
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.protocol.features.WorldClocks
@@ -359,11 +360,53 @@ class WorldClocksViewModel(application: Application) : BandScreenViewModel(appli
     }
 }
 
+/**
+ * A picked file looks bigger than the room the band says it has left. The band decides in the end
+ * (its storage figure isn't yet confirmed on hardware), so the user can still go ahead.
+ */
+data class RoomHint(val uri: Uri, val app: Boolean, val name: String?, val size: Long, val free: Long)
+
 class FacesAppsViewModel(application: Application) : BandScreenViewModel(application) {
     val faces = hub.files.faces
     val apps = hub.files.apps
     val job = hub.files.job
     val settings = hub.state
+
+    /** Room left on the band; null when it hasn't answered on this connection (the line is hidden then). */
+    val storage: StateFlow<StorageSpace?> = hub.storage.space
+
+    private val _roomHint = MutableStateFlow<RoomHint?>(null)
+    val roomHint: StateFlow<RoomHint?> = _roomHint.asStateFlow()
+
+    /** The faces page opened: check the band's faces against the list, once. */
+    fun onOpen() = hub.files.onFacesScreenOpen()
+
+    /** The faces page is open with the band connected: read the room left, once. */
+    fun refreshStorage() = hub.storage.refresh("faces page opened")
+
+    /** The room the band has left when a file of [size] bytes won't fit in it, else null. */
+    private fun tooBig(size: Long?): StorageSpace? = storage.value?.takeIf { size != null && size > it.free }
+
+    /** True (and the hint shown) when the file at [uri] looks bigger than the room left; only on the faces page. */
+    private fun holdForRoom(uri: Uri, app: Boolean, name: String?, size: Long?, from: Route): Boolean {
+        if (from != Route.FacesApps || job.value is FileJob.Working) return false
+        val space = tooBig(size) ?: return false
+        LogBook.i("${if (app) "App" else "Face"} file ($size bytes) is bigger than the band's free space (${space.free} bytes); asking the user first")
+        _roomHint.value = RoomHint(uri, app, name, size ?: 0, space.free)
+        return true
+    }
+
+    /** "Install anyway" on the room hint. */
+    fun installAnyway(from: Route) {
+        val hint = _roomHint.value ?: return
+        _roomHint.value = null
+        LogBook.i("Installing anyway, past the free-space hint")
+        if (start(from, hint.name)) if (hint.app) hub.files.installApp(hint.uri) else hub.files.installFace(hint.uri)
+    }
+
+    fun dismissRoomHint() {
+        _roomHint.value = null
+    }
 
     /** The saved band can't take band apps: install offers are hidden and explained instead. */
     val bandAppsUnavailable = hub.support.bandAppsUnavailable
@@ -432,16 +475,22 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
                 say(R.string.band_install_failed)
                 return@launch
             }
-            if (start(from, app.manifest.name)) hub.files.installApp(Uri.fromFile(file))
+            val uri = Uri.fromFile(file)
+            if (holdForRoom(uri, app = true, app.manifest.name, file.length(), from)) return@launch
+            if (start(from, app.manifest.name)) hub.files.installApp(uri)
         }
     }
 
     fun installFace(uri: Uri, from: Route) {
-        if (start(from, displayName(uri))) hub.files.installFace(uri)
+        val (name, size) = nameAndSize(uri)
+        if (holdForRoom(uri, app = false, name, size, from)) return
+        if (start(from, name)) hub.files.installFace(uri)
     }
 
     fun installApp(uri: Uri, from: Route) {
-        if (start(from, displayName(uri))) hub.files.installApp(uri)
+        val (name, size) = nameAndSize(uri)
+        if (holdForRoom(uri, app = true, name, size, from)) return
+        if (start(from, name)) hub.files.installApp(uri)
     }
 
     fun setFace(face: WatchFace, from: Route) {
@@ -461,9 +510,13 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         _fileName.value = null
     }
 
-    private fun displayName(uri: Uri): String? = runCatching {
-        getApplication<Application>().contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-            if (c.moveToFirst()) c.getString(0) else null
+    /** The picked file's name and size, each null when the provider doesn't say. */
+    private fun nameAndSize(uri: Uri): Pair<String?, Long?> = runCatching {
+        getApplication<Application>().contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (!c.moveToFirst()) return@use null
+            val name = if (c.isNull(0)) null else c.getString(0)
+            val size = if (c.isNull(1)) null else c.getLong(1).takeIf { it > 0 }
+            name to size
         }
-    }.getOrNull()
+    }.getOrNull() ?: (null to null)
 }

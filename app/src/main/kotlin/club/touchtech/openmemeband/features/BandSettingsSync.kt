@@ -103,6 +103,11 @@ class BandSettingsSync(
         }
     }
 
+    /** Waits (at most [CONNECT_READS_WAIT_MS]) until the setting reads sent at connect are done. */
+    suspend fun awaitConnectReads() {
+        withTimeoutOrNull(CONNECT_READS_WAIT_MS) { connectReadsDone.first { it } }
+    }
+
     /**
      * The user opened a page with [kinds] on it. An [ASK_FIRST] setting this band hasn't answered
      * yet (or refused, or ignored, in an earlier session) gets one read now, after the reads sent
