@@ -49,12 +49,27 @@ object SharedToApp {
 
     fun consumeStoreLink(): String? = _storeLink.value.also { _storeLink.value = null }
 
+    /**
+     * A store page: the App Link `https://store.omb.touchtech.club<path>`, or the fallback deep
+     * link `openmemeband://store<path>` that the website uses when the App Link doesn't open us
+     * (dev and debug builds aren't verified for it). Only `/`, `/faces/…` and `/u/…` open the
+     * store; any other link to us is taken and ignored, so it can't fall through to a face file.
+     */
     private fun takeStoreLink(intent: Intent?): Boolean {
         val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return false
-        if (uri.scheme != "https" || uri.host != CommunityStore.HOST) return false
-        _storeLink.value = uri.encodedPath.orEmpty().ifEmpty { "/" } + uri.encodedQuery?.let { "?$it" }.orEmpty()
+        val ours = (uri.scheme == "https" && uri.host == CommunityStore.HOST) || uri.scheme == DEEP_LINK_SCHEME
+        if (!ours) return false
+        val path = uri.encodedPath.orEmpty().ifEmpty { "/" }
+        val fromStore = uri.scheme == "https" || uri.host == DEEP_LINK_HOST
+        if (fromStore && isStorePath(path)) _storeLink.value = path + uri.encodedQuery?.let { "?$it" }.orEmpty()
         return true
     }
+
+    private const val DEEP_LINK_SCHEME = "openmemeband"
+    private const val DEEP_LINK_HOST = "store"
+
+    private fun isStorePath(path: String): Boolean =
+        ".." !in path && (path == "/" || path.startsWith("/faces/") || path.startsWith("/u/"))
 
     /** A .face/.bin opened with, or shared to, "Install on band" (any binary file; Faces & apps checks it). */
     private fun takeFaceFile(intent: Intent?): Boolean {

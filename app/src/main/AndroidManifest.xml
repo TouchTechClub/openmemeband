@@ -99,6 +99,17 @@
                 <data android:pathPrefix="/faces/" />
                 <data android:pathPrefix="/u/" />
             </intent-filter>
+            <!-- The store website's fallback when the App Link above doesn't open the app (any build). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="openmemeband" />
+                <data android:host="store" />
+                <data android:path="/" />
+                <data android:pathPrefix="/faces/" />
+                <data android:pathPrefix="/u/" />
+            </intent-filter>
         </activity>
 
         <!-- Share a ticket screenshot or a link from another app to keep it for the QR codes band app. -->
