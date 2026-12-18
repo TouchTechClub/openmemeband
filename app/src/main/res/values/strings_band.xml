@@ -15,14 +15,6 @@
     <string name="band_ringing_title">Your band is looking for this phone</string>
     <string name="band_ringing_sub">The phone is ringing, even on silent.</string>
     <string name="band_find_stop">Stop buzzing</string>
-    <string name="band_find_buzzing">Buzzing until you stop it</string>
-    <string name="band_find_sub">Buzzes until you stop it</string>
-    <string name="band_connect_first">Connect first</string>
-    <string name="band_test_alert">Test alert</string>
-    <string name="band_test_alert_sub">Sends a sample notification</string>
-    <string name="band_test_title">Test alert</string>
-    <string name="band_test_body">If you can read this, alerts reach your band.</string>
-    <string name="band_test_sent">Test alert sent to the band</string>
     <string name="band_not_connected">Not connected.</string>
     <string name="band_alarms">Alarms</string>
     <string name="band_off">Off</string>
@@ -135,8 +127,6 @@
     <string name="band_once">Once</string>
     <string name="band_once_on">Once · %1$s</string>
     <string name="band_custom">Custom</string>
-    <string name="band_hour">Hour</string>
-    <string name="band_minute">Minute</string>
     <string name="band_smart_sub">Wakes you up to 30 minutes early, in light sleep</string>
     <string name="band_alarm_other_note">This alarm was set in another app. Saving keeps its repeat unless you pick a new one.</string>
     <string name="band_delete_alarm_q">Delete the %1$s alarm?</string>

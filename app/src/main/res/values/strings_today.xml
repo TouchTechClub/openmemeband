@@ -138,6 +138,7 @@
     <string name="today_through_day">Through the day</string>
     <string name="today_max_at">Max %1$d at %2$s</string>
     <string name="today_resting_label">resting %1$d</string>
+    <string name="today_nothing_recorded">nothing recorded</string>
     <string name="today_bpm_value">%1$d bpm</string>
     <string name="today_celsius">%1$s °C</string>
     <string name="today_hr_settings">Measuring and alerts</string>

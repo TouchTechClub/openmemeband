@@ -38,9 +38,11 @@ import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Readiness
 import club.touchtech.openmemeband.protocol.activity.Training
+import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.InfoButton
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.today.ReadinessLevelChip
 import club.touchtech.openmemeband.ui.today.readinessColor
@@ -51,6 +53,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.roundToInt
 
 // ------------------------------------------------------------------ Labels (also used by the workout screen)
 
@@ -96,7 +99,7 @@ internal fun LazyListScope.trainingSection(t: Trends, training: TrainingPage, on
     if (training.isEmpty) return
     item(key = "training_title") { SectionTitle(stringResource(R.string.trends_training)) }
     training.load?.let { load -> item(key = "training_load") { LoadCard(t, training.loadDays, load) { onInfo(MetricInfo.LOAD) } } }
-    training.fitness?.let { f -> item(key = "training_fitness") { FitnessCard(f) { onInfo(MetricInfo.FORM) } } }
+    training.fitness?.let { f -> item(key = "training_fitness") { FitnessCard(t, f) { onInfo(MetricInfo.FORM) } } }
     training.vitality?.let { v -> item(key = "training_vitality") { VitalityCard(t, training.vitalityDays, v) { onInfo(MetricInfo.VITALITY) } } }
     training.hrv?.let { h -> item(key = "training_hrv") { HrvCard(t, h) { onInfo(MetricInfo.HRV) } } }
     val recovery = training.recovery
@@ -117,7 +120,7 @@ internal fun LazyListScope.trainingSection(t: Trends, training: TrainingPage, on
 @Composable
 private fun Card(container: Color, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
-        modifier.fillMaxWidth().clip(OmbShapes.tile).background(container).padding(18.dp),
+        modifier.fillMaxWidth().chartCard(OmbShapes.tile).clip(OmbShapes.tile).background(container).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) { content() }
 }
@@ -170,7 +173,7 @@ private fun ReadinessTrendCard(t: Trends, r: ReadinessSnapshot, onInfo: () -> Un
                 scale = { it / 100f },
                 color = { colors.getValue(Readiness.level(it)) },
                 stub = c.primary.copy(alpha = 0.15f),
-            )
+            ) { i -> dayTip(t, i, r.days.getOrNull(i)?.toString()) }
         }
         Meta(dayWord(r.latest.date, locale) + (r.weekAvg?.let { " · " + stringResource(R.string.trends_readiness_week, it) } ?: ""), c.textSecondary)
         Meta(readinessReason(score.reason), c.text)
@@ -205,14 +208,14 @@ private fun LoadCard(t: Trends, days: List<Int?>, load: LoadSnapshot, onInfo: ()
                 scale = { it / max },
                 color = { c.primary },
                 stub = c.primary.copy(alpha = 0.15f),
-            )
+            ) { i -> dayTip(t, i, days.getOrNull(i)?.toString()) }
         }
         load.day?.let { Meta(stringResource(R.string.trends_load_day, dayWord(load.date, locale), it), c.textSecondary) }
     }
 }
 
 @Composable
-private fun FitnessCard(f: FitnessSnapshot, onInfo: () -> Unit) {
+private fun FitnessCard(t: Trends, f: FitnessSnapshot, onInfo: () -> Unit) {
     val c = Omb.colors
     val fatigueColor = c.onSunContainer
     val title = stringResource(R.string.trends_form_title)
@@ -237,7 +240,20 @@ private fun FitnessCard(f: FitnessSnapshot, onInfo: () -> Unit) {
             }
         }
         if (f.fitnessDays.count { it != null } > 1) {
-            TwoLines(f.fitnessDays, f.fatigueDays, c.primary, fatigueColor, c.textSecondary.copy(alpha = 0.14f), Modifier.fillMaxWidth().height(56.dp))
+            val n = f.fitnessDays.size
+            ChartScrub(
+                slots = n,
+                tip = { i ->
+                    val parts = listOfNotNull(
+                        f.fitnessDays.getOrNull(i)?.let { stringResource(R.string.trends_form_fitness, it.roundToInt()) },
+                        f.fatigueDays.getOrNull(i)?.let { stringResource(R.string.trends_form_fatigue, it.roundToInt()) },
+                    )
+                    dayTip(t, i, parts.takeIf { it.isNotEmpty() }?.joinToString(" · "))
+                },
+                modifier = Modifier.fillMaxWidth(),
+                center = { i -> if (n <= 1) 0.5f else i / (n - 1f) },
+                guide = c.textSecondary.copy(alpha = 0.5f),
+            ) { TwoLines(f.fitnessDays, f.fatigueDays, c.primary, fatigueColor, c.textSecondary.copy(alpha = 0.14f), Modifier.fillMaxWidth().height(56.dp)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Legend(c.primary, stringResource(R.string.trends_form_fitness, f.fitness))
@@ -328,7 +344,7 @@ private fun VitalityCard(t: Trends, days: List<Int?>, v: VitalitySnapshot, onInf
                 scale = { it / max },
                 color = { if (it >= 100) on else on.copy(alpha = 0.55f) },
                 stub = on.copy(alpha = 0.15f),
-            )
+            ) { i -> dayTip(t, i, days.getOrNull(i)?.toString()) }
         }
         v.today?.let { Meta(pluralStringResource(R.plurals.trends_vitality_day, it, dayWord(v.date, locale), it), on) }
         if (v.low != null || v.medium != null || v.high != null) {
@@ -377,7 +393,7 @@ private fun HrvCard(t: Trends, h: HrvSnapshot, onInfo: () -> Unit) {
                 scale = { it / max },
                 color = { c.primary },
                 stub = c.primary.copy(alpha = 0.15f),
-            )
+            ) { i -> dayTip(t, i, h.days.getOrNull(i)?.let { "$it " + stringResource(R.string.trends_hrv_unit) }) }
         }
         val night = if (h.date == LocalDate.now()) {
             stringResource(R.string.sleep_last_night)

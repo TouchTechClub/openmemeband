@@ -178,6 +178,11 @@
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">Overnight HRV</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">No HRV for this night</string>
+    <string name="sleep_no_beats_sub">The band recorded no beat data. Check Sleep tracking.</string>
+    <string name="sleep_no_beats_action">Settings</string>
+    <string name="sleep_no_beats_close">Hide</string>
 
     <!-- Durations -->
     <string name="trends_dur_hm">%1$dh %2$02dm</string>
@@ -224,6 +229,7 @@
     <string name="sleep_asleep">Asleep</string>
     <string name="sleep_in_bed">In bed %1$s → %2$s · %3$s</string>
     <string name="sleep_stages_title">Stages through the night</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">The band didn’t record stages for this sleep.</string>
     <string name="sleep_deep">Deep</string>
     <string name="sleep_light">Light</string>

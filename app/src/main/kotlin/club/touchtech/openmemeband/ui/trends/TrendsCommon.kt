@@ -40,6 +40,8 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.health.ActivitySyncer
+import club.touchtech.openmemeband.ui.components.ChartScrub
+import club.touchtech.openmemeband.ui.components.dimmedUnless
 import club.touchtech.openmemeband.ui.theme.Omb
 import java.time.Instant
 import java.time.ZoneId
@@ -108,6 +110,9 @@ internal val tileFigure get() = Omb.text.figureL.copy(fontSize = 28.sp, letterSp
 /**
  * A row of bottom-aligned bars, one per day. A day without data gets a faint stub. When [barWidth]
  * is set the bars have that width (SpO₂ dots), otherwise they share the row.
+ *
+ * With [tip] the bars can be touched: a tap, or a hold and slide, picks a day and shows what [tip]
+ * says about it. [tapToPick] false keeps plain taps for the tile the chart sits on.
  */
 @Composable
 internal fun DayBars(
@@ -120,19 +125,40 @@ internal fun DayBars(
     stub: Color,
     modifier: Modifier = Modifier,
     barWidth: Dp? = null,
+    tapToPick: Boolean = true,
+    tip: (@Composable (Int) -> String?)? = null,
 ) {
-    Row(
-        modifier.height(height).then(if (barWidth == null) Modifier.fillMaxWidth() else Modifier),
-        horizontalArrangement = Arrangement.spacedBy(gap),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        values.forEach { v ->
-            val h = if (v == null) 4.dp else (height * scale(v).coerceIn(0.08f, 1f))
-            val shape = RoundedCornerShape(corner)
-            val w = if (barWidth != null) Modifier.width(barWidth) else Modifier.weight(1f)
-            Box(w.height(h).clip(shape).background(if (v == null) stub else color(v)))
+    val width = if (barWidth == null) Modifier.fillMaxWidth() else Modifier
+    val bars: @Composable (Modifier, Int?) -> Unit = { rowModifier, picked ->
+        Row(rowModifier.height(height).then(width), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Bottom) {
+            values.forEachIndexed { i, v ->
+                val h = if (v == null) 4.dp else (height * scale(v).coerceIn(0.08f, 1f))
+                val shape = RoundedCornerShape(corner)
+                val w = if (barWidth != null) Modifier.width(barWidth) else Modifier.weight(1f)
+                Box(w.height(h).clip(shape).background(if (v == null) stub else color(v).dimmedUnless(i == picked, picked != null)))
+            }
         }
     }
+    if (tip == null) {
+        bars(modifier, null)
+    } else {
+        // Nothing to read on any day: no hold either (it would dim the app over an empty chart).
+        ChartScrub(slots = if (values.all { it == null }) 0 else values.size, tip = tip, modifier = modifier.then(width), tapToPick = tapToPick, mirrorInRtl = true) { picked -> bars(Modifier, picked) }
+    }
+}
+
+/** "Wed · 8,412" (a week) or "3 Dec · 8,412" (a month): what a touched day of a trends chart says. */
+@Composable
+internal fun dayTip(t: Trends, index: Int, value: String?): String? {
+    val day = t.days.getOrNull(index) ?: return null
+    if (value == null) return null
+    val locale = uiLocale()
+    val name = if (t.range == TrendRange.WEEK) {
+        day.date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale)
+    } else {
+        DateTimeFormatter.ofPattern("d MMM", locale).format(day.date)
+    }
+    return stringResource(R.string.today_sub, name, value)
 }
 
 /** A 40 dp round arrow button (previous / next period or night). */
