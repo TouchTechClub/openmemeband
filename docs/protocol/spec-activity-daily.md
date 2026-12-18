@@ -96,7 +96,7 @@ Groups in byte order. "Min v" is the first file version that contains the group.
 
 | Group (nibble #) | Size | Min v | Sub-field A (`0x4`) | Sub-field B (`0x2`) | Sub-field C (`0x1`) |
 |---|---|---|---|---|---|
-| G0 (0) | u16 | 2 | bit 15: "include sleep" flag (meaning unknown in v2+) | bit 14: **abnormal-HR flag**. If 1, the record has the extra byte below. | bits 0–13: **steps** (0–16383) |
+| G0 (0) | u16 | 2 | bit 15: unused in v3–v4 (not known for v2). In v5 (which OpenMemeBand does not read yet) it is an "in daylight" flag. | bit 14: **abnormal-HR flag**. If 1, the record has the extra byte below. | bits 0–13: **steps** (0–16383) |
 | G1 (1) | u8 | 2 | bits 6–7: **activity type** (2 bits; values unknown) | bits 0–5: **active calories**, kcal (0–63) | – |
 | G2 (2) | u8 | 2 | bits 5–7: **activity intensity level** (3 bits). Only meaningful from v3. | bits 0–4: **sport type** (5 bits; probably the running workout's subtype, not confirmed) | – |
 | G3 (3) | u16 | 2 | **distance**, metres | – | – |
@@ -211,10 +211,10 @@ The file timestamp identifies the day. Whether it is always local midnight is **
 | 27 | u16 | 5 | total 7-day Vitality | rolling score (PAI-like) |
 | 28 | u8 | 5 | suggested activity type | 0 none, 1 running |
 | 29 | u8 | 5 | suggested activity duration | probably minutes (not confirmed) |
-| 30 | **i16** | 6 | physical fitness status | **signed**: the only signed field in the file |
-| 31 | u16 | 6 | physical fitness level | −1 none, 0 low, 1 normal, 2 good, 3 high (mapping to this slot not confirmed) |
-| 32 | u16 | 6 | fatigue level | – |
-| 33 | u16 | 6 | physical status stress | – |
+| 30 | **i16** | 6 | TSB (training stress balance, "form") | **signed**, the only signed field in the file: fitness minus fatigue |
+| 31 | u16 | 6 | CTL (chronic training load, "fitness") | load points, not a level code |
+| 32 | u16 | 6 | ATL (acute training load, "fatigue") | load points |
+| 33 | u16 | 6 | TSS (training stress score) | – |
 
 Training slots 14 and 21–33 are covered in more depth in [spec-hrv-vo2-load.md](spec-hrv-vo2-load.md).
 
@@ -391,5 +391,5 @@ Use the record's own offset (zone byte × 900 s) for the `startZoneOffset`, `end
 3. How much of the day a details file spans, and whether a file is re-sent as the day goes on (overlap and upsert behaviour).
 4. Units: distance in metres, total calories with or without resting energy, recovery time in hours, suggested activity duration in minutes.
 5. The bit order of the standing bitmap (hour 0 = LSB of the first byte?).
-6. The meaning of G0.A ("include sleep"), the G1.A activity-type codes and the G2.B sport type.
+6. The G1.A activity-type codes and the G2.B sport type as a real band sends them.
 7. Whether 255 ever shows up as an HR, SpO₂ or body-energy sentinel.

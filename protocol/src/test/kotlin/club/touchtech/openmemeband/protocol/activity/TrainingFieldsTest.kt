@@ -55,7 +55,7 @@ class TrainingFieldsTest {
         assertEquals(62, s.vitalityTotal)
         assertEquals(1, s.vitalitySuggestedType)
         assertNull(s.vitalitySuggestedMin)
-        assertNull(s.fitnessStatus)
+        assertNull(s.tsb)
         assertEquals("summary v5 census: valid 14 21 22 23 24 25 26 27 28; invalid 29", parsed.census)
     }
 
@@ -66,14 +66,14 @@ class TrainingFieldsTest {
     }
 
     @Test
-    fun `daily summary v6 maps the fitness status slots, 30 signed`() {
-        val values = mapOf(30 to 0xFFF4L, 31 to 2L, 32 to 55L, 33 to 70L)
+    fun `daily summary v6 maps TSB, CTL, ATL and TSS, TSB signed`() {
+        val values = mapOf(30 to 0xFFF4L, 31 to 43L, 32 to 55L, 33 to 70L)
         val parsed = DailySummaryParser.parse(summary(6, 5, 34, values, values.keys))!!
         assertEquals(emptyList(), parsed.notes)
-        assertEquals(-12, parsed.value.fitnessStatus)
-        assertEquals(2, parsed.value.fitnessLevel)
-        assertEquals(55, parsed.value.fatigueLevel)
-        assertEquals(70, parsed.value.trainingStress)
+        assertEquals(-12, parsed.value.tsb)
+        assertEquals(43, parsed.value.ctl)
+        assertEquals(55, parsed.value.atl)
+        assertEquals(70, parsed.value.tss)
         assertEquals("summary v6 census: valid 30 31 32 33; invalid 14 21 22 23 24 25 26 27 28 29", parsed.census)
     }
 
