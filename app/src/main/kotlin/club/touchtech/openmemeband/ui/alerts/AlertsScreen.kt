@@ -186,6 +186,15 @@ fun AlertsScreen() {
             }
             row {
                 SwitchListRow(
+                    stringResource(R.string.alerts_calls_skip_in_use),
+                    stringResource(R.string.alerts_calls_skip_in_use_sub),
+                    checked = s.skipCallsWhenScreenOn,
+                    enabled = s.callsOn && callsGranted,
+                    icon = R.drawable.ic_visibility_off,
+                ) { on -> viewModel.update { it.copy(skipCallsWhenScreenOn = on) } }
+            }
+            row {
+                SwitchListRow(
                     stringResource(R.string.alerts_answer),
                     stringResource(R.string.alerts_answer_sub),
                     checked = s.answerFromBand,
