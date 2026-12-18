@@ -387,6 +387,7 @@ private fun UnsupportedBox(refusal: ProtocolRefusal?, reason: Unsupported?) {
         refusal != null -> stringResource(R.string.setup_unsupported_no_version)
         reason == Unsupported.BLUETOOTH_LE_ONLY -> stringResource(R.string.setup_unsupported_ble_title)
         reason == Unsupported.WEAR_OS -> stringResource(R.string.setup_unsupported_wear_os_title)
+        reason == Unsupported.LOCAL_PAIRING -> stringResource(R.string.setup_unsupported_local_pairing_title)
         else -> stringResource(R.string.setup_unsupported_older)
     }
     val body = when {
@@ -394,6 +395,7 @@ private fun UnsupportedBox(refusal: ProtocolRefusal?, reason: Unsupported?) {
         refusal != null -> stringResource(R.string.band_err_unsupported_no_version)
         reason == Unsupported.BLUETOOTH_LE_ONLY -> stringResource(R.string.setup_unsupported_ble_body)
         reason == Unsupported.WEAR_OS -> stringResource(R.string.setup_unsupported_wear_os_body)
+        reason == Unsupported.LOCAL_PAIRING -> stringResource(R.string.setup_unsupported_local_pairing_body)
         else -> stringResource(R.string.err_unsupported)
     }
     Column(

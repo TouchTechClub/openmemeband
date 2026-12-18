@@ -210,6 +210,7 @@ public object DeviceReport {
     private fun unsupportedReason(reason: Unsupported) = when (reason) {
         Unsupported.BLUETOOTH_LE_ONLY -> "Bluetooth LE only"
         Unsupported.WEAR_OS -> "Wear OS"
+        Unsupported.LOCAL_PAIRING -> "Pairs without a Xiaomi account"
     }
 
     private fun count(c: ItemCount?) = c?.let { "${it.total} (${it.removable} removable)" }

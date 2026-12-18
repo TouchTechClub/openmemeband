@@ -124,8 +124,10 @@ class DeviceReportTest {
         assertTrue("`smart_band_9_active` (Xiaomi Smart Band 9 Active), matched by name" in ble)
         assertTrue("| Not supported | Bluetooth LE only |" in ble)
         assertFalse("Not yet in the registry" in ble)
-        val wearOs = DeviceReport.format(connected.copy(modelCode = null, bluetoothName = "Xiaomi Watch 5 1F2E"))
+        val wearOs = DeviceReport.format(connected.copy(modelCode = null, bluetoothName = "Xiaomi Watch 2 Pro 1F2E"))
         assertTrue("| Not supported | Wear OS |" in wearOs)
+        val localPairing = DeviceReport.format(connected.copy(modelCode = null, bluetoothName = "Xiaomi Watch 5 1F2E"))
+        assertTrue("| Not supported | Pairs without a Xiaomi account |" in localPairing)
     }
 
     @Test

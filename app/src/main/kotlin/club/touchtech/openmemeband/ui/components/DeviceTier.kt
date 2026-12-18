@@ -66,11 +66,15 @@ fun TierTag(tier: SupportTier, modifier: Modifier = Modifier) {
     )
 }
 
-/** "Not supported yet" for a device that may work one day (Bluetooth LE), "Not supported" for one that won't. */
+/**
+ * "Not supported yet" for a device that may work one day (Bluetooth LE, pairing without a Xiaomi
+ * account), "Not supported" for one that won't.
+ */
 @StringRes
 fun Unsupported.label(): Int = when (this) {
     Unsupported.BLUETOOTH_LE_ONLY -> R.string.device_unsupported_yet
     Unsupported.WEAR_OS -> R.string.device_unsupported
+    Unsupported.LOCAL_PAIRING -> R.string.device_unsupported_yet
 }
 
 /** The reason in a few words, for a list row. */
@@ -78,6 +82,7 @@ fun Unsupported.label(): Int = when (this) {
 fun Unsupported.shortReason(): Int = when (this) {
     Unsupported.BLUETOOTH_LE_ONLY -> R.string.device_unsupported_ble_short
     Unsupported.WEAR_OS -> R.string.device_unsupported_wear_os_short
+    Unsupported.LOCAL_PAIRING -> R.string.device_unsupported_local_pairing_short
 }
 
 /**

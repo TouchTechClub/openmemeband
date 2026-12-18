@@ -25,6 +25,12 @@ public enum class Unsupported {
 
     /** A Wear OS watch: it pairs and logs in a different way. */
     WEAR_OS,
+
+    /**
+     * It pairs straight with the phone using a code, with no Xiaomi account, and logs in with what
+     * that pairing gives it. The app can't pair that way yet.
+     */
+    LOCAL_PAIRING,
 }
 
 /** A screen's size in pixels. */

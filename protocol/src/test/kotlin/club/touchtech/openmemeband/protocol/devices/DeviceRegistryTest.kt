@@ -190,7 +190,19 @@ class DeviceRegistryTest {
         assertNull(r.byName("Xiaomi Watch 50"))
         // Still a Xiaomi wearable, just not one the registry knows.
         assertEquals(r.UNRECOGNISED, r.identify(null, "Xiaomi Watch 5 Pro 1A2B"))
+        // It may also advertise its short name.
+        assertEquals(r.XIAOMI_WATCH_5, r.byName("o61w"))
+        assertEquals(r.XIAOMI_WATCH_5, r.identify(null, "O61W 1A2B"))
     }
+
+    @Test
+    fun `the Xiaomi Watch 5 pairs without a Xiaomi account, and the Watch 2s run Wear OS`() {
+        assertEquals(Unsupported.LOCAL_PAIRING, r.XIAOMI_WATCH_5.unsupported)
+        assertEquals(Unsupported.WEAR_OS, r.XIAOMI_WATCH_2.unsupported)
+        assertEquals(Unsupported.WEAR_OS, r.XIAOMI_WATCH_2_PRO.unsupported)
+        assertEquals(listOf(r.XIAOMI_WATCH_5), r.all.filter { it.unsupported == Unsupported.LOCAL_PAIRING })
+    }
+
 
     @Test
     fun `devices that can't work with the app say why`() {
@@ -199,10 +211,12 @@ class DeviceRegistryTest {
             r.MI_SMART_BAND_4C, r.REDMI_SMART_BAND_2, r.REDMI_SMART_BAND_PRO, r.REDMI_WATCH_2, r.REDMI_WATCH_2_LITE,
             r.POCO_WATCH, r.MI_WATCH_LITE, r.MI_WATCH,
         )
-        val wearOs = listOf(r.XIAOMI_WATCH_2, r.XIAOMI_WATCH_2_PRO, r.XIAOMI_WATCH_5)
+        val wearOs = listOf(r.XIAOMI_WATCH_2, r.XIAOMI_WATCH_2_PRO)
+        val localPairing = listOf(r.XIAOMI_WATCH_5)
         leOnly.forEach { assertEquals(Unsupported.BLUETOOTH_LE_ONLY, it.unsupported, it.id) }
         wearOs.forEach { assertEquals(Unsupported.WEAR_OS, it.unsupported, it.id) }
-        for (p in leOnly + wearOs) {
+        localPairing.forEach { assertEquals(Unsupported.LOCAL_PAIRING, it.unsupported, it.id) }
+        for (p in leOnly + wearOs + localPairing) {
             assertEquals(SupportTier.UNKNOWN, p.tier, p.id)
             assertFalse(p.isRecognised, p.id)
             assertTrue(p in r.all, p.id)
@@ -210,7 +224,7 @@ class DeviceRegistryTest {
             assertNull(p.faceTarget, p.id)
         }
         // Everything else has no known reason not to work.
-        assertEquals(leOnly + wearOs, r.all.filter { it.unsupported != null })
+        assertEquals(leOnly + wearOs + localPairing, r.all.filter { it.unsupported != null })
         assertNull(r.UNRECOGNISED.unsupported)
         // Screens are known for most of them.
         assertEquals(ScreenSize(192, 490), r.SMART_BAND_8.screen)

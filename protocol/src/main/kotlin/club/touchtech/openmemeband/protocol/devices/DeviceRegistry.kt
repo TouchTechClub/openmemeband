@@ -225,8 +225,8 @@ public object DeviceRegistry {
     )
 
     // Not supported yet. Most connect over Bluetooth LE only, which the app doesn't speak; Wear OS
-    // watches pair and log in a different way. They are listed so setup can say so plainly
-    // instead of failing to connect.
+    // watches pair and log in a different way, and the Xiaomi Watch 5 pairs without a Xiaomi
+    // account. They are listed so setup can say so plainly instead of failing to connect.
 
     public val SMART_BAND_7_PRO: DeviceProfile = unsupported(
         "smart_band_7_pro", "Xiaomi Smart Band 7 Pro", DeviceKind.BAND, Unsupported.BLUETOOTH_LE_ONLY,
@@ -317,11 +317,15 @@ public object DeviceRegistry {
         ScreenSize(466, 466), ScreenShape.ROUND,
     )
 
-    /** Not the Watch S5, and not a Watch 5 Pro or Lite, should one appear. */
+    /**
+     * Not a plain Wear OS watch: it talks to the phone over classic Bluetooth like the bands, but
+     * pairs with a code and no Xiaomi account, which the app can't do yet. It may also advertise
+     * as "o61w". Not the Watch S5, and not a Watch 5 Pro or Lite, should one appear.
+     */
     public val XIAOMI_WATCH_5: DeviceProfile = unsupported(
-        "xiaomi_watch_5", "Xiaomi Watch 5", DeviceKind.WATCH, Unsupported.WEAR_OS,
+        "xiaomi_watch_5", "Xiaomi Watch 5", DeviceKind.WATCH, Unsupported.LOCAL_PAIRING,
         ScreenSize(480, 480), ScreenShape.ROUND,
-        names = listOf("Xiaomi Watch 5"),
+        names = listOf("Xiaomi Watch 5", "o61w"),
         notNames = listOf("Xiaomi Watch 5 Pro", "Xiaomi Watch 5 Lite"),
     )
 
