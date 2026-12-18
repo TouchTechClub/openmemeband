@@ -180,7 +180,7 @@
     <string name="sleep_hrv">Overnight HRV</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">No HRV for this night</string>
-    <string name="sleep_no_beats_sub">Your band didn’t record beat-to-beat data while you slept. Check its sleep tracking settings, such as Advanced sleep monitoring; a band reset turns them back to defaults.</string>
+    <string name="sleep_no_beats_sub">The band recorded no beat data. Check Sleep tracking.</string>
     <string name="sleep_no_beats_action">Settings</string>
     <string name="sleep_no_beats_close">Hide</string>
 
