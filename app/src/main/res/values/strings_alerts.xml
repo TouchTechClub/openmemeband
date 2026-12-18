@@ -31,6 +31,8 @@
     <string name="alerts_calls_on">Show incoming calls</string>
     <string name="alerts_calls_on_sub">Caller on the band, with reject and mute</string>
     <string name="alerts_calls_no_log">Without call log access the band shows “?” instead of the caller.</string>
+    <string name="alerts_calls_skip_in_use">Skip calls while using the phone</string>
+    <string name="alerts_calls_skip_in_use_sub">Still alerts when the screen is off or locked</string>
     <string name="alerts_answer">Answer from the band</string>
     <string name="alerts_answer_sub">Uses earbuds if connected</string>
     <string name="alerts_quick_replies">Quick SMS replies</string>

@@ -32,6 +32,8 @@ data class FeatureState(
     /** An "Answer call" entry in the band's call quick replies; picking it answers the call. */
     val answerFromBand: Boolean = true,
     val callsOn: Boolean = false,
+    /** Don't buzz the band for incoming calls while the phone screen is on and unlocked. */
+    val skipCallsWhenScreenOn: Boolean = false,
     val findPhoneOn: Boolean = true,
     val silentSyncOn: Boolean = false,
     val musicOn: Boolean = true,
@@ -89,6 +91,7 @@ class FeatureSettings(private val context: Context) {
             p[DISMISS_ON_PHONE] = new.dismissOnPhone
             p[ANSWER_FROM_BAND] = new.answerFromBand
             p[CALLS] = new.callsOn
+            p[SKIP_CALLS_SCREEN_ON] = new.skipCallsWhenScreenOn
             p[FIND_PHONE] = new.findPhoneOn
             p[SILENT] = new.silentSyncOn
             p[MUSIC] = new.musicOn
@@ -120,6 +123,7 @@ class FeatureSettings(private val context: Context) {
         dismissOnPhone = p[DISMISS_ON_PHONE] != false,
         answerFromBand = p[ANSWER_FROM_BAND] != false,
         callsOn = p[CALLS] == true,
+        skipCallsWhenScreenOn = p[SKIP_CALLS_SCREEN_ON] == true,
         findPhoneOn = p[FIND_PHONE] != false,
         silentSyncOn = p[SILENT] == true,
         musicOn = p[MUSIC] != false,
@@ -178,6 +182,7 @@ class FeatureSettings(private val context: Context) {
         val DISMISS_ON_PHONE = booleanPreferencesKey("dismiss_on_phone")
         val ANSWER_FROM_BAND = booleanPreferencesKey("answer_from_band")
         val CALLS = booleanPreferencesKey("calls")
+        val SKIP_CALLS_SCREEN_ON = booleanPreferencesKey("skip_calls_screen_on")
         val FIND_PHONE = booleanPreferencesKey("find_phone")
         val SILENT = booleanPreferencesKey("silent_sync")
         val MUSIC = booleanPreferencesKey("music")
