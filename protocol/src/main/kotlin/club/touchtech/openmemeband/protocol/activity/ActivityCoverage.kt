@@ -17,8 +17,8 @@ public object ActivityCoverage {
             ActivityKind.DAILY_SUMMARY -> DailySummaryParser.supports(v)
             ActivityKind.MANUAL_SAMPLES -> ManualSamplesParser.supports(v)
             ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES -> SleepParsers.supports(id.subtype, v)
-            ActivityKind.WORKOUT_SUMMARY -> WorkoutParsers.supportsSummary(id.subtype)
-            ActivityKind.WORKOUT_DETAILS -> WorkoutParsers.supportsDetails(id.subtype)
+            ActivityKind.WORKOUT_SUMMARY -> WorkoutParsers.supportsSummary(id.subtype, v)
+            ActivityKind.WORKOUT_DETAILS -> WorkoutParsers.supportsDetails(id.subtype, v)
             ActivityKind.WORKOUT_GPS -> WorkoutParsers.supportsGps(v)
             ActivityKind.OTHER -> false
         }

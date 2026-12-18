@@ -285,6 +285,8 @@ The file subtype selects the **layout family**, not the exact sport. The exact s
 
 For families marked "not tabled", compute the length as ceil(bits / 8) from the field list in §3.3. That calculation reproduces every tabled entry above.
 
+The last version in each row is the newest one this document maps. A newer version can insert or drop fields in the middle of the list, so ceil(bits / 8) can still come out right while every later field is read from the wrong place. Don't decode a version newer than the table with the newest known list: keep the raw file. OpenMemeBand leaves such files unparsed and names them in the device report.
+
 ### 3.2 Field dictionary
 
 Field IDs are fixed numbers; each family's list in §3.3 sets the order and sizes.
@@ -381,7 +383,7 @@ Notation: `id:size`. `f` = f32. `@v` = present from version v. `[c]` = condition
 | Yoga (12) | 1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30–34:4 158–162:1@7 7:2 4:4@2 26:4f@2 108:1@4 163:4f@7 164:1@7 90:1@3 [c course 8] 91:1@3 92:4@3 93:2@3 110:2@4 111:1@4 117:1@5 152:1@6 165:2@7 |
 | OutdoorSport (1, 2, 4, 5) | 1:4 2:4 3:4 5:4 6:2 8:4 9:4 12:4f 13:4 14:2 16:1 17:1 18:1 19–23:4f 25:4f 27:1 28:1 29:2 30–34:4 7:2@2 4:4@3 26:4f@3 90:1@4 [c course 8] 91:1@4 92:4@4 93:2@4 94:4@4 95:4@4 96:2@4 |
 | OutdoorBiking (6) | as OutdoorSport without 13, 14 and 96 |
-| Hiking (15) | as OutdoorSport, but 90 and the goals start at v3 |
+| Hiking (15) | as OutdoorSport, but every since-version is one lower: 7 from v1, 4 and 26 from v2, 90 and the goals from v3. The byte totals per version are the same as with the OutdoorSport versions, so a wrong table goes unnoticed in the length check. |
 | Others (17–21, 24, 25) | not mapped |
 
 Notes:
@@ -450,8 +452,11 @@ Details validity length (bytes) by family and version:
 | FreeTraining (8) | v1–2: 1, v3–4: 2 |
 | IndoorRun (3) | v1–4: 2, v5: 3, v6: 4, v7–8: 5, v9: 6 |
 | RowingMachine (13) | v1–4: 2 |
+| HITraining (16) | v1–2: 1 |
 | EllipticalMachine (11) | v1–2: 1, v3: 2 |
 | IndoorBiking (7) | v1: 1, v2–4: 2, v5: 3, v6: 4 |
+
+As with summaries (§3.1), a version newer than the last one listed is not decoded: newer versions change group sizes and the segment summary. Keep the raw file.
 
 **Segments.** A new segment starts after each pause.
 
