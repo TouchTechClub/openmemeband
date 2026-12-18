@@ -164,8 +164,9 @@ public data class GoalAlertSettings(val enabled: Boolean) {
 
 /**
  * Where the band is worn: System.35 (MiscSettingSet) field 3 {1 mode}. [mode] is [WRIST], [SHOE_CLIP]
- * or [NECKLACE]. Read with 2/14, written with 2/15, and pushed by the band with 2/42 when it's
- * changed there. See spec-band-settings-extra.md §6.
+ * or [NECKLACE]; the band may also send a value with no known meaning (3 is valid on the wire), which
+ * is shown as it is and never written back unless the user picks a mode. Read with 2/14, written with
+ * 2/15, and pushed by the band with 2/42 when it's changed there. See spec-band-settings-extra.md §6.
  */
 public data class WearMode(val mode: Int) {
     /**
@@ -181,6 +182,16 @@ public data class WearMode(val mode: Int) {
 
         /** The modes in the order to offer them. */
         public val MODES: List<Int> = listOf(WRIST, SHOE_CLIP, NECKLACE)
+
+        /**
+         * The modes to offer: [MODES], without the shoe clip on a band with the necklace capability bit
+         * ([BandCapabilities.necklaceMode]). The [current] mode is added at the end when it isn't one
+         * of them (an unknown value, or a shoe clip the band reports anyway), so it shows as selected.
+         */
+        public fun options(current: Int?, necklaceMode: Boolean): List<Int> {
+            val offered = if (necklaceMode) MODES - SHOE_CLIP else MODES
+            return if (current == null || current in offered) offered else offered + current
+        }
 
         private const val F_WEARING_MODE = 3
 

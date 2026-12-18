@@ -19,6 +19,7 @@ class DeviceReportTest {
         firmware = Seen("3.2.7", live = true),
         capabilities = Seen(0xf7efff3fL, live = true),
         capabilitiesV2 = null,
+        capabilitiesV3 = null,
         featureAnswers = mapOf(FeatureKeys.setting(SettingKind.HEART_RATE) to true, FeatureKeys.setting(SettingKind.GOAL_ALERT) to false),
         activityFiles = listOf(
             ActivityFileStats(type = 0, subtype = 0, detail = 0, version = 4, files = 30, parsed = 30, noParser = 0, failed = 0, waiting = 0),
@@ -38,6 +39,7 @@ class DeviceReportTest {
         assertTrue("| Support tier | Tested |" in text)
         assertTrue("| Capabilities | 0xf7efff3f |" in text)
         assertTrue("| Capabilities v2 | not sent |" in text)
+        assertTrue("| Capabilities v3 | not sent |" in text)
         assertTrue("| 0/0/0 | daily details | 4 | 30 | 30 | 0 | 0 | 0 |" in text)
         assertTrue("| 0/9/0 | other | 1 | 2 | 0 | 2 | 0 | 0 |" in text)
         assertTrue("- Watch faces: 9 (5 removable)" in text)
@@ -46,6 +48,18 @@ class DeviceReportTest {
         assertFalse("last seen" in text)
         // The Band 10's registry entry is complete.
         assertFalse("Not yet in the registry" in text)
+    }
+
+    @Test
+    fun `the third capability word is printed in full, unsigned`() {
+        val text = DeviceReport.format(
+            connected.copy(
+                capabilitiesV2 = Seen(0x5L, live = true),
+                capabilitiesV3 = Seen(0x8000_0000_0400_0000UL.toLong(), live = false, on = LocalDate.of(2026, 12, 1)),
+            ),
+        )
+        assertTrue("| Capabilities v2 | 0x5 |" in text)
+        assertTrue("| Capabilities v3 | 0x8000000004000000 _(last seen 2026-12-01)_ |" in text)
     }
 
     @Test

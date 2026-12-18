@@ -15,7 +15,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** What the device report shows about a band while it isn't connected: values from its last connection. */
-data class RememberedBand(val model: String?, val firmware: String?, val capabilities: Long?, val capabilitiesV2: Long?, val on: LocalDate?)
+data class RememberedBand(
+    val model: String?,
+    val firmware: String?,
+    val capabilities: Long?,
+    val capabilitiesV2: Long?,
+    val capabilitiesV3: Long?,
+    val on: LocalDate?,
+)
 
 /**
  * Keeps, per saved band, the model code, firmware and capability words from its last connection,
@@ -25,7 +32,7 @@ data class RememberedBand(val model: String?, val firmware: String?, val capabil
 class DeviceReportMemory(context: Context, manager: BandManager) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private data class Snapshot(val address: String, val model: String?, val firmware: String?, val caps: Long?, val capsV2: Long?)
+    private data class Snapshot(val address: String, val model: String?, val firmware: String?, val caps: Long?, val capsV2: Long?, val capsV3: Long?)
 
     init {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
@@ -34,8 +41,9 @@ class DeviceReportMemory(context: Context, manager: BandManager) {
                 manager.link,
                 manager.connection.capabilities,
                 manager.connection.capabilitiesV2,
-            ) { address, link, caps, v2 ->
-                if (address == null || link !is LinkState.Connected) null else Snapshot(address, link.info?.model, link.info?.firmware, caps?.device, v2)
+                manager.connection.capabilitiesV3,
+            ) { address, link, caps, v2, v3 ->
+                if (address == null || link !is LinkState.Connected) null else Snapshot(address, link.info?.model, link.info?.firmware, caps?.device, v2, v3)
             }
                 .filterNotNull()
                 .distinctUntilChanged()
@@ -52,6 +60,7 @@ class DeviceReportMemory(context: Context, manager: BandManager) {
             firmware = prefs.getString(p + K_FIRMWARE, null),
             capabilities = prefs.getString(p + K_CAPS, null)?.toLongOrNull(),
             capabilitiesV2 = prefs.getString(p + K_CAPS_V2, null)?.toLongOrNull(),
+            capabilitiesV3 = prefs.getString(p + K_CAPS_V3, null)?.toLongOrNull(),
             on = runCatching { LocalDate.parse(on) }.getOrNull(),
         )
     }
@@ -65,6 +74,7 @@ class DeviceReportMemory(context: Context, manager: BandManager) {
             s.firmware?.let { putString(p + K_FIRMWARE, it) }
             s.caps?.let { putString(p + K_CAPS, it.toString()) }
             s.capsV2?.let { putString(p + K_CAPS_V2, it.toString()) }
+            s.capsV3?.let { putString(p + K_CAPS_V3, it.toString()) }
         }
     }
 
@@ -77,5 +87,6 @@ class DeviceReportMemory(context: Context, manager: BandManager) {
         const val K_FIRMWARE = "firmware"
         const val K_CAPS = "caps"
         const val K_CAPS_V2 = "caps_v2"
+        const val K_CAPS_V3 = "caps_v3"
     }
 }

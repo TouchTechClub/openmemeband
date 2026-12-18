@@ -271,6 +271,42 @@ class DeviceSettingsTest {
     }
 
     @Test
+    fun `a necklace band is offered wrist and necklace, other bands all three`() {
+        assertEquals(listOf(WearMode.WRIST, WearMode.SHOE_CLIP, WearMode.NECKLACE), WearMode.options(WearMode.WRIST, necklaceMode = false))
+        assertEquals(listOf(WearMode.WRIST, WearMode.NECKLACE), WearMode.options(WearMode.NECKLACE, necklaceMode = true))
+        // A shoe clip the band reports anyway stays visible as the current choice.
+        assertEquals(listOf(WearMode.WRIST, WearMode.NECKLACE, WearMode.SHOE_CLIP), WearMode.options(WearMode.SHOE_CLIP, necklaceMode = true))
+        assertEquals(listOf(WearMode.WRIST, WearMode.NECKLACE), WearMode.options(null, necklaceMode = true))
+    }
+
+    @Test
+    fun `an unknown wearing mode 3 is read and shown as it is, not mapped to a known mode`() {
+        val reply = ProtoWriter().uint(1, 2).uint(2, 14)
+            .message(4, ProtoWriter().message(35, ProtoWriter().message(3, ProtoWriter().uint(1, 3))))
+            .toByteArray()
+        val setting = Incoming.parse(2, 14, reply) as Incoming.Setting
+        assertEquals(WearMode(3), WearMode.read(setting.raw))
+        assertEquals(listOf(WearMode.WRIST, WearMode.SHOE_CLIP, WearMode.NECKLACE, 3), WearMode.options(3, necklaceMode = false))
+        assertEquals(listOf(WearMode.WRIST, WearMode.NECKLACE, 3), WearMode.options(3, necklaceMode = true))
+
+        val push = ProtoWriter().uint(1, 2).uint(2, 42)
+            .message(4, ProtoWriter().message(35, ProtoWriter().message(3, ProtoWriter().uint(1, 3))))
+            .toByteArray()
+        assertEquals(Incoming.WearingMode(3), Incoming.parse(2, 42, push))
+    }
+
+    @Test
+    fun `a wearing mode with the hybrid sub-message still reads, and the write never echoes it`() {
+        val misc = ProtoWriter().message(3, ProtoWriter().uint(1, WearMode.WRIST).message(2, ProtoWriter().uint(1, 1).uint(2, 0xFFL)))
+        val reply = ProtoWriter().uint(1, 2).uint(2, 14).message(4, ProtoWriter().message(35, misc)).toByteArray()
+        val setting = Incoming.parse(2, 14, reply) as Incoming.Setting
+        val mode = WearMode.read(setting.raw)!!
+        assertEquals(WearMode(WearMode.WRIST), mode)
+        val written = ProtoMessage.parse(mode.toRaw()).message(3)!!
+        assertEquals(setOf(1), written.fieldNumbers)
+    }
+
+    @Test
     fun `vitality reminders are Health 14 read with 8-35 and written with 8-36`() {
         val get = ProtoMessage.parse(DeviceSettings.request(SettingKind.VITALITY_REMINDER))
         assertEquals(8, get.int(1))

@@ -51,8 +51,11 @@ class BandSupport(
     /** What the saved band's device profile never offers (empty when it isn't known). */
     @Volatile private var profileNever: Set<String> = emptySet()
 
-    /** What the saved band's last capability word rules out (empty until it sends one). */
+    /** What the saved band's last capability words rule out (empty until it sends them). */
     @Volatile private var ruledOut: Set<String> = emptySet()
+
+    /** The capability words from the saved band's last login in this process, for the feature status. */
+    @Volatile private var words: BandCapabilities? = null
 
     /**
      * Features this band's model never offers, or its capability word rules out: hidden, and
@@ -88,6 +91,7 @@ class BandSupport(
             address.distinctUntilChanged().collect { a ->
                 band = a
                 ruledOut = emptySet()
+                words = null
                 _known.value = (if (a == null) emptyMap() else load(a)) + profileNever.associateWith { false }
             }
         }
@@ -96,8 +100,9 @@ class BandSupport(
             capabilities.distinctUntilChanged().filterNotNull().collect { caps ->
                 val out = caps.rulesOut()
                 ruledOut = out
+                words = caps
                 out.forEach { key ->
-                    if (_known.value[key] != false) LogBook.i("Capability word $caps has no bit for $key; hidden without asking")
+                    if (_known.value[key] != false) LogBook.i("Capability words $caps have no bit for $key; hidden without asking")
                     store(key, offered = false)
                 }
             }
@@ -128,7 +133,8 @@ class BandSupport(
     fun report(): List<String> = listOf(
         "Device profile: " + (profile.value?.let { "${it.id} (${it.tier.name.lowercase()})" } ?: "not a known Xiaomi wearable") +
             "; band apps ${if (bandAppsUnavailable.value) "unavailable" else "offered"}" +
-            "; capability word rules out: ${ruledOut.sorted().joinToString().ifEmpty { "nothing" }}",
+            "; capability words: ${words ?: "not sent yet"}" +
+            "; they rule out: ${ruledOut.sorted().joinToString().ifEmpty { "nothing" }}",
         "Remembered for this band: " + _known.value.entries.sortedBy { it.key }
             .joinToString { "${it.key} ${if (it.value) "yes" else "no"}" }.ifEmpty { "nothing yet" },
     )
