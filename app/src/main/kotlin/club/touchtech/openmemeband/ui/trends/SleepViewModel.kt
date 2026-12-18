@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** One day on the Sleep screen with full stage/HRV/score details loaded for display. */
@@ -139,22 +140,26 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
         rr.timesMs.none { it in from until to }
     }.getOrDefault(false)
 
-    private val notes = application.getSharedPreferences("sleep_notes", Context.MODE_PRIVATE)
-    private val noBeatsDismissedAt = MutableStateFlow(notes.getLong(K_NO_BEATS_DISMISSED, 0L).takeIf { it > 0 })
+    /** Only touched off the main thread: the first read loads the file from disk. */
+    private val notes by lazy { application.getSharedPreferences("sleep_notes", Context.MODE_PRIVATE) }
+
+    /** When the card was closed in this session; earlier closings are read from [notes]. */
+    private val noBeatsClosedNow = MutableStateFlow<Long?>(null)
 
     /**
      * The "no HRV" card is hidden on nights that ended at or before this time (Unix s); null shows
      * it on every such night. Once closed it stays hidden until the band records HRV again, so it
      * comes back only for nights after that, when the beats go missing anew.
      */
-    val noBeatsHiddenThrough: StateFlow<Long?> = combine(store.changes, noBeatsDismissedAt) { _, at ->
+    val noBeatsHiddenThrough: StateFlow<Long?> = combine(store.changes, noBeatsClosedNow) { _, closedNow ->
+        val at = closedNow ?: notes.getLong(K_NO_BEATS_DISMISSED, 0L).takeIf { it > 0 }
         at?.let { store.hrv(it, Long.MAX_VALUE).firstOrNull()?.end ?: Long.MAX_VALUE }
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Long.MAX_VALUE)
 
     fun dismissNoBeats() {
         val now = System.currentTimeMillis() / 1000
-        notes.edit().putLong(K_NO_BEATS_DISMISSED, now).apply()
-        noBeatsDismissedAt.value = now
+        noBeatsClosedNow.value = now
+        viewModelScope.launch(Dispatchers.IO) { notes.edit().putLong(K_NO_BEATS_DISMISSED, now).apply() }
     }
 
     fun cachedPeriod(period: Period, start: LocalDate): SleepPeriodData? =
