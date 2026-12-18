@@ -6,7 +6,11 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.service.notification.StatusBarNotification
+import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.features.NavCue
+import club.touchtech.openmemeband.protocol.features.NavigationVibrationTracker
+import club.touchtech.openmemeband.protocol.features.Vibration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,6 +37,7 @@ import org.json.JSONObject
 class MapsNavigation(
     private val context: Context,
     private val link: BandAppLink,
+    private val connection: BandConnection,
     private val scope: CoroutineScope,
     private val settings: () -> FeatureState,
 ) : BandAppLink.Handler {
@@ -48,6 +53,8 @@ class MapsNavigation(
         val iconKey: String?,
         /** Traffic ahead for each of Navigate's progress dots ("" where it flows normally); null if Maps gives none. */
         val traffic: List<String>? = null,
+        /** True for Android 16+ live-update notifications where [text] is a maneuver instruction rather than a road name. */
+        val isInstruction: Boolean = true,
     )
 
     private class Icon(val key: String, val grid: String)
@@ -55,22 +62,25 @@ class MapsNavigation(
     private val _status = MutableStateFlow(Status())
     val status: StateFlow<Status> = _status.asStateFlow()
 
-    @Volatile private var step: Step? = null
-
-    @Volatile private var icon: Icon? = null
+    private val lock = Any()
+    private var step: Step? = null
+    private var icon: Icon? = null
 
     @Volatile private var navKey: String? = null
 
     /** Icon key the band app has had in this session, so the arrow goes once per turn. */
-    @Volatile private var iconSentKey: String? = null
+    private var iconSentKey: String? = null
     private var pending: Job? = null
+    private var dirty = false
     private var lastSentAt = 0L
     private var lastSentJson: String? = null
+    private val vibrationTracker = NavigationVibrationTracker()
 
     private val layoutsSeen = java.util.Collections.synchronizedSet(HashSet<String>())
     private var updates = 0
     private var sends = 0
     private var iconsSent = 0
+    private var vibrations = 0
     private var opens = 0
     private var liveUpdateLayout = 0
     private var olderLayout = 0
@@ -97,7 +107,8 @@ class MapsNavigation(
         if (!isNav || (title.isEmpty() && text.isEmpty())) return false
         if (!settings().navOn) return true // directions stay off the band (and out of the notification feed)
 
-        val parsed = if (text.isEmpty()) {
+        val isInstruction = text.isEmpty()
+        val parsed = if (isInstruction) {
             liveUpdateLayout++
             val (lead, rest) = leadingDistance(title)
             Triple(chip.ifEmpty { lead }, if (chip.isEmpty() && lead.isNotEmpty()) rest else title, listOfNotNull(sub.ifEmpty { null }))
@@ -109,45 +120,86 @@ class MapsNavigation(
         val progress = if (max > 0) (e.getInt(Notification.EXTRA_PROGRESS, 0) * 100 / max).coerceIn(0, 100) else -1
 
         val ic = runCatching { renderIcon(n) }.onFailure { LogBook.w("Navigation icon failed", it) }.getOrNull()
-        if (ic != null) icon = ic
-        val next = Step(parsed.first, parsed.second, parsed.third, progress, ic?.key ?: icon?.key, runCatching { traffic(e) }.getOrNull())
-        updates++
-        val starting = navKey == null
-        if (starting) logProgressBar(e, n.actions?.size ?: 0)
-        navKey = sbn.key
-        if (next == step) return true
-        step = next
-        _status.value = Status(active = true, bandAppInstalled = bandApp() != null)
-        if (bandApp() == null) return true
-        if (starting) {
-            iconSentKey = null
-            if (settings().navAutoOpen) {
-                opens++
-                LogBook.i("Navigation started: opening the band app")
-                link.open(NAV_APP) // the app then asks for us; onConnected sends the step
+        val trafficData = runCatching { traffic(e) }.getOrNull()
+        val installed = bandApp() != null
+        val shouldOpen: Boolean
+        synchronized(lock) {
+            if (ic != null) icon = ic
+            val next = Step(parsed.first, parsed.second, parsed.third, progress, ic?.key ?: icon?.key, trafficData, isInstruction)
+            updates++
+            val starting = navKey == null
+            if (starting) logProgressBar(e, n.actions?.size ?: 0)
+            navKey = sbn.key
+            if (next == step) return true
+            step = next
+            if (!installed) {
+                shouldOpen = false
             } else {
-                LogBook.i("Navigation started")
+                if (starting) {
+                    iconSentKey = null
+                    lastSentJson = null
+                    vibrationTracker.reset()
+                    shouldOpen = settings().navAutoOpen
+                    if (shouldOpen) {
+                        opens++
+                        LogBook.i("Navigation started: opening the band app")
+                    } else {
+                        LogBook.i("Navigation started")
+                    }
+                } else {
+                    shouldOpen = false
+                }
+                scheduleLocked()
             }
         }
-        schedule()
+        _status.value = Status(active = true, bandAppInstalled = installed)
+        if (shouldOpen) link.open(NAV_APP) // the app then asks for us; onConnected sends the step
         return true
     }
 
     fun onRemoved(sbn: StatusBarNotification) {
-        if (sbn.packageName != MAPS || sbn.key != navKey) return
-        navKey = null
-        step = null
-        pending?.cancel()
-        _status.value = Status(active = false, bandAppInstalled = bandApp() != null)
-        LogBook.i("Navigation ended after $updates updates ($liveUpdateLayout live-update layout, $olderLayout older layout)")
-        if (bandApp() != null) link.send(NAV_APP, JSONObject().put("t", "end").toString())
+        if (sbn.packageName != MAPS) return
+        val installed = bandApp() != null
+        synchronized(lock) {
+            if (sbn.key != navKey) return
+            navKey = null
+            step = null
+            dirty = false
+            pending?.cancel()
+            pending = null
+            LogBook.i("Navigation ended after $updates updates ($liveUpdateLayout live-update layout, $olderLayout older layout)")
+            val canControlBandVib = bandAppSupportsVibrationControl()
+            val cue = if (canControlBandVib) {
+                vibrationTracker.onEnded()?.takeIf { settings().navVibration }
+            } else {
+                vibrationTracker.reset()
+                null
+            }
+            if (installed) {
+                val usePhoneVib = supportsCustomVibration()
+                val endMsg = JSONObject().put("t", "end")
+                if (canControlBandVib) endMsg.put("v", if (cue != null && !usePhoneVib) cue.code else "")
+                if (link.send(NAV_APP, endMsg.toString()) && cue != null) {
+                    if (usePhoneVib) {
+                        if (connection.send(Vibration.play(cue.durationsMs), "navigation arrival vibration", quiet = true)) {
+                            vibrations++
+                        }
+                    } else {
+                        vibrations++
+                    }
+                }
+            }
+        }
+        _status.value = Status(active = false, bandAppInstalled = installed)
     }
 
     override fun onConnected() {
-        iconSentKey = null
-        lastSentJson = null
+        synchronized(lock) {
+            iconSentKey = null
+            lastSentJson = null
+        }
         sendClock()
-        sendNow()
+        sendNow(allowVibration = false)
     }
 
     /**
@@ -165,59 +217,141 @@ class MapsNavigation(
         val json = runCatching { JSONObject(payload.decodeToString()) }.getOrNull() ?: return
         when (json.optString("t")) {
             "hello" -> {
-                iconSentKey = null
-                lastSentJson = null
+                synchronized(lock) {
+                    iconSentKey = null
+                    lastSentJson = null
+                }
                 sendClock()
-                sendNow()
+                sendNow(allowVibration = false)
             }
             "need" -> {
-                iconSentKey = null
-                lastSentJson = null
-                sendNow()
+                synchronized(lock) {
+                    iconSentKey = null
+                    lastSentJson = null
+                }
+                sendNow(allowVibration = false)
             }
         }
     }
 
-    /** At most one send per [MIN_GAP_MS]; Maps re-posts the notification every second or so. */
-    private fun schedule() {
+    /** At most one send per [MIN_GAP_MS]; Maps re-posts the notification every second or so. Caller holds [lock]. */
+    private fun scheduleLocked() {
+        dirty = true
         if (pending?.isActive == true) return
         val wait = (lastSentAt + MIN_GAP_MS - System.currentTimeMillis()).coerceAtLeast(0)
         pending = scope.launch {
             delay(wait)
-            sendNow()
+            runScheduledSend()
         }
     }
 
-    @Synchronized
-    private fun sendNow() {
-        val s = step
-        if (s == null) {
-            link.send(NAV_APP, JSONObject().put("t", "idle").toString())
-            return
+    private fun runScheduledSend() {
+        sendNow(allowVibration = true)
+        synchronized(lock) {
+            pending = null
+            if (dirty && navKey != null) scheduleLocked()
         }
-        val msg = JSONObject()
-            .put("t", "nav")
-            .put("d", s.distance)
-            .put("i", s.text)
-            .put("e", JSONArray(s.eta))
-            .put("p", s.progress)
-            .put("k", s.iconKey ?: "")
-        s.traffic?.let { msg.put("tc", JSONArray(it)) }
-        val ic = icon
-        val withIcon = ic != null && ic.key == s.iconKey && ic.key != iconSentKey
-        val core = msg.toString()
-        if (!withIcon && core == lastSentJson) return
-        if (withIcon) msg.put("g", ic!!.grid)
-        if (link.send(NAV_APP, msg.toString())) {
-            sends++
-            lastSentAt = System.currentTimeMillis()
-            lastSentJson = core
-            if (withIcon) {
-                iconSentKey = ic!!.key
-                iconsSent++
+    }
+
+    private fun sendNow(allowVibration: Boolean = true) {
+        synchronized(lock) {
+            if (allowVibration) {
+                dirty = false
+                if (navKey == null) return
+            }
+            val s = step
+            if (s == null) {
+                link.send(NAV_APP, JSONObject().put("t", "idle").toString())
+                return
+            }
+            val msg = JSONObject()
+                .put("t", "nav")
+                .put("d", s.distance)
+                .put("i", s.text)
+                .put("e", JSONArray(s.eta))
+                .put("p", s.progress)
+                .put("k", s.iconKey ?: "")
+            s.traffic?.let { msg.put("tc", JSONArray(it)) }
+            val ic = icon
+            val grid = ic?.takeIf { it.key == s.iconKey }?.grid
+            val withIcon = grid != null && ic.key != iconSentKey
+            val core = msg.toString()
+            val canControlBandVib = bandAppSupportsVibrationControl()
+            val usePhoneVib = supportsCustomVibration()
+
+            if (!allowVibration || !canControlBandVib) {
+                if (!withIcon && core == lastSentJson) return
+                if (withIcon) msg.put("g", grid)
+                if (canControlBandVib) msg.put("v", "")
+                if (link.send(NAV_APP, msg.toString())) {
+                    sends++
+                    lastSentAt = System.currentTimeMillis()
+                    lastSentJson = core
+                    if (withIcon) {
+                        iconSentKey = ic.key
+                        iconsSent++
+                    }
+                }
+                return
+            }
+
+            val decision = vibrationTracker.evaluateStep(
+                distance = s.distance,
+                instruction = s.text,
+                iconKey = s.iconKey,
+                iconGrid = grid,
+                nowMs = System.currentTimeMillis(),
+                isInstruction = s.isInstruction,
+                progress = s.progress,
+            )
+            if (decision.deferred) dirty = true
+            val vibEnabled = settings().navVibration
+            val cue = decision.cue?.takeIf { vibEnabled }
+            val bandVibCode = if (cue != null && !usePhoneVib) cue.code else ""
+            val needScreenSend = withIcon || bandVibCode.isNotEmpty() || core != lastSentJson
+
+            if (needScreenSend) {
+                if (withIcon) msg.put("g", grid)
+                msg.put("v", bandVibCode)
+                if (!link.send(NAV_APP, msg.toString())) return
+                sends++
+                lastSentAt = System.currentTimeMillis()
+                lastSentJson = core
+                if (withIcon) {
+                    iconSentKey = ic.key
+                    iconsSent++
+                }
+            }
+
+            if (cue != null) {
+                if (usePhoneVib) {
+                    if (connection.send(Vibration.play(cue.durationsMs), "navigation vibration", quiet = true)) {
+                        vibrations++
+                        vibrationTracker.commitStep(decision, vibrated = true)
+                    }
+                } else {
+                    vibrations++
+                    vibrationTracker.commitStep(decision, vibrated = true)
+                }
+            } else {
+                vibrationTracker.commitStep(decision, vibrated = false)
             }
         }
     }
+
+    /** Plays [cue] on the band right now so the user can feel each turn pattern from settings. */
+    fun previewVibration(cue: NavCue): Boolean {
+        if (!connection.isReady || !supportsCustomVibration()) return false
+        return connection.send(Vibration.play(cue.durationsMs), "preview navigation vibration", quiet = true)
+    }
+
+    /** Only bands that explicitly advertise VIBRATE_MODE (0x800) use 2/59; others fall back to band-side vibrator. */
+    private fun supportsCustomVibration(): Boolean =
+        connection.capabilities.value?.vibrationPatterns == true
+
+    /** Navigate >= 0.8.0 (build 13) honours the `v` field; older builds fire their own legacy short tick. */
+    private fun bandAppSupportsVibrationControl(): Boolean =
+        (bandApp()?.versionCode ?: 0) >= VIBRATION_APP_MIN_VERSION
 
     /**
      * The large icon as a [GRID]×[GRID] 1-bit picture ([GRID] rows of [GRID]/4 hex digits) and a
@@ -331,11 +465,14 @@ class MapsNavigation(
 
     fun report(): List<String> = listOf(
         "Navigation: ${if (navKey != null) "active" else "idle"}, band app ${if (bandApp() != null) "installed" else "not installed"}, " +
-            "$updates updates ($liveUpdateLayout live-update, $olderLayout older), $sends sent, $iconsSent arrows, $opens opens",
+            "$updates updates ($liveUpdateLayout live-update, $olderLayout older), $sends sent, $iconsSent arrows, $vibrations vibrations, $opens opens",
     )
 
     companion object {
         const val NAV_APP = "${BandAppLink.OUR_PREFIX}.nav"
+
+        /** Navigate 0.8.0 (build 13): first band app build that honours the `v` vibration field. */
+        const val VIBRATION_APP_MIN_VERSION = 13
         private const val MAPS = "com.google.android.apps.maps"
 
         /** Navigate's progress dots (bandapp/nav). */
