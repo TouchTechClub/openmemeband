@@ -183,7 +183,8 @@ public data class FaceEvent(val type: Int, val id: String, val nextCurrentId: St
  * under way. Feed every [Incoming.FaceList] to [onPage]: it says whether to ask for another page or
  * gives the whole list. A band that doesn't page gives the whole list at once, so its first reply
  * comes back unchanged. At most [maxPages] pages are read, and a next index that doesn't move
- * forward ends the list, so a confused band can't loop.
+ * forward ends the list, so a confused band can't loop. Call [expire] on a timer after each request:
+ * a read the band stopped answering ends on its own, without waiting for the next [begin].
  *
  * Times are any clock in milliseconds that only goes forward (elapsed realtime on the phone).
  */
@@ -199,9 +200,25 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
          */
         public data class Done(val faces: List<WatchFace>, val cut: Boolean = false, val stale: Boolean = false) : Step
 
+        /**
+         * The first page since a read was dropped can't be told from the dropped read's late page
+         * (its tail, or a page past it). Ask for the list from the start once more
+         * (`Watchfaces.listRequest()`): the band answers in order, so the next page is a fresh first page.
+         */
+        public data object Verify : Step
+
         /** A page that belongs to no read under way (late, or a repeat), which would only give part of the list. */
         public data object Ignored : Step
+
+        /**
+         * The band answered the read with an error [status]: the read is over, with no list (not an
+         * empty one). [stale] is true when a face changed on the band during it: read the list again.
+         */
+        public data class Failed(val status: Int, val stale: Boolean = false) : Step
     }
+
+    /** What [expire] dropped. [stale] is true when a face changed on the band during it: read the list again. */
+    public data class Expired(val stale: Boolean)
 
     /** What [begin] decided. */
     public enum class Begin {
@@ -228,10 +245,25 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
      * The start index of a page asked for by a read that was dropped before its answer came (it
      * went quiet and was started over, or was cut short); 0 when nothing is owed. The band answers
      * in order, so that page, if it still comes, comes before anything a new read asks for. Its
-     * answer can't be told from a whole list by its content, so it is recognised by its next index:
-     * 0 (the old list's last page) or past this index. A new read's first page points no further.
+     * answer is recognised by its next index: 0 (the old list's last page) or past this index. A
+     * new read's first page usually points no further, but one that does (the list got shorter, or
+     * the page size changed) looks the same, so such a page is checked with [Step.Verify].
      */
     private var owedFrom = 0
+
+    /** The page [Step.Verify] put aside, to compare with the page that answers the fresh request. */
+    private var held: Incoming.FaceList? = null
+
+    /** This read's first page. */
+    private var firstPage: Incoming.FaceList? = null
+
+    /**
+     * After a [Step.Verify] whose put-aside page turned out to be the dropped read's, two requests
+     * from the start were on their way, so one more first page may still come. While a read pages,
+     * a page equal to its first page is that answer, not a repeat, and is skipped once. Kept across
+     * reads until it comes or the connection ends.
+     */
+    private var extraFirst = false
 
     /** True while a list read is under way. */
     public val inProgress: Boolean
@@ -246,28 +278,73 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
             at != null && now - at < staleMs -> return Begin.JOINED
             else -> Begin.RESTARTED
         }
-        // A read that had gone past its first page still owes the page it last asked for.
-        val owed = if (result == Begin.RESTARTED && pages > 0) lastStart else owedFrom
-        reset()
-        owedFrom = owed
+        drop()
         activeAt = now
         return result
+    }
+
+    /**
+     * Drops the read under way if it hasn't moved for [staleMs] at [now]; null when there is none or
+     * it is still moving. Its deferred face changes ([changed]) come back in [Expired.stale].
+     */
+    @Synchronized
+    public fun expire(now: Long, staleMs: Long): Expired? {
+        val at = activeAt ?: return null
+        if (now - at < staleMs) return null
+        val stale = changedDuring
+        drop()
+        return Expired(stale)
     }
 
     @Synchronized
     public fun onPage(page: Incoming.FaceList, now: Long = 0L): Step {
         val next = page.nextIndex
+        if (page.failed) {
+            // Nothing waits for a list.
+            if (activeAt == null) return Step.Ignored
+            // The first answer since a read was dropped may be that read's: this read keeps waiting (or expires).
+            if (pages == 0 && owedFrom > 0) {
+                owedFrom = 0
+                activeAt = now
+                return Step.Ignored
+            }
+            val stale = changedDuring
+            clearRead()
+            return Step.Failed(page.status ?: 0, stale)
+        }
         if (pages == 0 && owedFrom > 0) {
             // The first page since a read was dropped: the page that read still waited for (its
             // tail, or a page past it) would give only part of the list.
-            val late = next <= 0 || next > owedFrom
+            val fresh = next in 1..owedFrom
             owedFrom = 0
-            if (late) return Step.Ignored
+            if (!fresh) {
+                // Nothing waits for a list: it can only be the late page.
+                if (activeAt == null) return Step.Ignored
+                // It may also be this read's own answer: put it aside and ask once more.
+                held = page
+                activeAt = now
+                return Step.Verify
+            }
         }
-        // No read under way: a whole list still counts (the band may answer a request sent some
-        // other way), but part of a paged one doesn't.
-        if (activeAt == null && pages == 0 && next > 0) return Step.Ignored
+        held?.let {
+            // The answer to the fresh request. If it differs from the page put aside, that page was the
+            // dropped read's, and the first request's answer may still be on its way.
+            if (pages == 0) extraFirst = extraFirst || page != it
+            held = null
+        }
+        if (activeAt == null && pages == 0) {
+            // No read under way: most likely the extra first page, if one was still to come.
+            extraFirst = false
+            // A whole list still counts (the band may answer a request sent some other way), but part of a paged one doesn't.
+            if (next > 0) return Step.Ignored
+        }
+        if (pages > 0 && extraFirst && page == firstPage) {
+            extraFirst = false
+            activeAt = now
+            return Step.Ignored
+        }
         faces += page.faces
+        if (pages == 0) firstPage = page
         pages++
         return when {
             next <= 0 -> done(cut = false)
@@ -284,7 +361,7 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
 
     /**
      * A face changed on the band. True when a read is under way: its list may miss the change, so
-     * it comes back [Step.Done.stale]; false when there's no read to wait for.
+     * it comes back [Step.Done.stale] (or [Expired.stale]); false when there's no read to wait for.
      */
     @Synchronized
     public fun changed(): Boolean {
@@ -293,18 +370,32 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
         return true
     }
 
-    /** Drop a part-read list and any read under way (after a disconnect, or when the request couldn't be sent). */
+    /** Drop a part-read list, any read under way and anything still owed (after a disconnect, or when the request couldn't be sent). */
     @Synchronized
     public fun reset() {
+        clearRead()
+        extraFirst = false
+    }
+
+    /** Ends the read under way; a read that had gone past its first page still owes the page it last asked for. */
+    private fun drop() {
+        val owed = if (pages > 0) lastStart else owedFrom
+        clearRead()
+        owedFrom = owed
+    }
+
+    private fun clearRead() {
         faces.clear()
         pages = 0
         lastStart = 0
         activeAt = null
         changedDuring = false
         owedFrom = 0
+        held = null
+        firstPage = null
     }
 
-    private fun done(cut: Boolean): Step.Done = Step.Done(faces.distinctBy { it.id }, cut, changedDuring).also { reset() }
+    private fun done(cut: Boolean): Step.Done = Step.Done(faces.distinctBy { it.id }, cut, changedDuring).also { clearRead() }
 
     public companion object {
         public const val MAX_PAGES: Int = 20

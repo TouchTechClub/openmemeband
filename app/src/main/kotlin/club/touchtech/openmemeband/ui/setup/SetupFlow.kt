@@ -33,8 +33,12 @@ class SetupFlow(private val setup: SetupViewModel, private val settingsVm: Setti
     fun chooseImported(found: FoundKey) = setup.chooseImported(found)
     fun dismissImport() = setup.dismissImport()
 
-    /** Saves a valid [input] as the key, connects if [connect], then calls [onSaved]. */
-    fun saveKey(input: String, connect: Boolean, onSaved: () -> Unit) = settingsVm.saveKey(input, connect, onSaved)
+    /**
+     * Saves a valid [input] as the key of the band at [forAddress], connects if [connect], then
+     * calls [onSaved]. Does nothing when that band is no longer the chosen one.
+     */
+    fun saveKey(input: String, forAddress: String?, connect: Boolean, onSaved: () -> Unit) =
+        settingsVm.saveKey(input, forAddress, connect, onSaved)
 
     /** Caller must hold BLUETOOTH_CONNECT (checked in the UI). */
     fun connect() = settingsVm.connect()

@@ -13,7 +13,6 @@ import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
 import club.touchtech.openmemeband.protocol.activity.SleepStage
-import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -156,12 +155,51 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         )
     }
 
-    /** Raw files, oldest first. [onlyUnparsed] for retrying after an upgrade. */
-    fun rawFiles(onlyUnparsed: Boolean = false): List<ActivityFile> =
+    /** Raw files, oldest first. */
+    fun rawFiles(): List<ActivityFile> =
+        readableDatabase.rawQuery("SELECT bytes FROM raw_files ORDER BY ts, detail DESC", null)
+            .use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+
+    /**
+     * Raw night, nap and all-day sleep files not parsed yet, oldest first, picked in the query so
+     * other kinds are never loaded. Null for a stored file too short to be one.
+     */
+    fun unparsedSleepRawFiles(): List<ActivityFile?> = sleepRawFiles("parsed != 1")
+
+    /** Raw night, nap and all-day sleep files whose file time is in [from, to), like [unparsedSleepRawFiles]. */
+    fun sleepRawFiles(from: Long, to: Long): List<ActivityFile?> = sleepRawFiles("ts >= ? AND ts < ?", from.toString(), to.toString())
+
+    private fun sleepRawFiles(where: String, vararg args: String): List<ActivityFile?> =
         readableDatabase.rawQuery(
-            "SELECT bytes FROM raw_files ${if (onlyUnparsed) "WHERE parsed != 1" else ""} ORDER BY ts, detail DESC",
-            null,
-        ).use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+            "SELECT bytes FROM raw_files WHERE $where AND type = 0 AND subtype IN (2, 3, 8) ORDER BY ts, detail DESC",
+            args,
+        ).use { c -> c.map { runCatching { ActivityFile.parse(it.getBlob(0)) }.getOrNull() } }
+
+    /**
+     * Removes the sleeps and nightly HRV that an earlier build derived from daily subtype 7 files,
+     * which it wrongly read as all-day sleep, and marks those files as kept raw. Rows are picked by
+     * the file key they were stored with (see [StaleSleepFiles]), never by their source. Returns
+     * the removed sleeps' windows (start to end), so what they displaced can be parsed again.
+     */
+    fun dropDailySubtype7Sleep(): List<Pair<Long, Long>> {
+        val removed = ArrayList<Pair<Long, Long>>()
+        tx { db ->
+            val sleeps = db.rawQuery("SELECT start, end_ts, file FROM sleep WHERE file IS NOT NULL", null)
+                .use { c -> c.map { Triple(it.getLong(0), it.getLong(1), it.getString(2)) } }
+                .filter { StaleSleepFiles.isDailySubtype7(it.third) }
+            sleeps.forEach { (start, end, _) ->
+                db.delete("sleep", "start = ?", arrayOf(start.toString()))
+                db.delete("sleep_stages", "session = ?", arrayOf(start.toString()))
+                removed += start to end
+            }
+            db.rawQuery("SELECT start, file FROM hrv WHERE file IS NOT NULL", null)
+                .use { c -> c.map { it.getLong(0) to it.getString(1) } }
+                .filter { StaleSleepFiles.isDailySubtype7(it.second) }
+                .forEach { (start, _) -> db.delete("hrv", "start = ?", arrayOf(start.toString())) }
+            db.execSQL("UPDATE raw_files SET parsed = -1, note = 'no parser' WHERE type = 0 AND subtype = 7 AND parsed = 1")
+        }
+        return removed
+    }
 
     /** Raw all-day sleep files (the ones with RR intervals), oldest first. */
     fun allDaySleepRawFiles(): List<ActivityFile> =
@@ -685,15 +723,17 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     /**
      * Stores a sleep unless a stronger one already covers that time; replaces weaker overlapping
-     * ones (see [strength]), so a nap and a night never both count for the same time.
+     * ones (see [SleepReplacement]), so a nap and a night never both count for the same time. A
+     * sleep that doesn't end after it starts is never stored and never replaces anything.
      */
     fun putSleep(s: Sleep, stages: List<Stage>, file: String) = tx { db ->
+        if (s.end <= s.start) return@tx
         val overlapping = db.rawQuery(
             "SELECT start, source, is_nap FROM sleep WHERE start < ? AND end_ts > ?",
             arrayOf(s.end.toString(), s.start.toString()),
-        ).use { c -> c.map { it.getLong(0) to strength(it.getInt(1), it.getInt(2) == 1) } }
-        if (overlapping.any { it.second > strength(s.source, s.nap) }) return@tx
-        overlapping.forEach { (old, _) ->
+        ).use { c -> c.map { SleepReplacement.Stored(it.getLong(0), it.getInt(1), it.getInt(2) == 1) } }
+        val replaced = SleepReplacement.replaced(s.start, s.end, s.source, s.nap, overlapping) ?: return@tx
+        replaced.forEach { old ->
             db.delete("sleep", "start = ?", arrayOf(old.toString()))
             db.delete("sleep_stages", "session = ?", arrayOf(old.toString()))
         }
@@ -963,23 +1003,6 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         listOf("minutes", "summaries", "manual", "sleep", "sleep_stages", "workout_samples", "hrv").forEach { db.delete(it, null, null) }
         db.delete("route", "source = 0", null)
         db.execSQL("UPDATE raw_files SET parsed = 0, note = NULL")
-    }
-
-    private fun rank(source: Int) = when (source) {
-        3 -> 3
-        2 -> 2
-        MiFitnessExport.SLEEP_SOURCE -> 0
-        else -> 1
-    }
-
-    /**
-     * Which of two overlapping sleeps to keep: the band's over an import, then a main sleep over a
-     * nap (a nap file must not displace the night an all-day file found), then by [rank].
-     */
-    private fun strength(source: Int, nap: Boolean) = when {
-        source == MiFitnessExport.SLEEP_SOURCE -> 0
-        nap -> rank(source)
-        else -> 10 + rank(source)
     }
 
     private inline fun tx(block: (SQLiteDatabase) -> Unit) {

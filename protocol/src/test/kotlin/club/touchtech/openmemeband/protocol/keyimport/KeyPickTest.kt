@@ -9,8 +9,8 @@ class KeyPickTest {
     private fun key(digit: Char) = (AuthKey.parse(digit.toString().repeat(32)) as AuthKey.ParseResult.Valid).key
 
     private val band10 = FoundKey(key('1'), "Xiaomi Smart Band 10   ", "miwear.watch.o66gl", "4A:81")
-    private val band11 = FoundKey(key('2'), "Xiaomi Smart Band 11", "miwear.watch.x11", "C3:07")
-    private val otherBand11 = FoundKey(key('3'), "Xiaomi Smart Band 11", "miwear.watch.x11", "5E:19")
+    private val band11 = FoundKey(key('2'), "Xiaomi Smart Band 11", "miwear.watch.q66gl", "C3:07")
+    private val otherBand11 = FoundKey(key('3'), "Xiaomi Smart Band 11", "miwear.watch.q66gl", "5E:19")
 
     @Test
     fun `the record with the chosen band's mac wins`() {
@@ -35,6 +35,19 @@ class KeyPickTest {
         // Same name, but the record is for another model.
         val renamed = band10.copy(name = "Xiaomi Smart Band 11", maskedMac = "")
         assertNull(KeyPick.forBand(listOf(renamed), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11"))
+    }
+
+    @Test
+    fun `a lone record without a mac needs a known model id, not just the name`() {
+        // The name matches, but without a model id nothing says which device the record is for.
+        val blankModel = band11.copy(model = "", maskedMac = "")
+        assertNull(KeyPick.forBand(listOf(blankModel), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11"))
+        // An id that isn't in the registry isn't evidence either.
+        val unknownModel = band11.copy(model = "miwear.watch.zz99", maskedMac = "")
+        assertNull(KeyPick.forBand(listOf(unknownModel), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11"))
+        // A renamed band can't be matched to a model id, even when the record has the same name.
+        val renamedBoth = band11.copy(name = "My band", maskedMac = "")
+        assertNull(KeyPick.forBand(listOf(renamedBoth), "D4:3B:04:2A:C3:07", "My band"))
     }
 
     @Test

@@ -404,10 +404,14 @@ public object WorkoutParsers {
         val layout = recordLayout(fam, v, p, validitySize)
         val sizes = layout.sizes
         val present = layout.present
+        // Bytes per record. With every group absent a record has no bytes and no measurements.
+        val recordBytes = sizes.indices.sumOf { if (present[it]) sizes[it] else 0 }
         val r = Reader(p, validitySize)
         val segments = ArrayList<List<WorkoutSample>>()
         var cumulative = 0.0
         val notes = ArrayList<String>()
+        var total = 0L
+        var zeroWidth = false
         try {
             // Records counted towards the current interval group (group header only).
             var inGroup = 0L
@@ -433,6 +437,21 @@ public object WorkoutParsers {
                     notes += "workout details ${id.subtype} v$v: segment of ${maxOf(count, rest)} records"
                     break
                 }
+                if (recordBytes == 0) {
+                    // Nothing to read and nothing to keep: the header is all there is.
+                    if (count + rest > 0) zeroWidth = true
+                    continue
+                }
+                // Both the active and the rest records have to be in the file before any is read.
+                if ((count + rest) * recordBytes > r.remaining) {
+                    notes += "workout details ${id.subtype} v$v: file ends mid-record"
+                    break
+                }
+                total += count + rest
+                if (total > MAX_DETAIL_SAMPLES) {
+                    notes += "workout details ${id.subtype} v$v: more than $MAX_DETAIL_SAMPLES records"
+                    break
+                }
                 fun records(n: Long, from: Long): List<WorkoutSample> {
                     val samples = ArrayList<WorkoutSample>(n.toInt())
                     for (k in 0 until n.toInt()) {
@@ -448,14 +467,18 @@ public object WorkoutParsers {
                         fun valid(g: Int?) = g != null && layout.valid[g]
                         val hr = if (valid(layout.hr)) raw[layout.hr!!].takeIf { it in 25..250 } else null
                         if (valid(layout.distance)) cumulative += raw[layout.distance!!] * fam.distanceScale
-                        if (layout.altitudeValid && altitude != null) {
+                        // The segment's start altitude is only a baseline: a sample has a height
+                        // only when its change and direction are valid.
+                        val height = if (layout.altitudeValid && altitude != null) {
                             val b = raw[layout.altitude!!]
                             val change = (b and 0x3F) / 10.0
-                            altitude = altitude!! + if (b and 0x40 != 0) change else -change
+                            (altitude!! + if (b and 0x40 != 0) change else -change).also { altitude = it }
+                        } else {
+                            null
                         }
                         val speed = if (valid(layout.speed)) raw[layout.speed!!] / 10.0 / 3.6 else null
                         val cadence = if (valid(layout.cadence)) raw[layout.cadence!!].takeIf { it > 0 } else null
-                        samples += WorkoutSample(from + k, hr, speed, cadence, altitude, if (valid(layout.distance)) cumulative else null)
+                        samples += WorkoutSample(from + k, hr, speed, cadence, height, if (valid(layout.distance)) cumulative else null)
                     }
                     return samples
                 }
@@ -465,8 +488,12 @@ public object WorkoutParsers {
         } catch (_: IndexOutOfBoundsException) {
             notes += "workout details ${id.subtype} v$v: file ends mid-record"
         }
+        if (zeroWidth) notes += "workout details ${id.subtype} v$v: records without any measurement"
         return Parsed(WorkoutDetails(segments), notes)
     }
+
+    /** At most this many samples from one details file: two days at one a second. */
+    private const val MAX_DETAIL_SAMPLES = 2 * 86_400L
 
     /**
      * Which bytes a record holds for this file and which values in them are valid. [present]: the

@@ -53,7 +53,7 @@ import club.touchtech.openmemeband.ui.theme.Omb
 // ------------------------------------------------------------------ Step 3: the connection result (first run only)
 
 /** Which result screen the live link calls for. */
-internal enum class SetupResult { CONNECTING, IDLE, CONNECTED, CANT_REACH, WRONG_KEY, BLUETOOTH_OFF, NO_PERMISSION, UNSUPPORTED }
+internal enum class SetupResult { CONNECTING, IDLE, CONNECTED, CANT_REACH, WRONG_KEY, NOT_BOUND, BLUETOOTH_OFF, NO_PERMISSION, UNSUPPORTED }
 
 /** Reads [link] as a first-run check: connected, still connecting, or what to fix. */
 internal fun setupResult(link: LinkState): SetupResult = when (link) {
@@ -66,6 +66,7 @@ internal fun setupResult(link: LinkState): SetupResult = when (link) {
     }
     is LinkState.Failed -> when (link.error) {
         LinkError.WRONG_KEY, LinkError.REJECTED -> SetupResult.WRONG_KEY
+        LinkError.NOT_BOUND -> SetupResult.NOT_BOUND
         LinkError.NO_PERMISSION -> SetupResult.NO_PERMISSION
         LinkError.BLUETOOTH_OFF -> SetupResult.BLUETOOTH_OFF
         LinkError.UNSUPPORTED -> SetupResult.UNSUPPORTED
@@ -193,6 +194,29 @@ internal fun SetupStepThree(state: SetupUiState, flow: SetupFlow, connecting: Bo
                     listOf(
                         Fix(stringResource(R.string.setup_wrong_key_fix1_title), stringResource(R.string.setup_wrong_key_fix1_body)),
                         Fix(stringResource(R.string.setup_wrong_key_fix2_title), stringResource(R.string.setup_wrong_key_fix2_body)),
+                    ),
+                )
+            },
+            footer = {
+                MainButton(stringResource(R.string.setup_wrong_key_pick), actions.onPickLogs, R.drawable.ic_upload_file)
+                SetupLinks(
+                    first = stringResource(R.string.setup_wrong_key_paste) to actions.onPaste,
+                    second = stringResource(R.string.setup_pick_band) to actions.onPickBand,
+                )
+            },
+        )
+        // The band was reset or unpaired: its old key can't work again, so retrying won't help.
+        SetupResult.NOT_BOUND -> ResultPage(
+            topBar = bandBar,
+            badge = { ProblemBadge(BadgeTone.SUN, morph) },
+            pill = { StatusPill(PillTone.ROSE, stringResource(R.string.bn_not_bound)) },
+            title = stringResource(R.string.setup_not_bound_title),
+            lead = stringResource(R.string.err_not_bound),
+            body = {
+                FixCard(
+                    listOf(
+                        Fix(stringResource(R.string.why_not_bound), stringResource(R.string.setup_not_bound_fix1_body)),
+                        Fix(stringResource(R.string.setup_wrong_key_fix1_title), stringResource(R.string.setup_wrong_key_fix1_body)),
                     ),
                 )
             },

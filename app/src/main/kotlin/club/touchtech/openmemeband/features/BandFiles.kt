@@ -6,6 +6,7 @@ import android.os.SystemClock
 import androidx.annotation.StringRes
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.BandConnection
+import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.devices.ScreenSize
 import club.touchtech.openmemeband.protocol.features.BandApp
@@ -15,6 +16,7 @@ import club.touchtech.openmemeband.protocol.features.FaceEvent
 import club.touchtech.openmemeband.protocol.features.FaceListPages
 import club.touchtech.openmemeband.protocol.features.FaceStore
 import club.touchtech.openmemeband.protocol.features.Incoming
+import club.touchtech.openmemeband.protocol.features.InstallCheck
 import club.touchtech.openmemeband.protocol.features.QuickApps
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.protocol.features.Watchfaces
@@ -23,12 +25,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -99,11 +101,20 @@ class BandFiles(
 
     private val replies = MutableSharedFlow<Incoming>(extraBufferCapacity = 32)
 
-    /** The face or app job under way; started from the UI, cancelled on disconnect from another thread. */
-    @Volatile private var running: Job? = null
+    /** Every face list read that ended, joined from its pages, for the jobs waiting on one. */
+    private val faceReads = MutableSharedFlow<FaceRead>(extraBufferCapacity = 8)
 
-    /** Parent of this connection's jobs and face reads, so they end with it and never reach the next band. */
-    @Volatile private var session = SupervisorJob(scope.coroutineContext[Job])
+    /** Numbers each face list read this phone starts, so a job can tell its own read from one begun before. */
+    private val readCount = java.util.concurrent.atomic.AtomicLong()
+
+    /** The number of the face list read under way (or the last one). */
+    @Volatile private var currentRead = 0L
+
+    /**
+     * The face or app job under way (started from the UI, cancelled on disconnect from another thread),
+     * and the parent of this connection's jobs and face reads, so they end with it and never reach the next band.
+     */
+    private val owner = JobOwner(scope)
 
     /**
      * Joins a face list the band sends in pages (a band that doesn't page passes straight through),
@@ -133,9 +144,28 @@ class BandFiles(
         private set
 
     /** A face or app upload is under way; icon uploads wait. */
-    val busy: Boolean get() = running?.isActive == true
+    val busy: Boolean get() = owner.busy
 
     private class Stop(message: String) : Exception(message)
+
+    /**
+     * A face list read that ended: [faces] is null when the band answered it with an error. [whole]
+     * is false for a list cut short or one a face change on the band made stale. [read] is its number.
+     */
+    private class FaceRead(val faces: List<WatchFace>?, val whole: Boolean, val read: Long)
+
+    /**
+     * The face list a job read after its operation: [faces] is null without one (no answer, or an
+     * error). [current] only when it is whole and came from a read the job started itself, so it
+     * began after the operation.
+     */
+    private class FaceSnapshot(val faces: List<WatchFace>?, val current: Boolean) {
+        /** The list, only when it may contradict what the band said about the operation. */
+        val conclusive: List<WatchFace>? get() = faces?.takeIf { current }
+    }
+
+    /** A 20/0 answer: [apps] is null when the band answered with an error. */
+    private class AppRead(val apps: List<BandApp>?)
 
     fun refresh() {
         requestFaceList()
@@ -150,9 +180,7 @@ class BandFiles(
     fun onDisconnected() {
         disconnects++
         // An install still waiting for the band's result can't finish on another connection.
-        if (busy && _job.value is FileJob.Working) _job.value = FileJob.Failed(text(R.string.band_job_disconnected))
-        session.cancel()
-        session = SupervisorJob(scope.coroutineContext[Job])
+        owner.end { failWorking() }
         _faces.value = null
         _apps.value = null
         facePages.reset()
@@ -168,34 +196,48 @@ class BandFiles(
     fun onFacesScreenOpen() {
         // Not read yet: the list sent at connect is on its way. A job re-reads the list when it ends.
         if (!connection.isReady || busy || _faces.value == null) return
-        scope.launch(session) {
+        scope.launch(owner.session) {
             faceSync.withLock {
                 if (connection.capabilities.value?.faceEvents == true) askCurrent("faces page opened") else relist()
             }
         }
     }
 
-    fun onBand(event: Incoming) {
+    /** [from]: the login the event came in on; a reply from one that has ended never reaches this connection's lists. */
+    fun onBand(event: Incoming, from: LinkOwner) {
+        if (connection.owner != from) return
         when (event) {
             is Incoming.FaceList -> {
                 when (val step = facePages.onPage(event, SystemClock.elapsedRealtime())) {
                     is FaceListPages.Step.More -> {
                         LogBook.i("Watch face list continues from ${step.startIndex}")
-                        if (!connection.send(Watchfaces.listRequest(step.startIndex), "watch face list request (from ${step.startIndex})")) facePages.reset()
+                        sendFaceListRequest(Watchfaces.listRequest(step.startIndex), "watch face list request (from ${step.startIndex})")
+                        return
+                    }
+                    FaceListPages.Step.Verify -> {
+                        LogBook.i("Watch face list: the first page could be the late end of the dropped read; asking for the list once more to check")
+                        sendFaceListRequest(Watchfaces.listRequest(), "watch face list request (check)")
                         return
                     }
                     FaceListPages.Step.Ignored -> {
                         LogBook.w("Watch face list: ignored a page that belongs to no list being read")
                         return
                     }
+                    is FaceListPages.Step.Failed -> {
+                        // An error is no list: what's shown stays, and a job waiting on it can't count it either way.
+                        LogBook.w("Watch face list: the band answered with an error (status ${step.status}); the list stays as it was")
+                        faceReads.tryEmit(FaceRead(null, false, currentRead))
+                        if (step.stale) scope.launch(owner.session) { faceSync.withLock { relist() } }
+                        return
+                    }
                     is FaceListPages.Step.Done -> {
                         if (step.cut) LogBook.w("Watch face list cut short: the band kept paging")
                         _faces.value = step.faces
                         LogBook.i("Band has ${step.faces.size} watch faces (${step.faces.count { it.canRemove }} removable)")
-                        replies.tryEmit(Incoming.FaceList(step.faces))
+                        faceReads.tryEmit(FaceRead(step.faces, !step.cut && !step.stale, currentRead))
                         if (step.stale) {
                             LogBook.i("A face changed on the band while the list was read; reading it again")
-                            scope.launch(session) { faceSync.withLock { relist() } }
+                            scope.launch(owner.session) { faceSync.withLock { relist() } }
                         }
                         if (!currentAsked) {
                             currentAsked = true
@@ -205,11 +247,14 @@ class BandFiles(
                     }
                 }
             }
-            is Incoming.AppList -> {
+            is Incoming.AppList -> if (event.failed) {
+                // An error is no list: an empty one would look like every app was removed.
+                LogBook.w("Band app list: the band answered with an error (status ${event.status}); the list stays as it was")
+            } else {
                 _apps.value = event.apps.sortedBy { it.name.lowercase() }
                 LogBook.i("Band has ${event.apps.size} apps (${event.apps.count { it.canRemove }} removable)")
             }
-            is Incoming.FaceChanged -> scope.launch(session) { faceSync.withLock { onFaceEvent(event.event) } }
+            is Incoming.FaceChanged -> scope.launch(owner.session) { faceSync.withLock { onFaceEvent(event.event) } }
             is Incoming.UploadAnswer -> awaitingUploadAnswer = false
             Incoming.UploadCancelled -> {
                 bandCancelled = true
@@ -233,7 +278,7 @@ class BandFiles(
                 null -> "unknown (no capability words); the list is read again when the faces page opens"
             },
         )
-        scope.launch(session) { faceSync.withLock { askCurrent("after connecting") } }
+        scope.launch(owner.session) { faceSync.withLock { askCurrent("after connecting") } }
     }
 
     /**
@@ -395,9 +440,15 @@ class BandFiles(
         if (!app.canRemove) throw Stop("This app comes with the band and can't be removed")
         if (!connection.send(QuickApps.uninstall(app), "uninstall band app")) throw Stop("Not connected")
         // The band often doesn't answer; give it a moment, then check the list.
-        withTimeoutOrNull(3_000) { replies.mapNotNull { it as? Incoming.AppChanged }.first() }
+        val answered = withTimeoutOrNull(3_000) {
+            replies.mapNotNull { (it as? Incoming.AppChanged)?.takeIf { c -> c.subtype == QuickApps.SUB_UNINSTALL } }.first()
+        } != null
         val apps = refreshApps()
-        if (apps?.any { it.packageName == app.packageName } == true) throw Stop("The app is still on the band")
+        when {
+            apps?.any { it.packageName == app.packageName } == true -> throw Stop("The app is still on the band")
+            // No list (no answer, or an error): only the band's own answer says it's gone.
+            apps == null && !answered -> throw Stop(UNCONFIRMED_REMOVAL)
+        }
         "App removed"
     }
 
@@ -448,7 +499,8 @@ class BandFiles(
         onInstalled(installed.id)
         if (replaces.isEmpty()) return@job installed.message
         if (disconnects != session) return@job installed.message
-        val faces = refreshFaces() ?: return@job installed.message
+        // Old versions go only on a whole list read after the install.
+        val faces = refreshFaces().conclusive ?: return@job installed.message
         if (faces.none { it.id == installed.id && it.current }) {
             LogBook.i("Store update: the new face isn't current, so the old version stays")
             return@job installed.message
@@ -502,8 +554,9 @@ class BandFiles(
 
     private suspend fun downloaded(download: suspend (onProgress: (Float) -> Unit) -> ByteArray): ByteArray = try {
         val job = currentCoroutineContext().job
-        // Progress from a download that's being stopped (the band disconnected) would bring back a card that already ended.
-        download { if (job.isActive) _job.value = FileJob.Working(FileJob.DOWNLOADING, it.coerceIn(0f, 1f)) }
+        // Through show(), in one step: progress from a download that's being stopped (the band
+        // disconnected) can't bring back a card that already ended.
+        download { show(job, FileJob.Working(FileJob.DOWNLOADING, it.coerceIn(0f, 1f))) }
     } catch (e: DownloadException) {
         throw Stop(e.message ?: "The download failed")
     } catch (e: java.io.IOException) {
@@ -574,10 +627,15 @@ class BandFiles(
         }
         val name = file.name ?: id
 
+        // What the list held before, so a result that doesn't name this face can be checked against a change.
+        val before = _faces.value
         working("Asking the band")
-        val prep = request(Watchfaces.prepare(id, data.size), "watch face install request", SHORT_MS) { it as? Incoming.FacePrepared }
+        val prep = request(Watchfaces.prepare(id, data.size), "watch face install request", SHORT_MS) { facePrepared(it, id) }
             ?: throw Stop("The band didn't answer")
-        LogBook.i("Band answered the face install request: status ${prep.status}, can replace ${prep.canReplace}, part size ${prep.partSize ?: "not given"}")
+        LogBook.i(
+            "Band answered the face install request: status ${prep.status}, can replace ${prep.canReplace}, part size ${prep.partSize ?: "not given"}, " +
+                "id ${if (prep.id == null) "not given" else "matches"}",
+        )
         when {
             prep.status == Watchfaces.ALREADY_INSTALLED -> {
                 request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
@@ -593,14 +651,20 @@ class BandFiles(
         // Listen for the result from before the upload, so one that comes in as the last part goes isn't missed.
         val result = uploadThenAwait(DataUpload.TYPE_WATCHFACE, data, "watch face", prep.partSize, FACE_RESULT_MS) { faceResult(it, id) }
         LogBook.i("Face install result: ${result?.let { "code ${it.code}, id ${if (it.id.isEmpty()) "not given" else "matches"}" } ?: "none within ${FACE_RESULT_MS / 1000} s"}")
-        // A 4/5 code is not a 4/4 status: only 2 and 3 have a known meaning.
-        if (result != null && result.code != Watchfaces.RESULT_INSTALLED && result.code != Watchfaces.RESULT_INSTALLED_CURRENT) {
-            throw Stop(text(R.string.band_face_code, result.code))
+        // A 4/5 code is not a 4/4 status: only 2 and 3 have a known meaning. A failure naming this face stands.
+        val named = result?.takeIf { it.id == id }
+        if (named != null && named.code != Watchfaces.RESULT_INSTALLED && named.code != Watchfaces.RESULT_INSTALLED_CURRENT) {
+            throw Stop(text(R.string.band_face_code, named.code))
         }
-        if (result?.code != Watchfaces.RESULT_INSTALLED_CURRENT) request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
-        val faces = refreshFaces()
-        if (faces != null && faces.none { it.id == id }) throw Stop("The band didn't keep the face")
-        if (faces == null && result == null) throw Stop(UNCONFIRMED)
+        if (named?.code != Watchfaces.RESULT_INSTALLED_CURRENT) request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
+        // Only a whole list read after the install can take a result back; an error, a cut or stale
+        // list, or a read begun before doesn't count either way.
+        when (InstallCheck.face(id, result, before, refreshFaces().conclusive)) {
+            InstallCheck.Verdict.INSTALLED -> Unit
+            InstallCheck.Verdict.REFUSED -> throw Stop(text(R.string.band_face_code, result?.code ?: -1))
+            InstallCheck.Verdict.NOT_KEPT -> throw Stop("The band didn't keep the face")
+            InstallCheck.Verdict.OTHER_VERSION, InstallCheck.Verdict.UNCONFIRMED -> throw Stop(UNCONFIRMED)
+        }
         withContext(Dispatchers.IO) { previews.saveFace(id, data) }
         return Installed(id, name, "Face installed: $name")
     }
@@ -621,7 +685,8 @@ class BandFiles(
             ?: throw Stop("The band didn't answer")
         LogBook.i("Band answered the app install request: status ${prep.status}, part size ${prep.partSize ?: "not given"}")
         if (prep.status != Watchfaces.OK) throw Stop(appStatusText(prep.status))
-        val before = _apps.value?.firstOrNull { it.packageName == app.packageName }
+        // The list known before the upload (null when none was read), to see a change against.
+        val before = _apps.value
 
         // Listen for the result from before the upload, so one that comes in as the last part goes isn't missed.
         val done = uploadThenAwait(DataUpload.TYPE_APP, data, "band app", prep.partSize, APP_RESULT_MS) { appResult(it, app.packageName) }
@@ -632,22 +697,18 @@ class BandFiles(
             },
         )
         val apps = refreshApps()
-        val now = apps?.firstOrNull { it.packageName == app.packageName }
-        // The list shows the version just sent (or gives no version to compare).
-        val listsNew = now != null && (now.versionCode == null || now.versionCode == app.versionCode)
         val code = done?.code
-        when {
-            code != null && code != QuickApps.INSTALL_OK -> {
-                // The result code isn't yet confirmed on a Band 10, so a list that plainly shows the new
-                // copy wins over it. The same copy as before (or none) means the code stands.
-                val replaced = now != null && now.versionCode == app.versionCode && before?.versionCode != app.versionCode
-                if (!replaced) throw Stop(appResultText(code))
-                LogBook.w("App install result code $code, but the band lists the new version")
+        // A failure result stands. Without a result, only a change from the list known before to the
+        // version sent counts: an unchanged copy (a same-version reinstall) or no list before proves nothing.
+        when (InstallCheck.app(app.packageName, app.versionCode, code, before, apps)) {
+            InstallCheck.Verdict.INSTALLED -> Unit
+            InstallCheck.Verdict.REFUSED -> throw Stop(appResultText(code ?: -1))
+            InstallCheck.Verdict.NOT_KEPT -> throw Stop("The band didn't keep the app")
+            InstallCheck.Verdict.OTHER_VERSION -> {
+                val listed = apps?.firstOrNull { it.packageName == app.packageName }?.versionCode
+                throw Stop("The band still has version $listed of the app, not ${app.versionCode}")
             }
-            apps != null && now == null -> throw Stop("The band didn't keep the app")
-            apps != null && !listsNew -> throw Stop("The band still has version ${now?.versionCode} of the app, not ${app.versionCode}")
-            // No result to go by: only a list showing the new version counts.
-            code == null && apps == null -> throw Stop(UNCONFIRMED)
+            InstallCheck.Verdict.UNCONFIRMED -> throw Stop(UNCONFIRMED)
         }
         withContext(Dispatchers.IO) { previews.saveAppIcon(app.packageName, data) }
         return "App installed: ${app.name}"
@@ -663,40 +724,31 @@ class BandFiles(
             _job.value = FileJob.Failed("Not connected")
             return
         }
-        _job.value = FileJob.Working(first)
-        val job = scope.launch(session, start = CoroutineStart.LAZY) {
-            val me = coroutineContext.job
-            var end: FileJob? = null
-            try {
-                end = try {
-                    FileJob.Done(block())
-                } catch (_: Declined) {
-                    LogBook.i("Install cancelled before sending")
-                    FileJob.Idle
-                } catch (e: Stop) {
-                    FileJob.Failed(e.message ?: "Failed")
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    LogBook.w("Face/app job failed", e)
-                    FileJob.Failed("Failed: ${e.javaClass.simpleName}")
-                }
+        // Registered and shown in one step with the disconnect's check, so a disconnect in between
+        // can't miss it; a job cancelled before its body runs still ends as failed.
+        owner.start(show = { _job.value = FileJob.Working(first) }, onCancelled = ::failWorking) {
+            val result = try {
+                FileJob.Done(block())
+            } catch (_: Declined) {
+                LogBook.i("Install cancelled before sending")
+                FileJob.Idle
+            } catch (e: Stop) {
+                FileJob.Failed(e.message ?: "Failed")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                LogBook.w("Face/app job failed", e)
+                FileJob.Failed("Failed: ${e.javaClass.simpleName}")
             } finally {
-                // A job started after this one was stopped owns the card and the flag now.
-                if (running === me) {
-                    awaitingUploadAnswer = false
-                    when {
-                        isActive -> _job.value = end ?: FileJob.Failed("Failed")
-                        // Stopped (the band disconnected): never leave the card working.
-                        _job.value is FileJob.Working -> _job.value = FileJob.Failed(text(R.string.band_job_disconnected))
-                    }
-                }
+                awaitingUploadAnswer = false
             }
-            (end as? FileJob.Failed)?.takeIf { isActive }?.let { LogBook.w("Face/app job: ${it.message}") }
+            show(currentCoroutineContext()[Job], result)
+            (_job.value as? FileJob.Failed)?.let { LogBook.w("Face/app job: ${it.message}") }
         }
-        running = job
-        job.start()
     }
+
+    /** A disconnect ended the job: its card says so, unless it already shows the job's end. */
+    private fun failWorking() = _job.update { if (it is FileJob.Working) FileJob.Failed(text(R.string.band_job_disconnected)) else it }
 
     /** A step of the job under way, unless it has already ended (a disconnect fails and cancels it). */
     private suspend fun working(step: String, progress: Float? = null) =
@@ -729,8 +781,11 @@ class BandFiles(
         request({ connection.send(bytes, label) }, timeoutMs, pick)
 
     /** Runs [send] and waits up to [timeoutMs] for the first reply [pick] accepts; [send] returns false when not connected. */
-    private suspend fun <T> request(send: () -> Boolean, timeoutMs: Long, pick: (Incoming) -> T?): T? = coroutineScope {
-        val answer = async(start = CoroutineStart.UNDISPATCHED) { withTimeoutOrNull(timeoutMs) { replies.mapNotNull(pick).first() } }
+    private suspend fun <T> request(send: () -> Boolean, timeoutMs: Long, pick: (Incoming) -> T?): T? = await(replies, send, timeoutMs, pick)
+
+    /** Runs [send] and waits up to [timeoutMs] for the first of [events] that [pick] accepts. */
+    private suspend fun <E, T> await(events: Flow<E>, send: () -> Boolean, timeoutMs: Long, pick: (E) -> T?): T? = coroutineScope {
+        val answer = async(start = CoroutineStart.UNDISPATCHED) { withTimeoutOrNull(timeoutMs) { events.mapNotNull(pick).first() } }
         if (!send()) {
             answer.cancel()
             throw Stop("Not connected")
@@ -740,22 +795,56 @@ class BandFiles(
 
     /**
      * Asks for the face list from the start, unless a read is already under way: its result
-     * answers this request too. False when not connected.
+     * answers this request too. The number of the read started, [JOINED] for one already under way,
+     * or null when not connected.
      */
-    private fun requestFaceList(): Boolean {
+    private fun requestFaceList(): Long? {
         when (facePages.begin(SystemClock.elapsedRealtime(), SHORT_MS)) {
-            FaceListPages.Begin.JOINED -> return true
+            FaceListPages.Begin.JOINED -> return JOINED
             FaceListPages.Begin.RESTARTED -> LogBook.w("Watch face list: the band stopped answering the last read; starting over")
             FaceListPages.Begin.STARTED -> Unit
         }
-        return connection.send(Watchfaces.listRequest(), "watch face list request").also { if (!it) facePages.reset() }
+        val read = readCount.incrementAndGet()
+        currentRead = read
+        return read.takeIf { sendFaceListRequest(Watchfaces.listRequest(), "watch face list request") }
     }
 
-    private suspend fun refreshFaces(): List<WatchFace>? =
-        request(::requestFaceList, SHORT_MS) { (it as? Incoming.FaceList)?.faces }
+    /** Sends a request of the list read under way and starts its timer; a request that can't go drops the read. */
+    private fun sendFaceListRequest(bytes: ByteArray, label: String): Boolean {
+        if (!connection.send(bytes, label)) {
+            facePages.reset()
+            return false
+        }
+        watchFaceRead()
+        return true
+    }
 
+    /**
+     * Ends a list read the band stopped answering on its own clock, not when someone next asks, so
+     * face events aren't held back behind it. A face change it held back reads the list again, once.
+     */
+    private fun watchFaceRead() {
+        scope.launch(owner.session) {
+            delay(SHORT_MS + 100)
+            val expired = facePages.expire(SystemClock.elapsedRealtime(), SHORT_MS) ?: return@launch
+            LogBook.w("Watch face list: the band stopped answering the read; dropped it")
+            if (expired.stale) {
+                LogBook.i("A face changed on the band during that read; reading the list again")
+                faceSync.withLock { relist() }
+            }
+        }
+    }
+
+    /** Reads the face list (or waits for the read under way); the cache follows it either way. */
+    private suspend fun refreshFaces(): FaceSnapshot {
+        var mine = JOINED
+        val read = await(faceReads, { requestFaceList()?.also { mine = it } != null }, SHORT_MS) { it }
+        return FaceSnapshot(read?.faces, read?.faces != null && read.whole && mine != JOINED && read.read == mine)
+    }
+
+    /** Reads the app list; null without one (no answer, or an error). */
     private suspend fun refreshApps(): List<BandApp>? =
-        request(QuickApps.listRequest(), "band app list request", SHORT_MS) { (it as? Incoming.AppList)?.apps }
+        request(QuickApps.listRequest(), "band app list request", SHORT_MS) { (it as? Incoming.AppList)?.let { l -> AppRead(l.apps.takeUnless { l.failed }) } }?.apps
 
     /**
      * Uploads [data] (see [upload]), then waits up to [timeoutMs] for the first reply [pick] accepts.
@@ -773,7 +862,23 @@ class BandFiles(
             }
         }
 
-    /** A 4/5 result for the face [id] being installed; one that names another face is logged and skipped. */
+    /**
+     * A 4/4 answer for the face [id] being prepared; one that names another face (a late answer to an
+     * earlier install) is logged and skipped. The older status-only form names none and still counts.
+     */
+    private fun facePrepared(event: Incoming, id: String): Incoming.FacePrepared? {
+        val p = event as? Incoming.FacePrepared ?: return null
+        if (p.id != null && p.id != id) {
+            LogBook.w("Face install answer for another face (status ${p.status}); still waiting for this one")
+            return null
+        }
+        return p
+    }
+
+    /**
+     * A 4/5 result for the face [id] being installed; one that names another face is logged and skipped.
+     * One that names no face may still be another install's, so on its own it confirms nothing ([InstallCheck.face]).
+     */
     private fun faceResult(event: Incoming, id: String): Incoming.FaceInstalled? {
         val r = event as? Incoming.FaceInstalled ?: return null
         if (r.id.isNotEmpty() && r.id != id) {
@@ -884,5 +989,9 @@ class BandFiles(
 
         /** No install result and no list to check: the install may or may not have worked. */
         const val UNCONFIRMED = "The band didn't confirm the install. Check the list again in a moment."
+        const val UNCONFIRMED_REMOVAL = "The band didn't confirm the removal. Check the list again in a moment."
+
+        /** [requestFaceList] joined a read already under way, begun before the caller asked. */
+        const val JOINED = 0L
     }
 }

@@ -186,7 +186,8 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             }
         }
         if (can(SleepSessionRecord::class)) {
-            store.sleeps(from, to).forEach { sl ->
+            // A sleep without length (stored by an earlier build) isn't a sleep Health Connect accepts.
+            store.sleeps(from, to).filter { it.end > it.start }.forEach { sl ->
                 val zone = offset(sl.tz)
                 val stages = store.stages(sl.start).map {
                     SleepSessionRecord.Stage(Instant.ofEpochSecond(it.start), Instant.ofEpochSecond(it.end), it.stage.hc())

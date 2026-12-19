@@ -129,6 +129,8 @@ public object SleepParsers {
         fun v(i: Int) = if (i < count && valid[i]) values[i] else null
         val bed = v(6)?.takeIf { it > 0 } ?: records.firstOrNull()?.first ?: return Parsed(emptyList(), listOf("night sleep without times"))
         val wake = v(7)?.takeIf { it > bed } ?: records.lastOrNull()?.first ?: return Parsed(emptyList(), listOf("night sleep without an end"))
+        // A sleep that doesn't end after it starts has no length: storing it could replace a real one.
+        if (wake <= bed) return Parsed(emptyList(), listOf("night sleep ends at or before its start"))
         val segments = segments(records, bed, wake, ::nightStage)
         val session = SleepSession(
             start = bed,
@@ -164,6 +166,7 @@ public object SleepParsers {
         if (records.size < 2) return Parsed(emptyList(), listOf("nap without stage records ($minutes min)"))
         val start = records.first().first
         val end = records.last().first
+        if (end <= start) return Parsed(emptyList(), listOf("nap without length ($minutes min)"))
         return Parsed(
             listOf(SleepSession(start, end, file.id.zoneOffsetSeconds, SUB_NAP, nap = true, segments = segments(records, start, end, ::nightStage))),
         )
@@ -244,9 +247,10 @@ public object SleepParsers {
         val goBed = r.u32().takeIf { valid(6) && it > 0 }
         val leaveBed = r.u32().takeIf { valid(7) && it > 0 }
         val hrv = if (v >= 6) {
-            fun value(i: Int) = r.u16().takeIf { valid(i) && it in 1..0xFFFE }
+            fun value(i: Int, min: Int = 1) = r.u16().takeIf { valid(i) && it in min..0xFFFE }
             val average = value(8)
-            val sd = value(9)
+            // A spread of 0 is real (every observation equal); a 0 average or bound is not.
+            val sd = value(9, min = 0)
             val median = value(10)
             val lower = value(11)
             val upper = value(12)

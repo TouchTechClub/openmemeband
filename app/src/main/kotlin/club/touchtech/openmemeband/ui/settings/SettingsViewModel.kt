@@ -40,13 +40,14 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }.getOrNull().orEmpty()
 
     /**
-     * Saves the key typed in Setup, then (when [connect]) turns the background connection on.
-     * The key is never logged; [onSaved] runs on the main thread once it is stored.
+     * Saves the key typed in Setup for the band at [forAddress], then (when [connect]) turns the
+     * background connection on. The key is never logged; [onSaved] runs on the main thread once it
+     * is stored. When another band was chosen in the meantime nothing is saved or connected.
      */
-    fun saveKey(input: String, connect: Boolean, onSaved: () -> Unit) {
+    fun saveKey(input: String, forAddress: String?, connect: Boolean, onSaved: () -> Unit) {
         val key = (AuthKey.parse(input) as? AuthKey.ParseResult.Valid)?.key ?: return
         viewModelScope.launch {
-            manager.settings.saveAuthKey(key)
+            if (!manager.settings.saveAuthKey(key, forAddress)) return@launch
             if (connect) manager.setKeepConnected(true)
             onSaved()
         }

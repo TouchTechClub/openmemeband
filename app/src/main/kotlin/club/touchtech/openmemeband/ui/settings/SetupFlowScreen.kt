@@ -162,10 +162,11 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
     }
 
     val savedText = stringResource(R.string.settings_setup_saved)
-    val save = { input: String ->
+    // The key is saved for the band it was typed or found for; if another band was chosen since, nothing is saved.
+    val save = { input: String, forAddress: String? ->
         val allowed = hasNearby()
         val before = flow.state.value.link
-        flow.saveKey(input, connect = allowed) {
+        flow.saveKey(input, forAddress, connect = allowed) {
             flow.onKeyInputChanged("")
             flow.dismissImport()
             pasting = false
@@ -190,7 +191,7 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
     // One key from the log file (found alone, or picked from several) is saved and connected straight away.
     val import = state.import
     LaunchedEffect(import) {
-        if (import is ImportStatus.Filled && flow.state.value.keyValidation == KeyValidation.Valid) save(flow.state.value.keyInput)
+        if (import is ImportStatus.Filled && flow.state.value.keyValidation == KeyValidation.Valid) save(flow.state.value.keyInput, import.forAddress)
     }
 
     if (loaded == null) {
@@ -277,7 +278,7 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
     }
 
     if (pasting) {
-        PasteKeySheet(state = state, flow = flow, onSave = { save(state.keyInput) }, onDismiss = { pasting = false })
+        PasteKeySheet(state = state, flow = flow, onSave = { save(state.keyInput, state.band?.address) }, onDismiss = { pasting = false })
     }
     (state.import as? ImportStatus.Choose)?.let { choose ->
         ImportChoiceSheet(choose.options, onPick = flow::chooseImported, onDismiss = flow::dismissImport)

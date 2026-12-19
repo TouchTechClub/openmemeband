@@ -55,18 +55,22 @@ public sealed interface Incoming {
 
     /**
      * Reply to 4/0. [nextIndex] is non-zero when the band has more faces to send: ask again from
-     * there (see [FaceListPages]).
+     * there (see [FaceListPages]). [status] is the reply's `Command.100`, null when absent.
      */
-    public data class FaceList(val faces: List<WatchFace>, val nextIndex: Int = 0) : Incoming
+    public data class FaceList(val faces: List<WatchFace>, val nextIndex: Int = 0, val status: Int? = null) : Incoming {
+        /** The band answered with an error: there is no list, not an empty one. */
+        public val failed: Boolean get() = status != null && status != 0
+    }
 
     /** Reply to 4/1 (set current) or 4/2 (delete). */
     public data class FaceAnswer(val subtype: Int, val ok: Boolean) : Incoming
 
     /**
      * Reply to 4/4. [status] 0 means go ahead; [canReplace] means the band could replace the current
-     * face. [partSize] is the upload part size the band asked for, null when it gave none.
+     * face. [partSize] is the upload part size the band asked for, null when it gave none. [id] is the
+     * face it answers, null in the older status-only form.
      */
-    public data class FacePrepared(val status: Int, val canReplace: Boolean, val partSize: Int? = null) : Incoming
+    public data class FacePrepared(val status: Int, val canReplace: Boolean, val partSize: Int? = null, val id: String? = null) : Incoming
 
     /**
      * 4/5 after a face upload: [code] `Watchfaces.RESULT_INSTALLED` or `RESULT_INSTALLED_CURRENT`
@@ -84,7 +88,10 @@ public sealed interface Incoming {
     public data class FaceChanged(val event: FaceEvent) : Incoming
 
     /** Reply to 20/0. [status] is the reply's `Command.100`, null when absent (see [listAnswer]). */
-    public data class AppList(val apps: List<BandApp>, val status: Int? = null) : Incoming
+    public data class AppList(val apps: List<BandApp>, val status: Int? = null) : Incoming {
+        /** The band answered with an error: there is no list, not an empty one. */
+        public val failed: Boolean get() = status != null && status != 0
+    }
 
     /** Reply to 20/1. [status] 0 means go ahead. [partSize] is the upload part size the band asked for, null when it gave none. */
     public data class AppPrepared(val status: Int, val partSize: Int? = null) : Incoming
@@ -302,7 +309,7 @@ public sealed interface Incoming {
                 }
                 Watchfaces.TYPE -> cmd.message(Watchfaces.F_COMMAND).let { f ->
                     when (subtype) {
-                        Watchfaces.SUB_LIST -> FaceList(Watchfaces.parseList(f), Watchfaces.parseNextIndex(f))
+                        Watchfaces.SUB_LIST -> FaceList(Watchfaces.parseList(f), Watchfaces.parseNextIndex(f), cmd.int(STATUS))
                         Watchfaces.SUB_SET, Watchfaces.SUB_DELETE -> FaceAnswer(subtype, f?.bool(Watchfaces.F_OK) ?: false)
                         Watchfaces.SUB_PREPARE -> {
                             val reply = f?.message(Watchfaces.F_PREPARE_REPLY)
@@ -310,6 +317,7 @@ public sealed interface Incoming {
                                 status = f?.int(Watchfaces.F_STATUS) ?: reply?.int(2) ?: cmd.int(STATUS) ?: -1,
                                 canReplace = reply?.bool(5) ?: false,
                                 partSize = reply?.int(4)?.takeIf { it > 0 },
+                                id = reply?.string(1)?.takeIf { it.isNotEmpty() },
                             )
                         }
                         Watchfaces.SUB_RESULT -> f?.message(Watchfaces.F_RESULT)?.let { FaceInstalled(it.string(1).orEmpty(), it.int(2) ?: -1) }

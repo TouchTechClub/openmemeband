@@ -49,9 +49,19 @@ class BandSettingsRepository(private val context: Context) {
         return changed
     }
 
-    suspend fun saveAuthKey(key: AuthKey) {
+    /**
+     * Saves [key] for the band at [forAddress], only if that band is still the chosen one when the
+     * key is written: checked in the same write, so a key never lands under a band chosen meanwhile.
+     * Returns false, saving nothing, when another band (or none) is chosen by then.
+     */
+    suspend fun saveAuthKey(key: AuthKey, forAddress: String?): Boolean {
         val sealed = KeyVault.seal(key.toHex())
-        context.bandDataStore.edit { it[SEALED_KEY] = sealed }
+        var saved = false
+        context.bandDataStore.edit { prefs ->
+            saved = forAddress != null && forAddress.equals(prefs[ADDRESS], ignoreCase = true)
+            if (saved) prefs[SEALED_KEY] = sealed
+        }
+        return saved
     }
 
     suspend fun setKeepConnected(on: Boolean) {
