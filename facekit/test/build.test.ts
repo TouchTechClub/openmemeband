@@ -269,6 +269,16 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     const endless = await buildProject(dir, { id: '712345686', out, browser })
     expect(endless.ok).toBe(false)
     expect(endless.report.errors.join('\n')).toMatch(/million steps/)
+    // An error with an empty message, and a memory refusal the script caught, fail it as well.
+    await writeFile(script, `${base}\nerror("", 0)\n`)
+    const silent = await buildProject(dir, { id: '712345686', out, browser })
+    expect(silent.ok).toBe(false)
+    expect(silent.report.errors.join('\n')).toMatch(/lua: main\.lua: the script stopped with an error that has no message\./)
+    await writeFile(script, `${base}\nlocal ok, err = pcall(string.rep, "x", 1e9)\nassert(not ok and err == "not enough memory")\n`)
+    const memory = await buildProject(dir, { id: '712345686', out, browser })
+    expect(memory.ok).toBe(false)
+    expect(memory.report.errors.join('\n')).toMatch(/lua: main\.lua: the script ran out of memory/)
+    expect(existsSync(path.join(out, 'band-212x520', 'face.face'))).toBe(false)
     // An error only a preview reaches (the sheet's evening tiles; the stand-in run is at 10:08) fails the build too.
     await writeFile(script, `${base}\nlvgl.Timer({ period = 100, cb = function() if tonumber(os.date("%H")) ~= 10 then error("not in the morning") end end })\nfunction ScreenStateChangedCB() end\n`)
     const later = await buildProject(dir, { id: '712345686', out, browser })

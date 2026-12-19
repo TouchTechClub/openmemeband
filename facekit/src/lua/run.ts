@@ -26,7 +26,7 @@ export interface LuaRun {
   timers: number
   /** The script defines ScreenStateChangedCB. */
   screenCallback: boolean
-  /** Load or runtime error, as "main.lua:12: message". */
+  /** Load or runtime error, as "main.lua:12: message", or the limit the run hit. Never empty when present. */
   error?: string
 }
 
@@ -170,7 +170,8 @@ export async function runLua(files: PackedFile[], script: string, sim: Simulatio
   const request = JSON.stringify({
     files: mounted.map((f) => ({ name: f.name, base64: Buffer.from(f.body).toString('base64') })), dir: RUN_DIR, sandbox, config, memoryMax: LUA_MEMORY_MAX,
   })
-  const reply = await new Promise<{ json?: string; failure?: string } | 'timeout'>((resolve) => {
+  type Reply = { json?: string; failure?: string; memoryRefused?: boolean }
+  const reply = await new Promise<Reply | 'timeout'>((resolve) => {
     const child = spawn(process.execPath, [assetPath('lua/run.mjs')], { stdio: ['pipe', 'pipe', 'pipe'] })
     let out = ''
     let err = ''
@@ -183,7 +184,7 @@ export async function runLua(files: PackedFile[], script: string, sim: Simulatio
       try {
         const at = out.lastIndexOf(REPLY_MARK)
         if (at < 0) throw new Error('no reply')
-        resolve(JSON.parse(out.slice(at + REPLY_MARK.length)) as { json?: string; failure?: string })
+        resolve(JSON.parse(out.slice(at + REPLY_MARK.length)) as Reply)
       } catch {
         resolve({ failure: `the Lua run stopped (exit code ${code})${err.trim() ? `: ${err.trim().split('\n').slice(-3).join(' ')}` : ''}` })
       }
@@ -194,8 +195,14 @@ export async function runLua(files: PackedFile[], script: string, sim: Simulatio
   if (reply === 'timeout') {
     return stopped(`${chunkName(script)}: the script ran for more than ${limit / 1000} seconds (an endless loop, or a very slow pattern match?); the band would hang on it too`)
   }
-  if (reply.failure !== undefined) return stopped(`${chunkName(script)}: ${reply.failure}`)
-  return JSON.parse(reply.json!) as LuaRun
+  const memory = `${chunkName(script)}: the script ran out of memory (it asked for more than ${LUA_MEMORY_MAX / 1024 / 1024} MB in all); the band has far less`
+  if (reply.failure !== undefined) return stopped(`${chunkName(script)}: ${reply.failure}${reply.memoryRefused ? ` (${memory})` : ''}`)
+  const result = JSON.parse(reply.json!) as LuaRun
+  // error("", 0) stops a script with an empty message; it's an error all the same.
+  if (result.error !== undefined && !result.error.trim()) result.error = `${chunkName(script)}: the script stopped with an error that has no message`
+  // Hitting the memory cap fails the run even when the script caught the error and carried on.
+  if (reply.memoryRefused && result.error === undefined) result.error = memory
+  return result
 }
 
 let factory: LuaFactory | undefined

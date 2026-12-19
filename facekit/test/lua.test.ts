@@ -78,6 +78,19 @@ describe('Lua preview runtime', () => {
   it('caps the memory a script can take', async () => {
     expect((await run('local s = ("x"):rep(1e9)')).error).toMatch(/not enough memory/)
   }, SLOW)
+
+  it('fails a run that hit the memory cap, even when the script caught the error and carried on', async () => {
+    const caught = await run('local ok, err = pcall(string.rep, "x", 1e9)\nassert(not ok and err == "not enough memory")\nrequire("lvgl").Label(nil, { text = "fine" })')
+    expect(caught.error).toBe('main.lua: the script ran out of memory (it asked for more than 256 MB in all); the band has far less')
+    expect(caught.roots).toHaveLength(1)
+    // Using plenty of memory within the cap is fine.
+    expect((await run('local t = {} for i = 1, 100 do t[i] = ("x"):rep(1e6) end')).error).toBeUndefined()
+  }, SLOW)
+
+  it('counts an error with an empty message as an error', async () => {
+    expect((await run('error("", 0)')).error).toBe('main.lua: the script stopped with an error that has no message')
+    expect((await run('require("lvgl").Timer({ period = 100, cb = function() error("", 0) end })')).error).toBe('timer: an error with no message')
+  }, SLOW)
 })
 
 describe('dataman topics at run time', () => {

@@ -313,7 +313,7 @@ end
 
 local function call(where, fn, ...)
   local ok, err = xpcall(fn, function(e) return tostring(e) end, ...)
-  if not ok then error(where .. ": " .. err, 0) end
+  if not ok then error(where .. ": " .. (err ~= "" and err or "an error with no message"), 0) end
 end
 
 -- Lets the script settle as the face appears: data arrives, timers run for `ms` of simulated time, and animations

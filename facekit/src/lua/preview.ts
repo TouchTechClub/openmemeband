@@ -113,8 +113,8 @@ export function makeLuaPreview(browser: Browser, files: PackedFile[], warnings: 
     let r = runs.get(key)
     if (!r) {
       r = runLua(files, script, sim, mode, { allowedTopics: options.allowedTopics }).then((result) => {
-        if (result.error) {
-          const text = `lua: ${result.error} (while previewing at ${sim.time.replace('T', ' ')})`
+        if (result.error != null) {
+          const text = `lua: ${result.error.trim() || 'the script stopped with an error that has no message'} (while previewing at ${sim.time.replace('T', ' ')})`
           if (!options.errors) warn(text)
           else if (!options.errors.includes(text)) options.errors.push(text)
         }

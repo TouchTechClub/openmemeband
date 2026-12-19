@@ -401,8 +401,9 @@ async function buildInto(
     // confirmed topics (and, when allowed, the unconfirmed ones written out above), whatever code reaches the call.
     luaTopics = new Set([...CONFIRMED_TOPICS, ...(options.allowUnconfirmedTopics ? unconfirmed : [])])
     const run = await runLua(luaFiles, luaScript!, DEFAULT_SIMULATION, face.lua.mode, { allowedTopics: luaTopics })
-    if (run.error) {
-      failAll(`lua: ${run.error}. The script must load and run its first second without an error and within its limits; on the band it would stop or hang there.`)
+    // An empty message is still an error (run.ts fills one in; this makes sure).
+    if (run.error != null) {
+      failAll(`lua: ${run.error.trim() || 'the script stopped with an error that has no message'}. The script must load and run its first second without an error and within its limits; on the band it would stop or hang there.`)
       return finish()
     }
     const seen = [...new Set([...topics, ...run.topics])]
