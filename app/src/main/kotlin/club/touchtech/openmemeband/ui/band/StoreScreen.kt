@@ -138,11 +138,12 @@ private fun StorePage(path: String, vm: StoreViewModel) {
     LaunchedEffect(Unit) { vm.installs.collect { bridge.send("install", JSONObject(it.json())) } }
     val snackbar = LocalSnackbar.current
     val note by vm.note.collectAsStateWithLifecycle()
+    // Cleared only once the snackbar is done: clearing it first would restart this effect and
+    // cancel the snackbar.
     LaunchedEffect(note) {
-        note?.let {
-            vm.noteShown()
-            snackbar.showSnackbar(it, duration = SnackbarDuration.Long)
-        }
+        val text = note ?: return@LaunchedEffect
+        snackbar.showSnackbar(text, duration = SnackbarDuration.Long)
+        vm.noteShown()
     }
     LaunchedEffect(Unit) { vm.bandChanges.collect { bridge.send("band", bridge.band()) } }
     // Back steps back through the store's pages; while a page is still loading it leaves the store.
