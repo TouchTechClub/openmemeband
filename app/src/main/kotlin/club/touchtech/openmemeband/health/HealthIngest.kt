@@ -3,6 +3,7 @@ package club.touchtech.openmemeband.health
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.ActivityCoverage
 import club.touchtech.openmemeband.protocol.activity.ActivityFile
+import club.touchtech.openmemeband.protocol.activity.ActivityFileId
 import club.touchtech.openmemeband.protocol.activity.ActivityKind
 import club.touchtech.openmemeband.protocol.activity.DailyDetailsParser
 import club.touchtech.openmemeband.protocol.activity.DailySummaryParser
@@ -16,7 +17,11 @@ class HealthIngest(private val store: HealthStore) {
     /** File kinds (type, subtype, version) no parser reads yet, seen since the app started. */
     val notParsedYet: Set<String> get() = notParsed.toSortedSet()
 
-    fun ingest(file: ActivityFile) {
+    /**
+     * Parses [file] into the tables and records the result on the raw file. A [IngestOutcome.FAILED]
+     * file is marked unparsed, so a later replay can try it again.
+     */
+    fun ingest(file: ActivityFile): IngestOutcome {
         val id = file.id
         val result: Parsed<*>? = runCatching {
             when (id.kind) {
@@ -31,8 +36,8 @@ class HealthIngest(private val store: HealthStore) {
             }
         }.getOrElse {
             LogBook.w("Activity: parsing ${id.kind.label} v${id.version} failed", it)
-            store.markParsed(id, ok = false, note = "${it.javaClass.simpleName}: ${it.message}")
-            return
+            mark(id, ok = false, note = "${it.javaClass.simpleName}: ${it.message}")
+            return IngestOutcome.FAILED
         }
         if (result == null) {
             val unknown = ActivityCoverage.notParsedYet(id)
@@ -42,13 +47,18 @@ class HealthIngest(private val store: HealthStore) {
             } else {
                 LogBook.i("Activity: ${ActivityCoverage.label(id)} has a parser but gave nothing; kept raw")
             }
-            store.markParsed(id, ok = false, note = "no parser")
-            return
+            return if (mark(id, ok = false, note = "no parser")) IngestOutcome.NOT_PARSED else IngestOutcome.FAILED
         }
         result.notes.forEach { LogBook.w("Activity: $it") }
         result.census?.let { LogBook.i("Activity: $it") }
         val count = (result.value as? Collection<*>)?.size
         LogBook.i("Activity: parsed ${id.kind.label} v${id.version}${count?.let { ", $it records" } ?: ""}")
-        store.markParsed(id, ok = true, note = result.notes.joinToString("; ").ifEmpty { null })
+        if (!mark(id, ok = true, note = result.notes.joinToString("; ").ifEmpty { null })) return IngestOutcome.FAILED
+        return if (count == 0 && result.notes.isNotEmpty()) IngestOutcome.MALFORMED else IngestOutcome.PARSED
     }
+
+    /** Records the result on the raw file; false when the database refused. */
+    private fun mark(id: ActivityFileId, ok: Boolean, note: String?): Boolean = runCatching { store.markParsed(id, ok, note) }
+        .onFailure { LogBook.w("Activity: recording the result for ${id.kind.label} failed", it) }
+        .isSuccess
 }

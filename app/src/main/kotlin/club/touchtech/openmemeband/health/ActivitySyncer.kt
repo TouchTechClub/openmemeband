@@ -100,8 +100,9 @@ class ActivitySyncer(
      * without a sync, and logs each file's census. Other columns are left alone.
      *
      * Then, once per [SLEEP_REPLAY] revision: stored sleep files that an earlier build kept raw
-     * because it couldn't read them (all-day sleep v6, naps) are parsed now, so those
-     * nights show without a sync. The band has usually dropped them after the acknowledgement.
+     * because it couldn't read them (all-day sleep v6, naps), or that failed to store, are parsed
+     * now, so those nights show without a sync. The band has usually dropped them after the
+     * acknowledgement.
      */
     fun backfillOnce() = scope.launch(Dispatchers.IO) {
         if (prefs.getInt("training_backfill", 0) < 1) trainingBackfill()
@@ -138,17 +139,31 @@ class ActivitySyncer(
         }
     }
 
+    /**
+     * Marks the replay done only when no file failed for a reason that may pass (an exception or a
+     * database error): those stay unparsed and are tried again on the next launch. Damaged files
+     * are counted apart and not retried.
+     */
     private fun sleepReplay() {
         val result = runCatching {
-            val files = store.rawFiles(onlyUnparsed = true).filter { ActivityCoverage.readableSleep(it.id) }
-            files.forEach(ingest::ingest)
-            files.size
+            val tally = IngestTally()
+            store.unparsedSleepRawFiles().forEach { file ->
+                when {
+                    file == null -> tally.unreadable()
+                    ActivityCoverage.readableSleep(file.id) -> tally += ingest.ingest(file)
+                }
+            }
+            tally
         }
-        result.onFailure { LogBook.w("Activity: sleep replay failed", it) }
-        result.onSuccess { files ->
-            prefs.edit { putInt("sleep_replay", SLEEP_REPLAY) }
-            LogBook.i("Activity: sleep replay: $files stored sleep files parsed")
-            if (files > 0) store.notifyChanged()
+        result.onFailure { LogBook.w("Activity: sleep replay failed; trying again next launch", it) }
+        result.onSuccess { tally ->
+            LogBook.i("Activity: sleep replay: $tally")
+            if (tally.complete) {
+                prefs.edit { putInt("sleep_replay", SLEEP_REPLAY) }
+            } else {
+                LogBook.w("Activity: sleep replay: ${tally.failed} files failed; trying again next launch")
+            }
+            if (tally.parsed > 0) store.notifyChanged()
         }
     }
 
@@ -231,7 +246,11 @@ class ActivitySyncer(
     private fun keep(file: ActivityFile) {
         store.putRaw(file)
         connection.send(ActivitySync.ack(file.id), "ack ${file.id.kind.label}")
-        ingest.ingest(file)
+        // The band may drop an acknowledged file, so a sleep that failed to store is replayed from
+        // the raw copy on the next launch.
+        if (ingest.ingest(file) == IngestOutcome.FAILED && ActivityCoverage.readableSleep(file.id)) {
+            prefs.edit { putInt("sleep_replay", 0) }
+        }
         filesOk++
         versionsSeen += "${file.id.kind.label} v${file.id.version}"
     }

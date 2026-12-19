@@ -155,12 +155,20 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         )
     }
 
-    /** Raw files, oldest first. [onlyUnparsed] for retrying after an upgrade. */
-    fun rawFiles(onlyUnparsed: Boolean = false): List<ActivityFile> =
+    /** Raw files, oldest first. */
+    fun rawFiles(): List<ActivityFile> =
+        readableDatabase.rawQuery("SELECT bytes FROM raw_files ORDER BY ts, detail DESC", null)
+            .use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+
+    /**
+     * Raw night, nap and all-day sleep files not parsed yet, oldest first, picked in the query so
+     * other kinds are never loaded. Null for a stored file too short to be one.
+     */
+    fun unparsedSleepRawFiles(): List<ActivityFile?> =
         readableDatabase.rawQuery(
-            "SELECT bytes FROM raw_files ${if (onlyUnparsed) "WHERE parsed != 1" else ""} ORDER BY ts, detail DESC",
+            "SELECT bytes FROM raw_files WHERE parsed != 1 AND type = 0 AND subtype IN (2, 3, 8) ORDER BY ts, detail DESC",
             null,
-        ).use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+        ).use { c -> c.map { runCatching { ActivityFile.parse(it.getBlob(0)) }.getOrNull() } }
 
     /** Raw all-day sleep files (the ones with RR intervals), oldest first. */
     fun allDaySleepRawFiles(): List<ActivityFile> =
