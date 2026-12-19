@@ -488,7 +488,8 @@ class BandFiles(
             ?: throw Stop("The band didn't answer")
         LogBook.i("Band answered the app install request: status ${prep.status}, part size ${prep.partSize ?: "not given"}")
         if (prep.status != Watchfaces.OK) throw Stop(appStatusText(prep.status))
-        val before = _apps.value?.firstOrNull { it.packageName == app.packageName }
+        // The list known before the upload (null when none was read), to see a change against.
+        val before = _apps.value
 
         // Listen for the result from before the upload, so one that comes in as the last part goes isn't missed.
         val done = uploadThenAwait(DataUpload.TYPE_APP, data, "band app", prep.partSize, APP_RESULT_MS) { appResult(it, app.packageName) }
@@ -499,22 +500,18 @@ class BandFiles(
             },
         )
         val apps = refreshApps()
-        val now = apps?.firstOrNull { it.packageName == app.packageName }
-        // The list shows the version just sent (or gives no version to compare).
-        val listsNew = now != null && (now.versionCode == null || now.versionCode == app.versionCode)
         val code = done?.code
-        when {
-            code != null && code != QuickApps.INSTALL_OK -> {
-                // The result code isn't yet confirmed on a Band 10, so a list that plainly shows the new
-                // copy wins over it. The same copy as before (or none) means the code stands.
-                val replaced = now != null && now.versionCode == app.versionCode && before?.versionCode != app.versionCode
-                if (!replaced) throw Stop(appResultText(code))
-                LogBook.w("App install result code $code, but the band lists the new version")
+        // A failure result stands. Without a result, only a change from the list known before to the
+        // version sent counts: an unchanged copy (a same-version reinstall) or no list before proves nothing.
+        when (InstallCheck.app(app.packageName, app.versionCode, code, before, apps)) {
+            InstallCheck.Verdict.INSTALLED -> Unit
+            InstallCheck.Verdict.REFUSED -> throw Stop(appResultText(code ?: -1))
+            InstallCheck.Verdict.NOT_KEPT -> throw Stop("The band didn't keep the app")
+            InstallCheck.Verdict.OTHER_VERSION -> {
+                val listed = apps?.firstOrNull { it.packageName == app.packageName }?.versionCode
+                throw Stop("The band still has version $listed of the app, not ${app.versionCode}")
             }
-            apps != null && now == null -> throw Stop("The band didn't keep the app")
-            apps != null && !listsNew -> throw Stop("The band still has version ${now?.versionCode} of the app, not ${app.versionCode}")
-            // No result to go by: only a list showing the new version counts.
-            code == null && apps == null -> throw Stop(UNCONFIRMED)
+            InstallCheck.Verdict.UNCONFIRMED -> throw Stop(UNCONFIRMED)
         }
         withContext(Dispatchers.IO) { previews.saveAppIcon(app.packageName, data) }
         "App installed: ${app.name}"

@@ -43,5 +43,25 @@ public object InstallCheck {
         }
     }
 
+    /**
+     * The quick app [packageName] at [versionCode]. [code] is the 20/2 result, null when none came; a
+     * failure code always stands, whatever the list shows. Without a result, the list has to show a
+     * change to the version sent from a known earlier list: the same version as before (a reinstall),
+     * a list without versions, or no list before can't show one.
+     */
+    public fun app(packageName: String, versionCode: Int, code: Int?, before: List<BandApp>?, after: List<BandApp>?): Verdict {
+        val now = after?.firstOrNull { it.packageName == packageName }
+        val was = before?.firstOrNull { it.packageName == packageName }
+        return when {
+            code != null && code != QuickApps.INSTALL_OK -> Verdict.REFUSED
+            after != null && now == null -> Verdict.NOT_KEPT
+            now?.versionCode != null && now.versionCode != versionCode -> Verdict.OTHER_VERSION
+            code == QuickApps.INSTALL_OK -> Verdict.INSTALLED
+            now == null || before == null || now.versionCode != versionCode -> Verdict.UNCONFIRMED
+            was == null || (was.versionCode != null && was.versionCode != versionCode) -> Verdict.INSTALLED
+            else -> Verdict.UNCONFIRMED
+        }
+    }
+
     private fun installed(code: Int) = code == Watchfaces.RESULT_INSTALLED || code == Watchfaces.RESULT_INSTALLED_CURRENT
 }
