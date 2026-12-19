@@ -683,13 +683,16 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     data class Stage(val start: Long, val end: Long, val stage: SleepStage)
 
-    /** Stores a sleep unless a better source already covers that time; replaces weaker overlapping ones. */
+    /**
+     * Stores a sleep unless a stronger one already covers that time; replaces weaker overlapping
+     * ones (see [strength]), so a nap and a night never both count for the same time.
+     */
     fun putSleep(s: Sleep, stages: List<Stage>, file: String) = tx { db ->
         val overlapping = db.rawQuery(
-            "SELECT start, source FROM sleep WHERE start < ? AND end_ts > ?",
+            "SELECT start, source, is_nap FROM sleep WHERE start < ? AND end_ts > ?",
             arrayOf(s.end.toString(), s.start.toString()),
-        ).use { c -> c.map { it.getLong(0) to it.getInt(1) } }
-        if (overlapping.any { rank(it.second) > rank(s.source) }) return@tx
+        ).use { c -> c.map { it.getLong(0) to strength(it.getInt(1), it.getInt(2) == 1) } }
+        if (overlapping.any { it.second > strength(s.source, s.nap) }) return@tx
         overlapping.forEach { (old, _) ->
             db.delete("sleep", "start = ?", arrayOf(old.toString()))
             db.delete("sleep_stages", "session = ?", arrayOf(old.toString()))
@@ -967,6 +970,16 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         2 -> 2
         MiFitnessExport.SLEEP_SOURCE -> 0
         else -> 1
+    }
+
+    /**
+     * Which of two overlapping sleeps to keep: the band's over an import, then a main sleep over a
+     * nap (a nap file must not displace the night an all-day file found), then by [rank].
+     */
+    private fun strength(source: Int, nap: Boolean) = when {
+        source == MiFitnessExport.SLEEP_SOURCE -> 0
+        nap -> rank(source)
+        else -> 10 + rank(source)
     }
 
     private inline fun tx(block: (SQLiteDatabase) -> Unit) {

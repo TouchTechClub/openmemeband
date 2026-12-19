@@ -15,7 +15,7 @@ public object ActivityCoverage {
             ActivityKind.DAILY_DETAILS -> DailyDetailsParser.supports(v)
             ActivityKind.DAILY_SUMMARY -> DailySummaryParser.supports(v)
             ActivityKind.MANUAL_SAMPLES -> ManualSamplesParser.supports(v)
-            ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES -> SleepParsers.supports(id.subtype, v)
+            ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES, ActivityKind.SLEEP_NAP -> SleepParsers.supports(id.subtype, v)
             ActivityKind.WORKOUT_SUMMARY -> WorkoutParsers.supportsSummary(id.subtype, v)
             ActivityKind.WORKOUT_DETAILS -> WorkoutParsers.supportsDetails(id.subtype, v)
             ActivityKind.WORKOUT_GPS -> WorkoutParsers.supportsGps(v)
@@ -23,6 +23,13 @@ public object ActivityCoverage {
         }
         return if (parsed) null else label(id)
     }
+
+    /**
+     * Whether [id] is a sleep file (night, nap or all-day) the parsers read: a stored one that an
+     * earlier build couldn't read is worth parsing again.
+     */
+    public fun readableSleep(id: ActivityFileId): Boolean =
+        id.kind in setOf(ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES, ActivityKind.SLEEP_NAP) && notParsedYet(id) == null
 
     /** "sleep details (type 0, subtype 8, v6)": enough to tell file kinds apart in the log. */
     public fun label(id: ActivityFileId): String = "${id.kind.label} (type ${id.type}, subtype ${id.subtype}, v${id.version})"

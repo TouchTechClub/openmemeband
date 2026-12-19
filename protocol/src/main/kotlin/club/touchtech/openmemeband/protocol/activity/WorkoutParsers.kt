@@ -316,7 +316,8 @@ public object WorkoutParsers {
     /**
      * Group sizes and the version each appears in; then which group is HR, distance, etc. [validity]
      * holds every version we know, 1 up to the newest: later versions change group sizes and the
-     * segment header, so they are left raw.
+     * segment header, so they are left raw. Versions up to [oneBitUntil] use the older layout
+     * (spec §4.2): one validity bit per field, HR then calories, both bytes in every record.
      */
     private class DetailFamily(
         val altitudeHeader: Boolean,
@@ -329,6 +330,7 @@ public object WorkoutParsers {
         val altitude: Int? = null,
         val speed: Int? = null,
         val cadence: Int? = null,
+        val oneBitUntil: Int = 0,
     ) {
         val newestVersion: Int = validity.keys.max()
     }
@@ -366,17 +368,26 @@ public object WorkoutParsers {
         )
         put(
             8,
-            DetailFamily(false, listOf(1 to 2, 4 to 4), listOf(1 to 1, 1 to 1, 1 to 3, 1 to 3), table(1..2 to 1, 3..4 to 2), hr = 0),
+            DetailFamily(false, listOf(1 to 2, 4 to 4), listOf(1 to 3, 1 to 3, 1 to 3, 1 to 3), table(1..2 to 1, 3..4 to 2), hr = 0, oneBitUntil = 2),
         )
-        put(16, DetailFamily(false, listOf(1 to 2), listOf(1 to 1, 1 to 1), table(1..2 to 1), hr = 0))
+        put(16, DetailFamily(false, listOf(1 to 2), emptyList(), table(1..2 to 1), hr = 0, oneBitUntil = 2))
         put(13, DetailFamily(false, listOf(1 to 2, 4 to 3), listOf(1 to 1, 1 to 1, 1 to 1), table(1..4 to 2), hr = 0))
-        put(7, DetailFamily(false, listOf(1 to 3, 4 to 4), listOf(1 to 1, 1 to 1, 1 to 1, 1 to 1, 2 to 5, 2 to 6, 1 to 6), table(1..1 to 1, 2..4 to 2, 5..5 to 3, 6..6 to 4), hr = 1, cadence = 6))
+        put(
+            7,
+            DetailFamily(
+                false, listOf(1 to 3, 4 to 4), listOf(1 to 2, 1 to 2, 1 to 2, 1 to 2, 2 to 5, 2 to 6, 1 to 6),
+                table(1..1 to 1, 2..4 to 2, 5..5 to 3, 6..6 to 4), hr = 1, cadence = 6, oneBitUntil = 1,
+            ),
+        )
     }
 
     /** Whether [details] reads this family and version: versions newer than our table are left raw. */
     public fun supportsDetails(subtype: Int, version: Int): Boolean = DETAILS[subtype]?.let { version in 1..it.newestVersion } ?: false
 
-    /** The GPS file versions [gps] reads. */
+    /** Triathlon and skiing GPS files split their points into blocks (spec §5). */
+    private val GPS_BLOCKS = setOf(17, 21)
+
+    /** The GPS file versions [gps] reads, for every sport. */
     public fun supportsGps(version: Int): Boolean = version in 1..3
 
     public fun details(file: ActivityFile): Parsed<WorkoutDetails>? {
@@ -387,8 +398,9 @@ public object WorkoutParsers {
         val validitySize = fam.validity.getValue(v)
         val p = file.payload
         if (p.size < validitySize) return null
-        val nibbles = IntArray(validitySize * 2) { i -> (Bytes.u8(p, i / 2) shr if (i % 2 == 0) 4 else 0) and 0xF }
-        val present = fam.groups.mapIndexed { i, (_, since) -> i < nibbles.size && nibbles[i] and 8 != 0 && v >= since }
+        val layout = recordLayout(fam, v, p, validitySize)
+        val sizes = layout.sizes
+        val present = layout.present
         val r = Reader(p, validitySize)
         val segments = ArrayList<List<WorkoutSample>>()
         var cumulative = 0.0
@@ -405,8 +417,8 @@ public object WorkoutParsers {
                 }
                 val samples = ArrayList<WorkoutSample>(count.toInt())
                 for (k in 0 until count.toInt()) {
-                    val raw = IntArray(fam.groups.size)
-                    fam.groups.forEachIndexed { g, (size, _) ->
+                    val raw = IntArray(sizes.size)
+                    sizes.forEachIndexed { g, size ->
                         if (!present[g]) return@forEachIndexed
                         raw[g] = when (size) {
                             1 -> r.u8()
@@ -415,16 +427,17 @@ public object WorkoutParsers {
                         }
                     }
                     fun has(g: Int?) = g != null && present[g]
-                    val hr = if (has(fam.hr)) raw[fam.hr].takeIf { it in 25..250 } else null
-                    if (has(fam.distance)) cumulative += raw[fam.distance!!] * fam.distanceScale
-                    if (has(fam.altitude) && altitude != null) {
-                        val b = raw[fam.altitude!!]
+                    fun valid(g: Int?) = g != null && layout.valid[g]
+                    val hr = if (valid(layout.hr)) raw[layout.hr!!].takeIf { it in 25..250 } else null
+                    if (has(layout.distance)) cumulative += raw[layout.distance!!] * fam.distanceScale
+                    if (has(layout.altitude) && altitude != null) {
+                        val b = raw[layout.altitude!!]
                         val change = (b and 0x3F) / 10.0
                         altitude += if (b and 0x40 != 0) change else -change
                     }
-                    val speed = if (has(fam.speed)) raw[fam.speed!!] / 10.0 / 3.6 else null
-                    val cadence = if (has(fam.cadence)) raw[fam.cadence!!].takeIf { it > 0 } else null
-                    samples += WorkoutSample(start + k, hr, speed, cadence, altitude, if (fam.distance != null && present[fam.distance]) cumulative else null)
+                    val speed = if (valid(layout.speed)) raw[layout.speed!!] / 10.0 / 3.6 else null
+                    val cadence = if (valid(layout.cadence)) raw[layout.cadence!!].takeIf { it > 0 } else null
+                    samples += WorkoutSample(start + k, hr, speed, cadence, altitude, if (has(layout.distance)) cumulative else null)
                 }
                 segments += samples
             }
@@ -434,8 +447,41 @@ public object WorkoutParsers {
         return Parsed(WorkoutDetails(segments), notes)
     }
 
+    /**
+     * Which bytes a record holds for this file and which values in them are valid. [present]: the
+     * group's bytes are in every record; [valid]: its value may be used. The group indexes of HR,
+     * distance and so on are null when the layout has no such group.
+     */
+    private class RecordLayout(
+        val sizes: List<Int>,
+        val present: List<Boolean>,
+        val valid: List<Boolean>,
+        val hr: Int?,
+        val distance: Int? = null,
+        val altitude: Int? = null,
+        val speed: Int? = null,
+        val cadence: Int? = null,
+    )
+
+    private fun recordLayout(fam: DetailFamily, v: Int, p: ByteArray, validitySize: Int): RecordLayout {
+        if (v <= fam.oneBitUntil) {
+            // One bit per field (§1.3): HR (bit 0) and calories (bit 1) take their bytes even when invalid.
+            val validity = p.copyOfRange(0, validitySize)
+            return RecordLayout(listOf(1, 1), listOf(true, true), listOf(SleepParsers.bit(validity, 0), SleepParsers.bit(validity, 1)), hr = 0)
+        }
+        // One nibble per group (§1.4): bit 3 says the bytes are there, bit 2 that the group's value is valid.
+        val nibbles = IntArray(validitySize * 2) { i -> (Bytes.u8(p, i / 2) shr if (i % 2 == 0) 4 else 0) and 0xF }
+        val present = fam.groups.mapIndexed { i, (_, since) -> i < nibbles.size && nibbles[i] and 8 != 0 && v >= since }
+        val valid = present.mapIndexed { i, has -> has && nibbles[i] and 4 != 0 }
+        return RecordLayout(fam.groups.map { it.first }, present, valid, fam.hr, fam.distance, fam.altitude, fam.speed, fam.cadence)
+    }
+
     // --- GPS ---
 
+    /**
+     * The track points. Triathlon and skiing files hold blocks (a u8 leg or run type, a u32 point
+     * count, then the points); their points are returned in file order, without the block type.
+     */
     public fun gps(file: ActivityFile): Parsed<List<GpsPoint>>? {
         val v = file.id.version
         if (!supportsGps(v)) return null
@@ -446,26 +492,46 @@ public object WorkoutParsers {
         val size = when (v) { 1 -> 12; 2 -> 18; else -> 26 }
         val r = Reader(p, 1)
         val out = ArrayList<GpsPoint>()
-        while (r.remaining >= size) {
-            val t = r.u32()
-            val lon = r.f32().toDouble()
-            val lat = r.f32().toDouble()
-            var accuracy: Float? = null
-            var speed: Float? = null
-            var altitude: Float? = null
-            if (v >= 2) {
-                accuracy = r.f32().takeIf { SleepParsers.bit(validity, 3) && it.isFinite() && it > 0 }
-                val word = r.u16()
-                speed = ((word ushr 4) / 10f).takeIf { SleepParsers.bit(validity, 4) }
-            }
-            if (v >= 3) {
-                altitude = r.f32().takeIf { SleepParsers.bit(validity, 6) && it.isFinite() }
-                r.f32()
-            }
-            if (lat == 0.0 && lon == 0.0) continue
-            if (lat !in -90.0..90.0 || lon !in -180.0..180.0) continue
-            out += GpsPoint(t, lat, lon, accuracy, altitude, speed)
+        if (file.id.subtype !in GPS_BLOCKS) {
+            while (r.remaining >= size) point(r, v, validity)?.let { out += it }
+            return Parsed(out)
         }
-        return Parsed(out)
+        val notes = ArrayList<String>()
+        while (r.remaining > 0) {
+            if (r.remaining < 5) {
+                notes += "GPS ${file.id.subtype} v$v: ${r.remaining} stray bytes after the last block"
+                break
+            }
+            r.skip(1)
+            val count = r.u32()
+            if (count * size > r.remaining) {
+                notes += "GPS ${file.id.subtype} v$v: block of $count points runs past the end"
+                break
+            }
+            repeat(count.toInt()) { point(r, v, validity)?.let { out += it } }
+        }
+        return Parsed(out, notes)
+    }
+
+    /** One point of [v]'s size; null when it has no fix. */
+    private fun point(r: Reader, v: Int, validity: ByteArray): GpsPoint? {
+        val t = r.u32()
+        val lon = r.f32().toDouble()
+        val lat = r.f32().toDouble()
+        var accuracy: Float? = null
+        var speed: Float? = null
+        var altitude: Float? = null
+        if (v >= 2) {
+            accuracy = r.f32().takeIf { SleepParsers.bit(validity, 3) && it.isFinite() && it > 0 }
+            val word = r.u16()
+            speed = ((word ushr 4) / 10f).takeIf { SleepParsers.bit(validity, 4) }
+        }
+        if (v >= 3) {
+            altitude = r.f32().takeIf { SleepParsers.bit(validity, 6) && it.isFinite() }
+            r.f32()
+        }
+        if (lat == 0.0 && lon == 0.0) return null
+        if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+        return GpsPoint(t, lat, lon, accuracy, altitude, speed)
     }
 }

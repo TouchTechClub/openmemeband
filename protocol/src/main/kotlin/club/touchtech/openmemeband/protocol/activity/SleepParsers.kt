@@ -110,9 +110,11 @@ public object SleepParsers {
         val v = file.id.version
         if (v !in 1..2) return null
         val p = file.payload
+        val count = if (v == 2) 16 else 15
+        val headerSize = 2 + (0 until count).sumOf { NIGHT_FIELDS[it] }
+        if (p.size < headerSize) return Parsed(emptyList(), listOf("night sleep v$v: ${p.size} bytes, header needs $headerSize"))
         val r = Reader(p)
         val validity = r.bytes(2)
-        val count = if (v == 2) 16 else 15
         val values = LongArray(count)
         val valid = BooleanArray(count)
         for (i in 0 until count) {
@@ -153,7 +155,9 @@ public object SleepParsers {
 
     private fun nap(file: ActivityFile): Parsed<List<SleepSession>>? {
         if (file.id.version != 2) return null
-        val r = Reader(file.payload)
+        val p = file.payload
+        if (p.size < 3) return Parsed(emptyList(), listOf("nap v2: ${p.size} bytes, header needs 3"))
+        val r = Reader(p)
         r.skip(1)
         val minutes = r.u16()
         val records = stateRecords(r)
@@ -200,11 +204,14 @@ public object SleepParsers {
 
     private val MAGIC = byteArrayOf(0xFB.toByte(), 0xFA.toByte(), 0xFC.toByte(), 0xFF.toByte())
 
-    /** The parts of an all-day sleep file the parsers use; [packets] are the sleep-algorithm packets (§2.5). */
+    /**
+     * The parts of an all-day sleep file the parsers use; [packets] are the sleep-algorithm packets
+     * (§2.5). [bed] and [wake] are null when the band marked them invalid.
+     */
     private class AllDay(
         val finished: Int,
-        val bed: Long,
-        val wake: Long,
+        val bed: Long?,
+        val wake: Long?,
         val header: AllDayHeader,
         val series: List<Series>?,
         val packets: List<Packet>,
@@ -256,17 +263,26 @@ public object SleepParsers {
         return AllDayHeader(quality, efficiency, fallAsleep, inBed, goBed, leaveBed, hrv)
     }
 
+    /** Validity, finished flag, bed and wake-up time, then the v4+ header fields (§2.4). */
+    private fun allDayHeaderSize(v: Int): Int {
+        val validity = when { v >= 6 -> 3; v >= 5 -> 2; else -> 1 }
+        return validity + 9 + (if (v >= 4) 1 else 0) + (if (v >= 5) 17 else 0) + (if (v >= 6) 24 else 0)
+    }
+
+    /** Null for a version we don't read or a file too short for its fixed header. */
     private fun readAllDay(file: ActivityFile): AllDay? {
         val v = file.id.version
         if (v !in 1..6) return null
         val p = file.payload
+        if (p.size < allDayHeaderSize(v)) return null
         val validitySize = when { v >= 6 -> 3; v >= 5 -> 2; else -> 1 }
         val validity = p.copyOfRange(0, validitySize)
         val r = Reader(p, validitySize)
-        // The finished flag has no validity bit in any version; bit 0 is the bed time.
+        // The finished flag has no validity bit in any version; bit 0 is the bed time, bit 1 the
+        // wake-up time. Both take their bytes even when their bit is clear.
         val finished = r.u8()
-        val bed = r.u32()
-        val wake = r.u32()
+        val bed = r.u32().takeIf { bit(validity, 0) && it > 0 }
+        val wake = r.u32().takeIf { bit(validity, 1) && it > 0 }
         val header = readHeader(r, validity, v)
         val seriesStart = r.pos
         val notes = ArrayList<String>()
@@ -295,7 +311,9 @@ public object SleepParsers {
 
     private fun allDay(file: ActivityFile): Parsed<List<SleepSession>>? {
         val v = file.id.version
-        val d = readAllDay(file) ?: return null
+        if (v !in 1..6) return null
+        val d = readAllDay(file)
+            ?: return Parsed(emptyList(), listOf("all-day sleep v$v: ${file.payload.size} bytes, header needs ${allDayHeaderSize(v)}"))
         val series = d.series
         val notes = d.notes
         val finished = d.finished
@@ -342,7 +360,8 @@ public object SleepParsers {
                 )
             }
         }
-        if (sessions.isEmpty() && finished == 1 && bed > 0 && wake > bed && wake - bed < 20 * 3600) {
+        // Without stage packets, the bed–wake window is the sleep, but only when the band marked both valid.
+        if (sessions.isEmpty() && finished == 1 && bed != null && wake != null && wake > bed && wake - bed < 20 * 3600) {
             sessions += SleepSession(bed, wake, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap = false, segments = emptyList(), avgHr = avgHr, avgSpo2 = avgSpo2)
         }
         withHeader(sessions, d)
@@ -351,13 +370,21 @@ public object SleepParsers {
 
     /**
      * The header describes one sleep: the session that overlaps its bed–wake window most, or the
-     * longest one when the window is missing. That session gets the header fields.
+     * longest one when the window is missing or invalid. When the window is valid but no session
+     * overlaps it, the header describes a sleep that isn't in the packets, so no session gets it.
      */
     private fun withHeader(sessions: MutableList<SleepSession>, d: AllDay) {
         val h = d.header
         if (sessions.isEmpty() || listOf(h.quality, h.efficiency, h.fallAsleep, h.inBed, h.goBed, h.leaveBed, h.hrv).all { it == null }) return
-        fun overlap(s: SleepSession) = if (d.wake > d.bed && d.bed > 0) minOf(s.end, d.wake) - maxOf(s.start, d.bed) else 0
-        val best = sessions.indices.maxWith(compareBy<Int>({ overlap(sessions[it]) }, { sessions[it].end - sessions[it].start }))
+        val bed = d.bed
+        val wake = d.wake
+        val best = if (bed != null && wake != null && wake > bed) {
+            fun overlap(s: SleepSession) = minOf(s.end, wake) - maxOf(s.start, bed)
+            sessions.indices.filter { overlap(sessions[it]) > 0 }
+                .maxWithOrNull(compareBy<Int>({ overlap(sessions[it]) }, { sessions[it].end - sessions[it].start })) ?: return
+        } else {
+            sessions.indices.maxBy { sessions[it].end - sessions[it].start }
+        }
         sessions[best] = sessions[best].copy(
             breathingQuality = h.quality,
             efficiencyPct = h.efficiency,
