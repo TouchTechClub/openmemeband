@@ -76,6 +76,9 @@ enum class LinkError {
 /** A command from the band we don't handle yet, decoded generically for the inspector. */
 data class RawCommand(val time: String, val type: Int, val subtype: Int, val dump: String, val redactedDump: String)
 
+/** The capability words one login sent, and the band ([address]) that sent them. */
+data class CapabilityReport(val address: String, val words: BandCapabilities)
+
 /** How one connection attempt ended. */
 data class Outcome(val error: LinkError, val reachedReady: Boolean)
 
@@ -120,6 +123,14 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      */
     val capabilities: StateFlow<BandCapabilities?> = _capabilities.asStateFlow()
 
+    private val _capabilityReport = MutableStateFlow<CapabilityReport?>(null)
+
+    /**
+     * The same words as [capabilities], with the band that sent them, so what they say is only
+     * ever applied to that band; null before login.
+     */
+    val capabilityReport: StateFlow<CapabilityReport?> = _capabilityReport.asStateFlow()
+
     private val _unsupportedTransport = MutableStateFlow<Failure.UnsupportedTransport?>(null)
 
     /**
@@ -137,6 +148,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
         _state.value = LinkState.Connecting
         _capabilities.value = null
+        _capabilityReport.value = null
         val device = context.getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address)
             ?: return@withContext Outcome(LinkError.CANT_REACH, false).also { note("No Bluetooth adapter") }
         val sock = try {
@@ -201,6 +213,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                                 note("Login failed: ${event.failure}")
                                 runCatching { sock.close() }
                             }
+                            is BandEvent.Capabilities -> onCapabilities(address, event)
                             else -> onEvent(event)
                         }
                     },
@@ -405,13 +418,16 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             is BandEvent.ActivityFileReceived, is BandEvent.ActivityChunk, is BandEvent.ActivityFileError -> {
                 if (!_activity.tryEmit(event)) note("Activity event dropped: $event")
             }
-            is BandEvent.Capabilities -> {
-                fun hex(word: Long?) = word?.let { "0x" + java.lang.Long.toUnsignedString(it, 16) } ?: "none"
-                note("Band capabilities: ${hex(event.device)}, v2 ${hex(event.v2)}, v3 ${hex(event.v3)}")
-                _capabilities.value = BandCapabilities(event.device, event.v2, event.v3)
-            }
-            is BandEvent.StageChanged, is BandEvent.Failed -> Unit
+            is BandEvent.Capabilities, is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }
+    }
+
+    private fun onCapabilities(address: String, event: BandEvent.Capabilities) {
+        fun hex(word: Long?) = word?.let { "0x" + java.lang.Long.toUnsignedString(it, 16) } ?: "none"
+        note("Band capabilities: ${hex(event.device)}, v2 ${hex(event.v2)}, v3 ${hex(event.v3)}")
+        val words = BandCapabilities(event.device, event.v2, event.v3)
+        _capabilityReport.value = CapabilityReport(address, words)
+        _capabilities.value = words
     }
 
     private fun updateConnected(change: (LinkState.Connected) -> LinkState.Connected) =

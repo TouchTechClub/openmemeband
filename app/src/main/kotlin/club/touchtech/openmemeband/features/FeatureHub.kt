@@ -53,7 +53,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         manager.settings.settings.map { it.band?.address },
         context.lastSeen.value.map { it.model },
         manager.settings.settings.map { it.band?.name },
-        connection.capabilities,
+        connection.capabilityReport,
     )
     val notifications = NotificationForwarder(context, connection, scope, current)
     val calls = CallAlerts(context, connection, current)

@@ -2,11 +2,11 @@ package club.touchtech.openmemeband.features
 
 import android.content.Context
 import androidx.core.content.edit
+import club.touchtech.openmemeband.data.CapabilityReport
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.devices.DeviceProfile
 import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.protocol.devices.FeatureKeys
-import club.touchtech.openmemeband.protocol.features.BandCapabilities
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -32,9 +32,15 @@ import kotlinx.coroutines.launch
  * answered their list read with "not supported" (see `Incoming.listAnswer`); silence leaves them shown.
  *
  * The login capability word can rule a feature out too: a clear bit means the band doesn't have
- * it ([BandCapabilities.rulesOut]). A set bit proves nothing (the words over-report), so the band
- * still has to answer. A word the band left out says nothing, so it rules nothing out, and every
- * login replaces what the last one ruled out.
+ * it ([club.touchtech.openmemeband.protocol.features.BandCapabilities.rulesOut]). A set bit proves
+ * nothing (the words over-report), so the band still has to answer. A word the band left out says
+ * nothing, so it rules nothing out, and every login replaces what the last one ruled out. What the
+ * words rule out is kept in memory only, for the band that sent them: it's never stored as an
+ * answer, so a later login (after a firmware update, say) starts from what the band itself said.
+ *
+ * Builds from earlier versions stored what the words ruled out as if the band had refused. Those
+ * entries look exactly like real refusals, so they're left alone; they don't stick, because every
+ * connection still asks once and an answer replaces them.
  */
 class BandSupport(
     context: Context,
@@ -42,12 +48,15 @@ class BandSupport(
     address: Flow<String?>,
     model: Flow<String?>,
     name: Flow<String?>,
-    capabilities: Flow<BandCapabilities?>,
+    capabilities: Flow<CapabilityReport?>,
 ) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _known = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
-    /** Guards [band], [saved] and [profileNever], so [_known] is always rebuilt from one consistent set. */
+    /**
+     * Guards [band], [saved], [profileNever], [lastWords] and [ruledOut], so [_known] is always
+     * rebuilt from one consistent set.
+     */
     private val lock = Any()
 
     @Volatile private var band: String? = null
@@ -58,11 +67,14 @@ class BandSupport(
     /** What the saved band's device profile never offers (empty when it isn't known). */
     @Volatile private var profileNever: Set<String> = emptySet()
 
-    /** What the saved band's last capability words rule out (empty until it sends them). */
-    @Volatile private var ruledOut: Set<String> = emptySet()
+    /** The capability words from the last login in this process, from whichever band sent them. */
+    private var lastWords: CapabilityReport? = null
 
-    /** The capability words from the saved band's last login in this process, for the feature status. */
-    @Volatile private var words: BandCapabilities? = null
+    /**
+     * What the last capability words rule out, when they came from the saved band (else empty).
+     * Derived from [lastWords] and [band]; never stored.
+     */
+    @Volatile private var ruledOut: Set<String> = emptySet()
 
     /**
      * Features this band's model never offers, or its capability word rules out: hidden, and
@@ -100,37 +112,40 @@ class BandSupport(
             address.distinctUntilChanged().collect { a ->
                 synchronized(lock) {
                     band = a
-                    ruledOut = emptySet()
-                    words = null
                     saved = if (a == null) emptyMap() else load(a)
+                    deriveRuledOut()
                     publish()
                 }
             }
         }
         scope.launch {
             // Each login sets the words afresh (missing ones as unknown); null only means not logged in yet.
-            capabilities.distinctUntilChanged().filterNotNull().collect { caps ->
-                val out = caps.rulesOut()
-                ruledOut = out
-                words = caps
-                out.forEach { key ->
-                    if (_known.value[key] != false) LogBook.i("Capability words $caps have no bit for $key; hidden without asking")
-                    store(key, offered = false)
+            capabilities.distinctUntilChanged().filterNotNull().collect { r ->
+                synchronized(lock) {
+                    lastWords = r
+                    deriveRuledOut()
+                    publish()
                 }
             }
         }
     }
 
-    /** Stores what the band just said about [key]. Logs the feature and the answer only. */
-    fun record(key: String, offered: Boolean) {
-        if (never(key)) return
-        store(key, offered)
+    /**
+     * What the last words rule out, for the saved band only: words from another band (a late
+     * login from the band just switched away from) rule out nothing here. Call holding [lock].
+     */
+    private fun deriveRuledOut() {
+        val r = lastWords
+        val out = if (r != null && sameBand(r.address, band)) r.words.rulesOut() else emptySet()
+        (out - ruledOut).forEach { LogBook.i("Capability words ${r?.words} have no bit for $it; hidden without asking") }
+        ruledOut = out
     }
 
-    private fun store(key: String, offered: Boolean) {
+    /** Stores what the band just said about [key]. Logs the feature and the answer only. */
+    fun record(key: String, offered: Boolean) {
         synchronized(lock) {
             val a = band ?: return
-            if (_known.value[key] == offered) return
+            if (key in profileNever || key in ruledOut || saved[key] == offered) return
             saved = saved + (key to offered)
             publish()
             prefs.edit { putBoolean(prefix(a) + key, offered) }
@@ -138,9 +153,12 @@ class BandSupport(
         LogBook.i("Remembered for this band: $key ${if (offered) "offered" else "refused"}")
     }
 
-    /** Rebuilds what's known from this band's answers and its current profile only (call holding [lock]). */
+    /**
+     * Rebuilds what's known from this band's answers, what its words rule out this login and its
+     * current profile only (call holding [lock]).
+     */
     private fun publish() {
-        _known.value = saved + profileNever.associateWith { false }
+        _known.value = saved + ruledOut.associateWith { false } + profileNever.associateWith { false }
     }
 
     private fun load(a: String): Map<String, Boolean> {
@@ -150,14 +168,19 @@ class BandSupport(
 
     private fun prefix(a: String) = "${a.uppercase()}|"
 
-    fun report(): List<String> = listOf(
-        "Device profile: " + (profile.value?.let { "${it.id} (${it.tier.name.lowercase()})" } ?: "not a known Xiaomi wearable") +
-            "; band apps ${if (bandAppsUnavailable.value) "unavailable" else "offered"}" +
-            "; capability words: ${words ?: "not sent yet"}" +
-            "; they rule out: ${ruledOut.sorted().joinToString().ifEmpty { "nothing" }}",
-        "Remembered for this band: " + _known.value.entries.sortedBy { it.key }
-            .joinToString { "${it.key} ${if (it.value) "yes" else "no"}" }.ifEmpty { "nothing yet" },
-    )
+    private fun sameBand(a: String, b: String?) = b != null && a.equals(b, ignoreCase = true)
+
+    fun report(): List<String> {
+        val (words, out) = synchronized(lock) { lastWords?.takeIf { sameBand(it.address, band) }?.words to ruledOut }
+        return listOf(
+            "Device profile: " + (profile.value?.let { "${it.id} (${it.tier.name.lowercase()})" } ?: "not a known Xiaomi wearable") +
+                "; band apps ${if (bandAppsUnavailable.value) "unavailable" else "offered"}" +
+                "; capability words: ${words ?: "not sent yet"}" +
+                "; they rule out: ${out.sorted().joinToString().ifEmpty { "nothing" }}",
+            "Remembered for this band: " + _known.value.entries.sortedBy { it.key }
+                .joinToString { "${it.key} ${if (it.value) "yes" else "no"}" }.ifEmpty { "nothing yet" },
+        )
+    }
 
     companion object {
         private const val PREFS = "band_support"
