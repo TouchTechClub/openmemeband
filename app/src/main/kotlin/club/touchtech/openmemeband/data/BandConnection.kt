@@ -115,8 +115,8 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     private val _capabilities = MutableStateFlow<BandCapabilities?>(null)
 
     /**
-     * The capability words from this login (with the second and third when the band sent them), or
-     * null before login or when the band left the first one out.
+     * The capability words from this login, each null when the band left it out (set even when it
+     * sent none, so a login always replaces the last one); null before login.
      */
     val capabilities: StateFlow<BandCapabilities?> = _capabilities.asStateFlow()
 
@@ -408,7 +408,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             is BandEvent.Capabilities -> {
                 fun hex(word: Long?) = word?.let { "0x" + java.lang.Long.toUnsignedString(it, 16) } ?: "none"
                 note("Band capabilities: ${hex(event.device)}, v2 ${hex(event.v2)}, v3 ${hex(event.v3)}")
-                _capabilities.value = event.device?.let { BandCapabilities(it, event.v2, event.v3) }
+                _capabilities.value = BandCapabilities(event.device, event.v2, event.v3)
             }
             is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }

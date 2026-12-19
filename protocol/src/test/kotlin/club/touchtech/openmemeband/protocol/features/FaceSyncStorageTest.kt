@@ -73,10 +73,12 @@ class FaceSyncStorageTest {
 
     @Test
     fun `the face events bit is in the second word`() {
-        assertTrue(BandCapabilities(0, v2 = 0x400000).faceEvents)
-        assertTrue(BandCapabilities(0, v2 = 0x4001ff).faceEvents)
-        assertFalse(BandCapabilities(0x400000, v2 = 0).faceEvents)
-        assertFalse(BandCapabilities(0xf7efff3fL).faceEvents)
+        assertEquals(true, BandCapabilities(0, v2 = 0x400000).faceEvents)
+        assertEquals(true, BandCapabilities(0, v2 = 0x4001ff).faceEvents)
+        assertEquals(false, BandCapabilities(0x400000, v2 = 0).faceEvents)
+        assertNull(BandCapabilities(0xf7efff3fL).faceEvents)
+        // The second word counts even when the band left the first one out.
+        assertEquals(true, BandCapabilities(null, v2 = 0x400000).faceEvents)
     }
 
     @Test

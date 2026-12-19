@@ -33,7 +33,8 @@ import kotlinx.coroutines.launch
  *
  * The login capability word can rule a feature out too: a clear bit means the band doesn't have
  * it ([BandCapabilities.rulesOut]). A set bit proves nothing (the words over-report), so the band
- * still has to answer. With no word known, nothing is ruled out this way.
+ * still has to answer. A word the band left out says nothing, so it rules nothing out, and every
+ * login replaces what the last one ruled out.
  */
 class BandSupport(
     context: Context,
@@ -107,7 +108,7 @@ class BandSupport(
             }
         }
         scope.launch {
-            // Only a word from a login counts; null (connecting, or none sent) changes nothing.
+            // Each login sets the words afresh (missing ones as unknown); null only means not logged in yet.
             capabilities.distinctUntilChanged().filterNotNull().collect { caps ->
                 val out = caps.rulesOut()
                 ruledOut = out
