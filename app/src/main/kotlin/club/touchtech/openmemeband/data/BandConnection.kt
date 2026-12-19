@@ -371,6 +371,8 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                     check(!cancelled()) { "the band cancelled the upload" }
                     var waited = 0L
                     while (s.inFlight() >= UPLOAD_WINDOW) {
+                        // The band's own cancel can come in while the window is full: stop waiting for acks.
+                        check(!cancelled()) { "the band cancelled the upload" }
                         check(active()) { "the upload was stopped" }
                         check(up()) { "the link went down" }
                         check(waited < UPLOAD_STALL_MS) { "the band stopped acknowledging" }
@@ -379,6 +381,8 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                     }
                     check(up()) { "the link went down" }
                     check(active()) { "the upload was stopped" }
+                    // Checked again right before each part, so a cancel during the wait doesn't let one more (maybe the last) go.
+                    check(!cancelled()) { "the band cancelled the upload" }
                     s.sendBulk(part)
                     if (active()) onProgress(i + 1, parts.size)
                 }
