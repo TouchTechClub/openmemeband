@@ -105,6 +105,7 @@ dependencies {
     implementation(libs.zip4j)
     implementation(libs.zxing.core)
 
+    testImplementation(kotlin("test-junit5"))
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
