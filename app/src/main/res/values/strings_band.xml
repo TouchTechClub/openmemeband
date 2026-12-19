@@ -227,6 +227,7 @@
     <string name="band_update">Update</string>
     <!-- Why the band refused a face or app install -->
     <string name="band_install_busy">The band is busy. Try again in a moment.</string>
+    <string name="band_job_disconnected">The band disconnected before it finished. Check the list once it’s back.</string>
     <string name="band_install_low_battery">The band’s battery is too low. Charge it and try again.</string>
     <string name="band_install_not_supported">The band doesn’t support this.</string>
     <string name="band_install_network">The band reported a network error. Try again.</string>

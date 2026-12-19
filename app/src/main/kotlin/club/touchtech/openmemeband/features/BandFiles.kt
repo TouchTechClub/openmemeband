@@ -21,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -76,6 +77,9 @@ class BandFiles(
     private val replies = MutableSharedFlow<Incoming>(extraBufferCapacity = 32)
     private var running: Job? = null
 
+    /** Parent of this connection's jobs and face reads, so they end with it and never reach the next band. */
+    @Volatile private var session = SupervisorJob(scope.coroutineContext[Job])
+
     /** Joins a face list the band sends in pages; a band that doesn't page passes straight through. */
     private val facePages = FaceListPages()
 
@@ -111,6 +115,10 @@ class BandFiles(
     }
 
     fun onDisconnected() {
+        // An install still waiting for the band's result can't finish on another connection.
+        if (busy && _job.value is FileJob.Working) _job.value = FileJob.Failed(text(R.string.band_job_disconnected))
+        session.cancel()
+        session = SupervisorJob(scope.coroutineContext[Job])
         _faces.value = null
         _apps.value = null
         facePages.reset()
@@ -126,7 +134,7 @@ class BandFiles(
     fun onFacesScreenOpen() {
         // Not read yet: the list sent at connect is on its way. A job re-reads the list when it ends.
         if (!connection.isReady || busy || _faces.value == null) return
-        scope.launch {
+        scope.launch(session) {
             faceSync.withLock {
                 if (connection.capabilities.value?.faceEvents == true) askCurrent("faces page opened") else relist()
             }
@@ -160,7 +168,7 @@ class BandFiles(
                 _apps.value = event.apps.sortedBy { it.name.lowercase() }
                 LogBook.i("Band has ${event.apps.size} apps (${event.apps.count { it.canRemove }} removable)")
             }
-            is Incoming.FaceChanged -> scope.launch { faceSync.withLock { onFaceEvent(event.event) } }
+            is Incoming.FaceChanged -> scope.launch(session) { faceSync.withLock { onFaceEvent(event.event) } }
             is Incoming.UploadAnswer -> awaitingUploadAnswer = false
             Incoming.UploadCancelled -> {
                 bandCancelled = true
@@ -184,7 +192,7 @@ class BandFiles(
                 null -> "unknown (no capability words); the list is read again when the faces page opens"
             },
         )
-        scope.launch { faceSync.withLock { askCurrent("after connecting") } }
+        scope.launch(session) { faceSync.withLock { askCurrent("after connecting") } }
     }
 
     /**
@@ -437,7 +445,7 @@ class BandFiles(
             return
         }
         _job.value = FileJob.Working(first)
-        running = scope.launch {
+        running = scope.launch(session) {
             _job.value = try {
                 FileJob.Done(block())
             } catch (e: Stop) {
