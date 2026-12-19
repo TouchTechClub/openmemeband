@@ -285,6 +285,13 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     }
   }
 
+  // Each target's folder starts empty (of build outputs), so a failed build leaves nothing stale behind, even when it
+  // fails before it knows its targets. Building one target leaves the others' outputs alone.
+  const known = TARGETS.find((t) => t.id === options.target)
+  for (const t of options.target !== undefined ? (known ? [known] : []) : TARGETS) {
+    for (const f of OUTPUT_FILES) await rm(path.join(outDir, t.id, f), { force: true })
+  }
+
   let project: Project
   try {
     project = await loadProject(dir)
@@ -306,10 +313,6 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     return finish()
   }
   const targets = (options.target !== undefined ? [options.target] : listed).map(targetById)
-  // Each target's folder starts empty (of build outputs), so a failed target leaves nothing stale behind.
-  for (const t of options.target !== undefined ? targets : TARGETS) {
-    for (const f of OUTPUT_FILES) await rm(path.join(outDir, t.id, f), { force: true })
-  }
   const reports = new Map(targets.map((t) => [t.id, { id: t.id, ok: false, errors: [] as string[], warnings: [] as string[], size: 0, sha256: null as string | null }]))
   report.targets = [...reports.values()]
   const failAll = (message: string) => { for (const t of reports.values()) t.errors.push(message); addShared('errors', [message]) }
@@ -376,7 +379,13 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
   })
   if (!buildable.length) return finish()
 
-  const browser = options.browser ?? await launchBrowser()
+  let browser: Browser
+  try {
+    browser = options.browser ?? await launchBrowser()
+  } catch (error) {
+    failAll((error as Error).message)
+    return finish()
+  }
   const ctx: BuildContext = { project, id, outDir, browser, options, luaFiles, luaScript, several: targets.length > 1 }
   try {
     // What the script does in its previews (runtime errors, notes from the stand-in runtime): reported once the
@@ -521,12 +530,8 @@ async function buildTarget(ctx: BuildContext, target: Target, rendered: Rendered
         ? await packMultiStyle(id, face.name, inputs, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, ...packExtras })
         : await packFace(inputs[0]!.definition, inputs[0]!.images, true, packExtras)
     }
-    r.size = binary.length
-    r.sha256 = createHash('sha256').update(binary).digest('hex')
     if (binary.length > MAX_FACE_BYTES) r.errors.push(`The face is ${mb(binary.length)}; the limit is ${mb(MAX_FACE_BYTES)}. Use fewer styles or frames, smaller images, or flatter colours.`)
     else if (binary.length > WARN_FACE_BYTES) r.warnings.push(`The face is ${mb(binary.length)}; aim for under ${mb(WARN_FACE_BYTES)}, because the band's face storage is small. Use data-omb-as="number" for times and counters instead of frames, fewer frames (data-omb-values with a step), and fewer styles`)
-    // A face over the limit isn't written (it can't be installed or published), but its previews still are, to help trim it.
-    if (r.errors.length === 0) await writeFile(path.join(outDir, 'face.face'), binary)
 
     log(`${tag}Rendering previews from the built file…`)
     const decoded = decodeFaceFile(binary)
@@ -538,11 +543,22 @@ async function buildTarget(ctx: BuildContext, target: Target, rendered: Rendered
     const title = ctx.several || target.id !== DEFAULT_TARGET_ID ? `${target.id} (${target.devices.join(', ')})` : ''
     await writeFile(path.join(outDir, 'sheet.png'), await sheetPng(ctx.browser, decoded, !!project.aod, ctx.lua, target, title))
     await writeFile(path.join(outDir, 'frames.png'), await framesPng(decoded.images))
-    r.ok = r.errors.length === 0
+    // The face file goes last, once everything else has worked: report.json's ok, size and sha256 describe it, and a
+    // face over the limit isn't written at all (it can't be installed or published), though its previews are, to
+    // help trim it.
+    if (r.errors.length === 0) {
+      await writeFile(path.join(outDir, 'face.face'), binary)
+      r.size = binary.length
+      r.sha256 = createHash('sha256').update(binary).digest('hex')
+      r.ok = true
+    }
     return { id: target.id, ok: r.ok, outDir, face: binary, decoded }
   } catch (error) {
     r.errors.push((error as Error).message)
     r.ok = false
+    r.size = 0
+    r.sha256 = null
+    await rm(path.join(outDir, 'face.face'), { force: true })
     return { id: target.id, ok: false, outDir }
   }
 }

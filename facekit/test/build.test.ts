@@ -343,6 +343,13 @@ if false then os.execute("true") end
       const r3 = await buildProject(aod, { id: '712345684', out: path.join(tmp, 'anim-aod'), browser })
       expect(r3.report.errors.join('\n')).toMatch(/always-on screen can't animate/)
     })
+
+    it('answers a malformed image address with a clean error', async () => {
+      const dir = await project('bad-url', `<div class="t" data-omb="hour" data-omb-as="number">{v:02}</div><img src="a%ZZ.png">
+        <img data-omb-anim src="b%ZZ.gif" style="left: 0; top: 100px; width: 20px; height: 20px">`, {})
+      const result = await buildProject(dir, { id: '712345693', out: path.join(tmp, 'bad-url'), browser })
+      expect(result.report.errors.join('\n')).toMatch(/the image must be a file in the project folder/)
+    })
   })
 
   it('is deterministic: the same source and ID give the same bytes', async () => {
@@ -378,5 +385,33 @@ if false then os.execute("true") end
     const fixed = await buildProject(watch, { id: '712345685', out: path.join(tmp, 'watch'), browser })
     expect(fixed.ok).toBe(false)
     expect(fixed.report.targets[0]!.errors.join(' ')).toMatch(/"responsive": true/)
+  }, 180_000)
+
+  it('clears old outputs even when the project no longer loads, and reports a browser that does not start', async () => {
+    const dir = path.join(tmp, 'stale-src')
+    await cp(path.join(ROOT, 'test/fixtures/widgets'), dir, { recursive: true })
+    await cp(path.join(ROOT, 'templates/basic/assets'), path.join(dir, 'assets'), { recursive: true })
+    const out = path.join(tmp, 'stale')
+    expect((await buildProject(dir, { id: '712345694', out, browser })).ok).toBe(true)
+    expect(existsSync(path.join(out, 'band-212x520', 'face.face'))).toBe(true)
+    await writeFile(path.join(dir, 'face.json'), '{ broken')
+    const broken = await buildProject(dir, { id: '712345694', out, browser })
+    expect(broken.ok).toBe(false)
+    expect(existsSync(path.join(out, 'band-212x520', 'face.face'))).toBe(false)
+    expect(existsSync(path.join(out, 'band-212x520', 'sheet.png'))).toBe(false)
+
+    await cp(path.join(ROOT, 'test/fixtures/widgets/face.json'), path.join(dir, 'face.json'))
+    const saved = process.env.FACEKIT_CHROMIUM
+    process.env.FACEKIT_CHROMIUM = path.join(tmp, 'no-such-chromium')
+    try {
+      const noBrowser = await buildProject(dir, { id: '712345694', out })
+      expect(noBrowser.ok).toBe(false)
+      expect(noBrowser.report.errors.join('\n')).toMatch(/Couldn't start Chromium/)
+      const report = JSON.parse(await readFile(path.join(out, 'report.json'), 'utf8'))
+      expect(report.targets.map((t: { ok: boolean; size: number; sha256: string | null }) => [t.ok, t.size, t.sha256])).toEqual([[false, 0, null]])
+    } finally {
+      if (saved === undefined) delete process.env.FACEKIT_CHROMIUM
+      else process.env.FACEKIT_CHROMIUM = saved
+    }
   }, 180_000)
 })

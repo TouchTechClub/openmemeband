@@ -73,7 +73,9 @@ export async function unpackFace(file: string, outDir: string): Promise<{ styles
   }))
   // Packed files (Lua scripts and what they load) under files/, with LVGL images also as PNG.
   for (const file of decoded.files) {
-    if (file.name.split('/').some((part) => part === '..' || part === '') || path.isAbsolute(file.name)) continue
+    // Names come from the file: anything that could step out of files/ (.., an absolute path, a backslash or drive
+    // that Windows reads as a separator) is skipped.
+    if (!safeFileName(file.name)) continue
     const p = path.join(outDir, 'files', file.name)
     await mkdir(path.dirname(p), { recursive: true })
     await writeFile(p, file.body)
@@ -93,4 +95,10 @@ export async function unpackFace(file: string, outDir: string): Promise<{ styles
   }
   await writeFile(path.join(outDir, 'elements.json'), `${JSON.stringify({ id: decoded.id, name: decoded.name, styles, warnings: decoded.warnings }, null, 2)}\n`)
   return { styles: decoded.styles.length, images: count }
+}
+
+/** A packed file's name that stays inside the folder it is written to, on any system. */
+export function safeFileName(name: string): boolean {
+  if (!name || /[\\:\0]/.test(name) || name.startsWith('/')) return false
+  return name.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
 }

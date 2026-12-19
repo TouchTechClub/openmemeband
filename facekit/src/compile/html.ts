@@ -1,5 +1,6 @@
 // Renders a face's HTML in Chromium and slices it into band layers: one background image, plus a number or frame list
 // for every element marked with data-omb. See README.md for the data-omb attributes.
+import { realpathSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
@@ -111,13 +112,39 @@ export const BUNDLED_FONTS = '/@facekit/fonts/'
 
 /** The file a page URL path points at: in the project folder, or one of Facekit's fonts; null if neither. */
 export function facePageFile(root: string, pathname: string): string | null {
-  const name = decodeURIComponent(pathname)
+  let name: string
+  try {
+    name = decodeURIComponent(pathname)
+  } catch {
+    return null // a malformed escape (a%ZZ.png) names no file
+  }
   if (name.startsWith(BUNDLED_FONTS)) {
     const font = name.slice(BUNDLED_FONTS.length)
     return /^[\w-]+\.woff2$/.test(font) ? assetPath('fonts/' + font) : null
   }
-  const file = path.resolve(root, '.' + name)
-  return file.startsWith(root + path.sep) ? file : null
+  return projectFile(root, '.' + name)
+}
+
+/**
+ * `rel` resolved inside the project folder `root`, or null if it lands outside it, also by way of a symbolic link.
+ * A file that doesn't exist (yet) is checked by its path alone.
+ */
+export function projectFile(root: string, rel: string): string | null {
+  const file = path.resolve(root, rel)
+  if (!file.startsWith(root + path.sep)) return null
+  let real: string
+  try {
+    real = realpathSync(file)
+  } catch {
+    return file
+  }
+  let realRoot: string
+  try {
+    realRoot = realpathSync(root)
+  } catch {
+    realRoot = root
+  }
+  return real.startsWith(realRoot + path.sep) ? file : null
 }
 
 /** Opens a page that can only load files from the project folder and Facekit's fonts: no network, no scripts. */
@@ -247,12 +274,24 @@ interface AnimInfo {
 /** The band's image lists hold at most 255 frames. */
 const MAX_ANIM_FRAMES = 255
 
-/** Reads every frame of a GIF or animated WebP at its own size, with the per-frame delays (ms) and loop count. */
-async function readAnimatedImage(file: string): Promise<{ frames: RgbaImage[]; delays: number[]; loop: number }> {
+/** The most pixels (all frames together) Facekit decodes from one animation: 256 MB of RGBA. */
+const MAX_ANIM_PIXELS = 64 * 1024 * 1024
+
+export class AnimationTooBig extends Error {}
+
+/**
+ * Reads every frame of a GIF or animated WebP at its own size, with the per-frame delays (ms) and loop count. Refuses
+ * (before decoding) a file with more than `maxFrames` frames once every `every`th is kept, or too many pixels.
+ */
+export async function readAnimatedImage(file: string, every: number, maxFrames: number, maxPixels = MAX_ANIM_PIXELS): Promise<{ frames: RgbaImage[]; delays: number[]; loop: number }> {
   const img = sharp(file, { animated: true })
   const meta = await img.metadata()
-  const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const pages = meta.pages ?? 1
+  const kept = Math.ceil(pages / every)
+  if (kept > maxFrames) throw new AnimationTooBig(`${kept} frames; the band allows ${maxFrames}. Keep fewer with data-omb-every="${Math.ceil(pages / maxFrames)}"`)
+  const pixels = (meta.width ?? 0) * (meta.pageHeight ?? meta.height ?? 0) * pages
+  if (pixels > maxPixels) throw new AnimationTooBig(`${meta.width}×${meta.pageHeight ?? meta.height} with ${pages} frames is too big to read; scale it down or use fewer frames`)
+  const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const height = meta.pageHeight ?? info.height
   const size = info.width * height * 4
   const frames = Array.from({ length: pages }, (_, i) => ({ rgba: new Uint8Array(data.subarray(i * size, (i + 1) * size)), width: info.width, height }))
@@ -275,19 +314,25 @@ async function renderAnimation(projectDir: string, info: AnimInfo, name: string,
   const url = new URL(info.src || 'about:blank')
   if (url.origin !== ORIGIN) throw new FaceHtmlError(`${name}: the image must be a file in the project folder`)
   const root = path.resolve(projectDir)
-  const file = path.resolve(root, '.' + decodeURIComponent(url.pathname))
-  if (!file.startsWith(root + path.sep)) throw new FaceHtmlError(`${name}: the image must be a file in the project folder`)
+  let file: string | null
+  try {
+    file = projectFile(root, '.' + decodeURIComponent(url.pathname))
+  } catch {
+    file = null
+  }
+  if (!file) throw new FaceHtmlError(`${name}: the image must be a file in the project folder`)
+  const every = info.every === null ? 1 : Number(info.every)
+  if (!Number.isInteger(every) || every < 1) throw new FaceHtmlError(`${name}: data-omb-every must be a whole number of 1 or more (2 keeps every second frame)`)
   let source: Awaited<ReturnType<typeof readAnimatedImage>>
   try {
-    source = await readAnimatedImage(file)
+    source = await readAnimatedImage(file, every, MAX_ANIM_FRAMES)
   } catch (error) {
+    if (error instanceof AnimationTooBig) throw new FaceHtmlError(`${name}: ${path.relative(root, file)}: ${error.message}`)
     throw new FaceHtmlError(`${name}: couldn't read ${path.relative(root, file)} (${(error as Error).message.split('\n')[0]}); use a GIF or animated WebP`)
   }
   if (source.frames.length < 2) throw new FaceHtmlError(`${name}: ${path.relative(root, file)} has one frame; use a plain <img> for a still picture`)
   if (info.effects.length) warnings.push(`${name}: it or a wrapper sets ${info.effects.join(', ')}, which the band won't apply to the animation's frames`)
 
-  const every = info.every === null ? 1 : Number(info.every)
-  if (!Number.isInteger(every) || every < 1) throw new FaceHtmlError(`${name}: data-omb-every must be a whole number of 1 or more (2 keeps every second frame)`)
   // Browsers play GIF delays under 20 ms as 100 ms; the band would play them at the written speed.
   const delays = source.frames.map((_, i) => { const d = source.delays[i] ?? 100; return d < 20 ? 100 : d })
   let interval: number
