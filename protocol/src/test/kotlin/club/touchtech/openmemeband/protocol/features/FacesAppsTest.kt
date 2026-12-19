@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.features
 
+import club.touchtech.openmemeband.protocol.devices.ScreenSize
 import club.touchtech.openmemeband.protocol.wire.ProtoMessage
 import club.touchtech.openmemeband.protocol.wire.ProtoWriter
 import java.io.ByteArrayOutputStream
@@ -8,6 +9,7 @@ import java.util.zip.ZipOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -463,5 +465,100 @@ class FacesAppsTest {
     fun `band cancel on the upload channel is recognised`() {
         val cancel = ProtoWriter().uint(1, 22).uint(2, 1).message(24, ProtoWriter().message(3, ProtoWriter().uint(1, 3))).toByteArray()
         assertEquals(Incoming.UploadCancelled, Incoming.parse(22, 1, cancel))
+    }
+
+    private fun putU16(buf: ByteArray, at: Int, value: Int) {
+        buf[at] = value.toByte()
+        buf[at + 1] = (value shr 8).toByte()
+    }
+
+    /** An image block header (palette, no payload to speak of) of [w] × [h] at [at]. */
+    private fun imageBlock(buf: ByteArray, at: Int, w: Int, h: Int) {
+        buf[at] = 0x10
+        putU16(buf, at + 4, w)
+        putU16(buf, at + 6, h)
+        putU32(buf, at + 8, 4)
+    }
+
+    /**
+     * A one-record 5AA5 face with a [preview] (width to height) and one picture of [picture] size drawn
+     * at [at]; either can be left out.
+     */
+    private fun screenFace(preview: Pair<Int, Int>?, picture: Pair<Int, Int>? = null, at: Pair<Int, Int> = 0 to 0): ByteArray {
+        val data = ByteArray(0x1000)
+        byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12).copyInto(data)
+        data[0x1C] = 1
+        if (preview != null) {
+            putU32(data, 0x20, 0x800)
+            imageBlock(data, 0x800, preview.first, preview.second)
+        }
+        if (picture != null) {
+            putU32(data, 0xA8 + 0x08, 1) // one base element
+            putU32(data, 0xA8 + 0x0C, 0x200)
+            putU32(data, 0x208, 0x400)
+            putU32(data, 0x20C, 16)
+            putU32(data, 0x400, 0x02000000) // draws image 0
+            putU16(data, 0x404, at.first)
+            putU16(data, 0x406, at.second)
+            putU32(data, 0xA8 + 0x18, 1) // one single image
+            putU32(data, 0xA8 + 0x1C, 0x300)
+            data[0x303] = 2
+            putU32(data, 0x308, 0x900)
+            putU32(data, 0x30C, 16)
+            imageBlock(data, 0x900, picture.first, picture.second)
+        }
+        return data
+    }
+
+    private val band10 = ScreenSize(212, 520)
+    private val band9 = ScreenSize(192, 490)
+    private val bandPro = ScreenSize(336, 480)
+    private val watch = ScreenSize(432, 514)
+    private val builds = setOf(band10, band9, bandPro, watch)
+
+    @Test
+    fun `a face made for the band's screen fits`() {
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(106 to 260, 212 to 520), band10, builds))
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(134 to 328, 212 to 520), band10, builds))
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(212 to 520), band10, builds))
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(230 to 328, 336 to 480), bandPro, builds))
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(432 to 514, 432 to 514), watch, builds))
+        // A picture that isn't the background, drawn inside the screen.
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(106 to 260, 192 to 490, at = 10 to 15), band10, builds))
+    }
+
+    @Test
+    fun `a preview of another shape or bigger than the screen is another build`() {
+        // Rectangle and watch faces on a capsule band, and the other way round.
+        assertNotNull(BandFilesFormat.faceScreenMismatch(screenFace(230 to 328), band10, builds))
+        assertNotNull(BandFilesFormat.faceScreenMismatch(screenFace(432 to 514), band10, builds))
+        assertNotNull(BandFilesFormat.faceScreenMismatch(screenFace(106 to 260), watch, builds))
+        assertNotNull(BandFilesFormat.faceScreenMismatch(screenFace(336 to 480), watch, builds))
+        // A Band 10 face's full-size preview on the smaller Band 9.
+        assertNotNull(BandFilesFormat.faceScreenMismatch(screenFace(212 to 520), band9, builds))
+    }
+
+    @Test
+    fun `a background the size of another build's screen is another build`() {
+        assertNotNull(BandFilesFormat.faceScreenMismatch(screenFace(122 to 310, 192 to 490), band10, builds))
+        assertNotNull(BandFilesFormat.faceScreenMismatch(screenFace(106 to 260, 212 to 520), band9, builds))
+        // Only screens faces are built for count.
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(106 to 260, 192 to 490), band10, setOf(band10)))
+    }
+
+    @Test
+    fun `pictures drawn far past the screen are another build`() {
+        assertNotNull(BandFilesFormat.faceScreenMismatch(screenFace(null, 300 to 200, at = 60 to 0), band10, builds))
+        // Some faces made for the screen reach a little past its edge.
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(null, 220 to 200, at = 10 to 0), band10, builds))
+    }
+
+    @Test
+    fun `a face that says nothing about its screen isn't refused`() {
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(null), band10, builds))
+        assertNull(BandFilesFormat.faceScreenMismatch(ByteArray(0x400), band10, builds))
+        assertNull(BandFilesFormat.faceScreenMismatch(ByteArray(0x10), band10, builds))
+        // A preview offset past the end of the file.
+        assertNull(BandFilesFormat.faceScreenMismatch(screenFace(432 to 514).copyOf(0x804), band10, builds))
     }
 }

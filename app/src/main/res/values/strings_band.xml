@@ -282,6 +282,7 @@
     <string name="band_face_no_space_replace">Not enough room on the band, but deleting one face should be enough. Delete a face and try again.</string>
     <string name="band_face_too_many">The band can’t hold more faces. Delete one first.</string>
     <string name="band_face_downgrade">The band already has a newer version of this face.</string>
+    <string name="band_face_other_screen">This face was made for a different screen, so it wasn’t installed.</string>
     <string name="band_face_failed">The band couldn’t install the face.</string>
     <string name="band_face_code">The band couldn’t install the face (code %1$d).</string>
     <string name="band_app_no_space">Not enough room on the band. Remove an app or some faces and try again.</string>

@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.devices.ScreenSize
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.BandFilesFormat
 import club.touchtech.openmemeband.protocol.features.DataUpload
@@ -78,6 +79,8 @@ class BandFiles(
     private val context: Context,
     private val connection: BandConnection,
     private val scope: CoroutineScope,
+    /** The connected band's screen, when known, to keep faces made for another screen off it. */
+    private val screen: () -> ScreenSize? = { null },
     private val iconUploadBusy: () -> Boolean,
 ) {
     private val _faces = MutableStateFlow<List<WatchFace>?>(null)
@@ -404,6 +407,7 @@ class BandFiles(
     fun installFace(data: ByteArray) = job("Reading the file") {
         if (data.isEmpty()) throw Stop("The file is empty")
         if (data.size > BandFilesFormat.MAX_BYTES) throw Stop("The file is too big")
+        checkScreen(data)
         installFaceData(data).message
     }
 
@@ -431,6 +435,8 @@ class BandFiles(
         }
         if (disconnects != session || !connection.isReady) throw Stop("The band disconnected during the download. Try again.")
         stillFits()?.let { throw Stop(it) }
+        // The page names the build; the file itself has to agree with the band.
+        checkScreen(data)
         val installed = installFaceData(data)
         onInstalled(installed.id)
         if (replaces.isEmpty()) return@job installed.message
@@ -500,7 +506,9 @@ class BandFiles(
      * runs a script, and ends the job quietly on no.
      */
     private suspend fun confirmFace(data: ByteArray, confirm: ConfirmInstall?) {
-        if (confirm == null || BandFilesFormat.face(data) == null) return
+        if (BandFilesFormat.face(data) == null) return
+        checkScreen(data)
+        if (confirm == null) return
         val script = BandFilesFormat.faceHasScript(data)
         LogBook.i("Face from outside the store; script: ${script ?: "can't tell"}")
         ask(
@@ -511,6 +519,17 @@ class BandFiles(
                 null -> OutsideFile.FACE_MAYBE_SCRIPT
             },
         )
+    }
+
+    /**
+     * Refuses a face clearly made for a screen other than the band's. A band whose screen isn't
+     * known, or a file that doesn't say, goes on: the outside-the-store question covers those.
+     */
+    private fun checkScreen(data: ByteArray) {
+        val screen = screen() ?: return
+        val why = BandFilesFormat.faceScreenMismatch(data, screen) ?: return
+        LogBook.w("Face file looks made for another screen: $why")
+        throw Stop(text(R.string.band_face_other_screen))
     }
 
     /** The same for a band app, which always runs code on the band. */
