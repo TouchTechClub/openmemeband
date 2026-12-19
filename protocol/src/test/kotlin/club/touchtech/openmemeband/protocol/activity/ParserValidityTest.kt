@@ -251,6 +251,60 @@ class ParserValidityTest {
     }
 
     @Test
+    fun `details records without bytes give no samples`() {
+        // Rowing v1 with every group absent: each header declares records that hold nothing.
+        val three = file(1, 0xB4, body { write(hex("00 00")); le(3, 4); le(bed, 4); write(0); le(0, 4) })
+        val d = WorkoutParsers.details(three)!!
+        assertEquals(emptyList(), d.value.segments.flatten())
+        assertEquals(listOf("workout details 13 v1: records without any measurement"), d.notes)
+        // Fifty headers at the per-segment cap, each with as many rest records: 652 bytes, no samples.
+        val fifty = file(
+            1, 0xB4,
+            body {
+                write(hex("00 00"))
+                repeat(50) { le(86_400, 4); le(bed, 4); write(1); le(172_800, 4) }
+            },
+        )
+        assertEquals(652, fifty.payload.size)
+        assertEquals(emptyList(), WorkoutParsers.details(fifty)!!.value.segments.flatten())
+        // Rest records only, with no active ones.
+        val restOnly = file(1, 0xB4, body { write(hex("00 00")); le(0, 4); le(bed, 4); write(1); le(86_400, 4) })
+        assertEquals(emptyList(), WorkoutParsers.details(restOnly)!!.value.segments.flatten())
+    }
+
+    @Test
+    fun `details counts must fit in the bytes left`() {
+        // Rowing v1, three one-byte groups: 86,400 active records declared, two there.
+        val active = file(1, 0xB4, body { write(hex("CC C0")); le(86_400, 4); le(bed, 4); write(0); le(0, 4); write(hex("78 05 10 79 05 11")) })
+        val a = WorkoutParsers.details(active)!!
+        assertEquals(emptyList(), a.value.segments.flatten())
+        assertEquals(listOf("workout details 13 v1: file ends mid-record"), a.notes)
+        // One active record that fits, but the group says 86,399 rest records follow it.
+        val rest = file(1, 0xB4, body { write(hex("CC C0")); le(1, 4); le(bed, 4); write(1); le(86_400, 4); write(hex("78 05 10")) })
+        val b = WorkoutParsers.details(rest)!!
+        assertEquals(emptyList(), b.value.segments.flatten())
+        assertEquals(listOf("workout details 13 v1: file ends mid-record"), b.notes)
+    }
+
+    @Test
+    fun `details stop at the output budget`() {
+        // HIIT v2, two bytes per record: three full-day segments, but a file gives at most two days.
+        val f = file(
+            2, 0xC0,
+            body {
+                write(0xC0)
+                repeat(3) { day ->
+                    le(86_400, 4); le(bed + day * 86_400L, 4); write(0x7F)
+                    write(ByteArray(86_400 * 2) { if (it % 2 == 0) 0x78 else 0x01 })
+                }
+            },
+        )
+        val d = WorkoutParsers.details(f)!!
+        assertEquals(listOf(86_400, 86_400), d.value.segments.map { it.size })
+        assertEquals(listOf("workout details 16 v2: more than 172800 records"), d.notes)
+    }
+
+    @Test
     fun `four-bit details use distance and altitude only when their valid bits are set`() {
         // Outdoor cycling v1: groups calories, HR, altitude change, distance (m); segment: start
         // altitude, count, start, state. Record 1: up 0.5 m, 5 m; record 2: down 0.3 m, 6 m.
