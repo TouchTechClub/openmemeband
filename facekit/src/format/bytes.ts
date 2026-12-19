@@ -54,6 +54,12 @@ export function writeU32LE(buffer: Uint8Array, offset: number, value: number): v
   buffer[offset + 3] = (value >>> 24) & 0xff
 }
 
+/** Writes a signed 32-bit value (two's complement); throws if it doesn't fit. */
+export function writeI32LE(buffer: Uint8Array, offset: number, value: number): void {
+  if (!Number.isInteger(value) || value < -0x8000_0000 || value > 0x7fff_ffff) throw new RangeError(`${value} doesn't fit a signed 32-bit field`)
+  writeU32LE(buffer, offset, value >>> 0)
+}
+
 export function readNullTerminated(buffer: Uint8Array, offset: number, maximum: number): string {
   assertRange(buffer, offset, maximum, 'string')
   let end = offset

@@ -177,7 +177,7 @@ function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], file
       const frames = list(readU24LE(buf, p + 8))
       if (!frames) { warnings.push(`frames for widget ${refIndex} are missing`); return null }
       const count = Math.max(0, Math.floor((w.length - 16) / 4))
-      const values = Array.from({ length: count }, (_, i) => readU16LE(buf, p + 16 + i * 4))
+      const values = Array.from({ length: count }, (_, i) => readI32LE(buf, p + 16 + i * 4))
       return { kind: 'list', x, y, source, values: values.length ? values : frames.map((_, i) => i), frames }
     }
     if (kind === 0x30) {

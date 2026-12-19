@@ -1,6 +1,6 @@
 // Writes Band 10 face files. Layout: docs/protocol/spec-face-rpk-formats.md §1 (single style) and §1.6 (multi-style).
 import { FACE_HEADER_SIZE, MAIN_HEADER_SIZE, inspectFace } from './binary.ts'
-import { writeFixedString, writeU16LE, writeU24LE, writeU32LE } from './bytes.ts'
+import { writeFixedString, writeI32LE, writeU16LE, writeU24LE, writeU32LE } from './bytes.ts'
 import {
   cropTransparentBorder,
   cropTransparentBorderList,
@@ -190,6 +190,9 @@ interface PreparedFace {
 const DEFINITION_SIZE = 16
 /** Number and pointer widgets carry a refresh period; the band redraws them every 1000 ms. */
 const NUMBER_REFRESH_MS = 1000
+/** Image-list thresholds are signed 32-bit values. */
+export const MIN_THRESHOLD = -0x8000_0000
+export const MAX_THRESHOLD = 0x7fff_ffff
 
 function imageListKey(names: string[]): string {
   return names.join('\u0000')
@@ -666,8 +669,12 @@ function makeWidgetProperty(widget: PreparedWidget): Uint8Array {
     writeU24LE(property, 8, widget.listIndex ?? 0)
     property[11] = 3
     writeU24LE(property, 12, 0x200)
+    // One signed 32-bit threshold per frame: temperatures go below zero and step counts past 65535.
     for (const [index, value] of (source.imageIndexList ?? []).entries()) {
-      writeU16LE(property, 16 + index * 4, value)
+      if (!Number.isInteger(value) || value < MIN_THRESHOLD || value > MAX_THRESHOLD) {
+        throw new Error(`Frame value ${value} doesn't fit the face format; frame values must be whole numbers from ${MIN_THRESHOLD} to ${MAX_THRESHOLD}`)
+      }
+      writeI32LE(property, 16 + index * 4, value)
     }
     return property
   }

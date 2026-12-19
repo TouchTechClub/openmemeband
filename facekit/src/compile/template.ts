@@ -65,9 +65,14 @@ export function compileExpression(src: string): (v: number) => number {
       const op = (tokens[pos++] as { c: string }).c
       const right = primary()
       const l = left
+      const divisor = (v: number) => {
+        const d = right(v)
+        if (d === 0) throw new TemplateError(`Division by zero in {${src}} when v is ${v}`)
+        return d
+      }
       left = op === '*' ? (v) => l(v) * right(v)
-        : op === '/' ? (v) => Math.floor(l(v) / right(v))
-          : (v) => { const m = right(v); return ((l(v) % m) + m) % m }
+        : op === '/' ? (v) => Math.floor(l(v) / divisor(v))
+          : (v) => { const m = divisor(v); return ((l(v) % m) + m) % m }
     }
     return left
   }
@@ -148,17 +153,35 @@ export function compileWhen(src: string): ((v: number) => boolean) | 'else' {
   return (v) => alts.some((f) => f(v))
 }
 
+/** The most values data-omb-values may list (the band's lists hold far fewer frames; this only stops runaway ranges). */
+export const MAX_VALUES = 10_000
+/** Frame values are stored as signed 32-bit numbers. */
+const MIN_VALUE = -0x8000_0000
+const MAX_VALUE = 0x7fff_ffff
+
 /** `data-omb-values`: "0..59", "0..100/10", "0,1,2,3". */
 export function parseValues(src: string): number[] {
   const out: number[] = []
+  const number = (text: string) => {
+    const n = Number(text)
+    if (n < MIN_VALUE || n > MAX_VALUE) throw new TemplateError(`${text} in data-omb-values="${src}" is out of range; values go from ${MIN_VALUE} to ${MAX_VALUE}`)
+    return n
+  }
   for (const part of src.split(',').map((p) => p.trim()).filter(Boolean)) {
     const m = /^(-?\d+)\s*\.\.\s*(-?\d+)(?:\s*\/\s*(\d+))?$/.exec(part)
     if (m) {
       const step = Number(m[3] ?? 1)
       if (step <= 0) throw new TemplateError(`Step must be positive in data-omb-values="${src}"`)
-      for (let v = Number(m[1]); v <= Number(m[2]); v += step) out.push(v)
-    } else if (/^-?\d+$/.test(part)) out.push(Number(part))
-    else throw new TemplateError(`Can't read data-omb-values="${src}". Use 0..59, 0..100/10 or 0,1,2.`)
+      const from = number(m[1]!)
+      const to = number(m[2]!)
+      if (to >= from && Math.floor((to - from) / step) + 1 + out.length > MAX_VALUES) {
+        throw new TemplateError(`data-omb-values="${src}" lists more than ${MAX_VALUES} values; use a step, like 0..100/10`)
+      }
+      for (let v = from; v <= to; v += step) out.push(v)
+    } else if (/^-?\d+$/.test(part)) {
+      if (out.length >= MAX_VALUES) throw new TemplateError(`data-omb-values="${src}" lists more than ${MAX_VALUES} values`)
+      out.push(number(part))
+    } else throw new TemplateError(`Can't read data-omb-values="${src}". Use 0..59, 0..100/10 or 0,1,2.`)
   }
   return [...new Set(out)].sort((a, b) => a - b)
 }

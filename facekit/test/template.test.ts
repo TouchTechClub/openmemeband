@@ -49,5 +49,22 @@ describe('templates', () => {
     expect(parseValues('0..3')).toEqual([0, 1, 2, 3])
     expect(parseValues('0..100/25')).toEqual([0, 25, 50, 75, 100])
     expect(parseValues('0, 1, 5')).toEqual([0, 1, 5])
+    expect(parseValues('-10, 0, 70000')).toEqual([-10, 0, 70000])
+  })
+
+  it('refuses runaway ranges and values the face format cannot hold, before listing them', () => {
+    const started = Date.now()
+    expect(() => parseValues('0..1000000000')).toThrow(/more than 10000 values/)
+    expect(() => parseValues('0..9007199254740993')).toThrow(/out of range/)
+    expect(() => parseValues('2147483648')).toThrow(/out of range/)
+    expect(() => parseValues('-2147483649..0')).toThrow(/out of range/)
+    expect(Date.now() - started).toBeLessThan(1000)
+    expect(parseValues('0..99999/10000')).toHaveLength(10)
+  })
+
+  it('refuses division by zero instead of drawing Infinity or NaN', () => {
+    expect(() => compileTemplate('{100/v}')(0)).toThrow(/Division by zero in \{100\/v\} when v is 0/)
+    expect(() => compileExpression('v%(v-3)')(3)).toThrow(/Division by zero/)
+    expect(compileTemplate('{100/v}')(4)).toBe('25')
   })
 })

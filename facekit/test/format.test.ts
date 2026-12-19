@@ -602,4 +602,26 @@ describe('packer', () => {
     const def: FaceDefinition = { name: 'Lua', id: '712345679', previewImg: 'preview', elementsNormal: [{ type: 'lua', x: 0, y: 0, script: '_lua/nope.lua' }], elementsAod: [] }
     await expect(packFace(def, { normal: loader, aod: loader })).rejects.toThrow('No packed file is named "_lua/nope.lua"')
   })
+
+  it('stores frame values as signed 32-bit numbers: below zero and past 65535', async () => {
+    const values = [-40, -10, 0, 50000, 90000, 2147483647]
+    const def: FaceDefinition = {
+      ...definition('Thresholds'),
+      elementsNormal: [{ type: 'list', x: 10, y: 20, dataSrc: '2031', imageList: values.map((_, i) => `t${i}`), imageIndexList: values }],
+    }
+    const face = decodeFaceFile(await packFace(def, { normal: loader, aod: loader }))
+    const list = face.styles[0]!.normal[0]!
+    expect(list.kind === 'list' && list.values).toEqual(values)
+    // A small value keeps its old bytes: the upper half of each field stays zero.
+    const plain = await packFace(definition('Plain'), { normal: loader, aod: loader })
+    const decoded = decodeFaceFile(plain).styles[0]!.normal[2]!
+    expect(decoded.kind === 'list' && decoded.values).toEqual([0, 50])
+  })
+
+  it('refuses frame values the format cannot hold instead of wrapping them', async () => {
+    for (const bad of [2147483648, -2147483649, 1.5]) {
+      const def: FaceDefinition = { ...definition('Too big'), elementsNormal: [{ type: 'list', x: 0, y: 0, dataSrc: '0821', imageList: ['a', 'b'], imageIndexList: [0, bad] }] }
+      await expect(packFace(def, { normal: loader, aod: loader })).rejects.toThrow(`Frame value ${bad} doesn't fit the face format`)
+    }
+  })
 })
