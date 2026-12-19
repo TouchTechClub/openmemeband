@@ -114,6 +114,8 @@ class BandSchedule(
     private val scope: CoroutineScope,
     /** The to-do capability bit, or null when the band didn't send its capabilities. */
     private val tasksCapable: () -> Boolean?,
+    /** The saved band has no world clocks (its model never offers them): their list isn't read. */
+    private val clocksNever: () -> Boolean,
 ) {
     private val _clocks = MutableStateFlow<List<String>?>(null)
 
@@ -140,7 +142,7 @@ class BandSchedule(
     private var bandTicks = 0
 
     fun refresh() {
-        connection.send(WorldClocks.listRequest(), "world clock list request")
+        if (!clocksNever()) connection.send(WorldClocks.listRequest(), "world clock list request")
         refreshTasks()
     }
 

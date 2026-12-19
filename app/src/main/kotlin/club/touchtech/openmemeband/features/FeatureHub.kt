@@ -65,7 +65,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val weather = WeatherFeed(context, connection, scope, current, ::update)
     val music = MusicControl(context, connection, current)
     val alarms = BandAlarms(connection)
-    val schedule = BandSchedule(connection, scope) { connection.capabilities.value?.tasks }
+    val schedule = BandSchedule(connection, scope, { connection.capabilities.value?.tasks }) { support.never(BandSupport.WORLD_CLOCKS) }
     val bandSettings = BandSettingsSync(connection, scope, support)
 
     /**
