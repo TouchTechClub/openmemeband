@@ -88,17 +88,18 @@ class SleepWorkoutParsersTest {
         assertEquals(59, s.avgHr)
     }
 
-    @Test
-    fun `all-day sleep v6 with the HRV summary and series`() {
-        // v6: 3-byte validity; header fields, 11 HRV summary fields, then HR, (no SpO2), HRV and an empty snore series.
+    /**
+     * v6: 3-byte validity; header fields, 11 HRV summary fields, then HR, (no SpO2), HRV and an
+     * empty snore series. [sdValid] sets bit 9, the HRV standard deviation, whose value is [sd].
+     */
+    private fun allDayV6(sdValid: Boolean, sd: Long): ActivityFile {
         val body = java.io.ByteArrayOutputStream().apply {
             fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
-            // Bit 9 (the HRV standard deviation) is clear: its bytes are there but the value is ignored.
-            write(0xFF); write(0b1011_1111); write(0b1111_0110)
+            write(0xFF); write(if (sdValid) 0b1111_1111 else 0b1011_1111); write(0b1111_0110)
             write(1)
             le(1795212600, 4); le(1795239000, 4); write(80)
             write(91); le(600, 4); le(26400, 4); le(1795211000, 4); le(1795239600, 4)
-            listOf(45, 12, 44, 30, 60, 46).forEach { le(it.toLong(), 2) }; le(1795239000, 4)
+            listOf(45L, sd, 44L, 30L, 60L, 46L).forEach { le(it, 2) }; le(1795239000, 4)
             listOf(80, 20, 55, 35).forEach { le(it.toLong(), 2) }
             le(60, 2); le(3, 2); le(1795212600, 4); write(60); write(58); write(0)
             le(300, 2); le(2, 2); le(1795212600, 4); le(40, 2); le(44, 2)
@@ -108,7 +109,13 @@ class SleepWorkoutParsersTest {
         }.toByteArray()
         val raw = hex("38 C5 00 6B 04 06 20 00") + body
         val crc = java.util.zip.CRC32().apply { update(raw) }.value
-        val file = ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+        return ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+    }
+
+    @Test
+    fun `all-day sleep v6 with the HRV summary and series`() {
+        // Bit 9 (the HRV standard deviation) is clear: its bytes are there but the value is ignored.
+        val file = allDayV6(sdValid = false, sd = 12)
         assertEquals(6, file.id.version)
         val parsed = SleepParsers.parse(file)!!
         assertEquals(emptyList(), parsed.notes)
@@ -130,6 +137,14 @@ class SleepWorkoutParsersTest {
             ),
             s.bandHrv,
         )
+    }
+
+    @Test
+    fun `all-day sleep v6 keeps a valid zero HRV standard deviation`() {
+        // Equal observations spread by nothing: 0 is a real value, unlike 0 for the average.
+        assertEquals(0, SleepParsers.parse(allDayV6(sdValid = true, sd = 0))!!.value.single().bandHrv!!.standardDeviation)
+        assertEquals(12, SleepParsers.parse(allDayV6(sdValid = true, sd = 12))!!.value.single().bandHrv!!.standardDeviation)
+        assertNull(SleepParsers.parse(allDayV6(sdValid = true, sd = 0xFFFF))!!.value.single().bandHrv!!.standardDeviation)
     }
 
     @Test

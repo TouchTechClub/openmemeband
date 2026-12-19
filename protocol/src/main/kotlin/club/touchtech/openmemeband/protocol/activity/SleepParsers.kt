@@ -247,9 +247,10 @@ public object SleepParsers {
         val goBed = r.u32().takeIf { valid(6) && it > 0 }
         val leaveBed = r.u32().takeIf { valid(7) && it > 0 }
         val hrv = if (v >= 6) {
-            fun value(i: Int) = r.u16().takeIf { valid(i) && it in 1..0xFFFE }
+            fun value(i: Int, min: Int = 1) = r.u16().takeIf { valid(i) && it in min..0xFFFE }
             val average = value(8)
-            val sd = value(9)
+            // A spread of 0 is real (every observation equal); a 0 average or bound is not.
+            val sd = value(9, min = 0)
             val median = value(10)
             val lower = value(11)
             val upper = value(12)
