@@ -232,9 +232,10 @@ class SleepWorkoutParsersTest {
         assertEquals(5.6f, points[0].speedMs!!, 0.01f)
 
         // Cycling details v3: groups cal, HR, altitude, distance, speed, cadence; one segment of 2 records.
+        // The altitude nibble is F: its direction and change bits are set too.
         val details = java.io.ByteArrayOutputStream().apply {
             fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
-            write(hex("CC CC CC"))
+            write(hex("CC FC CC"))
             le(100f.toRawBits().toLong(), 4); le(2, 4); le(1795246200, 4); write(0x7F); le(10, 4)
             write(1); write(120); write(0x45); write(5); le(180, 2); write(80)
             write(1); write(122); write(0x05); write(6); le(190, 2); write(82)

@@ -350,8 +350,67 @@ class FacesAppsTest {
         assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 100))
         assertEquals(FaceListPages.Begin.RESTARTED, pages.begin(now = 8_100, staleMs = 8_000))
         // The new read starts empty: the first page's faces aren't counted twice.
-        val done = pages.onPage(Incoming.FaceList(listOf(face("1"), face("2"), face("3")), 0), now = 8_200) as FaceListPages.Step.Done
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 8_200))
+        val done = pages.onPage(Incoming.FaceList(listOf(face("3")), 0), now = 8_300) as FaceListPages.Step.Done
         assertEquals(listOf("1", "2", "3"), done.faces.map { it.id })
+    }
+
+    @Test
+    fun `the late last page of a read that was started over doesn't end the new read`() {
+        val pages = FaceListPages()
+        pages.begin(now = 0, staleMs = 8_000)
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 100))
+        assertEquals(FaceListPages.Begin.RESTARTED, pages.begin(now = 8_100, staleMs = 8_000))
+        // The old read's second page turns up after all: just the tail, so it's dropped.
+        assertEquals(FaceListPages.Step.Ignored, pages.onPage(Incoming.FaceList(listOf(face("3")), 0), now = 8_150))
+        assertTrue(pages.inProgress, "the new read is still waiting for its first page")
+        // The new read's pages then make the whole list.
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 8_200))
+        val done = pages.onPage(Incoming.FaceList(listOf(face("3")), 0), now = 8_300) as FaceListPages.Step.Done
+        assertEquals(listOf("1", "2", "3"), done.faces.map { it.id })
+    }
+
+    @Test
+    fun `a late middle page of a read that was started over is dropped too`() {
+        val pages = FaceListPages()
+        pages.begin(now = 0, staleMs = 8_000)
+        pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 100)
+        pages.begin(now = 8_100, staleMs = 8_000)
+        // The answer to the old "from 2" request points past 2: not the new read's first page.
+        assertEquals(FaceListPages.Step.Ignored, pages.onPage(Incoming.FaceList(listOf(face("3"), face("4")), 4), now = 8_150))
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 8_200))
+    }
+
+    @Test
+    fun `the late last page of a read cut short by a repeat is ignored`() {
+        val pages = FaceListPages()
+        pages.begin(0, 8_000)
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 1))
+        // A repeat of the first page cuts the read while the page from 2 is still on its way.
+        assertTrue((pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 2) as FaceListPages.Step.Done).cut)
+        assertEquals(FaceListPages.Step.Ignored, pages.onPage(Incoming.FaceList(listOf(face("3")), 0), now = 3))
+        // Owed only once: a whole list after that counts again.
+        assertEquals(listOf("1", "2", "3"), (pages.onPage(Incoming.FaceList(listOf(face("1"), face("2"), face("3")), 0), now = 4) as FaceListPages.Step.Done).faces.map { it.id })
+    }
+
+    @Test
+    fun `nothing is owed after a disconnect or on a band that sends the whole list at once`() {
+        val pages = FaceListPages()
+        pages.begin(0, 8_000)
+        pages.onPage(Incoming.FaceList(listOf(face("1")), 1), now = 1)
+        pages.onPage(Incoming.FaceList(listOf(face("1")), 1), now = 2)
+        pages.reset()
+        assertTrue(pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 0), now = 3) is FaceListPages.Step.Done)
+
+        // Whole lists, read after read, started over or not: each one is the list.
+        val whole = FaceListPages()
+        repeat(3) { i ->
+            whole.begin(now = i * 10_000L, staleMs = 8_000)
+            assertEquals(FaceListPages.Step.Done(listOf(face("1"), face("2"))), whole.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 0), now = i * 10_000L + 1))
+        }
+        whole.begin(now = 40_000, staleMs = 8_000)
+        assertEquals(FaceListPages.Begin.RESTARTED, whole.begin(now = 50_000, staleMs = 8_000), "the first request went unanswered")
+        assertTrue(whole.onPage(Incoming.FaceList(listOf(face("1")), 0), now = 50_001) is FaceListPages.Step.Done)
     }
 
     @Test

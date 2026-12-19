@@ -54,6 +54,7 @@ import club.touchtech.openmemeband.ui.components.BandBadge
 import club.touchtech.openmemeband.ui.components.BandFace
 import club.touchtech.openmemeband.ui.components.DeviceGlyph
 import club.touchtech.openmemeband.ui.components.DeviceTierStrip
+import club.touchtech.openmemeband.ui.components.OmbDialog
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
@@ -123,7 +124,8 @@ internal fun SetupStartScreen(onFind: () -> Unit, onSkip: () -> Unit) {
 
 /**
  * The phone's paired devices: recognised and Xiaomi-looking ones in one list (tested first),
- * everything else folded under "Other Bluetooth devices". Tapping a row picks it.
+ * everything else folded under "Other Bluetooth devices". Tapping a row picks it; another band
+ * than the one with a saved key asks first, since switching removes that key.
  */
 @Composable
 internal fun SetupBandScreen(state: SetupUiState, flow: SetupFlow, onBack: () -> Unit, onPicked: () -> Unit) {
@@ -139,9 +141,14 @@ internal fun SetupBandScreen(state: SetupUiState, flow: SetupFlow, onBack: () ->
     LaunchedEffect(hasPermission, bluetoothOn, refresh) {
         if (hasPermission && bluetoothOn) flow.openPicker()
     }
-    val pick = { device: PairedDevice ->
+    var switchTo by remember { mutableStateOf<PairedDevice?>(null) }
+    val choose = { device: PairedDevice ->
         flow.chooseBand(device)
         onPicked()
+    }
+    val pick = { device: PairedDevice ->
+        val saved = state.band
+        if (state.savedKey != null && saved != null && !device.address.equals(saved.address, ignoreCase = true)) switchTo = device else choose(device)
     }
 
     SetupPage(
@@ -199,6 +206,22 @@ internal fun SetupBandScreen(state: SetupUiState, flow: SetupFlow, onBack: () ->
         Gap(16.dp)
     }
 
+    val savedBand = state.band
+    switchTo?.let { device ->
+        if (savedBand != null) {
+            SwitchBandDialog(
+                to = device,
+                from = savedBand.name,
+                fromAddress = savedBand.address,
+                onSwitch = {
+                    switchTo = null
+                    choose(device)
+                },
+                onDismiss = { switchTo = null },
+            )
+        }
+    }
+
     if (askNearby) {
         PermissionSheet(
             spec = nearbyPermissionSpec(),
@@ -207,6 +230,37 @@ internal fun SetupBandScreen(state: SetupUiState, flow: SetupFlow, onBack: () ->
                 permissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
             },
             onDismiss = { askNearby = false },
+        )
+    }
+}
+
+/**
+ * "Switch to <band>? The saved key for <band> will be removed." Two bands with the same name are
+ * told apart by the end of their address.
+ */
+@Composable
+private fun SwitchBandDialog(to: PairedDevice, from: String?, fromAddress: String, onSwitch: () -> Unit, onDismiss: () -> Unit) {
+    val c = Omb.colors
+    val unnamed = stringResource(R.string.band_unnamed)
+    val toName = to.name ?: unnamed
+    val fromName = from ?: unnamed
+    val same = toName == fromName
+    OmbDialog(
+        onDismiss = onDismiss,
+        title = {
+            Text(
+                stringResource(R.string.setup_band_switch_title, if (same) "$toName (${to.address.takeLast(5)})" else toName),
+                style = Omb.text.cardTitle,
+                color = c.text,
+            )
+        },
+        confirmButton = { PillButton(stringResource(R.string.setup_band_switch_confirm), onSwitch, style = PillStyle.TEXT, content = c.onRoseContainer) },
+        dismissButton = { PillButton(stringResource(R.string.cancel), onDismiss, style = PillStyle.TEXT) },
+    ) {
+        Text(
+            stringResource(R.string.setup_band_switch_body, if (same) "$fromName (${fromAddress.takeLast(5)})" else fromName),
+            style = Omb.text.body,
+            color = c.text,
         )
     }
 }

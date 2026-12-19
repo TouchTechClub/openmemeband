@@ -76,6 +76,9 @@ enum class LinkError {
 /** A command from the band we don't handle yet, decoded generically for the inspector. */
 data class RawCommand(val time: String, val type: Int, val subtype: Int, val dump: String, val redactedDump: String)
 
+/** The capability words one login sent, and the band ([address]) that sent them. */
+data class CapabilityReport(val address: String, val words: BandCapabilities)
+
 /** How one connection attempt ended. */
 data class Outcome(val error: LinkError, val reachedReady: Boolean)
 
@@ -120,6 +123,14 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      */
     val capabilities: StateFlow<BandCapabilities?> = _capabilities.asStateFlow()
 
+    private val _capabilityReport = MutableStateFlow<CapabilityReport?>(null)
+
+    /**
+     * The same words as [capabilities], with the band that sent them, so what they say is only
+     * ever applied to that band; null before login.
+     */
+    val capabilityReport: StateFlow<CapabilityReport?> = _capabilityReport.asStateFlow()
+
     private val _unsupportedTransport = MutableStateFlow<Failure.UnsupportedTransport?>(null)
 
     /**
@@ -128,15 +139,22 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      */
     val unsupportedTransport: StateFlow<Failure.UnsupportedTransport?> = _unsupportedTransport.asStateFlow()
 
-    /** Another band was chosen: the last band's refusal isn't about it. */
-    fun forgetRefusal() {
+    /**
+     * Another band was chosen: the last band's refusal, failure and capability words aren't about
+     * it. The connection to the old band is stopping (its key is gone), so the link shows idle.
+     */
+    fun forgetBand() {
         _unsupportedTransport.value = null
+        _capabilities.value = null
+        _capabilityReport.value = null
+        _state.update { if (it is LinkState.Failed) LinkState.Idle else it }
     }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
         _state.value = LinkState.Connecting
         _capabilities.value = null
+        _capabilityReport.value = null
         val device = context.getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address)
             ?: return@withContext Outcome(LinkError.CANT_REACH, false).also { note("No Bluetooth adapter") }
         val sock = try {
@@ -201,6 +219,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                                 note("Login failed: ${event.failure}")
                                 runCatching { sock.close() }
                             }
+                            is BandEvent.Capabilities -> onCapabilities(address, event)
                             else -> onEvent(event)
                         }
                     },
@@ -283,31 +302,39 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     /**
      * Sends a large upload (a watch face or band app) on its own thread so commands keep flowing,
-     * keeping at most [UPLOAD_WINDOW] frames unacknowledged so the band isn't flooded. [onProgress]
-     * gets parts sent and the total; [onDone] gets null on success or a short reason.
+     * keeping at most [UPLOAD_WINDOW] frames unacknowledged so the band isn't flooded. [cancelled]
+     * is the band calling it off; once [active] is false (the job was cancelled) nothing more is
+     * sent and [onProgress] isn't called again. [onProgress] gets parts sent and the total;
+     * [onDone] gets null on success or a short reason.
      */
     fun sendBulkPaced(
         parts: List<ByteArray>,
         label: String,
         cancelled: () -> Boolean,
+        active: () -> Boolean,
         onProgress: (Int, Int) -> Unit,
         onDone: (String?) -> Unit,
     ): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
+
+        // The link is up while this login's session is still the current one.
+        fun up() = s.stage == Stage.READY && session === s
         uploader.execute {
             val error = runCatching {
                 parts.forEachIndexed { i, part ->
                     check(!cancelled()) { "the band cancelled the upload" }
                     var waited = 0L
                     while (s.inFlight() >= UPLOAD_WINDOW) {
-                        check(s.stage == Stage.READY) { "the link went down" }
+                        check(active()) { "the upload was stopped" }
+                        check(up()) { "the link went down" }
                         check(waited < UPLOAD_STALL_MS) { "the band stopped acknowledging" }
                         Thread.sleep(5)
                         waited += 5
                     }
-                    check(s.stage == Stage.READY) { "the link went down" }
+                    check(up()) { "the link went down" }
+                    check(active()) { "the upload was stopped" }
                     s.sendBulk(part)
-                    onProgress(i + 1, parts.size)
+                    if (active()) onProgress(i + 1, parts.size)
                 }
             }.exceptionOrNull()
             if (error == null) note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)")
@@ -405,13 +432,16 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             is BandEvent.ActivityFileReceived, is BandEvent.ActivityChunk, is BandEvent.ActivityFileError -> {
                 if (!_activity.tryEmit(event)) note("Activity event dropped: $event")
             }
-            is BandEvent.Capabilities -> {
-                fun hex(word: Long?) = word?.let { "0x" + java.lang.Long.toUnsignedString(it, 16) } ?: "none"
-                note("Band capabilities: ${hex(event.device)}, v2 ${hex(event.v2)}, v3 ${hex(event.v3)}")
-                _capabilities.value = BandCapabilities(event.device, event.v2, event.v3)
-            }
-            is BandEvent.StageChanged, is BandEvent.Failed -> Unit
+            is BandEvent.Capabilities, is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }
+    }
+
+    private fun onCapabilities(address: String, event: BandEvent.Capabilities) {
+        fun hex(word: Long?) = word?.let { "0x" + java.lang.Long.toUnsignedString(it, 16) } ?: "none"
+        note("Band capabilities: ${hex(event.device)}, v2 ${hex(event.v2)}, v3 ${hex(event.v3)}")
+        val words = BandCapabilities(event.device, event.v2, event.v3)
+        _capabilityReport.value = CapabilityReport(address, words)
+        _capabilities.value = words
     }
 
     private fun updateConnected(change: (LinkState.Connected) -> LinkState.Connected) =

@@ -124,9 +124,10 @@ public object DeviceSettings {
     private const val MISC_WEARING_MODE = 4
 
     internal fun parse(kind: SettingKind, cmd: ProtoMessage): ByteArray? {
+        // An error status means the band refused the read: no value, whatever the envelope holds.
+        // The reply then reads as a refusal (Incoming.Ack) for every kind, not as a default setting.
+        if (cmd.int(F_STATUS).let { it != null && it != 0 }) return null
         if (kind.scalar) {
-            // An error status means the band refused the read: no value, whatever the envelope holds.
-            if (cmd.int(F_STATUS).let { it != null && it != 0 }) return null
             // proto2 may leave out a false bool: a reply with the service message but no field means 0.
             val value = cmd.message(kind.commandField)?.let { it.uint(kind.bodyField) ?: 0L } ?: return null
             return ProtoWriter().uint(1, value).toByteArray()

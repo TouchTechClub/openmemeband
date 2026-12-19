@@ -17,6 +17,7 @@ import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.WearMode
 import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -53,7 +55,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         manager.settings.settings.map { it.band?.address },
         context.lastSeen.value.map { it.model },
         manager.settings.settings.map { it.band?.name },
-        connection.capabilities,
+        connection.capabilityReport,
     )
     val notifications = NotificationForwarder(context, connection, scope, current)
     val calls = CallAlerts(context, connection, current)
@@ -148,9 +150,12 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             }
         }
         scope.launch {
-            connection.ready.collect {
+            // A newer login drops a burst still waiting on the last one.
+            connection.ready.collectLatest {
                 // Give the band a moment after login; it sends its own burst of requests first.
                 delay(POST_LOGIN_DELAY_MS)
+                // The link may have dropped meanwhile: the next login fires its own burst.
+                if (!connection.isReady) return@collectLatest
                 runCatching { weather.onReady() }.onFailure { LogBook.w("Weather setup failed", it) }
                 runCatching { find.sendSilentMode() }
                 runCatching { alarms.refresh() }
@@ -165,7 +170,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { contacts.onReady() }.onFailure { LogBook.w("Contacts sync failed", it) }
                 runCatching { sos.onReady() }.onFailure { LogBook.w("SOS read failed", it) }
                 runCatching { cycle.onReady() }.onFailure { LogBook.w("Cycle sync failed", it) }
-                runCatching { health.onReady() }.onFailure { LogBook.w("Activity sync start failed", it) }
+                // Waits a little first: a newer login cancels that wait, which is no failure.
+                runCatching { health.onReady() }.onFailure { if (it !is CancellationException) LogBook.w("Activity sync start failed", it) }
             }
         }
         scope.launch {

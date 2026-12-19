@@ -184,7 +184,7 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
                 // The key typed, or found in a log, was for the band being replaced.
                 importing?.cancel()
                 local.update { it.copy(keyInput = "", import = ImportStatus.None) }
-                manager.connection.forgetRefusal()
+                manager.connection.forgetBand()
             }
             closePicker()
         }

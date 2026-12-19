@@ -224,6 +224,15 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
 
     private var changedDuring = false
 
+    /**
+     * The start index of a page asked for by a read that was dropped before its answer came (it
+     * went quiet and was started over, or was cut short); 0 when nothing is owed. The band answers
+     * in order, so that page, if it still comes, comes before anything a new read asks for. Its
+     * answer can't be told from a whole list by its content, so it is recognised by its next index:
+     * 0 (the old list's last page) or past this index. A new read's first page points no further.
+     */
+    private var owedFrom = 0
+
     /** True while a list read is under way. */
     public val inProgress: Boolean
         @Synchronized get() = activeAt != null || pages > 0
@@ -237,22 +246,34 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
             at != null && now - at < staleMs -> return Begin.JOINED
             else -> Begin.RESTARTED
         }
+        // A read that had gone past its first page still owes the page it last asked for.
+        val owed = if (result == Begin.RESTARTED && pages > 0) lastStart else owedFrom
         reset()
+        owedFrom = owed
         activeAt = now
         return result
     }
 
     @Synchronized
     public fun onPage(page: Incoming.FaceList, now: Long = 0L): Step {
+        val next = page.nextIndex
+        if (pages == 0 && owedFrom > 0) {
+            // The first page since a read was dropped: the page that read still waited for (its
+            // tail, or a page past it) would give only part of the list.
+            val late = next <= 0 || next > owedFrom
+            owedFrom = 0
+            if (late) return Step.Ignored
+        }
         // No read under way: a whole list still counts (the band may answer a request sent some
         // other way), but part of a paged one doesn't.
-        if (activeAt == null && pages == 0 && page.nextIndex > 0) return Step.Ignored
+        if (activeAt == null && pages == 0 && next > 0) return Step.Ignored
         faces += page.faces
         pages++
-        val next = page.nextIndex
         return when {
             next <= 0 -> done(cut = false)
-            next <= lastStart || pages >= maxPages -> done(cut = true)
+            // A repeat: the page asked for last (at lastStart) is still on its way.
+            next <= lastStart -> lastStart.let { owed -> done(cut = true).also { owedFrom = owed } }
+            pages >= maxPages -> done(cut = true)
             else -> {
                 lastStart = next
                 activeAt = now
@@ -280,6 +301,7 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
         lastStart = 0
         activeAt = null
         changedDuring = false
+        owedFrom = 0
     }
 
     private fun done(cut: Boolean): Step.Done = Step.Done(faces.distinctBy { it.id }, cut, changedDuring).also { reset() }

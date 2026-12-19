@@ -38,12 +38,13 @@ class ActivityCoverageTest {
     }
 
     @Test
-    fun `nap and subtype 7 files reach the sleep parser`() {
+    fun `nap files reach the sleep parser, subtype 7 stays raw`() {
         assertEquals(ActivityKind.SLEEP_NAP, id(2, 0, 2, 0).kind)
-        assertEquals(ActivityKind.SLEEP_DETAILS, id(5, 0, 7, 0).kind)
-        assertEquals(ActivityKind.SLEEP_DETAILS, id(5, 0, 7, 1).kind)
+        assertEquals(ActivityKind.OTHER, id(5, 0, 7, 0).kind)
+        assertEquals(ActivityKind.OTHER, id(5, 0, 7, 1).kind)
         assertNull(ActivityCoverage.notParsedYet(id(2, 0, 2, 0)))
-        assertNull(ActivityCoverage.notParsedYet(id(5, 0, 7, 0)))
+        assertEquals("other (type 0, subtype 7, v5)", ActivityCoverage.notParsedYet(id(5, 0, 7, 0)))
+        assertFalse(SleepParsers.supports(7, 5))
         assertEquals("nap sleep (type 0, subtype 2, v1)", ActivityCoverage.notParsedYet(id(1, 0, 2, 0)))
     }
 
@@ -51,7 +52,7 @@ class ActivityCoverageTest {
     fun `stored sleep files worth parsing again`() {
         assertTrue(ActivityCoverage.readableSleep(id(6, 0, 8, 1)))
         assertTrue(ActivityCoverage.readableSleep(id(2, 0, 2, 0)))
-        assertTrue(ActivityCoverage.readableSleep(id(4, 0, 7, 0)))
+        assertFalse(ActivityCoverage.readableSleep(id(4, 0, 7, 0)))
         assertTrue(ActivityCoverage.readableSleep(id(2, 0, 3, 0)))
         assertFalse(ActivityCoverage.readableSleep(id(7, 0, 8, 0)))
         assertFalse(ActivityCoverage.readableSleep(id(4, 0, 0, 0)))

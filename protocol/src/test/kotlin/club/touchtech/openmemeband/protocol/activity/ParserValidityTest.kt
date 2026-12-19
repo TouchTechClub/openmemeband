@@ -122,13 +122,13 @@ class ParserValidityTest {
         assertEquals(emptyList(), parsed.value)
         assertTrue(parsed.notes.single().startsWith("all-day sleep v6: 20 bytes"))
         assertNull(SleepParsers.rrIntervals(allDay))
-        assertEquals(emptyList(), SleepParsers.parse(file(5, 0x1C, ByteArray(3)))!!.value)
+        assertEquals(emptyList(), SleepParsers.parse(file(5, 0x20, ByteArray(3)))!!.value)
         assertEquals(emptyList(), SleepParsers.parse(file(2, 0x0C, ByteArray(10)))!!.value)
         assertEquals(emptyList(), SleepParsers.parse(file(2, 0x08, ByteArray(1)))!!.value)
         assertEquals(emptyList(), SleepParsers.parse(file(2, 0x08, ByteArray(0)))!!.value)
     }
 
-    // --- naps (§2.3) and subtype 7 ---
+    // --- naps (§2.3); subtype 7 stays raw ---
 
     @Test
     fun `nap files parse as naps`() {
@@ -147,7 +147,8 @@ class ParserValidityTest {
     }
 
     @Test
-    fun `subtype 7 is all-day sleep`() {
+    fun `subtype 7 is not read as sleep`() {
+        // Laid out like all-day sleep v4, but subtype 7's layout is not known: it stays raw.
         val f = file(
             4, 0x1C,
             body {
@@ -155,8 +156,9 @@ class ParserValidityTest {
                 packet(0x11, bed, hex("10 1E 20 3C"))
             },
         )
-        assertEquals(ActivityKind.SLEEP_DETAILS, f.id.kind)
-        assertEquals(bed + 90 * 60, SleepParsers.parse(f)!!.value.single().end)
+        assertEquals(ActivityKind.OTHER, f.id.kind)
+        assertNull(SleepParsers.parse(f))
+        assertNull(SleepParsers.rrIntervals(f))
     }
 
     // --- workout details with one validity bit per field (§4.2) ---
@@ -182,6 +184,82 @@ class ParserValidityTest {
         val invalid = WorkoutParsers.details(hiit(0x40))!!
         assertEquals(emptyList(), invalid.notes)
         assertEquals(listOf(listOf(null, null, null), listOf(null, null)), invalid.value.segments.map { seg -> seg.map { it.heartRate } })
+    }
+
+    @Test
+    fun `hiit v1 details read the interval header and rest records`() {
+        val f = file(
+            1, 0xC0,
+            body {
+                write(0xC0)
+                // A group of 5 records: 3 training records, then 2 rest records with no header of their own.
+                le(3, 4); le(bed, 4); write(1); le(5, 4)
+                write(hex("78 01 79 01 7A 01"))
+                write(hex("64 00 65 00"))
+                // A group split over two segments: 2 + 2 records, then 6 - 4 = 2 rest records.
+                le(2, 4); le(bed + 100, 4); write(0); le(0, 4)
+                write(hex("7B 02 7C 02"))
+                le(2, 4); le(bed + 110, 4); write(1); le(6, 4)
+                write(hex("7D 02 7E 02"))
+                write(hex("66 00 67 00"))
+            },
+        )
+        val d = WorkoutParsers.details(f)!!
+        assertEquals(emptyList(), d.notes)
+        assertEquals(
+            listOf(listOf(120, 121, 122), listOf(100, 101), listOf(123, 124), listOf(125, 126), listOf(102, 103)),
+            d.value.segments.map { seg -> seg.map { it.heartRate } },
+        )
+        assertEquals(listOf(bed + 3, bed + 4), d.value.segments[1].map { it.time })
+        assertEquals(listOf(bed + 112, bed + 113), d.value.segments[4].map { it.time })
+    }
+
+    @Test
+    fun `rowing v1 details read the interval header, v2 the state byte`() {
+        // Groups HR, calories, stroke byte; all present and valid.
+        val v1 = file(
+            1, 0xB4,
+            body {
+                write(hex("CC C0"))
+                le(2, 4); le(bed, 4); write(1); le(3, 4)
+                write(hex("78 05 10 79 05 11"))
+                write(hex("6E 01 00"))
+            },
+        )
+        val d1 = WorkoutParsers.details(v1)!!
+        assertEquals(emptyList(), d1.notes)
+        assertEquals(listOf(listOf(120, 121), listOf(110)), d1.value.segments.map { seg -> seg.map { it.heartRate } })
+        assertEquals(bed + 2, d1.value.segments[1].single().time)
+        val v2 = file(2, 0xB4, body { write(hex("CC C0")); le(2, 4); le(bed, 4); write(0x7F); write(hex("78 05 10 79 05 11")) })
+        val d2 = WorkoutParsers.details(v2)!!
+        assertEquals(emptyList(), d2.notes)
+        assertEquals(listOf(120, 121), d2.value.segments.single().map { it.heartRate })
+    }
+
+    @Test
+    fun `four-bit details use distance and altitude only when their valid bits are set`() {
+        // Outdoor cycling v1: groups calories, HR, altitude change, distance (m); segment: start
+        // altitude, count, start, state. Record 1: up 0.5 m, 5 m; record 2: down 0.3 m, 6 m.
+        fun v1(validity: String) = file(
+            1, 0xDC,
+            body {
+                write(hex(validity))
+                le(100f.toRawBits().toLong(), 4); le(2, 4); le(bed, 4); write(0x7F)
+                write(hex("01 78 45 05 01 79 03 06"))
+            },
+        )
+        val valid = WorkoutParsers.details(v1("CC BC"))!!.value.segments.single()
+        assertEquals(listOf(100.5, 100.2), valid.map { it.altitudeM!! }.map { Math.round(it * 10) / 10.0 })
+        assertEquals(listOf(5.0, 11.0), valid.map { it.distanceM })
+        // Present but invalid: the bytes are skipped, HR still lines up, nothing is accumulated.
+        val invalid = WorkoutParsers.details(v1("CC 88"))!!.value.segments.single()
+        assertEquals(listOf(120, 121), invalid.map { it.heartRate })
+        assertEquals(listOf(100.0, 100.0), invalid.map { it.altitudeM })
+        assertEquals(listOf(null, null), invalid.map { it.distanceM })
+        // Altitude needs both direction (bit 1) and change (bit 0); the whole-km bit (bit 2) is not enough.
+        for (nibble in listOf("C", "9", "A")) {
+            assertEquals(listOf(100.0, 100.0), WorkoutParsers.details(v1("CC ${nibble}C"))!!.value.segments.single().map { it.altitudeM })
+        }
     }
 
     @Test

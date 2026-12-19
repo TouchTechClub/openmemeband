@@ -87,18 +87,18 @@ public object SleepParsers {
     public const val SUB_NIGHT: Int = 3
     public const val SUB_ALL_DAY: Int = 8
 
-    /** Whether [parse] reads this subtype and version: night v1–2, nap v2, all-day (8, and 7) v1–6. */
+    /** Whether [parse] reads this subtype and version: night v1–2, nap v2, all-day (8) v1–6. */
     public fun supports(subtype: Int, version: Int): Boolean = when (subtype) {
         SUB_NIGHT -> version in 1..2
         SUB_NAP -> version == 2
-        SUB_ALL_DAY, 7 -> version in 1..6
+        SUB_ALL_DAY -> version in 1..6
         else -> false
     }
 
     public fun parse(file: ActivityFile): Parsed<List<SleepSession>>? = when (file.id.subtype) {
         SUB_NIGHT -> night(file)
         SUB_NAP -> nap(file)
-        SUB_ALL_DAY, 7 -> allDay(file)
+        SUB_ALL_DAY -> allDay(file)
         else -> null
     }
 
@@ -417,7 +417,7 @@ public object SleepParsers {
      * doesn't break up a continuous run of beats. Beats before the first usable header time are dropped.
      */
     public fun rrIntervals(file: ActivityFile): RrIntervals? {
-        if (file.id.subtype != SUB_ALL_DAY && file.id.subtype != 7) return null
+        if (file.id.subtype != SUB_ALL_DAY) return null
         val packets = readAllDay(file)?.packets ?: return null
         val rr = packets.filter { it.first == 0x01 }
         val times = LongArray(rr.sumOf { it.third.size })

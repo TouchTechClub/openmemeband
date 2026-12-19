@@ -69,7 +69,7 @@ Details files contain one record per second, and each record is a fixed sequence
 | 1 (0x2) | the "middle" value is valid |
 | 0 (0x1) | the "low" value is valid |
 
-Use only bit 3 to work out the layout: a group whose value bits are 0 still takes its bytes. For a single-value group (HR, cadence, speed) bit 2 says whether the value can be used; OpenMemeBand ignores HR, cadence and speed when it is 0.
+Use only bit 3 to work out the layout: a group whose value bits are 0 still takes its bytes. For a single-value group (HR, distance, cadence, speed) bit 2 says whether the value can be used; OpenMemeBand ignores the value when it is 0. The altitude-change byte (§4.2) packs three values: bit 2 is the whole-km marker, bit 1 the direction and bit 0 the change. OpenMemeBand applies a change only when bits 1 and 0 are both set.
 
 Some older details versions (§4.2) use the one-dimensional bitmap of §1.3 instead: one bit per field, and every field in every record.
 
@@ -79,7 +79,7 @@ Some older details versions (§4.2) use the one-dimensional bitmap of §1.3 inst
 |---|---|---|---|
 | 0 | 2 | 0 | Daytime sleep (nap) report and stages |
 | 0 | 3 | 0 | Night sleep report and stages |
-| 0 | 7, 8 | 0 or 1 | All-day sleep: HR, SpO₂, snore series and raw sleep-algorithm packets |
+| 0 | 8 | 0 or 1 | All-day sleep: HR, SpO₂, snore series and raw sleep-algorithm packets |
 | 1 | sport (§3.1) | 0 | Workout details (per-second records) |
 | 1 | sport | 1 | Workout summary |
 | 1 | sport | 2 | Workout GPS track |
@@ -161,7 +161,7 @@ Version 2 has a **1-byte** validity bitmap. Version 1 is not supported. The body
 
 A test Band 10 has never sent this file. It records naps inside the all-day file instead (§2.5, §2.6). OpenMemeBand stores each nap file as a nap, so it never counts as the night: where a nap and a main sleep overlap, the main sleep is kept.
 
-### 2.4 All-day sleep: activity / subtype 8 (also 7) / detailType 0 or 1
+### 2.4 All-day sleep: activity / subtype 8 / detailType 0 or 1
 
 Versions 1–4 have a **1-byte** validity bitmap; version 5 has **2 bytes**; version 6 has **3 bytes**. The Band 10 sends v5 (**Confirmed on a Band 10**). The Band 11 (firmware 4.200.086) sends v6 (seen in a user's log; the v6 layout below is not yet confirmed against a Band 11 file).
 
@@ -262,6 +262,7 @@ The stages run one after another from the packet ts. Note that this stage number
 - Use **subtype 3** as the main source for a night when it exists: it has scores and exact stage times. Use the 0x10/0x11 packets in **subtype 8** for naps, and as the source for nights when subtype 3 is missing (always, on the Band 10). Take HR and SpO₂ during sleep from the subtype 8 series.
 - With no subtype 3 file there is no band score. OpenMemeBand estimates one on the phone: see [sleep-score.md](sleep-score.md).
 - Reject versions not listed here: the validity length would be wrong and the parse would misalign. Keep the raw file so support can be added later.
+- Daily subtype 7 shares the all-day validity lengths, but its body layout is not known and no band has been seen sending it. OpenMemeBand keeps it raw and does not read it as sleep.
 
 ---
 
@@ -479,6 +480,7 @@ As with summaries (§3.1), a version newer than the last one listed is not decod
 | next | u32 | segment start | ts of record 0 |
 | next | … | segment summary | per family, below |
 | next | r × recordSize | records | record *k* is at segment start + *k* seconds |
+| next | g × recordSize | rest records | **interval header only** (below) |
 
 Segment summary fields (in order):
 
@@ -493,6 +495,17 @@ Segment summary fields (in order):
 | IndoorBiking | state u8 @v3, distance u32 @v4 |
 
 The OutdoorNoStep v5 segment header is therefore 4 + 4 + 4 + 1 + 4 + 4 + 2 = **23 bytes**.
+
+**Interval header (HITraining v1, RowingMachine v1).** These versions have no segment summary. Each segment header is 13 bytes instead:
+
+| +Off | Size | Field | Notes |
+|---|---|---|---|
+| +0 | u32 | record count *r* | |
+| +4 | u32 | segment start | ts of record 0 |
+| +8 | u8 | group end | non-zero when this segment closes an interval group |
+| +9 | u32 | group record count *n* | records in the whole group, rest included |
+
+A group can span several segments. Count the records of every segment since the last group end, this one included (*a*). When the group-end byte is set and *n* > *a*, then *g* = *n* − *a* rest records follow this segment's records, with no header of their own. Rest record *k* is at segment start + *r* + *k* seconds. Then start counting again from 0. OpenMemeBand returns the rest records as a segment of their own.
 
 The state byte: bit 7 = how the segment ended (0 pause, 1 end of a segment such as an interval or lap), bits 6..0 = segment type: 127 normal, 32 auto lap, 33 manual lap; small values are interval or plan phases. So 0x7F is a normal segment. Rowing sends 0x81 and 0x82 (likely the end of a training and of a rest interval; not confirmed). OpenMemeBand doesn't use the byte yet.
 
@@ -535,7 +548,7 @@ FreeTraining v1–2, HITraining v1–2 and IndoorBiking v1 have a 1-byte bitmap 
 | IndoorBiking v1 | HR, calories, one bit each |
 | EllipticalMachine | cal/steps nibbles, HR, cadence (@v3) |
 | IndoorBiking (v2+) | cal/revolutions nibbles, HR, distance, resistance, power u16 (@v5), speed u16 (@v6), cadence (@v6) |
-| RowingMachine (v4) | HR, calories, stroke rate |
+| RowingMachine | v1–3: HR, calories, stroke byte. v4: HR, calories, stroke rate. 1 byte each. |
 
 Derived values:
 
