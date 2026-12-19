@@ -238,6 +238,9 @@ public sealed interface Incoming {
         private fun ack(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? {
             val fields = cmd.fieldNumbers
             if (fields - setOf(1, 2, STATUS) == emptySet<Int>() && cmd.has(STATUS)) return Ack(type, subtype, cmd.int(STATUS))
+            // A setting read answered with an error, even next to an (empty) envelope, is a refusal, not a value.
+            val status = cmd.int(STATUS)
+            if (SettingKind.forGet(type, subtype) != null && status != null && status != 0) return Ack(type, subtype, status)
             // Setting writes and the quick-reply write are answered with an (often empty) echo of the body.
             if (SettingKind.forSet(type, subtype) != null ||
                 (type == Alerts.TYPE_NOTIFICATION && subtype == Alerts.SUB_CANNED_SET)

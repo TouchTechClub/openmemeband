@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.features
 
+import club.touchtech.openmemeband.protocol.toHex
 import club.touchtech.openmemeband.protocol.wire.ProtoMessage
 import club.touchtech.openmemeband.protocol.wire.ProtoPatch
 import club.touchtech.openmemeband.protocol.wire.ProtoWriter
@@ -348,6 +349,16 @@ class DeviceSettingsTest {
         assertEquals(ScreenOnForNotifications(false), ScreenOnForNotifications.read((Incoming.parse(7, 6, off) as Incoming.Setting).raw))
         // No Notification at all is no answer.
         assertNull(Incoming.parse(7, 6, ProtoWriter().uint(1, 7).uint(2, 6).toByteArray()))
+        // An empty Notification with an error status is a refusal, not "off".
+        val refused = ProtoWriter().uint(1, 7).uint(2, 6).bytes(9, ByteArray(0)).uint(100, 1).toByteArray()
+        assertEquals("080710064a00a00601", refused.toHex())
+        assertEquals(Incoming.Ack(7, 6, 1), Incoming.parse(7, 6, refused))
+        // So is a value next to an error status.
+        val refusedOn = ProtoWriter().uint(1, 7).uint(2, 6).message(9, ProtoWriter().bool(7, true)).uint(100, 1).toByteArray()
+        assertEquals(Incoming.Ack(7, 6, 1), Incoming.parse(7, 6, refusedOn))
+        // Status 0 is success, so the empty Notification still means off.
+        val okOff = ProtoWriter().uint(1, 7).uint(2, 6).bytes(9, ByteArray(0)).uint(100, 0).toByteArray()
+        assertEquals(ScreenOnForNotifications(false), ScreenOnForNotifications.read((Incoming.parse(7, 6, okOff) as Incoming.Setting).raw))
 
         val set = ProtoMessage.parse(DeviceSettings.write(SettingKind.SCREEN_ON_NOTIFICATIONS, ScreenOnForNotifications(false).applyTo(setting.raw)))
         assertEquals(7, set.int(1))
