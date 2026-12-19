@@ -46,13 +46,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -146,7 +146,10 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     private val _attempts = MutableStateFlow(Attempts())
     val attempts: StateFlow<Attempts> = _attempts.asStateFlow()
 
-    /** The lists as last read on any connection, so the tiles keep their values while disconnected. */
+    /** The saved band's address; a new one means the lists below are about a band no longer chosen. */
+    private val bandAddress = manager.settings.settings.map { it.band?.address?.uppercase() }.distinctUntilChanged()
+
+    /** The lists as last read from this band, so the tiles keep their values while disconnected. */
     val alarms: StateFlow<AlarmBook?> = remembered(hub.alarms.book)
     val tasks: StateFlow<TaskBook?> = remembered(hub.schedule.tasks)
     val clocks: StateFlow<List<String>?> = remembered(hub.schedule.clocks)
@@ -175,6 +178,8 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     private fun <T : Any> remembered(live: StateFlow<T?>): StateFlow<T?> {
         val last = MutableStateFlow(live.value)
         viewModelScope.launch { live.collect { if (it != null) last.value = it } }
+        // Another band was chosen: start empty until it answers.
+        viewModelScope.launch { bandAddress.drop(1).collect { last.value = null } }
         return last.asStateFlow()
     }
 
@@ -462,11 +467,10 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         super.onCleared()
     }
 
-    /** Both lists, or null until each has been read on this connection. */
-    val loaded: StateFlow<Boolean> = combine(faces, apps) { f, a -> f != null && a != null }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
     fun refresh() = hub.files.refresh()
+
+    /** Asks for the band app list on its own, when the faces came in but the apps didn't. */
+    fun refreshApps() = hub.files.refreshAppList()
 
     private val _bundledNav = MutableStateFlow<BundledApp?>(null)
     private val _bundledQr = MutableStateFlow<BundledApp?>(null)

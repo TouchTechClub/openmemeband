@@ -174,7 +174,7 @@ Third word (DeviceConfirm field 4):
 
 Wear mode is the one feature with two bits: it's ruled out only when the first word's `0x400` and the third word's `0x4000000` are both clear.
 
-OpenMemeBand keeps the bit-to-feature table in `BandCapabilities.FEATURE_BITS`, with the wear mode rule in `BandCapabilities.rulesOut`. The device report and the log show all three words. When the word from the last login has a clear bit, `BandSupport` remembers the feature as not offered for that band, and no read is sent. A set bit changes nothing: the feature still shows only after the band answers. Bit `0x20000` decides how the task list behaves rather than whether it shows.
+OpenMemeBand keeps the bit-to-feature table in `BandCapabilities.FEATURE_BITS`, with the wear mode rule in `BandCapabilities.rulesOut`. The log shows all three words. When the word from the last login has a clear bit, `BandSupport` remembers the feature as not offered for that band, and no read is sent. A set bit changes nothing: the feature still shows only after the band answers. Bit `0x20000` decides how the task list behaves rather than whether it shows.
 
 ## 9. Phone-usage requests (23/17, 23/18)
 

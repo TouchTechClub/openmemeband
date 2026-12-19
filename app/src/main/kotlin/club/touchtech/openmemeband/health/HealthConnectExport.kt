@@ -22,6 +22,7 @@ import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Percentage
+import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.activity.ManualKind
@@ -33,6 +34,7 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 
 /**
  * Writes synced band data to Health Connect (write-only; we never read other apps' data). Every
@@ -123,7 +125,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
 
     private suspend fun write(granted: Set<String>, from: Long, to: Long): Map<String, Int> {
         val version = System.currentTimeMillis()
-        val device = device(context.lastSeen.value.value.model)
+        val device = device(context.lastSeen.value.value.model, context.bandManager.settings.settings.first().band?.name)
         fun meta(id: String) = Metadata.autoRecorded(device, "omb-$id", version)
         fun can(kind: kotlin.reflect.KClass<out Record>) = HealthPermission.getWritePermission(kind) in granted
         val records = ArrayList<Record>()
@@ -267,11 +269,12 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         private const val WINDOW = 14 * 86_400L
 
         /**
-         * The band the data came from, by the model code it last reported: "Xiaomi" and "Smart Band 10"
-         * for a Band 10. An unknown model goes in as its raw code, and a watch as a watch.
+         * The band the data came from, identified like everywhere else in the app: by the model code
+         * it last reported, else by its Bluetooth [name]. "Xiaomi" and "Smart Band 10" for a Band 10.
+         * An unknown model goes in as its raw code, and a watch as a watch.
          */
-        internal fun device(modelCode: String?): Device {
-            val profile = DeviceRegistry.byModelCode(modelCode)
+        internal fun device(modelCode: String?, name: String?): Device {
+            val profile = DeviceRegistry.known(modelCode, name)
             val type = if (profile?.kind == DeviceKind.WATCH) Device.TYPE_WATCH else Device.TYPE_FITNESS_BAND
             val model = profile?.retailName?.removePrefix("Xiaomi ") ?: modelCode?.trim()?.ifEmpty { null }
             return Device(type, "Xiaomi", model)

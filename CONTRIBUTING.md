@@ -12,7 +12,6 @@ Open an issue with the **Bug report** form. Fill in:
 - **Steps to reproduce**, numbered, starting from a state anyone can reach ("App connected, Band tab open"). Say how often it happens: every time, sometimes, once.
 - What you expected and what happened instead.
 - Logs: Settings → Diagnostics & developer → Share logs. They hold message counts and codes only, but look through them before you post. Never post your band's auth key.
-- On a band other than the Band 10, add the device report too (Settings → Diagnostics & developer → Device report).
 
 A report we can't reproduce usually can't be fixed, so the steps matter more than anything else.
 
@@ -33,30 +32,28 @@ OpenMemeBand sorts devices into three support tiers. Each known device has an en
 | Tier | What it means | What it takes |
 |---|---|---|
 | **Tested** | The people who build the app have seen every listed feature work on the device. | Everything under [Tested](#tested) below |
-| **Community-tested** | Users say the core features work. Nobody on the team has checked. | A device report and a filled feature table, see [Community-tested](#community-tested) |
-| **Untested** | Listed in the registry but nobody has reported on it, or any other Xiaomi wearable. You can still set it up; the app warns that it's untested. | Nothing. A report helps move it up |
+| **Community-tested** | Users say the core features work. Nobody on the team has checked. | A description of the device, shared logs and a filled feature table, see [Community-tested](#community-tested) |
+| **Untested** | Listed in the registry but nobody has reported on it, or any other Xiaomi wearable. You can still set it up; the app warns that it's untested. | Nothing. An issue with shared logs helps move it up |
 
-Some devices can't work with the app yet: they only connect over Bluetooth LE, they run Wear OS, or (the Xiaomi Watch 5) they pair without a Xiaomi account. Their registry entries say why (`unsupported`), and setup shows the reason instead of trying to connect. If you think the reason is wrong for your device, open an issue with its device report.
+Some devices can't work with the app yet: they only connect over Bluetooth LE, they run Wear OS, or (the Xiaomi Watch 5) they pair without a Xiaomi account. Their registry entries say why (`unsupported`), and setup shows the reason instead of trying to connect. If you think the reason is wrong for your device, open an issue that describes it and attach [shared logs](#shared-logs).
 
 Whatever the tier, a feature the device doesn't offer is hidden for that device, not shown and failing.
 
-### The device report
+### Shared logs
 
-The app makes a short summary of your band for GitHub: Settings → Diagnostics & developer → **Device report**. Copy or share it, then paste it into the issue.
+Connect the band and let it sync, then share the app's logs: Settings → Diagnostics & developer → **Share logs**. Attach the file to the issue.
 
-It has the app version, the band's model code and firmware, the Bluetooth name with the short tail that comes from its address hidden, the profile and tier the app matched, the capability words from login, which features the band offered or refused, which kinds of activity file it sent and whether the app could read them, and how many faces and band apps are on it. It has no auth key, serial number, Bluetooth address, health values, contacts, messages or locations, so it's safe to post publicly. Read it before you post anyway.
-
-Connect the band and let it sync before you make the report. Values from an earlier connection are marked _last seen_, and anything missing is listed at the end.
+The logs have the app and phone versions, the band's model code and firmware, the capability words from login, which features the band offered or refused, which kinds of activity file the app can't read yet, and band messages it doesn't handle yet, with their text replaced by its length. They have no auth key and no notification contents, but they can have the band's Bluetooth name. Look through them before you post.
 
 ### Community-tested
 
 Open an issue with the **New device support** form and fill in:
 
 - **The device**: exact model name and number, region, and firmware version.
-- **The device report**, from a connected band after a sync.
+- **Shared logs**, from a connected band after a sync (see [Shared logs](#shared-logs)).
 - **A feature table**: every feature in the form with ✅ works, ❌ not offered by the device, ⚠️ partly works (say what's missing), or ❔ not tried.
 
-That's enough to add the device to the registry as community-tested, fill in what the report confirms (model code, Bluetooth name) and hide what the device refuses.
+That's enough to add the device to the registry as community-tested, fill in what the logs confirm (model code, Bluetooth name) and hide what the device refuses.
 
 ### Tested
 
@@ -64,7 +61,6 @@ A device moves to tested when everything it claims to support is shown working. 
 
 - Everything listed for community-tested.
 - **A demo of every ✅ feature on the real device**: a screen recording of the phone with the band in view, or a recording plus photos of the band. Pairing, connection, notifications, health sync and every settings page you mark as working must be in it.
-- **Logs** from a full sync (Settings → Diagnostics & developer → Share logs).
 - **Tests** for any new message formats in `protocol/`.
 - Unsupported features hidden for that device, through its entry in the device registry.
 

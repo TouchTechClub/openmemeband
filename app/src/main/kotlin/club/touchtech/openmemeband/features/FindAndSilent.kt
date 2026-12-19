@@ -66,6 +66,11 @@ class FindAndSilent(
         }
     }
 
+    /** Another band was chosen: forget the wear mode the old one reported. */
+    fun onBandChanged() {
+        _wearingMode.value = null
+    }
+
     fun findBand(start: Boolean): Boolean {
         val ok = connection.send(Alerts.findBand(start), if (start) "find band" else "stop finding band")
         _findingBand.value = start && ok

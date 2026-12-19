@@ -47,6 +47,13 @@ public object Watchfaces {
     public const val FAILED: Int = 255
 
     /**
+     * 4/5 result codes after an upload: installed, or installed and already current. Any other
+     * code is a failure whose meaning isn't known; it is not a 4/4 status.
+     */
+    public const val RESULT_INSTALLED: Int = 2
+    public const val RESULT_INSTALLED_CURRENT: Int = 3
+
+    /**
      * 4/0. With [startIndex] 0 the body is empty, as for every band so far. A band that pages its
      * list (spec §1.3) gives the next start index in its reply; ask again with that.
      */
@@ -84,9 +91,9 @@ public object Watchfaces {
         return WatchFace(id, f.string(2).orEmpty(), f.bool(3) ?: false, f.bool(4) ?: false)
     }
 
-    /** `Watchface.17` of a 4/15; null when it carries none. */
+    /** `Watchface.17` of a 4/15; null when it carries none. A type left out is 0, [FaceEvent.SWITCHED]. */
     internal fun parseEvent(face: ProtoMessage?): FaceEvent? = face?.message(F_FACE_EVENT)?.let { e ->
-        FaceEvent(e.int(1) ?: -1, e.string(2).orEmpty(), e.string(3)?.takeIf { it.isNotEmpty() })
+        FaceEvent(e.int(1) ?: FaceEvent.SWITCHED, e.string(2).orEmpty(), e.string(3)?.takeIf { it.isNotEmpty() })
     }
 
     /** `WatchfaceList.2`: where the next page starts; 0 or absent when this was the last page. */
@@ -169,30 +176,75 @@ public data class FaceEvent(val type: Int, val id: String, val nextCurrentId: St
 }
 
 /**
- * Joins the pages of a 4/0 reply (spec §1.3). Feed every [Incoming.FaceList] to [onPage]: it says
- * whether to ask for another page or gives the whole list. A band that doesn't page gives the
- * whole list at once, so its first reply comes back unchanged. At most [maxPages] pages are read,
- * and a next index that doesn't move forward ends the list, so a confused band can't loop.
+ * Joins the pages of a 4/0 reply (spec §1.3) and keeps to one list read at a time. Call [begin]
+ * before asking for the list: it says whether to send the request or wait for the read already
+ * under way. Feed every [Incoming.FaceList] to [onPage]: it says whether to ask for another page or
+ * gives the whole list. A band that doesn't page gives the whole list at once, so its first reply
+ * comes back unchanged. At most [maxPages] pages are read, and a next index that doesn't move
+ * forward ends the list, so a confused band can't loop.
+ *
+ * Times are any clock in milliseconds that only goes forward (elapsed realtime on the phone).
  */
 public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
     public sealed interface Step {
         /** Ask for the page starting at [startIndex] (`Watchfaces.listRequest(startIndex)`). */
         public data class More(val startIndex: Int) : Step
 
-        /** The whole list. [cut] is true when it ended early at the page cap or a bad next index. */
-        public data class Done(val faces: List<WatchFace>, val cut: Boolean = false) : Step
+        /**
+         * The whole list. [cut] is true when it ended early at the page cap or a bad next index.
+         * [stale] is true when a face changed on the band while it was being read ([changed]), so
+         * it may be out of date: read it again.
+         */
+        public data class Done(val faces: List<WatchFace>, val cut: Boolean = false, val stale: Boolean = false) : Step
+
+        /** A page that belongs to no read under way (late, or a repeat), which would only give part of the list. */
+        public data object Ignored : Step
+    }
+
+    /** What [begin] decided. */
+    public enum class Begin {
+        /** No read was under way: send the first request. */
+        STARTED,
+
+        /** A read is under way and still moving: its list answers this one too. Send nothing. */
+        JOINED,
+
+        /** A read was under way but its next page never came: it was dropped. Send the first request. */
+        RESTARTED,
     }
 
     private val faces = mutableListOf<WatchFace>()
     private var pages = 0
     private var lastStart = 0
 
-    /** True while a paged list is part-way in. */
+    /** When the read under way last moved (request sent or page in); null when none is. */
+    private var activeAt: Long? = null
+
+    private var changedDuring = false
+
+    /** True while a list read is under way. */
     public val inProgress: Boolean
-        @Synchronized get() = pages > 0
+        @Synchronized get() = activeAt != null || pages > 0
+
+    /** Before asking for the list from the start at [now]. A read that hasn't moved for [staleMs] is dropped. */
+    @Synchronized
+    public fun begin(now: Long, staleMs: Long): Begin {
+        val at = activeAt
+        val result = when {
+            at == null && pages == 0 -> Begin.STARTED
+            at != null && now - at < staleMs -> return Begin.JOINED
+            else -> Begin.RESTARTED
+        }
+        reset()
+        activeAt = now
+        return result
+    }
 
     @Synchronized
-    public fun onPage(page: Incoming.FaceList): Step {
+    public fun onPage(page: Incoming.FaceList, now: Long = 0L): Step {
+        // No read under way: a whole list still counts (the band may answer a request sent some
+        // other way), but part of a paged one doesn't.
+        if (activeAt == null && pages == 0 && page.nextIndex > 0) return Step.Ignored
         faces += page.faces
         pages++
         val next = page.nextIndex
@@ -201,20 +253,34 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
             next <= lastStart || pages >= maxPages -> done(cut = true)
             else -> {
                 lastStart = next
+                activeAt = now
                 Step.More(next)
             }
         }
     }
 
-    /** Drop a part-read list (after a disconnect, or when its next page never came). */
+    /**
+     * A face changed on the band. True when a read is under way: its list may miss the change, so
+     * it comes back [Step.Done.stale]; false when there's no read to wait for.
+     */
+    @Synchronized
+    public fun changed(): Boolean {
+        if (!inProgress) return false
+        changedDuring = true
+        return true
+    }
+
+    /** Drop a part-read list and any read under way (after a disconnect, or when the request couldn't be sent). */
     @Synchronized
     public fun reset() {
         faces.clear()
         pages = 0
         lastStart = 0
+        activeAt = null
+        changedDuring = false
     }
 
-    private fun done(cut: Boolean): Step.Done = Step.Done(faces.distinctBy { it.id }, cut).also { reset() }
+    private fun done(cut: Boolean): Step.Done = Step.Done(faces.distinctBy { it.id }, cut, changedDuring).also { reset() }
 
     public companion object {
         public const val MAX_PAGES: Int = 20

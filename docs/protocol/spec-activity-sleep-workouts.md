@@ -69,7 +69,9 @@ Details files contain one record per second, and each record is a fixed sequence
 | 1 (0x2) | the "middle" value is valid |
 | 0 (0x1) | the "low" value is valid |
 
-Use only bit 3 to work out the layout. A group can hold real data even when bits 0–2 are 0, so treat bits 0–2 as hints at most. Their exact meaning is **Not yet confirmed on hardware**.
+Use only bit 3 to work out the layout: a group whose value bits are 0 still takes its bytes. For a single-value group (HR, cadence, speed) bit 2 says whether the value can be used; OpenMemeBand ignores HR, cadence and speed when it is 0.
+
+Some older details versions (§4.2) use the one-dimensional bitmap of §1.3 instead: one bit per field, and every field in every record.
 
 ### 1.5 The files this document covers
 
@@ -157,7 +159,7 @@ Version 2 has a **1-byte** validity bitmap. Version 1 is not supported. The body
 | 0x09 | u16 | nap duration, minutes |
 | 0x0B | 5 × n | (u32 ts, u8 state) records, the same as in §2.1 |
 
-A test Band 10 has never sent this file. It records naps inside the all-day file instead (§2.5, §2.6).
+A test Band 10 has never sent this file. It records naps inside the all-day file instead (§2.5, §2.6). OpenMemeBand stores each nap file as a nap, so it never counts as the night: where a nap and a main sleep overlap, the main sleep is kept.
 
 ### 2.4 All-day sleep: activity / subtype 8 (also 7) / detailType 0 or 1
 
@@ -169,8 +171,8 @@ Fixed part. The **Bit** column is the field's validity bit (§1.3). A field take
 |---|---|---|---|---|
 | — | 0x08 | 1 (v1–4), 2 (v5) or 3 (v6) | validity | |
 | — | next | u8 | isSleepFinish | 1 when the sleep has ended. **No validity bit** in any version. |
-| 0 | next | u32 | bed time | ts |
-| 1 | next | u32 | wake-up time | ts |
+| 0 | next | u32 | bed time | ts. Ignore when the bit is 0. |
+| 1 | next | u32 | wake-up time | ts. Ignore when the bit is 0. |
 | 2 | next | u8 | breathing quality (**v4+**) | quality of breathing during the sleep, 40–100; 0 = no value. Only filled in for long sleeps. Read 0 on a test Band 10. |
 | 3 | next | u8 | sleep efficiency (**v5+**) | %, time asleep ÷ time in bed |
 | 4 | next | u32 | time to fall asleep (**v5+**) | s (unit not confirmed) |
@@ -178,6 +180,8 @@ Fixed part. The **Bit** column is the field's validity bit (§1.3). A field take
 | 6 | next | u32 | got into bed (**v5+**) | ts |
 | 7 | next | u32 | got out of bed (**v5+**) | ts |
 | 8–18 | next | 24 | night HRV summary (**v6**) | u16 average (8), u16 standard deviation (9), u16 median (10), u16 lower (11), upper (12) and middle (13) percentiles, u32 time it was computed (14), u16 max (15), u16 min (16), u16 baseline max (17), u16 baseline min (18). Unit probably ms; how the band computes it is not known. |
+
+OpenMemeBand uses the bed–wake window only when both bits are set. Without stage packets the window becomes the sleep; with them, the header fields go to the sleep that overlaps the window most, and to none when no sleep overlaps it. When the window is invalid they go to the longest sleep.
 
 The v5 sizes (17 bytes after the quality byte) are **Confirmed on a Band 10**; the meaning of each v5 field is not yet confirmed against a real file. OpenMemeBand reads all these fields but does not store or show them yet.
 
@@ -293,7 +297,7 @@ The file subtype selects the **layout family**, not the exact sport. The exact s
 
 For families marked "not tabled", compute the length as ceil(bits / 8) from the field list in §3.3. That calculation reproduces every tabled entry above.
 
-The last version in each row is the newest one this document maps. A newer version can insert or drop fields in the middle of the list, so ceil(bits / 8) can still come out right while every later field is read from the wrong place. Don't decode a version newer than the table with the newest known list: keep the raw file. OpenMemeBand leaves such files unparsed and names them in the device report.
+The last version in each row is the newest one this document maps. A newer version can insert or drop fields in the middle of the list, so ceil(bits / 8) can still come out right while every later field is read from the wrong place. Don't decode a version newer than the table with the newest known list: keep the raw file. OpenMemeBand leaves such files unparsed and names them in its log.
 
 ### 3.2 Field dictionary
 
@@ -447,7 +451,7 @@ Display rule: use field 65 when its bit is valid and the value is known. Otherwi
 | Part | Size | Notes |
 |---|---|---|
 | File ID + mode byte | 8 | |
-| Group validity | per table | one nibble per group (§1.4) |
+| Group validity | per table | one nibble per group (§1.4), or one bit per field for the versions marked below |
 | Segment × n | | until the CRC |
 | CRC | 4 | |
 
@@ -457,12 +461,12 @@ Details validity length (bytes) by family and version:
 |---|---|
 | OutdoorStep (22) | v1: 2, v2–4: 3, v5: 5, v6–7: 6, v8: 7 |
 | OutdoorNoStep (23) | v1–2: 2, v3–5: 3 |
-| FreeTraining (8) | v1–2: 1, v3–4: 2 |
+| FreeTraining (8) | v1–2: 1 (one bit per field), v3–4: 2 |
 | IndoorRun (3) | v1–4: 2, v5: 3, v6: 4, v7–8: 5, v9: 6 |
 | RowingMachine (13) | v1–4: 2 |
-| HITraining (16) | v1–2: 1 |
+| HITraining (16) | v1–2: 1 (one bit per field) |
 | EllipticalMachine (11) | v1–2: 1, v3: 2 |
-| IndoorBiking (7) | v1: 1, v2–4: 2, v5: 3, v6: 4 |
+| IndoorBiking (7) | v1: 1 (one bit per field), v2–4: 2, v5: 3, v6: 4 |
 
 As with summaries (§3.1), a version newer than the last one listed is not decoded: newer versions change group sizes and the segment summary. Keep the raw file.
 
@@ -522,10 +526,13 @@ That is 21 bytes per record at v8. A v9 record is 25 bytes; its extra groups are
 
 **Others:**
 
+FreeTraining v1–2, HITraining v1–2 and IndoorBiking v1 have a 1-byte bitmap with one bit per field (§1.3): bit 0 HR, bit 1 calories. Both bytes are in every record, HR first, even when a bit is 0.
+
 | Family | Groups |
 |---|---|
-| FreeTraining | HR, calories (v1–2). Adds SpO₂ % and stress from v3. 1 byte each. |
+| FreeTraining | v1–2: HR, calories, one bit each. v3+: HR, calories, SpO₂ %, stress, one nibble each. 1 byte each. |
 | HITraining, Yoga, Triathlon | HR, calories |
+| IndoorBiking v1 | HR, calories, one bit each |
 | EllipticalMachine | cal/steps nibbles, HR, cadence (@v3) |
 | IndoorBiking (v2+) | cal/revolutions nibbles, HR, distance, resistance, power u16 (@v5), speed u16 (@v6), cadence (@v6) |
 | RowingMachine (v4) | HR, calories, stroke rate |
@@ -566,7 +573,7 @@ Rules:
 - Skip points at (0, 0): no fix.
 - A 13-byte file (ID, mode byte, validity, CRC, no points) is normal for indoor sports or when there was never a fix.
 - An f32 has about 1–2 m of precision at typical latitudes. That is fine for display; do not use it to rebuild exact distances.
-- For triathlon (17) and ski (21) the points are probably split into blocks. Each block is: u8 sub-sport, u32 point count, then the points. **Not yet confirmed on hardware.**
+- Triathlon (17) and skiing (21) split the points into blocks, in every version. Each block is: u8 block type, u32 point count, then that many points. Skiing block types: 1 run, 2 lift, 3 unknown; triathlon: the leg. OpenMemeBand reads the points of every block and drops the type. **Not yet confirmed on hardware.**
 
 ---
 

@@ -25,7 +25,7 @@ class HealthIngest(private val store: HealthStore) {
                     store.putSummary(it.value, store.receivedAt(id) ?: System.currentTimeMillis() / 1000)
                 }
                 ActivityKind.MANUAL_SAMPLES -> ManualSamplesParser.parse(file)?.also { store.putManual(it.value) }
-                ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES -> SleepIngest.ingest(store, file)
+                ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES, ActivityKind.SLEEP_NAP -> SleepIngest.ingest(store, file)
                 ActivityKind.WORKOUT_SUMMARY, ActivityKind.WORKOUT_DETAILS, ActivityKind.WORKOUT_GPS -> WorkoutIngest.ingest(store, file)
                 ActivityKind.OTHER -> null
             }
@@ -35,7 +35,6 @@ class HealthIngest(private val store: HealthStore) {
             return
         }
         if (result == null) {
-            // The note stays "no parser" either way: the device report's file census counts by it.
             val unknown = ActivityCoverage.notParsedYet(id)
             if (unknown != null) {
                 notParsed += unknown

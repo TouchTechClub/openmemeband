@@ -5,9 +5,9 @@
     <string name="device_tier_community">Community-tested</string>
     <string name="device_tier_unknown">Untested</string>
     <string name="device_note_community_title">Tested by the community</string>
-    <string name="device_note_community_body">Not checked by the team, so some features may be missing. A device report from Settings helps.</string>
+    <string name="device_note_community_body">Not checked by the team, so some features may be missing. An issue on GitHub with logs from Settings → Diagnostics &amp; developer → Share logs helps.</string>
     <string name="device_note_unknown_title">Not tested on this device</string>
-    <string name="device_note_unknown_body">You can still set it up. Some features may be missing. A device report from Settings helps.</string>
+    <string name="device_note_unknown_body">You can still set it up. Some features may be missing. An issue on GitHub with logs from Settings → Diagnostics &amp; developer → Share logs helps.</string>
 
     <!-- Devices known not to work with the app, and why -->
     <string name="device_unsupported_yet">Not supported yet</string>

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.activity.ActivityCoverage
 import club.touchtech.openmemeband.protocol.activity.ActivityFile
 import club.touchtech.openmemeband.protocol.activity.ActivityFileId
 import club.touchtech.openmemeband.protocol.activity.ActivityKind
@@ -97,9 +98,17 @@ class ActivitySyncer(
      * Once after the schema-2 upgrade: fills the new training columns (recovery, load level, Vitality
      * by intensity, VO₂ max, training effect levels) from the stored raw files, so history shows them
      * without a sync, and logs each file's census. Other columns are left alone.
+     *
+     * Then, once per [SLEEP_REPLAY] revision: stored sleep files that an earlier build kept raw
+     * because it couldn't read them (all-day sleep v6, naps, subtype 7) are parsed now, so those
+     * nights show without a sync. The band has usually dropped them after the acknowledgement.
      */
     fun backfillOnce() = scope.launch(Dispatchers.IO) {
-        if (prefs.getInt("training_backfill", 0) >= 1) return@launch
+        if (prefs.getInt("training_backfill", 0) < 1) trainingBackfill()
+        if (prefs.getInt("sleep_replay", 0) < SLEEP_REPLAY) sleepReplay()
+    }
+
+    private fun trainingBackfill() {
         var days = 0
         var workouts = 0
         val result = runCatching {
@@ -126,6 +135,20 @@ class ActivitySyncer(
             prefs.edit { putInt("training_backfill", 1) }
             LogBook.i("Activity: training backfill: $days daily summaries, $workouts workouts")
             store.notifyChanged()
+        }
+    }
+
+    private fun sleepReplay() {
+        val result = runCatching {
+            val files = store.rawFiles(onlyUnparsed = true).filter { ActivityCoverage.readableSleep(it.id) }
+            files.forEach(ingest::ingest)
+            files.size
+        }
+        result.onFailure { LogBook.w("Activity: sleep replay failed", it) }
+        result.onSuccess { files ->
+            prefs.edit { putInt("sleep_replay", SLEEP_REPLAY) }
+            LogBook.i("Activity: sleep replay: $files stored sleep files parsed")
+            if (files > 0) store.notifyChanged()
         }
     }
 
@@ -258,6 +281,9 @@ class ActivitySyncer(
 
     private companion object {
         const val HRV_BACKFILL = 2
+
+        /** Raise when a parser fix makes more stored sleep files readable. */
+        const val SLEEP_REPLAY = 1
         const val LIST_TIMEOUT_MS = 20_000L
         const val FILE_TIMEOUT_MS = 10_000L
         const val SUBTYPE_PROFILE = 5

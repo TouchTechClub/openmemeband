@@ -14,7 +14,6 @@ import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
-import club.touchtech.openmemeband.protocol.report.ActivityFileStats
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -301,20 +300,6 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             scoreUpdate.bindLong(2, start)
             return scoreUpdate.executeUpdateDelete() > 0
         }
-    }
-
-    /**
-     * For the device report: per kind and version of raw file, how many there are and what became
-     * of them. Counts only; no times, notes or contents.
-     */
-    fun rawFileStats(): List<ActivityFileStats> = readableDatabase.rawQuery(
-        "SELECT type, subtype, detail, version, COUNT(*), " +
-            "SUM(parsed = 1), SUM(parsed = -1 AND note = '$NO_PARSER'), SUM(parsed = -1 AND (note IS NULL OR note != '$NO_PARSER')), " +
-            "SUM(parsed IS NULL OR parsed = 0) " +
-            "FROM raw_files GROUP BY type, subtype, detail, version",
-        null,
-    ).use { c ->
-        c.map { ActivityFileStats(it.getInt(0), it.getInt(1), it.getInt(2), it.getInt(3), it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7), it.getInt(8)) }
     }
 
     /** Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty. */
@@ -698,13 +683,16 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     data class Stage(val start: Long, val end: Long, val stage: SleepStage)
 
-    /** Stores a sleep unless a better source already covers that time; replaces weaker overlapping ones. */
+    /**
+     * Stores a sleep unless a stronger one already covers that time; replaces weaker overlapping
+     * ones (see [strength]), so a nap and a night never both count for the same time.
+     */
     fun putSleep(s: Sleep, stages: List<Stage>, file: String) = tx { db ->
         val overlapping = db.rawQuery(
-            "SELECT start, source FROM sleep WHERE start < ? AND end_ts > ?",
+            "SELECT start, source, is_nap FROM sleep WHERE start < ? AND end_ts > ?",
             arrayOf(s.end.toString(), s.start.toString()),
-        ).use { c -> c.map { it.getLong(0) to it.getInt(1) } }
-        if (overlapping.any { rank(it.second) > rank(s.source) }) return@tx
+        ).use { c -> c.map { it.getLong(0) to strength(it.getInt(1), it.getInt(2) == 1) } }
+        if (overlapping.any { it.second > strength(s.source, s.nap) }) return@tx
         overlapping.forEach { (old, _) ->
             db.delete("sleep", "start = ?", arrayOf(old.toString()))
             db.delete("sleep_stages", "session = ?", arrayOf(old.toString()))
@@ -984,6 +972,16 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         else -> 1
     }
 
+    /**
+     * Which of two overlapping sleeps to keep: the band's over an import, then a main sleep over a
+     * nap (a nap file must not displace the night an all-day file found), then by [rank].
+     */
+    private fun strength(source: Int, nap: Boolean) = when {
+        source == MiFitnessExport.SLEEP_SOURCE -> 0
+        nap -> rank(source)
+        else -> 10 + rank(source)
+    }
+
     private inline fun tx(block: (SQLiteDatabase) -> Unit) {
         val db = writableDatabase
         db.beginTransaction()
@@ -1022,9 +1020,6 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         private const val SUMMARY_V4 = "steps_offset INTEGER, steps_band INTEGER, kcal_offset INTEGER, kcal_band INTEGER"
 
         @Volatile private var instance: HealthStore? = null
-
-        /** The note HealthIngest leaves on a raw file it has no parser for. */
-        private const val NO_PARSER = "no parser"
 
         /** The `file` value on sleeps and workouts that came from a Mi Fitness export. */
         const val IMPORT_FILE = "mifitness-export"

@@ -44,7 +44,9 @@ sealed interface LinkState {
     data object Idle : LinkState
     data object Connecting : LinkState
     data class LoggingIn(val stage: Stage) : LinkState
-    data class Connected(val info: DeviceInfo? = null, val battery: BatteryStatus? = null) : LinkState
+
+    /** [address]: the band this link is to. */
+    data class Connected(val info: DeviceInfo? = null, val battery: BatteryStatus? = null, val address: String? = null) : LinkState
 
     /** Between attempts. [lastError] is why the previous attempt ended; null for a clean start. */
     data class Waiting(val lastError: LinkError?, val retryAtMillis: Long?) : LinkState
@@ -113,8 +115,8 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     private val _capabilities = MutableStateFlow<BandCapabilities?>(null)
 
     /**
-     * The capability words from this login (with the second and third when the band sent them), or
-     * null before login or when the band left the first one out.
+     * The capability words from this login, each null when the band left it out (set even when it
+     * sent none, so a login always replaces the last one); null before login.
      */
     val capabilities: StateFlow<BandCapabilities?> = _capabilities.asStateFlow()
 
@@ -126,22 +128,15 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      */
     val unsupportedTransport: StateFlow<Failure.UnsupportedTransport?> = _unsupportedTransport.asStateFlow()
 
-    private val _capabilitiesV2 = MutableStateFlow<Long?>(null)
-
-    /** The second capability word from this login, or null before login or when the band left it out. For device reports. */
-    val capabilitiesV2: StateFlow<Long?> = _capabilitiesV2.asStateFlow()
-
-    private val _capabilitiesV3 = MutableStateFlow<Long?>(null)
-
-    /** The third capability word (64 bits) from this login, or null before login or when the band left it out. For device reports. */
-    val capabilitiesV3: StateFlow<Long?> = _capabilitiesV3.asStateFlow()
+    /** Another band was chosen: the last band's refusal isn't about it. */
+    fun forgetRefusal() {
+        _unsupportedTransport.value = null
+    }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
         _state.value = LinkState.Connecting
         _capabilities.value = null
-        _capabilitiesV2.value = null
-        _capabilitiesV3.value = null
         val device = context.getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address)
             ?: return@withContext Outcome(LinkError.CANT_REACH, false).also { note("No Bluetooth adapter") }
         val sock = try {
@@ -193,7 +188,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                                     Stage.READY -> {
                                         reachedReady = true
                                         _unsupportedTransport.value = null
-                                        _state.value = LinkState.Connected()
+                                        _state.value = LinkState.Connected(address = address)
                                         afterLogin()
                                     }
                                     Stage.FAILED, Stage.IDLE -> Unit
@@ -413,9 +408,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             is BandEvent.Capabilities -> {
                 fun hex(word: Long?) = word?.let { "0x" + java.lang.Long.toUnsignedString(it, 16) } ?: "none"
                 note("Band capabilities: ${hex(event.device)}, v2 ${hex(event.v2)}, v3 ${hex(event.v3)}")
-                _capabilities.value = event.device?.let { BandCapabilities(it, event.v2, event.v3) }
-                _capabilitiesV2.value = event.v2
-                _capabilitiesV3.value = event.v3
+                _capabilities.value = BandCapabilities(event.device, event.v2, event.v3)
             }
             is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }

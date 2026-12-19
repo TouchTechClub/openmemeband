@@ -114,6 +114,9 @@ public object DeviceSettings {
 
     private const val RESET_ERASE_ALL = 1
 
+    /** Command.100: the status a reply carries; nonzero is an error. */
+    private const val F_STATUS = 100
+
     /** System.34, MiscSettingGet: which misc setting a 2/14 read asks for. */
     private const val F_MISC_GET = 34
 
@@ -122,6 +125,8 @@ public object DeviceSettings {
 
     internal fun parse(kind: SettingKind, cmd: ProtoMessage): ByteArray? {
         if (kind.scalar) {
+            // An error status means the band refused the read: no value, whatever the envelope holds.
+            if (cmd.int(F_STATUS).let { it != null && it != 0 }) return null
             // proto2 may leave out a false bool: a reply with the service message but no field means 0.
             val value = cmd.message(kind.commandField)?.let { it.uint(kind.bodyField) ?: 0L } ?: return null
             return ProtoWriter().uint(1, value).toByteArray()

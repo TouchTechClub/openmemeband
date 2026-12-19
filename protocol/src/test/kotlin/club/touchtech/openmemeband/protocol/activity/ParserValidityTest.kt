@@ -1,0 +1,250 @@
+package club.touchtech.openmemeband.protocol.activity
+
+import java.io.ByteArrayOutputStream
+import java.util.zip.CRC32
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * Validity bits, record layouts and short files, on synthetic files built from the layouts in
+ * docs/protocol/spec-activity-sleep-workouts.md.
+ */
+class ParserValidityTest {
+    private fun hex(s: String) = s.split(" ").filter { it.isNotEmpty() }.map { it.toInt(16).toByte() }.toByteArray()
+
+    /** A whole file: ID (ts 1795212600, tz +4), [version], [flags], mode byte, [body], CRC. */
+    private fun file(version: Int, flags: Int, body: ByteArray): ActivityFile {
+        val raw = hex("38 C5 00 6B 04") + byteArrayOf(version.toByte(), flags.toByte(), 0) + body
+        val crc = CRC32().apply { update(raw) }.value
+        return ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+    }
+
+    private fun body(block: ByteArrayOutputStream.() -> Unit) = ByteArrayOutputStream().apply(block).toByteArray()
+
+    private fun ByteArrayOutputStream.le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
+
+    private fun ByteArrayOutputStream.packet(type: Int, ts: Long, payload: ByteArray) {
+        write(hex("FB FA FC FF 11")); le(ts, 8); write(0); write(type); write(payload.size shr 8); write(payload.size and 0xFF)
+        write(payload)
+    }
+
+    private val bed = 1795212600L
+    private val wake = 1795239000L
+
+    // --- all-day sleep v6: bed and wake-up time validity (§2.4) ---
+
+    /** v6 with [validity], finished, bed and wake-up time, the other header fields zero, no series. */
+    private fun allDayV6(validity: String, packets: ByteArrayOutputStream.() -> Unit = {}) = file(
+        6, 0x20,
+        body {
+            write(hex(validity))
+            write(1)
+            le(bed, 4); le(wake, 4)
+            write(ByteArray(1 + 17 + 24))
+            packets()
+        },
+    )
+
+    @Test
+    fun `all-day sleep v6 makes no night from invalid times`() {
+        val none = allDayV6("00 00 00")
+        assertEquals(54, none.payload.size)
+        assertEquals(emptyList(), SleepParsers.parse(none)!!.value)
+        // Each time alone is not enough: both bits have to be set.
+        assertEquals(emptyList(), SleepParsers.parse(allDayV6("80 00 00"))!!.value)
+        assertEquals(emptyList(), SleepParsers.parse(allDayV6("40 00 00"))!!.value)
+        val both = SleepParsers.parse(allDayV6("C0 00 00"))!!.value.single()
+        assertEquals(bed, both.start)
+        assertEquals(wake, both.end)
+        assertEquals(false, both.nap)
+    }
+
+    @Test
+    fun `all-day sleep stage packets count without valid times`() {
+        val parsed = SleepParsers.parse(allDayV6("00 00 00") { packet(0x11, bed, hex("10 1E 20 3C")) })!!
+        val s = parsed.value.single()
+        assertEquals(bed, s.start)
+        assertEquals(bed + 90 * 60, s.end)
+    }
+
+    @Test
+    fun `the header goes to no session when none overlaps its window`() {
+        // v6: bed, wake, quality (80) and efficiency (91) valid. The only sleep is a 20-minute nap in
+        // the afternoon, hours before the window: it must not get the night's header fields.
+        val napStart = bed - 8 * 3600L
+        val f = file(
+            6, 0x20,
+            body {
+                write(hex("F0 00 00"))
+                write(1)
+                le(bed, 4); le(wake, 4); write(80); write(91)
+                write(ByteArray(16 + 24))
+                packet(0x11, napStart, hex("10 14"))
+            },
+        )
+        val s = SleepParsers.parse(f)!!.value.single()
+        assertEquals(napStart, s.start)
+        assertTrue(s.nap)
+        assertNull(s.breathingQuality)
+        assertNull(s.efficiencyPct)
+    }
+
+    @Test
+    fun `the header goes to the overlapping session, or the longest when the window is invalid`() {
+        fun twoSleeps(validity: String) = file(
+            6, 0x20,
+            body {
+                write(hex(validity))
+                write(1)
+                le(bed, 4); le(wake, 4); write(80); write(91)
+                write(ByteArray(16 + 24))
+                packet(0x11, bed - 8 * 3600L, hex("10 14 20 14")) // 40 min, before the window
+                packet(0x11, bed + 3600, hex("10 1E")) // 30 min, inside it
+            },
+        )
+        val (early, inside) = SleepParsers.parse(twoSleeps("F0 00 00"))!!.value
+        assertEquals(80, inside.breathingQuality)
+        assertNull(early.breathingQuality)
+        // Bed and wake-up invalid: the window is unknown, so the longest sleep gets the header.
+        val (early2, inside2) = SleepParsers.parse(twoSleeps("30 00 00"))!!.value
+        assertEquals(80, early2.breathingQuality)
+        assertNull(inside2.breathingQuality)
+    }
+
+    // --- short files ---
+
+    @Test
+    fun `truncated sleep files give a note, not an exception`() {
+        val allDay = file(6, 0x20, ByteArray(20))
+        val parsed = SleepParsers.parse(allDay)!!
+        assertEquals(emptyList(), parsed.value)
+        assertTrue(parsed.notes.single().startsWith("all-day sleep v6: 20 bytes"))
+        assertNull(SleepParsers.rrIntervals(allDay))
+        assertEquals(emptyList(), SleepParsers.parse(file(5, 0x1C, ByteArray(3)))!!.value)
+        assertEquals(emptyList(), SleepParsers.parse(file(2, 0x0C, ByteArray(10)))!!.value)
+        assertEquals(emptyList(), SleepParsers.parse(file(2, 0x08, ByteArray(1)))!!.value)
+        assertEquals(emptyList(), SleepParsers.parse(file(2, 0x08, ByteArray(0)))!!.value)
+    }
+
+    // --- naps (§2.3) and subtype 7 ---
+
+    @Test
+    fun `nap files parse as naps`() {
+        val f = file(
+            2, 0x08,
+            body {
+                write(0x80); le(45, 2)
+                le(bed, 4); write(3); le(bed + 1800, 4); write(2); le(bed + 2700, 4); write(5)
+            },
+        )
+        assertEquals(ActivityKind.SLEEP_NAP, f.id.kind)
+        val s = SleepParsers.parse(f)!!.value.single()
+        assertTrue(s.nap)
+        assertEquals(SleepParsers.SUB_NAP, s.source)
+        assertEquals(listOf(SleepStage.LIGHT, SleepStage.DEEP), s.segments.map { it.stage })
+    }
+
+    @Test
+    fun `subtype 7 is all-day sleep`() {
+        val f = file(
+            4, 0x1C,
+            body {
+                write(0b1100_0000); write(1); le(bed, 4); le(wake, 4); write(0)
+                packet(0x11, bed, hex("10 1E 20 3C"))
+            },
+        )
+        assertEquals(ActivityKind.SLEEP_DETAILS, f.id.kind)
+        assertEquals(bed + 90 * 60, SleepParsers.parse(f)!!.value.single().end)
+    }
+
+    // --- workout details with one validity bit per field (§4.2) ---
+
+    @Test
+    fun `hiit v2 details read both bytes of every record`() {
+        fun hiit(validity: Int) = file(
+            2, 0xC0,
+            body {
+                write(validity)
+                le(3, 4); le(bed, 4); write(0x7F)
+                write(hex("78 01 79 01 7A 01"))
+                le(2, 4); le(bed + 10, 4); write(0x7F)
+                write(hex("7B 02 7C 02"))
+            },
+        )
+        val d = WorkoutParsers.details(hiit(0xC0))!!
+        assertEquals(emptyList(), d.notes)
+        assertEquals(listOf(listOf(120, 121, 122), listOf(123, 124)), d.value.segments.map { seg -> seg.map { it.heartRate } })
+        assertEquals(listOf(bed, bed + 1, bed + 2), d.value.segments[0].map { it.time })
+        assertEquals(bed + 10, d.value.segments[1][0].time)
+        // HR marked invalid: the bytes are still there, the values are not used.
+        val invalid = WorkoutParsers.details(hiit(0x40))!!
+        assertEquals(emptyList(), invalid.notes)
+        assertEquals(listOf(listOf(null, null, null), listOf(null, null)), invalid.value.segments.map { seg -> seg.map { it.heartRate } })
+    }
+
+    @Test
+    fun `free training v1 and v2 details use one bit per field`() {
+        // v1 has no state byte; v2 adds it.
+        val v1 = file(1, 0xA0, body { write(0xC0); le(3, 4); le(bed, 4); write(hex("78 01 79 01 7A 01")) })
+        val v2 = file(2, 0xA0, body { write(0xC0); le(3, 4); le(bed, 4); write(0x7F); write(hex("78 01 79 01 7A 01")) })
+        for (f in listOf(v1, v2)) {
+            val d = WorkoutParsers.details(f)!!
+            assertEquals(emptyList(), d.notes)
+            assertEquals(listOf(120, 121, 122), d.value.segments.single().map { it.heartRate })
+        }
+    }
+
+    @Test
+    fun `indoor cycling v1 details have HR first`() {
+        val f = file(1, 0x9C, body { write(0xC0); le(3, 4); le(bed, 4); write(hex("78 01 79 01 7A 01")) })
+        val d = WorkoutParsers.details(f)!!
+        assertEquals(emptyList(), d.notes)
+        assertEquals(listOf(120, 121, 122), d.value.segments.single().map { it.heartRate })
+    }
+
+    @Test
+    fun `four-bit details use HR only when its valid bit is set`() {
+        // Free training v4: groups HR, calories, SpO2, stress; segment: count, start, state, duration.
+        fun v4(validity: String) = file(
+            4, 0xA0,
+            body {
+                write(hex(validity))
+                le(3, 4); le(bed, 4); write(0x7F); le(3, 4)
+                write(hex("78 79 7A"))
+            },
+        )
+        assertEquals(listOf(null, null, null), WorkoutParsers.details(v4("80 00"))!!.value.segments.single().map { it.heartRate })
+        assertEquals(listOf(120, 121, 122), WorkoutParsers.details(v4("C0 00"))!!.value.segments.single().map { it.heartRate })
+    }
+
+    // --- GPS blocks (§5) ---
+
+    @Test
+    fun `skiing v3 gps reads its blocks`() {
+        fun ByteArrayOutputStream.point(ts: Long, lon: Float, lat: Float) {
+            le(ts, 4); le(lon.toRawBits().toLong(), 4); le(lat.toRawBits().toLong(), 4); le(4f.toRawBits().toLong(), 4)
+            le((30 shl 4).toLong(), 2); le(35f.toRawBits().toLong(), 4); le(1f.toRawBits().toLong(), 4)
+        }
+        val f = file(
+            3, 0xD6,
+            body {
+                write(0xFF)
+                write(1); le(1, 4); point(bed, 13.405f, 52.52f) // a run
+                write(2); le(2, 4); point(bed + 60, 13.41f, 52.53f); point(bed + 61, 0f, 0f) // a lift; the second point has no fix
+            },
+        )
+        assertEquals(ActivityKind.WORKOUT_GPS, f.id.kind)
+        assertEquals(21, f.id.subtype)
+        val parsed = WorkoutParsers.gps(f)!!
+        assertEquals(emptyList(), parsed.notes)
+        assertEquals(listOf(bed, bed + 60), parsed.value.map { it.time })
+        assertEquals(52.52, parsed.value[0].lat, 1e-4)
+        assertEquals(13.405, parsed.value[0].lon, 1e-4)
+        assertEquals(35f, parsed.value[0].altitudeM!!, 0.01f)
+        // A block that claims more points than the file holds is noted, not misread.
+        val cut = file(3, 0xD6, body { write(0xFF); write(1); le(5, 4); point(bed, 13.405f, 52.52f) })
+        assertTrue(WorkoutParsers.gps(cut)!!.notes.single().contains("runs past the end"))
+    }
+}

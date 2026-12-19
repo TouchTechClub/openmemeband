@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -90,11 +91,14 @@ class BandFiles(
     private val replies = MutableSharedFlow<Incoming>(extraBufferCapacity = 32)
     private var running: Job? = null
 
-    /** Joins a face list the band sends in pages; a band that doesn't page passes straight through. */
-    private val facePages = FaceListPages()
+    /** Parent of this connection's jobs and face reads, so they end with it and never reach the next band. */
+    @Volatile private var session = SupervisorJob(scope.coroutineContext[Job])
 
-    /** When the last face-list page came in (elapsed realtime), so a page that never comes can't block new requests. */
-    @Volatile private var facePageAt = 0L
+    /**
+     * Joins a face list the band sends in pages (a band that doesn't page passes straight through),
+     * and keeps to one list read at a time: a second request while one is under way waits for it.
+     */
+    private val facePages = FaceListPages()
 
     @Volatile private var bandCancelled = false
 
@@ -124,11 +128,20 @@ class BandFiles(
 
     fun refresh() {
         requestFaceList()
+        refreshAppList()
+    }
+
+    /** Asks for the band app list again, on its own: a band that ignores it doesn't hold up the faces. */
+    fun refreshAppList() {
         connection.send(QuickApps.listRequest(), "band app list request")
     }
 
     fun onDisconnected() {
         disconnects++
+        // An install still waiting for the band's result can't finish on another connection.
+        if (busy && _job.value is FileJob.Working) _job.value = FileJob.Failed(text(R.string.band_job_disconnected))
+        session.cancel()
+        session = SupervisorJob(scope.coroutineContext[Job])
         _faces.value = null
         _apps.value = null
         facePages.reset()
@@ -144,7 +157,7 @@ class BandFiles(
     fun onFacesScreenOpen() {
         // Not read yet: the list sent at connect is on its way. A job re-reads the list when it ends.
         if (!connection.isReady || busy || _faces.value == null) return
-        scope.launch {
+        scope.launch(session) {
             faceSync.withLock {
                 if (connection.capabilities.value?.faceEvents == true) askCurrent("faces page opened") else relist()
             }
@@ -154,11 +167,14 @@ class BandFiles(
     fun onBand(event: Incoming) {
         when (event) {
             is Incoming.FaceList -> {
-                facePageAt = SystemClock.elapsedRealtime()
-                when (val step = facePages.onPage(event)) {
+                when (val step = facePages.onPage(event, SystemClock.elapsedRealtime())) {
                     is FaceListPages.Step.More -> {
                         LogBook.i("Watch face list continues from ${step.startIndex}")
-                        connection.send(Watchfaces.listRequest(step.startIndex), "watch face list request (from ${step.startIndex})")
+                        if (!connection.send(Watchfaces.listRequest(step.startIndex), "watch face list request (from ${step.startIndex})")) facePages.reset()
+                        return
+                    }
+                    FaceListPages.Step.Ignored -> {
+                        LogBook.w("Watch face list: ignored a page that belongs to no list being read")
                         return
                     }
                     is FaceListPages.Step.Done -> {
@@ -166,6 +182,10 @@ class BandFiles(
                         _faces.value = step.faces
                         LogBook.i("Band has ${step.faces.size} watch faces (${step.faces.count { it.canRemove }} removable)")
                         replies.tryEmit(Incoming.FaceList(step.faces))
+                        if (step.stale) {
+                            LogBook.i("A face changed on the band while the list was read; reading it again")
+                            scope.launch(session) { faceSync.withLock { relist() } }
+                        }
                         if (!currentAsked) {
                             currentAsked = true
                             onFirstFaceList()
@@ -178,7 +198,7 @@ class BandFiles(
                 _apps.value = event.apps.sortedBy { it.name.lowercase() }
                 LogBook.i("Band has ${event.apps.size} apps (${event.apps.count { it.canRemove }} removable)")
             }
-            is Incoming.FaceChanged -> scope.launch { faceSync.withLock { onFaceEvent(event.event) } }
+            is Incoming.FaceChanged -> scope.launch(session) { faceSync.withLock { onFaceEvent(event.event) } }
             is Incoming.UploadAnswer -> awaitingUploadAnswer = false
             Incoming.UploadCancelled -> {
                 bandCancelled = true
@@ -202,7 +222,7 @@ class BandFiles(
                 null -> "unknown (no capability words); the list is read again when the faces page opens"
             },
         )
-        scope.launch { faceSync.withLock { askCurrent("after connecting") } }
+        scope.launch(session) { faceSync.withLock { askCurrent("after connecting") } }
     }
 
     /**
@@ -285,7 +305,9 @@ class BandFiles(
         }
         once("4/15") { LogBook.i("Face events (4/15): the band sent its first face event this run") }
         LogBook.i("Face event from the band: $what (${if (known == true) "a face in the list" else "a face not in the list"})")
-        // Not read yet on this connection: the list on its way has the change already.
+        // A list read is under way: it may or may not have the change, so it's read again when it ends.
+        if (facePages.changed()) return
+        // Not read yet on this connection, and no read under way: the next read has the change.
         val faces = _faces.value ?: return
         if (e.id.isEmpty()) {
             relist()
@@ -517,7 +539,7 @@ class BandFiles(
         _job.value = FileJob.Working("Asking the band")
         val prep = request(Watchfaces.prepare(id, data.size), "watch face install request", SHORT_MS) { it as? Incoming.FacePrepared }
             ?: throw Stop("The band didn't answer")
-        LogBook.i("Band answered the face install request: status ${prep.status}, can replace ${prep.canReplace}")
+        LogBook.i("Band answered the face install request: status ${prep.status}, can replace ${prep.canReplace}, part size ${prep.partSize ?: "not given"}")
         when {
             prep.status == Watchfaces.ALREADY_INSTALLED -> {
                 request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
@@ -528,15 +550,17 @@ class BandFiles(
             prep.status != Watchfaces.OK -> throw Stop(faceStatusText(prep.status, prep.canReplace))
         }
 
-        upload(DataUpload.TYPE_WATCHFACE, data, "watch face")
-
-        _job.value = FileJob.Working("Installing on the band", 0.99f)
-        val result = withTimeoutOrNull(FACE_RESULT_MS) { replies.mapNotNull { it as? Incoming.FaceInstalled }.first() }
-        LogBook.i("Face install result: ${result?.let { "code ${it.code}, same id ${it.id == id}" } ?: "none within ${FACE_RESULT_MS / 1000} s"}")
-        if (result != null && result.code !in 2..3) throw Stop(faceStatusText(result.code, false))
-        if (result?.code != 3) request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
+        // Listen for the result from before the upload, so one that comes in as the last part goes isn't missed.
+        val result = uploadThenAwait(DataUpload.TYPE_WATCHFACE, data, "watch face", prep.partSize, FACE_RESULT_MS) { faceResult(it, id) }
+        LogBook.i("Face install result: ${result?.let { "code ${it.code}, id ${if (it.id.isEmpty()) "not given" else "matches"}" } ?: "none within ${FACE_RESULT_MS / 1000} s"}")
+        // A 4/5 code is not a 4/4 status: only 2 and 3 have a known meaning.
+        if (result != null && result.code != Watchfaces.RESULT_INSTALLED && result.code != Watchfaces.RESULT_INSTALLED_CURRENT) {
+            throw Stop(text(R.string.band_face_code, result.code))
+        }
+        if (result?.code != Watchfaces.RESULT_INSTALLED_CURRENT) request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
         val faces = refreshFaces()
         if (faces != null && faces.none { it.id == id }) throw Stop("The band didn't keep the face")
+        if (faces == null && result == null) throw Stop(UNCONFIRMED)
         withContext(Dispatchers.IO) { previews.saveFace(id, data) }
         return Installed(id, name, "Face installed: $name")
     }
@@ -555,31 +579,36 @@ class BandFiles(
         _job.value = FileJob.Working("Asking the band")
         val prep = request(QuickApps.prepare(app.packageName, app.versionCode, data.size), "band app install request", SHORT_MS) { it as? Incoming.AppPrepared }
             ?: throw Stop("The band didn't answer")
-        LogBook.i("Band answered the app install request: status ${prep.status}")
+        LogBook.i("Band answered the app install request: status ${prep.status}, part size ${prep.partSize ?: "not given"}")
         if (prep.status != Watchfaces.OK) throw Stop(appStatusText(prep.status))
         val before = _apps.value?.firstOrNull { it.packageName == app.packageName }
 
-        upload(DataUpload.TYPE_APP, data, "band app")
-
-        _job.value = FileJob.Working("Installing on the band", 0.99f)
-        val done = withTimeoutOrNull(APP_RESULT_MS) { replies.mapNotNull { (it as? Incoming.AppChanged)?.takeIf { c -> c.subtype != QuickApps.SUB_UNINSTALL } }.first() }
+        // Listen for the result from before the upload, so one that comes in as the last part goes isn't missed.
+        val done = uploadThenAwait(DataUpload.TYPE_APP, data, "band app", prep.partSize, APP_RESULT_MS) { appResult(it, app.packageName) }
         LogBook.i(
             "App install result: " + when {
                 done == null -> "none within ${APP_RESULT_MS / 1000} s"
-                else -> "code ${done.code ?: "none"}, same package ${done.packageName?.let { it == app.packageName } ?: "not given"}"
+                else -> "code ${done.code ?: "none"}, package ${if (done.packageName == null) "not given" else "matches"}"
             },
         )
         val apps = refreshApps()
         val now = apps?.firstOrNull { it.packageName == app.packageName }
+        // The list shows the version just sent (or gives no version to compare).
+        val listsNew = now != null && (now.versionCode == null || now.versionCode == app.versionCode)
         val code = done?.code
-        if (code != null && code != QuickApps.INSTALL_OK) {
-            // The result code isn't yet confirmed on a Band 10, so a list that plainly shows the new
-            // copy wins over it. The same copy as before (or none) means the code stands.
-            val replaced = now != null && now.versionCode == app.versionCode && before?.versionCode != app.versionCode
-            if (!replaced) throw Stop(appResultText(code))
-            LogBook.w("App install result code $code, but the band lists the new version")
+        when {
+            code != null && code != QuickApps.INSTALL_OK -> {
+                // The result code isn't yet confirmed on a Band 10, so a list that plainly shows the new
+                // copy wins over it. The same copy as before (or none) means the code stands.
+                val replaced = now != null && now.versionCode == app.versionCode && before?.versionCode != app.versionCode
+                if (!replaced) throw Stop(appResultText(code))
+                LogBook.w("App install result code $code, but the band lists the new version")
+            }
+            apps != null && now == null -> throw Stop("The band didn't keep the app")
+            apps != null && !listsNew -> throw Stop("The band still has version ${now?.versionCode} of the app, not ${app.versionCode}")
+            // No result to go by: only a list showing the new version counts.
+            code == null && apps == null -> throw Stop(UNCONFIRMED)
         }
-        if (apps != null && now == null) throw Stop("The band didn't keep the app")
         withContext(Dispatchers.IO) { previews.saveAppIcon(app.packageName, data) }
         return "App installed: ${app.name}"
     }
@@ -595,7 +624,7 @@ class BandFiles(
             return
         }
         _job.value = FileJob.Working(first)
-        running = scope.launch {
+        running = scope.launch(session) {
             _job.value = try {
                 FileJob.Done(block())
             } catch (_: Declined) {
@@ -644,16 +673,16 @@ class BandFiles(
     }
 
     /**
-     * Asks for the face list from the start, unless a paged list is already coming in: its
-     * result answers this request too. False when not connected.
+     * Asks for the face list from the start, unless a read is already under way: its result
+     * answers this request too. False when not connected.
      */
     private fun requestFaceList(): Boolean {
-        if (facePages.inProgress) {
-            if (SystemClock.elapsedRealtime() - facePageAt < SHORT_MS) return true
-            LogBook.w("Watch face list: the next page never came; starting over")
-            facePages.reset()
+        when (facePages.begin(SystemClock.elapsedRealtime(), SHORT_MS)) {
+            FaceListPages.Begin.JOINED -> return true
+            FaceListPages.Begin.RESTARTED -> LogBook.w("Watch face list: the band stopped answering the last read; starting over")
+            FaceListPages.Begin.STARTED -> Unit
         }
-        return connection.send(Watchfaces.listRequest(), "watch face list request")
+        return connection.send(Watchfaces.listRequest(), "watch face list request").also { if (!it) facePages.reset() }
     }
 
     private suspend fun refreshFaces(): List<WatchFace>? =
@@ -662,7 +691,44 @@ class BandFiles(
     private suspend fun refreshApps(): List<BandApp>? =
         request(QuickApps.listRequest(), "band app list request", SHORT_MS) { (it as? Incoming.AppList)?.apps }
 
-    private suspend fun upload(type: Int, data: ByteArray, what: String) {
+    /**
+     * Uploads [data] (see [upload]), then waits up to [timeoutMs] for the first reply [pick] accepts.
+     * It listens from before the upload starts, so a reply that comes in as the last part goes still counts.
+     */
+    private suspend fun <T> uploadThenAwait(type: Int, data: ByteArray, what: String, preparedPart: Int?, timeoutMs: Long, pick: (Incoming) -> T?): T? =
+        coroutineScope {
+            val answer = async(start = CoroutineStart.UNDISPATCHED) { replies.mapNotNull(pick).first() }
+            try {
+                upload(type, data, what, preparedPart)
+                _job.value = FileJob.Working("Installing on the band", 0.99f)
+                withTimeoutOrNull(timeoutMs) { answer.await() }
+            } finally {
+                answer.cancel()
+            }
+        }
+
+    /** A 4/5 result for the face [id] being installed; one that names another face is logged and skipped. */
+    private fun faceResult(event: Incoming, id: String): Incoming.FaceInstalled? {
+        val r = event as? Incoming.FaceInstalled ?: return null
+        if (r.id.isNotEmpty() && r.id != id) {
+            LogBook.w("Face install result for another face (code ${r.code}); still waiting for this one")
+            return null
+        }
+        return r
+    }
+
+    /** A 20/2 result for [packageName]; one that names another app is logged and skipped. */
+    private fun appResult(event: Incoming, packageName: String): Incoming.AppChanged? {
+        val r = (event as? Incoming.AppChanged)?.takeIf { it.subtype != QuickApps.SUB_UNINSTALL } ?: return null
+        if (r.packageName != null && r.packageName != packageName) {
+            LogBook.w("App install result for another app (code ${r.code ?: "none"}); still waiting for this one")
+            return null
+        }
+        return r
+    }
+
+    /** Sends [data] as an upload of [type]. [preparedPart] is the part size the band gave in its 4/4 or 20/1 answer, if any. */
+    private suspend fun upload(type: Int, data: ByteArray, what: String, preparedPart: Int?) {
         // Let an icon upload that's already waiting finish first.
         var waited = 0
         while (iconUploadBusy() && waited < 10_000) {
@@ -675,12 +741,14 @@ class BandFiles(
         val md5 = DataUpload.md5(data)
         val ack = request(DataUpload.request(type, data), "$what upload request (${data.size} bytes)", SHORT_MS) { (it as? Incoming.UploadAnswer)?.ack }
             ?: throw Stop("The band didn't answer the upload")
-        LogBook.i("Band answered the $what upload: errno ${ack.errno}, resume ${ack.resumePosition}, chunk ${ack.chunkSize}")
+        LogBook.i("Band answered the $what upload: errno ${ack.errno}, resume ${ack.resumePosition}, chunk ${ack.chunkSize ?: "not given"}")
         if (ack.errno != 0) throw Stop("The band refused the upload (error ${ack.errno})")
         if (ack.md5 != null && !ack.md5.contentEquals(md5)) throw Stop("The band answered a different upload")
         if (ack.resumePosition > 0) throw Stop("The band wanted to resume an earlier upload; try again in a minute")
 
-        val parts = DataUpload.parts(type, data, 0, ack.chunkSize)
+        val partSize = DataUpload.partSize(ack.chunkSize, preparedPart)
+        if (ack.chunkSize == null) LogBook.i("Upload part size: $partSize (the ack gave none; the install answer gave ${preparedPart ?: "none"})")
+        val parts = DataUpload.parts(type, data, 0, partSize)
         val done = CompletableDeferred<String?>()
         _job.value = FileJob.Working("Sending", 0f)
         val started = connection.sendBulkPaced(
@@ -744,5 +812,8 @@ class BandFiles(
         const val MAX_SILENT = 2
         const val FACE_RESULT_MS = 80_000L
         const val APP_RESULT_MS = 120_000L
+
+        /** No install result and no list to check: the install may or may not have worked. */
+        const val UNCONFIRMED = "The band didn't confirm the install. Check the list again in a moment."
     }
 }

@@ -47,8 +47,10 @@ data class FeatureState(
     val navAutoOpen: Boolean = true,
     /** Null until the user saves a profile; we never send defaults over what another app set. */
     val profile: UserProfile? = null,
-    /** The language code last sent to the band, so it's re-sent only when the phone's changes. */
+    /** The language code last sent to a band, so it's re-sent only when the phone's changes or another band connects. */
     val bandLanguage: String? = null,
+    /** The address of the band [bandLanguage] was sent to. */
+    val bandLanguageFor: String? = null,
     /** Upcoming calendar events go to the band. */
     val calendarOn: Boolean = false,
     /** The phone's starred contacts become the band's favourites. */
@@ -100,6 +102,7 @@ class FeatureSettings(private val context: Context) {
             p[NAV_AUTO_OPEN] = new.navAutoOpen
             if (new.profile != null) p[PROFILE] = encodeProfile(new.profile) else p.remove(PROFILE)
             if (new.bandLanguage != null) p[BAND_LANGUAGE] = new.bandLanguage else p.remove(BAND_LANGUAGE)
+            if (new.bandLanguageFor != null) p[BAND_LANGUAGE_FOR] = new.bandLanguageFor else p.remove(BAND_LANGUAGE_FOR)
             p[CALENDAR] = new.calendarOn
             p[FAVOURITES] = new.favouritesOn
             p[QUIET_ON] = new.quietHours.enabled
@@ -131,6 +134,7 @@ class FeatureSettings(private val context: Context) {
         navAutoOpen = p[NAV_AUTO_OPEN] != false,
         profile = p[PROFILE]?.let(::decodeProfile),
         bandLanguage = p[BAND_LANGUAGE],
+        bandLanguageFor = p[BAND_LANGUAGE_FOR],
         calendarOn = p[CALENDAR] == true,
         favouritesOn = p[FAVOURITES] == true,
         quietHours = QuietHours(p[QUIET_ON] == true, p[QUIET_START] ?: 22 * 60, p[QUIET_END] ?: 7 * 60),
@@ -189,6 +193,7 @@ class FeatureSettings(private val context: Context) {
         val NAV_AUTO_OPEN = booleanPreferencesKey("nav_auto_open")
         val PROFILE = stringPreferencesKey("profile")
         val BAND_LANGUAGE = stringPreferencesKey("band_language")
+        val BAND_LANGUAGE_FOR = stringPreferencesKey("band_language_for")
         val QUIET_ON = booleanPreferencesKey("quiet_on")
         val QUIET_START = intPreferencesKey("quiet_start")
         val QUIET_END = intPreferencesKey("quiet_end")

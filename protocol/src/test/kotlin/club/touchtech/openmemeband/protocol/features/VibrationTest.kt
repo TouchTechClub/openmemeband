@@ -98,6 +98,6 @@ class VibrationTest {
 
     @Test
     fun `the vibration capability bit is set in the user's word`() {
-        assertTrue(BandCapabilities(0xf7efff3fL).vibrationPatterns)
+        assertEquals(true, BandCapabilities(0xf7efff3fL).vibrationPatterns)
     }
 }

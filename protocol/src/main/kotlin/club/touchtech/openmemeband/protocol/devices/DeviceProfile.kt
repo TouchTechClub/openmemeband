@@ -43,7 +43,7 @@ public data class ScreenSize(val widthPx: Int, val heightPx: Int) {
  * What OpenMemeBand knows about one device model. Screens and GPS are public specs, names are the
  * ones the device advertises, what it never offers comes from its published feature list, and
  * model codes come from a band that logged in. Fields nobody knows yet are null or empty, never
- * guessed: a device report fills them in.
+ * guessed: logs shared from a connected device fill them in.
  */
 public data class DeviceProfile(
     /** Stable id for settings and logs, e.g. `smart_band_10`. */
@@ -59,6 +59,11 @@ public data class DeviceProfile(
     val notNamePrefixes: List<String> = emptyList(),
     /** Confirmed starts of the model code the device reports after login, e.g. `M2459` for `M2459B1`. */
     val modelCodePrefixes: List<String> = emptyList(),
+    /**
+     * The model ids Mi Fitness logs for the device next to its name, e.g. `miwear.watch.o66gl`, one
+     * per edition. They still tell the device apart when it was renamed or its name is too plain.
+     */
+    val miFitnessModels: List<String> = emptyList(),
     val screen: ScreenSize? = null,
     val screenShape: ScreenShape? = null,
     val kind: DeviceKind? = null,
@@ -82,13 +87,16 @@ public data class DeviceProfile(
      */
     val legacyLanguageCodes: Boolean = false,
 ) {
+    /** Width over height of the screen: from [screen], or 1 for a round one of unknown size; null when unknown. */
+    val screenAspect: Float? get() = screen?.aspect ?: if (screenShape == ScreenShape.ROUND) 1f else null
+
     /** Tested or reported to work. A device that is [unsupported] never is. */
     val isRecognised: Boolean get() = tier != SupportTier.UNKNOWN && unsupported == null
 
     /**
      * Names this device is matched by: its advertised Bluetooth prefixes, then its retail name.
      * The Band 10 advertises and appears in Mi Fitness under its retail name plus a tail; the
-     * retail name is assumed to work the same way on the others until a device report says otherwise.
+     * retail name is assumed to work the same way on the others until their logs say otherwise.
      */
     val namePrefixes: List<String> get() = (bluetoothNamePrefixes + retailName).distinct()
 }

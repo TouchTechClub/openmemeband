@@ -346,14 +346,13 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
     val seen by androidx.compose.ui.platform.LocalContext.current.lastSeen.value.collectAsStateWithLifecycle()
     val navigator = nav
     val faces by vm.faces.collectAsStateWithLifecycle()
-    val apps by vm.apps.collectAsStateWithLifecycle()
     val previews by vm.facePreviews.collectAsStateWithLifecycle()
     val job by vm.job.collectAsStateWithLifecycle()
     val jobFrom by vm.jobFrom.collectAsStateWithLifecycle()
     val fileName by vm.fileName.collectAsStateWithLifecycle()
     val link by vm.link.collectAsStateWithLifecycle()
     val setupState by setup.state.collectAsStateWithLifecycle()
-    val (phase, retry) = rememberListPhase(link, setupState.isReady, faces != null && apps != null)
+    val (phase, retry) = rememberListPhase(link, setupState.isReady, faces != null)
     val connect = rememberConnectAction(setup)
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(FaceFilter.ALL) }
@@ -361,7 +360,7 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
     var tapped by remember { mutableStateOf<WatchFace?>(null) }
     var deleting by remember { mutableStateOf<WatchFace?>(null) }
     val working = job is FileJob.Working
-    val aspect = faceAspect(seen.model)
+    val aspect = faceAspect(seen.model, setupState.band?.name)
     CollectBandMessages(vm.messages)
 
     val f = faces

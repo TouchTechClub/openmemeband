@@ -60,4 +60,17 @@ class MiFitnessLogsTest {
         assertEquals(listOf(bandKey), logs.results().map { it.key.toHex() })
         assertEquals("miwear.watch.o66gl", logs.results()[0].model)
     }
+
+    @Test
+    fun `knows a renamed or plainly named device by its model id`() {
+        val logs = MiFitnessLogs()
+        logs.scanLine("BindInfo{mac=4A:81, model=miwear.watch.o66gl, name=Band10, encryptKey=$bandKey}")
+        assertEquals(DeviceRegistry.SMART_BAND_10, logs.results().single().profile)
+        // Both Watch S5 sizes advertise the same name; the model id tells them apart.
+        val s5 = FoundKey(logs.results().single().key, "Xiaomi Watch S5", "miwear.watch.p62g", "")
+        assertEquals(DeviceRegistry.XIAOMI_WATCH_S5_46MM, s5.profile)
+        // An unknown model id falls back to the name.
+        assertEquals(DeviceRegistry.SMART_BAND_9, s5.copy(name = "Xiaomi Smart Band 9", model = "miwear.watch.x2").profile)
+        assertEquals(null, s5.copy(name = "Band", model = "").profile)
+    }
 }

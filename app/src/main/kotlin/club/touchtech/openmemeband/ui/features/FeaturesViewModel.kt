@@ -134,8 +134,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     fun pageOpened(vararg kinds: SettingKind) = hub.bandSettings.askOnOpen(kinds.toList())
 
     fun matchPhoneLanguage() {
-        val code = hub.bandSettings.matchPhoneLanguage()
-        if (code != null) update { it.copy(bandLanguage = code) }
+        val code = hub.matchPhoneLanguage()
         _toast.value = if (code != null) "Language sent to the band." else "Not connected."
     }
 

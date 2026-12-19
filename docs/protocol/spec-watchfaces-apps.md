@@ -80,7 +80,7 @@ Subtypes 3 and 11–13 are not used by OpenMemeBand.
 
 `WatchfaceList`: field 1 is a repeated `FaceInfo`; field 2 (u32 `nextIndex`) is where the next page starts.
 
-**Paging.** A band may send its list in pages. While `WatchfaceList.2` is non-zero, send 4/0 again with `Watchface{16: {1: nextIndex}}` and join the pages; 0 or absent means that was the last page. The Band 10 has always sent its whole list at once, so paging is not yet confirmed on hardware. OpenMemeBand sends the first 4/0 with an empty body, as before, reads at most 20 pages, and stops if the next index doesn't move forward.
+**Paging.** A band may send its list in pages. While `WatchfaceList.2` is non-zero, send 4/0 again with `Watchface{16: {1: nextIndex}}` and join the pages; 0 or absent means that was the last page. The Band 10 has always sent its whole list at once, so paging is not yet confirmed on hardware. OpenMemeBand sends the first 4/0 with an empty body, as before, reads at most 20 pages, and stops if the next index doesn't move forward. It runs one list read at a time: a second request while a read is under way waits for that read's list instead of sending another 4/0, so two first pages can't be mixed up. A read whose next page doesn't come within 8 s is dropped and started over. A part of a paged list that no read asked for (a late or repeated page) is ignored.
 
 | # | Name | Type | Notes |
 |---|---|---|---|
@@ -127,7 +127,7 @@ A client needs only fields 1–4 to list, switch and delete faces. Fields 5 onwa
 | 3 | P→B | 22/0 | Upload request with type **16**, the md5 of the `.bin` and its size (§3) |
 | 4 | B→P | 22/0 | Upload ack: errno, resume offset, chunk size (§3) |
 | 5 | P→B | channel 2 | Upload parts (§3) |
-| 6 | B→P | 4/5 | `Watchface{7: FaceInstallResult}`, after the last part. It can take up to about **80 s**. A different face ID, or a code other than 2 or 3, means failure. Not yet confirmed on hardware |
+| 6 | B→P | 4/5 | `Watchface{7: FaceInstallResult}`, after the last part. It can take up to about **80 s**. A code other than 2 or 3 means failure; a result with a different face ID is about another face. Not yet confirmed on hardware |
 | 7 | P→B | 4/1 | If the code was 2, or no result came, set the new face as current. Code 3 probably means "installed and already applied" (not yet confirmed); then skip the set |
 | 8 | P→B | 4/0 | Refresh the list. The new ID being in the list is the final check |
 
@@ -148,7 +148,7 @@ A client needs only fields 1–4 to list, switch and delete faces. Fields 5 onwa
 | 1 | id | str | |
 | 2 | code | i32 **req** | 0 = go ahead, otherwise §1.6 |
 | 3 | compressMode | u32 | The compression mode the band picked. 0 or absent when nothing was offered |
-| 4 | sliceLength | u32 | Part size for a band that doesn't support the 22/0 handshake. Otherwise the chunk size comes from the 22/0 ack |
+| 4 | sliceLength | u32 | Part size the band wants. The 22/0 ack's chunk size comes first; this fills in when the ack gives none (§3) |
 | 5 | canReplace | bool | Set with a non-zero code when storage is full but the band can replace the current face. If the user agrees, start the upload anyway; no further message is needed |
 
 **`FaceInstallResult`** (`Watchface.7`, B→P)
@@ -156,7 +156,7 @@ A client needs only fields 1–4 to list, switch and delete faces. Fields 5 onwa
 | # | Name | Type | Notes |
 |---|---|---|---|
 | 1 | id | str **req** | Must match the face being installed |
-| 2 | code | i32 **req** | 2 or 3 = installed (see step 7); anything else = failed |
+| 2 | code | i32 **req** | 2 = installed, 3 = installed and already current; anything else = failed, with no known meaning (it is **not** a §1.6 status) |
 | 3 | supportEdit | bool | The face can be edited. 0 when seen |
 | 4 | supportImageFormat | i32 | Pixel format for photos. 0 when seen |
 | 5 | supportMaxImageCount | u32 | Most photos the face takes |
@@ -187,7 +187,7 @@ The same codes answer a quick-app install (20/1, `Rpk.3.1`) and an upload reques
 
 When `Watchface.9.5` (`canReplace`) is true with a non-zero code, the band is full but can replace the current face. OpenMemeBand then tells the user that deleting one face should make enough room.
 
-The same codes can also come back as the 4/5 result code after a failed upload. On that path, 2 and 3 mean success, so in practice only 1 and 4 show up as failures there.
+The 4/5 result code after an upload is a different set: only 2 and 3 (success) have a known meaning, so a failure there is shown with its code, not with this table.
 
 Because of code 2, a rebuilt face needs a **new ID** to replace an older build on the band. See [spec-face-rpk-formats.md](spec-face-rpk-formats.md) §1.7.
 
@@ -242,7 +242,7 @@ The user can switch or delete faces on the band itself. These three commands kee
 
 | # | Name | Type | Notes |
 |---|---|---|---|
-| 1 | type | u32 **req** | What happened (below). proto2 leaves out 0 |
+| 1 | type | u32 **req** | What happened (below). Left out means 0 |
 | 2 | id | str **req** | The face it is about |
 | 3 | nextCurrentId | str | With type 1: the face the band switched to |
 
@@ -257,7 +257,7 @@ The user can switch or delete faces on the band itself. These three commands kee
 
 **What OpenMemeBand does:**
 - After the first face list of a connection, it logs whether the face-events bit is set and sends one 4/7. The log says, once per run, whether the band answered 4/7, 4/14 and whether it sent any 4/15.
-- On a face event it updates the list in place. Whatever it can't place (an unknown face that 4/14 doesn't return, an empty ID, an unknown type) makes it read the whole list again (4/0).
+- On a face event it updates the list in place. Whatever it can't place (an unknown face that 4/14 doesn't return, an empty ID, an unknown type) makes it read the whole list again (4/0). An event that comes in while the list is being read isn't applied to it: the list is read again once that read ends.
 - When the faces page opens: with the face-events bit, one 4/7 to check the current face; without it, the whole list again, which also shows faces switched or deleted on the band. Nothing is polled.
 - After two unanswered 4/7 requests on one connection it stops sending 4/7 until the next connection.
 
@@ -270,15 +270,15 @@ Free space for faces and apps. Type 2 (System), `Command.4`. Not yet confirmed o
 
 | # | Name | Type | Notes |
 |---|---|---|---|
-| 1 | used | u64 **req** | Bytes in use. proto2 may leave out 0 |
+| 1 | used | u64 **req** | Bytes in use. Required, so a reply without it gives no figure |
 | 2 | total | u64 **req** | Bytes in all |
 
-Free = total − used. Ignore a reply with no total, or with more used than total.
+Free = total − used. Ignore a reply that leaves out either number, or with more used than total.
 
 The band drops a second System request that comes right after another, so send 2/62 on its own, after the setting reads sent at connect.
 
 **What OpenMemeBand does:**
-- Reads it when the faces page opens with the band connected, and again after an install or delete, but only if the band answered before on that connection. Never in a loop. After two unanswered reads, or a reply without field 44, it stops asking until the next connection.
+- Reads it when the faces page opens with the band connected, and again after an install or delete (from the app, or a face removed or added on the band, 4/15), but only if the band answered before on that connection. Never in a loop. After two unanswered reads, or a reply without usable figures, it stops asking until the next connection and drops the figure it had.
 - Shows "X free of Y on the band" under the install buttons. Without an answer the line stays hidden.
 - Before installing a picked file larger than the free space, it shows the same advice as for prepare code 3 (§1.6), with both sizes, and lets the user install anyway: the band's own answer to 4/4 or 20/1 has the last word. Whether the figures really are bytes, and whether they count the space faces and apps can use, is not yet confirmed.
 
@@ -293,7 +293,7 @@ The band drops a second System request that comes right after another, so send 2
 | 1 | list | msg `{1: repeated RpkApp}` | 20/0 reply |
 | 2 | installStart | msg `RpkInstallStart` | 20/1 request |
 | 3 | installReply | msg `{1: i32 status req, 2: u32 sliceLength}` | 20/1 reply. Field 1 is the status (§1.6 codes). Field 2 is a part size, like `FacePrepareReply.4` |
-| 4 | installResult | msg `{1: i32 code req, 2: str package, 3: RpkApp}` | 20/2 after an install. Code 0 = installed, 1 = failed, 2 = the band couldn't verify the app's signature. Not yet confirmed on hardware |
+| 4 | installResult | msg `{1: i32 code req, 2: str package, 3: RpkApp}` | 20/2 after an install. Code 0 = installed, 1 = failed, 2 = the band couldn't verify the app's signature. Field 2 or field 3, not both: a failure names the package in 2, a success gives the installed app in 3 (its field 1 is the package). Not yet confirmed on hardware |
 | 5 | app | msg `RpkRef` | 20/3 uninstall request; 20/6 status request |
 | 6 | launch | msg `{1: RpkRef app, 2: str targetPackage}` | 20/4 |
 | 7 | permissions | msg `{1: repeated {1: RpkRef, 2: repeated i32}}` | App permissions. Not covered here |
@@ -349,7 +349,7 @@ Keep the fingerprint for each package: uninstall, launch and messages need it.
 | 3 | P→B | 22/0 | Upload request with type **64**, the md5 of the `.rpk` and its size (§3) |
 | 4 | B→P | 22/0 | Upload ack |
 | 5 | P→B | channel 2 | Upload parts |
-| 6 | B→P | 20/2 | `Rpk{4: {1: code, 2: package}}`. Wait up to **120 s**. Code 0 = installed, 1 = failed, 2 = signature check failed (the likeliest failure for an app signed by its author). Not yet confirmed on hardware |
+| 6 | B→P | 20/2 | `Rpk{4: {1: code, 2: package}}` on a failure, `Rpk{4: {1: 0, 3: RpkApp}}` on success. Wait up to **120 s**. Code 0 = installed, 1 = failed, 2 = signature check failed (the likeliest failure for an app signed by its author). Not yet confirmed on hardware |
 | 7 | P→B | 20/0 | Refresh the list and check the package is now in it |
 
 **Uninstall**
@@ -411,7 +411,7 @@ Rules for large files:
 | Topic | Rule |
 |---|---|
 | Ack field 3 (u32) | The compression mode the band picked. Ignore it |
-| Chunk size | Ack field 5, including the 4-byte part header. When it is missing, use **4096**. The Band 10's value is not yet confirmed: log it |
+| Chunk size | Ack field 5, including the 4-byte part header. When it is missing, use the part size from the install answer (`FacePrepareReply.4`, `Rpk.3.2`), and only then **4096**. The Band 10's value is not yet confirmed: log it |
 | Request field 4 (u32) | Compression modes the phone supports. Optional; leave it out |
 | Bands without the 22/0 handshake | Send the parts at `FacePrepareReply.4`, or 4096. The Band 10 supports the handshake, so treat a "not supported" answer as an error |
 | Resume (ack field 4 > 0) | Send `data[resume..]`. It is not settled whether the length field in the blob header must then be the full size or the size minus the offset; the CRC covers header + data from the offset. Not yet confirmed on hardware. Start from 0. If the band asks for a resume offset > 0, log it, abort and retry once later |
@@ -486,20 +486,22 @@ General rules:
    - Send 22/0 `{1: {1: 16, 2: md5, 3: size}}`. Wait 8 s for the 22/0 ack.
    - Stop if errno ≠ 0, or if the ack's md5 is present and different.
    - If resume > 0, abort (§3).
-   - Chunk size: the ack's field 5, or 4096 if it's missing.
+   - Chunk size: the ack's field 5; if it's missing, `FacePrepareReply.4` (or for an app, `Rpk.3.2`); if that's missing too, 4096.
 4. **Send the parts.**
    - Build them as in §3.
    - Send them on channel 2 with a small in-flight window.
    - Show progress as acknowledged parts out of the total.
    - Abort if 40 s pass with no transport ACK, if the link drops, or if a 22/1 with control 3 arrives.
 5. **Wait for the result.**
-   - Wait up to **80 s** for 4/5 with `{7: {1: id, 2: code}}`.
-   - Code 2 or 3, with a matching ID, means installed.
-   - Any other code means failed: map it with §1.6, and use "Couldn't install (code n)" for the rest.
+   - Wait up to **80 s** for 4/5 with `{7: {1: id, 2: code}}`. Start listening before the upload, so a result that comes in with the last part isn't missed.
+   - A result naming another face ID isn't this install's: skip it and keep waiting.
+   - Code 2 or 3 means installed.
+   - Any other code means failed: show "Couldn't install (code n)". It is not a §1.6 status.
    - **If no 4/5 arrives in time**, don't fail yet: do step 6 and judge by the list.
 6. **Make it current.**
    - Unless the code was 3, send 4/1 `{2: id}` and wait 8 s.
    - Then send 4/0 and check the ID is there (and current). That check is the final success or failure.
+   - With no 4/5 and no list, the install is unconfirmed: say so rather than report success.
 
 **RPK: list**
 1. Send 20/0 with an empty body. Wait 8 s for 20/0.
@@ -515,10 +517,11 @@ General rules:
 3. **Handshake.** As for faces, with type **64**.
 4. **Send the parts.** As for faces.
 5. **Wait for the result.**
-   - Wait up to **120 s** for 20/2, then send 20/0.
+   - Wait up to **120 s** for 20/2, then send 20/0. Start listening before the upload, so a result that comes in with the last part isn't missed.
+   - The package is `Rpk.4.2` on a failure and `Rpk.4.3.1` (the installed app's entry) on success. A result naming another package isn't this install's: skip it and keep waiting.
    - Read `Rpk.4.1`: 1 means failed, 2 means the band rejected the signature. Show that, unless the list plainly shows the new version (the code is not yet confirmed on hardware).
    - Success means the package is in the list, with the new `versionCode` if it had one.
-   - If no 20/2 arrives, still send 20/0 and judge by the list.
+   - If no 20/2 arrives, still send 20/0 and judge by the list: only the new version counts. With no 20/2 and no list, the install is unconfirmed.
 
 **RPK: uninstall**
 1. Only if the package is in the list and `canRemove` is not false.

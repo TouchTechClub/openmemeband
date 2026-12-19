@@ -18,13 +18,14 @@ public object BandStorage {
     public fun request(): ByteArray = ProtoWriter().uint(1, Alerts.TYPE_SYSTEM).uint(2, SUB_GET).toByteArray()
 
     /**
-     * System.44 `{1: used u64, 2: total u64}`, or null when the reply has none or it makes no
-     * sense (no total, or more used than there is).
+     * System.44 `{1: used u64, 2: total u64}`, or null when the reply has none, leaves either
+     * number out (both are required, so a missing one is unknown, not 0), or makes no sense (more
+     * used than there is).
      */
     internal fun parse(system: ProtoMessage?): StorageSpace? {
         val s = system?.message(F_STORAGE) ?: return null
         val total = s.uint(2) ?: return null
-        val used = s.uint(1) ?: 0L
+        val used = s.uint(1) ?: return null
         if (total <= 0 || used < 0 || used > total) return null
         return StorageSpace(used, total)
     }

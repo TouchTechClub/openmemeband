@@ -50,8 +50,8 @@
     <string name="setup_connected_title">Ready to go</string>
     <string name="setup_connected_battery">Battery %1$d%%</string>
     <string name="setup_connected_key">Key ending in %1$s</string>
-    <string name="setup_connected_note_community">&lt;b>Community-tested device.&lt;/b> You can send a device report from Settings anytime to help expand support.</string>
-    <string name="setup_connected_note_unknown">&lt;b>Untested device.&lt;/b> You can send a device report from Settings anytime to help expand support.</string>
+    <string name="setup_connected_note_community">&lt;b>Community-tested device.&lt;/b> To help expand support, open an issue on GitHub and attach logs from Settings → Diagnostics &amp;amp; developer → Share logs.</string>
+    <string name="setup_connected_note_unknown">&lt;b>Untested device.&lt;/b> To help expand support, open an issue on GitHub and attach logs from Settings → Diagnostics &amp;amp; developer → Share logs.</string>
     <string name="setup_connected_caption">Reconnects automatically from now on.</string>
     <string name="setup_idle_pill">Not connected</string>
 

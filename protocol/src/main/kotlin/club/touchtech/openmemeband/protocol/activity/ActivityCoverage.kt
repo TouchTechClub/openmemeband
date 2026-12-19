@@ -1,9 +1,8 @@
 package club.touchtech.openmemeband.protocol.activity
 
 /**
- * Which activity files the parsers read, so a file they don't can be named in the log and in a
- * device report instead of going unnoticed. It only asks each parser what it supports; it never
- * widens what they accept.
+ * Which activity files the parsers read, so a file they don't can be named in the log instead of
+ * going unnoticed. It only asks each parser what it supports; it never widens what they accept.
  */
 public object ActivityCoverage {
     /**
@@ -16,7 +15,7 @@ public object ActivityCoverage {
             ActivityKind.DAILY_DETAILS -> DailyDetailsParser.supports(v)
             ActivityKind.DAILY_SUMMARY -> DailySummaryParser.supports(v)
             ActivityKind.MANUAL_SAMPLES -> ManualSamplesParser.supports(v)
-            ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES -> SleepParsers.supports(id.subtype, v)
+            ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES, ActivityKind.SLEEP_NAP -> SleepParsers.supports(id.subtype, v)
             ActivityKind.WORKOUT_SUMMARY -> WorkoutParsers.supportsSummary(id.subtype, v)
             ActivityKind.WORKOUT_DETAILS -> WorkoutParsers.supportsDetails(id.subtype, v)
             ActivityKind.WORKOUT_GPS -> WorkoutParsers.supportsGps(v)
@@ -25,6 +24,13 @@ public object ActivityCoverage {
         return if (parsed) null else label(id)
     }
 
-    /** "sleep details (type 0, subtype 8, v6)": what a device report needs to tell file kinds apart. */
+    /**
+     * Whether [id] is a sleep file (night, nap or all-day) the parsers read: a stored one that an
+     * earlier build couldn't read is worth parsing again.
+     */
+    public fun readableSleep(id: ActivityFileId): Boolean =
+        id.kind in setOf(ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES, ActivityKind.SLEEP_NAP) && notParsedYet(id) == null
+
+    /** "sleep details (type 0, subtype 8, v6)": enough to tell file kinds apart in the log. */
     public fun label(id: ActivityFileId): String = "${id.kind.label} (type ${id.type}, subtype ${id.subtype}, v${id.version})"
 }

@@ -58,9 +58,13 @@ class FaceSyncStorageTest {
         val removed = faceCommand(15, ProtoWriter().message(17, ProtoWriter().uint(1, 1).string(2, "365001234").string(3, "1")))
         assertEquals(Incoming.FaceChanged(FaceEvent(FaceEvent.REMOVED, "365001234", "1")), Incoming.parse(4, 15, removed))
 
-        // proto2 leaves out type 0; an empty next id is no next id.
+        // A type left out is 0, switched; an empty next id is no next id.
         val bare = faceCommand(15, ProtoWriter().message(17, ProtoWriter().string(2, "7").string(3, "")))
-        assertEquals(Incoming.FaceChanged(FaceEvent(-1, "7")), Incoming.parse(4, 15, bare))
+        assertEquals(Incoming.FaceChanged(FaceEvent(FaceEvent.SWITCHED, "7")), Incoming.parse(4, 15, bare))
+
+        // An unknown type is kept as it is.
+        val other = faceCommand(15, ProtoWriter().message(17, ProtoWriter().uint(1, 9).string(2, "7")))
+        assertEquals(Incoming.FaceChanged(FaceEvent(9, "7")), Incoming.parse(4, 15, other))
 
         val changed = faceCommand(15, ProtoWriter().message(17, ProtoWriter().uint(1, 2).string(2, "7")))
         assertEquals(FaceEvent.CHANGED, (Incoming.parse(4, 15, changed) as Incoming.FaceChanged).event.type)
@@ -73,10 +77,12 @@ class FaceSyncStorageTest {
 
     @Test
     fun `the face events bit is in the second word`() {
-        assertTrue(BandCapabilities(0, v2 = 0x400000).faceEvents)
-        assertTrue(BandCapabilities(0, v2 = 0x4001ff).faceEvents)
-        assertFalse(BandCapabilities(0x400000, v2 = 0).faceEvents)
-        assertFalse(BandCapabilities(0xf7efff3fL).faceEvents)
+        assertEquals(true, BandCapabilities(0, v2 = 0x400000).faceEvents)
+        assertEquals(true, BandCapabilities(0, v2 = 0x4001ff).faceEvents)
+        assertEquals(false, BandCapabilities(0x400000, v2 = 0).faceEvents)
+        assertNull(BandCapabilities(0xf7efff3fL).faceEvents)
+        // The second word counts even when the band left the first one out.
+        assertEquals(true, BandCapabilities(null, v2 = 0x400000).faceEvents)
     }
 
     @Test
@@ -101,9 +107,15 @@ class FaceSyncStorageTest {
 
     @Test
     fun `storage reply with nothing in use`() {
-        // proto2 leaves out a 0.
-        val got = Incoming.parse(2, 62, storageReply(ProtoWriter().uint(2, 1000))) as Incoming.Storage
+        val got = Incoming.parse(2, 62, storageReply(ProtoWriter().uint(1, 0).uint(2, 1000))) as Incoming.Storage
         assertEquals(StorageSpace(0, 1000), got.space)
+        assertEquals(1000, got.space!!.free)
+    }
+
+    @Test
+    fun `a storage reply without the used figure has no space`() {
+        // Both figures are required: a missing one is unknown, so it can't say everything is free.
+        assertEquals(Incoming.Storage(null, null), Incoming.parse(2, 62, storageReply(ProtoWriter().uint(2, 1000))))
     }
 
     @Test

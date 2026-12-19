@@ -70,6 +70,9 @@ class BandSettingsSync(
     /** The reads sent after login are done (false again once disconnected). */
     private val connectReadsDone = MutableStateFlow(false)
 
+    /** The reads sent after login, while they're going; they stop with the connection. */
+    @Volatile private var connectReads: Job? = null
+
     /**
      * Settings to hide: not answered this session, and either refused (now or in an earlier
      * session) or silent now without ever having answered. A setting the band answered before
@@ -93,8 +96,10 @@ class BandSettingsSync(
      * [ASK_FIRST] settings are left out until this band has answered them once.
      */
     fun refreshAll(then: () -> Unit = {}) {
-        scope.launch {
+        connectReads?.cancel()
+        connectReads = scope.launch {
             SettingKind.entries.filter { it !in ASK_FIRST || answeredBefore(it) }.forEach {
+                if (!connection.isReady) return@launch
                 refresh(it)
                 delay(READ_SPACING_MS)
             }
@@ -201,6 +206,8 @@ class BandSettingsSync(
     }
 
     fun onDisconnected() {
+        connectReads?.cancel()
+        connectReads = null
         waiting.values.forEach { it.cancel() }
         waiting.clear()
         connectReadsDone.value = false

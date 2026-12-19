@@ -1,5 +1,7 @@
 package club.touchtech.openmemeband.protocol.devices
 
+import club.touchtech.openmemeband.protocol.features.SettingKind
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -33,5 +35,20 @@ class BandLanguageTest {
         val legacy = DeviceRegistry.REDMI_WATCH_4.legacyLanguageCodes
         assertEquals("in_id", BandLanguage.code("id", "ID", legacy))
         assertEquals("he_il", BandLanguage.code("he", "IL", DeviceRegistry.SMART_BAND_10.legacyLanguageCodes))
+    }
+
+    @Test
+    fun `codes and feature keys don't change with the phone's locale`() {
+        // Turkish lowercases a plain I to a dotless one in locale-aware conversions.
+        val old = Locale.getDefault()
+        Locale.setDefault(Locale.forLanguageTag("tr-TR"))
+        try {
+            assertEquals("tr_it", BandLanguage.code("tr", "IT", legacyCodes = false))
+            assertEquals("en_in", BandLanguage.code("EN", "IN", legacyCodes = false))
+            assertEquals("setting_vitality_reminder", FeatureKeys.setting(SettingKind.VITALITY_REMINDER))
+            assertEquals("setting_screen_on_notifications", FeatureKeys.setting(SettingKind.SCREEN_ON_NOTIFICATIONS))
+        } finally {
+            Locale.setDefault(old)
+        }
     }
 }
