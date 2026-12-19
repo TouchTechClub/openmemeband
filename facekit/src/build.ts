@@ -1,7 +1,7 @@
 // `facekit build`: HTML project → one face file per target + previews decoded from it + report.json
 // (docs/community-store.md §2).
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { Browser } from 'playwright-core'
 import { LUA_APP_ID, packFace, packMultiStyle, type FaceDefinition, type FaceElement, type PackedFile, type StyleInput } from './format/pack.ts'
@@ -259,7 +259,19 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     formatVersion: 2, id: null, name: null, version: null, styles: [], hasAod: false, size: 0, sha256: null, files: [], warnings: [], errors: [], targets: [],
   }
   const results: TargetResult[] = []
+  // A build deletes and writes files in the output folder and its target folders, so none of them may lead somewhere
+  // else by way of a link: the default dist/ stays inside the project, and each target folder inside the output
+  // folder. An output folder the caller picks may be anywhere. With nowhere safe to write a report, a bad output
+  // folder throws.
+  if (options.out === undefined && await leadsOutside(outDir, path.resolve(dir))) {
+    throw new Error(`${path.basename(outDir)} is a link to somewhere outside the project folder, and a build deletes and writes files in it; remove the link, or pick an output folder (--out)`)
+  }
   await mkdir(outDir, { recursive: true })
+  const known = TARGETS.find((t) => t.id === options.target)
+  const linked: string[] = []
+  for (const t of options.target !== undefined ? (known ? [known] : []) : TARGETS) {
+    if (await leadsOutside(path.join(outDir, t.id), outDir)) linked.push(t.id)
+  }
   // Outputs of builds from before targets (the face file sat in the output folder itself) would only mislead, and so
   // would the last build's report if this one stopped before writing its own.
   for (const f of [...OUTPUT_FILES, 'report.json']) await rm(path.join(outDir, f), { force: true })
@@ -291,6 +303,11 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     }
   }
 
+  if (linked.length) {
+    for (const id of linked) report.errors.push(`${path.join(outDir, id)} is a link to somewhere outside the output folder, and a build deletes and writes files in it; remove the link`)
+    return finish()
+  }
+
   try {
     return await buildInto(dir, outDir, options, log, report, results, addShared, finish)
   } catch (error) {
@@ -307,6 +324,25 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     addShared('errors', [message])
     return finish()
   }
+}
+
+/**
+ * Whether `p` leads somewhere outside the folder `root` by way of a link (a broken link counts). A path that doesn't
+ * exist yet doesn't: the build makes it a real folder.
+ */
+async function leadsOutside(p: string, root: string): Promise<boolean> {
+  try {
+    await lstat(p)
+  } catch {
+    return false
+  }
+  let real: string
+  try {
+    real = await realpath(p)
+  } catch {
+    return true
+  }
+  return !real.startsWith((await realpath(root)) + path.sep)
 }
 
 async function buildInto(

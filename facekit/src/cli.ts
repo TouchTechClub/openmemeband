@@ -137,7 +137,10 @@ program.command('preview')
       // A project's build has printed these already.
       if (!project) for (const w of new Set(warnings)) console.log(`warning: ${w}`)
     }
-    await writeFile(outFile, await previewHtml(shown))
+    const html = await previewHtml(shown)
+    // In the output folder, replace a link rather than write through it, as the build does with its own files.
+    if (project && opts.out === undefined) await rm(outFile, { force: true })
+    await writeFile(outFile, html)
     console.log(`Preview: ${path.resolve(outFile)}`)
   })
 
