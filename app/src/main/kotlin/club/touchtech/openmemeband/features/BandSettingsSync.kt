@@ -68,7 +68,14 @@ class BandSettingsSync(
     /** Settings that went unanswered this session (shown with "Try again" when the band answered them before). */
     val noAnswer: StateFlow<Set<SettingKind>> = silent.asStateFlow()
 
-    /** Reads still waiting for an answer, each with its give-up timer. */
+    /**
+     * What the band itself last reported for each setting this connection. [values] can run ahead
+     * of it while a write waits to be confirmed; a write the band refuses, or one it never confirms,
+     * goes back to this. Guarded by [lock].
+     */
+    private val confirmed = HashMap<SettingKind, ByteArray>()
+
+    /** Reads (and writes) still waiting for an answer, each with its give-up timer. */
     private val waiting = ConcurrentHashMap<SettingKind, Job>()
 
     /** The reads sent after login are done (false again once disconnected). */
@@ -239,10 +246,8 @@ class BandSettingsSync(
         }
         val label = "read ${kind.name.lowercase()}" + if (attempt > 1) " (retry)" else ""
         if (!connection.send(DeviceSettings.request(kind), label, to = link.owner)) return
-        synchronized(lock) {
-            if (kind in _values.value) return // a re-read after a write; the old value stays on screen meanwhile
-            arm(kind, attempt, probing, link)
-        }
+        // A re-read after a write keeps the value on screen meanwhile; its timer undoes a write the band doesn't confirm.
+        synchronized(lock) { arm(kind, attempt, probing, link) }
     }
 
     /**
@@ -256,7 +261,7 @@ class BandSettingsSync(
             val again = synchronized(lock) {
                 // Answered, replaced by a newer read, or the connection ended meanwhile.
                 if (!waiting.remove(kind, coroutineContext.job) || !live(link)) return@launch
-                if (kind in _values.value) return@launch
+                if (kind in _values.value) return@launch rollBack(kind, "no answer to the read-back")
                 if (attempt < MAX_ATTEMPTS) return@synchronized true
                 LogBook.i("No answer for ${kind.name.lowercase()} after $attempt tries")
                 silent.update { it + kind }
@@ -277,18 +282,35 @@ class BandSettingsSync(
         connectReads = null
         waiting.values.forEach { it.cancel() }
         waiting.clear()
+        confirmed.clear()
         connectReadsDone.value = false
         _values.value = emptyMap()
         refused.value = emptySet()
         silent.value = emptySet()
     }
 
-    /** Writes [raw] (the band's bytes with changes patched in) and shows it right away. */
+    /**
+     * Writes [raw] (the band's bytes with changes patched in) and shows it right away. Until the
+     * band confirms it (its read-back), a refusal or no answer puts back what it last reported.
+     */
     fun write(kind: SettingKind, raw: ByteArray): Boolean {
         val link = link() ?: return false
         if (!connection.send(DeviceSettings.write(kind, raw), "write ${kind.name.lowercase()}", to = link.owner)) return false
-        synchronized(lock) { if (live(link)) _values.update { it + (kind to raw) } }
+        synchronized(lock) {
+            if (!live(link)) return@synchronized
+            _values.update { it + (kind to raw) }
+            arm(kind, MAX_ATTEMPTS, probing = false, link)
+        }
         return true
+    }
+
+    /** Puts back what the band last reported for [kind], or nothing if it never did. Call holding [lock]. */
+    private fun rollBack(kind: SettingKind, why: String) {
+        val shown = _values.value[kind] ?: return
+        val last = confirmed[kind]
+        if (last != null && last.contentEquals(shown)) return
+        LogBook.i("Band didn't confirm ${kind.name.lowercase()} ($why); showing what it last reported")
+        _values.update { if (last == null) it - kind else it + (kind to last) }
     }
 
     /**
@@ -323,6 +345,7 @@ class BandSettingsSync(
                 waiting.remove(event.kind)?.cancel()
                 if (!readable(event.kind, event.raw)) return LogBook.w("Band sent an unreadable ${event.kind.name.lowercase()} setting")
                 if (event.kind in ASK_FIRST && !answeredBefore(event.kind)) LogBook.i("Band answered ${event.kind.name.lowercase()} for the first time")
+                confirmed[event.kind] = event.raw
                 _values.update { it + (event.kind to event.raw) }
                 refused.update { it - event.kind }
                 silent.update { it - event.kind }
@@ -331,7 +354,10 @@ class BandSettingsSync(
             is Incoming.Ack -> {
                 val get = SettingKind.forSet(event.type, event.subtype)
                 if (get != null) {
-                    if (event.status != null && event.status != 0) LogBook.w("Band refused ${get.name.lowercase()} (status ${event.status})")
+                    if (event.status != null && event.status != 0) {
+                        LogBook.w("Band refused ${get.name.lowercase()} (status ${event.status})")
+                        rollBack(get, "write refused")
+                    }
                     // Read back what the band actually kept.
                     refresh(get, link)
                     return
@@ -340,14 +366,21 @@ class BandSettingsSync(
                     if (event.status == 1) {
                         if (kind in ASK_FIRST) LogBook.i("Band refused ${kind.name.lowercase()}")
                         waiting.remove(kind)?.cancel()
+                        // Not supported after all: what was on screen (read earlier, or just written) goes too.
+                        confirmed.remove(kind)
+                        _values.update { it - kind }
                         refused.update { it + kind }
                         support.record(BandSupport.setting(kind), offered = false, from)
+                    } else if (event.status != null && event.status != 0) {
+                        rollBack(kind, "read answered with status ${event.status}")
                     }
                 }
             }
             // Changed on the band (2/42). Only kept once the band has answered the read: the push alone doesn't show the setting.
             is Incoming.WearingMode -> if (SettingKind.WEAR_MODE in _values.value) {
-                _values.update { it + (SettingKind.WEAR_MODE to WearMode(event.mode).toRaw()) }
+                val raw = WearMode(event.mode).toRaw()
+                confirmed[SettingKind.WEAR_MODE] = raw
+                _values.update { it + (SettingKind.WEAR_MODE to raw) }
             }
             else -> Unit
         }
