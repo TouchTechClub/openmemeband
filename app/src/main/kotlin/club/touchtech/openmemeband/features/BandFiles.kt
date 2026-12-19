@@ -24,6 +24,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,7 +76,9 @@ class BandFiles(
     val previews = FacePreviews(context, scope)
 
     private val replies = MutableSharedFlow<Incoming>(extraBufferCapacity = 32)
-    private var running: Job? = null
+
+    /** The face or app job under way; started from the UI, cancelled on disconnect from another thread. */
+    @Volatile private var running: Job? = null
 
     /** Parent of this connection's jobs and face reads, so they end with it and never reach the next band. */
     @Volatile private var session = SupervisorJob(scope.coroutineContext[Job])
@@ -384,7 +387,7 @@ class BandFiles(
             LogBook.i("Face file had a placeholder ID; gave it a new ${id.length}-digit one")
         }
 
-        _job.value = FileJob.Working("Asking the band")
+        working("Asking the band")
         val prep = request(Watchfaces.prepare(id, data.size), "watch face install request", SHORT_MS) { it as? Incoming.FacePrepared }
             ?: throw Stop("The band didn't answer")
         LogBook.i("Band answered the face install request: status ${prep.status}, can replace ${prep.canReplace}, part size ${prep.partSize ?: "not given"}")
@@ -418,7 +421,7 @@ class BandFiles(
         val app = BandFilesFormat.app(data) ?: throw Stop("This isn't a band app (.rpk) file")
         LogBook.i("App file: ${data.size} bytes, version code ${app.versionCode}")
 
-        _job.value = FileJob.Working("Asking the band")
+        working("Asking the band")
         val prep = request(QuickApps.prepare(app.packageName, app.versionCode, data.size), "band app install request", SHORT_MS) { it as? Incoming.AppPrepared }
             ?: throw Stop("The band didn't answer")
         LogBook.i("Band answered the app install request: status ${prep.status}, part size ${prep.partSize ?: "not given"}")
@@ -467,7 +470,7 @@ class BandFiles(
         }
         _job.value = FileJob.Working(first)
         running = scope.launch(session) {
-            _job.value = try {
+            val result = try {
                 FileJob.Done(block())
             } catch (e: Stop) {
                 FileJob.Failed(e.message ?: "Failed")
@@ -479,9 +482,21 @@ class BandFiles(
             } finally {
                 awaitingUploadAnswer = false
             }
+            show(currentCoroutineContext()[Job], result)
             (_job.value as? FileJob.Failed)?.let { LogBook.w("Face/app job: ${it.message}") }
         }
     }
+
+    /** A step of the job under way, unless it has already ended (a disconnect fails and cancels it). */
+    private suspend fun working(step: String, progress: Float? = null) =
+        show(currentCoroutineContext()[Job], FileJob.Working(step, progress))
+
+    /**
+     * Shows [state] for the job [owner], in one atomic step: only while that job is still running and
+     * the screen still shows it working, so a late update can't replace the disconnect's failure.
+     */
+    private fun show(owner: Job?, state: FileJob) =
+        _job.update { if (it is FileJob.Working && owner?.isActive != false) state else it }
 
     private suspend fun read(uri: Uri): ByteArray = withContext(Dispatchers.IO) {
         context.contentResolver.openInputStream(uri)?.use { input ->
@@ -539,7 +554,7 @@ class BandFiles(
             val answer = async(start = CoroutineStart.UNDISPATCHED) { replies.mapNotNull(pick).first() }
             try {
                 upload(type, data, what, preparedPart)
-                _job.value = FileJob.Working("Installing on the band", 0.99f)
+                working("Installing on the band", 0.99f)
                 withTimeoutOrNull(timeoutMs) { answer.await() }
             } finally {
                 answer.cancel()
@@ -574,7 +589,7 @@ class BandFiles(
             delay(200)
             waited += 200
         }
-        _job.value = FileJob.Working("Starting the upload")
+        working("Starting the upload")
         bandCancelled = false
         awaitingUploadAnswer = true
         val md5 = DataUpload.md5(data)
@@ -589,12 +604,15 @@ class BandFiles(
         if (ack.chunkSize == null) LogBook.i("Upload part size: $partSize (the ack gave none; the install answer gave ${preparedPart ?: "none"})")
         val parts = DataUpload.parts(type, data, 0, partSize)
         val done = CompletableDeferred<String?>()
-        _job.value = FileJob.Working("Sending", 0f)
+        val job = currentCoroutineContext()[Job]
+        working("Sending", 0f)
         val started = connection.sendBulkPaced(
             parts,
             what,
             cancelled = { bandCancelled },
-            onProgress = { sent, total -> _job.value = FileJob.Working("Sending", sent.toFloat() / total * 0.98f) },
+            // A disconnect cancels the job: the parts left aren't sent and its result stays.
+            active = { job?.isActive != false },
+            onProgress = { sent, total -> show(job, FileJob.Working("Sending", sent.toFloat() / total * 0.98f)) },
             onDone = { done.complete(it) },
         )
         if (!started) throw Stop("Not connected")
