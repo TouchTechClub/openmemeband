@@ -1,9 +1,12 @@
 package club.touchtech.openmemeband
 
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.CommunityStore
+import club.touchtech.openmemeband.protocol.features.FaceStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,32 +55,33 @@ object SharedToApp {
     /**
      * A store page: the App Link `https://store.omb.touchtech.club<path>`, or the fallback deep
      * link `openmemeband://store<path>` that the website uses when the App Link doesn't open us
-     * (dev and debug builds aren't verified for it). Only `/`, `/faces/…` and `/u/…` open the
-     * store; any other link to us is taken and ignored, so it can't fall through to a face file.
+     * (dev and debug builds aren't verified for it). Only the pages [FaceStore.storePage] accepts
+     * open the store; any other link to us is taken and ignored, so it can't fall through to a face file.
      */
     private fun takeStoreLink(intent: Intent?): Boolean {
         val uri = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data ?: return false
         val ours = (uri.scheme == "https" && uri.host == CommunityStore.HOST) || uri.scheme == DEEP_LINK_SCHEME
         if (!ours) return false
-        val path = uri.encodedPath.orEmpty().ifEmpty { "/" }
-        val fromStore = uri.scheme == "https" || uri.host == DEEP_LINK_HOST
-        if (fromStore && isStorePath(path)) _storeLink.value = path + uri.encodedQuery?.let { "?$it" }.orEmpty()
+        FaceStore.storePage(uri.toString(), CommunityStore.HOST)?.let { _storeLink.value = it }
         return true
     }
 
     private const val DEEP_LINK_SCHEME = "openmemeband"
-    private const val DEEP_LINK_HOST = "store"
 
-    private fun isStorePath(path: String): Boolean =
-        ".." !in path && (path == "/" || path.startsWith("/faces/") || path.startsWith("/u/"))
-
-    /** A .face/.bin opened with, or shared to, "Install on band" (any binary file; Faces & apps checks it). */
+    /**
+     * A .face/.bin opened with, or shared to, "Install on band" (any binary file; Faces & apps
+     * checks it). Only another app's content: never a file path, nor one of this app's own files.
+     */
     private fun takeFaceFile(intent: Intent?): Boolean {
         val uri = when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data
             Intent.ACTION_SEND -> if (intent.type == FACE_MIME) stream(intent) else null
             else -> null
         } ?: return false
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT || uri.authority.orEmpty().let { it == BuildConfig.APPLICATION_ID || it.startsWith(BuildConfig.APPLICATION_ID + ".") }) {
+            LogBook.w("Ignored a file opened from another app: not content another app shares")
+            return true
+        }
         _faceFile.value = uri
         return true
     }

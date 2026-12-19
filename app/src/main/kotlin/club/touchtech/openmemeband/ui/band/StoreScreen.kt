@@ -7,10 +7,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.view.ContextThemeWrapper
-import android.webkit.JavascriptInterface
+import android.view.ViewGroup
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -36,6 +35,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -98,9 +98,11 @@ private fun StorePage(path: String, vm: StoreViewModel) {
     val bridge = remember { StoreBridge(context, vm, dark) }
     // The first WebView in a process can take a moment to start, so the bar and the loading state
     // draw first and the WebView comes a frame later. It's made once: a theme change is sent to the
-    // page instead, so you keep your place in the store.
+    // page instead, so you keep your place in the store. Only if its page process goes away is a
+    // new one made, on Retry.
     var web by remember { mutableStateOf<WebView?>(null) }
-    LaunchedEffect(Unit) {
+    var made by remember { mutableIntStateOf(0) }
+    LaunchedEffect(made) {
         withFrameNanos { }
         web = storeWebView(
             context, dark, bridge,
@@ -110,13 +112,23 @@ private fun StorePage(path: String, vm: StoreViewModel) {
             },
             onLoading = { loading = it },
             onFailed = { failed = true },
+            onGone = {
+                web = null
+                loading = false
+                failed = true
+            },
         ).apply {
             setBackgroundColor(surface)
             loadUrl(url)
         }
     }
     val page = web
-    DisposableEffect(page) { onDispose { page?.destroy() } }
+    DisposableEffect(page) {
+        onDispose {
+            bridge.detach()
+            page?.let(::release)
+        }
+    }
     LaunchedEffect(page, dark) {
         page?.setBackgroundColor(surface)
         bridge.setDark(dark)
@@ -128,7 +140,7 @@ private fun StorePage(path: String, vm: StoreViewModel) {
     val retry = {
         failed = false
         loading = true
-        page?.reload()
+        if (page != null) page.reload() else made++
         Unit
     }
 
@@ -179,6 +191,7 @@ private fun storeWebView(
     onPage: (WebView, String) -> Unit,
     onLoading: (Boolean) -> Unit,
     onFailed: () -> Unit,
+    onGone: () -> Unit,
 ): WebView {
     // The page's prefers-color-scheme follows the theme's isLightTheme; later changes go to the page as `theme` events.
     val themed = ContextThemeWrapper(context, if (dark) android.R.style.Theme_DeviceDefault else android.R.style.Theme_DeviceDefault_Light)
@@ -186,6 +199,7 @@ private fun storeWebView(
     web.settings.javaScriptEnabled = true
     web.settings.domStorageEnabled = true
     web.settings.allowFileAccess = false
+    web.settings.allowContentAccess = false
     // So the page knows it's in the app even when this WebView can't give it OmbApp.
     web.settings.userAgentString = web.settings.userAgentString + " OpenMemeBand/" + BuildConfig.VERSION_NAME
     if (Build.VERSION.SDK_INT >= 33) web.settings.isAlgorithmicDarkeningAllowed = false
@@ -221,8 +235,27 @@ private fun storeWebView(
                 onFailed()
             }
         }
+
+        // The page's process crashed or was stopped for memory: this WebView can't be used again.
+        // Handling it keeps the app running; the screen drops the WebView and offers Retry.
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            LogBook.w("Store: the page's process ${if (detail.didCrash()) "crashed" else "was stopped"}")
+            onGone()
+            return true
+        }
     }
     return web
+}
+
+/** Takes the store WebView apart: no bridge, out of its parent, then destroyed. */
+@SuppressLint("RequiresFeature")
+private fun release(web: WebView) {
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+        runCatching { WebViewCompat.removeWebMessageListener(web, "OmbApp") }
+    }
+    (web.parent as? ViewGroup)?.removeView(web)
+    web.stopLoading()
+    web.destroy()
 }
 
 /**
@@ -237,7 +270,8 @@ private class StoreBridge(private val context: Context, private val vm: StoreVie
 
     @SuppressLint("RequiresFeature")
     override fun onPostMessage(view: WebView, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy) {
-        if (!isMainFrame || !isStore(sourceOrigin)) return
+        // Only text: reading data from a binary message throws.
+        if (!isMainFrame || !isStore(sourceOrigin) || message.type != WebMessageCompat.TYPE_STRING) return
         page = replyProxy
         val request = message.data?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return
         val params = request.optJSONObject("params")
@@ -267,6 +301,11 @@ private class StoreBridge(private val context: Context, private val vm: StoreVie
         JSONObject().put("target", target ?: JSONObject.NULL).put("device", device ?: JSONObject.NULL)
     }
 
+    /** The page is gone: no more events. */
+    fun detach() {
+        page = null
+    }
+
     fun setDark(dark: Boolean) {
         if (dark == this.dark) return
         this.dark = dark
@@ -281,7 +320,7 @@ private class StoreBridge(private val context: Context, private val vm: StoreVie
     private fun theme(): String = if (dark) "dark" else "light"
 }
 
-private fun isStore(uri: Uri): Boolean = uri.scheme == "https" && uri.host == CommunityStore.HOST
+private fun isStore(uri: Uri): Boolean = uri.scheme == "https" && uri.host == CommunityStore.HOST && (uri.port == -1 || uri.port == 443)
 
 private fun openExternal(context: Context, uri: Uri) {
     if (uri.scheme != "https" && uri.scheme != "http") return

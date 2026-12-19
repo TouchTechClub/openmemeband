@@ -1,6 +1,8 @@
 package club.touchtech.openmemeband.protocol.features
 
 import club.touchtech.openmemeband.protocol.mifitness.Json
+import java.net.URI
+import java.net.URLDecoder
 
 /** A face the store page asks the app to install through `OmbApp.install`. */
 public data class StoreInstall(
@@ -59,6 +61,43 @@ public object FaceStore {
             },
         )
     }
+
+    /**
+     * The store page [link] opens, as a path with its query (`/faces/glacier?tab=new`), or null when
+     * it isn't one. [link] is `https://[host]<path>` on the default port, or the fallback deep link
+     * `openmemeband://store<path>`. Only `/`, `/faces/…` and `/u/…` are store pages. The path is
+     * checked as the WebView will read it, after percent-decoding: a `.` or `..` segment, an empty
+     * one, an encoded slash or backslash, or a control character makes it no page at all.
+     */
+    public fun storePage(link: String, host: String): String? {
+        val uri = runCatching { URI(link.trim()) }.getOrNull() ?: return null
+        val ours = when (uri.scheme?.lowercase()) {
+            "https" -> uri.host.equals(host, ignoreCase = true) && (uri.port == -1 || uri.port == 443)
+            DEEP_LINK_SCHEME -> uri.host.equals(DEEP_LINK_HOST, ignoreCase = true) && uri.port == -1
+            else -> false
+        }
+        if (!ours || uri.rawUserInfo != null) return null
+        val raw = uri.rawPath.orEmpty().ifEmpty { "/" }
+        if (!isStorePath(raw)) return null
+        return raw + uri.rawQuery?.let { "?$it" }.orEmpty()
+    }
+
+    /** Whether the raw (still percent-encoded) [path] is a store page; see [storePage]. */
+    private fun isStorePath(path: String): Boolean {
+        if (!path.startsWith("/") || ENCODED_SEPARATOR.containsMatchIn(path)) return false
+        val decoded = runCatching { URLDecoder.decode(path.replace("+", "%2B"), "UTF-8") }.getOrNull() ?: return false
+        if (decoded.any { it < ' ' || it == '\u007F' || it == '\\' }) return false
+        if (decoded == "/") return true
+        val segments = decoded.removePrefix("/").split('/')
+        // A trailing slash is fine; an empty segment anywhere else isn't.
+        val inner = if (segments.last().isEmpty()) segments.dropLast(1) else segments
+        if (inner.any { it.isEmpty() || it == "." || it == ".." }) return false
+        return decoded.startsWith("/faces/") || decoded.startsWith("/u/")
+    }
+
+    private const val DEEP_LINK_SCHEME = "openmemeband"
+    private const val DEEP_LINK_HOST = "store"
+    private val ENCODED_SEPARATOR = Regex("%(2[fF]|5[cC])")
 
     /** Of [olderIds] (a face's older versions), those on [band] that can go once the new version is current. */
     public fun oldVersionsToRemove(olderIds: Collection<String>, band: List<WatchFace>): List<String> =
