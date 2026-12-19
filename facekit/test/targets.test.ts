@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { fitLayers, partsOffScreen } from '../src/compile/fit.ts'
 import type { Layer } from '../src/compile/html.ts'
-import { decodeImageBlock, encodeRgbaBlock, type RgbaImage } from '../src/format/image.ts'
+import { decodeImageBlock, encodeRgbaBlock, encodeRgbaList, type RgbaImage } from '../src/format/image.ts'
 import { packMultiStyle, type FaceDefinition, type StyleInput } from '../src/format/pack.ts'
 import { inspectFace } from '../src/format/binary.ts'
 import { decodeFaceFile } from '../src/render/decode.ts'
@@ -153,6 +153,24 @@ describe('palette-only images', () => {
     const back = decodeImageBlock(only.block, 0)
     expect([back.width, back.height]).toEqual([64, 64])
     expect(alpha(back, 10, 10)).toBe(255)
+  })
+
+  it('compresses every palette image, as those devices\' own faces do, even when raw would be smaller', () => {
+    // Noise in 256 colours (mulberry32): raw palette pixels are smaller than RLE.
+    let seed = 7
+    const random = () => {
+      seed = (seed + 0x6d2b79f5) | 0
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+      return (t ^ (t >>> 14)) >>> 0
+    }
+    const palette = Array.from({ length: 256 }, () => [random() & 255, random() & 255, random() & 255, 255])
+    const img: RgbaImage = { rgba: new Uint8Array(64 * 64 * 4), width: 64, height: 64 }
+    for (let i = 0; i < 64 * 64; i++) img.rgba.set(palette[random() & 255]!, i * 4)
+    expect(encodeRgbaBlock(img, true).compressed).toBe(false)
+    expect(encodeRgbaBlock(img, true, false, { paletteOnly: true })).toMatchObject({ sign: 0x10, compressed: true })
+    expect(encodeRgbaList([img, img], true).compressed).toBe(false)
+    expect(encodeRgbaList([img, img], true, { paletteOnly: true })).toMatchObject({ sign: 0x10, compressed: true })
   })
 })
 

@@ -268,7 +268,8 @@ export function encodeRgbaBlock(
 
   if (indexed) {
     consider(0x10, true, compressedPayload(indexed.data, 1, true, optimalRle), indexed.colors)
-    if (indexed.data.length < bestPayload!.length) consider(0x10, false, indexed.data, indexed.colors)
+    // Palette-only devices' own faces store every palette image RLE-compressed, so they get RLE even when raw is smaller.
+    if (!paletteOnly && indexed.data.length < bestPayload!.length) consider(0x10, false, indexed.data, indexed.colors)
   }
 
   // Exact lower bounds avoid allocating/encoding 32-bit BGRA when it cannot beat the best palette payload.
@@ -375,7 +376,7 @@ export function encodeRgbaList(images: RgbaImage[], compress: boolean, options: 
     const rlePayloads = rawPayloads.map((raw) => compressedPayload(raw, 1, true, optimalRle))
     considerList(0x10, true, rlePayloads, maxPaletteColors)
     const rawTotal = frameCount * (PALETTE_BYTES + pixelCount)
-    if (rawTotal < bestTotalLength) considerList(0x10, false, rawPayloads, maxPaletteColors)
+    if (!paletteOnly && rawTotal < bestTotalLength) considerList(0x10, false, rawPayloads, maxPaletteColors)
   }
 
   const minBgraRleTotal = frameCount * (4 + 8 + Math.ceil(pixelCount / 127) * 5)
