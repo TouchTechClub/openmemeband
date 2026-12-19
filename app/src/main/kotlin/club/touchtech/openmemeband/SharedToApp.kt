@@ -78,7 +78,10 @@ object SharedToApp {
             Intent.ACTION_SEND -> if (intent.type == FACE_MIME) stream(intent) else null
             else -> null
         } ?: return false
-        if (uri.scheme != ContentResolver.SCHEME_CONTENT || uri.authority.orEmpty().let { it == BuildConfig.APPLICATION_ID || it.startsWith(BuildConfig.APPLICATION_ID + ".") }) {
+        // An authority may start with a user ID ("0@…"), which Android drops when it finds the provider.
+        val authority = uri.authority.orEmpty().substringAfterLast('@').lowercase()
+        val own = BuildConfig.APPLICATION_ID.lowercase()
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT || authority == own || authority.startsWith("$own.")) {
             LogBook.w("Ignored a file opened from another app: not content another app shares")
             return true
         }
