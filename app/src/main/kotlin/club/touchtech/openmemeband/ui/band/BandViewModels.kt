@@ -43,7 +43,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -139,7 +142,10 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     private val _attempts = MutableStateFlow(Attempts())
     val attempts: StateFlow<Attempts> = _attempts.asStateFlow()
 
-    /** The lists as last read on any connection, so the tiles keep their values while disconnected. */
+    /** The saved band's address; a new one means the lists below are about a band no longer chosen. */
+    private val bandAddress = manager.settings.settings.map { it.band?.address?.uppercase() }.distinctUntilChanged()
+
+    /** The lists as last read from this band, so the tiles keep their values while disconnected. */
     val alarms: StateFlow<AlarmBook?> = remembered(hub.alarms.book)
     val tasks: StateFlow<TaskBook?> = remembered(hub.schedule.tasks)
     val clocks: StateFlow<List<String>?> = remembered(hub.schedule.clocks)
@@ -168,6 +174,8 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     private fun <T : Any> remembered(live: StateFlow<T?>): StateFlow<T?> {
         val last = MutableStateFlow(live.value)
         viewModelScope.launch { live.collect { if (it != null) last.value = it } }
+        // Another band was chosen: start empty until it answers.
+        viewModelScope.launch { bandAddress.drop(1).collect { last.value = null } }
         return last.asStateFlow()
     }
 

@@ -24,6 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -100,11 +101,20 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         }
     }
 
-    /** Sends the phone's language if it differs from what we last sent. */
+    /** Sends the phone's language if it differs from what we last sent to this band. */
     private fun syncLanguage() {
-        val code = bandSettings.phoneLanguage()
-        if (code == state.value.bandLanguage) return
-        if (bandSettings.matchPhoneLanguage() != null) update { it.copy(bandLanguage = code) }
+        val sent = state.value
+        val to = (manager.link.value as? LinkState.Connected)?.address
+        if (bandSettings.phoneLanguage() == sent.bandLanguage && to != null && to.equals(sent.bandLanguageFor, ignoreCase = true)) return
+        matchPhoneLanguage()
+    }
+
+    /** Sends the phone's language and remembers which band got it; returns the code sent, or null when not connected. */
+    fun matchPhoneLanguage(): String? {
+        val to = (manager.link.value as? LinkState.Connected)?.address
+        val code = bandSettings.matchPhoneLanguage() ?: return null
+        update { it.copy(bandLanguage = code, bandLanguageFor = to) }
+        return code
     }
 
     /** Sends the saved profile and goals (never anything before the user has saved one). */
@@ -156,6 +166,10 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 runCatching { cycle.onReady() }.onFailure { LogBook.w("Cycle sync failed", it) }
                 runCatching { health.onReady() }.onFailure { LogBook.w("Activity sync start failed", it) }
             }
+        }
+        scope.launch {
+            // Another band was chosen: what the old one reported on its own isn't about the new one.
+            manager.settings.settings.map { it.band?.address?.uppercase() }.distinctUntilChanged().drop(1).collect { find.onBandChanged() }
         }
         scope.launch {
             manager.link.collect {

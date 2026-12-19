@@ -44,7 +44,9 @@ sealed interface LinkState {
     data object Idle : LinkState
     data object Connecting : LinkState
     data class LoggingIn(val stage: Stage) : LinkState
-    data class Connected(val info: DeviceInfo? = null, val battery: BatteryStatus? = null) : LinkState
+
+    /** [address]: the band this link is to. */
+    data class Connected(val info: DeviceInfo? = null, val battery: BatteryStatus? = null, val address: String? = null) : LinkState
 
     /** Between attempts. [lastError] is why the previous attempt ended; null for a clean start. */
     data class Waiting(val lastError: LinkError?, val retryAtMillis: Long?) : LinkState
@@ -126,6 +128,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      */
     val unsupportedTransport: StateFlow<Failure.UnsupportedTransport?> = _unsupportedTransport.asStateFlow()
 
+    /** Another band was chosen: the last band's refusal isn't about it. */
+    fun forgetRefusal() {
+        _unsupportedTransport.value = null
+    }
+
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
         _state.value = LinkState.Connecting
@@ -181,7 +188,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                                     Stage.READY -> {
                                         reachedReady = true
                                         _unsupportedTransport.value = null
-                                        _state.value = LinkState.Connected()
+                                        _state.value = LinkState.Connected(address = address)
                                         afterLogin()
                                     }
                                     Stage.FAILED, Stage.IDLE -> Unit

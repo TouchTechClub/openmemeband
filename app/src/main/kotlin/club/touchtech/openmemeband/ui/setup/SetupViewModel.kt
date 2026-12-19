@@ -178,9 +178,14 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
     fun chooseBand(device: PairedDevice) {
         viewModelScope.launch {
             // What was last seen (model, firmware, battery) belongs to the band being replaced.
-            val old = repository.settings.first().band?.address
-            if (old != null && !device.address.equals(old, ignoreCase = true)) getApplication<Application>().lastSeen.forget()
-            repository.saveBand(SavedBand(device.address, device.name))
+            val old = repository.settings.first().band
+            if (old != null && !device.address.equals(old.address, ignoreCase = true)) getApplication<Application>().lastSeen.forget(device.address)
+            if (repository.saveBand(SavedBand(device.address, device.name))) {
+                // The key typed, or found in a log, was for the band being replaced.
+                importing?.cancel()
+                local.update { it.copy(keyInput = "", import = ImportStatus.None) }
+                manager.connection.forgetRefusal()
+            }
             closePicker()
         }
     }

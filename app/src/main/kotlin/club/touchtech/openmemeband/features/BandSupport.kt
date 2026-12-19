@@ -46,7 +46,13 @@ class BandSupport(
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _known = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
+    /** Guards [band], [saved] and [profileNever], so [_known] is always rebuilt from one consistent set. */
+    private val lock = Any()
+
     @Volatile private var band: String? = null
+
+    /** What the saved band answered before, as stored. */
+    private var saved: Map<String, Boolean> = emptyMap()
 
     /** What the saved band's device profile never offers (empty when it isn't known). */
     @Volatile private var profileNever: Set<String> = emptySet()
@@ -83,16 +89,21 @@ class BandSupport(
     init {
         scope.launch {
             profile.collect { p ->
-                profileNever = p?.neverOffers.orEmpty()
-                _known.value = _known.value + profileNever.associateWith { false }
+                synchronized(lock) {
+                    profileNever = p?.neverOffers.orEmpty()
+                    publish()
+                }
             }
         }
         scope.launch {
             address.distinctUntilChanged().collect { a ->
-                band = a
-                ruledOut = emptySet()
-                words = null
-                _known.value = (if (a == null) emptyMap() else load(a)) + profileNever.associateWith { false }
+                synchronized(lock) {
+                    band = a
+                    ruledOut = emptySet()
+                    words = null
+                    saved = if (a == null) emptyMap() else load(a)
+                    publish()
+                }
             }
         }
         scope.launch {
@@ -116,11 +127,19 @@ class BandSupport(
     }
 
     private fun store(key: String, offered: Boolean) {
-        val a = band ?: return
-        if (_known.value[key] == offered) return
-        _known.value = _known.value + (key to offered)
-        prefs.edit { putBoolean(prefix(a) + key, offered) }
+        synchronized(lock) {
+            val a = band ?: return
+            if (_known.value[key] == offered) return
+            saved = saved + (key to offered)
+            publish()
+            prefs.edit { putBoolean(prefix(a) + key, offered) }
+        }
         LogBook.i("Remembered for this band: $key ${if (offered) "offered" else "refused"}")
+    }
+
+    /** Rebuilds what's known from this band's answers and its current profile only (call holding [lock]). */
+    private fun publish() {
+        _known.value = saved + profileNever.associateWith { false }
     }
 
     private fun load(a: String): Map<String, Boolean> {

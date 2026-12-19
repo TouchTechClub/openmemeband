@@ -42,13 +42,25 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
         }
     }
 
-    /** Forgets it all, when another band is chosen: none of it is about the new one. */
-    fun forget() {
+    /** The band the values are kept for; a link to any other band is ignored. Null for no band yet. */
+    @Volatile private var owner: String? = prefs.getString(K_OWNER, null)
+
+    /**
+     * Forgets it all, when the band at [address] is chosen instead: none of it is about the new one.
+     * The old band's link can still report while it closes; that is ignored from now on.
+     */
+    fun forget(address: String) {
+        owner = address
         _value.value = LastSeen()
-        prefs.edit { clear() }
+        prefs.edit {
+            clear()
+            putString(K_OWNER, address)
+        }
     }
 
     private fun remember(state: LinkState.Connected) {
+        val band = owner
+        if (band != null && state.address != null && !state.address.equals(band, ignoreCase = true)) return
         val old = _value.value
         val new = old.copy(
             model = state.info?.model ?: old.model,
@@ -86,6 +98,7 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
         const val K_BATTERY = "battery"
         const val K_CHARGING = "charging"
         const val K_BATTERY_AT = "battery_at"
+        const val K_OWNER = "address"
 
         fun serialTail(serial: String?): String? = serial?.trim()?.takeIf { it.length >= 4 }?.let { "…" + it.takeLast(4) }
     }
