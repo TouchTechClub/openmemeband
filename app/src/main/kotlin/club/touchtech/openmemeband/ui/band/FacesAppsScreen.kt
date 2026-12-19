@@ -132,6 +132,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     CollectBandMessages(vm.messages)
 
     val storeOn by vm.storeEnabled.collectAsStateWithLifecycle()
+    val profile by vm.profile.collectAsStateWithLifecycle()
     val confirmUntrusted by vm.confirm.collectAsStateWithLifecycle()
     // The install question needs this screen: leaving it answers no, so the install can't wait forever.
     val activity = LocalContext.current.findActivity()
@@ -395,7 +396,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             onDismiss = close,
         )
     }
-    if (aiSheet) AiFaceSheet { aiSheet = false }
+    if (aiSheet) AiFaceSheet(profile) { aiSheet = false }
     if (linkSheet) {
         InstallLinkSheet(
             onInstall = { url ->

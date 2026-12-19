@@ -369,6 +369,9 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     /** Whether the community face store is turned on, for its row's subtitle. */
     val storeEnabled: StateFlow<Boolean> = application.communityStore.enabled
 
+    /** The saved band's device profile, so the AI face prompt names the right device. */
+    val profile = hub.support.profile
+
     /** Room left on the band; null when it hasn't answered on this connection (the line is hidden then). */
     val storage: StateFlow<StorageSpace?> = hub.storage.space
 

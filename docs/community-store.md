@@ -185,7 +185,7 @@ Faces and band apps that don't come through the store (picked as a file, opened 
 
 The "Design your own face" sheet in the app shows AI apps by their icons. An installed app's icon comes from the phone. For one that isn't installed, and only while the store is turned on, the app loads `https://store.omb.touchtech.club/app-icons/<key>.webp` (keys: `t3-code`, `dots`, `duet`, `gemini`, `grok-bot`, `muse`, `manus`, `openclaw`), at most 256 KB with no redirects, cached for a week. Otherwise it shows the name's first letter. The store keeps those icon files; the app repo has none.
 
-The app and the store website both show the same "make a face with AI" prompt, which points an AI agent at `https://store.omb.touchtech.club/facekit.md` (the Facekit skill). In the app it's on Faces & apps, works with the store turned off, and lives in `AiFaceSheet.kt` as `AI_FACE_PROMPT`. Change both copies together.
+The app and the store website both show the same "make a face with AI" prompt, which points an AI agent at `https://store.omb.touchtech.club/facekit.md` (the Facekit skill). In the app it's on Faces & apps, works with the store turned off, and lives in `AiFaceSheet.kt` as `aiFacePrompt`. When the app knows the saved band's model and Facekit target it names them; otherwise, as on the website, the prompt asks the agent to find out which device the user has. The website shows that unknown-device text: change both copies together.
 
 ## 6. Privacy
 

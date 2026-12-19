@@ -38,7 +38,7 @@ Each style in `face.json` is a set of CSS custom properties applied to `:root`, 
 
 ## Targets: other bands and watches
 
-By default a face is built for the Band 10 only. Ask whether the user has another device; if so, add it to `"targets"` in `face.json`:
+By default a face is built for the Band 10 only. If the user's message names their device or a Facekit target, build for that target; otherwise ask which device they have. For any device other than the Band 10, add its target to `"targets"` in `face.json`:
 
 | Target | Devices | Screen |
 |---|---|---|

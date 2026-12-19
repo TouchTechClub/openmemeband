@@ -50,6 +50,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.communityStore
+import club.touchtech.openmemeband.protocol.devices.DeviceProfile
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
@@ -57,13 +58,23 @@ import club.touchtech.openmemeband.ui.theme.Omb
 import kotlinx.coroutines.launch
 
 /**
- * The prompt people paste into their own AI agent to make a face with Facekit.
- * The store website shows the same text: keep the two copies identical.
+ * The prompt people paste into their own AI agent to make a face with Facekit. It names the saved
+ * band's [device] and its Facekit target when both are known; otherwise the agent asks which
+ * device the user has. The store website shows the text for an unknown device: keep the two in step.
  */
-const val AI_FACE_PROMPT =
-    "Make me a watch face for my Xiaomi Smart Band 10 with OpenMemeBand Facekit. " +
-        "Read https://store.omb.touchtech.club/facekit.md first and follow it: ask me what I want, build it, " +
-        "show me the previews until I'm happy, then ask whether to publish it to the OpenMemeBand store."
+fun aiFacePrompt(device: DeviceProfile?): String {
+    val target = device?.faceTarget
+    return if (device != null && target != null) {
+        "Make me a watch face for my ${device.retailName} (Facekit target $target) with OpenMemeBand Facekit. " +
+            "Read https://store.omb.touchtech.club/facekit.md first and follow it: ask me what I want, build it for that target, " +
+            "show me the previews until I'm happy, then ask whether to publish it to the OpenMemeBand store."
+    } else {
+        "Make me a watch face with OpenMemeBand Facekit. " +
+            "Read https://store.omb.touchtech.club/facekit.md first and follow it: ask me which Xiaomi band or watch I have " +
+            "and what I want, build it for that device, " +
+            "show me the previews until I'm happy, then ask whether to publish it to the OpenMemeBand store."
+    }
+}
 
 /**
  * An AI agent the sheet can hand the prompt to. Its icon is the installed app's own, or the store's
@@ -97,7 +108,7 @@ internal val AGENTS = listOf(
 /** Coding agents on a computer, named by the prompt: paste it into any of them. */
 private val CODING_AGENTS = listOf("Claude Code", "Codex", "Antigravity", "OpenCode")
 
-private fun promptIntent(): Intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, AI_FACE_PROMPT)
+private fun promptIntent(prompt: String): Intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, prompt)
 
 private fun Context.tryStart(intent: Intent): Boolean = try {
     startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -109,18 +120,18 @@ private fun Context.tryStart(intent: Intent): Boolean = try {
 }
 
 /**
- * Opens [agent] as directly as it allows: its own link (with the prompt where the link takes one),
+ * Opens [agent] as directly as it allows: its own link (with [prompt] where the link takes one),
  * else a text share into the app, else the app itself, else the link in a browser or the app's
  * Play Store page.
  */
-private fun openAgent(context: Context, agent: AiAgent) {
-    val link = agent.link?.replace("{prompt}", Uri.encode(AI_FACE_PROMPT))?.toUri()
+private fun openAgent(context: Context, agent: AiAgent, prompt: String) {
+    val link = agent.link?.replace("{prompt}", Uri.encode(prompt))?.toUri()
     if (link != null && agent.inBrowser && context.tryStart(Intent(Intent.ACTION_VIEW, link))) return
     if (link != null && context.tryStart(Intent(Intent.ACTION_VIEW, link).setPackage(agent.packageName))) return
     val pm = context.packageManager
     val launch = pm.getLaunchIntentForPackage(agent.packageName)
     if (launch != null) {
-        val share = promptIntent().setPackage(agent.packageName)
+        val share = promptIntent(prompt).setPackage(agent.packageName)
         if (link == null && pm.queryIntentActivities(share, 0).isNotEmpty() && context.tryStart(share)) return
         if (context.tryStart(launch)) return
     }
@@ -129,17 +140,21 @@ private fun openAgent(context: Context, agent: AiAgent) {
     context.tryStart(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=${agent.packageName}".toUri()))
 }
 
-/** The "design your own face" sheet. Plain text and intents: no band needed, and the network only for icons while the store is on. */
+/**
+ * The "design your own face" sheet, its prompt for the saved band's [device] (null when not known).
+ * Plain text and intents: no band needed, and the network only for icons while the store is on.
+ */
 @Composable
-internal fun AiFaceSheet(onDismiss: () -> Unit) {
+internal fun AiFaceSheet(device: DeviceProfile?, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val prompt = remember(device) { aiFacePrompt(device) }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
     // Every way out copies the prompt too, so it can be pasted if an app opens without it.
     val copy: () -> Unit = {
         scope.launch {
-            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Facekit prompt", AI_FACE_PROMPT)))
+            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Facekit prompt", prompt)))
             copied = true
         }
     }
@@ -147,16 +162,17 @@ internal fun AiFaceSheet(onDismiss: () -> Unit) {
     val storeOn by context.communityStore.enabled.collectAsStateWithLifecycle()
     OmbSheet(onDismiss) {
         AiFaceSheetContent(
+            prompt = prompt,
             copied = copied,
             storeOn = storeOn,
             onCopy = copy,
             onOpen = { agent ->
                 copy()
-                openAgent(context, agent)
+                openAgent(context, agent, prompt)
             },
             onShare = {
                 copy()
-                context.tryStart(Intent.createChooser(promptIntent(), shareTitle))
+                context.tryStart(Intent.createChooser(promptIntent(prompt), shareTitle))
             },
             onClose = onDismiss,
         )
@@ -166,6 +182,7 @@ internal fun AiFaceSheet(onDismiss: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColumnScope.AiFaceSheetContent(
+    prompt: String,
     copied: Boolean,
     storeOn: Boolean,
     onCopy: () -> Unit,
@@ -208,7 +225,7 @@ internal fun ColumnScope.AiFaceSheetContent(
                 }
             }
         }
-        SelectionContainer { Text(AI_FACE_PROMPT, style = Omb.text.body, color = c.text) }
+        SelectionContainer { Text(prompt, style = Omb.text.body, color = c.text) }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
