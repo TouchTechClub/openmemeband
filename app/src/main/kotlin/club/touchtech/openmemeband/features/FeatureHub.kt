@@ -258,18 +258,18 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         rememberListAnswer(event, from)
         when (event) {
             is Incoming.DismissedOnBand, is Incoming.OpenOnPhone -> notifications.onBand(event)
-            is Incoming.UploadAnswer -> if (files.awaitingUploadAnswer) files.onBand(event) else icons.onBand(event)
+            is Incoming.UploadAnswer -> if (files.awaitingUploadAnswer) files.onBand(event, from) else icons.onBand(event)
             is Incoming.IconRequest -> if (files.busy) LogBook.i("Skipped an icon request during a face/app upload") else icons.onBand(event)
             is Incoming.IconQuery -> icons.onBand(event)
             Incoming.UploadCancelled, is Incoming.FaceList, is Incoming.FaceAnswer, is Incoming.FacePrepared, is Incoming.FaceInstalled,
             is Incoming.AppList -> {
-                files.onBand(event)
+                files.onBand(event, from)
                 bandApps.onBand(event)
                 navigation.onBandAppsChanged()
             }
-            is Incoming.AppPrepared, is Incoming.AppChanged, is Incoming.FaceInfo -> files.onBand(event)
+            is Incoming.AppPrepared, is Incoming.AppChanged, is Incoming.FaceInfo -> files.onBand(event, from)
             is Incoming.FaceChanged -> {
-                files.onBand(event)
+                files.onBand(event, from)
                 // A face removed or added on the band changes the room left, as an install or delete here does.
                 if (event.event.type != FaceEvent.SWITCHED) storage.refreshAfterChange()
             }

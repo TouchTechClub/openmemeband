@@ -6,6 +6,7 @@ import android.os.SystemClock
 import androidx.annotation.StringRes
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.BandConnection
+import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.BandFilesFormat
@@ -149,7 +150,9 @@ class BandFiles(
         }
     }
 
-    fun onBand(event: Incoming) {
+    /** [from]: the login the event came in on; a reply from one that has ended never reaches this connection's lists. */
+    fun onBand(event: Incoming, from: LinkOwner) {
+        if (connection.owner != from) return
         when (event) {
             is Incoming.FaceList -> {
                 when (val step = facePages.onPage(event, SystemClock.elapsedRealtime())) {
