@@ -25,6 +25,7 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -74,6 +75,13 @@ class BandSettingsSync(
     @Volatile private var connectReads: Job? = null
 
     /**
+     * Parent of everything sent for one connection (the reads at connect, page-opened reads, the
+     * probe and the give-up timers): a disconnect cancels it, so nothing carries over to the next
+     * connection or to another band.
+     */
+    @Volatile private var session = SupervisorJob(scope.coroutineContext[Job])
+
+    /**
      * Settings to hide: not answered this session, and either refused (now or in an earlier
      * session) or silent now without ever having answered. A setting the band answered before
      * stays shown through a silent session; some models don't have every setting and ignore
@@ -97,7 +105,7 @@ class BandSettingsSync(
      */
     fun refreshAll(then: () -> Unit = {}) {
         connectReads?.cancel()
-        connectReads = scope.launch {
+        connectReads = scope.launch(session) {
             SettingKind.entries.filter { it !in ASK_FIRST || answeredBefore(it) }.forEach {
                 if (!connection.isReady) return@launch
                 refresh(it)
@@ -120,8 +128,8 @@ class BandSettingsSync(
      */
     fun askOnOpen(kinds: Collection<SettingKind>) {
         val first = kinds.filter { it in ASK_FIRST }
-        if (first.isEmpty()) return
-        scope.launch {
+        if (first.isEmpty() || !connection.isReady) return
+        scope.launch(session) {
             withTimeoutOrNull(CONNECT_READS_WAIT_MS) { connectReadsDone.first { it } }
             first.forEach { kind ->
                 if (!connection.isReady) return@launch
@@ -162,8 +170,10 @@ class BandSettingsSync(
      * so the log shows each answer (a value, a status code, or silence). Reads only.
      */
     fun probe(kinds: List<SettingKind>) {
-        scope.launch {
+        if (!connection.isReady) return
+        scope.launch(session) {
             kinds.forEach { kind ->
+                if (!connection.isReady) return@launch LogBook.i("Probe stopped: not connected")
                 LogBook.i("Probe: reading ${kind.name.lowercase()}")
                 refused.update { it - kind }
                 silent.update { it - kind }
@@ -188,7 +198,7 @@ class BandSettingsSync(
         if (kind in _values.value) return // a re-read after a write; the old value stays on screen meanwhile
         waiting.put(
             kind,
-            scope.launch {
+            scope.launch(session) {
                 delay(READ_TIMEOUT_MS)
                 if (kind in _values.value) return@launch
                 if (attempt < MAX_ATTEMPTS) {
@@ -206,7 +216,8 @@ class BandSettingsSync(
     }
 
     fun onDisconnected() {
-        connectReads?.cancel()
+        session.cancel()
+        session = SupervisorJob(scope.coroutineContext[Job])
         connectReads = null
         waiting.values.forEach { it.cancel() }
         waiting.clear()
