@@ -146,6 +146,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     fun forgetBand() {
         _unsupportedTransport.value = null
         _capabilities.value = null
+        _capabilityReport.value = null
         _state.update { if (it is LinkState.Failed) LinkState.Idle else it }
     }
 
