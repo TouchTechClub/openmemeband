@@ -221,6 +221,8 @@
     <string name="fa_untrusted_install">Install</string>
     <string name="fa_untrusted_script_title">This face runs a script</string>
     <string name="fa_untrusted_script_body">Scripts let a face do more, like games and live animations. As with any face, only install it if you trust who made it.</string>
+    <string name="fa_untrusted_maybe_script_title">This face may run a script</string>
+    <string name="fa_untrusted_maybe_script_body">The app couldn\'t read this face well enough to tell whether it runs a script. Only install it if you trust who made it.</string>
     <string name="fa_all_faces">All %1$d</string>
     <string name="fa_all_faces_desc">See all %1$d faces</string>
     <string name="fa_shelf_discover">Discover</string>

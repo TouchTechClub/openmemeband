@@ -9,7 +9,9 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.CommunityStore
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.protocol.features.FaceStore
+import club.touchtech.openmemeband.protocol.features.StoreInstall
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -46,7 +48,8 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
     /** Emits when the connection, the faces on the band or the band itself change. */
     val bandChanges: Flow<Unit> = combine(linked, hub.files.faces, hub.support.profile) { _, _, _ -> }.drop(1)
 
-    private val _installs = MutableSharedFlow<StoreInstallEvent>(extraBufferCapacity = 16)
+    // Dropping the oldest when full keeps the newest, so a finished or failed install always gets through.
+    private val _installs = MutableSharedFlow<StoreInstallEvent>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val installs: SharedFlow<StoreInstallEvent> = _installs
 
     private val claimed = AtomicReference<String?>(null)
@@ -92,10 +95,31 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
             }
             hub.files.clearResult()
             installing = request.versionId
-            hub.files.installStoreFace(request.previousBandIds) { progress -> store.download(request, progress) }
-            track(hub.files.job.value)
+            // Only older versions this app installed as the same store face are removed.
+            val replaces = request.previousBandIds.filter { store.installedSlug(it) == request.slug }
+            if (replaces.size < request.previousBandIds.size) LogBook.i("Store update: ${request.previousBandIds.size - replaces.size} older versions weren't installed here as this face, so they stay")
+            hub.files.installStoreFace(
+                bandId = request.bandId,
+                replaces = replaces,
+                stillFits = { stillFits(request) },
+                onInstalled = { id -> store.noteInstalled(id, request.slug) },
+            ) { progress -> store.download(request, progress) }
         }
         return answer(null)
+    }
+
+    /** The same checks as [install], against the band connected once the file is in: why not, or null. */
+    private fun stillFits(request: StoreInstall): String? {
+        val app = getApplication<Application>()
+        if (!connected) return app.getString(R.string.store_not_connected)
+        val (target, device) = faceTarget()
+        return when {
+            target == null -> app.getString(R.string.store_no_build)
+            request.build != target -> app.getString(R.string.store_wrong_build, device).also {
+                LogBook.w("Store: the band changed during the download; refused a ${request.build} face for a $target band")
+            }
+            else -> null
+        }
     }
 
     private fun track(job: FileJob) {

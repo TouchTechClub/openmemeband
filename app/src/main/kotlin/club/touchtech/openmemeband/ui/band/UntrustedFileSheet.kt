@@ -39,6 +39,7 @@ internal fun ColumnScope.UntrustedFileContent(file: OutsideFile, onInstall: () -
     val (title, body) = when (file) {
         OutsideFile.FACE -> R.string.fa_untrusted_title to R.string.fa_untrusted_body
         OutsideFile.FACE_WITH_SCRIPT -> R.string.fa_untrusted_script_title to R.string.fa_untrusted_script_body
+        OutsideFile.FACE_MAYBE_SCRIPT -> R.string.fa_untrusted_maybe_script_title to R.string.fa_untrusted_maybe_script_body
         OutsideFile.APP -> R.string.fa_untrusted_app_title to R.string.fa_untrusted_app_body
     }
     Box(Modifier.size(64.dp).clip(RoundedCornerShape(22.dp)).background(c.sunContainer), contentAlignment = Alignment.Center) {

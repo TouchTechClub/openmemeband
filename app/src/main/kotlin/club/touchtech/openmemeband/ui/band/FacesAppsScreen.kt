@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +52,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
@@ -64,6 +64,7 @@ import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.features.QrCodes
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.BandApp
+import club.touchtech.openmemeband.protocol.features.FaceStore
 import club.touchtech.openmemeband.protocol.features.StorageSpace
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
@@ -81,6 +82,7 @@ import club.touchtech.openmemeband.ui.components.StatusBanner
 import club.touchtech.openmemeband.ui.components.Tone
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
+import club.touchtech.openmemeband.ui.settings.findActivity
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlin.math.roundToInt
@@ -129,6 +131,12 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
 
     val storeOn by vm.storeEnabled.collectAsStateWithLifecycle()
     val confirmUntrusted by vm.confirm.collectAsStateWithLifecycle()
+    // The install question needs this screen: leaving it answers no, so the install can't wait forever.
+    val activity = LocalContext.current.findActivity()
+    DisposableEffect(vm) {
+        vm.onScreenShown()
+        onDispose { vm.onScreenGone(recreating = activity?.isChangingConfigurations == true) }
+    }
     // A face or app file opened from another app: install it once the band's list is ready.
     val openedFace by SharedToApp.faceFile.collectAsStateWithLifecycle()
     LaunchedEffect(openedFace, phase, working) {
@@ -202,6 +210,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 faces = f,
                 previews = previews,
                 storeOn = storeOn,
+                aspect = faceAspect(seen.model),
                 onFace = { tappedFace = it },
                 onAll = { navigator.push(Route.Faces) },
                 onDiscover = { navigator.push(Route.Store()) },
@@ -310,6 +319,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         tappedFace?.let { t -> faces?.firstOrNull { it.id == t.id } },
         faces.orEmpty(),
         previews,
+        faceAspect(seen.model),
         enabled = !working,
         from = Route.FacesApps,
         vm = vm,
@@ -373,7 +383,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             onInstall = { url ->
                 linkSheet = false
                 // A link to a page of the store opens that page; anything else is downloaded.
-                val store = url.toUri().takeIf { it.host == CommunityStore.HOST }?.encodedPath?.takeIf { it.startsWith("/faces/") || it.startsWith("/u/") }
+                val store = FaceStore.storePage(url, CommunityStore.HOST)
                 if (store != null) {
                     navigator.push(Route.Store(store))
                 } else {

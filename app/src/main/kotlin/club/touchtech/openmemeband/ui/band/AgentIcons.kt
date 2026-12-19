@@ -37,21 +37,34 @@ internal object AgentIcons {
     private val installed = ConcurrentHashMap<String, ImageBitmap>()
     private val remote = ConcurrentHashMap<String, ImageBitmap>()
 
-    /** The app's own icon when it's installed, else null. */
+    /** An icon already loaded this run, without asking the phone or the store. */
+    fun loaded(packageName: String, key: String, storeOn: Boolean): ImageBitmap? = installed[packageName] ?: remote[key]?.takeIf { storeOn }
+
+    /** The app's own icon when it's installed, else null. Asks the package manager: call off the main thread. */
     fun fromPhone(context: Context, packageName: String): ImageBitmap? = installed[packageName] ?: try {
         context.packageManager.getApplicationIcon(packageName).toBitmap(SIZE_PX, SIZE_PX).asImageBitmap().also { installed[packageName] = it }
     } catch (_: PackageManager.NameNotFoundException) {
         null
     }
 
-    /** The icon from the store, cached for a week; null when it can't be had. Call off the main thread. */
+    /**
+     * The icon from the store, cached for a week; null when it can't be had. Call off the main
+     * thread. The disk copy is only a help: when it can't be read or written, the icon still loads.
+     */
     fun fromStore(context: Context, key: String): ImageBitmap? {
         remote[key]?.let { return it }
-        val file = File(File(context.cacheDir, "app-icons").apply { mkdirs() }, key.filter { it.isLetterOrDigit() || it == '-' }.take(40) + ".webp")
-        val fresh = file.isFile && System.currentTimeMillis() - file.lastModified() < MAX_AGE_MS
-        val cached = file.takeIf { it.isFile }?.readBytes()?.takeIf(::isWebp)
-        val bytes = cached?.takeIf { fresh } ?: download(storeUrl(key))?.also { file.writeBytes(it) } ?: cached
+        val file = File(File(context.cacheDir, "app-icons"), key.filter { it.isLetterOrDigit() || it == '-' }.take(40) + ".webp")
+        val fresh = runCatching { file.isFile && System.currentTimeMillis() - file.lastModified() < MAX_AGE_MS }.getOrDefault(false)
+        val cached = runCatching { file.takeIf { it.isFile }?.readBytes()?.takeIf(::isWebp) }.getOrNull()
+        val bytes = cached?.takeIf { fresh } ?: download(storeUrl(key))?.also { save(file, it) } ?: cached
         return bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.asImageBitmap()?.also { remote[key] = it }
+    }
+
+    private fun save(file: File, bytes: ByteArray) {
+        runCatching {
+            file.parentFile?.mkdirs()
+            file.writeBytes(bytes)
+        }.onFailure { LogBook.w("Couldn't keep an app icon from the store", it) }
     }
 
     private fun download(url: String): ByteArray? = try {
@@ -92,12 +105,17 @@ internal object AgentIcons {
     }
 }
 
-/** [agent]'s icon: from the phone, else from the store while it's on, else null (draw a letter). */
+/**
+ * [agent]'s icon: from the phone, else from the store while it's on, else null (draw a letter).
+ * Both are looked up off the main thread; an icon loaded before shows straight away.
+ */
 @Composable
 internal fun rememberAgentIcon(agent: AiAgent, storeOn: Boolean): ImageBitmap? {
-    val context = LocalContext.current
-    val icon by produceState(AgentIcons.fromPhone(context, agent.packageName), agent, storeOn) {
-        if (value == null && storeOn) value = withContext(Dispatchers.IO) { AgentIcons.fromStore(context.applicationContext, agent.key) }
+    val context = LocalContext.current.applicationContext
+    val icon by produceState(AgentIcons.loaded(agent.packageName, agent.key, storeOn), agent, storeOn) {
+        value = withContext(Dispatchers.IO) {
+            AgentIcons.fromPhone(context, agent.packageName) ?: if (storeOn) AgentIcons.fromStore(context, agent.key) else null
+        }
     }
     return icon
 }

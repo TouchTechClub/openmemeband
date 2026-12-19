@@ -37,6 +37,7 @@ import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.protocol.features.WorldClocks
 import club.touchtech.openmemeband.ui.nav.Route
 import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -349,9 +350,10 @@ class InstallConfirm(val file: OutsideFile, internal val answer: CompletableDefe
 
 /**
  * A picked file looks bigger than the room the band says it has left. The band decides in the end
- * (its storage figure isn't yet confirmed on hardware), so the user can still go ahead.
+ * (its storage figure isn't yet confirmed on hardware), so the user can still go ahead. A
+ * [bundled] app came with this app, so it isn't asked about as a file from outside the store.
  */
-data class RoomHint(val uri: Uri, val app: Boolean, val name: String?, val size: Long, val free: Long)
+data class RoomHint(val uri: Uri, val app: Boolean, val name: String?, val size: Long, val free: Long, val bundled: Boolean = false)
 
 class FacesAppsViewModel(application: Application) : BandScreenViewModel(application) {
     val faces = hub.files.faces
@@ -378,11 +380,11 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     private fun tooBig(size: Long?): StorageSpace? = storage.value?.takeIf { size != null && size > it.free }
 
     /** True (and the hint shown) when the file at [uri] looks bigger than the room left; only on the faces page. */
-    private fun holdForRoom(uri: Uri, app: Boolean, name: String?, size: Long?, from: Route): Boolean {
+    private fun holdForRoom(uri: Uri, app: Boolean, name: String?, size: Long?, from: Route, bundled: Boolean = false): Boolean {
         if (from != Route.FacesApps || job.value is FileJob.Working) return false
         val space = tooBig(size) ?: return false
         LogBook.i("${if (app) "App" else "Face"} file ($size bytes) is bigger than the band's free space (${space.free} bytes); asking the user first")
-        _roomHint.value = RoomHint(uri, app, name, size ?: 0, space.free)
+        _roomHint.value = RoomHint(uri, app, name, size ?: 0, space.free, bundled)
         return true
     }
 
@@ -391,7 +393,9 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         val hint = _roomHint.value ?: return
         _roomHint.value = null
         LogBook.i("Installing anyway, past the free-space hint")
-        if (start(from, hint.name)) if (hint.app) hub.files.installApp(hint.uri, askFirst) else hub.files.installFace(hint.uri, askFirst)
+        // Our own bundled apps skip the outside-the-store question, as they do without the hint.
+        val confirm = if (hint.bundled) null else askFirst
+        if (start(from, hint.name)) if (hint.app) hub.files.installApp(hint.uri, confirm) else hub.files.installFace(hint.uri, confirm)
     }
 
     fun dismissRoomHint() {
@@ -413,9 +417,20 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     private val _confirm = MutableStateFlow<InstallConfirm?>(null)
     val confirm: StateFlow<InstallConfirm?> = _confirm.asStateFlow()
 
-    private val askFirst: ConfirmInstall = { file ->
+    /** Faces & apps screens showing now; the question is only asked while one is there to show it. */
+    private val screens = AtomicInteger(0)
+
+    @Volatile private var cleared = false
+
+    private val askFirst: ConfirmInstall = ask@{ file ->
+        if (cleared || screens.get() == 0) {
+            LogBook.i("Faces & apps was left before the install question came up; not installing")
+            return@ask false
+        }
         val answer = CompletableDeferred<Boolean>()
         _confirm.value = InstallConfirm(file, answer)
+        // Left in the meantime: nobody can answer.
+        if (cleared || screens.get() == 0) answer.complete(false)
         try {
             answer.await()
         } finally {
@@ -428,8 +443,21 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         _confirm.value?.answer?.complete(install)
     }
 
+    /** Faces & apps is showing. */
+    fun onScreenShown() {
+        screens.incrementAndGet()
+    }
+
+    /**
+     * Faces & apps is gone. Unless it's only being recreated ([recreating], e.g. on rotation),
+     * leaving with the question open means no, so the install doesn't wait forever.
+     */
+    fun onScreenGone(recreating: Boolean) {
+        if (screens.decrementAndGet() <= 0 && !recreating) answerConfirm(false)
+    }
+
     override fun onCleared() {
-        // Leaving the screen with the question open means no, so the install doesn't wait forever.
+        cleared = true
         _confirm.value?.answer?.complete(false)
         super.onCleared()
     }
@@ -491,33 +519,42 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
                 return@launch
             }
             val uri = Uri.fromFile(file)
-            if (holdForRoom(uri, app = true, app.manifest.name, file.length(), from)) return@launch
+            if (holdForRoom(uri, app = true, app.manifest.name, file.length(), from, bundled = true)) return@launch
             if (start(from, app.manifest.name)) hub.files.installApp(uri)
         }
     }
 
     /** A face or app file opened from another app. */
     fun installOpened(uri: Uri, from: Route) {
-        if (start(from, nameAndSize(uri).first)) hub.files.installFile(uri, askFirst)
+        viewModelScope.launch {
+            val (name, _) = nameAndSize(uri)
+            if (start(from, name)) hub.files.installFile(uri, askFirst, appsAllowed = !bandAppsUnavailable.value)
+        }
     }
 
     fun installFace(uri: Uri, from: Route) {
-        val (name, size) = nameAndSize(uri)
-        if (holdForRoom(uri, app = false, name, size, from)) return
-        if (start(from, name)) hub.files.installFace(uri, askFirst)
+        viewModelScope.launch {
+            val (name, size) = nameAndSize(uri)
+            if (holdForRoom(uri, app = false, name, size, from)) return@launch
+            if (start(from, name)) hub.files.installFace(uri, askFirst)
+        }
     }
 
     fun installApp(uri: Uri, from: Route) {
-        val (name, size) = nameAndSize(uri)
-        if (holdForRoom(uri, app = true, name, size, from)) return
-        if (start(from, name)) hub.files.installApp(uri, askFirst)
+        viewModelScope.launch {
+            val (name, size) = nameAndSize(uri)
+            if (holdForRoom(uri, app = true, name, size, from)) return@launch
+            if (start(from, name)) hub.files.installApp(uri, askFirst)
+        }
     }
 
     /** Downloads the face or app file at [url], an https link, and installs it. */
     fun installFromLink(url: String, from: Route) {
         val context = getApplication<Application>()
         if (start(from, url.toUri().lastPathSegment)) {
-            hub.files.installDownload(askFirst) { progress -> Downloads.fetch(context, url, "link", sha256 = null, followRedirects = true, progress) }
+            hub.files.installDownload(askFirst, appsAllowed = !bandAppsUnavailable.value) { progress ->
+                Downloads.fetch(context, url, "link", sha256 = null, followRedirects = true, progress)
+            }
         }
     }
 
@@ -538,13 +575,15 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         _fileName.value = null
     }
 
-    /** The picked file's name and size, each null when the provider doesn't say. */
-    private fun nameAndSize(uri: Uri): Pair<String?, Long?> = runCatching {
-        getApplication<Application>().contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
-            if (!c.moveToFirst()) return@use null
-            val name = if (c.isNull(0)) null else c.getString(0)
-            val size = if (c.isNull(1)) null else c.getLong(1).takeIf { it > 0 }
-            name to size
-        }
-    }.getOrNull() ?: (null to null)
+    /** The picked file's name and size, each null when the provider doesn't say. Asks the provider off the main thread. */
+    private suspend fun nameAndSize(uri: Uri): Pair<String?, Long?> = withContext(Dispatchers.IO) {
+        runCatching {
+            getApplication<Application>().contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (!c.moveToFirst()) return@use null
+                val name = if (c.isNull(0)) null else c.getString(0)
+                val size = if (c.isNull(1)) null else c.getLong(1).takeIf { it > 0 }
+                name to size
+            }
+        }.getOrNull() ?: (null to null)
+    }
 }

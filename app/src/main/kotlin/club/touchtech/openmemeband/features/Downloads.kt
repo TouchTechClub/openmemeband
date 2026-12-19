@@ -42,7 +42,7 @@ object Downloads {
             val dir = File(context.cacheDir, DIR).apply { mkdirs() }
             val target = File(dir, name)
             dir.listFiles { f -> f.name.endsWith(PART) }?.forEach { it.delete() }
-            if (sha256 != null && target.isFile && target.inputStream().use { sha256(it, null) }.equals(sha256, ignoreCase = true)) {
+            if (sha256 != null && target.isFile && target.length() > 0 && target.inputStream().use { sha256(it, null) }.equals(sha256, ignoreCase = true)) {
                 target.setLastModified(System.currentTimeMillis())
                 onProgress(1f)
                 return@withContext target.readBytes()
@@ -50,13 +50,15 @@ object Downloads {
             val part = File(dir, name + PART)
             try {
                 val hash = download(url, part, followRedirects, onProgress)
+                // Checked before the cached copy is replaced, so an empty answer can't overwrite it.
+                if (part.length() == 0L) throw DownloadException("The file is empty")
                 if (sha256 != null && !hash.equals(sha256, ignoreCase = true)) throw DownloadException("The download didn't match its checksum. Try again.")
                 if (!part.renameTo(target)) throw IOException("Couldn't save the download")
             } finally {
                 part.delete()
             }
             prune(dir, target)
-            target.readBytes().also { if (it.isEmpty()) throw DownloadException("The file is empty") }
+            target.readBytes()
         }
 
     private fun download(url: String, to: File, followRedirects: Boolean, onProgress: (Float) -> Unit): String {

@@ -36,6 +36,15 @@ class CommunityStore(private val context: Context) {
             .let { Base64.encodeToString(it, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP) }
             .also { prefs.edit { putString(K_DEVICE, it) } }
 
+    /**
+     * Notes that the face [bandId] on the band is [slug] from the store. A store update removes only
+     * older versions noted here for the same face, so a page can't name another face for removal.
+     */
+    fun noteInstalled(bandId: String, slug: String) = prefs.edit { putString(K_INSTALLED + bandId, slug) }
+
+    /** The store face the face [bandId] was installed as through this app, or null. */
+    fun installedSlug(bandId: String): String? = prefs.getString(K_INSTALLED + bandId, null)
+
     /** Downloads [request]'s face file into the cache, or reuses the cached copy; see [Downloads.fetch]. */
     suspend fun download(request: StoreInstall, onProgress: (Float) -> Unit): ByteArray {
         if (!_enabled.value) throw DownloadException("The community store is turned off")
@@ -48,5 +57,6 @@ class CommunityStore(private val context: Context) {
         private const val PREFS = "community_store"
         private const val K_ENABLED = "enabled"
         private const val K_DEVICE = "device_id"
+        private const val K_INSTALLED = "installed_"
     }
 }

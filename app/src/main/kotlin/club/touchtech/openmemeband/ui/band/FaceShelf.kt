@@ -72,12 +72,10 @@ import club.touchtech.openmemeband.ui.theme.Omb
 /** About how many faces the shelf shows without scrolling on a phone. */
 private const val SHELF_FITS = 4
 
-/** The band's screen is 212 × 520; shelf faces keep that shape. */
-private const val FACE_ASPECT = 212f / 520f
-
 /**
  * A face as just its preview, with no bezel or label; the face in use gets a primary ring.
- * Without a preview it is a tile in [swatch] with a watch mark.
+ * Without a preview it is a tile in [swatch] with a watch mark. [aspect] is the band's screen
+ * width over height ([faceAspect]), so faces keep its shape.
  */
 @Composable
 internal fun ShelfFace(
@@ -86,6 +84,7 @@ internal fun ShelfFace(
     swatch: Color,
     name: String,
     width: Dp,
+    aspect: Float,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -97,7 +96,7 @@ internal fun ShelfFace(
     val label = stringResource(R.string.band_preview_of, name)
     Box(
         modifier
-            .size(width + (ring + gap) * 2, width / FACE_ASPECT + (ring + gap) * 2)
+            .size(width + (ring + gap) * 2, width / aspect + (ring + gap) * 2)
             .then(if (current) Modifier.border(ring, c.primary, pill) else Modifier)
             .padding(ring + gap)
             .clip(pill)
@@ -126,6 +125,7 @@ internal fun FaceShelfCard(
     faces: List<WatchFace>,
     previews: Map<String, Picture>,
     storeOn: Boolean,
+    aspect: Float,
     onFace: (WatchFace) -> Unit,
     onAll: () -> Unit,
     onDiscover: () -> Unit,
@@ -176,6 +176,7 @@ internal fun FaceShelfCard(
                         swatch = faceSwatch(i, face.current),
                         name = faceName(face),
                         width = 50.dp,
+                        aspect = aspect,
                         onClick = { onFace(face) },
                     )
                 }
@@ -240,16 +241,17 @@ internal fun FaceSheet(
     face: WatchFace,
     index: Int,
     preview: Picture?,
+    aspect: Float,
     enabled: Boolean,
     onUse: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    OmbSheet(onDismiss) { FaceSheetContent(face, index, preview, enabled, onUse, onDelete) }
+    OmbSheet(onDismiss) { FaceSheetContent(face, index, preview, aspect, enabled, onUse, onDelete) }
 }
 
 @Composable
-internal fun ColumnScope.FaceSheetContent(face: WatchFace, index: Int, preview: Picture?, enabled: Boolean, onUse: () -> Unit, onDelete: () -> Unit) {
+internal fun ColumnScope.FaceSheetContent(face: WatchFace, index: Int, preview: Picture?, aspect: Float, enabled: Boolean, onUse: () -> Unit, onDelete: () -> Unit) {
     val c = Omb.colors
     val name = faceName(face)
     Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -259,6 +261,7 @@ internal fun ColumnScope.FaceSheetContent(face: WatchFace, index: Int, preview: 
             swatch = faceSwatch(index, face.current),
             screenWidth = 84.dp,
             contentDescription = stringResource(R.string.band_preview_of, name),
+            aspect = aspect,
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
@@ -296,6 +299,7 @@ internal fun FaceActions(
     face: WatchFace?,
     faces: List<WatchFace>,
     previews: Map<String, Picture>,
+    aspect: Float,
     enabled: Boolean,
     from: Route,
     vm: FacesAppsViewModel,
@@ -308,6 +312,7 @@ internal fun FaceActions(
             f,
             index = faces.indexOfFirst { it.id == f.id }.coerceAtLeast(0),
             preview = previews[f.id],
+            aspect = aspect,
             enabled = enabled,
             onUse = {
                 vm.setFace(f, from)
@@ -356,6 +361,7 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
     var tapped by remember { mutableStateOf<WatchFace?>(null) }
     var deleting by remember { mutableStateOf<WatchFace?>(null) }
     val working = job is FileJob.Working
+    val aspect = faceAspect(seen.model)
     CollectBandMessages(vm.messages)
 
     val f = faces
@@ -415,7 +421,7 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
             val matching = if (q.isEmpty()) shown else shown.filter { (_, face) -> faceName(face).contains(q, ignoreCase = true) }
             when {
                 matching.isEmpty() -> Footnote(stringResource(R.string.fa_no_match), Modifier.padding(top = 8.dp))
-                grid -> FaceGrid(matching, previews) { tapped = it }
+                grid -> FaceGrid(matching, previews, aspect) { tapped = it }
                 else -> {
                     val anyRemovable = matching.any { it.value.canRemove }
                     RowGroup {
@@ -425,7 +431,7 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
                                     face,
                                     index = i,
                                     preview = previews[face.id],
-                                    aspect = faceAspect(seen.model),
+                                    aspect = aspect,
                                     enabled = !working,
                                     reserveDelete = anyRemovable,
                                     onUse = { vm.setFace(face, Route.Faces) },
@@ -440,7 +446,7 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
         item { Footnote(stringResource(R.string.band_styles_note)) }
     }
 
-    FaceActions(tapped, f.orEmpty(), previews, enabled = !working, from = Route.Faces, vm = vm, confirm = deleting, onConfirm = { deleting = it }) { tapped = null }
+    FaceActions(tapped, f.orEmpty(), previews, aspect, enabled = !working, from = Route.Faces, vm = vm, confirm = deleting, onConfirm = { deleting = it }) { tapped = null }
 }
 
 /** Show search once there are more faces than fit on a screen or two. */
@@ -448,7 +454,7 @@ private const val SEARCH_FROM = 9
 
 /** Faces three (or more, on wide screens) to a row, with their names under them. */
 @Composable
-internal fun FaceGrid(faces: List<IndexedValue<WatchFace>>, previews: Map<String, Picture>, onFace: (WatchFace) -> Unit) {
+internal fun FaceGrid(faces: List<IndexedValue<WatchFace>>, previews: Map<String, Picture>, aspect: Float, onFace: (WatchFace) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = (maxWidth / 112.dp).toInt().coerceAtLeast(3)
         val cell = maxWidth / columns
@@ -464,6 +470,7 @@ internal fun FaceGrid(faces: List<IndexedValue<WatchFace>>, previews: Map<String
                                 swatch = faceSwatch(i, face.current),
                                 name = name,
                                 width = (cell - 40.dp).coerceAtMost(84.dp),
+                                aspect = aspect,
                                 onClick = { onFace(face) },
                             )
                             Text(

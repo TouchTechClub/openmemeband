@@ -49,6 +49,80 @@ class FacesAppsTest {
         assertNull(BandFilesFormat.faceHasScript(ByteArray(0x10)))
     }
 
+    /**
+     * A 5AA5 face of [faces] records laid out the ways real files are: an optional colour table of
+     * [colours] entries after the main header (and, with [perRecordColours], after each name block
+     * too), [header]-byte records, optionally each followed by a name block. The last record's
+     * type-5 table holds one packed file when [packedFile]; every record has one base element.
+     */
+    private fun layoutFace(
+        faces: Int,
+        packedFile: Boolean,
+        colours: Int = 0,
+        header: Int = 0x58,
+        named: Boolean = true,
+        perRecordColours: Boolean = false,
+    ): ByteArray {
+        val data = ByteArray(0x2000)
+        byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12).copyInto(data)
+        putU32(data, 0x18, colours)
+        data[0x1C] = faces.toByte()
+        val start = 0xA8 + 4 * colours
+        val stride = header + (if (named) 0x48 else 0) + (if (perRecordColours) 4 * colours else 0)
+        var table = 0x1000
+        for (i in 0 until faces) {
+            val at = start + i * stride
+            putU32(data, at, if (named && i == 0) 0x80000000.toInt() else 0)
+            putU32(data, at + 0x08, 1) // one base element
+            putU32(data, at + 0x0C, table)
+            putU32(data, table + 8, 0x1800)
+            putU32(data, table + 12, 16)
+            table += 16
+            if (packedFile && i == faces - 1) {
+                putU32(data, at + 0x30, 1)
+                putU32(data, at + 0x34, table)
+                data[table + 3] = 5
+                putU32(data, table + 8, 0x1900)
+                putU32(data, table + 12, 64)
+                table += 16
+            }
+        }
+        return data
+    }
+
+    @Test
+    fun `scripts are found behind a colour table`() {
+        assertEquals(true, BandFilesFormat.faceHasScript(layoutFace(faces = 1, packedFile = true, colours = 1, named = false)))
+        assertEquals(false, BandFilesFormat.faceHasScript(layoutFace(faces = 1, packedFile = false, colours = 1, named = false)))
+        assertEquals(true, BandFilesFormat.faceHasScript(layoutFace(faces = 8, packedFile = true, colours = 10, perRecordColours = true)))
+        assertEquals(false, BandFilesFormat.faceHasScript(layoutFace(faces = 8, packedFile = false, colours = 10, perRecordColours = true)))
+    }
+
+    @Test
+    fun `scripts are found in named and longer records`() {
+        assertEquals(true, BandFilesFormat.faceHasScript(layoutFace(faces = 3, packedFile = true)))
+        assertEquals(false, BandFilesFormat.faceHasScript(layoutFace(faces = 3, packedFile = false)))
+        assertEquals(true, BandFilesFormat.faceHasScript(layoutFace(faces = 2, packedFile = true, named = false)))
+        assertEquals(true, BandFilesFormat.faceHasScript(layoutFace(faces = 12, packedFile = true, header = 0x68)))
+        assertEquals(false, BandFilesFormat.faceHasScript(layoutFace(faces = 12, packedFile = false, header = 0x68)))
+    }
+
+    @Test
+    fun `a face whose tables fit no layout can't be told apart from one with a script`() {
+        val face = layoutFace(faces = 2, packedFile = false)
+        // The first record's base-element table now points at an entry of another type.
+        face[0x1003] = 9
+        assertNull(BandFilesFormat.faceHasScript(face))
+    }
+
+    @Test
+    fun `a face with more records than any face has can't be told`() {
+        val face = layoutFace(faces = 1, packedFile = false)
+        face[0x1C] = 0x02
+        face[0x1D] = 0x0A
+        assertNull(BandFilesFormat.faceHasScript(face))
+    }
+
     @Test
     fun `face file id and name come from the 5AA5 header`() {
         val data = ByteArray(0x200)
@@ -91,6 +165,38 @@ class FacesAppsTest {
         put(data, 21, "Moon")
         assertEquals(FaceFile("v3", null, "Moon"), BandFilesFormat.face(data))
         assertNull(BandFilesFormat.face(ByteArray(200)))
+    }
+
+    @Test
+    fun `an rpk whose manifest unpacks too big is not read`() {
+        val zip = ByteArrayOutputStream().also { out ->
+            ZipOutputStream(out).use { z ->
+                z.putNextEntry(ZipEntry("manifest.json"))
+                z.write("""{"package":"com.example.big","pad":"""".toByteArray())
+                val pad = ByteArray(64 * 1024) { 'a'.code.toByte() }
+                repeat(16) { z.write(pad) }
+                z.write("\"}".toByteArray())
+                z.closeEntry()
+            }
+        }.toByteArray()
+        assertTrue(zip.size < 64 * 1024)
+        assertNull(BandFilesFormat.app(zip))
+    }
+
+    @Test
+    fun `an rpk with too much to skip before the manifest is not read`() {
+        val zip = ByteArrayOutputStream().also { out ->
+            ZipOutputStream(out).use { z ->
+                z.putNextEntry(ZipEntry("filler.bin"))
+                val zeros = ByteArray(1 shl 20)
+                repeat(65) { z.write(zeros) }
+                z.closeEntry()
+                z.putNextEntry(ZipEntry("manifest.json"))
+                z.write("""{"package":"com.example.timer"}""".toByteArray())
+                z.closeEntry()
+            }
+        }.toByteArray()
+        assertNull(BandFilesFormat.app(zip))
     }
 
     @Test

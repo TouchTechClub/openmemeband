@@ -319,31 +319,55 @@ public object BandFilesFormat {
     }
 
     /**
-     * Whether a 5AA5 face carries a script: any packed file (the table every face header points
-     * to at +0x30), since files are only packed alongside a script. Null when the tables can't be
-     * followed, so the caller can't tell.
+     * Whether a 5AA5 face carries a script: any packed file (type 5), since files are only packed
+     * alongside a script. Face records follow the main header and an optional colour table (count
+     * at 0x18), are 0x58 or 0x68 bytes, and may each carry a 0x48-byte name block and their own
+     * copy of the colour table. Every layout whose tables all check out is read, and any of them
+     * holding a packed file counts. Null when no layout checks out, so the caller can't tell and
+     * should treat the face as one that may run a script.
      */
     public fun faceHasScript(data: ByteArray): Boolean? {
         if (data.size < MAIN_HEADER + FACE_HEADER || !data.copyOfRange(0, 4).contentEquals(FACE_MAGIC)) return null
         val faces = maxOf(1, u16(data, 0x1C))
-        if (faces > 64) return null
-        // Newer files put a 0x48-byte name block after each face header; the first table says which.
-        val firstTable = u32(data, MAIN_HEADER + 0x0C)
-        val namedEnd = MAIN_HEADER.toLong() + faces * (FACE_HEADER + NAMED_BLOCK)
-        val named = namedEnd <= data.size && firstTable >= namedEnd && firstTable > MAIN_HEADER.toLong() + faces * FACE_HEADER
-        for (i in 0 until faces) {
-            val at = MAIN_HEADER + i * (FACE_HEADER + if (named) NAMED_BLOCK else 0)
-            if (at + FACE_HEADER > data.size) return null
-            val count = u32(data, at + 0x30)
-            if (count == 0L) continue
-            val table = u32(data, at + 0x34)
-            if (count > 4096 || table + count * 16 > data.size) return null
-            // A real entry says it's a packed file (type 5) and points inside the file.
-            val entry = table.toInt()
-            if (data[entry + 3].toInt() != 5 || u32(data, entry + 8) + 20 > data.size) return null
-            return true
+        val colours = u32(data, 0x18) * 4
+        if (faces > MAX_FACES || colours > MAX_COLOUR_BYTES) return null
+        val table = colours.toInt()
+        var any = false
+        var script = false
+        for (start in setOf(MAIN_HEADER, MAIN_HEADER + table)) {
+            for (header in intArrayOf(FACE_HEADER, FACE_HEADER_V3)) {
+                for (extra in setOf(0, NAMED_BLOCK, NAMED_BLOCK + table)) {
+                    val found = scriptIn(data, start, header, header + extra, faces) ?: continue
+                    any = true
+                    script = script || found
+                }
+            }
         }
-        return false
+        return if (any) script else null
+    }
+
+    /**
+     * Reads [faces] records of [header] bytes every [stride] bytes from [start]: whether one has a
+     * packed file, or null when any (count, offset) pair doesn't point at a table of its own type.
+     */
+    private fun scriptIn(data: ByteArray, start: Int, header: Int, stride: Int, faces: Int): Boolean? {
+        val end = start.toLong() + (faces - 1).toLong() * stride + header
+        if (end > data.size) return null
+        var script = false
+        for (i in 0 until faces) {
+            val at = start + i * stride
+            for (type in 0 until header / 8 - 1) {
+                val count = u32(data, at + 8 + 8 * type)
+                if (count == 0L) continue
+                val table = u32(data, at + 12 + 8 * type)
+                if (count > MAX_ENTRIES || table < end || table + count * 16 > data.size) return null
+                // Each entry says its type and points at its record inside the file.
+                val entry = table.toInt()
+                if (data[entry + 3].toInt() != type || u32(data, entry + 8) + u32(data, entry + 12) > data.size) return null
+                if (type == 5) script = true
+            }
+        }
+        return script
     }
 
     /** True for a placeholder ID like "000000000000", which would clash with any other face that has one. */
@@ -364,21 +388,20 @@ public object BandFilesFormat {
     public fun randomId(length: Int, random: java.util.Random = java.security.SecureRandom()): String =
         (1 + random.nextInt(9)).toString() + (1 until length).joinToString("") { random.nextInt(10).toString() }
 
-    /** Reads manifest.json from an .rpk (a zip); null when it isn't one or lacks the required keys. */
+    /**
+     * Reads manifest.json from an .rpk (a zip); null when it isn't one, lacks the required keys, or
+     * the manifest unpacks to more than [MAX_ICON_BYTES], so a small file can't fill memory.
+     */
     public fun app(data: ByteArray): AppFile? = runCatching {
-        ZipInputStream(ByteArrayInputStream(data)).use { zip ->
-            var entry = zip.nextEntry
-            while (entry != null && entry.name.trimStart('/') != "manifest.json") entry = zip.nextEntry
-            if (entry == null) return@use null
-            val json = Json.obj(zip.readBytes().toString(Charsets.UTF_8).trimStart('\uFEFF')) ?: return@use null
-            val pkg = json["package"] as? String ?: return@use null
-            AppFile(
-                packageName = pkg,
-                name = json["name"] as? String ?: pkg,
-                versionName = json["versionName"]?.toString().orEmpty(),
-                versionCode = (json["versionCode"] as? Number)?.toInt() ?: 1,
-            )
-        }
+        val manifest = zipEntry(data, "manifest.json") ?: return null
+        val json = Json.obj(manifest.toString(Charsets.UTF_8).trimStart('\uFEFF')) ?: return null
+        val pkg = json["package"] as? String ?: return null
+        AppFile(
+            packageName = pkg,
+            name = json["name"] as? String ?: pkg,
+            versionName = json["versionName"]?.toString().orEmpty(),
+            versionCode = (json["versionCode"] as? Number)?.toInt() ?: 1,
+        )
     }.getOrNull()
 
     /**
@@ -395,13 +418,28 @@ public object BandFilesFormat {
     /** Cap on an app icon (and on the manifest read to find it). */
     public const val MAX_ICON_BYTES: Int = 512 * 1024
 
-    /** Bytes of the zip entry [name] (leading slashes ignored); null when missing or over [MAX_ICON_BYTES]. */
+    /**
+     * Bytes of the zip entry [name] (leading slashes ignored); null when missing, over
+     * [MAX_ICON_BYTES], or when the entries before it unpack to more than [MAX_UNPACKED] bytes.
+     */
     private fun zipEntry(data: ByteArray, name: String): ByteArray? = ZipInputStream(ByteArrayInputStream(data)).use { zip ->
-        var e = zip.nextEntry
-        while (e != null && e.name.trimStart('/') != name) e = zip.nextEntry
-        if (e == null || e.isDirectory) return null
-        val out = java.io.ByteArrayOutputStream()
         val buf = ByteArray(8192)
+        var skipped = 0L
+        while (true) {
+            val e = zip.nextEntry ?: return null
+            if (e.name.trimStart('/') == name) {
+                if (e.isDirectory) return null
+                break
+            }
+            // Skipping an entry unpacks it; count that, so a zip bomb ends here.
+            while (true) {
+                val n = zip.read(buf)
+                if (n < 0) break
+                skipped += n
+                if (skipped > MAX_UNPACKED) return null
+            }
+        }
+        val out = java.io.ByteArrayOutputStream()
         while (true) {
             val n = zip.read(buf)
             if (n < 0) break
@@ -410,6 +448,9 @@ public object BandFilesFormat {
         }
         out.toByteArray()
     }
+
+    /** Cap on what the entries before the one wanted may unpack to. */
+    private const val MAX_UNPACKED = 64L * 1024 * 1024
 
     /** The first 0x80 bytes as hex, for the log: face headers hold no personal data. */
     public fun header(data: ByteArray): String = data.copyOfRange(0, minOf(0x80, data.size)).joinToString("") { "%02x".format(it) }
@@ -443,7 +484,11 @@ public object BandFilesFormat {
     private val FACE_MAGIC = byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12)
     private const val MAIN_HEADER = 0xA8
     private const val FACE_HEADER = 0x58
+    private const val FACE_HEADER_V3 = 0x68
     private const val NAMED_BLOCK = 0x48
+    private const val MAX_FACES = 64
+    private const val MAX_COLOUR_BYTES = 1024L
+    private const val MAX_ENTRIES = 65536L
 
     private fun u16(b: ByteArray, at: Int): Int = (b[at].toInt() and 0xFF) or ((b[at + 1].toInt() and 0xFF) shl 8)
 
