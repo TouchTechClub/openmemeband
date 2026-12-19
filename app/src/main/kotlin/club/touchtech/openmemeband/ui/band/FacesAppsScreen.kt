@@ -100,7 +100,9 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val seen by androidx.compose.ui.platform.LocalContext.current.lastSeen.value.collectAsStateWithLifecycle()
     val lastBattery = (link as? club.touchtech.openmemeband.data.LinkState.Connected)?.battery?.levelPercent ?: seen.battery
     val setupState by setup.state.collectAsStateWithLifecycle()
-    val (phase, retry) = rememberListPhase(link, setupState.isReady, faces != null && apps != null)
+    // The faces don't wait for the apps: a band may ignore the app list (20/0) altogether.
+    val (phase, retry) = rememberListPhase(link, setupState.isReady, faces != null)
+    val (appsPhase, retryApps) = rememberListPhase(link, setupState.isReady, apps != null)
     val connect = rememberConnectAction(setup)
     var confirmFace by remember { mutableStateOf<WatchFace?>(null) }
     var confirmApp by remember { mutableStateOf<BandApp?>(null) }
@@ -127,7 +129,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             vm.onOpen()
         }
     }
-    // The room left: read once per visit and connection, once the lists are in.
+    // The room left: read once per visit and connection, once the face list is in.
     val ready = phase == ListPhase.READY
     var storageAsked by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(ready) {
@@ -146,7 +148,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         if (job != FileJob.Idle && jobFrom == Route.FacesApps) item(key = "job") { JobCard(job, fileName, vm::clearResult) }
         val f = faces
         val a = apps
-        if (phase != ListPhase.READY || f == null || a == null) {
+        if (phase != ListPhase.READY || f == null) {
             item {
                 ListStateCard(stringResource(R.string.band_row_faces), phase, onConnect = connect) {
                     vm.refresh()
@@ -182,8 +184,19 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         }
         item { Footnote(stringResource(R.string.band_styles_note)) }
 
-        item(key = "apps-head") { ListHeading(stringResource(R.string.band_apps_title), null) }
-        item(key = "apps") {
+        if (a == null) {
+            // The faces are in but the apps aren't (yet): wait, or retry the app list on its own.
+            // A band that can't take apps says so in the banner below instead.
+            if (!appsUnavailable) item(key = "apps-pending") {
+                ListStateCard(stringResource(R.string.band_apps_title), appsPhase, onConnect = connect) {
+                    vm.refreshApps()
+                    retryApps()
+                }
+            }
+        } else {
+            item(key = "apps-head") { ListHeading(stringResource(R.string.band_apps_title), null) }
+        }
+        if (a != null) item(key = "apps") {
             if (a.isEmpty()) {
                 Footnote(stringResource(R.string.fa_none))
             } else {
@@ -216,8 +229,8 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 }
             }
         }
-        val suggestNav = !appsUnavailable && bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP }
-        val suggestQr = !appsUnavailable && bundledQr != null && a.none { it.packageName == QrCodes.APP }
+        val suggestNav = !appsUnavailable && bundledNav != null && a != null && a.none { it.packageName == MapsNavigation.NAV_APP }
+        val suggestQr = !appsUnavailable && bundledQr != null && a != null && a.none { it.packageName == QrCodes.APP }
         if (appsUnavailable) {
             item(key = "apps-unavailable") {
                 StatusBanner(
@@ -259,7 +272,8 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                     enabled = !working,
                     icon = R.drawable.ic_upload_file,
                 )
-                if (!appsUnavailable) {
+                // An app install is checked against the app list, so it waits for that list.
+                if (!appsUnavailable && a != null) {
                     PillButton(
                         stringResource(R.string.band_install_app),
                         { pickApp.launch(arrayOf("*/*")) },
