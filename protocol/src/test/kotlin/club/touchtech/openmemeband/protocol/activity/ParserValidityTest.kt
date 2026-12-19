@@ -322,11 +322,12 @@ class ParserValidityTest {
         // Present but invalid: the bytes are skipped, HR still lines up, nothing is accumulated.
         val invalid = WorkoutParsers.details(v1("CC 88"))!!.value.segments.single()
         assertEquals(listOf(120, 121), invalid.map { it.heartRate })
-        assertEquals(listOf(100.0, 100.0), invalid.map { it.altitudeM })
+        assertEquals(listOf(null, null), invalid.map { it.altitudeM })
         assertEquals(listOf(null, null), invalid.map { it.distanceM })
-        // Altitude needs both direction (bit 1) and change (bit 0); the whole-km bit (bit 2) is not enough.
+        // Altitude needs both direction (bit 1) and change (bit 0); the whole-km bit (bit 2) is not
+        // enough. Without them the segment's start altitude doesn't make a flat profile.
         for (nibble in listOf("C", "9", "A")) {
-            assertEquals(listOf(100.0, 100.0), WorkoutParsers.details(v1("CC ${nibble}C"))!!.value.segments.single().map { it.altitudeM })
+            assertEquals(listOf(null, null), WorkoutParsers.details(v1("CC ${nibble}C"))!!.value.segments.single().map { it.altitudeM })
         }
     }
 

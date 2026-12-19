@@ -467,14 +467,18 @@ public object WorkoutParsers {
                         fun valid(g: Int?) = g != null && layout.valid[g]
                         val hr = if (valid(layout.hr)) raw[layout.hr!!].takeIf { it in 25..250 } else null
                         if (valid(layout.distance)) cumulative += raw[layout.distance!!] * fam.distanceScale
-                        if (layout.altitudeValid && altitude != null) {
+                        // The segment's start altitude is only a baseline: a sample has a height
+                        // only when its change and direction are valid.
+                        val height = if (layout.altitudeValid && altitude != null) {
                             val b = raw[layout.altitude!!]
                             val change = (b and 0x3F) / 10.0
-                            altitude = altitude!! + if (b and 0x40 != 0) change else -change
+                            (altitude!! + if (b and 0x40 != 0) change else -change).also { altitude = it }
+                        } else {
+                            null
                         }
                         val speed = if (valid(layout.speed)) raw[layout.speed!!] / 10.0 / 3.6 else null
                         val cadence = if (valid(layout.cadence)) raw[layout.cadence!!].takeIf { it > 0 } else null
-                        samples += WorkoutSample(from + k, hr, speed, cadence, altitude, if (valid(layout.distance)) cumulative else null)
+                        samples += WorkoutSample(from + k, hr, speed, cadence, height, if (valid(layout.distance)) cumulative else null)
                     }
                     return samples
                 }
