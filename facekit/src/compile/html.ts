@@ -436,6 +436,50 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
   const lives: LiveInfo[] = await page.evaluate(() => {
     const out: LiveInfo[] = []
     const els = [...document.querySelectorAll<HTMLElement>('[data-omb]')]
+    // Selectors of the rules that use var(--v), as full selectors an element can be matched against: top-level rules,
+    // rules in @media and @supports blocks that apply to this screen (and in @layer, @container and the like, which
+    // count whatever they say), and nested rules, with & resolved to the rule around them. Pseudo-elements are left off,
+    // so a ::before that uses var(--v) counts for its element.
+    const varSelectors: string[] = []
+    const bare = (sel: string) => sel.replace(/::?(before|after|marker|first-letter|first-line|placeholder|selection|backdrop)\b/g, '') || '*'
+    const nest = (sel: string, parent: string | undefined) => {
+      if (parent === undefined) return sel
+      // Split the list at its own commas, not those inside :is(…) or :not(…).
+      const parts: string[] = []
+      let depth = 0
+      let from = 0
+      for (let i = 0; i < sel.length; i++) {
+        if (sel[i] === '(') depth++
+        else if (sel[i] === ')') depth--
+        else if (sel[i] === ',' && depth === 0) { parts.push(sel.slice(from, i)); from = i + 1 }
+      }
+      parts.push(sel.slice(from))
+      return parts.map((part) => (part.includes('&') ? part.replaceAll('&', `:is(${parent})`) : `:is(${parent}) ${part.trim()}`)).join(', ')
+    }
+    const walk = (rules: CSSRuleList, parent: string | undefined) => {
+      for (const r of rules) {
+        if (!r.cssText.includes('var(--v')) continue
+        if (r instanceof CSSStyleRule) {
+          const sel = nest(r.selectorText, parent)
+          if (r.style.cssText.includes('var(--v')) varSelectors.push(bare(sel))
+          if (r.cssRules.length) walk(r.cssRules, sel)
+        } else if (r instanceof CSSMediaRule) {
+          if (matchMedia(r.media.mediaText || 'all').matches) walk(r.cssRules, parent)
+        } else if (r instanceof CSSSupportsRule) {
+          if (CSS.supports(r.conditionText)) walk(r.cssRules, parent)
+        } else if (r instanceof CSSImportRule) {
+          if (r.styleSheet && matchMedia(r.media.mediaText || 'all').matches) { try { walk(r.styleSheet.cssRules, parent) } catch { /* not readable */ } }
+        } else if (r instanceof CSSKeyframesRule) {
+          continue
+        } else if ('cssRules' in r) {
+          walk((r as CSSGroupingRule).cssRules, parent)
+        } else if (parent !== undefined && 'style' in r) {
+          // Declarations nested in a block inside a style rule (CSSNestedDeclarations) apply to that rule's elements.
+          varSelectors.push(bare(parent))
+        }
+      }
+    }
+    for (const sheet of document.styleSheets) { try { walk(sheet.cssRules, undefined) } catch { /* not readable */ } }
     els.forEach((el, index) => {
       el.setAttribute('data-omb-index', String(index))
       const texts: { id: string; text: string }[] = []
@@ -457,10 +501,8 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
         whens.push({ id: `${index}:${j}`, when: w.getAttribute('data-omb-when') ?? '', group: parent.getAttribute('data-omb-group')! })
       })
       const inside = [el, ...el.querySelectorAll<HTMLElement>('*')]
-      const varRules = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules] } catch { return [] } })
-        .filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && r.cssText.includes('var(--v'))
       const usesVar = inside.some((e) => (e.getAttribute('style') ?? '').includes('var(--v'))
-        || varRules.some((r) => { try { return inside.some((e) => e.matches(r.selectorText)) } catch { return false } })
+        || varSelectors.some((sel) => inside.some((e) => { try { return e.matches(sel) } catch { return false } }))
       out.push({
         index, source: el.getAttribute('data-omb') ?? '', as: el.getAttribute('data-omb-as'), values: el.getAttribute('data-omb-values'), angle: el.getAttribute('data-omb-angle'), grow: el.getAttribute('data-omb-grow'),
         row: el.parentElement?.hasAttribute('data-omb-row') ? [...document.querySelectorAll('[data-omb-row]')].indexOf(el.parentElement) : null,

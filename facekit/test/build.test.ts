@@ -440,6 +440,27 @@ if false then os.execute("true") end
       expect(kinds(1)).toEqual(['image', 'number', 'number', 'tap'])
     })
 
+    it('draws frames for a part whose CSS uses var(--v) in an active @media, @supports or nested rule', async () => {
+      // Plain {v} text would become a digit set; these parts change colour with the value, so each needs frames. The
+      // @media rule applies on the watch only, so on the band its part stays a number.
+      const dir = await page('var-rules', `<style>
+          @media (min-width: 300px) { .wide { color: rgb(calc(var(--v) * 2.5) 0 0) } }
+          @media (max-width: 1px) { .never { color: rgb(calc(var(--v) * 2.5) 0 0) } }
+          @supports (display: grid) { .sup { color: rgb(0 calc(var(--v) * 2.5) 0) } }
+          .nest { & .inner { color: rgb(0 0 calc(var(--v) * 2.5)) } }
+        </style>
+        <div class="wide" style="position:absolute;left:10px;top:40px" data-omb="battery" data-omb-values="0..100/5">{v}</div>
+        <div class="never" style="position:absolute;left:10px;top:120px" data-omb="battery" data-omb-values="0..100/5">{v}</div>
+        <div class="sup" style="position:absolute;left:10px;top:200px" data-omb="battery" data-omb-values="0..100/5">{v}</div>
+        <div class="nest" style="position:absolute;left:10px;top:280px" data-omb="battery" data-omb-values="0..100/5"><span class="inner">{v}</span></div>`,
+      { targets: ['band-212x520', 'watch-432x514'], responsive: true })
+      const result = await buildProject(dir, { id: '712345693', out: path.join(tmp, 'var-rules'), browser })
+      expect(result.report.errors).toEqual([])
+      const kinds = (i: number) => result.targets[i]!.decoded!.styles[0]!.normal.map((e) => e.kind)
+      expect(kinds(0)).toEqual(['image', 'number', 'number', 'list', 'list'])
+      expect(kinds(1)).toEqual(['image', 'list', 'number', 'list', 'list'])
+    })
+
     it('measures tap areas where the page puts them with its sample values', async () => {
       // Three stacked data-omb-when lines, of which only one shows (MID, for the sample's 82% battery): the tap
       // below moves up by two lines.

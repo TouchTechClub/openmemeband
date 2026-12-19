@@ -85,7 +85,7 @@ By default a face is built for the Band 10 only. Ask whether the user has anothe
 
 Templates: `{v}`, `{v:02}`, `{(v+1)%60:02}`, `{v|wkd}` (Tue), `{v|weekday}` (Tuesday), `{v|mon}` (Jul), `{v|month}` (July), `{v|ampm}`, `{v|h12}`. Inside a live element, CSS gets `var(--v)` and `[data-v="…"]` for each value, so bars and rings can be drawn with `calc(… * var(--v))`.
 
-Without `data-omb-as`, Facekit picks number when the text is a plain `{v}`/`{v:0N}` with no `when` or `var(--v)` and the source has more than 12 values (minutes, steps, calories, heart rate, battery). Otherwise it picks frames.
+Without `data-omb-as`, Facekit picks number when the text is a plain `{v}`/`{v:0N}` with no `when` or `var(--v)` and the source has more than 12 values (minutes, steps, calories, heart rate, battery). Otherwise it picks frames. A `var(--v)` counts wherever the element's CSS uses it: inline, in a nested rule, or in an `@media`/`@supports` block that applies to the target's screen.
 
 Sources: `hour`, `minute`, `second`, `amPm`, `day`, `weekday` (0 = Sunday), `month`, `year`, `battery`, `steps`, `stepPercent`, `calories`, `caloriePercent`, `heartRate`, `heartRateZone`, `stress`, `standCount`, `sleepHours` (whole hours slept), `temperature` (°C, can be negative), `weather` (condition codes, listed by `facekit sources`), `bluetooth`, `dnd` (Do Not Disturb; stays 0 on a Band 10, so don't use it), `locked`, and newer ones such as `spo2`, `uv`, `humidity`, `sunsetHour` (see `facekit sources`). A warning means the source hasn't been checked on a band yet. It may still work, but tell the user.
 
