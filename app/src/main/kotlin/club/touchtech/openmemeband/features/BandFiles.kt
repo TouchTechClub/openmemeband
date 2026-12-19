@@ -26,6 +26,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -77,6 +78,15 @@ class BandFiles(
 
     private val replies = MutableSharedFlow<Incoming>(extraBufferCapacity = 32)
 
+    /** Every face list read that ended, joined from its pages, for the jobs waiting on one. */
+    private val faceReads = MutableSharedFlow<FaceRead>(extraBufferCapacity = 8)
+
+    /** Numbers each face list read this phone starts, so a job can tell its own read from one begun before. */
+    private val readCount = java.util.concurrent.atomic.AtomicLong()
+
+    /** The number of the face list read under way (or the last one). */
+    @Volatile private var currentRead = 0L
+
     /**
      * The face or app job under way (started from the UI, cancelled on disconnect from another thread),
      * and the parent of this connection's jobs and face reads, so they end with it and never reach the next band.
@@ -111,6 +121,25 @@ class BandFiles(
     val busy: Boolean get() = owner.busy
 
     private class Stop(message: String) : Exception(message)
+
+    /**
+     * A face list read that ended: [faces] is null when the band answered it with an error. [whole]
+     * is false for a list cut short or one a face change on the band made stale. [read] is its number.
+     */
+    private class FaceRead(val faces: List<WatchFace>?, val whole: Boolean, val read: Long)
+
+    /**
+     * The face list a job read after its operation: [faces] is null without one (no answer, or an
+     * error). [current] only when it is whole and came from a read the job started itself, so it
+     * began after the operation.
+     */
+    private class FaceSnapshot(val faces: List<WatchFace>?, val current: Boolean) {
+        /** The list, only when it may contradict what the band said about the operation. */
+        val conclusive: List<WatchFace>? get() = faces?.takeIf { current }
+    }
+
+    /** A 20/0 answer: [apps] is null when the band answered with an error. */
+    private class AppRead(val apps: List<BandApp>?)
 
     fun refresh() {
         requestFaceList()
@@ -167,11 +196,18 @@ class BandFiles(
                         LogBook.w("Watch face list: ignored a page that belongs to no list being read")
                         return
                     }
+                    is FaceListPages.Step.Failed -> {
+                        // An error is no list: what's shown stays, and a job waiting on it can't count it either way.
+                        LogBook.w("Watch face list: the band answered with an error (status ${step.status}); the list stays as it was")
+                        faceReads.tryEmit(FaceRead(null, false, currentRead))
+                        if (step.stale) scope.launch(owner.session) { faceSync.withLock { relist() } }
+                        return
+                    }
                     is FaceListPages.Step.Done -> {
                         if (step.cut) LogBook.w("Watch face list cut short: the band kept paging")
                         _faces.value = step.faces
                         LogBook.i("Band has ${step.faces.size} watch faces (${step.faces.count { it.canRemove }} removable)")
-                        replies.tryEmit(Incoming.FaceList(step.faces))
+                        faceReads.tryEmit(FaceRead(step.faces, !step.cut && !step.stale, currentRead))
                         if (step.stale) {
                             LogBook.i("A face changed on the band while the list was read; reading it again")
                             scope.launch(owner.session) { faceSync.withLock { relist() } }
@@ -184,7 +220,10 @@ class BandFiles(
                     }
                 }
             }
-            is Incoming.AppList -> {
+            is Incoming.AppList -> if (event.failed) {
+                // An error is no list: an empty one would look like every app was removed.
+                LogBook.w("Band app list: the band answered with an error (status ${event.status}); the list stays as it was")
+            } else {
                 _apps.value = event.apps.sortedBy { it.name.lowercase() }
                 LogBook.i("Band has ${event.apps.size} apps (${event.apps.count { it.canRemove }} removable)")
             }
@@ -373,9 +412,15 @@ class BandFiles(
         if (!app.canRemove) throw Stop("This app comes with the band and can't be removed")
         if (!connection.send(QuickApps.uninstall(app), "uninstall band app")) throw Stop("Not connected")
         // The band often doesn't answer; give it a moment, then check the list.
-        withTimeoutOrNull(3_000) { replies.mapNotNull { it as? Incoming.AppChanged }.first() }
+        val answered = withTimeoutOrNull(3_000) {
+            replies.mapNotNull { (it as? Incoming.AppChanged)?.takeIf { c -> c.subtype == QuickApps.SUB_UNINSTALL } }.first()
+        } != null
         val apps = refreshApps()
-        if (apps?.any { it.packageName == app.packageName } == true) throw Stop("The app is still on the band")
+        when {
+            apps?.any { it.packageName == app.packageName } == true -> throw Stop("The app is still on the band")
+            // No list (no answer, or an error): only the band's own answer says it's gone.
+            apps == null && !answered -> throw Stop(UNCONFIRMED_REMOVAL)
+        }
         "App removed"
     }
 
@@ -414,9 +459,11 @@ class BandFiles(
             throw Stop(text(R.string.band_face_code, result.code))
         }
         if (result?.code != Watchfaces.RESULT_INSTALLED_CURRENT) request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
-        val faces = refreshFaces()
-        if (faces != null && faces.none { it.id == id }) throw Stop("The band didn't keep the face")
-        if (faces == null && result == null) throw Stop(UNCONFIRMED)
+        // Only a whole list read after the install can take a result back; an error, a cut or stale
+        // list, or a read begun before doesn't count either way.
+        val listed = refreshFaces().conclusive?.any { it.id == id }
+        if (listed == false) throw Stop("The band didn't keep the face")
+        if (listed == null && result == null) throw Stop(UNCONFIRMED)
         withContext(Dispatchers.IO) { previews.saveFace(id, data) }
         "Face installed: ${file.name ?: id}"
     }
@@ -526,8 +573,11 @@ class BandFiles(
         request({ connection.send(bytes, label) }, timeoutMs, pick)
 
     /** Runs [send] and waits up to [timeoutMs] for the first reply [pick] accepts; [send] returns false when not connected. */
-    private suspend fun <T> request(send: () -> Boolean, timeoutMs: Long, pick: (Incoming) -> T?): T? = coroutineScope {
-        val answer = async(start = CoroutineStart.UNDISPATCHED) { withTimeoutOrNull(timeoutMs) { replies.mapNotNull(pick).first() } }
+    private suspend fun <T> request(send: () -> Boolean, timeoutMs: Long, pick: (Incoming) -> T?): T? = await(replies, send, timeoutMs, pick)
+
+    /** Runs [send] and waits up to [timeoutMs] for the first of [events] that [pick] accepts. */
+    private suspend fun <E, T> await(events: Flow<E>, send: () -> Boolean, timeoutMs: Long, pick: (E) -> T?): T? = coroutineScope {
+        val answer = async(start = CoroutineStart.UNDISPATCHED) { withTimeoutOrNull(timeoutMs) { events.mapNotNull(pick).first() } }
         if (!send()) {
             answer.cancel()
             throw Stop("Not connected")
@@ -537,15 +587,18 @@ class BandFiles(
 
     /**
      * Asks for the face list from the start, unless a read is already under way: its result
-     * answers this request too. False when not connected.
+     * answers this request too. The number of the read started, [JOINED] for one already under way,
+     * or null when not connected.
      */
-    private fun requestFaceList(): Boolean {
+    private fun requestFaceList(): Long? {
         when (facePages.begin(SystemClock.elapsedRealtime(), SHORT_MS)) {
-            FaceListPages.Begin.JOINED -> return true
+            FaceListPages.Begin.JOINED -> return JOINED
             FaceListPages.Begin.RESTARTED -> LogBook.w("Watch face list: the band stopped answering the last read; starting over")
             FaceListPages.Begin.STARTED -> Unit
         }
-        return sendFaceListRequest(Watchfaces.listRequest(), "watch face list request")
+        val read = readCount.incrementAndGet()
+        currentRead = read
+        return read.takeIf { sendFaceListRequest(Watchfaces.listRequest(), "watch face list request") }
     }
 
     /** Sends a request of the list read under way and starts its timer; a request that can't go drops the read. */
@@ -574,11 +627,16 @@ class BandFiles(
         }
     }
 
-    private suspend fun refreshFaces(): List<WatchFace>? =
-        request(::requestFaceList, SHORT_MS) { (it as? Incoming.FaceList)?.faces }
+    /** Reads the face list (or waits for the read under way); the cache follows it either way. */
+    private suspend fun refreshFaces(): FaceSnapshot {
+        var mine = JOINED
+        val read = await(faceReads, { requestFaceList()?.also { mine = it } != null }, SHORT_MS) { it }
+        return FaceSnapshot(read?.faces, read?.faces != null && read.whole && mine != JOINED && read.read == mine)
+    }
 
+    /** Reads the app list; null without one (no answer, or an error). */
     private suspend fun refreshApps(): List<BandApp>? =
-        request(QuickApps.listRequest(), "band app list request", SHORT_MS) { (it as? Incoming.AppList)?.apps }
+        request(QuickApps.listRequest(), "band app list request", SHORT_MS) { (it as? Incoming.AppList)?.let { l -> AppRead(l.apps.takeUnless { l.failed }) } }?.apps
 
     /**
      * Uploads [data] (see [upload]), then waits up to [timeoutMs] for the first reply [pick] accepts.
@@ -707,5 +765,9 @@ class BandFiles(
 
         /** No install result and no list to check: the install may or may not have worked. */
         const val UNCONFIRMED = "The band didn't confirm the install. Check the list again in a moment."
+        const val UNCONFIRMED_REMOVAL = "The band didn't confirm the removal. Check the list again in a moment."
+
+        /** [requestFaceList] joined a read already under way, begun before the caller asked. */
+        const val JOINED = 0L
     }
 }

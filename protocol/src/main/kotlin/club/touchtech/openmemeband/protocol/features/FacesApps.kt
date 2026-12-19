@@ -207,6 +207,12 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
 
         /** A page that belongs to no read under way (late, or a repeat), which would only give part of the list. */
         public data object Ignored : Step
+
+        /**
+         * The band answered the read with an error [status]: the read is over, with no list (not an
+         * empty one). [stale] is true when a face changed on the band during it: read the list again.
+         */
+        public data class Failed(val status: Int, val stale: Boolean = false) : Step
     }
 
     /** What [expire] dropped. [stale] is true when a face changed on the band during it: read the list again. */
@@ -291,6 +297,19 @@ public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
     @Synchronized
     public fun onPage(page: Incoming.FaceList, now: Long = 0L): Step {
         val next = page.nextIndex
+        if (page.failed) {
+            // Nothing waits for a list.
+            if (activeAt == null) return Step.Ignored
+            // The first answer since a read was dropped may be that read's: this read keeps waiting (or expires).
+            if (pages == 0 && owedFrom > 0) {
+                owedFrom = 0
+                activeAt = now
+                return Step.Ignored
+            }
+            val stale = changedDuring
+            clearRead()
+            return Step.Failed(page.status ?: 0, stale)
+        }
         if (pages == 0 && owedFrom > 0) {
             // The first page since a read was dropped: the page that read still waited for (its
             // tail, or a page past it) would give only part of the list.

@@ -349,6 +349,33 @@ class FacesAppsTest {
     private fun face(id: String) = WatchFace(id, "", false, true)
 
     @Test
+    fun `a list reply with an error status is an error, not an empty list`() {
+        // Just type, subtype and Command.100 = 2.
+        val faces = ProtoWriter().uint(1, 4).uint(2, 0).uint(100, 2).toByteArray()
+        val faceList = Incoming.parse(4, 0, faces) as Incoming.FaceList
+        assertTrue(faceList.failed)
+        val apps = ProtoWriter().uint(1, 20).uint(2, 0).uint(100, 2).toByteArray()
+        assertTrue((Incoming.parse(20, 0, apps) as Incoming.AppList).failed)
+        // Status 0, or none, is a list (an empty one is still a list).
+        assertFalse((Incoming.parse(4, 0, ProtoWriter().uint(1, 4).uint(2, 0).message(6, ProtoWriter()).uint(100, 0).toByteArray()) as Incoming.FaceList).failed)
+        assertFalse((Incoming.parse(20, 0, ProtoWriter().uint(1, 20).uint(2, 0).message(22, ProtoWriter()).toByteArray()) as Incoming.AppList).failed)
+
+        // The pager ends the read with the error, never with an empty list, and hands back a held change.
+        val pages = FaceListPages()
+        pages.begin(0, 8_000)
+        pages.changed()
+        assertEquals(FaceListPages.Step.Failed(2, stale = true), pages.onPage(faceList, now = 1))
+        assertFalse(pages.inProgress)
+        // With no read under way, an error answers nothing.
+        assertEquals(FaceListPages.Step.Ignored, pages.onPage(faceList, now = 2))
+        // An error halfway through a paged list drops the part read.
+        pages.begin(3, 8_000)
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 4))
+        assertEquals(FaceListPages.Step.Failed(2), pages.onPage(faceList, now = 5))
+        assertFalse(pages.inProgress)
+    }
+
+    @Test
     fun `app install result code is read`() {
         fun result(body: ProtoWriter?) = ProtoWriter().uint(1, 20).uint(2, 2)
             .message(22, ProtoWriter().apply { body?.let { message(4, it) } }).toByteArray()
