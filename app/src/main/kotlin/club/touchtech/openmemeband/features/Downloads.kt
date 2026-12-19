@@ -10,6 +10,10 @@ import java.net.URI
 import java.net.URL
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** A download that can't be used; [message] is for the install card. */
@@ -35,24 +39,30 @@ object Downloads {
     /**
      * Downloads [url] into the cache as [name], capped at the band's file size and checked against
      * [sha256] when given; a cached copy that matches [sha256] is used without downloading. Throws
-     * [DownloadException] for a bad file and [IOException] when the network fails.
+     * [DownloadException] for a bad file and [IOException] when the network fails. Cancelling the
+     * caller stops the download at the next chunk and closes the connection.
      */
     suspend fun fetch(context: Context, url: String, name: String, sha256: String?, followRedirects: Boolean, onProgress: (Float) -> Unit): ByteArray =
         withContext(Dispatchers.IO) {
             val dir = File(context.cacheDir, DIR).apply { mkdirs() }
             val target = File(dir, name)
-            dir.listFiles { f -> f.name.endsWith(PART) }?.forEach { it.delete() }
+            // Parts left behind by a download that was cut off (the app stopped, say). One still being
+            // written is fresh, and each download writes its own, so a retry can't take another's.
+            val now = System.currentTimeMillis()
+            dir.listFiles { f -> f.name.endsWith(PART) && now - f.lastModified() > STALE_PART_MS }?.forEach { it.delete() }
             if (sha256 != null && target.isFile && target.length() > 0 && target.inputStream().use { sha256(it, null) }.equals(sha256, ignoreCase = true)) {
                 target.setLastModified(System.currentTimeMillis())
                 onProgress(1f)
                 return@withContext target.readBytes()
             }
-            val part = File(dir, name + PART)
+            val part = File.createTempFile(name.take(48) + ".", PART, dir)
             try {
                 val hash = download(url, part, followRedirects, onProgress)
                 // Checked before the cached copy is replaced, so an empty answer can't overwrite it.
                 if (part.length() == 0L) throw DownloadException("The file is empty")
                 if (sha256 != null && !hash.equals(sha256, ignoreCase = true)) throw DownloadException("The download didn't match its checksum. Try again.")
+                // A cancelled download never takes the cached copy's place.
+                ensureActive()
                 if (!part.renameTo(target)) throw IOException("Couldn't save the download")
             } finally {
                 part.delete()
@@ -61,8 +71,16 @@ object Downloads {
             target.readBytes()
         }
 
-    private fun download(url: String, to: File, followRedirects: Boolean, onProgress: (Float) -> Unit): String {
+    /** Streams [url] into [to]; cancelling the caller closes the connection, which ends a read that's waiting. */
+    private suspend fun download(url: String, to: File, followRedirects: Boolean, onProgress: (Float) -> Unit): String = coroutineScope {
         val conn = URL(url).openConnection() as HttpURLConnection
+        val closer = launch {
+            try {
+                awaitCancellation()
+            } finally {
+                conn.disconnect()
+            }
+        }
         try {
             conn.connectTimeout = 15_000
             conn.readTimeout = 30_000
@@ -72,9 +90,10 @@ object Downloads {
             val total = conn.contentLengthLong
             if (total > BandFilesFormat.MAX_BYTES) throw DownloadException(TOO_BIG)
             var size = 0L
-            return conn.inputStream.use { input ->
+            conn.inputStream.use { input ->
                 to.outputStream().use { out ->
                     sha256(input) { buf, n ->
+                        ensureActive()
                         size += n
                         if (size > BandFilesFormat.MAX_BYTES) throw DownloadException(TOO_BIG)
                         out.write(buf, 0, n)
@@ -83,6 +102,7 @@ object Downloads {
                 }
             }
         } finally {
+            closer.cancel()
             conn.disconnect()
         }
     }
@@ -90,6 +110,7 @@ object Downloads {
     private fun prune(dir: File, keep: File) {
         val now = System.currentTimeMillis()
         dir.listFiles()?.filter { it != keep }?.sortedByDescending { it.lastModified() }
+            ?.filterNot { it.name.endsWith(PART) }
             ?.filterIndexed { i, f -> i >= KEEP - 1 || now - f.lastModified() > MAX_AGE_MS }
             ?.forEach { it.delete() }
     }
@@ -106,6 +127,9 @@ object Downloads {
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
+
+    /** A part not written to for this long belongs to no download still running (reads time out after 30 s). */
+    private const val STALE_PART_MS = 10L * 60 * 1000
 
     private const val TOO_BIG = "The file is too big for the band"
 }

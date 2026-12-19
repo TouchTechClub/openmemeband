@@ -25,7 +25,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +35,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -479,7 +483,9 @@ class BandFiles(
     }
 
     private suspend fun downloaded(download: suspend (onProgress: (Float) -> Unit) -> ByteArray): ByteArray = try {
-        download { _job.value = FileJob.Working(FileJob.DOWNLOADING, it.coerceIn(0f, 1f)) }
+        val job = currentCoroutineContext().job
+        // Progress from a download that's being stopped (the band disconnected) would bring back a card that already ended.
+        download { if (job.isActive) _job.value = FileJob.Working(FileJob.DOWNLOADING, it.coerceIn(0f, 1f)) }
     } catch (e: DownloadException) {
         throw Stop(e.message ?: "The download failed")
     } catch (e: java.io.IOException) {
@@ -624,24 +630,38 @@ class BandFiles(
             return
         }
         _job.value = FileJob.Working(first)
-        running = scope.launch(session) {
-            _job.value = try {
-                FileJob.Done(block())
-            } catch (_: Declined) {
-                LogBook.i("Install cancelled before sending")
-                FileJob.Idle
-            } catch (e: Stop) {
-                FileJob.Failed(e.message ?: "Failed")
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                LogBook.w("Face/app job failed", e)
-                FileJob.Failed("Failed: ${e.javaClass.simpleName}")
+        val job = scope.launch(session, start = CoroutineStart.LAZY) {
+            val me = coroutineContext.job
+            var end: FileJob? = null
+            try {
+                end = try {
+                    FileJob.Done(block())
+                } catch (_: Declined) {
+                    LogBook.i("Install cancelled before sending")
+                    FileJob.Idle
+                } catch (e: Stop) {
+                    FileJob.Failed(e.message ?: "Failed")
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    LogBook.w("Face/app job failed", e)
+                    FileJob.Failed("Failed: ${e.javaClass.simpleName}")
+                }
             } finally {
-                awaitingUploadAnswer = false
+                // A job started after this one was stopped owns the card and the flag now.
+                if (running === me) {
+                    awaitingUploadAnswer = false
+                    when {
+                        isActive -> _job.value = end ?: FileJob.Failed("Failed")
+                        // Stopped (the band disconnected): never leave the card working.
+                        _job.value is FileJob.Working -> _job.value = FileJob.Failed(text(R.string.band_job_disconnected))
+                    }
+                }
             }
-            (_job.value as? FileJob.Failed)?.let { LogBook.w("Face/app job: ${it.message}") }
+            (end as? FileJob.Failed)?.takeIf { isActive }?.let { LogBook.w("Face/app job: ${it.message}") }
         }
+        running = job
+        job.start()
     }
 
     private suspend fun read(uri: Uri): ByteArray = withContext(Dispatchers.IO) {
@@ -649,6 +669,7 @@ class BandFiles(
             val out = java.io.ByteArrayOutputStream()
             val buf = ByteArray(1 shl 16)
             while (true) {
+                ensureActive()
                 val n = input.read(buf)
                 if (n < 0) break
                 out.write(buf, 0, n)
