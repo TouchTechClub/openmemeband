@@ -62,6 +62,8 @@ export interface BuildOptions {
   allowUnconfirmedTopics?: boolean
   /** Reuse a running browser (tests, preview). */
   browser?: Browser
+  /** The largest face file to write, in bytes. Default MAX_FACE_BYTES (lowered in tests). */
+  maxFaceBytes?: number
   /** Size savings; both are on unless set to false, and both are checked on a Band 10. */
   size?: {
     /** Embed the target's small 256-colour preview (106×260 on the Band 10) instead of a full-screen one. Default true. */
@@ -255,8 +257,9 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
   }
   const results: TargetResult[] = []
   await mkdir(outDir, { recursive: true })
-  // Outputs of builds from before targets (the face file sat in the output folder itself) would only mislead.
-  for (const f of OUTPUT_FILES) await rm(path.join(outDir, f), { force: true })
+  // Outputs of builds from before targets (the face file sat in the output folder itself) would only mislead, and so
+  // would the last build's report if this one stopped before writing its own.
+  for (const f of [...OUTPUT_FILES, 'report.json']) await rm(path.join(outDir, f), { force: true })
   const finish = async (): Promise<BuildResult> => {
     const several = report.targets.length > 1
     for (const t of report.targets) {
@@ -285,6 +288,28 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     }
   }
 
+  try {
+    return await buildInto(dir, outDir, options, log, report, results, addShared, finish)
+  } catch (error) {
+    // Anything that throws on the way (an unreadable file, a failed run) still ends in a report that says so, and no
+    // face file is left that the report doesn't vouch for.
+    const message = (error as Error).message
+    for (const t of report.targets) {
+      t.errors.push(message)
+      if (t.ok) await rm(path.join(outDir, t.id, 'face.face'), { force: true })
+      Object.assign(t, { ok: false, size: 0, sha256: null })
+    }
+    for (const r of results) r.ok = false
+    report.files = report.files.filter((f) => !f.endsWith('face.face'))
+    addShared('errors', [message])
+    return finish()
+  }
+}
+
+async function buildInto(
+  dir: string, outDir: string, options: BuildOptions, log: (line: string) => void, report: Report, results: TargetResult[],
+  addShared: (list: 'warnings' | 'errors', messages: string[]) => void, finish: () => Promise<BuildResult>,
+): Promise<BuildResult> {
   // Each target's folder starts empty (of build outputs), so a failed build leaves nothing stale behind, even when it
   // fails before it knows its targets. Building one target leaves the others' outputs alone.
   const known = TARGETS.find((t) => t.id === options.target)
@@ -530,7 +555,8 @@ async function buildTarget(ctx: BuildContext, target: Target, rendered: Rendered
         ? await packMultiStyle(id, face.name, inputs, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, ...packExtras })
         : await packFace(inputs[0]!.definition, inputs[0]!.images, true, packExtras)
     }
-    if (binary.length > MAX_FACE_BYTES) r.errors.push(`The face is ${mb(binary.length)}; the limit is ${mb(MAX_FACE_BYTES)}. Use fewer styles or frames, smaller images, or flatter colours.`)
+    const maxBytes = ctx.options.maxFaceBytes ?? MAX_FACE_BYTES
+    if (binary.length > maxBytes) r.errors.push(`The face is ${mb(binary.length)}; the limit is ${mb(maxBytes)}. Use fewer styles or frames, smaller images, or flatter colours.`)
     else if (binary.length > WARN_FACE_BYTES) r.warnings.push(`The face is ${mb(binary.length)}; aim for under ${mb(WARN_FACE_BYTES)}, because the band's face storage is small. Use data-omb-as="number" for times and counters instead of frames, fewer frames (data-omb-values with a step), and fewer styles`)
 
     log(`${tag}Rendering previews from the built file…`)
