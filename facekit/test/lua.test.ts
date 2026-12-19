@@ -128,6 +128,16 @@ describe('Lua step budget and time limit', () => {
     expect((await run('local co = coroutine.wrap(function() for i = 1, 3 do coroutine.yield(i) end end)\nassert(co() + co() + co() == 6)')).error).toBeUndefined()
   }, SLOW)
 
+  it('counts the work of coroutines too short to reach a check of their own', async () => {
+    // 40,000 workers of about 530 steps each: over 21 million steps in all, though no worker alone gets near a check.
+    const many = 'for _ = 1, 40000 do coroutine.wrap(function() local s = 0 for i = 1, 260 do s = s + i end return s end)() end'
+    expect((await run(many)).error).toMatch(BUDGET_ERROR)
+    const abandoned = 'for _ = 1, 40000 do local co = coroutine.create(function() local s = 0 for i = 1, 260 do s = s + i end coroutine.yield(s) end) coroutine.resume(co) end'
+    expect((await run(abandoned)).error).toMatch(BUDGET_ERROR)
+    // A tenth of that is well inside the budget.
+    expect((await run(many.replace('40000', '4000'))).error).toBeUndefined()
+  }, SLOW)
+
   it('cannot be lifted or switched off by the script', async () => {
     expect((await run('debug.sethook()')).error).toMatch(/global 'debug'/)
     expect((await run('load("while true do end")()')).error).toMatch(/global 'load'/)
