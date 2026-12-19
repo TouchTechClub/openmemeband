@@ -97,6 +97,7 @@ Confirmed with a test Band 10 (2026-11-13).
   - multi-line `deviceInfo` blocks, preferring `"isCurrent": true`;
   - a `key=value` style (`mac=… model=… encryptKey=…`).
 - **Importer rule:** collect the distinct `encryptKey` values per (mac, model, name). If more than one candidate remains, prefer `isCurrent` and the newest file. Show the name, model and masked MAC to choose from, and never log the key.
+- **Fields stay with their record:** a key's `mac`, `model` and `name` come only from its own record: the `{…}` around the key, plus the device object for a key in `detail`, without the objects nested in them. A field the record lacks stays blank. A key that can't be tied to one record (no record around it, brackets that don't pair up, two values for one field, or the same key logged for two devices) is always offered to choose from.
 
 ## 4. Open questions about the band
 

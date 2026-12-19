@@ -13,12 +13,14 @@ public object KeyPick {
      *
      * A record whose masked MAC is the end of [address] is that band. A record without a MAC could
      * be any unit of its model, so it counts only when it is the only record in the logs and both
-     * its name and its model are the band's; anything else goes to the user. With no band chosen,
-     * a lone record is picked.
+     * its name and its model are the band's; anything else goes to the user. A record whose fields
+     * couldn't be tied to its key ([FoundKey.certain]) also sends every key to the user. With no
+     * band chosen, a lone record is picked.
      */
     public fun forBand(found: List<FoundKey>, address: String?, name: String?): FoundKey? {
         val mac = address?.trim().orEmpty()
         if (mac.isEmpty()) return found.singleOrNull()
+        if (found.any { !it.certain }) return null
         val byMac = found.filter { record -> record.macTail()?.let { mac.endsWith(it, ignoreCase = true) } == true }
         if (byMac.isNotEmpty()) return byMac.singleOrNull()
 
