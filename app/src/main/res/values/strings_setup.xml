@@ -22,6 +22,9 @@
     <string name="setup_band_others_show">Show other Bluetooth devices</string>
     <string name="setup_band_others_hide">Hide other Bluetooth devices</string>
     <string name="setup_band_current">In use</string>
+    <string name="setup_band_switch_title">Switch to %1$s?</string>
+    <string name="setup_band_switch_body">The saved key for %1$s will be removed.</string>
+    <string name="setup_band_switch_confirm">Switch</string>
     <string name="setup_band_not_listed">&lt;b>Not in the list?&lt;/b> Pair the band in Mi Fitness first, then tap refresh above.</string>
 
     <!-- Bring over your key -->
