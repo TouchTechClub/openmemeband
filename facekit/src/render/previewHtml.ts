@@ -85,7 +85,10 @@ export async function previewHtml(input: DecodedFace | PreviewTarget[]): Promise
     list.push({ id: t.id, label: t.label, w: t.screen.width, h: t.screen.height, r: cornerRadius(t.screen), styles })
   }
   const data = JSON.stringify({ name: face.name, id: face.id, targets: list, urls, sim: { ...DEFAULT_SIMULATION, ...EXTRA_DEFAULTS }, weather: WEATHER })
-  return TEMPLATE.replace('/*DATA*/null', () => data.replaceAll('</', '<\\/')).replaceAll('%NAME%', escapeHtml(face.name))
+  // The name and the data go into separate parts of the page, so neither can be mistaken for the other's placeholder.
+  // `<` only occurs inside JSON strings, where \u003c keeps "</script>" or "<!--" in a name from ending the script.
+  const [head, tail] = TEMPLATE.split('/*DATA*/null') as [string, string]
+  return head.replaceAll('%NAME%', () => escapeHtml(face.name)) + data.replaceAll('<', '\\u003c') + tail
 }
 
 function escapeHtml(s: string): string {
@@ -148,12 +151,12 @@ function size() {
 }
 function styleChips() {
   $('styles').innerHTML = '';
-  T().styles.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { style = i; animStart = performance.now(); draw(); }; $('styles').appendChild(b); });
+  T().styles.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => { style = i; slotChoices(); animStart = performance.now(); draw(); }; $('styles').appendChild(b); });
   $('screen').disabled = !T().styles.some((s) => s.aod);
 }
 if (D.targets.length > 1) D.targets.forEach((t, i) => {
   const b = document.createElement('button'); b.textContent = t.id; b.title = t.label;
-  b.onclick = () => { target = i; style = Math.min(style, T().styles.length - 1); styleChips(); size(); sub(); animStart = performance.now(); draw(); };
+  b.onclick = () => { target = i; style = Math.min(style, T().styles.length - 1); styleChips(); slotChoices(); size(); sub(); animStart = performance.now(); draw(); };
   $('targets').appendChild(b);
 });
 styleChips(); size(); sub();
@@ -166,19 +169,24 @@ for (const [code, name] of Object.entries(D.weather)) { const o = document.creat
 $('weather').onchange = (e) => { sim.weather = Number(e.target.value); draw(); };
 $('time').value = sim.time.slice(0, 16); $('time').oninput = (e) => { sim.time = e.target.value + ':00'; draw(); };
 $('h12').onchange = (e) => { sim.hour12 = e.target.value === '1'; draw(); };
-const slotNames = [];
-for (const st of D.targets[0].styles) for (const e of [...st.normal, ...(st.aod || [])]) if (e.k === 's') e.opts.forEach((o, i) => { slotNames[i] = slotNames[i] ? slotNames[i] + ' / ' + o.name : o.name; });
-if (slotNames.length) {
-  $('slotrow').hidden = false;
-  slotNames.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i === 0 ? 'Default: ' : 'Option ' + (i + 1) + ': ') + n; $('slot').appendChild(o); });
+// The slot picker lists the shown style's slots: option i of every slot, as "Steps / Date".
+function slotChoices() {
+  const names = [], st = T().styles[style];
+  for (const e of [...st.normal, ...(st.aod || [])]) if (e.k === 's') e.opts.forEach((o, i) => { names[i] = names[i] ? names[i] + ' / ' + o.name : o.name; });
+  $('slot').innerHTML = '';
+  $('slotrow').hidden = !names.length;
+  names.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (i === 0 ? 'Default: ' : 'Option ' + (i + 1) + ': ') + n; $('slot').appendChild(o); });
+  sim.slotOption = Math.min(sim.slotOption, Math.max(0, names.length - 1)); $('slot').value = String(sim.slotOption);
 }
-sim.slotOption = 0; $('slot').onchange = (e) => { sim.slotOption = Number(e.target.value); draw(); };
+sim.slotOption = 0; slotChoices(); $('slot').onchange = (e) => { sim.slotOption = Number(e.target.value); draw(); };
 $('screen').onchange = draw; $('zoom').onchange = (e) => { zoom = Number(e.target.value); size(); draw(); };
 function value(src) {
   const d = new Date(sim.time), h = d.getHours();
   switch (src) {
     case 'hour': return sim.hour12 ? (h % 12 === 0 ? 12 : h % 12) : h;
     case 'minute': return d.getMinutes(); case 'second': return d.getSeconds(); case 'amPm': return h >= 12 ? 1 : 0;
+    case 'hourTens': return Math.floor(value('hour') / 10); case 'hourOnes': return value('hour') % 10;
+    case 'minuteTens': return Math.floor(d.getMinutes() / 10); case 'minuteOnes': return d.getMinutes() % 10;
     case 'day': return d.getDate(); case 'weekday': return d.getDay(); case 'month': return d.getMonth() + 1; case 'year': return d.getFullYear();
     case 'stepPercent': return Math.min(100, Math.round(sim.steps / Math.max(1, sim.stepGoal) * 100));
     case 'caloriePercent': return Math.min(100, Math.round(sim.calories / Math.max(1, sim.calorieGoal) * 100));

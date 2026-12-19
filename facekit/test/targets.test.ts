@@ -9,6 +9,7 @@ import { decodeFaceFile } from '../src/render/decode.ts'
 import { previewHtml } from '../src/render/previewHtml.ts'
 import { faceJsonSchema, targetsOf } from '../src/project.ts'
 import { DEFAULT_TARGET_ID, DESIGN_SCREEN, TARGETS, boxOnScreen, fitTransform, onScreen, targetById } from '../src/targets.ts'
+import { SOURCES } from '../src/format/sources.ts'
 
 const solid = (width: number, height: number, rgba: [number, number, number, number]): RgbaImage => {
   const out = new Uint8Array(width * height * 4)
@@ -109,6 +110,36 @@ describe('scaled fallback', () => {
       { kind: 'image', name: 'middle', x: 80, y: 240, image: solid(30, 30, [255, 255, 255, 255]) },
     ]
     expect(partsOffScreen(layers, band)).toEqual(['corner'])
+  })
+
+  it('places numbers as the band draws them when checking the screen edges', () => {
+    const band9 = targetById('band-192x490')
+    const glyphs = Array.from({ length: 10 }, () => solid(20, 30, [255, 255, 255, 255]))
+    const number = (name: string, x: number, align: 'left' | 'right' | 'center', extra: Partial<Layer> = {}) =>
+      ({ kind: 'number', name, x, y: 200, source: SOURCES[0]!, digits: 1, align, leadingZero: false, spacing: 0, glyphs, ...extra }) as Layer
+    expect(partsOffScreen([
+      number('right edge', 188, 'right'), // draws at 168–188
+      number('centred', 96, 'center'),
+      number('left', 0, 'left'),
+    ], band9)).toEqual([])
+    expect(partsOffScreen([
+      number('right past left edge', 10, 'right'), // draws at -10–10
+      number('centred past left edge', 5, 'center'), // draws at -5–15
+    ], band9)).toEqual(['right past left edge', 'centred past left edge'])
+    // The unit follows the last digit's spacing: 150 + 2 × (10 + 5) = 180, so a 15 px unit reaches past 192.
+    const unit = number('unit', 150, 'left', { digits: 2, spacing: 5, glyphs: Array.from({ length: 10 }, () => solid(10, 30, [255, 255, 255, 255])), unit: solid(15, 30, [255, 255, 255, 255]) })
+    expect(partsOffScreen([unit], band9)).toEqual(['unit'])
+  })
+
+  it("keeps a number's unit at its own height when scaling, below the digits too", async () => {
+    const layer = {
+      kind: 'number', name: 'hr', x: 50, y: 200, source: SOURCES[0]!, digits: 3, align: 'left', leadingZero: false, spacing: 2,
+      glyphs: Array.from({ length: 10 }, () => solid(20, 30, [255, 255, 255, 255])), unit: solid(40, 42, [255, 255, 255, 255]),
+    } as Layer
+    const [scaled] = await fitLayers([layer], DESIGN_SCREEN, to)
+    if (scaled?.kind !== 'number' || !scaled.unit) throw new Error('number missing')
+    expect(scaled.glyphs[0]!.height).toBe(Math.round(30 * scale))
+    expect([scaled.unit.width, scaled.unit.height]).toEqual([Math.round(40 * scale), Math.round(42 * scale)])
   })
 })
 

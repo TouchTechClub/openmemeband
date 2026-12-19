@@ -42,7 +42,8 @@ export async function fitLayers(layers: Layer[], from: ScreenGeometry, to: Scree
         const w = len(cw)
         const h = len(ch)
         const glyphs = await Promise.all(layer.glyphs.map((g) => resize(g, w, h)))
-        const unit = layer.unit ? await resize(layer.unit, len(layer.unit.width), h) : undefined
+        // The unit keeps its own height: it can reach below the digits (the tail of "g").
+        const unit = layer.unit ? await resize(layer.unit) : undefined
         // Keep the digit pitch (width + spacing) as close as rounding allows.
         const spacing = Math.max(-128, Math.min(127, Math.round((cw + layer.spacing) * s) - w))
         return { ...layer, x: X(layer.x), y: Y(layer.y), glyphs, spacing, ...(unit ? { unit } : {}) }
@@ -147,13 +148,15 @@ export function partsOffScreen(layers: Layer[], screen: ScreenGeometry): string[
         off = pixelsOff(screen, layer.image, layer.x, layer.y) >= MIN || pixelsOff(screen, layer.background, layer.x, layer.y) >= MIN
         break
       case 'number': {
-        // The widest value: every digit slot filled with each glyph in turn, plus the unit after the last one.
+        // The widest value: every digit slot filled with each glyph in turn, plus the unit after the last one. Placed
+        // as the band places it (src/render/draw.ts numberLayout): the anchor is the digits' left edge, middle or
+        // right edge, and the unit follows the last digit's spacing.
         const g = layer.glyphs[0]!
         const pitch = g.width + layer.spacing
-        const width = layer.digits * g.width + (layer.digits - 1) * layer.spacing + (layer.unit?.width ?? 0)
-        const x0 = Math.round(layer.align === 'left' ? layer.x : layer.align === 'right' ? layer.x - width + g.width : layer.x - (width - g.width) / 2)
+        const width = layer.digits * g.width + (layer.digits - 1) * layer.spacing
+        const x0 = Math.round(layer.align === 'left' ? layer.x : layer.align === 'right' ? layer.x - width : layer.x - width / 2)
         for (let i = 0; i < layer.digits && !off; i++) off = layer.glyphs.some((glyph) => pixelsOff(screen, glyph, x0 + i * pitch, layer.y) >= MIN)
-        if (layer.unit && !off) off = pixelsOff(screen, layer.unit, x0 + layer.digits * pitch - layer.spacing, layer.y) >= MIN
+        if (layer.unit && !off) off = pixelsOff(screen, layer.unit, x0 + layer.digits * pitch, layer.y) >= MIN
         break
       }
       case 'row':
