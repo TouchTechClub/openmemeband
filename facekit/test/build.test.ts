@@ -2,7 +2,7 @@
 // Needs Chromium: set FACEKIT_CHROMIUM, or run `facekit install-browser`. Skipped when neither is there.
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { chromium, type Browser } from 'playwright-core'
@@ -349,6 +349,58 @@ if false then os.execute("true") end
         <img data-omb-anim src="b%ZZ.gif" style="left: 0; top: 100px; width: 20px; height: 20px">`, {})
       const result = await buildProject(dir, { id: '712345693', out: path.join(tmp, 'bad-url'), browser })
       expect(result.report.errors.join('\n')).toMatch(/the image must be a file in the project folder/)
+    })
+  })
+
+  describe('pages it must read with care', () => {
+    const page = async (name: string, body: string, json: Record<string, unknown> = {}) => {
+      const dir = path.join(tmp, `${name}-src`)
+      await mkdir(dir, { recursive: true })
+      await writeFile(path.join(dir, 'face.json'), JSON.stringify({ formatVersion: 1, name, author: 'Facekit tests', license: 'CC0-1.0', version: '1.0.0', ...json }))
+      await writeFile(path.join(dir, 'main.html'), `<!doctype html><html><head><meta charset="utf-8"><style>
+        body { width: var(--omb-screen-width, 212px); height: var(--omb-screen-height, 520px); margin: 0; position: relative; overflow: hidden; background: #000; color: #fff; font: 700 30px/1 sans-serif; }
+      </style></head><body>${body}</body></html>`)
+      return dir
+    }
+
+    it('stores below-zero and large frame values, and the preview picks the right frame', async () => {
+      const dir = await page('thresholds', `
+        <div style="position:absolute;left:20px;top:100px" data-omb="temperature" data-omb-values="-10,0,20">
+          <span data-omb-when="-10">A</span><span data-omb-when="0">B</span><span data-omb-when="20">C</span></div>
+        <div style="position:absolute;left:20px;top:200px" data-omb="steps" data-omb-values="0,50000,90000">
+          <span data-omb-when="0">D</span><span data-omb-when="50000">E</span><span data-omb-when="90000">F</span></div>`)
+      const result = await buildProject(dir, { id: '712345690', out: path.join(tmp, 'thresholds'), browser })
+      expect(result.report.errors).toEqual([])
+      const lists = result.decoded!.styles[0]!.normal.filter((e) => e.kind === 'list')
+      expect(lists.map((l) => l.kind === 'list' && l.values)).toEqual([[-10, 0, 20], [0, 50000, 90000]])
+    })
+
+    it("leaves out parts the page's CSS hides on a screen, and fails nothing for it", async () => {
+      // A watch-only tap area and number, hidden on the bands with a media query.
+      const dir = await page('hidden', `<style>@media (max-width: 300px) { .watch { display: none } }</style>
+        <div style="position:absolute;left:20px;top:100px" data-omb="hour" data-omb-as="number">{v:02}</div>
+        <div class="watch" style="position:absolute;left:250px;top:300px;width:100px;height:100px" data-omb-tap="heartRate"></div>
+        <div class="watch" style="position:absolute;left:250px;top:100px" data-omb="steps" data-omb-as="number">{v}</div>`,
+      { targets: ['band-212x520', 'watch-432x514'], responsive: true })
+      const result = await buildProject(dir, { id: '712345691', out: path.join(tmp, 'hidden'), browser })
+      expect(result.report.errors).toEqual([])
+      expect(result.report.targets.map((t) => t.ok)).toEqual([true, true])
+      const kinds = (i: number) => result.targets[i]!.decoded!.styles[0]!.normal.map((e) => e.kind === 'group' && e.tapApp !== undefined ? 'tap' : e.kind)
+      expect(kinds(0)).toEqual(['image', 'number'])
+      expect(kinds(1)).toEqual(['image', 'number', 'number', 'tap'])
+    })
+
+    it('measures tap areas where the page puts them with its sample values', async () => {
+      // Three stacked data-omb-when lines, of which only one shows (MID, for the sample's 82% battery): the tap
+      // below moves up by two lines.
+      const dir = await page('settle', `
+        <div data-omb="battery" data-omb-values="0,50,100" style="height:auto">
+          <div data-omb-when="0..49">LOW</div><div data-omb-when="50..99">MID</div><div data-omb-when="100">FULL</div></div>
+        <div data-omb-tap="heartRate" style="width:100px;height:60px"></div>`)
+      const result = await buildProject(dir, { id: '712345692', out: path.join(tmp, 'settle'), browser })
+      expect(result.report.errors).toEqual([])
+      const tap = result.decoded!.styles[0]!.normal.find((e) => e.kind === 'group' && e.tapApp !== undefined)
+      expect(tap).toMatchObject({ x: 0, y: 30, width: 100, height: 60 })
     })
   })
 

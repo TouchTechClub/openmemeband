@@ -224,7 +224,9 @@ interface RowInfo {
   nested: boolean
   /** The content box, where items are laid out. */
   box: Box
-  items: { pos: number; live: boolean }[]
+  items: { pos: number; live: boolean; hidden: boolean }[]
+  /** display: none at this screen size (a media query can hide a part on some targets): left out of the face. */
+  hidden: boolean
 }
 
 interface LiveInfo {
@@ -252,6 +254,8 @@ interface LiveInfo {
   textAlign: string
   usesVar: boolean
   nested: boolean
+  /** display: none at this screen size (a media query can hide a part on some targets): left out of the face. */
+  hidden: boolean
 }
 
 interface AnimInfo {
@@ -269,6 +273,8 @@ interface AnimInfo {
   livesBefore: number
   nested: boolean
   effects: string[]
+  /** display: none at this screen size (a media query can hide a part on some targets): left out of the face. */
+  hidden: boolean
 }
 
 /** The band's image lists hold at most 255 frames. */
@@ -470,40 +476,85 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
         label: el.id || el.getAttribute('data-omb-name') || `${el.getAttribute('data-omb')}#${index}`,
         texts, whens, hasUnit: !!el.querySelector('[data-omb-unit]'), textAlign: getComputedStyle(el).textAlign, usesVar,
         nested: !!el.parentElement?.closest('[data-omb]'),
+        // Nothing of Facekit's own is hidden yet, so this is the page's own CSS.
+        hidden: el.getClientRects().length === 0,
       })
     })
     return out
   })
 
+  // Editable slots: every option but the first is hidden while the page is laid out and rendered.
+  await page.evaluate(() => document.querySelectorAll('[data-omb-slot]').forEach((slot) => {
+    [...slot.children].filter((c) => c.hasAttribute('data-omb-option')).forEach((o, i) => { if (i > 0) o.setAttribute('data-omb-off', '') })
+  }))
+
+  const shot = async (iso: boolean): Promise<RgbaImage> => pngToRgba(await page.screenshot({ clip: { x: 0, y: 0, width: W, height: H }, omitBackground: iso, animations: 'disabled', caret: 'hide' }))
+
+  // Lay the page out with sample values (not the raw {v} text), so static parts placed next to live ones (an icon
+  // beside a number in a flex row) sit where they would on a real day. Every element goes back to its sample after
+  // it has been rendered.
+  const toSample = async (live: LiveInfo) => {
+    const source = SOURCE_BY_NAME.get(live.source)
+    if (!source) return
+    const texts = new Map(live.texts.map((t) => [t.id, compileTemplate(t.text)]))
+    const whens = new Map(live.whens.map((w) => [w.id, compileWhen(w.when)]))
+    await setValue(page, live, sourceValue(source.name, DEFAULT_SIMULATION), texts, whens)
+  }
+  // A frame list draws each value at the same spot, so anything laid out after it (a day number after the weekday)
+  // must clear its widest value, not just the sample's: "MON 7" would otherwise touch where "TUE 14" didn't.
+  for (const live of lives) {
+    const source = SOURCE_BY_NAME.get(live.source)
+    if (!source || live.nested || live.hidden || modeOf(live, source) !== 'frames') continue
+    const texts = new Map(live.texts.map((t) => [t.id, compileTemplate(t.text)]))
+    const whens = new Map(live.whens.map((w) => [w.id, compileWhen(w.when)]))
+    let widest = 0
+    let values: number[]
+    try { values = live.values ? parseValues(live.values) : sourceValues(source) } catch { continue }
+    if (values.length > MAX_FRAMES) continue
+    for (const v of values) {
+      await setValue(page, live, v, texts, whens)
+      widest = Math.max(widest, await page.evaluate((i) => document.querySelector(`[data-omb-index="${i}"]`)!.getBoundingClientRect().width, live.index))
+    }
+    await page.evaluate(({ i, w }) => {
+      const el = document.querySelector<HTMLElement>(`[data-omb-index="${i}"]`)!
+      const cs = getComputedStyle(el)
+      if (cs.position === 'absolute' || cs.position === 'fixed') return
+      if (cs.display === 'inline') el.style.display = 'inline-block'
+      el.style.minWidth = `${w}px`
+    }, { i: live.index, w: Math.ceil(widest) })
+  }
+  for (const live of lives) await toSample(live)
+
+  // Rows, slots, tap areas and animations are measured as the page is laid out with the sample values (a
+  // data-omb-when branch that isn't shown no longer takes up room above them).
   const rows: RowInfo[] = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-omb-row]')].map((row, index) => {
     const cs = getComputedStyle(row)
     const r = row.getBoundingClientRect()
     const px = (v: string) => Number.parseFloat(v) || 0
     const items = [...row.children].map((c, pos) => {
       if (!c.hasAttribute('data-omb')) c.setAttribute('data-omb-item', `${index}:${pos}`)
-      return { pos, live: c.hasAttribute('data-omb') }
+      return { pos, live: c.hasAttribute('data-omb'), hidden: c.getClientRects().length === 0 }
     })
     return {
       index, label: row.id || row.getAttribute('data-omb-name') || `row#${index}`, display: cs.display, direction: cs.flexDirection, wrap: cs.flexWrap,
       justify: cs.justifyContent, gap: px(cs.columnGap), nested: !!row.parentElement?.closest('[data-omb-row],[data-omb]') || row.hasAttribute('data-omb'),
       box: { l: r.left + px(cs.borderLeftWidth) + px(cs.paddingLeft), t: r.top + px(cs.borderTopWidth) + px(cs.paddingTop), r: r.right - px(cs.borderRightWidth) - px(cs.paddingRight), b: r.bottom - px(cs.borderBottomWidth) - px(cs.paddingBottom) },
-      items,
+      items, hidden: row.getClientRects().length === 0 && !row.closest('[data-omb-off]'),
     }
   }))
-  // Editable slots: every option but the first is hidden while the page is laid out and rendered.
   const slots = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-omb-slot]')].map((slot, index) => {
     const r = slot.getBoundingClientRect()
     const corner = getComputedStyle(slot).borderTopLeftRadius.split(' ')[0] ?? '0'
     const side = Math.min(r.width, r.height)
     const radius = Math.min(side / 2, corner.endsWith('%') ? parseFloat(corner) / 100 * side : parseFloat(corner) || 0)
     const options = [...slot.children].filter((c) => c.hasAttribute('data-omb-option'))
-    options.forEach((o, i) => { if (i > 0) o.setAttribute('data-omb-off', '') })
     return {
       index, label: slot.id || slot.getAttribute('data-omb-name') || `slot#${index}`, box: { l: r.left, t: r.top, r: r.right, b: r.bottom }, radius,
       nested: !!slot.parentElement?.closest('[data-omb-slot],[data-omb],[data-omb-row]') || slot.hasAttribute('data-omb') || slot.hasAttribute('data-omb-row'),
       strays: [...slot.children].filter((c) => !c.hasAttribute('data-omb-option')).length,
       hasRow: !!slot.querySelector('[data-omb-row]'),
       options: options.map((o) => ({ name: o.getAttribute('data-omb-option') ?? '', tap: o.getAttribute('data-omb-tap') })),
+      hidden: slot.getClientRects().length === 0 && !slot.closest('[data-omb-off]'),
     }
   }))
   const taps = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-omb-tap]:not([data-omb-option])')].map((el, index) => {
@@ -511,6 +562,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     return {
       label: el.id || el.getAttribute('data-omb-name') || `tap#${index}`, app: el.getAttribute('data-omb-tap') ?? '', box: { l: r.left, t: r.top, r: r.right, b: r.bottom },
       inSlot: !!el.closest('[data-omb-slot]'),
+      hidden: el.getClientRects().length === 0 && !el.closest('[data-omb-off]'),
     }
   }))
 
@@ -537,46 +589,11 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
         livesBefore: lives.filter((l) => l.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).length,
         nested: el.hasAttribute('data-omb') || !!el.parentElement?.closest('[data-omb],[data-omb-row],[data-omb-slot]'),
         effects: [...new Set(effects)],
+        hidden: el.getClientRects().length === 0 && !el.closest('[data-omb-off]'),
       }
     })
   })
 
-  const shot = async (iso: boolean): Promise<RgbaImage> => pngToRgba(await page.screenshot({ clip: { x: 0, y: 0, width: W, height: H }, omitBackground: iso, animations: 'disabled', caret: 'hide' }))
-
-  // Lay the page out with sample values (not the raw {v} text), so static parts placed next to live ones (an icon
-  // beside a number in a flex row) sit where they would on a real day. Every element goes back to its sample after
-  // it has been rendered.
-  const toSample = async (live: LiveInfo) => {
-    const source = SOURCE_BY_NAME.get(live.source)
-    if (!source) return
-    const texts = new Map(live.texts.map((t) => [t.id, compileTemplate(t.text)]))
-    const whens = new Map(live.whens.map((w) => [w.id, compileWhen(w.when)]))
-    await setValue(page, live, sourceValue(source.name, DEFAULT_SIMULATION), texts, whens)
-  }
-  // A frame list draws each value at the same spot, so anything laid out after it (a day number after the weekday)
-  // must clear its widest value, not just the sample's: "MON 7" would otherwise touch where "TUE 14" didn't.
-  for (const live of lives) {
-    const source = SOURCE_BY_NAME.get(live.source)
-    if (!source || live.nested || modeOf(live, source) !== 'frames') continue
-    const texts = new Map(live.texts.map((t) => [t.id, compileTemplate(t.text)]))
-    const whens = new Map(live.whens.map((w) => [w.id, compileWhen(w.when)]))
-    let widest = 0
-    let values: number[]
-    try { values = live.values ? parseValues(live.values) : sourceValues(source) } catch { continue }
-    if (values.length > MAX_FRAMES) continue
-    for (const v of values) {
-      await setValue(page, live, v, texts, whens)
-      widest = Math.max(widest, await page.evaluate((i) => document.querySelector(`[data-omb-index="${i}"]`)!.getBoundingClientRect().width, live.index))
-    }
-    await page.evaluate(({ i, w }) => {
-      const el = document.querySelector<HTMLElement>(`[data-omb-index="${i}"]`)!
-      const cs = getComputedStyle(el)
-      if (cs.position === 'absolute' || cs.position === 'fixed') return
-      if (cs.display === 'inline') el.style.display = 'inline-block'
-      el.style.minWidth = `${w}px`
-    }, { i: live.index, w: Math.ceil(widest) })
-  }
-  for (const live of lives) await toSample(live)
   if (options.checkEdges) {
     const past = await offScreenElements(page)
     if (past.length) warnings.push(`${label}: ${past.slice(0, 5).join(', ')}${past.length > 5 ? ` and ${past.length - 5} more` : ''} reach${past.length === 1 ? 'es' : ''} past the ${W}×${H} screen's edge and ${past.length === 1 ? 'is' : 'are'} cut there`)
@@ -655,13 +672,14 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
   // Animations are drawn in page order among the live parts: above those before them, below those after.
   const animLayers: { at: number; layer: Layer }[] = []
   for (const anim of anims) {
+    if (anim.hidden) continue
     const layer = await renderAnimation(projectDir, anim, `${label} ${anim.label}`, warnings, screen)
     if (layer) animLayers.push({ at: anim.livesBefore, layer })
   }
   const animsAt = (i: number) => { for (const a of animLayers) if (a.at === i) layers.push(a.layer) }
   for (const live of lives) {
     animsAt(live.index)
-    if (live.slot !== null) continue
+    if (live.slot !== null || live.hidden) continue
     const out = await renderLive(live)
     if (live.row !== null) {
       if (out[0]) rowItems.set(live.row, (rowItems.get(live.row) ?? new Map<number, Layer>()).set(live.rowPos, out[0]))
@@ -671,6 +689,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
   }
   animsAt(lives.length)
   for (const row of rows) {
+    if (row.hidden) continue
     const name = `${label} ${row.label}`
     if (row.nested) throw new FaceHtmlError(`${name}: a data-omb-row can't sit inside another row or a data-omb element`)
     if (!row.display.includes('flex') || row.direction !== 'row' || row.wrap !== 'nowrap') {
@@ -683,6 +702,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     const box = { l: Math.round(row.box.l), t: Math.round(row.box.t), r: Math.round(row.box.r), b: Math.round(row.box.b) }
     const items: Layer[] = []
     for (const item of row.items) {
+      if (item.hidden) continue
       if (item.live) {
         const layer = rowItems.get(row.index)?.get(item.pos)
         if (layer) items.push(layer)
@@ -709,6 +729,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     layers.push({ kind: 'row', name, x: box.l, y: box.t, width: box.r - box.l, height: box.b - box.t, justify, gap: Math.round(row.gap), items })
   }
   for (const slot of slots) {
+    if (slot.hidden) continue
     const name = `${label} ${slot.label}`
     if (slot.nested) throw new FaceHtmlError(`${name}: a data-omb-slot can't sit inside a row, a live element or another slot`)
     if (slot.hasRow) throw new FaceHtmlError(`${name}: rows inside slots aren't supported yet`)
@@ -733,7 +754,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
       }, { s, only })
       await show(slot.index, k)
       const parts: Layer[] = []
-      for (const live of lives) if (live.slot === slot.index && live.option === k) parts.push(...await renderLive(live))
+      for (const live of lives) if (live.slot === slot.index && live.option === k && !live.hidden) parts.push(...await renderLive(live))
       const capture = async (withLive: boolean) => {
         await page.evaluate(({ s, k, withLive }) => {
           const o = [...document.querySelectorAll('[data-omb-slot]')[s]!.children].filter((c) => c.hasAttribute('data-omb-option'))[k]!
@@ -768,6 +789,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
   }
   await page.evaluate(() => document.documentElement.classList.remove('omb-iso'))
   for (const tap of taps) {
+    if (tap.hidden) continue
     const name = `${label} ${tap.label}`
     if (tap.inSlot) throw new FaceHtmlError(`${name}: inside a slot, put data-omb-tap on the data-omb-option itself`)
     // "lua" runs the face's Lua script as a full-screen app (face.json "lua": { "mode": "app" }).

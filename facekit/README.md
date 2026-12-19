@@ -79,6 +79,7 @@ The files differ per target in more than size. The Band 10 file keeps a normal a
 - `<html data-target="band-336x480" data-shape="rounded-rectangle">`, for selectors such as `[data-shape="rounded-rectangle"] .time { … }` or `[data-target="band-192x490"] …`.
 - CSS custom properties on `:root`: `--omb-screen-width`, `--omb-screen-height` and `--omb-screen-radius` (in px), and `--omb-screen-shape` (`capsule` or `rounded-rectangle`). For example, `body { width: var(--omb-screen-width); height: var(--omb-screen-height) }` and `font-size: calc(var(--omb-screen-width) * 0.3)`.
 - Media queries: the viewport is the target's screen, so `@media (min-width: 300px)` and `@media (min-aspect-ratio: 3/5)` work.
+- A part with `display: none` on a target (a live element, row, slot, tap area or animation) is left out of that target's face, so a tap area or number can exist on some targets only.
 
 The starter template (`facekit init`) is responsive and builds for all four targets. Each target's `sheet.png` shows what to check, and Facekit warns when a live part reaches past a target's edge or into its rounded corners, where the device cuts it off.
 
