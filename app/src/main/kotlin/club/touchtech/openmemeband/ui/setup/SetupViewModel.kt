@@ -36,11 +36,11 @@ sealed interface ImportStatus {
     data object NothingFound : ImportStatus
     data class Error(val message: String) : ImportStatus
 
-    /** One key put into the field, ready to save. */
-    data class Filled(val from: FoundKey) : ImportStatus
+    /** One key put into the field, ready to save for the band at [forAddress] (the band chosen when the file was read). */
+    data class Filled(val from: FoundKey, val forAddress: String?) : ImportStatus
 
-    /** Several keys found; the user picks one. */
-    data class Choose(val options: List<FoundKey>) : ImportStatus
+    /** Several keys found for the band at [forAddress]; the user picks one. */
+    data class Choose(val options: List<FoundKey>, val forAddress: String?) : ImportStatus
 }
 
 sealed interface KeyValidation {
@@ -134,8 +134,8 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
                 match = KeyPick.forBand(found, band?.address, band?.name)
                 when {
                     found.isEmpty() -> ImportStatus.NothingFound
-                    match != null -> ImportStatus.Filled(match)
-                    else -> ImportStatus.Choose(found)
+                    match != null -> ImportStatus.Filled(match, band?.address)
+                    else -> ImportStatus.Choose(found, band?.address)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -148,24 +148,15 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun chooseImported(found: FoundKey) = local.update { it.copy(import = fill(found)) }
+    /** Puts the key picked from the choice into the field, for the band the choice was made for. */
+    fun chooseImported(found: FoundKey) = local.update {
+        val choice = it.import as? ImportStatus.Choose ?: return@update it
+        it.copy(keyInput = found.key.toHex(), import = ImportStatus.Filled(found, choice.forAddress))
+    }
 
     fun dismissImport() = local.update { it.copy(import = ImportStatus.None) }
 
-    private fun fill(found: FoundKey): ImportStatus {
-        local.update { it.copy(keyInput = found.key.toHex()) }
-        return ImportStatus.Filled(found)
-    }
-
     fun onKeyInputChanged(input: String) = local.update { it.copy(keyInput = input) }
-
-    fun saveKey() {
-        val key = (AuthKey.parse(local.value.keyInput) as? AuthKey.ParseResult.Valid)?.key ?: return
-        viewModelScope.launch {
-            repository.saveAuthKey(key)
-            local.update { it.copy(keyInput = "", import = ImportStatus.None) }
-        }
-    }
 
     /** Caller must hold BLUETOOTH_CONNECT on Android 12+ (checked in the UI). */
     @SuppressLint("MissingPermission")
