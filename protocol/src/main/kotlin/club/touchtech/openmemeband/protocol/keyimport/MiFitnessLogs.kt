@@ -7,8 +7,11 @@ import java.io.BufferedReader
 
 /** A device record with an auth key found in Mi Fitness logs. Fields other than [key] may be blank. */
 public data class FoundKey(val key: AuthKey, val name: String, val model: String, val maskedMac: String) {
-    /** The device this record is for, by its name (which can end in spaces); null if not a known one. */
-    val profile: DeviceProfile? get() = DeviceRegistry.byName(name)
+    /**
+     * The device this record is for: by its Mi Fitness [model] id, which still holds when the device
+     * was renamed, else by its name (which can end in spaces); null if not a known one.
+     */
+    val profile: DeviceProfile? get() = DeviceRegistry.byMiFitnessModel(model) ?: DeviceRegistry.byName(name)
 }
 
 /**

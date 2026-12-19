@@ -59,6 +59,11 @@ public data class DeviceProfile(
     val notNamePrefixes: List<String> = emptyList(),
     /** Confirmed starts of the model code the device reports after login, e.g. `M2459` for `M2459B1`. */
     val modelCodePrefixes: List<String> = emptyList(),
+    /**
+     * The model ids Mi Fitness logs for the device next to its name, e.g. `miwear.watch.o66gl`, one
+     * per edition. They still tell the device apart when it was renamed or its name is too plain.
+     */
+    val miFitnessModels: List<String> = emptyList(),
     val screen: ScreenSize? = null,
     val screenShape: ScreenShape? = null,
     val kind: DeviceKind? = null,
@@ -82,6 +87,9 @@ public data class DeviceProfile(
      */
     val legacyLanguageCodes: Boolean = false,
 ) {
+    /** Width over height of the screen: from [screen], or 1 for a round one of unknown size; null when unknown. */
+    val screenAspect: Float? get() = screen?.aspect ?: if (screenShape == ScreenShape.ROUND) 1f else null
+
     /** Tested or reported to work. A device that is [unsupported] never is. */
     val isRecognised: Boolean get() = tier != SupportTier.UNKNOWN && unsupported == null
 

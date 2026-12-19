@@ -68,6 +68,7 @@ class DeviceRegistryTest {
             r.XIAOMI_WATCH_S3 to setOf(rtw, night, camera),
             r.XIAOMI_WATCH_S4 to setOf(rtw, night, camera),
             r.XIAOMI_WATCH_S4_41MM to setOf(rtw, sleep, night, camera),
+            r.XIAOMI_WATCH_S5 to setOf(rtw, sleep, night, camera),
             r.XIAOMI_WATCH_S5_41MM to setOf(rtw, sleep, night, camera),
             r.XIAOMI_WATCH_S5_46MM to setOf(rtw, sleep, night, camera),
         )
@@ -218,7 +219,7 @@ class DeviceRegistryTest {
     @Test
     fun `devices that can't work with the app say why`() {
         val leOnly = listOf(
-            r.SMART_BAND_7_PRO, r.SMART_BAND_8, r.SMART_BAND_8_ACTIVE, r.SMART_BAND_9_ACTIVE, r.SMART_BAND_11_ACTIVE,
+            r.MI_SMART_BAND_5, r.MI_SMART_BAND_6, r.SMART_BAND_7, r.SMART_BAND_7_PRO, r.SMART_BAND_8, r.SMART_BAND_8_ACTIVE, r.SMART_BAND_9_ACTIVE, r.SMART_BAND_11_ACTIVE,
             r.MI_SMART_BAND_4C, r.REDMI_SMART_BAND_2, r.REDMI_SMART_BAND_PRO, r.REDMI_WATCH_2, r.REDMI_WATCH_2_LITE,
             r.POCO_WATCH, r.MI_WATCH_LITE, r.MI_WATCH,
         )
@@ -274,11 +275,13 @@ class DeviceRegistryTest {
     @Test
     fun `untested devices are identified with their kind and screen`() {
         val untested = r.all.filter { it.tier == SupportTier.UNKNOWN && it.unsupported == null }
-        assertEquals(19, untested.size)
+        assertEquals(20, untested.size)
         for (p in untested) {
             assertFalse(p.isRecognised, p.id)
             assertNotNull(p.kind, p.id)
-            assertNotNull(p.screen, p.id)
+            // Only the Watch S5 by name has no single screen size: it is either size.
+            if (p != r.XIAOMI_WATCH_S5) assertNotNull(p.screen, p.id)
+            assertNotNull(p.screenAspect, p.id)
             assertNotNull(p.screenShape, p.id)
             assertTrue(p.modelCodePrefixes.isEmpty(), p.id)
             assertEquals(p, r.byName(p.retailName + " 1A2B"), p.id)
@@ -335,5 +338,100 @@ class DeviceRegistryTest {
         val sorted = listOf(null, r.XIAOMI_WATCH_5, r.UNRECOGNISED, r.SMART_BAND_9, r.SMART_BAND_10).sortedBy(r::pickOrder)
         assertEquals(listOf(r.SMART_BAND_10, r.SMART_BAND_9, r.UNRECOGNISED, r.XIAOMI_WATCH_5, null), sorted)
         assertEquals(r.pickOrder(r.UNRECOGNISED), r.pickOrder(r.REDMI_WATCH_4))
+    }
+
+    @Test
+    fun `the Band 7 and older Mi Bands are Bluetooth LE only, by any name they advertise`() {
+        assertEquals(r.SMART_BAND_7, r.identify(null, "Xiaomi Smart Band 7 A2CF"))
+        assertEquals(r.SMART_BAND_7, r.identify(null, "L66 A2CF"))
+        assertEquals(r.SMART_BAND_7_PRO, r.identify(null, "Xiaomi Smart Band 7 Pro A2CF"))
+        assertEquals(r.MI_SMART_BAND_6, r.identify(null, "Mi Smart Band 6 A2CF"))
+        assertEquals(r.MI_SMART_BAND_6, r.identify(null, "Pangu"))
+        assertEquals(r.MI_SMART_BAND_5, r.identify(null, "Mi Smart Band 5 A2CF"))
+        assertEquals(r.MI_SMART_BAND_5, r.identify(null, "Kongming"))
+        for (p in listOf(r.SMART_BAND_7, r.SMART_BAND_7_PRO, r.MI_SMART_BAND_6, r.MI_SMART_BAND_5)) {
+            assertEquals(Unsupported.BLUETOOTH_LE_ONLY, p.unsupported, p.id)
+            assertEquals(DeviceKind.BAND, p.kind, p.id)
+        }
+        // Not to be confused with the bands that can connect.
+        assertNull(r.byName("Mi Smart Band 60"))
+        assertNull(r.byName("L660"))
+    }
+
+    @Test
+    fun `the Watch 2 Pro is known by its model number names too, but a bare Xiaomi name is not`() {
+        assertEquals(r.XIAOMI_WATCH_2_PRO, r.identify(null, "M2233W1 9339"))
+        assertEquals(r.XIAOMI_WATCH_2_PRO, r.identify(null, "M2234W1 9339"))
+        assertEquals(r.XIAOMI_WATCH_2_PRO, r.identify(null, "Xiaomi Watch 2 Pro 9339"))
+        assertEquals(Unsupported.WEAR_OS, r.identify(null, "M2233W1")?.unsupported)
+        assertEquals(r.XIAOMI_WATCH_2, r.identify(null, "Xiaomi Watch 2 9339"))
+        // Any Xiaomi name stays a candidate that can be picked: never taken for an unsupported device.
+        assertEquals(r.UNRECOGNISED, r.identify(null, "xiaomi 9339"))
+        assertEquals(r.UNRECOGNISED, r.identify(null, "Xiaomi"))
+        assertNull(r.byName("Xiaomi 9339"))
+        assertNull(r.byName("Xiaomi Watch"))
+    }
+
+    @Test
+    fun `names that start like a known device's but belong to another are not that device`() {
+        // A Band 11 Pro is not the capsule-screen Band 11.
+        assertNull(r.byName("Xiaomi Smart Band 11 Pro 1A2B"))
+        assertEquals(r.UNRECOGNISED, r.identify(null, "Xiaomi Smart Band 11 Pro 1A2B"))
+        assertEquals(r.SMART_BAND_11, r.byName("Xiaomi Smart Band 11 1A2B"))
+        assertEquals(r.SMART_BAND_11_ACTIVE, r.byName("Xiaomi Smart Band 11 Active 1A2B"))
+        // The S4 Sport is not the S4.
+        assertNull(r.byName("Xiaomi Watch S4 Sport 1A2B"))
+        assertEquals(r.UNRECOGNISED, r.identify(null, "Xiaomi Watch S4 Sport 1A2B"))
+        assertEquals(r.XIAOMI_WATCH_S4, r.byName("Xiaomi Watch S4 1A2B"))
+        // The Mi Watch Color 2 is not the Mi Watch, so it isn't blocked as Bluetooth LE only.
+        assertNull(r.byName("Mi Watch Color 2 1A2B"))
+        assertNull(r.byName("Mi Watch Revolve 1A2B"))
+        assertEquals(r.MI_WATCH, r.byName("Mi Watch 1A2B"))
+        assertEquals(r.MI_WATCH_LITE, r.byName("Mi Watch Lite 1A2B"))
+    }
+
+    @Test
+    fun `the Watch S5's plain name is a round watch of either size`() {
+        val s5 = r.identify(null, "Xiaomi Watch S5 1A2B")
+        assertEquals(r.XIAOMI_WATCH_S5, s5)
+        assertEquals(DeviceKind.WATCH, s5?.kind)
+        assertEquals(ScreenShape.ROUND, s5?.screenShape)
+        assertNull(s5?.screen)
+        assertEquals(1f, s5?.screenAspect)
+        assertEquals(r.XIAOMI_WATCH_S5_41MM, r.byName("Xiaomi Watch S5 41mm 1A2B"))
+        assertEquals(r.XIAOMI_WATCH_S5_46MM, r.byName("Xiaomi Watch S5 46mm 1A2B"))
+        assertEquals(r.XIAOMI_WATCH_S5_41MM, r.byMiFitnessModel("miwear.watch.q63gl"))
+        assertEquals(r.XIAOMI_WATCH_S5_46MM, r.byMiFitnessModel("miwear.watch.p62g"))
+    }
+
+    @Test
+    fun `a device found only by its name gives its retail name, kind and screen`() {
+        // What the Band tab, face thumbnails and exports use for a band with no known model code.
+        val watch = r.known("M2352W1", "Redmi Watch 5 Lite 1A2B")
+        assertEquals(r.REDMI_WATCH_5_LITE, watch)
+        assertEquals(DeviceKind.WATCH, watch?.kind)
+        assertEquals(410f / 502f, watch?.screenAspect)
+        val round = r.known(null, "Xiaomi Watch S4 1A2B")
+        assertEquals(1f, round?.screenAspect)
+        assertEquals(r.SMART_BAND_10, r.known("M2459B1", null))
+        // Unrecognised is no name to show: the caller falls back to the raw code.
+        assertNull(r.known("M9999X1", null))
+        assertNull(r.known(null, "Xiaomi Smart Band 12 1A2B"))
+        assertNull(r.known(null, "Pixel Buds Pro"))
+        assertNull(r.UNRECOGNISED.screenAspect)
+    }
+
+    @Test
+    fun `Mi Fitness model ids match a whole id and belong to one device each`() {
+        assertEquals(r.SMART_BAND_10, r.byMiFitnessModel("miwear.watch.o66gl"))
+        assertEquals(r.SMART_BAND_10, r.byMiFitnessModel(" MIWEAR.WATCH.O66GLT "))
+        assertEquals(r.SMART_BAND_11, r.byMiFitnessModel("miwear.watch.q66glu"))
+        assertEquals(r.SMART_BAND_7, r.byMiFitnessModel("hmpace.watch.v7nfc"))
+        assertEquals(r.XIAOMI_WATCH_2_PRO, r.byMiFitnessModel("mijia.watch.m61twl"))
+        assertNull(r.byMiFitnessModel("miwear.watch.o66"))
+        assertNull(r.byMiFitnessModel(""))
+        assertNull(r.byMiFitnessModel(null))
+        val ids = r.all.flatMap { it.miFitnessModels.map(String::lowercase) }
+        assertEquals(ids.size, ids.toSet().size)
     }
 }
