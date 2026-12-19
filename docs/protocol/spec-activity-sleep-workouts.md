@@ -69,7 +69,7 @@ Details files contain one record per second, and each record is a fixed sequence
 | 1 (0x2) | the "middle" value is valid |
 | 0 (0x1) | the "low" value is valid |
 
-Use only bit 3 to work out the layout: a group whose value bits are 0 still takes its bytes. For a single-value group (HR, cadence, speed) bit 2 says whether the value can be used; OpenMemeBand ignores HR, cadence and speed when it is 0.
+Use only bit 3 to work out the layout: a group whose value bits are 0 still takes its bytes. For a single-value group (HR, distance, cadence, speed) bit 2 says whether the value can be used; OpenMemeBand ignores the value when it is 0. The altitude-change byte (§4.2) packs three values: bit 2 is the whole-km marker, bit 1 the direction and bit 0 the change. OpenMemeBand applies a change only when bits 1 and 0 are both set.
 
 Some older details versions (§4.2) use the one-dimensional bitmap of §1.3 instead: one bit per field, and every field in every record.
 
@@ -480,6 +480,7 @@ As with summaries (§3.1), a version newer than the last one listed is not decod
 | next | u32 | segment start | ts of record 0 |
 | next | … | segment summary | per family, below |
 | next | r × recordSize | records | record *k* is at segment start + *k* seconds |
+| next | g × recordSize | rest records | **interval header only** (below) |
 
 Segment summary fields (in order):
 
@@ -494,6 +495,17 @@ Segment summary fields (in order):
 | IndoorBiking | state u8 @v3, distance u32 @v4 |
 
 The OutdoorNoStep v5 segment header is therefore 4 + 4 + 4 + 1 + 4 + 4 + 2 = **23 bytes**.
+
+**Interval header (HITraining v1, RowingMachine v1).** These versions have no segment summary. Each segment header is 13 bytes instead:
+
+| +Off | Size | Field | Notes |
+|---|---|---|---|
+| +0 | u32 | record count *r* | |
+| +4 | u32 | segment start | ts of record 0 |
+| +8 | u8 | group end | non-zero when this segment closes an interval group |
+| +9 | u32 | group record count *n* | records in the whole group, rest included |
+
+A group can span several segments. Count the records of every segment since the last group end, this one included (*a*). When the group-end byte is set and *n* > *a*, then *g* = *n* − *a* rest records follow this segment's records, with no header of their own. Rest record *k* is at segment start + *r* + *k* seconds. Then start counting again from 0. OpenMemeBand returns the rest records as a segment of their own.
 
 The state byte: bit 7 = how the segment ended (0 pause, 1 end of a segment such as an interval or lap), bits 6..0 = segment type: 127 normal, 32 auto lap, 33 manual lap; small values are interval or plan phases. So 0x7F is a normal segment. Rowing sends 0x81 and 0x82 (likely the end of a training and of a rest interval; not confirmed). OpenMemeBand doesn't use the byte yet.
 
@@ -536,7 +548,7 @@ FreeTraining v1–2, HITraining v1–2 and IndoorBiking v1 have a 1-byte bitmap 
 | IndoorBiking v1 | HR, calories, one bit each |
 | EllipticalMachine | cal/steps nibbles, HR, cadence (@v3) |
 | IndoorBiking (v2+) | cal/revolutions nibbles, HR, distance, resistance, power u16 (@v5), speed u16 (@v6), cadence (@v6) |
-| RowingMachine (v4) | HR, calories, stroke rate |
+| RowingMachine | v1–3: HR, calories, stroke byte. v4: HR, calories, stroke rate. 1 byte each. |
 
 Derived values:
 
