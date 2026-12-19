@@ -25,6 +25,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
@@ -79,6 +80,15 @@ data class RawCommand(val time: String, val type: Int, val subtype: Int, val dum
 /** The capability words one login sent, and the band ([address]) that sent them. */
 data class CapabilityReport(val address: String, val words: BandCapabilities)
 
+/**
+ * One login to one band: the band's [address], and a number no other login in this run shares, so
+ * a reconnect to the same band is a different owner.
+ */
+data class LinkOwner(val address: String, val login: Long)
+
+/** A command the band sent, with the login ([owner]) it came in on. */
+data class FromBand(val owner: LinkOwner, val event: Incoming)
+
 /** How one connection attempt ended. */
 data class Outcome(val error: LinkError, val reachedReady: Boolean)
 
@@ -98,10 +108,26 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     @Volatile
     private var session: BandSession? = null
 
-    private val _incoming = MutableSharedFlow<Incoming>(extraBufferCapacity = 64)
+    @Volatile
+    private var _owner: LinkOwner? = null
 
-    /** Decoded band-initiated commands for the feature handlers. Hot; nothing is replayed. */
-    val incoming: SharedFlow<Incoming> = _incoming.asSharedFlow()
+    /**
+     * The login under way or up now; null between connections. Set before that login's session
+     * starts and cleared after it ends, so an event tagged with an older login never matches it.
+     */
+    val owner: LinkOwner? get() = _owner
+
+    /** Counts logins in this run, for [LinkOwner.login]. */
+    private val logins = AtomicLong()
+
+    private val _incoming = MutableSharedFlow<FromBand>(extraBufferCapacity = 64)
+
+    /**
+     * Decoded band-initiated commands for the feature handlers, each with the login it came in on.
+     * Hot; nothing is replayed. An event can still be queued here after its login ended, so whoever
+     * keeps or stores what it says checks [owner] first.
+     */
+    val incoming: SharedFlow<FromBand> = _incoming.asSharedFlow()
 
     private val _activity = MutableSharedFlow<BandEvent>(extraBufferCapacity = 256)
 
@@ -189,6 +215,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 _state.value = LinkState.LoggingIn(Stage.IDLE)
 
                 val output = sock.outputStream
+                val owner = LinkOwner(address, logins.incrementAndGet())
                 val newSession = BandSession(
                     authKey = key,
                     phone = phoneInfo(),
@@ -220,10 +247,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                                 runCatching { sock.close() }
                             }
                             is BandEvent.Capabilities -> onCapabilities(address, event)
-                            else -> onEvent(event)
+                            else -> onEvent(event, owner)
                         }
                     },
                 )
+                _owner = owner
                 session = newSession
 
                 launch {
@@ -257,6 +285,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 }
             } finally {
                 session = null
+                _owner = null
                 // Stops the closer, the login watchdog and the battery ticker so the scope can finish.
                 coroutineContext.cancelChildren()
             }
@@ -275,10 +304,12 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     /**
      * Sends an encoded command built by a feature. [label] goes in the log, so it must never
      * contain message text. Returns false when not logged in. [quiet] skips the "Sent" log line,
-     * for once-a-second traffic.
+     * for once-a-second traffic. With [to], it goes only while that is still the login that's up,
+     * so a read or retry started for one login never goes out on the next one.
      */
-    fun send(bytes: ByteArray, label: String, quiet: Boolean = false): Boolean {
-        val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
+    fun send(bytes: ByteArray, label: String, quiet: Boolean = false, to: LinkOwner? = null): Boolean {
+        val s = session?.takeIf { it.stage == Stage.READY && (to == null || _owner == to) }
+            ?: return false.also { note("Not connected, dropped $label") }
         // Socket writes can block when the link degrades; never do them on the caller's (often main) thread.
         writer.execute {
             if (s.stage != Stage.READY) return@execute note("Link went down, dropped $label")
@@ -393,7 +424,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         _ready.tryEmit(Unit)
     }
 
-    private fun onEvent(event: BandEvent) {
+    private fun onEvent(event: BandEvent, owner: LinkOwner) {
         when (event) {
             is BandEvent.Info -> {
                 note("Device: ${event.info.model}, firmware ${event.info.firmware}")
@@ -410,13 +441,13 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                     (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
                     decoded is Incoming.PhoneUsageRequest
                 ) {
-                    _incoming.tryEmit(decoded)
+                    _incoming.tryEmit(FromBand(owner, decoded))
                     return
                 }
                 if (decoded != null) {
                     // Class name only: the decoded value can hold message text or phone numbers.
                     note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
-                    _incoming.tryEmit(decoded)
+                    _incoming.tryEmit(FromBand(owner, decoded))
                     return
                 }
                 note("Unhandled command ${event.type}/${event.subtype}")

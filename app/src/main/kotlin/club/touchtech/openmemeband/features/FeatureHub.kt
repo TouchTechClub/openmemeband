@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.media.AudioManager
 import androidx.core.content.ContextCompat
 import club.touchtech.openmemeband.data.BandManager
+import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.health.HealthHub
@@ -56,6 +57,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         context.lastSeen.value.map { it.model },
         manager.settings.settings.map { it.band?.name },
         connection.capabilityReport,
+        { connection.owner },
     )
     val notifications = NotificationForwarder(context, connection, scope, current)
     val calls = CallAlerts(context, connection, current)
@@ -145,8 +147,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         scope.launch { listOf("todos.json", "todos.json.tmp").forEach { File(context.filesDir, it).delete() } }
 
         scope.launch {
-            connection.incoming.collect { event ->
-                runCatching { dispatch(event) }.onFailure { LogBook.w("Handling ${event.javaClass.simpleName} failed", it) }
+            connection.incoming.collect { (owner, event) ->
+                runCatching { dispatch(event, owner) }.onFailure { LogBook.w("Handling ${event.javaClass.simpleName} failed", it) }
             }
         }
         scope.launch {
@@ -250,8 +252,10 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         scope.launch { store.update(change) }
     }
 
-    private fun dispatch(event: Incoming) {
-        rememberListAnswer(event)
+    private fun dispatch(event: Incoming, from: LinkOwner) {
+        // Queued before its connection ended: what it says is about a link that's gone (maybe to another band).
+        if (connection.owner != from) return LogBook.i("Dropped a ${event.javaClass.simpleName} from a connection that has ended")
+        rememberListAnswer(event, from)
         when (event) {
             is Incoming.DismissedOnBand, is Incoming.OpenOnPhone -> notifications.onBand(event)
             is Incoming.UploadAnswer -> if (files.awaitingUploadAnswer) files.onBand(event) else icons.onBand(event)
@@ -275,14 +279,14 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             Incoming.BandFound, is Incoming.FindPhone, Incoming.SilentModeQuery, is Incoming.SilentModeSet -> find.onBand(event)
             is Incoming.WearingMode -> {
                 find.onBand(event)
-                bandSettings.onBand(event)
+                bandSettings.onBand(event, from)
             }
             is Incoming.WeatherRequest, is Incoming.WeatherLocations -> weather.onBand(event)
             Incoming.MusicRequest, is Incoming.MediaButton -> music.onBand(event)
             is Incoming.AlarmList, is Incoming.AlarmsChanged -> alarms.onBand(event)
             is Incoming.WorldClockList, is Incoming.WorldClocksChanged, is Incoming.TaskList, is Incoming.TasksChanged, is Incoming.TaskMarked ->
                 schedule.onBand(event)
-            is Incoming.EmergencyInfo, is Incoming.EmergencyChanged, is Incoming.SosHelp, Incoming.SosHelpEnded -> sos.onBand(event)
+            is Incoming.EmergencyInfo, is Incoming.EmergencyChanged, is Incoming.SosHelp, Incoming.SosHelpEnded -> sos.onBand(event, from)
             is Incoming.CycleRecords -> cycle.onBand(event)
             is Incoming.Ignored -> Unit // read and left unanswered on purpose, see the specs
             // Known, not supported, and no reply is expected (spec-band-settings-extra.md §9).
@@ -294,25 +298,25 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 )
             }
             is Incoming.VibrationList, is Incoming.VibrationPlayed -> Unit // only asked for by the 0.0.20-alpha1 probe
-            is Incoming.Setting -> bandSettings.onBand(event)
+            is Incoming.Setting -> bandSettings.onBand(event, from)
             is Incoming.Ack -> {
-                bandSettings.onBand(event)
-                camera.onBand(event)
+                bandSettings.onBand(event, from)
+                camera.onBand(event, from)
                 if (event.status != null && event.status != 0) LogBook.w("Band answered ${event.type}/${event.subtype} with status ${event.status}")
             }
             is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec
             is Incoming.ActivityFileIds, is Incoming.Realtime, is Incoming.Workout -> health.onBand(event)
             is Incoming.ContactLookup -> contacts.onBand(event)
-            is Incoming.CameraRemoteState -> camera.onBand(event)
+            is Incoming.CameraRemoteState -> camera.onBand(event, from)
         }
     }
 
     /**
      * Remembers per band whether it offers alarms, world clocks, tasks and band apps, from the list
      * reads the app sends anyway. Only an explicit "not supported" with no list hides one; any
-     * other status, or no answer, changes nothing.
+     * other status, or no answer, changes nothing. Stored for the band on login [from].
      */
-    private fun rememberListAnswer(event: Incoming) {
+    private fun rememberListAnswer(event: Incoming, from: LinkOwner) {
         val (key, status, empty) = when (event) {
             is Incoming.AlarmList -> Triple(BandSupport.ALARMS, event.status, event.alarms.isEmpty())
             is Incoming.WorldClockList -> Triple(BandSupport.WORLD_CLOCKS, event.status, event.codes.isEmpty())
@@ -321,10 +325,10 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             else -> return
         }
         when (Incoming.listAnswer(status, empty)) {
-            true -> support.record(key, offered = true)
+            true -> support.record(key, offered = true, from)
             false -> {
                 LogBook.i("Band said it doesn't offer $key (status $status)")
-                support.record(key, offered = false)
+                support.record(key, offered = false, from)
             }
             null -> LogBook.w("Band answered the $key list with status $status; not remembered")
         }

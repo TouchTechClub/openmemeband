@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.features
 
 import club.touchtech.openmemeband.data.BandConnection
+import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.devices.BandLanguage
 import club.touchtech.openmemeband.protocol.features.AodSettings
@@ -210,7 +211,8 @@ class BandSettingsSync(
                 LogBook.i("No answer for ${kind.name.lowercase()} after $attempt tries")
                 silent.update { it + kind }
                 // Never answered on this band: hide it from the start next time (one read per session still checks).
-                if (support.known.value[BandSupport.setting(kind)] != true) support.record(BandSupport.setting(kind), offered = false)
+                val login = connection.owner ?: return@launch
+                if (support.known.value[BandSupport.setting(kind)] != true) support.record(BandSupport.setting(kind), offered = false, login)
             },
         )?.cancel()
     }
@@ -255,7 +257,9 @@ class BandSettingsSync(
         return BandLanguage.code(locale.language, locale.country, legacy)
     }
 
-    fun onBand(event: Incoming) {
+    /** [from]: the login the event came in on; a reply from one that has ended is dropped. */
+    fun onBand(event: Incoming, from: LinkOwner) {
+        if (connection.owner != from) return
         when (event) {
             is Incoming.Setting -> {
                 // Only keep bytes the screens can read; a malformed setting would crash them.
@@ -265,7 +269,7 @@ class BandSettingsSync(
                 _values.update { it + (event.kind to event.raw) }
                 refused.update { it - event.kind }
                 silent.update { it - event.kind }
-                support.record(BandSupport.setting(event.kind), offered = true)
+                support.record(BandSupport.setting(event.kind), offered = true, from)
             }
             is Incoming.Ack -> {
                 val get = SettingKind.forSet(event.type, event.subtype)
@@ -280,7 +284,7 @@ class BandSettingsSync(
                         if (kind in ASK_FIRST) LogBook.i("Band refused ${kind.name.lowercase()}")
                         waiting.remove(kind)?.cancel()
                         refused.update { it + kind }
-                        support.record(BandSupport.setting(kind), offered = false)
+                        support.record(BandSupport.setting(kind), offered = false, from)
                     }
                 }
             }
