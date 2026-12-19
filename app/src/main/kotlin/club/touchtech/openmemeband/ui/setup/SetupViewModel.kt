@@ -16,8 +16,10 @@ import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.auth.AuthKey
 import club.touchtech.openmemeband.protocol.devices.DeviceProfile
-import club.touchtech.openmemeband.protocol.devices.SupportTier
 import club.touchtech.openmemeband.protocol.keyimport.FoundKey
+import club.touchtech.openmemeband.protocol.keyimport.KeyPick
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -115,24 +117,34 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearInbox() = manager.connection.clearInbox()
 
+    private var importing: Job? = null
+
+    /**
+     * Looks for keys in a Mi Fitness log file. A key fills the field on its own only when it is
+     * plainly the chosen band's ([KeyPick]); otherwise every key found is offered to choose from.
+     */
     fun importLogs(uri: Uri) {
+        importing?.cancel()
         local.update { it.copy(import = ImportStatus.Working) }
-        viewModelScope.launch {
+        importing = viewModelScope.launch {
+            val band = repository.settings.first().band
+            var match: FoundKey? = null
             val status = try {
                 val found = LogImport.findKeys(getApplication(), uri)
-                // A tested band wins; with none, a band reported to work.
-                val bands = found.filter { it.profile?.tier == SupportTier.TESTED }
-                    .ifEmpty { found.filter { it.profile?.isRecognised == true } }
+                match = KeyPick.forBand(found, band?.address, band?.name)
                 when {
                     found.isEmpty() -> ImportStatus.NothingFound
-                    bands.size == 1 -> fill(bands.single())
-                    found.size == 1 -> fill(found.single())
+                    match != null -> ImportStatus.Filled(match)
                     else -> ImportStatus.Choose(found)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 ImportStatus.Error(e.message ?: e.javaClass.simpleName)
             }
-            local.update { it.copy(import = status) }
+            // Another band was chosen while the file was read: these keys were looked at for the old one.
+            if (!sameBand(repository.settings.first().band, band)) return@launch
+            local.update { it.copy(keyInput = match?.key?.toHex() ?: it.keyInput, import = status) }
         }
     }
 
@@ -172,6 +184,8 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             closePicker()
         }
     }
+
+    private fun sameBand(a: SavedBand?, b: SavedBand?) = a?.address.equals(b?.address, ignoreCase = true)
 
     private fun validate(input: String): KeyValidation = when (val result = AuthKey.parse(input)) {
         is AuthKey.ParseResult.Valid -> KeyValidation.Valid
