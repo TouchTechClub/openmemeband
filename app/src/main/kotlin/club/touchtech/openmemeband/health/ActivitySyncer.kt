@@ -100,7 +100,7 @@ class ActivitySyncer(
      * without a sync, and logs each file's census. Other columns are left alone.
      *
      * Then, once per [SLEEP_REPLAY] revision: stored sleep files that an earlier build kept raw
-     * because it couldn't read them (all-day sleep v6, naps, subtype 7) are parsed now, so those
+     * because it couldn't read them (all-day sleep v6, naps) are parsed now, so those
      * nights show without a sync. The band has usually dropped them after the acknowledgement.
      */
     fun backfillOnce() = scope.launch(Dispatchers.IO) {

@@ -62,8 +62,8 @@ public data class ActivityFileId(
 
 /**
  * What a file holds, from its type/subtype/detail type. Sleep: [SLEEP_DETAILS] is all-day sleep
- * (subtype 8, and the older subtype 7 with the same layout), [SLEEP_STAGES] night sleep (3),
- * [SLEEP_NAP] daytime sleep (2).
+ * (subtype 8), [SLEEP_STAGES] night sleep (3), [SLEEP_NAP] daytime sleep (2). Subtype 7 has no known
+ * layout, so it stays [OTHER] and is kept raw.
  */
 public enum class ActivityKind(public val label: String) {
     DAILY_DETAILS("daily details"),
@@ -83,7 +83,7 @@ public enum class ActivityKind(public val label: String) {
             type == 0 && subtype == 0 && detail == 0 -> DAILY_DETAILS
             type == 0 && subtype == 0 && detail == 1 -> DAILY_SUMMARY
             type == 0 && subtype == 6 && detail == 0 -> MANUAL_SAMPLES
-            type == 0 && (subtype == 8 || subtype == 7) -> SLEEP_DETAILS
+            type == 0 && subtype == 8 -> SLEEP_DETAILS
             type == 0 && subtype == 3 -> SLEEP_STAGES
             type == 0 && subtype == 2 -> SLEEP_NAP
             type == 1 && detail == 1 -> WORKOUT_SUMMARY

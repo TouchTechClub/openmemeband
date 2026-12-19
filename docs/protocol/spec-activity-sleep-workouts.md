@@ -79,7 +79,7 @@ Some older details versions (§4.2) use the one-dimensional bitmap of §1.3 inst
 |---|---|---|---|
 | 0 | 2 | 0 | Daytime sleep (nap) report and stages |
 | 0 | 3 | 0 | Night sleep report and stages |
-| 0 | 7, 8 | 0 or 1 | All-day sleep: HR, SpO₂, snore series and raw sleep-algorithm packets |
+| 0 | 8 | 0 or 1 | All-day sleep: HR, SpO₂, snore series and raw sleep-algorithm packets |
 | 1 | sport (§3.1) | 0 | Workout details (per-second records) |
 | 1 | sport | 1 | Workout summary |
 | 1 | sport | 2 | Workout GPS track |
@@ -161,7 +161,7 @@ Version 2 has a **1-byte** validity bitmap. Version 1 is not supported. The body
 
 A test Band 10 has never sent this file. It records naps inside the all-day file instead (§2.5, §2.6). OpenMemeBand stores each nap file as a nap, so it never counts as the night: where a nap and a main sleep overlap, the main sleep is kept.
 
-### 2.4 All-day sleep: activity / subtype 8 (also 7) / detailType 0 or 1
+### 2.4 All-day sleep: activity / subtype 8 / detailType 0 or 1
 
 Versions 1–4 have a **1-byte** validity bitmap; version 5 has **2 bytes**; version 6 has **3 bytes**. The Band 10 sends v5 (**Confirmed on a Band 10**). The Band 11 (firmware 4.200.086) sends v6 (seen in a user's log; the v6 layout below is not yet confirmed against a Band 11 file).
 
@@ -262,6 +262,7 @@ The stages run one after another from the packet ts. Note that this stage number
 - Use **subtype 3** as the main source for a night when it exists: it has scores and exact stage times. Use the 0x10/0x11 packets in **subtype 8** for naps, and as the source for nights when subtype 3 is missing (always, on the Band 10). Take HR and SpO₂ during sleep from the subtype 8 series.
 - With no subtype 3 file there is no band score. OpenMemeBand estimates one on the phone: see [sleep-score.md](sleep-score.md).
 - Reject versions not listed here: the validity length would be wrong and the parse would misalign. Keep the raw file so support can be added later.
+- Daily subtype 7 shares the all-day validity lengths, but its body layout is not known and no band has been seen sending it. OpenMemeBand keeps it raw and does not read it as sleep.
 
 ---
 

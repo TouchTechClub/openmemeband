@@ -122,13 +122,13 @@ class ParserValidityTest {
         assertEquals(emptyList(), parsed.value)
         assertTrue(parsed.notes.single().startsWith("all-day sleep v6: 20 bytes"))
         assertNull(SleepParsers.rrIntervals(allDay))
-        assertEquals(emptyList(), SleepParsers.parse(file(5, 0x1C, ByteArray(3)))!!.value)
+        assertEquals(emptyList(), SleepParsers.parse(file(5, 0x20, ByteArray(3)))!!.value)
         assertEquals(emptyList(), SleepParsers.parse(file(2, 0x0C, ByteArray(10)))!!.value)
         assertEquals(emptyList(), SleepParsers.parse(file(2, 0x08, ByteArray(1)))!!.value)
         assertEquals(emptyList(), SleepParsers.parse(file(2, 0x08, ByteArray(0)))!!.value)
     }
 
-    // --- naps (§2.3) and subtype 7 ---
+    // --- naps (§2.3); subtype 7 stays raw ---
 
     @Test
     fun `nap files parse as naps`() {
@@ -147,7 +147,8 @@ class ParserValidityTest {
     }
 
     @Test
-    fun `subtype 7 is all-day sleep`() {
+    fun `subtype 7 is not read as sleep`() {
+        // Laid out like all-day sleep v4, but subtype 7's layout is not known: it stays raw.
         val f = file(
             4, 0x1C,
             body {
@@ -155,8 +156,9 @@ class ParserValidityTest {
                 packet(0x11, bed, hex("10 1E 20 3C"))
             },
         )
-        assertEquals(ActivityKind.SLEEP_DETAILS, f.id.kind)
-        assertEquals(bed + 90 * 60, SleepParsers.parse(f)!!.value.single().end)
+        assertEquals(ActivityKind.OTHER, f.id.kind)
+        assertNull(SleepParsers.parse(f))
+        assertNull(SleepParsers.rrIntervals(f))
     }
 
     // --- workout details with one validity bit per field (§4.2) ---
