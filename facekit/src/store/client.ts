@@ -1,8 +1,9 @@
 // Client for the community store API (docs/community-store.md §4).
-import { chmod, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { zipSync } from 'fflate'
+import { checkInsideProject, ProjectError, projectFiles } from '../project.ts'
 
 export const DEFAULT_STORE = 'https://store.omb.touchtech.club'
 export const storeUrl = (): string => (process.env.FACEKIT_STORE_URL || DEFAULT_STORE).replace(/\/+$/, '')
@@ -87,18 +88,20 @@ export async function zipSource(dir: string): Promise<Uint8Array> {
     total += data.length
     files[rel.split(path.sep).join('/')] = data
   }
-  for (const name of ['face.json', 'main.html', 'aod.html']) {
-    try { await stat(path.join(dir, name)); await add(name) } catch { /* optional */ }
-  }
-  const walk = async (rel: string): Promise<void> => {
-    for (const entry of await readdir(path.join(dir, rel), { withFileTypes: true })) {
-      if (entry.name.startsWith('.')) continue
-      const child = path.join(rel, entry.name)
-      if (entry.isDirectory()) await walk(child)
-      else if (entry.isFile()) await add(child)
+  // Nothing outside the project goes into the upload, also by way of a link.
+  try {
+    for (const name of ['face.json', 'main.html', 'aod.html']) {
+      if (!(await stat(path.join(dir, name)).then((s) => s.isFile(), () => false))) continue
+      await checkInsideProject(dir, name)
+      await add(name)
     }
+    if (await stat(path.join(dir, 'assets')).then((s) => s.isDirectory(), () => false)) {
+      for (const rel of await projectFiles(dir, 'assets')) await add(`assets/${rel}`)
+    }
+  } catch (error) {
+    if (error instanceof ProjectError) throw new StoreError(error.message, 0)
+    throw error
   }
-  try { await walk('assets') } catch { /* no assets */ }
   if (total > MAX_SOURCE_BYTES) throw new StoreError(`The source is ${(total / 1024 / 1024).toFixed(1)} MB; the store takes up to ${MAX_SOURCE_BYTES / 1024 / 1024} MB. Remove unused assets.`, 0)
   // Fixed timestamps keep the zip identical for identical sources.
   const opts = { mtime: new Date('2026-01-01T00:00:00Z') }
