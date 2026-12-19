@@ -95,9 +95,15 @@ class FacesAppsTest {
         assertEquals(Incoming.FacePrepared(0, false), Incoming.parse(4, 4, oldForm))
         val newForm = ProtoWriter().uint(1, 4).uint(2, 4).message(6, ProtoWriter().message(9, ProtoWriter().uint(2, 3).bool(5, true))).toByteArray()
         assertEquals(Incoming.FacePrepared(3, true), Incoming.parse(4, 4, newForm))
+        // PrepareReply.4: the part size the band wants, kept for the upload.
+        val withPart = ProtoWriter().uint(1, 4).uint(2, 4).message(6, ProtoWriter().message(9, ProtoWriter().string(1, "1").uint(2, 0).uint(4, 2048))).toByteArray()
+        assertEquals(Incoming.FacePrepared(0, false, 2048), Incoming.parse(4, 4, withPart))
 
         val result = ProtoWriter().uint(1, 4).uint(2, 5).message(6, ProtoWriter().message(7, ProtoWriter().string(1, "365001234").uint(2, 2))).toByteArray()
         assertEquals(Incoming.FaceInstalled("365001234", 2), Incoming.parse(4, 5, result))
+        // A failure code stays as it is (it is not a 4/4 status), and a missing id is empty.
+        val failed = ProtoWriter().uint(1, 4).uint(2, 5).message(6, ProtoWriter().message(7, ProtoWriter().uint(2, 1))).toByteArray()
+        assertEquals(Incoming.FaceInstalled("", 1), Incoming.parse(4, 5, failed))
     }
 
     private fun listPage(next: Int?, vararg ids: String): ByteArray {
@@ -126,16 +132,18 @@ class FacesAppsTest {
     @Test
     fun `an unpaged face list passes straight through`() {
         val pages = FaceListPages()
+        assertEquals(FaceListPages.Begin.STARTED, pages.begin(0, 8_000))
         val page = Incoming.parse(4, 0, listPage(null, "1", "2")) as Incoming.FaceList
         assertEquals(FaceListPages.Step.Done(page.faces), pages.onPage(page))
         assertFalse(pages.inProgress)
-        // And again, with nothing left over from the first list.
+        // And again, with nothing left over from the first list (even unasked: a whole list still counts).
         assertEquals(FaceListPages.Step.Done(page.faces), pages.onPage(page))
     }
 
     @Test
     fun `paged face lists are joined`() {
         val pages = FaceListPages()
+        pages.begin(0, 8_000)
         val first = Incoming.parse(4, 0, listPage(2, "1", "2")) as Incoming.FaceList
         assertEquals(FaceListPages.Step.More(2), pages.onPage(first))
         assertTrue(pages.inProgress)
@@ -151,6 +159,7 @@ class FacesAppsTest {
     @Test
     fun `a face list that keeps paging is cut off`() {
         val pages = FaceListPages(maxPages = 3)
+        pages.begin(0, 8_000)
         assertEquals(FaceListPages.Step.More(1), pages.onPage(Incoming.FaceList(listOf(WatchFace("a", "", false, true)), 1)))
         assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(WatchFace("b", "", false, true)), 2)))
         val done = pages.onPage(Incoming.FaceList(listOf(WatchFace("c", "", false, true)), 3)) as FaceListPages.Step.Done
@@ -159,6 +168,7 @@ class FacesAppsTest {
 
         // A next index that doesn't move forward ends the list too, without repeats.
         val stuck = FaceListPages()
+        stuck.begin(0, 8_000)
         assertEquals(FaceListPages.Step.More(2), stuck.onPage(Incoming.FaceList(listOf(WatchFace("a", "", false, true)), 2)))
         val again = stuck.onPage(Incoming.FaceList(listOf(WatchFace("a", "", false, true)), 2)) as FaceListPages.Step.Done
         assertEquals(listOf("a"), again.faces.map { it.id })
@@ -168,12 +178,74 @@ class FacesAppsTest {
     @Test
     fun `a reset drops a part-read face list`() {
         val pages = FaceListPages()
+        pages.begin(0, 8_000)
         pages.onPage(Incoming.FaceList(listOf(WatchFace("a", "", false, true)), 1))
         pages.reset()
         assertFalse(pages.inProgress)
         val done = pages.onPage(Incoming.FaceList(listOf(WatchFace("b", "", false, true)))) as FaceListPages.Step.Done
         assertEquals(listOf("b"), done.faces.map { it.id })
     }
+
+    @Test
+    fun `a second list request while one is under way waits for it`() {
+        val pages = FaceListPages()
+        assertEquals(FaceListPages.Begin.STARTED, pages.begin(now = 0, staleMs = 8_000))
+        // Asked again before any page: nothing more is sent, so the band answers only once.
+        assertEquals(FaceListPages.Begin.JOINED, pages.begin(now = 100, staleMs = 8_000))
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 200))
+        assertEquals(FaceListPages.Begin.JOINED, pages.begin(now = 300, staleMs = 8_000), "still moving")
+        val done = pages.onPage(Incoming.FaceList(listOf(face("3")), 0), now = 400) as FaceListPages.Step.Done
+        assertEquals(listOf("1", "2", "3"), done.faces.map { it.id })
+        assertFalse(done.stale)
+        assertEquals(FaceListPages.Begin.STARTED, pages.begin(now = 500, staleMs = 8_000), "the read is over")
+    }
+
+    @Test
+    fun `a read whose next page never comes is started over`() {
+        val pages = FaceListPages()
+        pages.begin(now = 0, staleMs = 8_000)
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 100))
+        assertEquals(FaceListPages.Begin.RESTARTED, pages.begin(now = 8_100, staleMs = 8_000))
+        // The new read starts empty: the first page's faces aren't counted twice.
+        val done = pages.onPage(Incoming.FaceList(listOf(face("1"), face("2"), face("3")), 0), now = 8_200) as FaceListPages.Step.Done
+        assertEquals(listOf("1", "2", "3"), done.faces.map { it.id })
+    }
+
+    @Test
+    fun `a page no read asked for is ignored unless it is a whole list`() {
+        val pages = FaceListPages()
+        // A late second page after its read ended would replace the list with just its tail.
+        assertEquals(FaceListPages.Step.Ignored, pages.onPage(Incoming.FaceList(listOf(face("3")), 4)))
+        assertFalse(pages.inProgress)
+        // A repeat of the first page after the list was cut short is ignored the same way.
+        pages.begin(0, 8_000)
+        pages.onPage(Incoming.FaceList(listOf(face("1")), 2), now = 1)
+        assertTrue(pages.onPage(Incoming.FaceList(listOf(face("1")), 2), now = 2) is FaceListPages.Step.Done)
+        assertEquals(FaceListPages.Step.Ignored, pages.onPage(Incoming.FaceList(listOf(face("2")), 3), now = 3))
+    }
+
+    @Test
+    fun `a face change during a read marks its list stale`() {
+        val pages = FaceListPages()
+        assertFalse(pages.changed(), "no read under way: nothing to wait for")
+        pages.begin(0, 8_000)
+        pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 1)
+        // Face 1 is removed on the band after the first page came in.
+        assertTrue(pages.changed())
+        val done = pages.onPage(Incoming.FaceList(listOf(face("3")), 0), now = 2) as FaceListPages.Step.Done
+        assertTrue(done.stale)
+        // The next read starts clean.
+        pages.begin(3, 8_000)
+        assertFalse((pages.onPage(Incoming.FaceList(listOf(face("2"), face("3"))), now = 4) as FaceListPages.Step.Done).stale)
+        // A reset (a disconnect) drops the read and the change with it.
+        pages.begin(5, 8_000)
+        pages.changed()
+        pages.reset()
+        assertFalse(pages.inProgress)
+        assertEquals(FaceListPages.Begin.STARTED, pages.begin(6, 8_000))
+    }
+
+    private fun face(id: String) = WatchFace(id, "", false, true)
 
     @Test
     fun `app install result code is read`() {
@@ -184,6 +256,12 @@ class FacesAppsTest {
             Incoming.parse(20, 2, result(ProtoWriter().uint(1, 2).string(2, "com.example.timer"))),
         )
         assertEquals(Incoming.AppChanged(2, QuickApps.INSTALL_OK, null), Incoming.parse(20, 2, result(ProtoWriter().uint(1, 0))))
+        // A successful install names the app inside the installed app's entry (field 3).
+        val item = ProtoWriter().string(1, "com.example.timer").bytes(2, byteArrayOf(1)).uint(3, 2).bool(4, true)
+        assertEquals(
+            Incoming.AppChanged(2, QuickApps.INSTALL_OK, "com.example.timer"),
+            Incoming.parse(20, 2, result(ProtoWriter().uint(1, 0).message(3, item))),
+        )
         assertEquals(Incoming.AppChanged(2, null, null), Incoming.parse(20, 2, result(null)))
         assertEquals(Incoming.AppChanged(3), Incoming.parse(20, 3, ProtoWriter().uint(1, 20).uint(2, 3).toByteArray()))
     }
@@ -204,6 +282,9 @@ class FacesAppsTest {
 
         val ok = ProtoWriter().uint(1, 20).uint(2, 1).message(22, ProtoWriter().message(3, ProtoWriter().uint(1, 0))).toByteArray()
         assertEquals(Incoming.AppPrepared(0), Incoming.parse(20, 1, ok))
+        // Response.2: the part size the band wants, kept for the upload.
+        val withPart = ProtoWriter().uint(1, 20).uint(2, 1).message(22, ProtoWriter().message(3, ProtoWriter().uint(1, 0).uint(2, 2048))).toByteArray()
+        assertEquals(Incoming.AppPrepared(0, 2048), Incoming.parse(20, 1, withPart))
     }
 
     @Test

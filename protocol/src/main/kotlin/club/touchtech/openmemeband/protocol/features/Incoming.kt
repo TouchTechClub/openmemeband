@@ -62,10 +62,16 @@ public sealed interface Incoming {
     /** Reply to 4/1 (set current) or 4/2 (delete). */
     public data class FaceAnswer(val subtype: Int, val ok: Boolean) : Incoming
 
-    /** Reply to 4/4. [status] 0 means go ahead; [canReplace] means the band could replace the current face. */
-    public data class FacePrepared(val status: Int, val canReplace: Boolean) : Incoming
+    /**
+     * Reply to 4/4. [status] 0 means go ahead; [canReplace] means the band could replace the current
+     * face. [partSize] is the upload part size the band asked for, null when it gave none.
+     */
+    public data class FacePrepared(val status: Int, val canReplace: Boolean, val partSize: Int? = null) : Incoming
 
-    /** 4/5 after a face upload: [code] 2 or 3 means installed. */
+    /**
+     * 4/5 after a face upload: [code] `Watchfaces.RESULT_INSTALLED` or `RESULT_INSTALLED_CURRENT`
+     * means installed. [id] is the face it is about, empty when the band left it out.
+     */
     public data class FaceInstalled(val id: String, val code: Int) : Incoming
 
     /**
@@ -80,13 +86,14 @@ public sealed interface Incoming {
     /** Reply to 20/0. [status] is the reply's `Command.100`, null when absent (see [listAnswer]). */
     public data class AppList(val apps: List<BandApp>, val status: Int? = null) : Incoming
 
-    /** Reply to 20/1. 0 means go ahead. */
-    public data class AppPrepared(val status: Int) : Incoming
+    /** Reply to 20/1. [status] 0 means go ahead. [partSize] is the upload part size the band asked for, null when it gave none. */
+    public data class AppPrepared(val status: Int, val partSize: Int? = null) : Incoming
 
     /**
      * 20/2 after an app upload, or a 20/3 answer to an uninstall. For 20/2, [code] is the install
      * result (`QuickApps.INSTALL_*`) and [packageName] the app it is about, each null when the band
-     * left it out.
+     * left it out. A failed install names the app on its own; a successful one names it inside the
+     * installed app's entry.
      */
     public data class AppChanged(val subtype: Int, val code: Int? = null, val packageName: String? = null) : Incoming
 
@@ -260,7 +267,9 @@ public sealed interface Incoming {
 
         private fun specific(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? = run {
             SettingKind.forGet(type, subtype)?.let { kind ->
+                // A read the band refuses comes back with a status, maybe with an empty setting message.
                 return@run DeviceSettings.parse(kind, cmd)?.let { Setting(kind, it) }
+                    ?: cmd.int(STATUS)?.takeIf { it != 0 }?.let { Ack(type, subtype, it) }
             }
             if (type == ActivitySync.TYPE) {
                 when (subtype) {
@@ -300,6 +309,7 @@ public sealed interface Incoming {
                             FacePrepared(
                                 status = f?.int(Watchfaces.F_STATUS) ?: reply?.int(2) ?: cmd.int(STATUS) ?: -1,
                                 canReplace = reply?.bool(5) ?: false,
+                                partSize = reply?.int(4)?.takeIf { it > 0 },
                             )
                         }
                         Watchfaces.SUB_RESULT -> f?.message(Watchfaces.F_RESULT)?.let { FaceInstalled(it.string(1).orEmpty(), it.int(2) ?: -1) }
@@ -312,8 +322,12 @@ public sealed interface Incoming {
                 QuickApps.TYPE -> cmd.message(QuickApps.F_COMMAND).let { r ->
                     when (subtype) {
                         QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r), cmd.int(STATUS))
-                        QuickApps.SUB_PREPARE -> AppPrepared(r?.message(3)?.int(1) ?: cmd.int(STATUS) ?: -1)
-                        QuickApps.SUB_INSTALLED -> r?.message(QuickApps.F_INSTALL_RESULT).let { AppChanged(subtype, it?.int(1), it?.string(2)) }
+                        QuickApps.SUB_PREPARE -> r?.message(3).let { p ->
+                            AppPrepared(p?.int(1) ?: cmd.int(STATUS) ?: -1, p?.int(2)?.takeIf { it > 0 })
+                        }
+                        QuickApps.SUB_INSTALLED -> r?.message(QuickApps.F_INSTALL_RESULT).let {
+                            AppChanged(subtype, it?.int(1), it?.string(2) ?: it?.message(3)?.string(1))
+                        }
                         QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
                         QuickApps.SUB_STATUS_REQUEST -> r?.message(5)?.let { ref -> ref.string(1)?.let { AppStatusRequest(it, ref.bytes(2)) } }
                         QuickApps.SUB_UNKNOWN_10 -> Ignored(type, subtype)

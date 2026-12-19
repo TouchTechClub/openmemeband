@@ -70,6 +70,18 @@ class IconsTest {
             .toByteArray()
         assertEquals(Incoming.UploadAnswer(UploadAck(md5, 0, 0, 4096)), Incoming.parse(22, 0, reply))
         val noChunk = ProtoWriter().uint(1, 22).uint(2, 0).message(24, ProtoWriter().message(2, ProtoWriter().uint(2, 3))).toByteArray()
-        assertEquals(Incoming.UploadAnswer(UploadAck(null, 3, 0, 4096)), Incoming.parse(22, 0, noChunk))
+        assertEquals(Incoming.UploadAnswer(UploadAck(null, 3, 0, null)), Incoming.parse(22, 0, noChunk))
+        // A size too small to carry data is no size.
+        val tiny = ProtoWriter().uint(1, 22).uint(2, 0).message(24, ProtoWriter().message(2, ProtoWriter().uint(5, 8))).toByteArray()
+        assertEquals(null, (Incoming.parse(22, 0, tiny) as Incoming.UploadAnswer).ack.chunkSize)
+    }
+
+    @Test
+    fun `part size comes from the upload ack, then the install answer, then the default`() {
+        assertEquals(1024, DataUpload.partSize(ack = 1024, prepared = 2048), "the ack wins when both give one")
+        assertEquals(2048, DataUpload.partSize(ack = null, prepared = 2048), "the install answer fills in a missing ack size")
+        assertEquals(DataUpload.DEFAULT_CHUNK, DataUpload.partSize(ack = null, prepared = null))
+        assertEquals(DataUpload.DEFAULT_CHUNK, DataUpload.partSize(ack = null, prepared = 4), "too small to carry data")
+        assertEquals(2048, DataUpload.partSize(ack = 0, prepared = 2048))
     }
 }

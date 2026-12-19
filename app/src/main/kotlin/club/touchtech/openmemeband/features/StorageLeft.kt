@@ -84,8 +84,10 @@ class StorageLeft(
             misses = 0
             _space.value = space
         } else {
-            // A refusal: don't ask again on this connection.
+            // A refusal, or numbers that can't be used: an earlier answer may be out of date now, so
+            // drop it, and don't ask again on this connection.
             misses = MAX_MISSES
+            _space.value = null
         }
     }
 

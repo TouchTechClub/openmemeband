@@ -12,6 +12,7 @@ import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.health.HealthHub
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
+import club.touchtech.openmemeband.protocol.features.FaceEvent
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.WearMode
@@ -256,7 +257,12 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 bandApps.onBand(event)
                 navigation.onBandAppsChanged()
             }
-            is Incoming.AppPrepared, is Incoming.AppChanged, is Incoming.FaceInfo, is Incoming.FaceChanged -> files.onBand(event)
+            is Incoming.AppPrepared, is Incoming.AppChanged, is Incoming.FaceInfo -> files.onBand(event)
+            is Incoming.FaceChanged -> {
+                files.onBand(event)
+                // A face removed or added on the band changes the room left, as an install or delete here does.
+                if (event.event.type != FaceEvent.SWITCHED) storage.refreshAfterChange()
+            }
             is Incoming.Storage -> storage.onBand(event)
             is Incoming.AppStatusRequest, is Incoming.AppMessage -> bandApps.onBand(event)
             Incoming.RejectCall, Incoming.MuteCall, is Incoming.SmsReply, is Incoming.CannedReplies -> calls.onBand(event)
