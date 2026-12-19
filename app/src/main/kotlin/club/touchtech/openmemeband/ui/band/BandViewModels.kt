@@ -422,8 +422,14 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     private val _confirm = MutableStateFlow<InstallConfirm?>(null)
     val confirm: StateFlow<InstallConfirm?> = _confirm.asStateFlow()
 
-    /** Faces & apps screens showing now; the question is only asked while one is there to show it. */
+    /**
+     * Faces & apps screens showing now; the question is only asked while one is there to show it. A
+     * screen going away only to be recreated (on rotation) still counts, until its new one shows.
+     */
     private val screens = AtomicInteger(0)
+
+    /** Screens gone for a recreation whose new one hasn't shown yet; guarded by [screens]. */
+    private var recreating = 0
 
     @Volatile private var cleared = false
 
@@ -450,7 +456,10 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
 
     /** Faces & apps is showing. */
     fun onScreenShown() {
-        screens.incrementAndGet()
+        synchronized(screens) {
+            // The new screen of a recreation takes the place of the old one, which still counts.
+            if (recreating > 0) recreating-- else screens.incrementAndGet()
+        }
     }
 
     /**
@@ -458,7 +467,14 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
      * leaving with the question open means no, so the install doesn't wait forever.
      */
     fun onScreenGone(recreating: Boolean) {
-        if (screens.decrementAndGet() <= 0 && !recreating) answerConfirm(false)
+        val left = synchronized(screens) {
+            if (recreating) {
+                this.recreating++
+                return
+            }
+            screens.decrementAndGet()
+        }
+        if (left <= 0) answerConfirm(false)
     }
 
     override fun onCleared() {
