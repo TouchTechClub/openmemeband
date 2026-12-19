@@ -21,10 +21,26 @@ class KeyPickTest {
 
     @Test
     fun `a tested band in the logs isn't picked for another band`() {
-        // The Band 11's own record has no mac here, so only its model can tell them apart.
-        val noMac = band11.copy(maskedMac = "")
         assertNull(KeyPick.forBand(listOf(band10), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11"))
-        assertEquals(noMac, KeyPick.forBand(listOf(band10, noMac), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11"))
+        // Without a mac, the Band 11's own record isn't picked either while another record is there.
+        assertNull(KeyPick.forBand(listOf(band10, band11.copy(maskedMac = "")), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11"))
+    }
+
+    @Test
+    fun `a lone record without a mac is picked only when name and model both match`() {
+        val noMac = band11.copy(maskedMac = "")
+        assertEquals(noMac, KeyPick.forBand(listOf(noMac), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11"))
+        // The band's name differs from the record's: it could be another unit of the same model.
+        assertNull(KeyPick.forBand(listOf(noMac), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11 C307"))
+        // Same name, but the record is for another model.
+        val renamed = band10.copy(name = "Xiaomi Smart Band 11", maskedMac = "")
+        assertNull(KeyPick.forBand(listOf(renamed), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11"))
+    }
+
+    @Test
+    fun `a record with another unit's mac is never picked`() {
+        // A replaced Band 11: the logs only hold the old unit's record.
+        assertNull(KeyPick.forBand(listOf(otherBand11), "D4:3B:04:2A:C3:07", "Xiaomi Smart Band 11"))
     }
 
     @Test
