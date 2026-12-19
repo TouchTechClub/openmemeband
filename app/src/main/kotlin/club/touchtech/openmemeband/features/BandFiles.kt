@@ -14,6 +14,7 @@ import club.touchtech.openmemeband.protocol.features.DataUpload
 import club.touchtech.openmemeband.protocol.features.FaceEvent
 import club.touchtech.openmemeband.protocol.features.FaceListPages
 import club.touchtech.openmemeband.protocol.features.Incoming
+import club.touchtech.openmemeband.protocol.features.InstallCheck
 import club.touchtech.openmemeband.protocol.features.QuickApps
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.protocol.features.Watchfaces
@@ -437,10 +438,15 @@ class BandFiles(
             LogBook.i("Face file had a placeholder ID; gave it a new ${id.length}-digit one")
         }
 
+        // What the list held before, so a result that doesn't name this face can be checked against a change.
+        val before = _faces.value
         working("Asking the band")
-        val prep = request(Watchfaces.prepare(id, data.size), "watch face install request", SHORT_MS) { it as? Incoming.FacePrepared }
+        val prep = request(Watchfaces.prepare(id, data.size), "watch face install request", SHORT_MS) { facePrepared(it, id) }
             ?: throw Stop("The band didn't answer")
-        LogBook.i("Band answered the face install request: status ${prep.status}, can replace ${prep.canReplace}, part size ${prep.partSize ?: "not given"}")
+        LogBook.i(
+            "Band answered the face install request: status ${prep.status}, can replace ${prep.canReplace}, part size ${prep.partSize ?: "not given"}, " +
+                "id ${if (prep.id == null) "not given" else "matches"}",
+        )
         when {
             prep.status == Watchfaces.ALREADY_INSTALLED -> {
                 request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
@@ -454,16 +460,20 @@ class BandFiles(
         // Listen for the result from before the upload, so one that comes in as the last part goes isn't missed.
         val result = uploadThenAwait(DataUpload.TYPE_WATCHFACE, data, "watch face", prep.partSize, FACE_RESULT_MS) { faceResult(it, id) }
         LogBook.i("Face install result: ${result?.let { "code ${it.code}, id ${if (it.id.isEmpty()) "not given" else "matches"}" } ?: "none within ${FACE_RESULT_MS / 1000} s"}")
-        // A 4/5 code is not a 4/4 status: only 2 and 3 have a known meaning.
-        if (result != null && result.code != Watchfaces.RESULT_INSTALLED && result.code != Watchfaces.RESULT_INSTALLED_CURRENT) {
-            throw Stop(text(R.string.band_face_code, result.code))
+        // A 4/5 code is not a 4/4 status: only 2 and 3 have a known meaning. A failure naming this face stands.
+        val named = result?.takeIf { it.id == id }
+        if (named != null && named.code != Watchfaces.RESULT_INSTALLED && named.code != Watchfaces.RESULT_INSTALLED_CURRENT) {
+            throw Stop(text(R.string.band_face_code, named.code))
         }
-        if (result?.code != Watchfaces.RESULT_INSTALLED_CURRENT) request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
+        if (named?.code != Watchfaces.RESULT_INSTALLED_CURRENT) request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
         // Only a whole list read after the install can take a result back; an error, a cut or stale
         // list, or a read begun before doesn't count either way.
-        val listed = refreshFaces().conclusive?.any { it.id == id }
-        if (listed == false) throw Stop("The band didn't keep the face")
-        if (listed == null && result == null) throw Stop(UNCONFIRMED)
+        when (InstallCheck.face(id, result, before, refreshFaces().conclusive)) {
+            InstallCheck.Verdict.INSTALLED -> Unit
+            InstallCheck.Verdict.REFUSED -> throw Stop(text(R.string.band_face_code, result?.code ?: -1))
+            InstallCheck.Verdict.NOT_KEPT -> throw Stop("The band didn't keep the face")
+            InstallCheck.Verdict.OTHER_VERSION, InstallCheck.Verdict.UNCONFIRMED -> throw Stop(UNCONFIRMED)
+        }
         withContext(Dispatchers.IO) { previews.saveFace(id, data) }
         "Face installed: ${file.name ?: id}"
     }
@@ -654,7 +664,23 @@ class BandFiles(
             }
         }
 
-    /** A 4/5 result for the face [id] being installed; one that names another face is logged and skipped. */
+    /**
+     * A 4/4 answer for the face [id] being prepared; one that names another face (a late answer to an
+     * earlier install) is logged and skipped. The older status-only form names none and still counts.
+     */
+    private fun facePrepared(event: Incoming, id: String): Incoming.FacePrepared? {
+        val p = event as? Incoming.FacePrepared ?: return null
+        if (p.id != null && p.id != id) {
+            LogBook.w("Face install answer for another face (status ${p.status}); still waiting for this one")
+            return null
+        }
+        return p
+    }
+
+    /**
+     * A 4/5 result for the face [id] being installed; one that names another face is logged and skipped.
+     * One that names no face may still be another install's, so on its own it confirms nothing ([InstallCheck.face]).
+     */
     private fun faceResult(event: Incoming, id: String): Incoming.FaceInstalled? {
         val r = event as? Incoming.FaceInstalled ?: return null
         if (r.id.isNotEmpty() && r.id != id) {

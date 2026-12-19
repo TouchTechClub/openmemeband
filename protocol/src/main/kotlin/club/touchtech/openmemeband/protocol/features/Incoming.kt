@@ -67,9 +67,10 @@ public sealed interface Incoming {
 
     /**
      * Reply to 4/4. [status] 0 means go ahead; [canReplace] means the band could replace the current
-     * face. [partSize] is the upload part size the band asked for, null when it gave none.
+     * face. [partSize] is the upload part size the band asked for, null when it gave none. [id] is the
+     * face it answers, null in the older status-only form.
      */
-    public data class FacePrepared(val status: Int, val canReplace: Boolean, val partSize: Int? = null) : Incoming
+    public data class FacePrepared(val status: Int, val canReplace: Boolean, val partSize: Int? = null, val id: String? = null) : Incoming
 
     /**
      * 4/5 after a face upload: [code] `Watchfaces.RESULT_INSTALLED` or `RESULT_INSTALLED_CURRENT`
@@ -316,6 +317,7 @@ public sealed interface Incoming {
                                 status = f?.int(Watchfaces.F_STATUS) ?: reply?.int(2) ?: cmd.int(STATUS) ?: -1,
                                 canReplace = reply?.bool(5) ?: false,
                                 partSize = reply?.int(4)?.takeIf { it > 0 },
+                                id = reply?.string(1)?.takeIf { it.isNotEmpty() },
                             )
                         }
                         Watchfaces.SUB_RESULT -> f?.message(Watchfaces.F_RESULT)?.let { FaceInstalled(it.string(1).orEmpty(), it.int(2) ?: -1) }

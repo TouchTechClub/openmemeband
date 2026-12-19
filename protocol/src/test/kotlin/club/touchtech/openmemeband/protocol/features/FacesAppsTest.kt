@@ -97,7 +97,9 @@ class FacesAppsTest {
         assertEquals(Incoming.FacePrepared(3, true), Incoming.parse(4, 4, newForm))
         // PrepareReply.4: the part size the band wants, kept for the upload.
         val withPart = ProtoWriter().uint(1, 4).uint(2, 4).message(6, ProtoWriter().message(9, ProtoWriter().string(1, "1").uint(2, 0).uint(4, 2048))).toByteArray()
-        assertEquals(Incoming.FacePrepared(0, false, 2048), Incoming.parse(4, 4, withPart))
+        assertEquals(Incoming.FacePrepared(0, false, 2048, id = "1"), Incoming.parse(4, 4, withPart))
+        // PrepareReply.1 names the face it answers; the older status-only form names none.
+        assertEquals(null, (Incoming.parse(4, 4, oldForm) as Incoming.FacePrepared).id)
 
         val result = ProtoWriter().uint(1, 4).uint(2, 5).message(6, ProtoWriter().message(7, ProtoWriter().string(1, "365001234").uint(2, 2))).toByteArray()
         assertEquals(Incoming.FaceInstalled("365001234", 2), Incoming.parse(4, 5, result))
