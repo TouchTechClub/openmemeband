@@ -17,7 +17,9 @@ class BandLanguageTest {
     fun `older models get the old codes for Indonesian and Hebrew`() {
         assertEquals("in_id", BandLanguage.code("id", "ID", legacyCodes = true))
         assertEquals("iw_il", BandLanguage.code("he", "IL", legacyCodes = true))
-        assertEquals("iw", BandLanguage.code("he", "", legacyCodes = true))
+        // Only a language with a country is converted: a bare one goes as given.
+        assertEquals("he", BandLanguage.code("he", "", legacyCodes = true))
+        assertEquals("id", BandLanguage.code("id", "", legacyCodes = true))
         // Already old codes: left alone.
         assertEquals("in_id", BandLanguage.code("in", "ID", legacyCodes = true))
         assertEquals("iw_il", BandLanguage.code("iw", "IL", legacyCodes = true))
