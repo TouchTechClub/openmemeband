@@ -129,6 +129,8 @@ public object SleepParsers {
         fun v(i: Int) = if (i < count && valid[i]) values[i] else null
         val bed = v(6)?.takeIf { it > 0 } ?: records.firstOrNull()?.first ?: return Parsed(emptyList(), listOf("night sleep without times"))
         val wake = v(7)?.takeIf { it > bed } ?: records.lastOrNull()?.first ?: return Parsed(emptyList(), listOf("night sleep without an end"))
+        // A sleep that doesn't end after it starts has no length: storing it could replace a real one.
+        if (wake <= bed) return Parsed(emptyList(), listOf("night sleep ends at or before its start"))
         val segments = segments(records, bed, wake, ::nightStage)
         val session = SleepSession(
             start = bed,
@@ -164,6 +166,7 @@ public object SleepParsers {
         if (records.size < 2) return Parsed(emptyList(), listOf("nap without stage records ($minutes min)"))
         val start = records.first().first
         val end = records.last().first
+        if (end <= start) return Parsed(emptyList(), listOf("nap without length ($minutes min)"))
         return Parsed(
             listOf(SleepSession(start, end, file.id.zoneOffsetSeconds, SUB_NAP, nap = true, segments = segments(records, start, end, ::nightStage))),
         )

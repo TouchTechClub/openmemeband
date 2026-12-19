@@ -147,6 +147,20 @@ class ParserValidityTest {
     }
 
     @Test
+    fun `naps and nights without length give no session`() {
+        // Two stage records at the same time: a nap that starts and ends at once.
+        val nap = file(2, 0x08, body { write(0x80); le(20, 2); le(bed, 4); write(3); le(bed, 4); write(5) })
+        val napParsed = SleepParsers.parse(nap)!!
+        assertEquals(emptyList(), napParsed.value)
+        assertTrue(napParsed.notes.single().startsWith("nap without length"))
+        // Night v2 with bed and wake-up time marked invalid, and both stage records at one time.
+        val night = file(2, 0x0C, body { write(ByteArray(2 + 26)); le(bed, 4); write(3); le(bed, 4); write(5) })
+        val nightParsed = SleepParsers.parse(night)!!
+        assertEquals(emptyList(), nightParsed.value)
+        assertEquals(listOf("night sleep ends at or before its start"), nightParsed.notes)
+    }
+
+    @Test
     fun `subtype 7 is not read as sleep`() {
         // Laid out like all-day sleep v4, but subtype 7's layout is not known: it stays raw.
         val f = file(

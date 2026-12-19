@@ -13,7 +13,6 @@ import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
 import club.touchtech.openmemeband.protocol.activity.SleepStage
-import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -685,15 +684,17 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     /**
      * Stores a sleep unless a stronger one already covers that time; replaces weaker overlapping
-     * ones (see [strength]), so a nap and a night never both count for the same time.
+     * ones (see [SleepReplacement]), so a nap and a night never both count for the same time. A
+     * sleep that doesn't end after it starts is never stored and never replaces anything.
      */
     fun putSleep(s: Sleep, stages: List<Stage>, file: String) = tx { db ->
+        if (s.end <= s.start) return@tx
         val overlapping = db.rawQuery(
             "SELECT start, source, is_nap FROM sleep WHERE start < ? AND end_ts > ?",
             arrayOf(s.end.toString(), s.start.toString()),
-        ).use { c -> c.map { it.getLong(0) to strength(it.getInt(1), it.getInt(2) == 1) } }
-        if (overlapping.any { it.second > strength(s.source, s.nap) }) return@tx
-        overlapping.forEach { (old, _) ->
+        ).use { c -> c.map { SleepReplacement.Stored(it.getLong(0), it.getInt(1), it.getInt(2) == 1) } }
+        val replaced = SleepReplacement.replaced(s.start, s.end, s.source, s.nap, overlapping) ?: return@tx
+        replaced.forEach { old ->
             db.delete("sleep", "start = ?", arrayOf(old.toString()))
             db.delete("sleep_stages", "session = ?", arrayOf(old.toString()))
         }
@@ -963,23 +964,6 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         listOf("minutes", "summaries", "manual", "sleep", "sleep_stages", "workout_samples", "hrv").forEach { db.delete(it, null, null) }
         db.delete("route", "source = 0", null)
         db.execSQL("UPDATE raw_files SET parsed = 0, note = NULL")
-    }
-
-    private fun rank(source: Int) = when (source) {
-        3 -> 3
-        2 -> 2
-        MiFitnessExport.SLEEP_SOURCE -> 0
-        else -> 1
-    }
-
-    /**
-     * Which of two overlapping sleeps to keep: the band's over an import, then a main sleep over a
-     * nap (a nap file must not displace the night an all-day file found), then by [rank].
-     */
-    private fun strength(source: Int, nap: Boolean) = when {
-        source == MiFitnessExport.SLEEP_SOURCE -> 0
-        nap -> rank(source)
-        else -> 10 + rank(source)
     }
 
     private inline fun tx(block: (SQLiteDatabase) -> Unit) {
