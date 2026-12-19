@@ -367,4 +367,31 @@ class DeviceSettingsTest {
         assertNull(set.message(9)!!.bytes(7))
         assertEquals(Incoming.Ack(7, 7, 0), Incoming.parse(7, 7, ProtoWriter().uint(1, 7).uint(2, 7).toByteArray()))
     }
+
+    @Test
+    fun `an error status refuses every setting read, with or without a body`() {
+        for (kind in SettingKind.entries) {
+            val head = ProtoWriter().uint(1, kind.type).uint(2, kind.getSubtype)
+            // An empty envelope next to the error: a refusal, not a setting full of defaults.
+            val empty = ProtoWriter().uint(1, kind.type).uint(2, kind.getSubtype).bytes(kind.commandField, ByteArray(0)).uint(100, 1).toByteArray()
+            assertEquals(Incoming.Ack(kind.type, kind.getSubtype, 1), Incoming.parse(kind.type, kind.getSubtype, empty), "$kind, empty envelope")
+            // An empty body inside the envelope, likewise.
+            val emptyBody = head.message(kind.commandField, ProtoWriter().bytes(kind.bodyField, ByteArray(0))).uint(100, 2).toByteArray()
+            assertEquals(Incoming.Ack(kind.type, kind.getSubtype, 2), Incoming.parse(kind.type, kind.getSubtype, emptyBody), "$kind, empty body")
+        }
+    }
+
+    @Test
+    fun `status 0 on a setting read with more than one value is still the setting`() {
+        val vitality = ProtoWriter().uint(1, 8).uint(2, 35)
+            .message(10, ProtoWriter().message(14, ProtoWriter().bool(1, true)))
+            .uint(100, 0)
+            .toByteArray()
+        val setting = Incoming.parse(8, 35, vitality) as Incoming.Setting
+        assertEquals(SettingKind.VITALITY_REMINDER, setting.kind)
+        assertEquals(true, ProtoMessage.parse(setting.raw).bool(1))
+        // Without any status, as Band 10 answers.
+        val plain = ProtoWriter().uint(1, 2).uint(2, 10).message(4, ProtoWriter().message(23, ProtoWriter().bool(1, true))).toByteArray()
+        assertEquals(SettingKind.NIGHT_MODE, (Incoming.parse(2, 10, plain) as Incoming.Setting).kind)
+    }
 }
