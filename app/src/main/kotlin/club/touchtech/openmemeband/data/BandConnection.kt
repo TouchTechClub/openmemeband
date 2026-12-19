@@ -139,9 +139,14 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      */
     val unsupportedTransport: StateFlow<Failure.UnsupportedTransport?> = _unsupportedTransport.asStateFlow()
 
-    /** Another band was chosen: the last band's refusal isn't about it. */
-    fun forgetRefusal() {
+    /**
+     * Another band was chosen: the last band's refusal, failure and capability words aren't about
+     * it. The connection to the old band is stopping (its key is gone), so the link shows idle.
+     */
+    fun forgetBand() {
         _unsupportedTransport.value = null
+        _capabilities.value = null
+        _state.update { if (it is LinkState.Failed) LinkState.Idle else it }
     }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
