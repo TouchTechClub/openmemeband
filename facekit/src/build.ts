@@ -15,7 +15,8 @@ import { exists, loadProject, MAX_FACE_BYTES, MAX_STYLES, randomFaceId, stylesOf
 import { decodeFaceFile, type DecodedFace } from './render/decode.ts'
 import { drawElements, type DrawElement } from './render/draw.ts'
 import { framesPng, renderTile, sheetPng } from './render/sheets.ts'
-import { checkLuaSource, CONFIRMED_TOPICS, describeTopic, literalTopics, LUA_ROOT, runLua } from './lua/run.ts'
+import { checkLuaSource, CONFIRMED_TOPICS, describeTopic, LUA_ROOT, runLua } from './lua/run.ts'
+import { checkSubscriptions } from './lua/topics.ts'
 import { makeLuaPreview, type LuaPreview } from './lua/preview.ts'
 import { DEFAULT_TARGET_ID, DESIGN_SCREEN, fitTransform, TARGETS, targetById, type ScreenGeometry, type Target } from './targets.ts'
 
@@ -349,17 +350,20 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     }
     sharedWarnings(luaWarnings)
     if (report.errors.length) return finish()
-    const topics = await subscribedTopics(luaFiles, luaScript!)
+    const { topics, problems } = await subscriptions(luaFiles, luaScript!)
     const unconfirmed = topics.filter((t) => !CONFIRMED_TOPICS.has(t))
     const list = (names: string[]) => names.slice(0, 8).map(describeTopic).join(', ') + (names.length > 8 ? ` and ${names.length - 8} more` : '')
+    const lines = (texts: string[]) => texts.slice(0, 5).map((p) => `lua/${p}`).join('; ') + (texts.length > 5 ? ` and ${texts.length - 5} more` : '')
     if (face.lua.mode === 'app') {
       if (topics.length) sharedWarnings([`lua: the script subscribes to dataman (${topics.slice(0, 8).map((t) => `"${t}"`).join(', ')}${topics.length > 8 ? '…' : ''}), but a Lua app gets no band data: on a Band 10, dataman.subscribe fails in apps with "null dataman". Use "mode": "face" for band data.`])
-    } else if (unconfirmed.length) {
+    } else if (unconfirmed.length || problems.length) {
       if (!options.allowUnconfirmedTopics) {
-        failAll(`lua: the script subscribes to dataman topics no band has confirmed yet: ${list(unconfirmed)}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset. Use confirmed topics (os.date covers the time and date), or, to try a name, subscribe to it only after a tap so a crash reboots the band once, and build with --allow-unconfirmed-topics.`)
+        if (unconfirmed.length) failAll(`lua: the script subscribes to dataman topics no band has confirmed yet: ${list(unconfirmed)}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset. Use confirmed topics (os.date covers the time and date), or, to try a name, subscribe to it only after a tap so a crash reboots the band once, and build with --allow-unconfirmed-topics.`)
+        if (problems.length) failAll(`lua: Facekit can't tell which dataman topics the script subscribes to: ${lines(problems)}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset, so every subscription must name a confirmed topic in quotes, like dataman.subscribe("timeSecond", obj, cb). To build it anyway, use --allow-unconfirmed-topics.`)
         return finish()
       }
-      sharedWarnings([`lua: unconfirmed dataman topics ${list(unconfirmed)}; if one crashes the band as the face loads, it reboots at every boot until it is factory reset`])
+      if (unconfirmed.length) sharedWarnings([`lua: unconfirmed dataman topics ${list(unconfirmed)}; if one crashes the band as the face loads, it reboots at every boot until it is factory reset`])
+      if (problems.length) sharedWarnings([`lua: subscriptions Facekit can't check: ${lines(problems)}; if one names a topic the band doesn't deliver, it can crash as the face loads, at every boot, until it is factory reset`])
     }
   }
 
@@ -375,7 +379,10 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
   const browser = options.browser ?? await launchBrowser()
   const ctx: BuildContext = { project, id, outDir, browser, options, luaFiles, luaScript, several: targets.length > 1 }
   try {
-    ctx.lua = luaFiles.length ? makeLuaPreview(browser, luaFiles, []) : undefined
+    // What the script does in its previews (runtime errors, notes from the stand-in runtime): reported once the
+    // targets are built, since the previews run while they build.
+    const previewWarnings: string[] = []
+    ctx.lua = luaFiles.length ? makeLuaPreview(browser, luaFiles, previewWarnings) : undefined
     if (face.responsive) {
       // Each target renders the HTML at its own size.
       for (const target of buildable) {
@@ -404,6 +411,7 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
       sharedWarnings(rendered.flatMap((s) => [...s.main.warnings, ...(s.aod?.warnings ?? [])]).filter((w, i, all) => all.indexOf(w) === i))
       for (const target of buildable) results.push(await buildTarget(ctx, target, rendered, target.id !== DEFAULT_TARGET_ID, reports.get(target.id)!, log))
     }
+    for (const r of results) reports.get(r.id)!.warnings.push(...previewWarnings)
     for (const r of results) for (const f of await targetFiles(r.outDir)) report.files.push(`${r.id}/${f}`)
     return finish()
   } finally {
@@ -546,14 +554,21 @@ async function targetFiles(dir: string): Promise<string[]> {
   return out
 }
 
-/** Topics the script subscribes to: from a run in the stand-in runtime (as a face), plus literal names in any .lua file. */
-async function subscribedTopics(files: PackedFile[], script: string): Promise<string[]> {
+/**
+ * Topics the script subscribes to, and subscriptions that can't be checked. Every .lua file is read in full (see
+ * src/lua/topics.ts), so code that never runs in the preview counts too; a run in the stand-in runtime adds any
+ * name that reached subscribe some other way.
+ */
+async function subscriptions(files: PackedFile[], script: string): Promise<{ topics: string[]; problems: string[] }> {
   const run = await runLua(files, script, DEFAULT_SIMULATION)
   const names = new Set(run.topics)
+  const problems: string[] = []
   for (const file of files.filter((f) => f.name.endsWith('.lua'))) {
-    for (const name of literalTopics(new TextDecoder().decode(file.body))) names.add(name)
+    const check = checkSubscriptions(file.name.slice(LUA_ROOT.length), new TextDecoder().decode(file.body))
+    for (const t of check.topics) names.add(t.name)
+    problems.push(...check.problems)
   }
-  return [...names]
+  return { topics: [...names], problems }
 }
 
 const LUA_TEXT = /\.(lua|txt|json|csv)$/i

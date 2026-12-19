@@ -28,6 +28,9 @@ export interface LuaRun {
   error?: string
 }
 
+/** Lua steps (VM instructions) a script's own code may take in one run, including its first second on screen. */
+export const LUA_STEP_BUDGET = 20_000_000
+
 /** Folder packed files sit in; scripts reach them through SCRIPT_PATH. */
 export const LUA_ROOT = '_lua/'
 
@@ -98,12 +101,6 @@ export function describeTopic(name: string): string {
   return advice ? `"${name}" (${advice})` : `"${name}"`
 }
 
-/** Topic names passed as a literal to some `.subscribe(...)` call, for subscriptions the stand-in run never reached. */
-export function literalTopics(text: string): string[] {
-  const code = text.replace(/--\[(=*)\[[\s\S]*?\]\1\]/g, '').replace(/--[^\n]*/g, '')
-  return [...code.matchAll(/[.:]\s*subscribe\s*\(\s*(["'])([^"'\n]*)\1/g)].map((m) => m[2]!)
-}
-
 let factory: LuaFactory | undefined
 let runtime: string | undefined
 let runs = 0
@@ -146,13 +143,31 @@ export async function runLua(files: PackedFile[], script: string, sim: Simulatio
     lua.global.set('OMB_CHUNK', `@${chunkName(script)}`)
     lua.global.set('OMB_SETTLE', settleMs)
     lua.global.set('OMB_APP', mode === 'app')
+    lua.global.set('OMB_BUDGET', LUA_STEP_BUDGET)
     await lua.doString(runtime!)
+    // The script's own code (chunks named "@…") runs on a step budget, so an endless loop ends with an error instead
+    // of hanging the build. Past the budget the hook runs at every step, so a pcall around the loop can't swallow it.
     const json = await lua.doString(`
+      local sethook, getinfo = debug.sethook, debug.getinfo
+      debug = nil
+      package.loaded.debug = nil
+      local used, every = 0, 1000
+      local function guard()
+        used = used + every
+        if used <= OMB_BUDGET then return end
+        if every > 1 then every = 1 sethook(guard, "", 1) end
+        if getinfo(2, "S").source:sub(1, 1) == "@" then
+          error("the script ran for more than " .. OMB_BUDGET // 1000000 .. " million steps (an endless loop?); the band would hang on it too", 2)
+        end
+      end
       local chunk, err = load(OMB_SOURCE, OMB_CHUNK, "t")
       if not chunk then return OMB.snapshot(err) end
+      sethook(guard, "", every)
       local ok, runErr = xpcall(chunk, function(e) return tostring(e) end)
+      local settled, settleErr = true, nil
+      if ok then settled, settleErr = pcall(OMB.settle, OMB_SETTLE) end
+      sethook()
       if not ok then return OMB.snapshot(runErr) end
-      local settled, settleErr = pcall(OMB.settle, OMB_SETTLE)
       return OMB.snapshot((not settled) and tostring(settleErr) or nil)
     `) as string
     return JSON.parse(json) as LuaRun

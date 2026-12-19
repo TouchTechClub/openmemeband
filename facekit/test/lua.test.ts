@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { checkLuaSource, literalTopics, runLua } from '../src/lua/run.ts'
+import { checkLuaSource, LUA_STEP_BUDGET, runLua } from '../src/lua/run.ts'
+import { checkSubscriptions } from '../src/lua/topics.ts'
 import { DEFAULT_SIMULATION } from '../src/format/sources.ts'
 import type { PackedFile } from '../src/format/pack.ts'
 
@@ -77,13 +78,60 @@ describe('dataman topics', () => {
     expect(result.notes.some((n) => n.includes('null dataman'))).toBe(true)
   })
 
-  it('finds literal topic names in code that may never run, but not in comments', () => {
-    expect(literalTopics(`
+  it('finds quoted topic names in code that may never run, but not in comments', () => {
+    const check = checkSubscriptions('main.lua', `
       local dm = require("dataman")
       local function later() dm.subscribe("healthHeartRate", nil, f) end
       -- dataman.subscribe("commentedOut", nil, f)
+      --[==[ dataman.subscribe(name, nil, f) ]==]
+      dm:subscribe([[timeSecond]], nil, f)
+      local h = require("topic").subscribe('sensor_accel', 0, function(topic, status, value) end)
       handle:unsubscribe()
-    `)).toEqual(['healthHeartRate'])
+    `)
+    expect(check.problems).toEqual([])
+    expect(check.topics.map((t) => [t.name, t.line])).toEqual([['healthHeartRate', 3], ['timeSecond', 6], ['sensor_accel', 7]])
+  })
+
+  it('refuses subscriptions whose topic it cannot read from the source', () => {
+    const problems = (code: string) => checkSubscriptions('main.lua', `local dataman = require("dataman")\n${code}`).problems
+    // A topic in a variable, only on an afternoon: the preview at 10:08 never runs it.
+    expect(problems('if os.date("%H") == "14" then local t = "weatherCondition"; dataman.subscribe(t, nil, f) end')).toEqual([
+      'main.lua:2: subscribe is used other than as .subscribe("topicName", …) with the topic written out in quotes, so the topic can\'t be checked',
+    ])
+    expect(problems('dataman.subscribe("weather" .. "Condition", nil, f)')).toHaveLength(1)
+    expect(problems('local sub = dataman.subscribe\nsub("weatherCondition", nil, f)')).toHaveLength(1)
+    expect(problems('dataman.subscribe("\\116imeSecond", nil, f)')).toEqual(['main.lua:2: write the topic name without escapes, like "timeSecond"'])
+    expect(problems('dataman["sub" .. "scribe"]("weatherCondition", nil, f)')).toEqual([
+      'main.lua:2: dataman is used other than as dataman.subscribe("topicName", …), so its subscriptions can\'t be checked',
+    ])
+    expect(problems('local d = dataman\nd.subscribe("timeSecond", nil, f)')).toHaveLength(1)
+    expect(problems('local t = { dm = require("dataman") }\nt.dm[k](v)')).toHaveLength(1)
+    expect(problems('local r = require\nlocal dm2 = r("dataman")')).toHaveLength(2)
+    expect(problems('local m = require("data" .. "man")')).toHaveLength(1)
+    expect(problems('_G.dataman[k](v)')).toHaveLength(1)
+  })
+
+  it('reads long strings as Lua does, so a long-string topic is checked by its real name', () => {
+    const check = checkSubscriptions('main.lua', 'local dataman = require("dataman")\ndataman.subscribe([==[\nweatherCondition]==], nil, f)')
+    expect(check.problems).toEqual([])
+    expect(check.topics.map((t) => t.name)).toEqual(['weatherCondition'])
+  })
+})
+
+describe('Lua step budget', () => {
+  it('ends an endless loop with an error instead of hanging', async () => {
+    const result = await run('while true do end')
+    expect(result.error).toMatch(new RegExp(`^main\\.lua:1: the script ran for more than ${LUA_STEP_BUDGET / 1_000_000} million steps`))
+  })
+
+  it('is not swallowed by pcall, and covers timers', async () => {
+    expect((await run('while true do pcall(function() while true do end end) end')).error).toMatch(/million steps/)
+    const timer = await run('local lvgl = require("lvgl")\nlvgl.Timer({ period = 100, cb = function() while true do end end })')
+    expect(timer.error).toMatch(/^timer: main\.lua:2: the script ran for more than/)
+  })
+
+  it('keeps the script away from debug, so it cannot lift the budget', async () => {
+    expect((await run('debug.sethook()')).error).toMatch(/global 'debug'/)
   })
 })
 

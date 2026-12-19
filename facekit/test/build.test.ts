@@ -219,17 +219,41 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     const dir = path.join(tmp, 'lua-topics-src')
     await cp(path.join(ROOT, 'test/fixtures/lua-face'), dir, { recursive: true })
     const script = path.join(dir, 'lua/main.lua')
-    // One name the stand-in run sees (built in a loop), one only a literal in code that never runs.
+    // One topic in a variable that only an afternoon reaches (the preview runs at 10:08), one quoted in code that
+    // never runs.
     await writeFile(script, `${await readFile(script, 'utf8')}
-for _, name in ipairs({ "weatherCurrentPressure" }) do dataman.subscribe(name, green, function() end) end
+if tonumber(os.date("%H")) == 14 then local name = "weatherCurrentPressure"; dataman.subscribe(name, green, function() end) end
 local function later() dataman.subscribe('weatherCondition', green, function() end) end
 `)
     const refused = await buildProject(dir, { id: '712345683', out: path.join(tmp, 'lua-topics'), browser })
     expect(refused.ok).toBe(false)
-    expect(refused.report.errors.join('\n')).toMatch(/"weatherCurrentPressure", "weatherCondition" \(the band rejects it\).*--allow-unconfirmed-topics/s)
+    const errors = refused.report.errors.join('\n')
+    expect(errors).toMatch(/no band has confirmed yet: "weatherCondition" \(the band rejects it\).*--allow-unconfirmed-topics/s)
+    expect(errors).toMatch(/can't tell which dataman topics the script subscribes to: lua\/main\.lua:9: subscribe is used other than as .*--allow-unconfirmed-topics/s)
+    expect(existsSync(path.join(tmp, 'lua-topics', 'band-212x520', 'face.face'))).toBe(false)
     const allowed = await buildProject(dir, { id: '712345683', out: path.join(tmp, 'lua-topics'), browser, allowUnconfirmedTopics: true })
     expect(allowed.report.errors).toEqual([])
-    expect(allowed.report.warnings.some((w) => w.includes('unconfirmed dataman topics "weatherCurrentPressure"'))).toBe(true)
+    expect(allowed.report.warnings.some((w) => w.includes('unconfirmed dataman topics "weatherCondition"'))).toBe(true)
+    expect(allowed.report.warnings.some((w) => w.includes("subscriptions Facekit can't check: lua/main.lua:9"))).toBe(true)
+  })
+
+  it('reports what a Lua script does wrong in its previews', async () => {
+    const dir = path.join(tmp, 'lua-warn-src')
+    await cp(path.join(ROOT, 'test/fixtures/lua-face'), dir, { recursive: true })
+    const script = path.join(dir, 'lua/main.lua')
+    await writeFile(script, `${await readFile(script, 'utf8')}
+lvgl.Timer({ period = 100, cb = function() end })
+lvgl.Image(root, { src = SCRIPT_PATH .. "nope.bin" })
+error("broken on purpose")
+if false then os.execute("true") end
+`)
+    const result = await buildProject(dir, { id: '712345684', out: path.join(tmp, 'lua-warn'), browser })
+    expect(result.ok).toBe(true)
+    const warnings = result.report.warnings.join('\n')
+    expect(warnings).toMatch(/lua: main\.lua:11: broken on purpose \(while previewing\)/)
+    expect(warnings).toMatch(/starts timers but has no ScreenStateChangedCB/)
+    expect(warnings).toMatch(/lua\/main\.lua: os\.execute isn't allowed in faces/)
+    expect(result.report.targets[0]!.warnings.join('\n')).toMatch(/broken on purpose/)
   })
 
   it('builds editable slots from data-omb-slot and data-omb-option', async () => {

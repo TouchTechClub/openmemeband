@@ -105,7 +105,8 @@ program.command('preview')
   .action(async (source: string, opts: { out?: string; target?: string }) => {
     let outFile = opts.out
     const shown: PreviewTarget[] = []
-    if ((await stat(source)).isDirectory()) {
+    const project = (await stat(source)).isDirectory()
+    if (project) {
       const result = await buildProject(source, { target: opts.target, log: (l) => console.log(l) })
       printBuild(result)
       if (!result.ok) { process.exitCode = 1; return }
@@ -124,14 +125,17 @@ program.command('preview')
     if (shown.some((t) => t.face.styles.some((s) => s.normal.some((e) => e.kind === 'lua')))) {
       // What the script draws at the default values; the sliders don't re-run it.
       const browser = await launchBrowser()
+      const warnings: string[] = []
       try {
         for (const t of shown) {
-          const lua = makeLuaPreview(browser, t.face.files, [])
+          const lua = makeLuaPreview(browser, t.face.files, warnings)
           for (const style of t.face.styles) style.normal = await withLua(style.normal, DEFAULT_SIMULATION, lua)
         }
       } finally {
         await browser.close()
       }
+      // A project's build has printed these already.
+      if (!project) for (const w of new Set(warnings)) console.log(`warning: ${w}`)
     }
     await writeFile(outFile, await previewHtml(shown))
     console.log(`Preview: ${path.resolve(outFile)}`)
