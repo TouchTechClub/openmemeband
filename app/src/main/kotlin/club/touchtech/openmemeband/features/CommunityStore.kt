@@ -37,13 +37,26 @@ class CommunityStore(private val context: Context) {
             .also { prefs.edit { putString(K_DEVICE, it) } }
 
     /**
-     * Notes that the face [bandId] on the band is [slug] from the store. A store update removes only
-     * older versions noted here for the same face, so a page can't name another face for removal.
+     * Notes that the face [bandId] on the band at [address] is [slug] from the store, after this app
+     * uploaded it there. A store update removes only older versions noted here for the same face on
+     * the same band, so a page can't name another face for removal.
      */
-    fun noteInstalled(bandId: String, slug: String) = prefs.edit { putString(K_INSTALLED + bandId, slug) }
+    fun noteInstalled(address: String, bandId: String, slug: String) = prefs.edit { putString(key(address, bandId), slug) }
 
-    /** The store face the face [bandId] was installed as through this app, or null. */
-    fun installedSlug(bandId: String): String? = prefs.getString(K_INSTALLED + bandId, null)
+    /** The store face the face [bandId] on the band at [address] was uploaded as through this app, or null. */
+    fun installedSlug(address: String, bandId: String): String? = prefs.getString(key(address, bandId), null)
+
+    /**
+     * Drops the note for the face [bandId] after it left the band at [address] or was replaced
+     * there by another file. With no [address], the note goes for every band.
+     */
+    fun forgetInstalled(address: String?, bandId: String) = prefs.edit {
+        if (address != null) {
+            remove(key(address, bandId))
+        } else {
+            prefs.all.keys.filter { it.startsWith(K_INSTALLED) && it.endsWith("_$bandId") }.forEach(::remove)
+        }
+    }
 
     /** Downloads [request]'s face file into the cache, or reuses the cached copy; see [Downloads.fetch]. */
     suspend fun download(request: StoreInstall, onProgress: (Float) -> Unit): ByteArray {
@@ -58,5 +71,7 @@ class CommunityStore(private val context: Context) {
         private const val K_ENABLED = "enabled"
         private const val K_DEVICE = "device_id"
         private const val K_INSTALLED = "installed_"
+
+        private fun key(address: String, bandId: String) = "$K_INSTALLED${address.uppercase()}_$bandId"
     }
 }

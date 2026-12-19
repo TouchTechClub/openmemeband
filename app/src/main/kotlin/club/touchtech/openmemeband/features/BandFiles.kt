@@ -82,6 +82,8 @@ class BandFiles(
     /** The connected band's screen, when known, to keep faces made for another screen off it. */
     private val screen: () -> ScreenSize? = { null },
     private val iconUploadBusy: () -> Boolean,
+    /** The face with this ID was deleted from the band, or a file was uploaded over it, through this app. */
+    private val faceChanged: (String) -> Unit = {},
 ) {
     private val _faces = MutableStateFlow<List<WatchFace>?>(null)
     val faces: StateFlow<List<WatchFace>?> = _faces.asStateFlow()
@@ -384,6 +386,7 @@ class BandFiles(
         val ok = request(Watchfaces.delete(face.id), "delete watch face", SHORT_MS) { (it as? Incoming.FaceAnswer)?.takeIf { a -> a.subtype == Watchfaces.SUB_DELETE } }
         refreshFaces()
         if (ok?.ok != true) throw Stop("The band didn't delete the face")
+        faceChanged(face.id)
         previews.deleteFace(face.id)
         "Face deleted"
     }
@@ -417,9 +420,10 @@ class BandFiles(
      * Installs a face from the community store. [download] fetches and checks the file, reporting
      * 0–1 progress, inside this job so the card shows it; the file must be the face [bandId]. Once
      * it's in, [stillFits] checks the face build against the band connected then: an error for the
-     * card when it no longer fits (null when it does). [onInstalled] gets the face's ID once it's on
-     * the band. Once the new face is current, the older versions in [replaces] are deleted from the
-     * band, as long as it's still the band the job started with.
+     * card when it no longer fits (null when it does). [onInstalled] gets the face's ID once it's
+     * been uploaded to the band. Once the new face is current, the older versions in [replaces] are
+     * deleted from the band, as long as it's still the band the job started with. A face the band
+     * already had isn't uploaded, so it gets neither.
      */
     fun installStoreFace(
         bandId: String,
@@ -440,6 +444,7 @@ class BandFiles(
         // The page names the build; the file itself has to agree with the band.
         checkScreen(data)
         val installed = installFaceData(data)
+        if (!installed.uploaded) return@job installed.message
         onInstalled(installed.id)
         if (replaces.isEmpty()) return@job installed.message
         if (disconnects != session) return@job installed.message
@@ -458,7 +463,12 @@ class BandFiles(
             } else {
                 null
             }
-            if (ok?.ok == true) previews.deleteFace(id) else kept++
+            if (ok?.ok == true) {
+                faceChanged(id)
+                previews.deleteFace(id)
+            } else {
+                kept++
+            }
         }
         refreshFaces()
         LogBook.i("Store update: removed ${old.size - kept} of ${old.size} old versions")
@@ -501,7 +511,8 @@ class BandFiles(
         throw Stop("Couldn't download the file. Check your internet connection and try again.")
     }
 
-    private class Installed(val id: String, val name: String, val message: String)
+    /** [uploaded]: the file went to the band; false when the band already had a face with its ID. */
+    private class Installed(val id: String, val name: String, val message: String, val uploaded: Boolean = true)
 
     /**
      * For a face that isn't from the store: asks [confirm] whether to go on, saying whether the face
@@ -571,12 +582,14 @@ class BandFiles(
             prep.status == Watchfaces.ALREADY_INSTALLED -> {
                 request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
                 refreshFaces()
-                withContext(Dispatchers.IO) { previews.saveFace(id, data) }
-                return Installed(id, name, "That face was already on the band; it's now the current one")
+                // Nothing was uploaded, so the face on the band may not be this file: its preview stays.
+                return Installed(id, name, "That face was already on the band; it's now the current one", uploaded = false)
             }
             prep.status != Watchfaces.OK -> throw Stop(faceStatusText(prep.status, prep.canReplace))
         }
 
+        // From here the face with this ID on the band may be this file, whatever happens next.
+        faceChanged(id)
         // Listen for the result from before the upload, so one that comes in as the last part goes isn't missed.
         val result = uploadThenAwait(DataUpload.TYPE_WATCHFACE, data, "watch face", prep.partSize, FACE_RESULT_MS) { faceResult(it, id) }
         LogBook.i("Face install result: ${result?.let { "code ${it.code}, id ${if (it.id.isEmpty()) "not given" else "matches"}" } ?: "none within ${FACE_RESULT_MS / 1000} s"}")

@@ -96,6 +96,8 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
             LogBook.w("Store: refused a ${request.build} face for a $target band")
             return answer(app.getString(R.string.store_wrong_build, device))
         }
+        // Notes are kept per band, so without the band's address no older version counts as this face.
+        val address = (link.value as? LinkState.Connected)?.address
         if (hub.files.busy || !claimed.compareAndSet(null, request.versionId)) return answer(app.getString(R.string.store_busy))
         viewModelScope.launch {
             if (hub.files.busy) {
@@ -105,14 +107,15 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
             }
             hub.files.clearResult()
             installing = request
-            // Only older versions this app installed as the same store face are removed.
-            val replaces = request.previousBandIds.filter { store.installedSlug(it) == request.slug }
-            if (replaces.size < request.previousBandIds.size) LogBook.i("Store update: ${request.previousBandIds.size - replaces.size} older versions weren't installed here as this face, so they stay")
+            // Only older versions this app uploaded to this band as the same store face are removed;
+            // any other stays for the user to delete.
+            val replaces = if (address == null) emptyList() else request.previousBandIds.filter { store.installedSlug(address, it) == request.slug }
+            if (replaces.size < request.previousBandIds.size) LogBook.i("Store update: ${request.previousBandIds.size - replaces.size} older versions weren't installed on this band as this face, so they stay")
             hub.files.installStoreFace(
                 bandId = request.bandId,
                 replaces = replaces,
                 stillFits = { stillFits(request) },
-                onInstalled = { id -> store.noteInstalled(id, request.slug) },
+                onInstalled = { id -> address?.let { store.noteInstalled(it, id, request.slug) } },
             ) { progress -> store.download(request, progress) }
         }
         return answer(null)
