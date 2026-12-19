@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.Picture
 import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
+import club.touchtech.openmemeband.protocol.devices.ScreenShape
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -60,13 +63,34 @@ internal fun rememberPicture(picture: Picture?): ImageBitmap? {
 }
 
 /**
- * Width over height of the band's screen, found by its model code [model] or else its Bluetooth
- * [name]; the Band 10's when not known.
+ * How a face preview is framed: the band's screen width over height ([aspect]), and its corners as
+ * a percentage of the width ([cornerPercent]). Face previews are masked to the screen, so a frame
+ * with tighter corners shows their transparent corners as dark slivers, and one with rounder corners
+ * cuts into them.
  */
-internal fun faceAspect(model: String?, name: String?): Float = DeviceRegistry.identify(model, name)?.screenAspect ?: DEFAULT_ASPECT
+@Immutable
+internal data class FaceFrame(val aspect: Float, val cornerPercent: Int) {
+    val shape: Shape get() = RoundedCornerShape(percent = cornerPercent)
+}
 
-/** The tested band's screen (212 × 520), for bands whose screen isn't known yet. */
-private val DEFAULT_ASPECT = checkNotNull(DeviceRegistry.SMART_BAND_10.screen).aspect
+/**
+ * The frame for the band's screen, found by its model code [model] or else its Bluetooth [name];
+ * the Band 10's when not known.
+ */
+internal fun faceFrame(model: String?, name: String?): FaceFrame {
+    val profile = DeviceRegistry.identify(model, name)
+    val aspect = profile?.screenAspect ?: return DEFAULT_FRAME
+    return FaceFrame(aspect, if (profile.screenShape == ScreenShape.RECTANGLE) RECTANGLE_CORNER_PERCENT else 50)
+}
+
+/**
+ * Rectangular screens have rounded corners of about a seventh to a quarter of their width; one
+ * value in between suits all of them.
+ */
+private const val RECTANGLE_CORNER_PERCENT = 20
+
+/** The tested band's screen (212 × 520, a full pill), for bands whose screen isn't known yet. */
+private val DEFAULT_FRAME = FaceFrame(checkNotNull(DeviceRegistry.SMART_BAND_10.screen).aspect, 50)
 
 /**
  * A face as a little band: its preview on the band's black glass inside a bezel, or, with no
@@ -80,19 +104,17 @@ internal fun FaceThumb(
     modifier: Modifier = Modifier,
     screenWidth: Dp = 30.dp,
     contentDescription: String? = null,
-    /** Screen width over height; thumbnails keep the band's shape. */
-    aspect: Float = DEFAULT_ASPECT,
+    /** The band's screen; thumbnails keep its shape. */
+    frame: FaceFrame = DEFAULT_FRAME,
 ) {
     val c = Omb.colors
     val image = rememberPicture(picture)
     val bezel = if (current) 3.dp else 2.dp
-    // The band's screen is a full pill, and face previews are masked to it; a tighter corner shows
-    // the preview's transparent corners as dark slivers.
-    val outer = RoundedCornerShape(percent = 50)
-    val inner = RoundedCornerShape(percent = 50)
+    val outer = frame.shape
+    val inner = frame.shape
     Box(
         modifier
-            .size(screenWidth + bezel * 2, screenWidth / aspect + bezel * 2)
+            .size(screenWidth + bezel * 2, screenWidth / frame.aspect + bezel * 2)
             .clip(outer)
             .background(if (image != null) Color.Black else swatch)
             .border(bezel, if (current) c.primary else c.text, outer)

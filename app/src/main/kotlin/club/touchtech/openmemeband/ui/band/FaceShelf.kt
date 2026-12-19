@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -39,6 +40,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -74,8 +77,8 @@ private const val SHELF_FITS = 4
 
 /**
  * A face as just its preview, with no bezel or label; the face in use gets a primary ring.
- * Without a preview it is a tile in [swatch] with a watch mark. [aspect] is the band's screen
- * width over height ([faceAspect]), so faces keep its shape.
+ * Without a preview it is a tile in [swatch] with a watch mark. [frame] is the band's screen
+ * ([faceFrame]), so faces keep its shape.
  */
 @Composable
 internal fun ShelfFace(
@@ -84,19 +87,19 @@ internal fun ShelfFace(
     swatch: Color,
     name: String,
     width: Dp,
-    aspect: Float,
+    frame: FaceFrame,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = Omb.colors
     val image = rememberPicture(picture)
-    val pill = RoundedCornerShape(percent = 50)
+    val pill = frame.shape
     val ring = 3.dp
     val gap = 3.dp
     val label = stringResource(R.string.band_preview_of, name)
     Box(
         modifier
-            .size(width + (ring + gap) * 2, width / aspect + (ring + gap) * 2)
+            .size(width + (ring + gap) * 2, width / frame.aspect + (ring + gap) * 2)
             .then(if (current) Modifier.border(ring, c.primary, pill) else Modifier)
             .padding(ring + gap)
             .clip(pill)
@@ -125,7 +128,7 @@ internal fun FaceShelfCard(
     faces: List<WatchFace>,
     previews: Map<String, Picture>,
     storeOn: Boolean,
-    aspect: Float,
+    frame: FaceFrame,
     onFace: (WatchFace) -> Unit,
     onAll: () -> Unit,
     onDiscover: () -> Unit,
@@ -176,7 +179,7 @@ internal fun FaceShelfCard(
                         swatch = faceSwatch(i, face.current),
                         name = faceName(face),
                         width = 50.dp,
-                        aspect = aspect,
+                        frame = frame,
                         onClick = { onFace(face) },
                     )
                 }
@@ -241,17 +244,17 @@ internal fun FaceSheet(
     face: WatchFace,
     index: Int,
     preview: Picture?,
-    aspect: Float,
+    frame: FaceFrame,
     enabled: Boolean,
     onUse: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    OmbSheet(onDismiss) { FaceSheetContent(face, index, preview, aspect, enabled, onUse, onDelete) }
+    OmbSheet(onDismiss) { FaceSheetContent(face, index, preview, frame, enabled, onUse, onDelete) }
 }
 
 @Composable
-internal fun ColumnScope.FaceSheetContent(face: WatchFace, index: Int, preview: Picture?, aspect: Float, enabled: Boolean, onUse: () -> Unit, onDelete: () -> Unit) {
+internal fun ColumnScope.FaceSheetContent(face: WatchFace, index: Int, preview: Picture?, frame: FaceFrame, enabled: Boolean, onUse: () -> Unit, onDelete: () -> Unit) {
     val c = Omb.colors
     val name = faceName(face)
     Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -261,7 +264,7 @@ internal fun ColumnScope.FaceSheetContent(face: WatchFace, index: Int, preview: 
             swatch = faceSwatch(index, face.current),
             screenWidth = 84.dp,
             contentDescription = stringResource(R.string.band_preview_of, name),
-            aspect = aspect,
+            frame = frame,
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
@@ -299,7 +302,7 @@ internal fun FaceActions(
     face: WatchFace?,
     faces: List<WatchFace>,
     previews: Map<String, Picture>,
-    aspect: Float,
+    frame: FaceFrame,
     enabled: Boolean,
     from: Route,
     vm: FacesAppsViewModel,
@@ -312,7 +315,7 @@ internal fun FaceActions(
             f,
             index = faces.indexOfFirst { it.id == f.id }.coerceAtLeast(0),
             preview = previews[f.id],
-            aspect = aspect,
+            frame = frame,
             enabled = enabled,
             onUse = {
                 vm.setFace(f, from)
@@ -360,10 +363,20 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
     var tapped by remember { mutableStateOf<WatchFace?>(null) }
     var deleting by remember { mutableStateOf<WatchFace?>(null) }
     val working = job is FileJob.Working
-    val aspect = faceAspect(seen.model, setupState.band?.name)
+    val frame = faceFrame(seen.model, setupState.band?.name)
     CollectBandMessages(vm.messages)
 
     val f = faces
+    val shown = f.orEmpty().withIndex().filter { (_, face) ->
+        when (filter) {
+            FaceFilter.ALL -> true
+            FaceFilter.REMOVABLE -> face.canRemove
+            FaceFilter.BUILT_IN -> !face.canRemove
+        }
+    }
+    val q = query.trim()
+    val matching = if (q.isEmpty()) shown else shown.filter { (_, face) -> faceName(face).contains(q, ignoreCase = true) }
+    val columns = faceGridColumns()
     // The open sheet follows the band's list, so it closes if the face goes away.
     LaunchedEffect(f) { tapped = tapped?.let { t -> f?.firstOrNull { it.id == t.id } } }
 
@@ -408,35 +421,25 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
                 }
             }
         }
-        val shown = f.withIndex().filter { (_, face) ->
-            when (filter) {
-                FaceFilter.ALL -> true
-                FaceFilter.REMOVABLE -> face.canRemove
-                FaceFilter.BUILT_IN -> !face.canRemove
-            }
-        }
-        item(key = "faces") {
-            val q = query.trim()
-            val matching = if (q.isEmpty()) shown else shown.filter { (_, face) -> faceName(face).contains(q, ignoreCase = true) }
-            when {
-                matching.isEmpty() -> Footnote(stringResource(R.string.fa_no_match), Modifier.padding(top = 8.dp))
-                grid -> FaceGrid(matching, previews, aspect) { tapped = it }
-                else -> {
-                    val anyRemovable = matching.any { it.value.canRemove }
-                    RowGroup {
-                        matching.forEach { (i, face) ->
-                            row {
-                                FaceRow(
-                                    face,
-                                    index = i,
-                                    preview = previews[face.id],
-                                    aspect = aspect,
-                                    enabled = !working,
-                                    reserveDelete = anyRemovable,
-                                    onUse = { vm.setFace(face, Route.Faces) },
-                                    onDelete = { deleting = face },
-                                )
-                            }
+        when {
+            matching.isEmpty() -> item(key = "faces") { Footnote(stringResource(R.string.fa_no_match), Modifier.padding(top = 8.dp)) }
+            // A row at a time, so only the rows on screen decode their previews.
+            grid -> faceGrid(matching, columns, previews, frame) { tapped = it }
+            else -> item(key = "faces") {
+                val anyRemovable = matching.any { it.value.canRemove }
+                RowGroup {
+                    matching.forEach { (i, face) ->
+                        row {
+                            FaceRow(
+                                face,
+                                index = i,
+                                preview = previews[face.id],
+                                frame = frame,
+                                enabled = !working,
+                                reserveDelete = anyRemovable,
+                                onUse = { vm.setFace(face, Route.Faces) },
+                                onDelete = { deleting = face },
+                            )
                         }
                     }
                 }
@@ -445,46 +448,51 @@ fun AllFacesScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel =
         item { Footnote(stringResource(R.string.band_styles_note)) }
     }
 
-    FaceActions(tapped, f.orEmpty(), previews, aspect, enabled = !working, from = Route.Faces, vm = vm, confirm = deleting, onConfirm = { deleting = it }) { tapped = null }
+    FaceActions(tapped, f.orEmpty(), previews, frame, enabled = !working, from = Route.Faces, vm = vm, confirm = deleting, onConfirm = { deleting = it }) { tapped = null }
 }
 
 /** Show search once there are more faces than fit on a screen or two. */
 private const val SEARCH_FROM = 9
 
-/** Faces three (or more, on wide screens) to a row, with their names under them. */
+/** How many faces go in a grid row: three, or more on wide screens (the page is padded by 16 dp each side). */
 @Composable
-internal fun FaceGrid(faces: List<IndexedValue<WatchFace>>, previews: Map<String, Picture>, aspect: Float, onFace: (WatchFace) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = (maxWidth / 112.dp).toInt().coerceAtLeast(3)
-        val cell = maxWidth / columns
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            faces.chunked(columns).forEach { row ->
-                Row {
-                    row.forEach { (i, face) ->
-                        val name = faceName(face)
-                        Column(Modifier.width(cell), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ShelfFace(
-                                picture = previews[face.id],
-                                current = face.current,
-                                swatch = faceSwatch(i, face.current),
-                                name = name,
-                                width = (cell - 40.dp).coerceAtMost(84.dp),
-                                aspect = aspect,
-                                onClick = { onFace(face) },
-                            )
-                            Text(
-                                name,
-                                style = Omb.text.meta,
-                                color = if (face.current) Omb.colors.primary else Omb.colors.text,
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 4.dp),
-                            )
-                        }
+private fun faceGridColumns(): Int {
+    val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } - 32.dp
+    return (width / 112.dp).toInt().coerceAtLeast(3)
+}
+
+/** Faces [columns] to a row, with their names under them; each row is its own item, so it's only composed on screen. */
+private fun LazyListScope.faceGrid(faces: List<IndexedValue<WatchFace>>, columns: Int, previews: Map<String, Picture>, frame: FaceFrame, onFace: (WatchFace) -> Unit) {
+    val rows = faces.chunked(columns)
+    itemsIndexed(rows, key = { _, row -> "faces:" + row.first().value.id }) { n, row ->
+        // The page spaces its items 12 dp apart; grid rows sit a little further apart.
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = if (n == 0) 0.dp else 4.dp)) {
+            val cell = maxWidth / columns
+            Row {
+                row.forEach { (i, face) ->
+                    val name = faceName(face)
+                    Column(Modifier.width(cell), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ShelfFace(
+                            picture = previews[face.id],
+                            current = face.current,
+                            swatch = faceSwatch(i, face.current),
+                            name = name,
+                            width = (cell - 40.dp).coerceAtMost(84.dp),
+                            frame = frame,
+                            onClick = { onFace(face) },
+                        )
+                        Text(
+                            name,
+                            style = Omb.text.meta,
+                            color = if (face.current) Omb.colors.primary else Omb.colors.text,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                        )
                     }
-                    Spacer(Modifier.weight(1f))
                 }
+                Spacer(Modifier.weight(1f))
             }
         }
     }

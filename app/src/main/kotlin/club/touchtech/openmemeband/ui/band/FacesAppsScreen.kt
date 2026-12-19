@@ -212,7 +212,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 faces = f,
                 previews = previews,
                 storeOn = storeOn,
-                aspect = faceAspect(seen.model, setupState.band?.name),
+                frame = faceFrame(seen.model, setupState.band?.name),
                 onFace = { tappedFace = it },
                 onAll = { navigator.push(Route.Faces) },
                 onDiscover = { navigator.push(Route.Store()) },
@@ -337,7 +337,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         tappedFace?.let { t -> faces?.firstOrNull { it.id == t.id } },
         faces.orEmpty(),
         previews,
-        faceAspect(seen.model, setupState.band?.name),
+        faceFrame(seen.model, setupState.band?.name),
         enabled = !working,
         from = Route.FacesApps,
         vm = vm,
@@ -579,7 +579,7 @@ internal fun FaceRow(
     face: WatchFace,
     index: Int,
     preview: Picture?,
-    aspect: Float,
+    frame: FaceFrame,
     enabled: Boolean,
     reserveDelete: Boolean,
     onUse: () -> Unit,
@@ -599,7 +599,7 @@ internal fun FaceRow(
             current = face.current,
             swatch = swatch,
             contentDescription = stringResource(R.string.band_preview_of, name),
-            aspect = aspect,
+            frame = frame,
         )
         Column(Modifier.weight(1f)) {
             Text(name, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
