@@ -1,6 +1,6 @@
 package club.touchtech.openmemeband.features
 
-import club.touchtech.openmemeband.data.BandConnection
+import club.touchtech.openmemeband.data.BandLink
 import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.devices.BandLanguage
@@ -52,9 +52,9 @@ import kotlinx.coroutines.withTimeoutOrNull
  * ([askOnOpen]).
  */
 class BandSettingsSync(
-    private val connection: BandConnection,
+    private val connection: BandLink,
     private val scope: CoroutineScope,
-    private val support: BandSupport,
+    private val support: BandMemory,
 ) {
     private val _values = MutableStateFlow<Map<SettingKind, ByteArray>>(emptyMap())
     val values: StateFlow<Map<SettingKind, ByteArray>> = _values.asStateFlow()
@@ -330,7 +330,7 @@ class BandSettingsSync(
      */
     fun phoneLanguage(): String {
         val locale = Locale.getDefault()
-        val legacy = support.profile.value?.legacyLanguageCodes == true
+        val legacy = support.legacyLanguageCodes
         return BandLanguage.code(locale.language, locale.country, legacy)
     }
 

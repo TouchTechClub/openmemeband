@@ -21,6 +21,21 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** What's remembered about the saved band, as the settings need it; [BandSupport] is the real one. */
+interface BandMemory {
+    /** Feature key → true (offered) or false (refused) for the saved band; missing means never answered. */
+    val known: StateFlow<Map<String, Boolean>>
+
+    /** The saved band's model never offers [key], or its capability words rule it out. */
+    fun never(key: String): Boolean
+
+    /** Stores what the band on login [from] said about [key]. */
+    fun record(key: String, offered: Boolean, from: LinkOwner)
+
+    /** The saved band takes the old language codes. */
+    val legacyLanguageCodes: Boolean
+}
+
 /**
  * What the saved band has answered before, kept per band (by Bluetooth address) so a feature it
  * doesn't offer stays hidden from the first frame, even before it's connected. A feature counts as
@@ -51,7 +66,7 @@ class BandSupport(
     name: Flow<String?>,
     capabilities: Flow<CapabilityReport?>,
     private val currentLogin: () -> LinkOwner?,
-) {
+) : BandMemory {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _known = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
@@ -82,10 +97,10 @@ class BandSupport(
      * Features this band's model never offers, or its capability word rules out: hidden, and
      * never asked for.
      */
-    fun never(key: String): Boolean = key in profileNever || key in ruledOut
+    override fun never(key: String): Boolean = key in profileNever || key in ruledOut
 
     /** Feature key → true (offered) or false (refused) for the saved band; missing means never answered. */
-    val known: StateFlow<Map<String, Boolean>> = _known.asStateFlow()
+    override val known: StateFlow<Map<String, Boolean>> = _known.asStateFlow()
 
     /**
      * The saved band's device profile: by the model code it reported, else by its Bluetooth name.
@@ -93,6 +108,8 @@ class BandSupport(
      */
     val profile: StateFlow<DeviceProfile?> = combine(model, name) { m, n -> DeviceRegistry.identify(m, n) }
         .stateIn(scope, SharingStarted.Eagerly, null)
+
+    override val legacyLanguageCodes: Boolean get() = profile.value?.legacyLanguageCodes == true
 
     /**
      * Band apps (.rpk) can't be used on the saved band: its model is known to fail installs, or the
@@ -149,7 +166,7 @@ class BandSupport(
      * connection says nothing about the one up now), or when it isn't the saved band. Logs the
      * feature and the answer only.
      */
-    fun record(key: String, offered: Boolean, from: LinkOwner) {
+    override fun record(key: String, offered: Boolean, from: LinkOwner) {
         synchronized(lock) {
             if (currentLogin() != from) return LogBook.i("Not remembered: a $key answer from a connection that has ended")
             // Still connected to the band just switched away from: its answer isn't about the saved band.

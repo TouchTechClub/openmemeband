@@ -65,6 +65,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests {
+            // Logging goes through android.util.Log, which does nothing in local unit tests.
+            isReturnDefaultValues = true
+            all { it.useJUnitPlatform() }
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -96,4 +104,9 @@ dependencies {
     // Reads the password-protected Mi Fitness export (ZipCrypto or AES). Apache-2.0.
     implementation(libs.zip4j)
     implementation(libs.zxing.core)
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

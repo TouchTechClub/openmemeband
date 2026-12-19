@@ -89,6 +89,21 @@ data class LinkOwner(val address: String, val login: Long)
 /** A command the band sent, with the login ([owner]) it came in on. */
 data class FromBand(val owner: LinkOwner, val event: Incoming)
 
+/** The part of the link a feature reads and writes the band through, so the feature can be tested without one. */
+interface BandLink {
+    /** The login under way or up now; null between connections. */
+    val owner: LinkOwner?
+
+    /** Logged in and ready for commands. */
+    val isReady: Boolean
+
+    /**
+     * Sends an encoded command; false when not logged in. With [to], only while that is still the
+     * login that's up. See [BandConnection.send].
+     */
+    fun send(bytes: ByteArray, label: String, quiet: Boolean = false, to: LinkOwner? = null): Boolean
+}
+
 /** How one connection attempt ended. */
 data class Outcome(val error: LinkError, val reachedReady: Boolean)
 
@@ -96,7 +111,7 @@ data class Outcome(val error: LinkError, val reachedReady: Boolean)
  * Bluetooth serial connection to the band. [runOnce] opens the socket, logs in, and keeps the
  * link until it drops or the caller is cancelled. [BandManager] runs it in a reconnect loop.
  */
-class BandConnection(private val context: Context, private val is24Hour: () -> Boolean) {
+class BandConnection(private val context: Context, private val is24Hour: () -> Boolean) : BandLink {
     private val _state = MutableStateFlow<LinkState>(LinkState.Idle)
     val state: StateFlow<LinkState> = _state.asStateFlow()
 
@@ -115,7 +130,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      * The login under way or up now; null between connections. Set before that login's session
      * starts and cleared after it ends, so an event tagged with an older login never matches it.
      */
-    val owner: LinkOwner? get() = _owner
+    override val owner: LinkOwner? get() = _owner
 
     /** Counts logins in this run, for [LinkOwner.login]. */
     private val logins = AtomicLong()
@@ -139,7 +154,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     /** Fires each time a login completes, after the clock sync, so features can push their state. */
     val ready: SharedFlow<Unit> = _ready.asSharedFlow()
 
-    val isReady: Boolean get() = session?.stage == Stage.READY
+    override val isReady: Boolean get() = session?.stage == Stage.READY
 
     private val _capabilities = MutableStateFlow<BandCapabilities?>(null)
 
@@ -307,7 +322,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      * for once-a-second traffic. With [to], it goes only while that is still the login that's up,
      * so a read or retry started for one login never goes out on the next one.
      */
-    fun send(bytes: ByteArray, label: String, quiet: Boolean = false, to: LinkOwner? = null): Boolean {
+    override fun send(bytes: ByteArray, label: String, quiet: Boolean, to: LinkOwner?): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY && (to == null || _owner == to) }
             ?: return false.also { note("Not connected, dropped $label") }
         // Socket writes can block when the link degrades; never do them on the caller's (often main) thread.
