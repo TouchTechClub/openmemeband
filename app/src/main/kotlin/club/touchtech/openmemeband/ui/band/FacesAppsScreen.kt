@@ -169,7 +169,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                 face,
                                 index = i,
                                 preview = previews[face.id],
-                                aspect = faceAspect(seen.model),
+                                aspect = faceAspect(seen.model, setupState.band?.name),
                                 enabled = !working,
                                 reserveDelete = anyRemovable,
                                 onUse = { vm.setFace(face, Route.FacesApps) },

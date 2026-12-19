@@ -30,13 +30,13 @@ internal const val WEEKDAYS = 0x1F
 
 internal fun DayOfWeek.bit(): Int = 1 shl (value - 1)
 
-/** The model code a band reports, mapped to its retail name when it's a known one. */
-internal fun bandModelName(model: String?, fallback: String?): String? {
+/**
+ * The band's retail name when it's a known device, by the model code it reports or else its
+ * Bluetooth [name]; otherwise the raw model code, else the name.
+ */
+internal fun bandModelName(model: String?, name: String?): String? {
     val m = model?.trim().orEmpty()
-    return when {
-        m.isNotEmpty() -> DeviceRegistry.byModelCode(m)?.retailName ?: m
-        else -> fallback?.trim()?.ifEmpty { null }
-    }
+    return DeviceRegistry.known(m, name)?.retailName ?: m.ifEmpty { null } ?: name?.trim()?.ifEmpty { null }
 }
 
 /** "…7K2F": only the last four characters of a serial are ever shown. */

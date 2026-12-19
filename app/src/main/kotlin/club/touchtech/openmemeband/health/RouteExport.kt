@@ -3,6 +3,7 @@ package club.touchtech.openmemeband.health
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.protocol.fit.FitActivity
@@ -15,6 +16,7 @@ import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** GPX, TCX and FIT files for one workout, shared through the share sheet. */
@@ -26,6 +28,7 @@ object RouteExport {
     }
 
     suspend fun share(context: Context, store: HealthStore, workoutStart: Long, format: Format) {
+        val bandName = context.bandManager.settings.settings.first().band?.name
         val file = withContext(Dispatchers.IO) {
             val w = store.workout(workoutStart) ?: return@withContext null
             // Indoor and strength workouts never carry a route, even if points were recorded.
@@ -33,7 +36,7 @@ object RouteExport {
             val samples = store.samples(w.start)
             val bytes = when (format) {
                 Format.GPX -> gpx(w, route, samples).toByteArray()
-                Format.TCX -> tcx(w, route, samples, deviceName(context.lastSeen.value.value.model)).toByteArray()
+                Format.TCX -> tcx(w, route, samples, deviceName(context.lastSeen.value.value.model, bandName)).toByteArray()
                 Format.FIT -> fit(w, route, samples)
             }
             File(sharedDir(context), "workout-${stamp(w)}.${format.extension}").apply { writeBytes(bytes) }
@@ -110,9 +113,12 @@ object RouteExport {
         appendLine("</gpx>")
     }
 
-    /** The band's retail name by the model code it last reported ("Xiaomi Smart Band 10"), else the raw code. */
-    internal fun deviceName(modelCode: String?): String =
-        DeviceRegistry.byModelCode(modelCode)?.retailName ?: modelCode?.trim()?.ifEmpty { null } ?: DeviceRegistry.UNRECOGNISED.retailName
+    /**
+     * The band's retail name ("Xiaomi Smart Band 10"), by the model code it last reported or else its
+     * Bluetooth [name]; else the raw code.
+     */
+    internal fun deviceName(modelCode: String?, name: String?): String =
+        DeviceRegistry.known(modelCode, name)?.retailName ?: modelCode?.trim()?.ifEmpty { null } ?: DeviceRegistry.UNRECOGNISED.retailName
 
     /** [s] safe inside an XML element: a model code comes from the band. */
     private fun xml(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

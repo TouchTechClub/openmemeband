@@ -59,8 +59,11 @@ private fun rememberPicture(picture: Picture?): ImageBitmap? {
     return ready
 }
 
-/** Width over height of the screen of the band with model code [model]; the Band 10's when not known. */
-internal fun faceAspect(model: String?): Float = DeviceRegistry.byModelCode(model)?.screen?.aspect ?: DEFAULT_ASPECT
+/**
+ * Width over height of the band's screen, found by its model code [model] or else its Bluetooth
+ * [name]; the Band 10's when not known.
+ */
+internal fun faceAspect(model: String?, name: String?): Float = DeviceRegistry.identify(model, name)?.screenAspect ?: DEFAULT_ASPECT
 
 /** The tested band's screen (212 × 520), for bands whose screen isn't known yet. */
 private val DEFAULT_ASPECT = checkNotNull(DeviceRegistry.SMART_BAND_10.screen).aspect
@@ -78,7 +81,7 @@ internal fun FaceThumb(
     screenWidth: Dp = 30.dp,
     contentDescription: String? = null,
     /** Screen width over height; thumbnails keep the band's shape. */
-    aspect: Float = faceAspect(null),
+    aspect: Float = DEFAULT_ASPECT,
 ) {
     val c = Omb.colors
     val image = rememberPicture(picture)
