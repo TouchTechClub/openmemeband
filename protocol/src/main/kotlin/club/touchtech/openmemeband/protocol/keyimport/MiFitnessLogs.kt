@@ -127,7 +127,10 @@ public class MiFitnessLogs {
         }
 
         companion object {
-            /** Null when brackets don't pair up (a `]` closing a `{`): no record on the line can be trusted. */
+            /**
+             * Null when brackets don't pair up (a `]` closing a `{`): no record on the line can be
+             * trusted. A closer with nothing open is skipped.
+             */
             fun of(line: String, json: Boolean): Nesting? {
                 val spans = ArrayList<Span>()
                 val open = ArrayDeque<Span>()
@@ -142,9 +145,12 @@ public class MiFitnessLogs {
                             '"' -> inString = json
                             '{', '[' -> Span(i, c == '{', open.lastOrNull()).also { spans += it; open.addLast(it) }
                             '}', ']' -> {
-                                val span = open.removeLastOrNull() ?: return null
-                                if (span.isObject != (c == '}')) return null
-                                span.close = i
+                                // A closer before anything opened (in a log prefix, say) belongs to no record.
+                                val span = open.removeLastOrNull()
+                                if (span != null) {
+                                    if (span.isObject != (c == '}')) return null
+                                    span.close = i
+                                }
                             }
                         }
                     }

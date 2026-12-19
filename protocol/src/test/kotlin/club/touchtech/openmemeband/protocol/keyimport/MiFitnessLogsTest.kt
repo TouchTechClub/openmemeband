@@ -141,6 +141,15 @@ class MiFitnessLogsTest {
     }
 
     @Test
+    fun `a stray closer in the log prefix doesn't spoil the records after it`() {
+        val logs = MiFitnessLogs()
+        logs.scanLine("I main] devices: BindInfo{mac=C3:07, model=miwear.watch.q66gl, encryptKey=$keyA}")
+        val found = logs.results().single()
+        assertEquals("C3:07", found.maskedMac)
+        assertTrue(found.certain)
+    }
+
+    @Test
     fun `a key that can't be tied to one record makes the user choose`() {
         // Outside any record.
         val loose = MiFitnessLogs().apply { scanLine("mac=C3:07 encryptKey=$keyA") }
