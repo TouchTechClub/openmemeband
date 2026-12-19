@@ -218,13 +218,55 @@ class FacesAppsTest {
         pages.begin(now = 0, staleMs = 8_000)
         assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 100))
         assertEquals(FaceListPages.Begin.RESTARTED, pages.begin(now = 8_100, staleMs = 8_000))
-        // The old read's second page turns up after all: just the tail, so it's dropped.
-        assertEquals(FaceListPages.Step.Ignored, pages.onPage(Incoming.FaceList(listOf(face("3")), 0), now = 8_150))
+        // The old read's second page turns up after all. It could be the tail or a fresh one-page
+        // list, so it isn't taken as the list: the list is asked for once more.
+        assertEquals(FaceListPages.Step.Verify, pages.onPage(Incoming.FaceList(listOf(face("3")), 0), now = 8_150))
         assertTrue(pages.inProgress, "the new read is still waiting for its first page")
         // The new read's pages then make the whole list.
         assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 8_200))
+        // The answer to the check comes next: a second first page, skipped, not a repeat that cuts the list.
+        assertEquals(FaceListPages.Step.Ignored, pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 8_250))
         val done = pages.onPage(Incoming.FaceList(listOf(face("3")), 0), now = 8_300) as FaceListPages.Step.Done
         assertEquals(listOf("1", "2", "3"), done.faces.map { it.id })
+        assertFalse(done.cut)
+    }
+
+    @Test
+    fun `a lost tail, then a list that changed, then a restart keeps the fresh list`() {
+        val pages = FaceListPages()
+        pages.begin(now = 0, staleMs = 8_000)
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 100))
+        // The tail never comes; the read ends on its own timer, without waiting for the next caller.
+        assertEquals(null, pages.expire(now = 5_000, staleMs = 8_000), "still within its time")
+        assertEquals(FaceListPages.Expired(stale = false), pages.expire(now = 8_100, staleMs = 8_000))
+        assertFalse(pages.inProgress)
+        // The last face past 2 is deleted on the band, so the list is one page now. Read again.
+        assertEquals(FaceListPages.Begin.STARTED, pages.begin(now = 9_000, staleMs = 8_000))
+        val fresh = Incoming.FaceList(listOf(face("1"), face("2")), 0)
+        // Can't be told from the lost tail: checked with one more request, not dropped.
+        assertEquals(FaceListPages.Step.Verify, pages.onPage(fresh, now = 9_100))
+        val done = pages.onPage(fresh, now = 9_200) as FaceListPages.Step.Done
+        assertEquals(listOf("1", "2"), done.faces.map { it.id })
+        assertFalse(done.cut)
+        assertEquals(FaceListPages.Begin.STARTED, pages.begin(now = 10_000, staleMs = 8_000), "the read is over, nothing to join")
+    }
+
+    @Test
+    fun `a read the band stops answering ends on its own and gives back the changes it held`() {
+        val pages = FaceListPages()
+        pages.begin(now = 0, staleMs = 8_000)
+        assertTrue(pages.changed(), "a change during the read waits for it")
+        // No answer at all: the read ends on its timer, and the change is handed back to be read again.
+        assertEquals(FaceListPages.Expired(stale = true), pages.expire(now = 8_000, staleMs = 8_000))
+        assertFalse(pages.inProgress)
+        assertFalse(pages.changed(), "no read under way: a change is handled at once")
+        assertEquals(null, pages.expire(now = 20_000, staleMs = 8_000), "nothing left to expire")
+
+        // A read that moves isn't expired by a timer set at its start.
+        pages.begin(now = 30_000, staleMs = 8_000)
+        assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 37_000))
+        assertEquals(null, pages.expire(now = 38_000, staleMs = 8_000))
+        assertTrue(pages.inProgress)
     }
 
     @Test
@@ -233,8 +275,8 @@ class FacesAppsTest {
         pages.begin(now = 0, staleMs = 8_000)
         pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 100)
         pages.begin(now = 8_100, staleMs = 8_000)
-        // The answer to the old "from 2" request points past 2: not the new read's first page.
-        assertEquals(FaceListPages.Step.Ignored, pages.onPage(Incoming.FaceList(listOf(face("3"), face("4")), 4), now = 8_150))
+        // The answer to the old "from 2" request points past 2: not taken as the new read's first page.
+        assertEquals(FaceListPages.Step.Verify, pages.onPage(Incoming.FaceList(listOf(face("3"), face("4")), 4), now = 8_150))
         assertEquals(FaceListPages.Step.More(2), pages.onPage(Incoming.FaceList(listOf(face("1"), face("2")), 2), now = 8_200))
     }
 

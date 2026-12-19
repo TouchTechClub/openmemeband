@@ -155,7 +155,12 @@ class BandFiles(
                 when (val step = facePages.onPage(event, SystemClock.elapsedRealtime())) {
                     is FaceListPages.Step.More -> {
                         LogBook.i("Watch face list continues from ${step.startIndex}")
-                        if (!connection.send(Watchfaces.listRequest(step.startIndex), "watch face list request (from ${step.startIndex})")) facePages.reset()
+                        sendFaceListRequest(Watchfaces.listRequest(step.startIndex), "watch face list request (from ${step.startIndex})")
+                        return
+                    }
+                    FaceListPages.Step.Verify -> {
+                        LogBook.i("Watch face list: the first page could be the late end of the dropped read; asking for the list once more to check")
+                        sendFaceListRequest(Watchfaces.listRequest(), "watch face list request (check)")
                         return
                     }
                     FaceListPages.Step.Ignored -> {
@@ -540,7 +545,33 @@ class BandFiles(
             FaceListPages.Begin.RESTARTED -> LogBook.w("Watch face list: the band stopped answering the last read; starting over")
             FaceListPages.Begin.STARTED -> Unit
         }
-        return connection.send(Watchfaces.listRequest(), "watch face list request").also { if (!it) facePages.reset() }
+        return sendFaceListRequest(Watchfaces.listRequest(), "watch face list request")
+    }
+
+    /** Sends a request of the list read under way and starts its timer; a request that can't go drops the read. */
+    private fun sendFaceListRequest(bytes: ByteArray, label: String): Boolean {
+        if (!connection.send(bytes, label)) {
+            facePages.reset()
+            return false
+        }
+        watchFaceRead()
+        return true
+    }
+
+    /**
+     * Ends a list read the band stopped answering on its own clock, not when someone next asks, so
+     * face events aren't held back behind it. A face change it held back reads the list again, once.
+     */
+    private fun watchFaceRead() {
+        scope.launch(owner.session) {
+            delay(SHORT_MS + 100)
+            val expired = facePages.expire(SystemClock.elapsedRealtime(), SHORT_MS) ?: return@launch
+            LogBook.w("Watch face list: the band stopped answering the read; dropped it")
+            if (expired.stale) {
+                LogBook.i("A face changed on the band during that read; reading the list again")
+                faceSync.withLock { relist() }
+            }
+        }
     }
 
     private suspend fun refreshFaces(): List<WatchFace>? =
