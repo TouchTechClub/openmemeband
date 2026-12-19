@@ -30,7 +30,6 @@ enum class SettingsPage {
     SYNCED_DATA,
     IMPORT_MI_FITNESS,
     INSPECTOR,
-    DEVICE_REPORT,
 }
 
 /** Screens pushed over the tabs (no bottom bar). */

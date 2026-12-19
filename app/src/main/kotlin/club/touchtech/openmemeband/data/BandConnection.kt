@@ -126,22 +126,10 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      */
     val unsupportedTransport: StateFlow<Failure.UnsupportedTransport?> = _unsupportedTransport.asStateFlow()
 
-    private val _capabilitiesV2 = MutableStateFlow<Long?>(null)
-
-    /** The second capability word from this login, or null before login or when the band left it out. For device reports. */
-    val capabilitiesV2: StateFlow<Long?> = _capabilitiesV2.asStateFlow()
-
-    private val _capabilitiesV3 = MutableStateFlow<Long?>(null)
-
-    /** The third capability word (64 bits) from this login, or null before login or when the band left it out. For device reports. */
-    val capabilitiesV3: StateFlow<Long?> = _capabilitiesV3.asStateFlow()
-
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
         _state.value = LinkState.Connecting
         _capabilities.value = null
-        _capabilitiesV2.value = null
-        _capabilitiesV3.value = null
         val device = context.getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address)
             ?: return@withContext Outcome(LinkError.CANT_REACH, false).also { note("No Bluetooth adapter") }
         val sock = try {
@@ -414,8 +402,6 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 fun hex(word: Long?) = word?.let { "0x" + java.lang.Long.toUnsignedString(it, 16) } ?: "none"
                 note("Band capabilities: ${hex(event.device)}, v2 ${hex(event.v2)}, v3 ${hex(event.v3)}")
                 _capabilities.value = event.device?.let { BandCapabilities(it, event.v2, event.v3) }
-                _capabilitiesV2.value = event.v2
-                _capabilitiesV3.value = event.v3
             }
             is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }

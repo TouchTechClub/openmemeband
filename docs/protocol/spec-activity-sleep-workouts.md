@@ -293,7 +293,7 @@ The file subtype selects the **layout family**, not the exact sport. The exact s
 
 For families marked "not tabled", compute the length as ceil(bits / 8) from the field list in §3.3. That calculation reproduces every tabled entry above.
 
-The last version in each row is the newest one this document maps. A newer version can insert or drop fields in the middle of the list, so ceil(bits / 8) can still come out right while every later field is read from the wrong place. Don't decode a version newer than the table with the newest known list: keep the raw file. OpenMemeBand leaves such files unparsed and names them in the device report.
+The last version in each row is the newest one this document maps. A newer version can insert or drop fields in the middle of the list, so ceil(bits / 8) can still come out right while every later field is read from the wrong place. Don't decode a version newer than the table with the newest known list: keep the raw file. OpenMemeBand leaves such files unparsed and names them in its log.
 
 ### 3.2 Field dictionary
 

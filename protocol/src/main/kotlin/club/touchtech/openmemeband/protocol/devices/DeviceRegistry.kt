@@ -13,7 +13,7 @@ private val NIGHT_MODE = FeatureKeys.setting(SettingKind.NIGHT_MODE)
  *
  * Screen sizes, shapes and GPS are the devices' public specs, and names are the ones each device
  * advertises. Model codes are only filled in once confirmed on a device. Anything left null or
- * empty is unknown, not absent: a device report should fill it.
+ * empty is unknown, not absent: logs shared from a connected device should fill it.
  *
  * What a device never offers comes from its model's published feature list: raise to wake, sleep
  * mode, night mode, SOS, camera remote and world clocks are hidden where the list leaves them out.
@@ -53,7 +53,7 @@ public object DeviceRegistry {
     )
 
     // Community-tested: from user reports. Model codes are not confirmed yet and stay empty until
-    // a device report fills them.
+    // logs from a connected band fill them.
 
     public val SMART_BAND_9: DeviceProfile = DeviceProfile(
         id = "smart_band_9",

@@ -50,7 +50,7 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
 - **Untested**: nobody has reported on it yet. The devices named above connect the same way as the Band 10, so they're likely to work.
 - **Not supported (yet)**: the app can't connect to it. For the Bluetooth LE, Wear OS and Xiaomi Watch 5 devices above, setup says so instead of trying.
 
-Features a device doesn't offer are hidden for it. To report how your device works, or to help move it up a tier, see [New device support](CONTRIBUTING.md#new-device-support). The app makes a device report you can paste into the issue: Settings → Diagnostics & developer → **Device report**.
+Features a device doesn't offer are hidden for it. To report how your device works, or to help move it up a tier, see [New device support](CONTRIBUTING.md#new-device-support). Describe your device in the issue and attach the app's logs: Settings → Diagnostics & developer → **Share logs**.
 
 ## Install
 

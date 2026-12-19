@@ -43,7 +43,7 @@ public data class ScreenSize(val widthPx: Int, val heightPx: Int) {
  * What OpenMemeBand knows about one device model. Screens and GPS are public specs, names are the
  * ones the device advertises, what it never offers comes from its published feature list, and
  * model codes come from a band that logged in. Fields nobody knows yet are null or empty, never
- * guessed: a device report fills them in.
+ * guessed: logs shared from a connected device fill them in.
  */
 public data class DeviceProfile(
     /** Stable id for settings and logs, e.g. `smart_band_10`. */
@@ -88,7 +88,7 @@ public data class DeviceProfile(
     /**
      * Names this device is matched by: its advertised Bluetooth prefixes, then its retail name.
      * The Band 10 advertises and appears in Mi Fitness under its retail name plus a tail; the
-     * retail name is assumed to work the same way on the others until a device report says otherwise.
+     * retail name is assumed to work the same way on the others until their logs say otherwise.
      */
     val namePrefixes: List<String> get() = (bluetoothNamePrefixes + retailName).distinct()
 }

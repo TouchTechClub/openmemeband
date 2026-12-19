@@ -35,7 +35,6 @@ class HealthIngest(private val store: HealthStore) {
             return
         }
         if (result == null) {
-            // The note stays "no parser" either way: the device report's file census counts by it.
             val unknown = ActivityCoverage.notParsedYet(id)
             if (unknown != null) {
                 notParsed += unknown
