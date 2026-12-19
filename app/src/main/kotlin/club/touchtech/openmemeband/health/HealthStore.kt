@@ -164,11 +164,42 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
      * Raw night, nap and all-day sleep files not parsed yet, oldest first, picked in the query so
      * other kinds are never loaded. Null for a stored file too short to be one.
      */
-    fun unparsedSleepRawFiles(): List<ActivityFile?> =
+    fun unparsedSleepRawFiles(): List<ActivityFile?> = sleepRawFiles("parsed != 1")
+
+    /** Raw night, nap and all-day sleep files whose file time is in [from, to), like [unparsedSleepRawFiles]. */
+    fun sleepRawFiles(from: Long, to: Long): List<ActivityFile?> = sleepRawFiles("ts >= ? AND ts < ?", from.toString(), to.toString())
+
+    private fun sleepRawFiles(where: String, vararg args: String): List<ActivityFile?> =
         readableDatabase.rawQuery(
-            "SELECT bytes FROM raw_files WHERE parsed != 1 AND type = 0 AND subtype IN (2, 3, 8) ORDER BY ts, detail DESC",
-            null,
+            "SELECT bytes FROM raw_files WHERE $where AND type = 0 AND subtype IN (2, 3, 8) ORDER BY ts, detail DESC",
+            args,
         ).use { c -> c.map { runCatching { ActivityFile.parse(it.getBlob(0)) }.getOrNull() } }
+
+    /**
+     * Removes the sleeps and nightly HRV that an earlier build derived from daily subtype 7 files,
+     * which it wrongly read as all-day sleep, and marks those files as kept raw. Rows are picked by
+     * the file key they were stored with (see [StaleSleepFiles]), never by their source. Returns
+     * the removed sleeps' windows (start to end), so what they displaced can be parsed again.
+     */
+    fun dropDailySubtype7Sleep(): List<Pair<Long, Long>> {
+        val removed = ArrayList<Pair<Long, Long>>()
+        tx { db ->
+            val sleeps = db.rawQuery("SELECT start, end_ts, file FROM sleep WHERE file IS NOT NULL", null)
+                .use { c -> c.map { Triple(it.getLong(0), it.getLong(1), it.getString(2)) } }
+                .filter { StaleSleepFiles.isDailySubtype7(it.third) }
+            sleeps.forEach { (start, end, _) ->
+                db.delete("sleep", "start = ?", arrayOf(start.toString()))
+                db.delete("sleep_stages", "session = ?", arrayOf(start.toString()))
+                removed += start to end
+            }
+            db.rawQuery("SELECT start, file FROM hrv WHERE file IS NOT NULL", null)
+                .use { c -> c.map { it.getLong(0) to it.getString(1) } }
+                .filter { StaleSleepFiles.isDailySubtype7(it.second) }
+                .forEach { (start, _) -> db.delete("hrv", "start = ?", arrayOf(start.toString())) }
+            db.execSQL("UPDATE raw_files SET parsed = -1, note = 'no parser' WHERE type = 0 AND subtype = 7 AND parsed = 1")
+        }
+        return removed
+    }
 
     /** Raw all-day sleep files (the ones with RR intervals), oldest first. */
     fun allDaySleepRawFiles(): List<ActivityFile> =

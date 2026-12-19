@@ -106,7 +106,41 @@ class ActivitySyncer(
      */
     fun backfillOnce() = scope.launch(Dispatchers.IO) {
         if (prefs.getInt("training_backfill", 0) < 1) trainingBackfill()
+        if (prefs.getInt("subtype7_cleanup", 0) < 1) subtype7Cleanup()
         if (prefs.getInt("sleep_replay", 0) < SLEEP_REPLAY) sleepReplay()
+    }
+
+    /**
+     * Once: an earlier build read daily subtype 7 files as all-day sleep. Their sleeps and HRV are
+     * removed and the files kept raw (see [HealthStore.dropDailySubtype7Sleep]); then the real
+     * sleep files around each removed sleep are parsed again, so a night it displaced comes back.
+     * A file that fails here is left to the sleep replay on the next launch.
+     */
+    private fun subtype7Cleanup() {
+        val result = runCatching {
+            val removed = store.dropDailySubtype7Sleep()
+            val tally = IngestTally()
+            if (removed.isNotEmpty()) {
+                val from = removed.minOf { it.first } - REBUILD_MARGIN_S
+                val to = removed.maxOf { it.second } + REBUILD_MARGIN_S
+                store.sleepRawFiles(from, to).forEach { file ->
+                    when {
+                        file == null -> tally.unreadable()
+                        ActivityCoverage.readableSleep(file.id) -> tally += ingest.ingest(file)
+                    }
+                }
+            }
+            removed.size to tally
+        }
+        result.onFailure { LogBook.w("Activity: subtype 7 cleanup failed; trying again next launch", it) }
+        result.onSuccess { (removed, tally) ->
+            prefs.edit {
+                putInt("subtype7_cleanup", 1)
+                if (!tally.complete) putInt("sleep_replay", 0)
+            }
+            LogBook.i("Activity: subtype 7 cleanup: $removed sleeps removed; sleep files parsed again: $tally")
+            if (removed > 0) store.notifyChanged()
+        }
     }
 
     private fun trainingBackfill() {
@@ -300,6 +334,9 @@ class ActivitySyncer(
 
     private companion object {
         const val HRV_BACKFILL = 2
+
+        /** How far around a removed sleep the subtype 7 cleanup parses sleep files again (by file time). */
+        const val REBUILD_MARGIN_S = 2 * 86_400L
 
         /** Raise when a parser fix makes more stored sleep files readable. */
         const val SLEEP_REPLAY = 1
