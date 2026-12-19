@@ -30,6 +30,16 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
     private val _value = MutableStateFlow(read())
     val value: StateFlow<LastSeen> = _value.asStateFlow()
 
+    /**
+     * Held while checking [owner], changing the values and editing the preferences, by [remember]
+     * and [forget] alike: a late report from the old band can't pass the check and then land
+     * after the new one took over.
+     */
+    private val lock = Any()
+
+    /** The band the values are kept for; a link to any other band is ignored. Null for no band yet. Guarded by [lock]. */
+    private var owner: String? = prefs.getString(K_OWNER, null)
+
     init {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             var previous: LinkState? = null
@@ -42,14 +52,11 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
         }
     }
 
-    /** The band the values are kept for; a link to any other band is ignored. Null for no band yet. */
-    @Volatile private var owner: String? = prefs.getString(K_OWNER, null)
-
     /**
      * Forgets it all, when the band at [address] is chosen instead: none of it is about the new one.
      * The old band's link can still report while it closes; that is ignored from now on.
      */
-    fun forget(address: String) {
+    fun forget(address: String): Unit = synchronized(lock) {
         owner = address
         _value.value = LastSeen()
         prefs.edit {
@@ -58,7 +65,7 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
         }
     }
 
-    private fun remember(state: LinkState.Connected) {
+    private fun remember(state: LinkState.Connected): Unit = synchronized(lock) {
         val band = owner
         if (band != null && state.address != null && !state.address.equals(band, ignoreCase = true)) return
         val old = _value.value
