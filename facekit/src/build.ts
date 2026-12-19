@@ -16,7 +16,6 @@ import { decodeFaceFile, type DecodedFace } from './render/decode.ts'
 import { drawElements, type DrawElement } from './render/draw.ts'
 import { framesPng, renderTile, sheetPng } from './render/sheets.ts'
 import { checkLuaSource, CONFIRMED_TOPICS, describeTopic, LUA_ROOT, runLua } from './lua/run.ts'
-import { checkSubscriptions } from './lua/topics.ts'
 import { makeLuaPreview, type LuaPreview } from './lua/preview.ts'
 import { DEFAULT_TARGET_ID, DESIGN_SCREEN, fitTransform, TARGETS, targetById, type ScreenGeometry, type Target } from './targets.ts'
 
@@ -56,8 +55,10 @@ export interface BuildOptions {
   /** Build only this target (it must be one of face.json "targets"). Default: every target. */
   target?: string
   /**
-   * Build a face-mode Lua script that subscribes to dataman topics no band has confirmed (see CONFIRMED_TOPICS).
-   * Off by default: a bad topic in the active face can crash the band at every boot.
+   * Build a face-mode Lua script that subscribes to dataman topics no band has confirmed (see CONFIRMED_TOPICS), to try
+   * them on a band. Only topics written out in quotes are let through: code whose topics Facekit can't read still
+   * fails, and the stand-in run still refuses any other topic. Off by default: a bad topic in the active face can crash
+   * the band at every boot.
    */
   allowUnconfirmedTopics?: boolean
   /** Reuse a running browser (tests, preview). */
@@ -245,6 +246,8 @@ interface BuildContext {
   luaFiles: PackedFile[]
   luaScript?: string
   lua?: LuaPreview
+  /** Runtime errors from the script's preview runs. */
+  luaErrors?: string[]
   /** Several targets: name the target in sheet titles and prefix its messages in the report. */
   several: boolean
 }
@@ -362,6 +365,7 @@ async function buildInto(
 
   // Lua: every file under lua/ is packed under _lua/ (PNGs as LVGL images, renamed .bin), the entry script first.
   let luaFiles: PackedFile[] = []
+  let luaTopics: Set<string> | undefined
   const luaScript = face.lua ? `${LUA_ROOT}${face.lua.entry}` : undefined
   if (face.lua && project.luaFiles) {
     const luaWarnings: string[] = []
@@ -371,28 +375,38 @@ async function buildInto(
       failAll((error as Error).message)
       return finish()
     }
+    // Every .lua file is read in full (src/lua/topics.ts), so code that never runs in the stand-in counts too.
+    const topics: string[] = []
+    const problems: string[] = []
     for (const file of luaFiles.filter((f) => f.name.endsWith('.lua'))) {
       const check = await checkLuaSource(file.name.slice(LUA_ROOT.length), new TextDecoder().decode(file.body))
       for (const e of check.errors) failAll(e)
       luaWarnings.push(...check.warnings)
+      for (const t of check.topics) if (!topics.includes(t.name)) topics.push(t.name)
+      problems.push(...check.problems)
     }
     sharedWarnings(luaWarnings)
     if (report.errors.length) return finish()
-    const { topics, problems } = await subscriptions(luaFiles, luaScript!)
     const unconfirmed = topics.filter((t) => !CONFIRMED_TOPICS.has(t))
     const list = (names: string[]) => names.slice(0, 8).map(describeTopic).join(', ') + (names.length > 8 ? ` and ${names.length - 8} more` : '')
     const lines = (texts: string[]) => texts.slice(0, 5).map((p) => `lua/${p}`).join('; ') + (texts.length > 5 ? ` and ${texts.length - 5} more` : '')
-    if (face.lua.mode === 'app') {
-      if (topics.length) sharedWarnings([`lua: the script subscribes to dataman (${topics.slice(0, 8).map((t) => `"${t}"`).join(', ')}${topics.length > 8 ? '…' : ''}), but a Lua app gets no band data: on a Band 10, dataman.subscribe fails in apps with "null dataman". Use "mode": "face" for band data.`])
-    } else if (unconfirmed.length || problems.length) {
-      if (!options.allowUnconfirmedTopics) {
-        if (unconfirmed.length) failAll(`lua: the script subscribes to dataman topics no band has confirmed yet: ${list(unconfirmed)}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset. Use confirmed topics (os.date covers the time and date), or, to try a name, subscribe to it only after a tap so a crash reboots the band once, and build with --allow-unconfirmed-topics.`)
-        if (problems.length) failAll(`lua: Facekit can't tell which dataman topics the script subscribes to: ${lines(problems)}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset, so every subscription must name a confirmed topic in quotes, like dataman.subscribe("timeSecond", obj, cb). To build it anyway, use --allow-unconfirmed-topics.`)
-        return finish()
-      }
+    if (face.lua.mode === 'face') {
+      // No option lets these through: a subscription Facekit can't read could name any topic.
+      if (problems.length) failAll(`lua: Facekit can't tell which dataman topics the script subscribes to: ${lines(problems)}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset, so every subscription must name a topic in quotes, like dataman.subscribe("timeSecond", obj, cb), with dataman set once by local dataman = require("dataman").`)
+      if (unconfirmed.length && !options.allowUnconfirmedTopics) failAll(`lua: the script subscribes to dataman topics no band has confirmed yet: ${list(unconfirmed)}. A bad topic in the active face can crash the band as it loads, at every boot, until it is factory reset. Use confirmed topics (os.date covers the time and date), or, to try a name, subscribe to it only after a tap so a crash reboots the band once, and build with --allow-unconfirmed-topics.`)
+      if (report.errors.length) return finish()
       if (unconfirmed.length) sharedWarnings([`lua: unconfirmed dataman topics ${list(unconfirmed)}; if one crashes the band as the face loads, it reboots at every boot until it is factory reset`])
-      if (problems.length) sharedWarnings([`lua: subscriptions Facekit can't check: ${lines(problems)}; if one names a topic the band doesn't deliver, it can crash as the face loads, at every boot, until it is factory reset`])
     }
+    // The stand-in run: the script must load and settle without an error, within its limits, and may subscribe only to
+    // confirmed topics (and, when allowed, the unconfirmed ones written out above), whatever code reaches the call.
+    luaTopics = new Set([...CONFIRMED_TOPICS, ...(options.allowUnconfirmedTopics ? unconfirmed : [])])
+    const run = await runLua(luaFiles, luaScript!, DEFAULT_SIMULATION, face.lua.mode, { allowedTopics: luaTopics })
+    if (run.error) {
+      failAll(`lua: ${run.error}. The script must load and run its first second without an error and within its limits; on the band it would stop or hang there.`)
+      return finish()
+    }
+    const seen = [...new Set([...topics, ...run.topics])]
+    if (face.lua.mode === 'app' && seen.length) sharedWarnings([`lua: the script subscribes to dataman (${seen.slice(0, 8).map((t) => `"${t}"`).join(', ')}${seen.length > 8 ? '…' : ''}), but a Lua app gets no band data: on a Band 10, dataman.subscribe fails in apps with "null dataman". Use "mode": "face" for band data.`])
   }
 
   // Targets that can't take this face fail on their own; the others still build.
@@ -413,10 +427,11 @@ async function buildInto(
   }
   const ctx: BuildContext = { project, id, outDir, browser, options, luaFiles, luaScript, several: targets.length > 1 }
   try {
-    // What the script does in its previews (runtime errors, notes from the stand-in runtime): reported once the
-    // targets are built, since the previews run while they build.
+    // What the script does in its previews (notes from the stand-in runtime): reported once the targets are built,
+    // since the previews run while they build. A runtime error in any preview fails the target (see buildTarget).
     const previewWarnings: string[] = []
-    ctx.lua = luaFiles.length ? makeLuaPreview(browser, luaFiles, previewWarnings) : undefined
+    ctx.luaErrors = []
+    ctx.lua = luaFiles.length ? makeLuaPreview(browser, luaFiles, previewWarnings, { errors: ctx.luaErrors, allowedTopics: luaTopics }) : undefined
     if (face.responsive) {
       // Each target renders the HTML at its own size.
       for (const target of buildable) {
@@ -572,6 +587,7 @@ async function buildTarget(ctx: BuildContext, target: Target, rendered: Rendered
     // The face file goes last, once everything else has worked: report.json's ok, size and sha256 describe it, and a
     // face over the limit isn't written at all (it can't be installed or published), though its previews are, to
     // help trim it.
+    for (const e of ctx.luaErrors ?? []) if (!r.errors.includes(e)) r.errors.push(e)
     if (r.errors.length === 0) {
       await writeFile(path.join(outDir, 'face.face'), binary)
       r.size = binary.length
@@ -594,23 +610,6 @@ async function targetFiles(dir: string): Promise<string[]> {
   const out: string[] = []
   for (const f of OUTPUT_FILES) if (await exists(path.join(dir, f))) out.push(f)
   return out
-}
-
-/**
- * Topics the script subscribes to, and subscriptions that can't be checked. Every .lua file is read in full (see
- * src/lua/topics.ts), so code that never runs in the preview counts too; a run in the stand-in runtime adds any
- * name that reached subscribe some other way.
- */
-async function subscriptions(files: PackedFile[], script: string): Promise<{ topics: string[]; problems: string[] }> {
-  const run = await runLua(files, script, DEFAULT_SIMULATION)
-  const names = new Set(run.topics)
-  const problems: string[] = []
-  for (const file of files.filter((f) => f.name.endsWith('.lua'))) {
-    const check = checkSubscriptions(file.name.slice(LUA_ROOT.length), new TextDecoder().decode(file.body))
-    for (const t of check.topics) names.add(t.name)
-    problems.push(...check.problems)
-  }
-  return { topics: [...names], problems }
 }
 
 const LUA_TEXT = /\.(lua|txt|json|csv)$/i

@@ -66,7 +66,7 @@ program.command('build')
   .option('--target <id>', `build one target only (${TARGETS.map((t) => t.id).join(', ')}); it must be in face.json "targets"`)
   .option('--no-small-preview', "embed a full-screen preview (about 80 KB more per style on a Band 10)")
   .option('--no-share-across-styles', "store each style's data separately, even where it is identical")
-  .option('--allow-unconfirmed-topics', 'build a Lua face that subscribes to dataman topics no band has confirmed (can bootloop the band)')
+  .option('--allow-unconfirmed-topics', 'build a Lua face that subscribes to dataman topics no band has confirmed, written out in quotes (can bootloop the band)')
   .description('build <target>/face.face for every target, previews decoded from it, sheet.png, frames.png and report.json')
   .action(async (dir: string, opts: { id?: string; out?: string; json?: boolean; target?: string; smallPreview?: boolean; shareAcrossStyles?: boolean; allowUnconfirmedTopics?: boolean }) => {
     const result = await buildProject(dir, {

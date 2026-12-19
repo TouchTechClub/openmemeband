@@ -94,8 +94,15 @@ function nodeHtml(node: LuaNode, image: (src: unknown) => string | null): string
     + `<div style="position:absolute;inset:${pads[0]}px ${pads[1]}px ${pads[2]}px ${pads[3]}px">${children}</div></div>`
 }
 
+export interface LuaPreviewOptions {
+  /** Where runtime errors go (a build fails on them). Without it they are warnings, as for a face file someone sent. */
+  errors?: string[]
+  /** Topics the script may subscribe to (see RunOptions). */
+  allowedTopics?: Iterable<string>
+}
+
 /** One preview per face build: runs are cached by script and simulation, and their notes collected once. */
-export function makeLuaPreview(browser: Browser, files: PackedFile[], warnings: string[]): LuaPreview {
+export function makeLuaPreview(browser: Browser, files: PackedFile[], warnings: string[], options: LuaPreviewOptions = {}): LuaPreview {
   const runs = new Map<string, Promise<LuaRun>>()
   const urls = new Map<string, Promise<string | null>>()
   const seen = new Set<string>()
@@ -105,8 +112,12 @@ export function makeLuaPreview(browser: Browser, files: PackedFile[], warnings: 
     const key = `${mode}|${script}|${JSON.stringify(sim)}`
     let r = runs.get(key)
     if (!r) {
-      r = runLua(files, script, sim, mode).then((result) => {
-        if (result.error) warn(`lua: ${result.error} (while previewing)`)
+      r = runLua(files, script, sim, mode, { allowedTopics: options.allowedTopics }).then((result) => {
+        if (result.error) {
+          const text = `lua: ${result.error} (while previewing at ${sim.time.replace('T', ' ')})`
+          if (!options.errors) warn(text)
+          else if (!options.errors.includes(text)) options.errors.push(text)
+        }
         for (const note of result.notes) warn(`lua: ${note}`)
         if (result.timers > 0 && !result.screenCallback) warn('lua: the script starts timers but has no ScreenStateChangedCB; pause them when the screen goes off ("OFF") and resume on "ON", or they keep using battery')
         return result

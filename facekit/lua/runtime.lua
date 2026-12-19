@@ -1,10 +1,21 @@
 -- Facekit's stand-in for the band's Lua runtime, used for previews and checks. It records what a script draws
 -- (a tree of objects with their properties) instead of drawing it, and notes anything it doesn't know.
--- The host sets OMB_APP (true for an app-mode script), OMB_TOPICS (dataman topic → value), OMB_NOW (seconds since 1970, the simulated local time) and
--- OMB_IMAGE_SIZES (packed image path → { w, h }) before loading this file.
+-- lua/sandbox.lua loads it with a config table: app (true for an app-mode script), topics (dataman topic → value),
+-- allowed (topic → true: the topics a face-mode script may subscribe to), now (seconds since 1970, the simulated local
+-- time), imageSizes (packed image path → { w, h }) and scriptPath. It returns the OMB table the sandbox drives.
+-- Everything here keeps its own copies of the library functions it uses, so a script that replaces them can't change
+-- what the record says.
+
+local CFG = ...
+local G = _G
+local getmetatable, setmetatable, pairs, ipairs, next, type, tostring, error, xpcall = getmetatable, setmetatable, pairs, ipairs, next, type, tostring, error, xpcall
+local floor, huge, mathType, max = math.floor, math.huge, math.type, math.max
+local concat, remove = table.concat, table.remove
+local strFormat, strGsub, strByte, strSub, strFind = string.format, string.gsub, string.byte, string.sub, string.find
+local SCRIPT_PATH = CFG.scriptPath
+G.SCRIPT_PATH = SCRIPT_PATH
 
 local OMB = { roots = {}, timers = {}, anims = {}, subs = {}, notes = {}, noted = {}, topics = {}, topicSeen = {}, screenCallback = false }
-_G.OMB = OMB
 
 -- Every topic name the script subscribes to, in order, so the build can refuse ones no band has confirmed.
 local function sawTopic(name)
@@ -54,7 +65,7 @@ end
 local function detach(node)
   local list = node.parent and node.parent.children or OMB.roots
   for i, child in ipairs(list) do
-    if child == node then table.remove(list, i) return end
+    if child == node then remove(list, i) return end
   end
 end
 
@@ -135,7 +146,7 @@ local lvgl = {
   SIZE_CONTENT = 0x7fffffff,
   RADIUS_CIRCLE = 0x7fff,
 }
-function lvgl.OPA(percent) return math.floor((percent or 0) * 255 / 100 + 0.5) end
+function lvgl.OPA(percent) return floor((percent or 0) * 255 / 100 + 0.5) end
 function lvgl.PCT(n) return { pct = n } end
 function lvgl.HOR_RES() return 212 end
 function lvgl.VER_RES() return 520 end
@@ -183,26 +194,46 @@ setmetatable(lvgl, {
 
 -- Band modules -----------------------------------------------------------------------------------------------------
 
-local dataman = {}
-function dataman.subscribe(name, obj, cb)
-  sawTopic(name)
-  -- On a Band 10, dataman only exists for face-mode scripts; in a Lua app every subscribe fails like this.
-  if OMB_APP then
-    note("dataman:app", "dataman.subscribe fails in a Lua app on the band (\"null dataman\"); band data only reaches face-mode scripts")
-    error("null dataman", 2)
-  end
-  if OMB_TOPICS[name] == nil then note("topic:" .. name, "dataman topic \"" .. tostring(name) .. "\" isn't simulated; the preview sends 0") end
-  OMB.subs[#OMB.subs + 1] = { name = name, obj = obj, cb = cb }
-  return { unsubscribe = function() end }
+-- A module the script can't change: fields come from `fields`, and setting one is an error.
+local function readOnly(name, fields)
+  return setmetatable({}, {
+    __index = fields,
+    __newindex = function() error(name .. " can't be changed", 2) end,
+    __metatable = false,
+  })
 end
 
-local topic = {}
-function topic.subscribe(name, interval, cb)
-  sawTopic(name)
-  local handle = { name = name }
-  function handle:unsubscribe() end
-  return handle
+-- In a face, a subscription to a topic no band has confirmed is an error, whatever code reaches it: the static check
+-- (src/lua/topics.ts) can only read what is written out, and this catches anything that runs.
+local function checkTopic(module, name)
+  if CFG.app or (type(name) == "string" and CFG.allowed[name]) then return end
+  error(module .. ".subscribe(" .. (type(name) == "string" and ("\"" .. name .. "\"") or ("a " .. type(name))) .. "): no band has confirmed this topic; a bad topic in the active face can crash the band as it loads, at every boot", 3)
 end
+
+local dataman = readOnly("dataman", {
+  subscribe = function(name, obj, cb)
+    sawTopic(name)
+    checkTopic("dataman", name)
+    -- On a Band 10, dataman only exists for face-mode scripts; in a Lua app every subscribe fails like this.
+    if CFG.app then
+      note("dataman:app", "dataman.subscribe fails in a Lua app on the band (\"null dataman\"); band data only reaches face-mode scripts")
+      error("null dataman", 2)
+    end
+    if CFG.topics[name] == nil then note("topic:" .. tostring(name), "dataman topic \"" .. tostring(name) .. "\" isn't simulated; the preview sends 0") end
+    OMB.subs[#OMB.subs + 1] = { name = name, obj = obj, cb = cb }
+    return { unsubscribe = function() end }
+  end,
+})
+
+local topic = readOnly("topic", {
+  subscribe = function(name, interval, cb)
+    sawTopic(name)
+    checkTopic("topic", name)
+    local handle = { name = name }
+    function handle:unsubscribe() end
+    return handle
+  end,
+})
 
 local vibrator = {
   type = {
@@ -227,24 +258,25 @@ local modules = {
   lvgl = lvgl, dataman = dataman, topic = topic, vibrator = vibrator, navigator = navigator,
   screen = recorder("screen"), miwear = recorder("miwear"), activity = recorder("activity"), animengine = recorder("animengine"),
 }
-local plainRequire = require
-function require(name)
-  if modules[name] then return modules[name] end
-  return plainRequire(name)
+-- Only the band's modules: Lua's own libraries are globals, and there is nothing else to load.
+function G.require(name)
+  local module = modules[name]
+  if module then return module end
+  error("module " .. tostring(name) .. " isn't available on the band", 2)
 end
 
 -- Time and files ---------------------------------------------------------------------------------------------------
 
 local plainDate = os.date
 function os.time(t)
-  if t == nil then return OMB_NOW end
+  if t == nil then return CFG.now end
   return OMB.timegm(t)
 end
 function os.date(format, t)
   format = format or "%c"
   if format:sub(1, 1) == "!" then format = format:sub(2) end
-  -- OMB_NOW already holds local time; format it without a time-zone shift.
-  return plainDate("!" .. format, t or OMB_NOW)
+  -- CFG.now already holds local time; format it without a time-zone shift.
+  return plainDate("!" .. format, t or CFG.now)
 end
 function os.clock() return OMB.clock or 0 end
 for _, name in ipairs({ "remove", "rename", "execute", "exit", "getenv", "tmpname", "setlocale" }) do
@@ -262,7 +294,7 @@ end
 local plainOpen = io.open
 function io.open(path, mode)
   path = tostring(path)
-  local inside = path:sub(1, #SCRIPT_PATH) == SCRIPT_PATH and not path:find("%.%.", 1)
+  local inside = strSub(path, 1, #SCRIPT_PATH) == SCRIPT_PATH and not strFind(path, "%.%.", 1)
   if not inside then
     note("io:" .. path, "io.open(\"" .. path .. "\") reaches outside the face's own folder; use SCRIPT_PATH .. name")
     return nil, path .. ": not allowed"
@@ -272,9 +304,9 @@ end
 
 function OMB.imageSize(src)
   if type(src) ~= "string" then return nil end
-  local rel = src:sub(1, #SCRIPT_PATH) == SCRIPT_PATH and src:sub(#SCRIPT_PATH + 1) or src
-  rel = rel:gsub("^/+", ""):gsub("//+", "/")
-  return OMB_IMAGE_SIZES[rel]
+  local rel = strSub(src, 1, #SCRIPT_PATH) == SCRIPT_PATH and strSub(src, #SCRIPT_PATH + 1) or src
+  rel = strGsub(strGsub(rel, "^/+", ""), "//+", "/")
+  return CFG.imageSizes[rel]
 end
 
 -- Running ----------------------------------------------------------------------------------------------------------
@@ -287,11 +319,11 @@ end
 -- Lets the script settle as the face appears: data arrives, timers run for `ms` of simulated time, and animations
 -- reach their end.
 function OMB.settle(ms)
-  OMB.screenCallback = type(_G.ScreenStateChangedCB) == "function"
+  OMB.screenCallback = type(G.ScreenStateChangedCB) == "function"
   -- Data arrives when the face appears and again every second (the band sends timeSecond every second).
   local function deliver()
     for _, sub in ipairs(OMB.subs) do
-      if type(sub.cb) == "function" then call("dataman " .. tostring(sub.name), sub.cb, sub.obj, math.floor((OMB_TOPICS[sub.name] or 0) * 256)) end
+      if type(sub.cb) == "function" then call("dataman " .. tostring(sub.name), sub.cb, sub.obj, floor((CFG.topics[sub.name] or 0) * 256)) end
     end
   end
   deliver()
@@ -304,7 +336,7 @@ function OMB.settle(ms)
     OMB.clock = elapsed / 1000
     if elapsed % 1000 == 0 then deliver() end
     for _, timer in ipairs(OMB.timers) do
-      if not timer.paused and not timer.deleted and type(timer.cb) == "function" and elapsed % math.max(10, timer.period // 10 * 10) == 0 then
+      if not timer.paused and not timer.deleted and type(timer.cb) == "function" and elapsed % max(10, timer.period // 10 * 10) == 0 then
         call("timer", timer.cb, timer)
       end
     end
@@ -319,19 +351,20 @@ function OMB.settle(ms)
   end
 end
 
--- The drawn tree as JSON (functions and the band's own handles left out).
+-- The drawn tree as JSON (functions and the band's own handles left out). It runs after the step limit is off, so it
+-- reads tables with next rather than pairs: a script's __pairs never runs here.
 local function encode(value, depth)
   depth = depth or 0
   if depth > 40 then return "null" end
   local kind = type(value)
   if kind == "number" then
-    if value ~= value or value == math.huge or value == -math.huge then return "0" end
-    if math.type(value) == "integer" then return tostring(value) end
-    return string.format("%.4f", value)
+    if value ~= value or value == huge or value == -huge then return "0" end
+    if mathType(value) == "integer" then return strFormat("%d", value) end
+    return strFormat("%.4f", value)
   elseif kind == "string" then
-    return '"' .. value:gsub('[%c"\\]', function(c) return string.format("\\u%04x", c:byte()) end) .. '"'
+    return '"' .. strGsub(value, '[%c"\\]', function(c) return strFormat("\\u%04x", strByte(c)) end) .. '"'
   elseif kind == "boolean" then
-    return tostring(value)
+    return value and "true" or "false"
   elseif kind == "table" then
     if getmetatable(value) == NodeMeta then
       if value.deleted then return "null" end
@@ -339,16 +372,16 @@ local function encode(value, depth)
       for _, child in ipairs(value.children) do
         if not child.deleted then children[#children + 1] = encode(child, depth + 1) end
       end
-      return '{"kind":' .. encode(value.kind) .. ',"hidden":' .. tostring(value.hidden) .. ',"props":' .. encode(value.props, depth + 1)
-        .. ',"children":[' .. table.concat(children, ",") .. "]}"
+      return '{"kind":' .. encode(value.kind) .. ',"hidden":' .. (value.hidden and "true" or "false") .. ',"props":' .. encode(value.props, depth + 1)
+        .. ',"children":[' .. concat(children, ",") .. "]}"
     end
     local parts = {}
-    for k, v in pairs(value) do
+    for k, v in next, value do
       if type(k) == "string" and type(v) ~= "function" and type(v) ~= "userdata" and type(v) ~= "thread" then
         parts[#parts + 1] = encode(k) .. ":" .. encode(v, depth + 1)
       end
     end
-    return "{" .. table.concat(parts, ",") .. "}"
+    return "{" .. concat(parts, ",") .. "}"
   end
   return "null"
 end
@@ -362,7 +395,9 @@ function OMB.snapshot(err)
   for _, text in ipairs(OMB.notes) do notes[#notes + 1] = encode(text) end
   local topics = {}
   for _, name in ipairs(OMB.topics) do topics[#topics + 1] = encode(name) end
-  return '{"roots":[' .. table.concat(roots, ",") .. '],"notes":[' .. table.concat(notes, ",") .. '],"topics":[' .. table.concat(topics, ",") .. '],"timers":' .. #OMB.timers
-    .. ',"screenCallback":' .. tostring(type(_G.ScreenStateChangedCB) == "function")
-    .. (err and (',"error":' .. encode(tostring(err))) or "") .. "}"
+  return '{"roots":[' .. concat(roots, ",") .. '],"notes":[' .. concat(notes, ",") .. '],"topics":[' .. concat(topics, ",") .. '],"timers":' .. #OMB.timers
+    .. ',"screenCallback":' .. (type(G.ScreenStateChangedCB) == "function" and "true" or "false")
+    .. (err and (',"error":' .. encode(type(err) == "string" and err or "error object is a " .. type(err) .. " value")) or "") .. "}"
 end
+
+return OMB

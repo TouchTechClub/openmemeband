@@ -215,27 +215,69 @@ describe.skipIf(!haveChromium)('facekit build', () => {
     expect(white).toBe(true)
   })
 
-  it('refuses a Lua face that subscribes to unconfirmed dataman topics, unless allowed', async () => {
+  it('refuses a Lua face that subscribes to unconfirmed dataman topics, and lets only quoted ones through when allowed', async () => {
     const dir = path.join(tmp, 'lua-topics-src')
     await cp(path.join(ROOT, 'test/fixtures/lua-face'), dir, { recursive: true })
     const script = path.join(dir, 'lua/main.lua')
-    // One topic in a variable that only an afternoon reaches (the preview runs at 10:08), one quoted in code that
-    // never runs.
-    await writeFile(script, `${await readFile(script, 'utf8')}
-if tonumber(os.date("%H")) == 14 then local name = "weatherCurrentPressure"; dataman.subscribe(name, green, function() end) end
-local function later() dataman.subscribe('weatherCondition', green, function() end) end
-`)
-    const refused = await buildProject(dir, { id: '712345683', out: path.join(tmp, 'lua-topics'), browser })
+    const base = await readFile(script, 'utf8')
+    // A topic quoted in code that never runs.
+    await writeFile(script, `${base}\nlocal function later() dataman.subscribe('weatherCondition', green, function() end) end\n`)
+    const out = path.join(tmp, 'lua-topics')
+    const refused = await buildProject(dir, { id: '712345683', out, browser })
     expect(refused.ok).toBe(false)
-    const errors = refused.report.errors.join('\n')
-    expect(errors).toMatch(/no band has confirmed yet: "weatherCondition" \(the band rejects it\).*--allow-unconfirmed-topics/s)
-    expect(errors).toMatch(/can't tell which dataman topics the script subscribes to: lua\/main\.lua:9: subscribe is used other than as .*--allow-unconfirmed-topics/s)
-    expect(existsSync(path.join(tmp, 'lua-topics', 'band-212x520', 'face.face'))).toBe(false)
-    const allowed = await buildProject(dir, { id: '712345683', out: path.join(tmp, 'lua-topics'), browser, allowUnconfirmedTopics: true })
+    expect(refused.report.errors.join('\n')).toMatch(/no band has confirmed yet: "weatherCondition" \(the band rejects it\).*--allow-unconfirmed-topics/s)
+    expect(existsSync(path.join(out, 'band-212x520', 'face.face'))).toBe(false)
+    const allowed = await buildProject(dir, { id: '712345683', out, browser, allowUnconfirmedTopics: true })
     expect(allowed.report.errors).toEqual([])
     expect(allowed.report.warnings.some((w) => w.includes('unconfirmed dataman topics "weatherCondition"'))).toBe(true)
-    expect(allowed.report.warnings.some((w) => w.includes("subscriptions Facekit can't check: lua/main.lua:9"))).toBe(true)
+
+    // A topic in a variable that only an afternoon reaches (the stand-in runs at 10:08): no option lets it through.
+    await writeFile(script, `${base}\nif tonumber(os.date("%H")) == 14 then local name = "weatherCurrentPressure"; dataman.subscribe(name, green, function() end) end\n`)
+    const unreadable = await buildProject(dir, { id: '712345683', out, browser, allowUnconfirmedTopics: true })
+    expect(unreadable.ok).toBe(false)
+    expect(unreadable.report.errors.join('\n')).toMatch(/can't tell which dataman topics the script subscribes to: lua\/main\.lua:9: subscribe is used other than/)
+
+    // The same through globals by name, gated on the hour: refused before anything runs.
+    await writeFile(script, `${base}\nif os.date("*t").hour == 14 then\n  local r = _ENV["requ" .. "ire"]\n  r("data" .. "man")["sub" .. "scribe"]("weatherCondition", green, function() end)\nend\n`)
+    const hidden = await buildProject(dir, { id: '712345683', out, browser, allowUnconfirmedTopics: true })
+    expect(hidden.ok).toBe(false)
+    expect(hidden.report.errors.join('\n')).toMatch(/lua\/main\.lua:10: _ENV isn't allowed/)
+    const report = JSON.parse(await readFile(path.join(out, 'report.json'), 'utf8'))
+    expect(report.targets.map((t: { ok: boolean; sha256: string | null }) => [t.ok, t.sha256])).toEqual([[false, null]])
+
+    // Code in a packed text file can't be run.
+    await writeFile(path.join(dir, 'lua/more.txt'), 'require("dataman").subscribe("weatherCondition", nil, print)')
+    await writeFile(script, `${base}\nlocal f = io.open(SCRIPT_PATH .. "more.txt") if f then load(f:read("a"))() end\n`)
+    const fromText = await buildProject(dir, { id: '712345683', out, browser, allowUnconfirmedTopics: true })
+    expect(fromText.ok).toBe(false)
+    expect(fromText.report.errors.join('\n')).toMatch(/lua\/main\.lua:9: load isn't allowed in a face's script: it runs text as code/)
   })
+
+  it('fails a Lua face whose script errors or never finishes in the stand-in run', async () => {
+    const dir = path.join(tmp, 'lua-fail-src')
+    await cp(path.join(ROOT, 'test/fixtures/lua-face'), dir, { recursive: true })
+    const script = path.join(dir, 'lua/main.lua')
+    const base = await readFile(script, 'utf8')
+    const out = path.join(tmp, 'lua-fail')
+    expect((await buildProject(dir, { id: '712345686', out, browser })).ok).toBe(true)
+    await writeFile(script, `${base}\nerror("broken on purpose")\n`)
+    const broken = await buildProject(dir, { id: '712345686', out, browser })
+    expect(broken.ok).toBe(false)
+    expect(broken.report.errors.join('\n')).toMatch(/lua: main\.lua:9: broken on purpose\. The script must load/)
+    expect(existsSync(path.join(out, 'band-212x520', 'face.face'))).toBe(false)
+    await writeFile(script, `${base}\ncoroutine.wrap(function() while true do end end)()\n`)
+    const endless = await buildProject(dir, { id: '712345686', out, browser })
+    expect(endless.ok).toBe(false)
+    expect(endless.report.errors.join('\n')).toMatch(/million steps/)
+    // An error only a preview reaches (the sheet's evening tiles; the stand-in run is at 10:08) fails the build too.
+    await writeFile(script, `${base}\nlvgl.Timer({ period = 100, cb = function() if tonumber(os.date("%H")) ~= 10 then error("not in the morning") end end })\nfunction ScreenStateChangedCB() end\n`)
+    const later = await buildProject(dir, { id: '712345686', out, browser })
+    expect(later.ok).toBe(false)
+    const report = JSON.parse(await readFile(path.join(out, 'report.json'), 'utf8'))
+    expect(report.errors.join('\n')).toMatch(/not in the morning \(while previewing at 2026-07-14 19:16:00\)/)
+    expect(existsSync(path.join(out, 'band-212x520', 'face.face'))).toBe(false)
+    expect(report.targets[0]).toMatchObject({ ok: false, sha256: null })
+  }, 180_000)
 
   it('reports what a Lua script does wrong in its previews', async () => {
     const dir = path.join(tmp, 'lua-warn-src')
@@ -244,16 +286,14 @@ local function later() dataman.subscribe('weatherCondition', green, function() e
     await writeFile(script, `${await readFile(script, 'utf8')}
 lvgl.Timer({ period = 100, cb = function() end })
 lvgl.Image(root, { src = SCRIPT_PATH .. "nope.bin" })
-error("broken on purpose")
 if false then os.execute("true") end
 `)
     const result = await buildProject(dir, { id: '712345684', out: path.join(tmp, 'lua-warn'), browser })
     expect(result.ok).toBe(true)
     const warnings = result.report.warnings.join('\n')
-    expect(warnings).toMatch(/lua: main\.lua:11: broken on purpose \(while previewing\)/)
     expect(warnings).toMatch(/starts timers but has no ScreenStateChangedCB/)
     expect(warnings).toMatch(/lua\/main\.lua: os\.execute isn't allowed in faces/)
-    expect(result.report.targets[0]!.warnings.join('\n')).toMatch(/broken on purpose/)
+    expect(warnings).toMatch(/the script loads "nope\.bin", which isn't in lua\//)
   })
 
   it('builds editable slots from data-omb-slot and data-omb-option', async () => {
