@@ -23,6 +23,7 @@
     <string name="store_not_connected">Connect your band to install faces</string>
     <string name="store_no_build">Store faces aren’t made for this device yet</string>
     <string name="store_wrong_build">This face isn’t made for your %1$s</string>
+    <string name="store_old_version_kept">The older version is still on your band. Delete it from Faces &amp; apps if you don’t need it.</string>
     <string name="store_busy">The band is busy with another file. Try again when it’s done.</string>
 
     <string name="store_settings_section">Faces</string>

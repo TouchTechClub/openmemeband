@@ -14,8 +14,10 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -53,7 +55,15 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
     val installs: SharedFlow<StoreInstallEvent> = _installs
 
     private val claimed = AtomicReference<String?>(null)
-    private var installing: String? = null
+    private var installing: StoreInstall? = null
+
+    /** A note for after an install, shown once as a snackbar. */
+    private val _note = MutableStateFlow<String?>(null)
+    val note: StateFlow<String?> = _note.asStateFlow()
+
+    fun noteShown() {
+        _note.value = null
+    }
 
     init {
         viewModelScope.launch {
@@ -94,7 +104,7 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
                 return@launch
             }
             hub.files.clearResult()
-            installing = request.versionId
+            installing = request
             // Only older versions this app installed as the same store face are removed.
             val replaces = request.previousBandIds.filter { store.installedSlug(it) == request.slug }
             if (replaces.size < request.previousBandIds.size) LogBook.i("Store update: ${request.previousBandIds.size - replaces.size} older versions weren't installed here as this face, so they stay")
@@ -123,7 +133,8 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
     }
 
     private fun track(job: FileJob) {
-        val versionId = installing ?: return
+        val request = installing ?: return
+        val versionId = request.versionId
         val event = when (job) {
             FileJob.Idle -> return
             is FileJob.Working -> StoreInstallEvent(versionId, if (job.step == FileJob.DOWNLOADING) "downloading" else "sending", job.progress)
@@ -131,11 +142,24 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
             is FileJob.Failed -> StoreInstallEvent(versionId, FAILED, error = job.message)
         }
         _installs.tryEmit(event)
+        if (job is FileJob.Done) noteOlderVersions(request)
         if (job is FileJob.Done || job is FileJob.Failed) {
             installing = null
             claimed.set(null)
             hub.files.clearResult()
         }
+    }
+
+    /**
+     * After an update: an older version that stayed on the band (one this app didn't install as this
+     * face, or one the band didn't delete) gets a note, so it isn't left there unnoticed.
+     */
+    private fun noteOlderVersions(request: StoreInstall) {
+        val onBand = hub.files.faces.value?.map { it.id }?.toSet() ?: return
+        val left = request.previousBandIds.count { it != request.bandId && it in onBand }
+        if (left == 0) return
+        LogBook.i("Store update: $left older version${if (left == 1) "" else "s"} still on the band")
+        _note.value = getApplication<Application>().getString(R.string.store_old_version_kept)
     }
 
     private companion object {
