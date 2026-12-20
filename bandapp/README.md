@@ -4,7 +4,7 @@ Quick apps (`.rpk`) for the Xiaomi Smart Band 10 and other capsule-screen bands 
 
 | Folder | App | What it's for |
 |---|---|---|
-| `nav/` | Navigate (`club.touchtech.openmemeband.nav`) | Google Maps turn-by-turn directions. The phone opens it when directions start; it keeps the screen on and buzzes at each new turn |
+| `nav/` | Navigate (`club.touchtech.openmemeband.nav`) | Google Maps turn-by-turn directions. The phone opens it when directions start; it keeps the screen on and plays distinct vibration patterns for left/right/U-turn/arrival (via `2/59` or `@system.vibrator` fallback) |
 | `qr/` | QR codes (`club.touchtech.openmemeband.qr`) | QR codes and barcodes synced from the phone and kept on the band, so they work with the phone away. While one shows, the screen stays on at full brightness |
 
 ## Building
@@ -58,8 +58,8 @@ Seen on a Band 10 (firmware 3.2.7, Vela 3.6.1, API level 2):
 
 | Direction | `t` | Fields |
 |---|---|---|
-| phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key, `tc` (0.7.0, when Maps colours its trip bar by traffic) 15 colours, one per progress dot, `""` where traffic is normal; plus `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
-| phone → band | `end` / `idle` | Directions finished (Navigate closes 8 s later) / none running |
+| phone → band | `nav` | `d` distance to the next step, `i` instruction or road, `e` arrival line(s), `p` trip progress 0–100 (−1 if unknown), `k` arrow key, `tc` (0.7.0, when Maps colours its trip bar by traffic) 15 colours, one per progress dot, `""` where traffic is normal, `v` (0.9.0) vibration cue code (`l`/`r`/`u`/`s`/`a`) when the band should play it via `@system.vibrator`, or `""` when the phone handles vibration via `2/59` (or vibration is off); plus `g` when the arrow changes: 32 rows of 8 hex digits, a 1-bit 32 × 32 arrow drawn with blocks |
+| phone → band | `end` / `idle` | Directions finished (Navigate closes 8 s later; optional `v` cue code for arrival fallback in 0.9.0) / none running |
 | phone → band | `clock` | `o` the phone's UTC offset in minutes, `h24` its 12/24-hour setting; sent with each hello, for the clock at the top (0.6.0) |
 | band → phone | `hello` | App opened: send the current step (answered with `welcome`, see above) |
 | band → phone | `need` | Got a new arrow key without its picture: resend |
@@ -68,7 +68,7 @@ Navigate 0.1.0 also took a PNG and showed it as a `data:` URI image, which froze
 
 Navigate 0.3.0 uses the Halo design: the arrow on a 180 px round plate that turns green within 50 m (150 ft) of the turn, the distance split into a big number and its unit, a 15-dot progress arc in the bottom of the pill, and screens for waiting, idle, arrived and phone disconnected. Its status icons are PNGs bundled in the rpk (`src/common/status/`), the first bundled images we ship.
 
-The turn is always Maps' own arrow. Navigate 0.4.0–0.4.2 tried our own bundled turn icons chosen from the instruction text; they were removed in 0.5.0 because reading the text can pick the wrong turn, while Maps' picture can't.
+The turn is always Maps' own arrow. Navigate 0.4.0–0.4.2 tried our own bundled turn icons chosen from the instruction text; they were removed in 0.5.0 because reading the text can pick the wrong turn, while Maps' picture can't. Turn vibration classification (0.9.0) follows the same rule: Maps' 32 × 32 arrow bitmap is authoritative for turn direction, and instruction text is only used for arrival phrasing (in the live-update layout) or when no arrow bitmap is available.
 
 Bundled PNGs must be truecolour with an alpha channel (RGBA). The band draws a palette PNG's transparent pixels black (Navigate 0.4.0 showed black squares behind every icon). `nav/design/render-status-icons.mjs` writes RGBA. The band also seems to keep an image it has drawn by its path, even across a reinstall: after 0.4.1 replaced the palette PNGs, the start icon (seen under 0.4.0) still had its black box while new ones were fine. So when bundled images change, move them to a new path (0.4.2 renamed `icons/` to `status/`).
 

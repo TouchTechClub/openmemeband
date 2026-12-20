@@ -47,6 +47,8 @@ data class FeatureState(
     val navOn: Boolean = true,
     /** Navigate opens on the band by itself when directions start. */
     val navAutoOpen: Boolean = true,
+    /** Distinct wrist vibration patterns for left/right/U-turn/arrival during navigation. */
+    val navVibration: Boolean = true,
     /** Null until the user saves a profile; we never send defaults over what another app set. */
     val profile: UserProfile? = null,
     /** The language code last sent to a band, so it's re-sent only when the phone's changes or another band connects. */
@@ -103,6 +105,7 @@ class FeatureSettings(private val context: Context) {
             p[FAHRENHEIT] = new.fahrenheit
             p[NAV_ON] = new.navOn
             p[NAV_AUTO_OPEN] = new.navAutoOpen
+            p[NAV_VIBRATION] = new.navVibration
             if (new.profile != null) p[PROFILE] = encodeProfile(new.profile) else p.remove(PROFILE)
             if (new.bandLanguage != null) p[BAND_LANGUAGE] = new.bandLanguage else p.remove(BAND_LANGUAGE)
             if (new.bandLanguageFor != null) p[BAND_LANGUAGE_FOR] = new.bandLanguageFor else p.remove(BAND_LANGUAGE_FOR)
@@ -136,6 +139,7 @@ class FeatureSettings(private val context: Context) {
         fahrenheit = p[FAHRENHEIT] == true,
         navOn = p[NAV_ON] != false,
         navAutoOpen = p[NAV_AUTO_OPEN] != false,
+        navVibration = p[NAV_VIBRATION] != false,
         profile = p[PROFILE]?.let(::decodeProfile),
         bandLanguage = p[BAND_LANGUAGE],
         bandLanguageFor = p[BAND_LANGUAGE_FOR],
@@ -196,6 +200,7 @@ class FeatureSettings(private val context: Context) {
         val FAHRENHEIT = booleanPreferencesKey("fahrenheit")
         val NAV_ON = booleanPreferencesKey("nav_on")
         val NAV_AUTO_OPEN = booleanPreferencesKey("nav_auto_open")
+        val NAV_VIBRATION = booleanPreferencesKey("nav_vibration")
         val PROFILE = stringPreferencesKey("profile")
         val BAND_LANGUAGE = stringPreferencesKey("band_language")
         val BAND_LANGUAGE_FOR = stringPreferencesKey("band_language_for")
