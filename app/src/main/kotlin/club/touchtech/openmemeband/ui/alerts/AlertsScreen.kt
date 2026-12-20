@@ -162,6 +162,16 @@ fun AlertsScreen() {
                     viewModel.update { it.copy(followPhoneDnd = on) }
                 }
             }
+            row {
+                SwitchListRow(
+                    stringResource(R.string.alerts_skip_silent),
+                    stringResource(R.string.alerts_skip_silent_sub),
+                    checked = s.skipSilentNotifications,
+                    icon = R.drawable.ic_notifications_active,
+                ) { on ->
+                    viewModel.update { it.copy(skipSilentNotifications = on) }
+                }
+            }
             // A band setting: hidden until this band has answered its read.
             if (SettingKind.SCREEN_ON_NOTIFICATIONS !in unsupported) row { ScreenOnRow(viewModel) }
             val rulePackages = (s.allowedApps + s.appRules.keys).toList()

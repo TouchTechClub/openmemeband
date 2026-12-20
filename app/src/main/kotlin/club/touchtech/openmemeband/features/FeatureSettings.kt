@@ -65,6 +65,8 @@ data class FeatureState(
     val quietHours: QuietHours = QuietHours(),
     /** Hold notifications while the phone is in Do Not Disturb. */
     val followPhoneDnd: Boolean = false,
+    /** Hold notifications Android marks as silent (low/min importance or ambient). */
+    val skipSilentNotifications: Boolean = false,
     /** Per-app rules by package; an app without one has the defaults. */
     val appRules: Map<String, AppRule> = emptyMap(),
     /** App theme: follow the system, or always light / dark. */
@@ -78,7 +80,7 @@ data class FeatureState(
 ) {
     fun ruleFor(packageName: String): AppRule = appRules[packageName] ?: AppRule()
 
-    val globalRules: GlobalRules get() = GlobalRules(quietHours, followPhoneDnd, skipWhenScreenOn)
+    val globalRules: GlobalRules get() = GlobalRules(quietHours, followPhoneDnd, skipWhenScreenOn, skipSilentNotifications)
 
     val unitPrefs: UnitPrefs get() = UnitPrefs(unitSystem, fahrenheit)
 
@@ -132,6 +134,7 @@ class FeatureSettings(private val context: Context) {
             p[QUIET_START] = new.quietHours.startMinute
             p[QUIET_END] = new.quietHours.endMinute
             p[FOLLOW_DND] = new.followPhoneDnd
+            p[SKIP_SILENT] = new.skipSilentNotifications
             p[APP_RULES] = NotificationRules.encode(new.appRules)
             p[THEME_MODE] = new.themeMode.name
             p[DAILY_GOALS] = DailyGoal.encode(new.dailyGoals)
@@ -166,6 +169,7 @@ class FeatureSettings(private val context: Context) {
         favouritesOn = p[FAVOURITES] == true,
         quietHours = QuietHours(p[QUIET_ON] == true, p[QUIET_START] ?: 22 * 60, p[QUIET_END] ?: 7 * 60),
         followPhoneDnd = p[FOLLOW_DND] == true,
+        skipSilentNotifications = p[SKIP_SILENT] == true,
         appRules = NotificationRules.decode(p[APP_RULES]),
         themeMode = p[THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
         dailyGoals = p[DAILY_GOALS]?.let(DailyGoal::decode) ?: DailyGoal.DEFAULTS,
@@ -229,6 +233,7 @@ class FeatureSettings(private val context: Context) {
         val QUIET_START = intPreferencesKey("quiet_start")
         val QUIET_END = intPreferencesKey("quiet_end")
         val FOLLOW_DND = booleanPreferencesKey("follow_dnd")
+        val SKIP_SILENT = booleanPreferencesKey("skip_silent")
         val APP_RULES = stringPreferencesKey("app_rules")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DAILY_GOALS = stringPreferencesKey("daily_goals")

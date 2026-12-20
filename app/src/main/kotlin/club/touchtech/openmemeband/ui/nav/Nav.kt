@@ -58,6 +58,7 @@ sealed interface Route {
     data object AppPicker : Route
     data object AppRulesList : Route
     data class AppRules(val packageName: String) : Route
+    data class AppChannels(val packageName: String) : Route
     data object QuickReplies : Route
     data object FavouriteContacts : Route
     data object SosContacts : Route

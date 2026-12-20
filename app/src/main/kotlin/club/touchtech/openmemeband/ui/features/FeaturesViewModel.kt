@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.features
+import club.touchtech.openmemeband.features.ChannelCatalog
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.WeatherFeed
 import club.touchtech.openmemeband.features.WeatherPlace
@@ -65,6 +66,11 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     /** Starred contacts with a number: what "favourite contacts" would send. */
     suspend fun starredCount(): Int = withContext(Dispatchers.IO) { hub.contacts.starredCount() }
+
+    /** Loads Android notification channels for [packageName] (live when paired, plus observed). */
+    suspend fun loadChannels(packageName: String): ChannelCatalog = withContext(Dispatchers.IO) {
+        hub.notifications.channels.load(packageName)
+    }
 
     fun loadApps() {
         if (_apps.value != null) return

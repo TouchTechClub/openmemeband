@@ -26,6 +26,8 @@
     <string name="alerts_follow_dnd_sub">Priority apps still get through</string>
     <string name="alerts_light_up">Light up for notifications</string>
     <string name="alerts_light_up_sub">The band’s screen turns on when one arrives</string>
+    <string name="alerts_skip_silent">Skip silent notifications</string>
+    <string name="alerts_skip_silent_sub">Notifications Android marks as silent · priority apps still get through</string>
     <string name="alerts_from">From</string>
     <string name="alerts_until">Until</string>
     <string name="alerts_app_rules">App rules</string>
@@ -90,9 +92,33 @@
     <string name="alerts_rules_add_word">Add word, comma to separate</string>
     <string name="alerts_rules_remove_word">Remove %1$s</string>
     <string name="alerts_rules_priority">Priority</string>
-    <string name="alerts_rules_priority_sub">Goes through quiet hours, Do Not Disturb and the screen-on skip</string>
-    <string name="alerts_rules_title_only">Title only</string>
-    <string name="alerts_rules_title_only_sub">Shows who it’s from, not the message</string>
+    <string name="alerts_rules_priority_sub">Goes through quiet hours, Do Not Disturb, silent skip and the screen-on skip</string>
+    <string name="alerts_rules_channels">Notification channels</string>
+    <string name="alerts_rules_channels_all">All channels</string>
+    <plurals name="alerts_rules_channels_muted">
+        <item quantity="one">%1$d channel muted</item>
+        <item quantity="other">%1$d channels muted</item>
+    </plurals>
+    <plurals name="alerts_rules_channels_only">
+        <item quantity="one">Only %1$d channel</item>
+        <item quantity="other">Only %1$d channels</item>
+    </plurals>
+    <string name="alerts_rules_chat_type">Chats</string>
+    <string name="alerts_rules_chat_all">All</string>
+    <string name="alerts_rules_chat_direct">Direct</string>
+    <string name="alerts_rules_chat_groups">Groups</string>
+    <string name="alerts_rules_chat_direct_sub">Skips group chats; other alerts still use channel rules</string>
+    <string name="alerts_rules_chat_groups_sub">Only forwards group chats</string>
+    <string name="alerts_rules_scope_any">Anywhere</string>
+    <string name="alerts_rules_scope_title">Title</string>
+    <string name="alerts_rules_scope_body">Message</string>
+    <string name="alerts_rules_display">What shows on the band</string>
+    <string name="alerts_rules_display_full">Full</string>
+    <string name="alerts_rules_display_title">Title only</string>
+    <string name="alerts_rules_display_app">App only</string>
+    <string name="alerts_rules_display_full_sub">Shows the sender and message text</string>
+    <string name="alerts_rules_display_title_sub">Shows who it’s from, not the message</string>
+    <string name="alerts_rules_display_app_sub">Shows just the app name, hides sender and message</string>
     <string name="alerts_rules_cooldown">Buzz at most once every</string>
     <string name="alerts_rules_repeat">Buzz again while unread</string>
     <string name="alerts_rules_every">Every</string>
@@ -108,10 +134,33 @@
     <string name="alerts_rules_clear">Clear all rules</string>
     <string name="alerts_rules_s_repeat">repeat %1$d× every %2$d min</string>
     <string name="alerts_rules_s_only">only if %1$d words</string>
+    <string name="alerts_rules_s_only_title">only if %1$d in title</string>
+    <string name="alerts_rules_s_only_body">only if %1$d in message</string>
     <string name="alerts_rules_s_never">never if %1$d words</string>
+    <string name="alerts_rules_s_never_title">never if %1$d in title</string>
+    <string name="alerts_rules_s_never_body">never if %1$d in message</string>
     <string name="alerts_rules_s_cooldown">at most every %1$s</string>
     <string name="alerts_rules_s_title_only">title only</string>
+    <string name="alerts_rules_s_app_only">app name only</string>
     <string name="alerts_rules_s_priority">priority</string>
+    <string name="alerts_rules_s_chat_direct">direct messages only</string>
+    <string name="alerts_rules_s_chat_groups">groups only</string>
+
+    <!-- App channels -->
+    <string name="alerts_channels_title">Channels</string>
+    <string name="alerts_channels_mute">Mute selected</string>
+    <string name="alerts_channels_only">Only allow selected</string>
+    <string name="alerts_channels_search">Search channels</string>
+    <string name="alerts_channels_mute_hint">Everything from this app goes through except the channels you check.</string>
+    <string name="alerts_channels_only_hint">Only notifications from the channels you check will reach the band.</string>
+    <string name="alerts_channels_companion_hint">Pair as a companion device in Connection settings to load all channels now; otherwise they appear here as notifications arrive.</string>
+    <string name="alerts_channels_open_connection">Connection</string>
+    <string name="alerts_channels_empty">No channels seen for this app yet.</string>
+    <string name="alerts_channels_none">No channels match.</string>
+    <string name="alerts_channels_silent">Silent on phone</string>
+    <string name="alerts_channels_muted_phone">Off on phone</string>
+    <string name="alerts_channels_saved_missing">Saved (not seen recently)</string>
+    <string name="alerts_channels_clear">Clear channel filter</string>
 
     <!-- Quick replies -->
     <string name="alerts_qr_sub">Pick one on the band during a call: the caller gets it as a text and the call ends.</string>

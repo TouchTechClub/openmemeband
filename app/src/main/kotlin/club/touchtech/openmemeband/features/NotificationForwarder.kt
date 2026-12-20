@@ -9,6 +9,7 @@ import android.content.Context
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.service.notification.NotificationListenerService.Ranking
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import club.touchtech.openmemeband.data.BandConnection
@@ -19,6 +20,7 @@ import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.NotificationRef
 import club.touchtech.openmemeband.protocol.rules.AppRule
 import club.touchtech.openmemeband.protocol.rules.Moment
+import club.touchtech.openmemeband.protocol.rules.NotificationInput
 import club.touchtech.openmemeband.protocol.rules.NotificationRules
 import club.touchtech.openmemeband.protocol.rules.Verdict
 import java.time.Instant
@@ -50,8 +52,11 @@ class NotificationForwarder(
         val packageName: String,
         val hash: Int,
         val open: PendingIntent?,
+        val input: NotificationInput,
         val note: BandNotification,
     )
+
+    val channels = NotificationChannels(context)
 
     private val byKey = LinkedHashMap<String, Sent>()
     private val byId = HashMap<Int, Sent>()
@@ -79,7 +84,7 @@ class NotificationForwarder(
     private val repeats = HashMap<String, Job>()
 
     @Synchronized
-    fun onPosted(sbn: StatusBarNotification) {
+    fun onPosted(sbn: StatusBarNotification, ranking: Ranking? = null) {
         val pkg = sbn.packageName
         if (pkg == context.packageName) return
         val n = sbn.notification
@@ -87,20 +92,24 @@ class NotificationForwarder(
         if (!sbn.isOngoing && !isSummary) _recentApps.update { (listOf(pkg) + (it - pkg)).take(MAX_RECENT_APPS) }
 
         val s = settings()
+        if (pkg in s.allowedApps) {
+            channels.observe(pkg, ranking?.channel, n.channelId)
+        }
         if (!s.notificationsOn || pkg !in s.allowedApps) return
         if (sbn.isOngoing || isSummary || n.category == Notification.CATEGORY_CALL) return
 
-        val content = extract(n) ?: return
-        if (content.fromMe) {
+        val extracted = extract(n, ranking) ?: return
+        if (extracted.fromMe) {
             ownSkipped++ // your own reply added to the chat: nothing to tell you
             return
         }
-        val hash = content.hashCode()
+        val input = extracted.input
+        val hash = input.title.hashCode() * 31 + input.body.hashCode()
         val previous = byKey[sbn.key]
         if (previous != null && previous.hash == hash) return // same content re-posted (progress, "updating"…)
 
         val rule = s.ruleFor(pkg)
-        val verdict = NotificationRules.decide(rule, s.globalRules, content.title, content.body, moment(pkg))
+        val verdict = NotificationRules.decide(rule, s.globalRules, input, moment(pkg))
         if (verdict != Verdict.SEND) {
             held.merge(verdict, 1, Int::plus)
             return
@@ -108,18 +117,20 @@ class NotificationForwarder(
 
         // Reuse the id for an updated notification so the band replaces it rather than stacking.
         val id = previous?.id ?: nextId.getAndIncrement()
+        val appName = appLabel(pkg)
+        val shown = NotificationRules.format(rule, appName, input)
         val note = BandNotification(
             id = id,
             packageName = pkg,
-            appName = appLabel(pkg),
-            title = content.title,
-            body = if (rule.titleOnly) "" else content.body,
+            appName = appName,
+            title = shown.title,
+            body = shown.body,
             postedAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(sbn.postTime), ZoneId.systemDefault()),
             key = sbn.key,
             openOnPhone = n.contentIntent != null,
         )
         if (!connection.send(Alerts.notify(note), "notification $id from $pkg (${note.body.length} chars)")) return
-        val sent = Sent(id, sbn.key, pkg, hash, n.contentIntent, note)
+        val sent = Sent(id, sbn.key, pkg, hash, n.contentIntent, input, note)
         remember(sent)
         forwarded++
         lastForwardAt = Instant.now()
@@ -162,10 +173,11 @@ class NotificationForwarder(
         val s = settings()
         if (!s.notificationsOn || sent.packageName !in s.allowedApps) return false
         val rule = s.ruleFor(sent.packageName)
-        val verdict = NotificationRules.decide(rule, s.globalRules, sent.note.title, sent.note.body, moment(sent.packageName), checkCooldown = false)
+        val verdict = NotificationRules.decide(rule, s.globalRules, sent.input, moment(sent.packageName), checkCooldown = false)
         if (verdict != Verdict.SEND || !connection.isReady) return true // try again next round
         val id = nextId.getAndIncrement()
-        val note = sent.note.copy(id = id)
+        val shown = NotificationRules.format(rule, sent.note.appName, sent.input)
+        val note = sent.note.copy(id = id, title = shown.title, body = shown.body)
         connection.send(Alerts.dismiss(listOf(NotificationRef(sent.id, sent.packageName, sent.sbnKey))), "dismiss ${sent.id} before repeat", quiet = true)
         if (!connection.send(Alerts.notify(note), "repeat $round of notification from ${sent.packageName} as $id")) return true
         byId.remove(sent.id)
@@ -222,7 +234,7 @@ class NotificationForwarder(
         "Notifications on: ${settings().notificationsOn}, apps allowed: ${settings().allowedApps.size}, skip when screen on: ${settings().skipWhenScreenOn}",
         "Forwarded since start: $forwarded, repeats: $repeated, last: ${lastForwardAt ?: "-"}, live on band: ${byKey.size}",
         "Held back: ${if (held.isEmpty()) "none" else held.entries.joinToString { "${it.key.name.lowercase()} ${it.value}" }}; " +
-            "quiet hours: ${settings().quietHours.enabled}, follow DND: ${settings().followPhoneDnd}, apps with rules: ${settings().appRules.size}; " +
+            "quiet hours: ${settings().quietHours.enabled}, follow DND: ${settings().followPhoneDnd}, skip silent: ${settings().skipSilentNotifications}, apps with rules: ${settings().appRules.size}; " +
             "own replies not forwarded: $ownSkipped",
     )
 
@@ -238,10 +250,16 @@ class NotificationForwarder(
     }
 
     /** [fromMe]: the newest message in the chat is the user's own (a reply), not news. */
-    private data class Content(val title: String, val body: String, val fromMe: Boolean = false)
+    private data class Extracted(val input: NotificationInput, val fromMe: Boolean = false)
 
-    private fun extract(n: Notification): Content? {
+    private fun extract(n: Notification, ranking: Ranking?): Extracted? {
         val extras = n.extras
+        val channel = ranking?.channel
+        val channelId = channel?.id ?: n.channelId
+        val parentChannelId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) channel?.parentChannelId else null
+        val isSilent = ranking != null && (ranking.isAmbient || ranking.importance in NotificationManager.IMPORTANCE_MIN..NotificationManager.IMPORTANCE_LOW)
+        val isGroupExtra = extras.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false)
+
         val messaging = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
         val last = messaging?.messages?.lastOrNull()
         if (messaging != null && last != null) {
@@ -253,11 +271,38 @@ class NotificationForwarder(
             val text = last.text?.toString().orEmpty()
             // A group: the chat's name as the title and who wrote in front of the text. Some apps
             // name the chat without flagging it as a group, so a name that isn't the sender counts too.
-            val group = conversation != null && sender != null && (messaging.isGroupConversation || conversation != sender)
+            val group = isGroupExtra || (conversation != null && sender != null && (messaging.isGroupConversation || conversation != sender))
             return if (group) {
-                Content(conversation!!, "$sender: $text", fromMe)
+                val title = conversation ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+                val body = if (!sender.isNullOrBlank()) "$sender: $text" else text
+                Extracted(
+                    NotificationInput(
+                        title = title,
+                        body = body,
+                        messageText = text,
+                        sender = sender,
+                        channelId = channelId,
+                        parentChannelId = parentChannelId,
+                        isGroup = true,
+                        isSilent = isSilent,
+                    ),
+                    fromMe,
+                )
             } else {
-                Content(sender ?: conversation ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty(), text, fromMe)
+                val title = sender ?: conversation ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+                Extracted(
+                    NotificationInput(
+                        title = title,
+                        body = text,
+                        messageText = text,
+                        sender = sender,
+                        channelId = channelId,
+                        parentChannelId = parentChannelId,
+                        isGroup = false,
+                        isSilent = isSilent,
+                    ),
+                    fromMe,
+                )
             }
         }
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
@@ -266,7 +311,18 @@ class NotificationForwarder(
             ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.lastOrNull()?.toString()
             ?: ""
         if (title.isBlank() && body.isBlank()) return null
-        return Content(title, body)
+        return Extracted(
+            NotificationInput(
+                title = title,
+                body = body,
+                messageText = body,
+                sender = null,
+                channelId = channelId,
+                parentChannelId = parentChannelId,
+                isGroup = isGroupExtra,
+                isSilent = isSilent,
+            ),
+        )
     }
 
     private fun appLabel(pkg: String): String = runCatching {

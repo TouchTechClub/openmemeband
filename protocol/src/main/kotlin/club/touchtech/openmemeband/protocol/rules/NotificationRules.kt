@@ -11,15 +11,45 @@ public data class QuietHours(val enabled: Boolean = false, val startMinute: Int 
     }
 }
 
+/** Whether a set of notification channels is a blocklist or an allowlist. */
+public enum class FilterMode { EXCLUDE, INCLUDE }
+
+/** Which chat notifications to forward for messaging apps. */
+public enum class ChatTypeFilter {
+    ALL,
+
+    /** Blocks group chats; non-chat notifications stay controlled by channel rules. */
+    DIRECT_ONLY,
+
+    /** Keeps group chats only. */
+    GROUPS_ONLY,
+}
+
+/** Where keyword filters look inside a notification. */
+public enum class MatchScope { ANY, TITLE, BODY }
+
+/** How much of a notification is shown on the band. */
+public enum class DisplayMode { FULL, TITLE_ONLY, APP_ONLY }
+
 /** One app's rules. The defaults change nothing. */
 public data class AppRule(
-    /** Send only if the title or text contains one of these (case-insensitive). Empty: no such filter. */
+    /** Whether [channelIds] are muted or the only channels allowed. Ignored when [channelIds] is empty. */
+    val channelMode: FilterMode = FilterMode.EXCLUDE,
+    /** Android notification channel IDs to mute or allow. Empty: all channels. */
+    val channelIds: Set<String> = emptySet(),
+    /** Direct-message vs group-chat filter. */
+    val chatType: ChatTypeFilter = ChatTypeFilter.ALL,
+    /** Send only if the matched text contains one of these (case-insensitive). Empty: no such filter. */
     val onlyIf: List<String> = emptyList(),
-    /** Never send if the title or text contains one of these. */
+    /** Where [onlyIf] looks. */
+    val onlyIfScope: MatchScope = MatchScope.ANY,
+    /** Never send if the matched text contains one of these. */
     val neverIf: List<String> = emptyList(),
-    /** Send the title only, never the message text. */
-    val titleOnly: Boolean = false,
-    /** Goes through quiet hours, the phone's Do Not Disturb and "skip when unlocked". */
+    /** Where [neverIf] looks. */
+    val neverIfScope: MatchScope = MatchScope.ANY,
+    /** What the band shows: full message, title only, or just the app name. */
+    val displayMode: DisplayMode = DisplayMode.FULL,
+    /** Goes through quiet hours, the phone's Do Not Disturb, silent skip and "skip when unlocked". */
     val priority: Boolean = false,
     /** At most one band alert per this many seconds from this app; 0 is off. */
     val cooldownSeconds: Int = 0,
@@ -27,8 +57,36 @@ public data class AppRule(
     val repeatEveryMinutes: Int = 0,
     val repeatTimes: Int = 0,
 ) {
-    val isDefault: Boolean get() = this == AppRule()
+    public val isDefault: Boolean
+        get() = channelIds.isEmpty() &&
+            chatType == ChatTypeFilter.ALL &&
+            onlyIf.isEmpty() &&
+            neverIf.isEmpty() &&
+            displayMode == DisplayMode.FULL &&
+            !priority &&
+            cooldownSeconds == 0 &&
+            repeatEveryMinutes == 0 &&
+            repeatTimes == 0
 }
+
+/** The notification fields that rules inspect. Pure, so rules are tested without Android. */
+public data class NotificationInput(
+    val title: String,
+    val body: String,
+    /** Raw message text without any prepended group sender name. */
+    val messageText: String = body,
+    /** Individual sender in a chat (distinct from [title] in group chats), if known. */
+    val sender: String? = null,
+    val channelId: String? = null,
+    /** Android 11+ parent channel for dynamic per-conversation sub-channels, if any. */
+    val parentChannelId: String? = null,
+    val isGroup: Boolean = false,
+    /** True when Android ranks the notification as silent (low or min importance / ambient). */
+    val isSilent: Boolean = false,
+)
+
+/** Title and body to send to the band after applying [DisplayMode]. */
+public data class FormattedNotification(val title: String, val body: String)
 
 /** The phone's state when a notification arrives. */
 public data class Moment(
@@ -45,27 +103,80 @@ public data class GlobalRules(
     val quietHours: QuietHours = QuietHours(),
     val followPhoneDnd: Boolean = false,
     val skipWhenScreenOn: Boolean = false,
+    val skipSilentNotifications: Boolean = false,
 )
 
-public enum class Verdict { SEND, QUIET_HOURS, PHONE_DND, SCREEN_ON, FILTERED, COOLDOWN }
+public enum class Verdict { SEND, QUIET_HOURS, PHONE_DND, SCREEN_ON, SILENT, FILTERED, COOLDOWN }
 
 /** Decides whether a notification goes to the band. Pure, so it's tested without a phone. */
 public object NotificationRules {
-    public fun decide(rule: AppRule, global: GlobalRules, title: String, body: String, at: Moment, checkCooldown: Boolean = true): Verdict {
-        val text = "$title\n$body"
-        if (rule.neverIf.any { text.contains(it, ignoreCase = true) }) return Verdict.FILTERED
-        if (rule.onlyIf.isNotEmpty() && rule.onlyIf.none { text.contains(it, ignoreCase = true) }) return Verdict.FILTERED
+    public fun decide(
+        rule: AppRule,
+        global: GlobalRules,
+        title: String,
+        body: String,
+        at: Moment,
+        checkCooldown: Boolean = true,
+    ): Verdict = decide(rule, global, NotificationInput(title = title, body = body), at, checkCooldown)
+
+    public fun decide(
+        rule: AppRule,
+        global: GlobalRules,
+        input: NotificationInput,
+        at: Moment,
+        checkCooldown: Boolean = true,
+    ): Verdict {
+        if (rule.channelIds.isNotEmpty()) {
+            val matched = (input.channelId != null && input.channelId in rule.channelIds) ||
+                (input.parentChannelId != null && input.parentChannelId in rule.channelIds)
+            val blocked = when (rule.channelMode) {
+                FilterMode.EXCLUDE -> matched
+                FilterMode.INCLUDE -> !matched
+            }
+            if (blocked) return Verdict.FILTERED
+        }
+
+        when (rule.chatType) {
+            ChatTypeFilter.ALL -> Unit
+            ChatTypeFilter.DIRECT_ONLY -> if (input.isGroup) return Verdict.FILTERED
+            ChatTypeFilter.GROUPS_ONLY -> if (!input.isGroup) return Verdict.FILTERED
+        }
+
+        if (rule.neverIf.isNotEmpty()) {
+            val text = scopedText(input, rule.neverIfScope)
+            if (rule.neverIf.any { text.contains(it, ignoreCase = true) }) return Verdict.FILTERED
+        }
+        if (rule.onlyIf.isNotEmpty()) {
+            val text = scopedText(input, rule.onlyIfScope)
+            if (rule.onlyIf.none { text.contains(it, ignoreCase = true) }) return Verdict.FILTERED
+        }
+
         if (!rule.priority) {
+            if (global.skipSilentNotifications && input.isSilent) return Verdict.SILENT
             if (global.quietHours.contains(at.minuteOfDay)) return Verdict.QUIET_HOURS
             if (global.followPhoneDnd && at.phoneDnd) return Verdict.PHONE_DND
             if (global.skipWhenScreenOn && at.screenOn) return Verdict.SCREEN_ON
         }
+
         if (checkCooldown && rule.cooldownSeconds > 0 && at.lastSentMillis != null &&
             at.nowMillis - at.lastSentMillis < rule.cooldownSeconds * 1000L
         ) {
             return Verdict.COOLDOWN
         }
         return Verdict.SEND
+    }
+
+    /** Formats the title and body shown on the band according to [AppRule.displayMode]. */
+    public fun format(rule: AppRule, appName: String, input: NotificationInput): FormattedNotification = when (rule.displayMode) {
+        DisplayMode.FULL -> FormattedNotification(input.title, input.body)
+        DisplayMode.TITLE_ONLY -> FormattedNotification(input.title, "")
+        DisplayMode.APP_ONLY -> FormattedNotification(appName, "")
+    }
+
+    private fun scopedText(input: NotificationInput, scope: MatchScope): String = when (scope) {
+        MatchScope.ANY -> "${input.title}\n${input.body}"
+        MatchScope.TITLE -> if (input.sender.isNullOrBlank()) input.title else "${input.title}\n${input.sender}"
+        MatchScope.BODY -> input.messageText
     }
 
     /** Words typed as a comma- or line-separated list. */
@@ -78,8 +189,24 @@ public object NotificationRules {
             if (i > 0) append(',')
             append(quote(pkg)).append(":{")
             append("\"onlyIf\":").append(r.onlyIf.joinToString(",", "[", "]", transform = ::quote))
+            if (r.onlyIf.isNotEmpty() && r.onlyIfScope != MatchScope.ANY) {
+                append(",\"onlyIfScope\":").append(quote(r.onlyIfScope.name))
+            }
             append(",\"neverIf\":").append(r.neverIf.joinToString(",", "[", "]", transform = ::quote))
-            append(",\"titleOnly\":").append(r.titleOnly)
+            if (r.neverIf.isNotEmpty() && r.neverIfScope != MatchScope.ANY) {
+                append(",\"neverIfScope\":").append(quote(r.neverIfScope.name))
+            }
+            append(",\"titleOnly\":").append(r.displayMode == DisplayMode.TITLE_ONLY)
+            if (r.displayMode != DisplayMode.FULL) {
+                append(",\"displayMode\":").append(quote(r.displayMode.name))
+            }
+            if (r.channelIds.isNotEmpty()) {
+                append(",\"channelMode\":").append(quote(r.channelMode.name))
+                append(",\"channelIds\":").append(r.channelIds.sorted().joinToString(",", "[", "]", transform = ::quote))
+            }
+            if (r.chatType != ChatTypeFilter.ALL) {
+                append(",\"chatType\":").append(quote(r.chatType.name))
+            }
             append(",\"priority\":").append(r.priority)
             append(",\"cooldown\":").append(r.cooldownSeconds)
             append(",\"repeatEvery\":").append(r.repeatEveryMinutes)
@@ -94,10 +221,20 @@ public object NotificationRules {
         return root.mapNotNull { (pkg, value) ->
             @Suppress("UNCHECKED_CAST")
             val m = value as? Map<String, Any?> ?: return@mapNotNull null
+            val channelIds = (m["channelIds"] as? List<*>).orEmpty().filterIsInstance<String>().toSet()
+            val onlyIf = (m["onlyIf"] as? List<*>).orEmpty().filterIsInstance<String>()
+            val neverIf = (m["neverIf"] as? List<*>).orEmpty().filterIsInstance<String>()
+            val displayMode = enumOrNull<DisplayMode>(m["displayMode"])
+                ?: if (m["titleOnly"] == true) DisplayMode.TITLE_ONLY else DisplayMode.FULL
             pkg to AppRule(
-                onlyIf = (m["onlyIf"] as? List<*>).orEmpty().filterIsInstance<String>(),
-                neverIf = (m["neverIf"] as? List<*>).orEmpty().filterIsInstance<String>(),
-                titleOnly = m["titleOnly"] == true,
+                channelMode = if (channelIds.isEmpty()) FilterMode.EXCLUDE else enumOrNull<FilterMode>(m["channelMode"]) ?: FilterMode.EXCLUDE,
+                channelIds = channelIds,
+                chatType = enumOrNull<ChatTypeFilter>(m["chatType"]) ?: ChatTypeFilter.ALL,
+                onlyIf = onlyIf,
+                onlyIfScope = if (onlyIf.isEmpty()) MatchScope.ANY else enumOrNull<MatchScope>(m["onlyIfScope"]) ?: MatchScope.ANY,
+                neverIf = neverIf,
+                neverIfScope = if (neverIf.isEmpty()) MatchScope.ANY else enumOrNull<MatchScope>(m["neverIfScope"]) ?: MatchScope.ANY,
+                displayMode = displayMode,
                 priority = m["priority"] == true,
                 cooldownSeconds = (m["cooldown"] as? Number)?.toInt()?.coerceIn(0, 3600) ?: 0,
                 repeatEveryMinutes = (m["repeatEvery"] as? Number)?.toInt()?.coerceIn(0, 120) ?: 0,
@@ -105,6 +242,9 @@ public object NotificationRules {
             )
         }.toMap()
     }
+
+    private inline fun <reified E : Enum<E>> enumOrNull(raw: Any?): E? =
+        (raw as? String)?.let { name -> enumValues<E>().firstOrNull { it.name == name } }
 
     private fun quote(s: String): String = buildString {
         append('"')

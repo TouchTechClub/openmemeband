@@ -53,18 +53,25 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.rules.AppRule
+import club.touchtech.openmemeband.protocol.rules.ChatTypeFilter
+import club.touchtech.openmemeband.protocol.rules.DisplayMode
+import club.touchtech.openmemeband.protocol.rules.FilterMode
+import club.touchtech.openmemeband.protocol.rules.MatchScope
 import club.touchtech.openmemeband.protocol.rules.NotificationRules
+import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SwitchListRow
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
+import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 
@@ -74,19 +81,53 @@ internal fun FeaturesViewModel.editRule(packageName: String, change: (AppRule) -
     s.copy(appRules = if (r.isDefault) s.appRules - packageName else s.appRules + (packageName to r))
 }
 
-/** "Priority · repeat 2× every 5 min", or "No rules". */
+/** "Direct messages only · 2 channels muted · title only", or "No rules". */
 @Composable
 internal fun ruleSummary(r: AppRule): String {
     if (r.isDefault) return stringResource(R.string.nr_no_rules)
     val parts = buildList {
+        if (r.channelIds.isNotEmpty()) {
+            val res = if (r.channelMode == FilterMode.INCLUDE) R.plurals.alerts_rules_channels_only else R.plurals.alerts_rules_channels_muted
+            add(pluralStringResource(res, r.channelIds.size, r.channelIds.size).lowercase())
+        }
+        when (r.chatType) {
+            ChatTypeFilter.DIRECT_ONLY -> add(stringResource(R.string.alerts_rules_s_chat_direct))
+            ChatTypeFilter.GROUPS_ONLY -> add(stringResource(R.string.alerts_rules_s_chat_groups))
+            ChatTypeFilter.ALL -> Unit
+        }
         if (r.priority) add(stringResource(R.string.alerts_rules_s_priority))
-        if (r.onlyIf.isNotEmpty()) add(stringResource(R.string.alerts_rules_s_only, r.onlyIf.size))
-        if (r.neverIf.isNotEmpty()) add(stringResource(R.string.alerts_rules_s_never, r.neverIf.size))
-        if (r.titleOnly) add(stringResource(R.string.alerts_rules_s_title_only))
+        if (r.onlyIf.isNotEmpty()) {
+            val res = when (r.onlyIfScope) {
+                MatchScope.ANY -> R.string.alerts_rules_s_only
+                MatchScope.TITLE -> R.string.alerts_rules_s_only_title
+                MatchScope.BODY -> R.string.alerts_rules_s_only_body
+            }
+            add(stringResource(res, r.onlyIf.size))
+        }
+        if (r.neverIf.isNotEmpty()) {
+            val res = when (r.neverIfScope) {
+                MatchScope.ANY -> R.string.alerts_rules_s_never
+                MatchScope.TITLE -> R.string.alerts_rules_s_never_title
+                MatchScope.BODY -> R.string.alerts_rules_s_never_body
+            }
+            add(stringResource(res, r.neverIf.size))
+        }
+        when (r.displayMode) {
+            DisplayMode.TITLE_ONLY -> add(stringResource(R.string.alerts_rules_s_title_only))
+            DisplayMode.APP_ONLY -> add(stringResource(R.string.alerts_rules_s_app_only))
+            DisplayMode.FULL -> Unit
+        }
         if (r.cooldownSeconds > 0) add(stringResource(R.string.alerts_rules_s_cooldown, durationLabel(r.cooldownSeconds)))
         if (r.repeatTimes > 0) add(stringResource(R.string.alerts_rules_s_repeat, r.repeatTimes, r.repeatEveryMinutes))
     }
     return parts.joinToString(" · ").replaceFirstChar { it.uppercase() }
+}
+
+@Composable
+private fun channelsSummary(rule: AppRule): String = when {
+    rule.channelIds.isEmpty() -> stringResource(R.string.alerts_rules_channels_all)
+    rule.channelMode == FilterMode.INCLUDE -> pluralStringResource(R.plurals.alerts_rules_channels_only, rule.channelIds.size, rule.channelIds.size)
+    else -> pluralStringResource(R.plurals.alerts_rules_channels_muted, rule.channelIds.size, rule.channelIds.size)
 }
 
 @Composable
@@ -98,7 +139,7 @@ private val EVERY_MINUTES = listOf(1, 2, 3, 5, 10, 15, 20, 30, 60)
 private const val MAX_REPEATS = 10
 private const val DEFAULT_EVERY = 5
 
-/** One app's notification rules: words, priority, title only, cooldown and repeats. Changes save as you go. */
+/** One app's notification rules: channels, chats, words, display, priority, cooldown and repeats. */
 @Composable
 fun AppRulesScreen(packageName: String) {
     val viewModel: FeaturesViewModel = viewModel()
@@ -139,6 +180,20 @@ fun AppRulesScreen(packageName: String) {
                 }
             }
             item {
+                RowGroup {
+                    row {
+                        NavRow(
+                            title = stringResource(R.string.alerts_rules_channels),
+                            subtitle = channelsSummary(rule),
+                            icon = R.drawable.ic_notifications,
+                        ) { navigator.push(Route.AppChannels(packageName)) }
+                    }
+                    row {
+                        ChatTypeRow(rule.chatType) { next -> edit { it.copy(chatType = next) } }
+                    }
+                }
+            }
+            item {
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(c.surfaceContainer).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -146,12 +201,16 @@ fun AppRulesScreen(packageName: String) {
                     WordsField(
                         label = stringResource(R.string.alerts_rules_only),
                         words = rule.onlyIf,
+                        scope = rule.onlyIfScope,
+                        onScope = { scope -> edit { it.copy(onlyIfScope = scope) } },
                         onAdd = { add -> edit { it.copy(onlyIf = (it.onlyIf + add).distinct()) } },
                         onRemove = { w -> edit { it.copy(onlyIf = it.onlyIf - w) } },
                     )
                     WordsField(
                         label = stringResource(R.string.alerts_rules_never),
                         words = rule.neverIf,
+                        scope = rule.neverIfScope,
+                        onScope = { scope -> edit { it.copy(neverIfScope = scope) } },
                         onAdd = { add -> edit { it.copy(neverIf = (it.neverIf + add).distinct()) } },
                         onRemove = { w -> edit { it.copy(neverIf = it.neverIf - w) } },
                     )
@@ -160,18 +219,14 @@ fun AppRulesScreen(packageName: String) {
             item {
                 RowGroup {
                     row {
+                        DisplayModeRow(rule.displayMode) { next -> edit { it.copy(displayMode = next) } }
+                    }
+                    row {
                         SwitchListRow(
                             stringResource(R.string.alerts_rules_priority),
                             stringResource(R.string.alerts_rules_priority_sub),
                             checked = rule.priority,
                         ) { on -> edit { it.copy(priority = on) } }
-                    }
-                    row {
-                        SwitchListRow(
-                            stringResource(R.string.alerts_rules_title_only),
-                            stringResource(R.string.alerts_rules_title_only_sub),
-                            checked = rule.titleOnly,
-                        ) { on -> edit { it.copy(titleOnly = on) } }
                     }
                 }
             }
@@ -188,6 +243,84 @@ fun AppRulesScreen(packageName: String) {
                 }
             }
             item { Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) }
+        }
+    }
+}
+
+@Composable
+private fun ChatTypeRow(selected: ChatTypeFilter, onSelect: (ChatTypeFilter) -> Unit) {
+    val c = Omb.colors
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.alerts_rules_chat_type), style = Omb.text.chip, color = c.text)
+        SegmentedPill(
+            options = listOf(
+                ChatTypeFilter.ALL to stringResource(R.string.alerts_rules_chat_all),
+                ChatTypeFilter.DIRECT_ONLY to stringResource(R.string.alerts_rules_chat_direct),
+                ChatTypeFilter.GROUPS_ONLY to stringResource(R.string.alerts_rules_chat_groups),
+            ),
+            selected = selected,
+            onSelect = onSelect,
+        )
+        val note = when (selected) {
+            ChatTypeFilter.DIRECT_ONLY -> stringResource(R.string.alerts_rules_chat_direct_sub)
+            ChatTypeFilter.GROUPS_ONLY -> stringResource(R.string.alerts_rules_chat_groups_sub)
+            ChatTypeFilter.ALL -> null
+        }
+        if (note != null) Text(note, style = Omb.text.rowSub, color = c.textSecondary)
+    }
+}
+
+@Composable
+private fun DisplayModeRow(selected: DisplayMode, onSelect: (DisplayMode) -> Unit) {
+    val c = Omb.colors
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.alerts_rules_display), style = Omb.text.chip, color = c.text)
+        SegmentedPill(
+            options = listOf(
+                DisplayMode.FULL to stringResource(R.string.alerts_rules_display_full),
+                DisplayMode.TITLE_ONLY to stringResource(R.string.alerts_rules_display_title),
+                DisplayMode.APP_ONLY to stringResource(R.string.alerts_rules_display_app),
+            ),
+            selected = selected,
+            onSelect = onSelect,
+        )
+        val sub = when (selected) {
+            DisplayMode.FULL -> stringResource(R.string.alerts_rules_display_full_sub)
+            DisplayMode.TITLE_ONLY -> stringResource(R.string.alerts_rules_display_title_sub)
+            DisplayMode.APP_ONLY -> stringResource(R.string.alerts_rules_display_app_sub)
+        }
+        Text(sub, style = Omb.text.rowSub, color = c.textSecondary)
+    }
+}
+
+/** Pill-shaped single-select control shared across rule options. */
+@Composable
+internal fun <T> SegmentedPill(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    height: Dp = 44.dp,
+) {
+    val c = Omb.colors
+    Row(Modifier.fillMaxWidth().height(height).clip(CircleShape).background(c.surface).padding(4.dp)) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(if (on) c.primary else c.surface)
+                    .clickable(role = Role.RadioButton) { onSelect(value) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    style = if (on) Omb.text.chip else Omb.text.chip.copy(fontWeight = Omb.text.meta.fontWeight),
+                    color = if (on) c.onPrimary else c.textSecondary,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
@@ -217,26 +350,13 @@ private fun BuzzCard(rule: AppRule, edit: ((AppRule) -> AppRule) -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.alerts_rules_cooldown), style = Omb.text.chip, color = c.text)
             val options = (COOLDOWNS + rule.cooldownSeconds).distinct().sorted()
-            Row(Modifier.fillMaxWidth().height(44.dp).clip(CircleShape).background(c.surface).padding(4.dp)) {
-                options.forEach { seconds ->
-                    val on = seconds == rule.cooldownSeconds
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(CircleShape)
-                            .background(if (on) c.primary else c.surface)
-                            .clickable(role = Role.RadioButton) { edit { it.copy(cooldownSeconds = seconds) } },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            if (seconds == 0) stringResource(R.string.nr_off) else durationLabel(seconds),
-                            style = if (on) Omb.text.chip else Omb.text.chip.copy(fontWeight = Omb.text.meta.fontWeight),
-                            color = if (on) c.onPrimary else c.textSecondary,
-                        )
-                    }
-                }
-            }
+            SegmentedPill(
+                options = options.map { seconds ->
+                    seconds to if (seconds == 0) stringResource(R.string.nr_off) else durationLabel(seconds)
+                },
+                selected = rule.cooldownSeconds,
+                onSelect = { seconds -> edit { it.copy(cooldownSeconds = seconds) } },
+            )
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.alerts_rules_repeat), style = Omb.text.chip, color = c.text)
@@ -285,10 +405,17 @@ private fun StepButton(icon: Int, description: String, onClick: () -> Unit) {
     }
 }
 
-/** Words as removable chips, then a field: a comma or Done turns what's typed into chips. */
+/** Words as removable chips, a scope selector (anywhere/title/message), and a text field. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WordsField(label: String, words: List<String>, onAdd: (List<String>) -> Unit, onRemove: (String) -> Unit) {
+private fun WordsField(
+    label: String,
+    words: List<String>,
+    scope: MatchScope,
+    onScope: (MatchScope) -> Unit,
+    onAdd: (List<String>) -> Unit,
+    onRemove: (String) -> Unit,
+) {
     val c = Omb.colors
     val text = rememberTextFieldState()
     val add by rememberUpdatedState(onAdd)
@@ -312,6 +439,16 @@ private fun WordsField(label: String, words: List<String>, onAdd: (List<String>)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = Omb.text.chip, color = c.text)
+        SegmentedPill(
+            options = listOf(
+                MatchScope.ANY to stringResource(R.string.alerts_rules_scope_any),
+                MatchScope.TITLE to stringResource(R.string.alerts_rules_scope_title),
+                MatchScope.BODY to stringResource(R.string.alerts_rules_scope_body),
+            ),
+            selected = scope,
+            onSelect = onScope,
+            height = 36.dp,
+        )
         FlowRow(
             Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(c.surface).padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
