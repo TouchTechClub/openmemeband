@@ -3,7 +3,7 @@ name: Release
 # Run by hand from the Actions tab on main. Builds the release APK for the current versionName,
 # signed with the release key, and publishes it as the latest release v<versionName>, with the
 # update.json the updater reads. Bump versionName first; a version is released only once. Like
-# nightly and dev builds, the versionCode is +1 above the highest published release.
+# nightly builds, the versionCode is +2 above the highest published release (+1 is left for dev builds).
 #
 # The build job holds the signing keys (the "signing" environment, main only) but can only read the
 # repository; the publish job can write but runs none of the repository's code.

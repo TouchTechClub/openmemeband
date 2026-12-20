@@ -89,7 +89,7 @@ You need JDK 17 and the Android SDK (platform 37.1). Node 22 is only needed for 
 - `bandapp/` holds the apps that run on the band. Build one with `npm ci --ignore-scripts && npx aiot build` in its folder.
 - `docs/protocol/` describes the band's protocol. Update it when you change how a message is read or written.
 
-Debug builds are a separate app (**OMB Dev**, package `club.touchtech.openmemeband.debug`) signed with your machine's debug key, so they install next to a stable or nightly OpenMemeBand without touching it. They have no update channel, so the in-app updater is off. CI builds pull requests the same way. Nightly, dev, and stable builds are release builds signed with the project's key, with `OMB_VERSION_CODE` set to +1 above the highest published release across all channels and the updater turned on by `OMB_UPDATE_CHANNEL`.
+Debug builds are a separate app (**OMB Dev**, package `club.touchtech.openmemeband.debug`) signed with your machine's debug key, so they install next to a stable or nightly OpenMemeBand without touching it. They have no update channel, so the in-app updater is off. CI builds pull requests the same way. Nightly, dev, and stable builds are release builds signed with the project's key, with the updater turned on by `OMB_UPDATE_CHANNEL`. `OMB_VERSION_CODE` is +2 above the highest published release for nightly and stable builds, and +1 for dev builds, so a dev build installs over the last release and the next release installs over it. Dev builds are workflow artifacts of the **Dev build** workflow (kept 30 days), not releases.
 
 ## Pull requests and CI
 

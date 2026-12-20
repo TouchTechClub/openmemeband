@@ -1,17 +1,23 @@
 name: Next version code
 description: >
-  Finds the highest Android versionCode published across all GitHub releases (stable, nightly, and
-  dev pre-releases) and outputs max + 1 so every new release always installs cleanly over any
-  previous build on any channel.
+  Finds the highest Android versionCode published across all GitHub releases (stable and nightly)
+  and outputs the next one. A release takes max + 2 and a dev build max + 1: dev builds are workflow
+  artifacts, not releases, so nothing records their codes, and the gap keeps every dev build above
+  the last release and below the next one. Dev builds made between two releases share a versionCode,
+  which Android installs over each other (only a lower one is refused).
 
 inputs:
   token:
     description: GitHub token used to read releases and release assets.
     required: true
+  kind:
+    description: '"release" (stable or nightly) or "dev".'
+    required: false
+    default: release
 
 outputs:
   code:
-    description: Next versionCode (highest published versionCode + 1).
+    description: Next versionCode.
     value: ${{ steps.next.outputs.code }}
 
 runs:
@@ -24,7 +30,14 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
+        KIND: ${{ inputs.kind }}
       run: |
+        case "$KIND" in
+          release) step=2 ;;
+          dev) step=1 ;;
+          *) echo "::error::kind must be release or dev, not '$KIND'"; exit 1 ;;
+        esac
+
         releases=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100")
 
         missing=$(printf '%s' "$releases" | jq -r '
@@ -54,14 +67,13 @@ runs:
           fi
         done
 
-        if [ "$max_code" -gt 0 ]; then
-          next=$((max_code + 1))
-        else
-          next=$(git rev-list --count HEAD)
-          if [ "${next:-0}" -lt 1 ]; then
-            next=1
-          fi
+        # Dev builds used to be releases; the last one (0.0.24-dev22, 2026-12-20) had 203 and phones
+        # still run it, so nothing may go below it now that those releases are gone.
+        if [ "$max_code" -lt 203 ]; then
+          max_code=203
         fi
 
-        echo "Highest published versionCode: ${max_code}; next: ${next}"
+        next=$((max_code + step))
+
+        echo "Highest published versionCode: ${max_code}; next ${KIND}: ${next}"
         echo "code=${next}" >> "$GITHUB_OUTPUT"
