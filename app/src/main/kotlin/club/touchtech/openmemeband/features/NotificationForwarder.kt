@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService.Ranking
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.Alerts
@@ -104,7 +105,7 @@ class NotificationForwarder(
             return
         }
         val input = extracted.input
-        val hash = input.title.hashCode() * 31 + input.body.hashCode()
+        val hash = extracted.dedupeHash
         val previous = byKey[sbn.key]
         if (previous != null && previous.hash == hash) return // same content re-posted (progress, "updating"…)
 
@@ -112,13 +113,15 @@ class NotificationForwarder(
         val verdict = NotificationRules.decide(rule, s.globalRules, input, moment(pkg))
         if (verdict != Verdict.SEND) {
             held.merge(verdict, 1, Int::plus)
+            LogBook.i("Held notification from $pkg: ${verdict.name.lowercase()}")
             return
         }
 
-        // Reuse the id for an updated notification so the band replaces it rather than stacking.
-        val id = previous?.id ?: nextId.getAndIncrement()
+        // Always send under a fresh id (dismissing any earlier alert for the same key first) so the
+        // band buzzes and wakes reliably on new chat messages without stacking duplicates.
+        val id = nextId.getAndIncrement()
         val appName = appLabel(pkg)
-        val shown = NotificationRules.format(rule, appName, input)
+        val shown = NotificationRules.format(rule, appName, input, hiddenMessage(appName))
         val note = BandNotification(
             id = id,
             packageName = pkg,
@@ -129,7 +132,15 @@ class NotificationForwarder(
             key = sbn.key,
             openOnPhone = n.contentIntent != null,
         )
+        if (previous != null && connection.isReady) {
+            connection.send(
+                Alerts.dismiss(listOf(NotificationRef(previous.id, previous.packageName, previous.sbnKey))),
+                "dismiss ${previous.id} before update",
+                quiet = true,
+            )
+        }
         if (!connection.send(Alerts.notify(note), "notification $id from $pkg (${note.body.length} chars)")) return
+        if (previous != null) byId.remove(previous.id)
         val sent = Sent(id, sbn.key, pkg, hash, n.contentIntent, input, note)
         remember(sent)
         forwarded++
@@ -176,7 +187,7 @@ class NotificationForwarder(
         val verdict = NotificationRules.decide(rule, s.globalRules, sent.input, moment(sent.packageName), checkCooldown = false)
         if (verdict != Verdict.SEND || !connection.isReady) return true // try again next round
         val id = nextId.getAndIncrement()
-        val shown = NotificationRules.format(rule, sent.note.appName, sent.input)
+        val shown = NotificationRules.format(rule, sent.note.appName, sent.input, hiddenMessage(sent.note.appName))
         val note = sent.note.copy(id = id, title = shown.title, body = shown.body)
         connection.send(Alerts.dismiss(listOf(NotificationRef(sent.id, sent.packageName, sent.sbnKey))), "dismiss ${sent.id} before repeat", quiet = true)
         if (!connection.send(Alerts.notify(note), "repeat $round of notification from ${sent.packageName} as $id")) return true
@@ -234,7 +245,8 @@ class NotificationForwarder(
         "Notifications on: ${settings().notificationsOn}, apps allowed: ${settings().allowedApps.size}, skip when screen on: ${settings().skipWhenScreenOn}",
         "Forwarded since start: $forwarded, repeats: $repeated, last: ${lastForwardAt ?: "-"}, live on band: ${byKey.size}",
         "Held back: ${if (held.isEmpty()) "none" else held.entries.joinToString { "${it.key.name.lowercase()} ${it.value}" }}; " +
-            "quiet hours: ${settings().quietHours.enabled}, follow DND: ${settings().followPhoneDnd}, skip silent: ${settings().skipSilentNotifications}, apps with rules: ${settings().appRules.size}; " +
+            "quiet hours: ${settings().quietHours.enabled}, follow DND: ${settings().followPhoneDnd}, skip silent: ${settings().skipSilentNotifications}, " +
+            "default rule: ${!settings().defaultAppRule.isDefault}, apps with rules: ${settings().appRules.size}; " +
             "own replies not forwarded: $ownSkipped",
     )
 
@@ -250,7 +262,7 @@ class NotificationForwarder(
     }
 
     /** [fromMe]: the newest message in the chat is the user's own (a reply), not news. */
-    private data class Extracted(val input: NotificationInput, val fromMe: Boolean = false)
+    private data class Extracted(val input: NotificationInput, val dedupeHash: Int, val fromMe: Boolean = false)
 
     private fun extract(n: Notification, ranking: Ranking?): Extracted? {
         val extras = n.extras
@@ -272,37 +284,36 @@ class NotificationForwarder(
             // A group: the chat's name as the title and who wrote in front of the text. Some apps
             // name the chat without flagging it as a group, so a name that isn't the sender counts too.
             val group = isGroupExtra || (conversation != null && sender != null && (messaging.isGroupConversation || conversation != sender))
+            // Include message count + timestamp so consecutive identical messages ("Hi", "Hi") aren't deduped.
+            val msgCount = messaging.messages.size
+            val msgTime = last.timestamp
             return if (group) {
                 val title = conversation ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
                 val body = if (!sender.isNullOrBlank()) "$sender: $text" else text
-                Extracted(
-                    NotificationInput(
-                        title = title,
-                        body = body,
-                        messageText = text,
-                        sender = sender,
-                        channelId = channelId,
-                        parentChannelId = parentChannelId,
-                        isGroup = true,
-                        isSilent = isSilent,
-                    ),
-                    fromMe,
+                val input = NotificationInput(
+                    title = title,
+                    body = body,
+                    messageText = text,
+                    sender = sender,
+                    channelId = channelId,
+                    parentChannelId = parentChannelId,
+                    isGroup = true,
+                    isSilent = isSilent,
                 )
+                Extracted(input, dedupeHash(title, body, msgCount, msgTime), fromMe)
             } else {
                 val title = sender ?: conversation ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
-                Extracted(
-                    NotificationInput(
-                        title = title,
-                        body = text,
-                        messageText = text,
-                        sender = sender,
-                        channelId = channelId,
-                        parentChannelId = parentChannelId,
-                        isGroup = false,
-                        isSilent = isSilent,
-                    ),
-                    fromMe,
+                val input = NotificationInput(
+                    title = title,
+                    body = text,
+                    messageText = text,
+                    sender = sender,
+                    channelId = channelId,
+                    parentChannelId = parentChannelId,
+                    isGroup = false,
+                    isSilent = isSilent,
                 )
+                Extracted(input, dedupeHash(title, text, msgCount, msgTime), fromMe)
             }
         }
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
@@ -311,19 +322,28 @@ class NotificationForwarder(
             ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.lastOrNull()?.toString()
             ?: ""
         if (title.isBlank() && body.isBlank()) return null
-        return Extracted(
-            NotificationInput(
-                title = title,
-                body = body,
-                messageText = body,
-                sender = null,
-                channelId = channelId,
-                parentChannelId = parentChannelId,
-                isGroup = isGroupExtra,
-                isSilent = isSilent,
-            ),
+        val input = NotificationInput(
+            title = title,
+            body = body,
+            messageText = body,
+            sender = null,
+            channelId = channelId,
+            parentChannelId = parentChannelId,
+            isGroup = isGroupExtra,
+            isSilent = isSilent,
         )
+        return Extracted(input, dedupeHash(title, body, 0, n.`when`))
     }
+
+    private fun dedupeHash(title: String, body: String, count: Int, timestamp: Long): Int {
+        var h = title.hashCode()
+        h = 31 * h + body.hashCode()
+        h = 31 * h + count
+        h = 31 * h + timestamp.hashCode()
+        return h
+    }
+
+    private fun hiddenMessage(appName: String): String = context.getString(R.string.alerts_rules_hidden_body, appName)
 
     private fun appLabel(pkg: String): String = runCatching {
         val pm = context.packageManager

@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +48,7 @@ import club.touchtech.openmemeband.features.ChannelCatalog
 import club.touchtech.openmemeband.features.ChannelInfo
 import club.touchtech.openmemeband.protocol.rules.FilterMode
 import club.touchtech.openmemeband.ui.components.Footnote
+import club.touchtech.openmemeband.ui.components.OmbLoader
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.RowGroup
@@ -133,7 +133,7 @@ fun AppChannelsScreen(packageName: String) {
             if (loaded == null) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(top = 24.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = c.primary)
+                        OmbLoader(color = c.primary)
                     }
                 }
             } else {

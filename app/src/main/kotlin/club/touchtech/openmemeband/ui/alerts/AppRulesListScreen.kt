@@ -20,14 +20,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.ui.components.Footnote
+import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
+import club.touchtech.openmemeband.ui.theme.Omb
 
-/** Searchable list of allowed apps and any with custom rules; tapping one opens its rule editor. */
+/** Default ruleset for all apps, plus per-app overrides; tapping any row opens its rule editor. */
 @Composable
 fun AppRulesListScreen(viewModel: FeaturesViewModel = viewModel()) {
     val s by viewModel.settings.collectAsStateWithLifecycle()
@@ -43,13 +45,26 @@ fun AppRulesListScreen(viewModel: FeaturesViewModel = viewModel()) {
         .filter { pkg ->
             query.isBlank() || labels[pkg].orEmpty().contains(needle, ignoreCase = true) || pkg.contains(needle, ignoreCase = true)
         }
-    val (custom, defaults) = shown.partition { !s.ruleFor(it).isDefault }
+    val (custom, defaults) = shown.partition { s.hasCustomRule(it) }
 
-    PushedScreen(stringResource(R.string.alerts_app_rules), onBack = { navigator.back() }) {
+    PushedScreen(stringResource(R.string.alerts_rules_row_title), onBack = { navigator.back() }) {
+        item {
+            SectionBlock(stringResource(R.string.alerts_rules_list_default_section)) {
+                row {
+                    ListRow(
+                        title = stringResource(R.string.alerts_rules_default_row),
+                        subtitle = ruleSummary(s.defaultAppRule),
+                        onClick = { navigator.push(Route.DefaultAppRules) },
+                        leading = { IconTile(R.drawable.ic_tune, container = Omb.colors.sunContainer, content = Omb.colors.onSunContainer) },
+                        trailing = { Chevron() },
+                    )
+                }
+            }
+        }
         if (rulePackages.isEmpty()) {
             item {
                 Column(
-                    Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -71,9 +86,16 @@ fun AppRulesListScreen(viewModel: FeaturesViewModel = viewModel()) {
                     SectionBlock(stringResource(title)) {
                         pkgs.forEach { pkg ->
                             row {
+                                val subtitle = if (s.hasCustomRule(pkg)) {
+                                    ruleSummary(s.ruleFor(pkg))
+                                } else if (!s.defaultAppRule.isDefault) {
+                                    stringResource(R.string.alerts_rules_using_default_short)
+                                } else {
+                                    stringResource(R.string.nr_no_rules)
+                                }
                                 ListRow(
                                     title = labels[pkg] ?: pkg,
-                                    subtitle = ruleSummary(s.ruleFor(pkg)),
+                                    subtitle = subtitle,
                                     onClick = { navigator.push(Route.AppRules(pkg)) },
                                     leading = { AppIcon(pkg, 36.dp, CircleShape) },
                                     trailing = { Chevron() },

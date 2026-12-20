@@ -21,7 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.ui.components.OmbLoader
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.theme.Omb
 
@@ -178,7 +178,7 @@ internal fun StatusPill(tone: PillTone, label: String, mark: PillMark = PillMark
         when (mark) {
             PillMark.DOT -> Box(Modifier.size(8.dp).clip(CircleShape).background(content))
             PillMark.DIAMOND -> Box(Modifier.size(8.dp).rotate(45f).clip(RoundedCornerShape(1.5.dp)).background(content))
-            PillMark.SPINNER -> CircularProgressIndicator(Modifier.size(12.dp), color = content, strokeWidth = 2.dp, trackColor = Color.Transparent)
+            PillMark.SPINNER -> OmbLoader(size = 16.dp, color = content)
         }
         Text(label, style = Omb.text.meta.copy(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold), color = content, maxLines = 1)
     }

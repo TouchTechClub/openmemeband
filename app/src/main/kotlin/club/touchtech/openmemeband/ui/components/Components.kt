@@ -31,8 +31,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -405,12 +406,19 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
 /** What the indicator disc of a banner or state row shows. */
 enum class Indicator { SPINNER, DOT, DIAMOND, COUNTDOWN, DASHED }
 
+/** Material 3 Expressive morphing loader used consistently across the app. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun OmbLoader(modifier: Modifier = Modifier, size: Dp = 48.dp, color: Color = Omb.colors.primary) {
+    LoadingIndicator(modifier.size(size), color = color)
+}
+
 /** The 44 dp (banner) / 40 dp (state row) disc with its mark. */
 @Composable
 fun IndicatorDisc(kind: Indicator, mark: Color, disc: Color, size: Dp = 44.dp, count: String? = null) {
     Box(Modifier.size(size).clip(CircleShape).background(disc), contentAlignment = Alignment.Center) {
         when (kind) {
-            Indicator.SPINNER -> CircularProgressIndicator(Modifier.size(size / 2), color = mark, strokeWidth = 3.dp, trackColor = Color.Transparent)
+            Indicator.SPINNER -> OmbLoader(size = size * 0.65f, color = mark)
             Indicator.DOT -> Box(Modifier.size(14.dp).clip(CircleShape).background(mark))
             Indicator.DIAMOND -> Box(Modifier.size(14.dp).rotate(45f).clip(RoundedCornerShape(3.dp)).background(mark))
             Indicator.COUNTDOWN -> {

@@ -70,6 +70,7 @@ import club.touchtech.openmemeband.ui.alerts.AppRulesListScreen
 import club.touchtech.openmemeband.ui.alerts.AppRulesScreen
 import club.touchtech.openmemeband.ui.alerts.FavouriteContactsScreen
 import club.touchtech.openmemeband.ui.alerts.QuickRepliesScreen
+import club.touchtech.openmemeband.ui.alerts.WhenToBuzzScreen
 import club.touchtech.openmemeband.ui.band.AlarmsScreen
 import club.touchtech.openmemeband.ui.band.AllFacesScreen
 import club.touchtech.openmemeband.ui.band.BandTab
@@ -406,8 +407,10 @@ private fun RouteScreen(route: Route) {
         Route.WeatherMusic -> WeatherMusicScreen()
         Route.Cycle -> CycleScreen()
         Route.Alerts -> AlertsScreen()
+        Route.NotificationBehavior -> WhenToBuzzScreen()
         Route.AppPicker -> AppPickerScreen()
         Route.AppRulesList -> AppRulesListScreen()
+        Route.DefaultAppRules -> AppRulesScreen(packageName = null)
         is Route.AppRules -> AppRulesScreen(route.packageName)
         is Route.AppChannels -> AppChannelsScreen(route.packageName)
         Route.QuickReplies -> QuickRepliesScreen()

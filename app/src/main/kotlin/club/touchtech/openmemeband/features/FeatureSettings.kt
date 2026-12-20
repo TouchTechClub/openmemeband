@@ -67,7 +67,9 @@ data class FeatureState(
     val followPhoneDnd: Boolean = false,
     /** Hold notifications Android marks as silent (low/min importance or ambient). */
     val skipSilentNotifications: Boolean = false,
-    /** Per-app rules by package; an app without one has the defaults. */
+    /** Rules that apply to every app without its own override. */
+    val defaultAppRule: AppRule = AppRule(),
+    /** Per-app overrides by package; an app without one inherits [defaultAppRule]. */
     val appRules: Map<String, AppRule> = emptyMap(),
     /** App theme: follow the system, or always light / dark. */
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -78,7 +80,9 @@ data class FeatureState(
     /** Steps, calories, standing and moving goals also go to the band (inside the saved profile). */
     val sendGoalsToBand: Boolean = true,
 ) {
-    fun ruleFor(packageName: String): AppRule = appRules[packageName] ?: AppRule()
+    fun ruleFor(packageName: String): AppRule = appRules[packageName] ?: defaultAppRule
+
+    fun hasCustomRule(packageName: String): Boolean = packageName in appRules
 
     val globalRules: GlobalRules get() = GlobalRules(quietHours, followPhoneDnd, skipWhenScreenOn, skipSilentNotifications)
 
@@ -135,7 +139,9 @@ class FeatureSettings(private val context: Context) {
             p[QUIET_END] = new.quietHours.endMinute
             p[FOLLOW_DND] = new.followPhoneDnd
             p[SKIP_SILENT] = new.skipSilentNotifications
-            p[APP_RULES] = NotificationRules.encode(new.appRules)
+            val encodedDefault = NotificationRules.encodeRule(new.defaultAppRule)
+            if (encodedDefault.isNotEmpty()) p[DEFAULT_APP_RULE] = encodedDefault else p.remove(DEFAULT_APP_RULE)
+            p[APP_RULES] = NotificationRules.encode(new.appRules, new.defaultAppRule)
             p[THEME_MODE] = new.themeMode.name
             p[DAILY_GOALS] = DailyGoal.encode(new.dailyGoals)
             p[DISTANCE_GOAL_UNIT] = new.distanceGoalUnit.name
@@ -170,6 +176,7 @@ class FeatureSettings(private val context: Context) {
         quietHours = QuietHours(p[QUIET_ON] == true, p[QUIET_START] ?: 22 * 60, p[QUIET_END] ?: 7 * 60),
         followPhoneDnd = p[FOLLOW_DND] == true,
         skipSilentNotifications = p[SKIP_SILENT] == true,
+        defaultAppRule = NotificationRules.decodeRule(p[DEFAULT_APP_RULE]),
         appRules = NotificationRules.decode(p[APP_RULES]),
         themeMode = p[THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
         dailyGoals = p[DAILY_GOALS]?.let(DailyGoal::decode) ?: DailyGoal.DEFAULTS,
@@ -234,6 +241,7 @@ class FeatureSettings(private val context: Context) {
         val QUIET_END = intPreferencesKey("quiet_end")
         val FOLLOW_DND = booleanPreferencesKey("follow_dnd")
         val SKIP_SILENT = booleanPreferencesKey("skip_silent")
+        val DEFAULT_APP_RULE = stringPreferencesKey("default_app_rule")
         val APP_RULES = stringPreferencesKey("app_rules")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DAILY_GOALS = stringPreferencesKey("daily_goals")

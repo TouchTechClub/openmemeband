@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +54,7 @@ import club.touchtech.openmemeband.ui.components.BandFace
 import club.touchtech.openmemeband.ui.components.DeviceGlyph
 import club.touchtech.openmemeband.ui.components.DeviceTierStrip
 import club.touchtech.openmemeband.ui.components.OmbDialog
+import club.touchtech.openmemeband.ui.components.OmbLoader
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
@@ -181,7 +181,7 @@ internal fun SetupBandScreen(state: SetupUiState, flow: SetupFlow, onBack: () ->
                 { runCatching { bluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) } },
             )
             state.picker == null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(Modifier.size(28.dp), color = Omb.colors.primary, strokeWidth = 3.dp)
+                OmbLoader(size = 40.dp, color = Omb.colors.primary)
             }
             else -> {
                 // Anything the registry can place (a known device, or a name that looks Xiaomi) is a
@@ -480,7 +480,7 @@ private fun ImportStatusLine(status: ImportStatus) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         ) {
-            CircularProgressIndicator(Modifier.size(18.dp), color = c.primary, strokeWidth = 2.5.dp)
+            OmbLoader(size = 24.dp, color = c.primary)
             Text(stringResource(R.string.import_working), style = Omb.text.rowSub, color = c.textSecondary)
         }
         ImportStatus.NothingFound -> ImportProblem(stringResource(R.string.import_nothing))

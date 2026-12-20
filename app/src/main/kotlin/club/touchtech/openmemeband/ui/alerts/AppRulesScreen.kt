@@ -36,6 +36,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -65,6 +66,7 @@ import club.touchtech.openmemeband.protocol.rules.DisplayMode
 import club.touchtech.openmemeband.protocol.rules.FilterMode
 import club.touchtech.openmemeband.protocol.rules.MatchScope
 import club.touchtech.openmemeband.protocol.rules.NotificationRules
+import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
@@ -75,10 +77,19 @@ import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 
-/** Changes one app's rule from the latest saved state; default rules are dropped from storage. */
+/** Changes one app's rule from the latest saved state; entries matching the default ruleset are dropped. */
 internal fun FeaturesViewModel.editRule(packageName: String, change: (AppRule) -> AppRule) = update { s ->
     val r = change(s.ruleFor(packageName))
-    s.copy(appRules = if (r.isDefault) s.appRules - packageName else s.appRules + (packageName to r))
+    s.copy(appRules = if (r == s.defaultAppRule) s.appRules - packageName else s.appRules + (packageName to r))
+}
+
+/** Changes the default ruleset shared by every app without a custom override. */
+internal fun FeaturesViewModel.editDefaultRule(change: (AppRule) -> AppRule) = update { s ->
+    val next = change(s.defaultAppRule)
+    s.copy(
+        defaultAppRule = next,
+        appRules = s.appRules.filterValues { it != next },
+    )
 }
 
 /** "Direct messages only · 2 channels muted · title only", or "No rules". */
@@ -139,23 +150,46 @@ private val EVERY_MINUTES = listOf(1, 2, 3, 5, 10, 15, 20, 30, 60)
 private const val MAX_REPEATS = 10
 private const val DEFAULT_EVERY = 5
 
-/** One app's notification rules: channels, chats, words, display, priority, cooldown and repeats. */
+/**
+ * Notification rules editor. When [packageName] is null, edits the default ruleset for all apps;
+ * otherwise edits that app's override.
+ */
 @Composable
-fun AppRulesScreen(packageName: String) {
+fun AppRulesScreen(packageName: String?) {
     val viewModel: FeaturesViewModel = viewModel()
     val s by viewModel.settings.collectAsStateWithLifecycle()
     val navigator = nav
     val context = LocalContext.current
-    val label = remember(packageName) { context.appLabel(packageName) }
-    val rule = s.ruleFor(packageName)
+    val isDefaultEditor = packageName == null
+    val label = remember(packageName) { packageName?.let { context.appLabel(it) } }
+    val rule = if (packageName == null) s.defaultAppRule else s.ruleFor(packageName)
+    val hasOverride = packageName != null && s.hasCustomRule(packageName)
     val c = Omb.colors
-    fun edit(change: (AppRule) -> AppRule) = viewModel.editRule(packageName, change)
+    var resetTick by rememberSaveable(packageName) { mutableIntStateOf(0) }
+
+    fun edit(change: (AppRule) -> AppRule) {
+        if (packageName == null) viewModel.editDefaultRule(change) else viewModel.editRule(packageName, change)
+    }
+
+    val summaryText = when {
+        isDefaultEditor && rule.isDefault -> stringResource(R.string.alerts_rules_default_none)
+        isDefaultEditor -> ruleSummary(rule)
+        !hasOverride && !s.defaultAppRule.isDefault -> stringResource(R.string.alerts_rules_using_default, ruleSummary(rule))
+        rule.isDefault -> stringResource(R.string.alerts_rules_none)
+        else -> ruleSummary(rule)
+    }
 
     Column(Modifier.screenSurface(c.surface)) {
         AlertsTopBar(
-            title = stringResource(R.string.alerts_rules_title, label),
+            title = if (label == null) stringResource(R.string.alerts_rules_default_title) else stringResource(R.string.alerts_rules_title, label),
             onBack = { navigator.back() },
-            icon = { AppIcon(packageName, 32.dp, RoundedCornerShape(10.dp)) },
+            icon = {
+                if (packageName != null) {
+                    AppIcon(packageName, 32.dp, RoundedCornerShape(10.dp))
+                } else {
+                    IconTile(R.drawable.ic_tune, size = 32.dp, container = c.sunContainer, content = c.onSunContainer)
+                }
+            },
         )
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -173,7 +207,7 @@ fun AppRulesScreen(packageName: String) {
                         color = c.onPrimary,
                     )
                     Text(
-                        if (rule.isDefault) stringResource(R.string.alerts_rules_none) else ruleSummary(rule),
+                        summaryText,
                         style = Omb.text.cardTitle.copy(fontSize = 17.sp, lineHeight = 23.sp),
                         color = c.onPrimary,
                     )
@@ -181,12 +215,14 @@ fun AppRulesScreen(packageName: String) {
             }
             item {
                 RowGroup {
-                    row {
-                        NavRow(
-                            title = stringResource(R.string.alerts_rules_channels),
-                            subtitle = channelsSummary(rule),
-                            icon = R.drawable.ic_notifications,
-                        ) { navigator.push(Route.AppChannels(packageName)) }
+                    if (packageName != null) {
+                        row {
+                            NavRow(
+                                title = stringResource(R.string.alerts_rules_channels),
+                                subtitle = channelsSummary(rule),
+                                icon = R.drawable.ic_notifications,
+                            ) { navigator.push(Route.AppChannels(packageName)) }
+                        }
                     }
                     row {
                         ChatTypeRow(rule.chatType) { next -> edit { it.copy(chatType = next) } }
@@ -202,16 +238,18 @@ fun AppRulesScreen(packageName: String) {
                         label = stringResource(R.string.alerts_rules_only),
                         words = rule.onlyIf,
                         scope = rule.onlyIfScope,
+                        resetTick = resetTick,
                         onScope = { scope -> edit { it.copy(onlyIfScope = scope) } },
-                        onAdd = { add -> edit { it.copy(onlyIf = (it.onlyIf + add).distinct()) } },
+                        onAdd = { add, scope -> edit { it.copy(onlyIf = (it.onlyIf + add).distinct(), onlyIfScope = scope) } },
                         onRemove = { w -> edit { it.copy(onlyIf = it.onlyIf - w) } },
                     )
                     WordsField(
                         label = stringResource(R.string.alerts_rules_never),
                         words = rule.neverIf,
                         scope = rule.neverIfScope,
+                        resetTick = resetTick,
                         onScope = { scope -> edit { it.copy(neverIfScope = scope) } },
-                        onAdd = { add -> edit { it.copy(neverIf = (it.neverIf + add).distinct()) } },
+                        onAdd = { add, scope -> edit { it.copy(neverIf = (it.neverIf + add).distinct(), neverIfScope = scope) } },
                         onRemove = { w -> edit { it.copy(neverIf = it.neverIf - w) } },
                     )
                 }
@@ -231,11 +269,23 @@ fun AppRulesScreen(packageName: String) {
                 }
             }
             item { BuzzCard(rule, ::edit) }
-            if (!rule.isDefault) {
+            if ((isDefaultEditor && !rule.isDefault) || hasOverride) {
                 item {
+                    val resetLabel = if (!isDefaultEditor && !s.defaultAppRule.isDefault) {
+                        stringResource(R.string.alerts_rules_reset_default)
+                    } else {
+                        stringResource(R.string.alerts_rules_clear)
+                    }
                     PillButton(
-                        stringResource(R.string.alerts_rules_clear),
-                        onClick = { edit { AppRule() } },
+                        resetLabel,
+                        onClick = {
+                            resetTick++
+                            if (packageName == null) {
+                                viewModel.editDefaultRule { AppRule() }
+                            } else {
+                                viewModel.update { it.copy(appRules = it.appRules - packageName) }
+                            }
+                        },
                         modifier = Modifier.heightIn(min = 44.dp),
                         style = PillStyle.TEXT,
                         content = c.onRoseContainer,
@@ -412,16 +462,23 @@ private fun WordsField(
     label: String,
     words: List<String>,
     scope: MatchScope,
+    resetTick: Int,
     onScope: (MatchScope) -> Unit,
-    onAdd: (List<String>) -> Unit,
+    onAdd: (List<String>, MatchScope) -> Unit,
     onRemove: (String) -> Unit,
 ) {
     val c = Omb.colors
     val text = rememberTextFieldState()
+    var selectedScope by rememberSaveable(label, resetTick) { mutableStateOf(scope) }
+    // Keep in sync when saved words already carry a scope, without snapping back while the field is empty.
+    LaunchedEffect(scope, words.isNotEmpty()) {
+        if (words.isNotEmpty()) selectedScope = scope
+    }
     val add by rememberUpdatedState(onAdd)
+    val latestScope by rememberUpdatedState(selectedScope)
     fun commit(raw: String) {
         val found = NotificationRules.words(raw)
-        if (found.isNotEmpty()) add(found)
+        if (found.isNotEmpty()) add(found, latestScope)
     }
 
     /** Turns what's typed into chips and empties the field. */
@@ -445,8 +502,11 @@ private fun WordsField(
                 MatchScope.TITLE to stringResource(R.string.alerts_rules_scope_title),
                 MatchScope.BODY to stringResource(R.string.alerts_rules_scope_body),
             ),
-            selected = scope,
-            onSelect = onScope,
+            selected = selectedScope,
+            onSelect = { next ->
+                selectedScope = next
+                if (words.isNotEmpty()) onScope(next)
+            },
             height = 36.dp,
         )
         FlowRow(

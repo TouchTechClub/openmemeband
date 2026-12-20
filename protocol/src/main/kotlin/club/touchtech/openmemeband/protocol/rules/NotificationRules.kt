@@ -167,10 +167,15 @@ public object NotificationRules {
     }
 
     /** Formats the title and body shown on the band according to [AppRule.displayMode]. */
-    public fun format(rule: AppRule, appName: String, input: NotificationInput): FormattedNotification = when (rule.displayMode) {
+    public fun format(
+        rule: AppRule,
+        appName: String,
+        input: NotificationInput,
+        hiddenMessage: String = "You have a notification from $appName",
+    ): FormattedNotification = when (rule.displayMode) {
         DisplayMode.FULL -> FormattedNotification(input.title, input.body)
-        DisplayMode.TITLE_ONLY -> FormattedNotification(input.title, "")
-        DisplayMode.APP_ONLY -> FormattedNotification(appName, "")
+        DisplayMode.TITLE_ONLY -> FormattedNotification(input.title, hiddenMessage)
+        DisplayMode.APP_ONLY -> FormattedNotification(appName, hiddenMessage)
     }
 
     private fun scopedText(input: NotificationInput, scope: MatchScope): String = when (scope) {
@@ -182,36 +187,24 @@ public object NotificationRules {
     /** Words typed as a comma- or line-separated list. */
     public fun words(text: String): List<String> = text.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
-    /** Rules by package as JSON, for storage. Apps with default rules are left out. */
-    public fun encode(rules: Map<String, AppRule>): String = buildString {
+    /** One rule as JSON, for the default ruleset. Returns `""` when default. */
+    public fun encodeRule(rule: AppRule): String = if (rule.isDefault) "" else buildString { appendRule(rule) }
+
+    public fun decodeRule(text: String?): AppRule {
+        val m = text?.takeIf { it.isNotBlank() }?.let { Json.obj(it) } ?: return AppRule()
+        return parseRule(m)
+    }
+
+    /**
+     * Rules by package as JSON, for storage. Entries matching [defaultRule] are left out (so an
+     * explicit "no rules" override is kept whenever [defaultRule] itself has rules).
+     */
+    public fun encode(rules: Map<String, AppRule>, defaultRule: AppRule = AppRule()): String = buildString {
         append('{')
-        rules.filterValues { !it.isDefault }.entries.sortedBy { it.key }.forEachIndexed { i, (pkg, r) ->
+        rules.filterValues { it != defaultRule }.entries.sortedBy { it.key }.forEachIndexed { i, (pkg, r) ->
             if (i > 0) append(',')
-            append(quote(pkg)).append(":{")
-            append("\"onlyIf\":").append(r.onlyIf.joinToString(",", "[", "]", transform = ::quote))
-            if (r.onlyIf.isNotEmpty() && r.onlyIfScope != MatchScope.ANY) {
-                append(",\"onlyIfScope\":").append(quote(r.onlyIfScope.name))
-            }
-            append(",\"neverIf\":").append(r.neverIf.joinToString(",", "[", "]", transform = ::quote))
-            if (r.neverIf.isNotEmpty() && r.neverIfScope != MatchScope.ANY) {
-                append(",\"neverIfScope\":").append(quote(r.neverIfScope.name))
-            }
-            append(",\"titleOnly\":").append(r.displayMode == DisplayMode.TITLE_ONLY)
-            if (r.displayMode != DisplayMode.FULL) {
-                append(",\"displayMode\":").append(quote(r.displayMode.name))
-            }
-            if (r.channelIds.isNotEmpty()) {
-                append(",\"channelMode\":").append(quote(r.channelMode.name))
-                append(",\"channelIds\":").append(r.channelIds.sorted().joinToString(",", "[", "]", transform = ::quote))
-            }
-            if (r.chatType != ChatTypeFilter.ALL) {
-                append(",\"chatType\":").append(quote(r.chatType.name))
-            }
-            append(",\"priority\":").append(r.priority)
-            append(",\"cooldown\":").append(r.cooldownSeconds)
-            append(",\"repeatEvery\":").append(r.repeatEveryMinutes)
-            append(",\"repeatTimes\":").append(r.repeatTimes)
-            append('}')
+            append(quote(pkg)).append(':')
+            appendRule(r)
         }
         append('}')
     }
@@ -221,26 +214,58 @@ public object NotificationRules {
         return root.mapNotNull { (pkg, value) ->
             @Suppress("UNCHECKED_CAST")
             val m = value as? Map<String, Any?> ?: return@mapNotNull null
-            val channelIds = (m["channelIds"] as? List<*>).orEmpty().filterIsInstance<String>().toSet()
-            val onlyIf = (m["onlyIf"] as? List<*>).orEmpty().filterIsInstance<String>()
-            val neverIf = (m["neverIf"] as? List<*>).orEmpty().filterIsInstance<String>()
-            val displayMode = enumOrNull<DisplayMode>(m["displayMode"])
-                ?: if (m["titleOnly"] == true) DisplayMode.TITLE_ONLY else DisplayMode.FULL
-            pkg to AppRule(
-                channelMode = if (channelIds.isEmpty()) FilterMode.EXCLUDE else enumOrNull<FilterMode>(m["channelMode"]) ?: FilterMode.EXCLUDE,
-                channelIds = channelIds,
-                chatType = enumOrNull<ChatTypeFilter>(m["chatType"]) ?: ChatTypeFilter.ALL,
-                onlyIf = onlyIf,
-                onlyIfScope = if (onlyIf.isEmpty()) MatchScope.ANY else enumOrNull<MatchScope>(m["onlyIfScope"]) ?: MatchScope.ANY,
-                neverIf = neverIf,
-                neverIfScope = if (neverIf.isEmpty()) MatchScope.ANY else enumOrNull<MatchScope>(m["neverIfScope"]) ?: MatchScope.ANY,
-                displayMode = displayMode,
-                priority = m["priority"] == true,
-                cooldownSeconds = (m["cooldown"] as? Number)?.toInt()?.coerceIn(0, 3600) ?: 0,
-                repeatEveryMinutes = (m["repeatEvery"] as? Number)?.toInt()?.coerceIn(0, 120) ?: 0,
-                repeatTimes = (m["repeatTimes"] as? Number)?.toInt()?.coerceIn(0, 10) ?: 0,
-            )
+            pkg to parseRule(m)
         }.toMap()
+    }
+
+    private fun StringBuilder.appendRule(r: AppRule) {
+        append('{')
+        append("\"onlyIf\":").append(r.onlyIf.joinToString(",", "[", "]", transform = ::quote))
+        if (r.onlyIf.isNotEmpty() && r.onlyIfScope != MatchScope.ANY) {
+            append(",\"onlyIfScope\":").append(quote(r.onlyIfScope.name))
+        }
+        append(",\"neverIf\":").append(r.neverIf.joinToString(",", "[", "]", transform = ::quote))
+        if (r.neverIf.isNotEmpty() && r.neverIfScope != MatchScope.ANY) {
+            append(",\"neverIfScope\":").append(quote(r.neverIfScope.name))
+        }
+        append(",\"titleOnly\":").append(r.displayMode == DisplayMode.TITLE_ONLY)
+        if (r.displayMode != DisplayMode.FULL) {
+            append(",\"displayMode\":").append(quote(r.displayMode.name))
+        }
+        if (r.channelIds.isNotEmpty()) {
+            append(",\"channelMode\":").append(quote(r.channelMode.name))
+            append(",\"channelIds\":").append(r.channelIds.sorted().joinToString(",", "[", "]", transform = ::quote))
+        }
+        if (r.chatType != ChatTypeFilter.ALL) {
+            append(",\"chatType\":").append(quote(r.chatType.name))
+        }
+        append(",\"priority\":").append(r.priority)
+        append(",\"cooldown\":").append(r.cooldownSeconds)
+        append(",\"repeatEvery\":").append(r.repeatEveryMinutes)
+        append(",\"repeatTimes\":").append(r.repeatTimes)
+        append('}')
+    }
+
+    private fun parseRule(m: Map<String, Any?>): AppRule {
+        val channelIds = (m["channelIds"] as? List<*>).orEmpty().filterIsInstance<String>().toSet()
+        val onlyIf = (m["onlyIf"] as? List<*>).orEmpty().filterIsInstance<String>()
+        val neverIf = (m["neverIf"] as? List<*>).orEmpty().filterIsInstance<String>()
+        val displayMode = enumOrNull<DisplayMode>(m["displayMode"])
+            ?: if (m["titleOnly"] == true) DisplayMode.TITLE_ONLY else DisplayMode.FULL
+        return AppRule(
+            channelMode = if (channelIds.isEmpty()) FilterMode.EXCLUDE else enumOrNull<FilterMode>(m["channelMode"]) ?: FilterMode.EXCLUDE,
+            channelIds = channelIds,
+            chatType = enumOrNull<ChatTypeFilter>(m["chatType"]) ?: ChatTypeFilter.ALL,
+            onlyIf = onlyIf,
+            onlyIfScope = if (onlyIf.isEmpty()) MatchScope.ANY else enumOrNull<MatchScope>(m["onlyIfScope"]) ?: MatchScope.ANY,
+            neverIf = neverIf,
+            neverIfScope = if (neverIf.isEmpty()) MatchScope.ANY else enumOrNull<MatchScope>(m["neverIfScope"]) ?: MatchScope.ANY,
+            displayMode = displayMode,
+            priority = m["priority"] == true,
+            cooldownSeconds = (m["cooldown"] as? Number)?.toInt()?.coerceIn(0, 3600) ?: 0,
+            repeatEveryMinutes = (m["repeatEvery"] as? Number)?.toInt()?.coerceIn(0, 120) ?: 0,
+            repeatTimes = (m["repeatTimes"] as? Number)?.toInt()?.coerceIn(0, 10) ?: 0,
+        )
     }
 
     private inline fun <reified E : Enum<E>> enumOrNull(raw: Any?): E? =

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +60,7 @@ import club.touchtech.openmemeband.ui.alerts.rememberPermissionFlow
 import club.touchtech.openmemeband.ui.alerts.rememberResumeTick
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.ListRow
+import club.touchtech.openmemeband.ui.components.OmbLoader
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PermissionSpec
@@ -519,7 +519,7 @@ private fun PlaceSheet(
         }
         when (locate) {
             Locate.LOCATING -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                CircularProgressIndicator(Modifier.size(18.dp), color = c.primary, strokeWidth = 2.dp)
+                OmbLoader(size = 24.dp, color = c.primary)
                 Text(stringResource(R.string.bandsettings_place_locating), style = Omb.text.rowSub, color = c.textSecondary)
             }
             Locate.NO_FIX -> Text(stringResource(R.string.bandsettings_place_no_fix), style = Omb.text.rowSub, color = c.error)
@@ -546,7 +546,7 @@ private fun PlaceSheet(
         }
         when (val r = search) {
             PlaceSearch.Idle -> Unit
-            PlaceSearch.Searching -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = c.primary) }
+            PlaceSearch.Searching -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { OmbLoader(color = c.primary) }
             is PlaceSearch.Error -> Text(stringResource(R.string.feat_weather_search_failed, r.message), style = Omb.text.rowSub, color = c.error)
             is PlaceSearch.Results -> if (r.places.isEmpty()) {
                 Text(stringResource(R.string.feat_weather_no_results), style = Omb.text.rowSub, color = c.textSecondary)

@@ -141,8 +141,18 @@ class NotificationRulesTest {
     fun `display mode formats full, title only and app only`() {
         val input = NotificationInput("Mom", "Dinner at 7")
         assertEquals(FormattedNotification("Mom", "Dinner at 7"), NotificationRules.format(AppRule(displayMode = DisplayMode.FULL), "WhatsApp", input))
-        assertEquals(FormattedNotification("Mom", ""), NotificationRules.format(AppRule(displayMode = DisplayMode.TITLE_ONLY), "WhatsApp", input))
-        assertEquals(FormattedNotification("WhatsApp", ""), NotificationRules.format(AppRule(displayMode = DisplayMode.APP_ONLY), "WhatsApp", input))
+        assertEquals(
+            FormattedNotification("Mom", "You have a notification from WhatsApp"),
+            NotificationRules.format(AppRule(displayMode = DisplayMode.TITLE_ONLY), "WhatsApp", input),
+        )
+        assertEquals(
+            FormattedNotification("WhatsApp", "You have a notification from WhatsApp"),
+            NotificationRules.format(AppRule(displayMode = DisplayMode.APP_ONLY), "WhatsApp", input),
+        )
+        assertEquals(
+            FormattedNotification("WhatsApp", "Custom hidden text"),
+            NotificationRules.format(AppRule(displayMode = DisplayMode.APP_ONLY), "WhatsApp", input, "Custom hidden text"),
+        )
     }
 
     @Test
@@ -185,6 +195,13 @@ class NotificationRulesTest {
         val legacy = """{"com.old":{"onlyIf":["hi"],"neverIf":[],"titleOnly":true,"priority":false,"cooldown":0,"repeatEvery":0,"repeatTimes":0}}"""
         val decoded = NotificationRules.decode(legacy)
         assertEquals(AppRule(onlyIf = listOf("hi"), displayMode = DisplayMode.TITLE_ONLY), decoded["com.old"])
+
+        // Default rule round-trip and preserving explicit empty override when default is non-empty
+        val defaultRule = AppRule(displayMode = DisplayMode.APP_ONLY, cooldownSeconds = 60)
+        assertEquals(defaultRule, NotificationRules.decodeRule(NotificationRules.encodeRule(defaultRule)))
+        assertEquals(AppRule(), NotificationRules.decodeRule(NotificationRules.encodeRule(AppRule())))
+        val overrides = mapOf("com.whatsapp" to AppRule(), "com.same" to defaultRule)
+        assertEquals(mapOf("com.whatsapp" to AppRule()), NotificationRules.decode(NotificationRules.encode(overrides, defaultRule)))
     }
 
     @Test

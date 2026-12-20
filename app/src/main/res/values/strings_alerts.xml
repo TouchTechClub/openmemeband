@@ -14,7 +14,15 @@
     <string name="alerts_no_apps">No apps yet</string>
 
     <!-- Sections -->
+    <string name="alerts_notifications_section">Notifications</string>
     <string name="alerts_when_to_buzz">When to buzz</string>
+    <string name="alerts_when_to_buzz_always">Always forward</string>
+    <string name="alerts_when_to_buzz_screen_off">Screen off</string>
+    <string name="alerts_when_to_buzz_quiet">Quiet %1$s–%2$s</string>
+    <string name="alerts_when_to_buzz_dnd">Follow DND</string>
+    <string name="alerts_when_to_buzz_silent">Skip silent</string>
+    <string name="alerts_when_to_buzz_clear">Clear on phone</string>
+    <string name="alerts_behavior_band">On the band</string>
     <string name="alerts_screen_off">Only when the screen is off</string>
     <string name="alerts_screen_off_sub">Skip while you use the phone</string>
     <string name="alerts_clear_phone">Clear on phone too</string>
@@ -85,6 +93,12 @@
 
     <!-- App rules -->
     <string name="alerts_rules_title">%1$s rules</string>
+    <string name="alerts_rules_default_title">Default rules</string>
+    <string name="alerts_rules_default_row">Default for all apps</string>
+    <string name="alerts_rules_default_none">No default rules: everything goes to the band</string>
+    <string name="alerts_rules_using_default">Using default: %1$s</string>
+    <string name="alerts_rules_using_default_short">Using default</string>
+    <string name="alerts_rules_reset_default">Reset to default</string>
     <string name="alerts_rules_in_short">In short</string>
     <string name="alerts_rules_none">No rules: everything from this app goes to the band</string>
     <string name="alerts_rules_only">Only send if it contains</string>
@@ -117,8 +131,9 @@
     <string name="alerts_rules_display_title">Title only</string>
     <string name="alerts_rules_display_app">App only</string>
     <string name="alerts_rules_display_full_sub">Shows the sender and message text</string>
-    <string name="alerts_rules_display_title_sub">Shows who it’s from, not the message</string>
-    <string name="alerts_rules_display_app_sub">Shows just the app name, hides sender and message</string>
+    <string name="alerts_rules_display_title_sub">Shows who it’s from; hides the message text</string>
+    <string name="alerts_rules_display_app_sub">Shows “You have a notification from …” instead of sender and message</string>
+    <string name="alerts_rules_hidden_body">You have a notification from %1$s</string>
     <string name="alerts_rules_cooldown">Buzz at most once every</string>
     <string name="alerts_rules_repeat">Buzz again while unread</string>
     <string name="alerts_rules_every">Every</string>
@@ -230,11 +245,14 @@
     <string name="alerts_state_no_answer_sub">Busy or out of range</string>
 
     <!-- Per-app rules -->
-    <string name="alerts_rules_row_title">Per-app rules</string>
+    <string name="alerts_rules_row_title">Notification rules</string>
     <string name="alerts_rules_row_default">%1$s · all using default</string>
     <string name="alerts_rules_row_custom">%1$s · %2$d custom</string>
+    <string name="alerts_rules_row_default_set">Default rules set</string>
+    <string name="alerts_rules_row_none">Default rules &amp; per-app overrides</string>
+    <string name="alerts_rules_list_default_section">Applies to all apps</string>
     <string name="alerts_rules_list_custom">Custom rules</string>
     <string name="alerts_rules_list_default">Using default</string>
-    <string name="alerts_rules_list_empty">Choose apps first to set per-app rules.</string>
+    <string name="alerts_rules_list_empty">Choose apps to add per-app overrides.</string>
     <string name="alerts_rules_list_search">Search allowed apps</string>
 </resources>
