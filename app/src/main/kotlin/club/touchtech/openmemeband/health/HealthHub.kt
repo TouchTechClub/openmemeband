@@ -7,6 +7,7 @@ import club.touchtech.openmemeband.protocol.activity.ActivitySync
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
 import club.touchtech.openmemeband.protocol.features.Incoming
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,8 +18,14 @@ import kotlinx.coroutines.launch
 class HealthHub(context: Context, private val connection: BandConnection, private val scope: CoroutineScope) {
     val store = HealthStore.get(context)
     val healthConnect = HealthConnectExport(context, store)
+    private var lastExportMillis = 0L
     val syncer = ActivitySyncer(context, connection, scope, store) { stored ->
-        if (healthConnect.enabled && stored > 0) healthConnect.export()
+        // Syncs run every minute while a screen watches; Health Connect (a day of overlap each time) needn't.
+        val now = System.currentTimeMillis()
+        if (healthConnect.enabled && stored > 0 && now - lastExportMillis >= EXPORT_GAP_MS) {
+            lastExportMillis = now
+            healthConnect.export()
+        }
     }
     val gps = PhoneGps(context, connection, scope, store) { syncer.sync(background = true) }
     val importer = MiFitnessImport(context, store, scope)
@@ -27,7 +34,10 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
 
     /** Latest 8/47 update while a screen is watching; null otherwise. */
     val live: StateFlow<RealtimeStats?> = _live.asStateFlow()
+
+    @Volatile
     private var liveWatchers = 0
+    private var liveSync: Job? = null
 
     fun start() {
         syncer.start()
@@ -71,8 +81,21 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
     @Synchronized
     fun watchLive(on: Boolean) {
         liveWatchers = (liveWatchers + if (on) 1 else -1).coerceAtLeast(0)
-        if (on && liveWatchers == 1) connection.send(ActivitySync.realtime(true), "live stats on")
+        if (on && liveWatchers == 1) {
+            connection.send(ActivitySync.realtime(true), "live stats on")
+            // The live stream's calories don't match the band's own figure, so the screens show the synced
+            // summary's; a small sync each minute keeps it in step with the band while someone is watching.
+            liveSync?.cancel()
+            liveSync = scope.launch {
+                while (true) {
+                    syncer.sync(background = true, minGapMillis = LIVE_SYNC_MS / 2)
+                    delay(LIVE_SYNC_MS)
+                }
+            }
+        }
         if (!on && liveWatchers == 0) {
+            liveSync?.cancel()
+            liveSync = null
             connection.send(ActivitySync.realtime(false), "live stats off")
             _live.value = null
         }
@@ -90,5 +113,7 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
         const val SYNC_AFTER_LOGIN_MS = 8_000L
         const val BACKGROUND_SYNC_MS = 60 * 60_000L
         const val SCREEN_SYNC_GAP_MS = 5 * 60_000L
+        const val LIVE_SYNC_MS = 60_000L
+        const val EXPORT_GAP_MS = 15 * 60_000L
     }
 }
