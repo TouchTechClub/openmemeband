@@ -79,16 +79,16 @@ import club.touchtech.openmemeband.ui.theme.Omb
 
 /** Changes one app's rule from the latest saved state; entries matching the default ruleset are dropped. */
 internal fun FeaturesViewModel.editRule(packageName: String, change: (AppRule) -> AppRule) = update { s ->
-    val r = change(s.ruleFor(packageName))
-    s.copy(appRules = if (r == s.defaultAppRule) s.appRules - packageName else s.appRules + (packageName to r))
+    val r = change(s.ruleFor(packageName)).normalized()
+    s.copy(appRules = if (r == s.defaultAppRule.normalized()) s.appRules - packageName else s.appRules + (packageName to r))
 }
 
 /** Changes the default ruleset shared by every app without a custom override. */
 internal fun FeaturesViewModel.editDefaultRule(change: (AppRule) -> AppRule) = update { s ->
-    val next = change(s.defaultAppRule)
+    val next = change(s.defaultAppRule).normalized()
     s.copy(
         defaultAppRule = next,
-        appRules = s.appRules.filterValues { it != next },
+        appRules = s.appRules.filterValues { it.normalized() != next },
     )
 }
 

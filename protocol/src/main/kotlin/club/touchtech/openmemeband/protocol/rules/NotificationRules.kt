@@ -58,15 +58,14 @@ public data class AppRule(
     val repeatTimes: Int = 0,
 ) {
     public val isDefault: Boolean
-        get() = channelIds.isEmpty() &&
-            chatType == ChatTypeFilter.ALL &&
-            onlyIf.isEmpty() &&
-            neverIf.isEmpty() &&
-            displayMode == DisplayMode.FULL &&
-            !priority &&
-            cooldownSeconds == 0 &&
-            repeatEveryMinutes == 0 &&
-            repeatTimes == 0
+        get() = normalized() == AppRule()
+
+    /** Drops scope/mode flags that have no effect when their list is empty. */
+    public fun normalized(): AppRule = copy(
+        channelMode = if (channelIds.isEmpty()) FilterMode.EXCLUDE else channelMode,
+        onlyIfScope = if (onlyIf.isEmpty()) MatchScope.ANY else onlyIfScope,
+        neverIfScope = if (neverIf.isEmpty()) MatchScope.ANY else neverIfScope,
+    )
 }
 
 /** The notification fields that rules inspect. Pure, so rules are tested without Android. */
@@ -201,10 +200,11 @@ public object NotificationRules {
      */
     public fun encode(rules: Map<String, AppRule>, defaultRule: AppRule = AppRule()): String = buildString {
         append('{')
-        rules.filterValues { it != defaultRule }.entries.sortedBy { it.key }.forEachIndexed { i, (pkg, r) ->
+        val base = defaultRule.normalized()
+        rules.filterValues { it.normalized() != base }.entries.sortedBy { it.key }.forEachIndexed { i, (pkg, r) ->
             if (i > 0) append(',')
             append(quote(pkg)).append(':')
-            appendRule(r)
+            appendRule(r.normalized())
         }
         append('}')
     }
