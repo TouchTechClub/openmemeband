@@ -3,8 +3,9 @@ package club.touchtech.openmemeband.protocol.activity
 /**
  * Reconciles a day's per-minute activity sums, the band's daily summary, and live counters.
  *
- * Normally the band's daily summary and live counters are preferred for active calories because
- * per-minute `active_kcal` is rounded to an integer each minute (drifting high when summed). When
+ * Normally the band's daily summary is preferred for active calories because per-minute
+ * `active_kcal` is rounded to an integer each minute (only a rough sum), and the live stream's
+ * calorie field doesn't match the band's own figure (see [DailyActivity.withLive]). When
  * the band resets mid-day, its counters restart from zero while earlier minutes remain stored:
  *
  * 1. [mergeSummary] preserves pre-reset totals in the summary row by accumulating offsets across
@@ -12,8 +13,13 @@ package club.touchtech.openmemeband.protocol.activity
  * 2. [resolve] detects when a stored summary is incomplete relative to the day's stored minutes
  *    (e.g. a reset that happened before offsets existed, before any summary synced, or after a
  *    re-parse of raw files) and falls back to the per-minute sum so pre-reset calories are kept.
- * 3. [DailyActivity.withLive] applies live counters without letting a post-reset band counter
- *    overwrite earlier calories or steps, while still ticking live above the stored totals.
+ * 3. [DailyActivity.withLive] applies live steps without letting a post-reset band counter
+ *    overwrite earlier steps, while still ticking live above the stored totals. Live calories are not
+ *    used once a summary exists: the 8/47 calorie field runs well above the band's own daily figure.
+ * 4. [offsetsAreFalse] sets aside a reset that never happened: right after a reconnect the band can
+ *    send a transient zero and then resume its real count. Once the band's own counters cover the day's
+ *    stored minutes again, banked offsets would count the morning twice, so [resolve] ignores them. The
+ *    stored offsets stay: minutes can lag the summary within a sync, and a real reset must survive that.
  */
 public object DailyTotals {
     /** Minimum step deficit (alongside a >33% shortfall) to treat a summary/live counter as incomplete. */
@@ -28,6 +34,21 @@ public object DailyTotals {
     /** Minimum drop when detecting a mid-day band reset (requires >=25% drop if the other counter didn't grow, or >50% alone). */
     private const val MAJOR_KCAL_DROP = 20
     private const val MAJOR_STEPS_DROP = 50
+
+    /**
+     * How far the day's minute steps may run ahead of the band's own counter and still count as covered
+     * by it, at least: the band's summary lags fresh minute records while the wearer walks during a sync.
+     */
+    private const val COVER_STEPS_SLACK = 150
+
+    /** Steps that must have held up before a calorie-only drop is read as a glitch rather than a reset. */
+    private const val STEPS_HELD_MIN = 500
+
+    /** Banked steps from which per-minute steps alone decide whether a reset was real. */
+    private const val STEPS_DECIDE_MIN = 300
+
+    /** Slack for the per-minute calorie sum against the band's own counter, at least. */
+    private const val COVER_KCAL_SLACK = 20
 
     /** Summary counters stored for a day, including any pre-reset session offsets. */
     public data class SummaryCounters(
@@ -63,22 +84,34 @@ public object DailyTotals {
         val kcalOffset: Int = 0,
         val kcalBand: Int? = null,
     ) {
-        /** Overlays live counters for today without letting a post-reset watch counter drop totals. */
+        /**
+         * Overlays live counters for today without letting a post-reset watch counter drop totals.
+         *
+         * Only steps come from the live stream. Its calorie field doesn't match what the band shows: on a
+         * Band 10 it read 549 kcal while the band's face and its synced summary said 453-454 (2026-12-16).
+         * So calories stay on the synced summary (kept fresh by syncing while a screen watches), and the
+         * live figure only stands in, as an estimate, for a day with no calories at all.
+         */
         public fun withLive(live: RealtimeStats?): DailyActivity {
             if (live == null) return this
-            val liveReset = isReset(stepsBand, kcalBand, live.steps, live.calories)
+            val liveReset = isReset(stepsBand, null, live.steps, null)
+            // The band's live counter already covers the day's recorded minutes: banked steps are from a
+            // reset that never happened (e.g. a transient zero summary just after a reconnect).
+            val liveCoversMinutes = live.steps != null && minuteSteps != null && stepsOffset > 0 &&
+                minuteSteps <= live.steps + maxOf(COVER_STEPS_SLACK, stepsOffset / 2)
             val liveSteps = live.steps?.let { ls ->
-                if (liveReset) (stepsOffset + (stepsBand ?: 0)) + ls else stepsOffset + ls
-            }
-            val liveKcal = live.calories?.let { lk ->
-                if (liveReset) (kcalOffset + (kcalBand ?: 0)) + lk else kcalOffset + lk
+                when {
+                    liveCoversMinutes -> ls
+                    liveReset -> (stepsOffset + (stepsBand ?: 0)) + ls
+                    else -> stepsOffset + ls
+                }
             }
             val liveIncomplete = isIncomplete(
                 steps = liveSteps,
-                activeKcal = liveKcal,
+                activeKcal = null,
                 minuteSteps = minuteSteps,
-                minuteKcal = activeKcal.takeIf { activeKcalEstimated },
-                minuteKcalFloor = minuteKcalFloor,
+                minuteKcal = null,
+                minuteKcalFloor = null,
             )
             val mergedSteps = when {
                 liveSteps == null -> steps
@@ -88,21 +121,8 @@ public object DailyTotals {
                 }
                 else -> listOfNotNull(steps, liveSteps).maxOrNull()
             }
-            val mergedKcal = when {
-                liveKcal == null -> activeKcal
-                activeKcal == null -> liveKcal
-                activeKcalEstimated && !liveIncomplete -> liveKcal
-                liveIncomplete && kcalBand != null -> {
-                    val delta = (live.calories - kcalBand).coerceAtLeast(0)
-                    maxOf(activeKcal + delta, liveKcal)
-                }
-                else -> maxOf(activeKcal, liveKcal)
-            }
-            val estimated = when {
-                liveKcal == null -> activeKcalEstimated
-                activeKcal == null || (activeKcalEstimated && !liveIncomplete) -> false
-                else -> activeKcalEstimated
-            }
+            val mergedKcal = activeKcal ?: live.calories
+            val estimated = if (activeKcal == null) live.calories != null else activeKcalEstimated
             return copy(
                 steps = mergedSteps,
                 activeKcal = mergedKcal,
@@ -133,6 +153,9 @@ public object DailyTotals {
 
     /** True when the band's raw daily counters dropped materially because the band reset mid-day. */
     public fun isReset(prevSteps: Int?, prevKcal: Int?, newSteps: Int?, newKcal: Int?): Boolean {
+        // A real reset restarts both counters. Steps that held up after a meaningful count mean only the
+        // calorie counter glitched (the band can send 0 kcal right after a reconnect), not a reset.
+        if (newSteps != null && prevSteps != null && prevSteps >= STEPS_HELD_MIN && newSteps >= prevSteps) return false
         val stepsDidNotGrow = newSteps == null || prevSteps == null || newSteps <= prevSteps
         val kcalDidNotGrow = newKcal == null || prevKcal == null || newKcal <= prevKcal
         val materialStepsDrop = newSteps != null && prevSteps != null &&
@@ -144,6 +167,40 @@ public object DailyTotals {
         val majorStepsDrop = newSteps != null && prevSteps != null &&
             prevSteps - newSteps >= MAJOR_STEPS_DROP && newSteps * 2L < prevSteps
         return (materialStepsDrop && kcalDidNotGrow) || (materialKcalDrop && stepsDidNotGrow) || majorKcalDrop || majorStepsDrop
+    }
+
+    /**
+     * True when [stepsOffset]/[kcalOffset] were banked by a reset that never happened: the band's own
+     * counters ([stepsBand], [kcalBand]) already cover all the activity the day's stored minutes recorded.
+     * After a real reset the band's counter restarts and can't cover the pre-reset minutes. Only for
+     * minutes that are up to date with the summary; with lagging minutes it can wrongly say true.
+     *
+     * Per-minute steps are exact: after a real reset the minutes hold about band + offset, after a false
+     * one about band alone, and the test splits the difference (minutes may run ahead during a sync).
+     * Calories are rounded per minute, so their floor only vetoes (it alone proves a real reset when it
+     * exceeds the midpoint), and their sum decides only when too few steps were banked to tell, such as
+     * a reset after a stationary bike ride.
+     */
+    public fun offsetsAreFalse(
+        stepsBand: Int?,
+        kcalBand: Int?,
+        stepsOffset: Int,
+        kcalOffset: Int,
+        minuteSteps: Int?,
+        minuteKcal: Int?,
+        minuteKcalFloor: Int?,
+    ): Boolean {
+        if (stepsOffset <= 0 && kcalOffset <= 0) return false
+        if (stepsBand == null || minuteSteps == null) return false
+        // A band at zero (the transient reconnect glitch itself, or a fresh real reset) covers nothing.
+        if (stepsBand <= 0 && (kcalBand ?: 0) <= 0) return false
+        if (minuteSteps > stepsBand + maxOf(COVER_STEPS_SLACK, stepsOffset / 2)) return false
+        if (kcalOffset <= 0) return true
+        if (kcalBand == null) return false
+        val kcalMidpoint = kcalBand + maxOf(COVER_KCAL_SLACK, kcalOffset / 2)
+        if (minuteKcalFloor != null && minuteKcalFloor > kcalMidpoint) return false
+        if (stepsOffset >= STEPS_DECIDE_MIN) return true
+        return minuteKcal != null && minuteKcal <= kcalMidpoint
     }
 
     /** Merges a newly arrived band summary into an existing band-sourced summary for the same day. */
@@ -205,6 +262,7 @@ public object DailyTotals {
         minuteKcalFloor: Int?,
         summary: SummaryCounters?,
     ): DailyActivity {
+        val summary = summary?.withoutFalseOffsets(minuteSteps, minuteKcal, minuteKcalFloor)
         val steps = listOfNotNull(minuteSteps, summary?.steps).maxOrNull()
         val sKcal = summary?.activeKcal
         val summaryIncomplete = summary != null && isIncomplete(
@@ -230,6 +288,19 @@ public object DailyTotals {
             stepsBand = summary?.stepsBand ?: summary?.steps,
             kcalOffset = summary?.kcalOffset ?: 0,
             kcalBand = summary?.kcalBand ?: summary?.activeKcal,
+        )
+    }
+
+    private fun SummaryCounters.withoutFalseOffsets(minuteSteps: Int?, minuteKcal: Int?, minuteKcalFloor: Int?): SummaryCounters {
+        val band = stepsBand ?: return this
+        if (!offsetsAreFalse(band, kcalBand, stepsOffset, kcalOffset, minuteSteps, minuteKcal, minuteKcalFloor)) return this
+        return SummaryCounters(
+            steps = band,
+            activeKcal = kcalBand ?: activeKcal,
+            stepsOffset = 0,
+            stepsBand = band,
+            kcalOffset = 0,
+            kcalBand = kcalBand,
         )
     }
 }

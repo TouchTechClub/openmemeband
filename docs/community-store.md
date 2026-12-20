@@ -192,6 +192,7 @@ The app and the store website both show the same "make a face with AI" prompt, w
 - Browsing and installing need no account. Accounts exist only for publishers who want one.
 - The app's store screen sends a random ID that the app makes for the store and nothing else: it is not tied to the band, the phone or an account. It stays the same until the app's data is cleared or the app is uninstalled; turning the store off clears only the website's cookies and storage. The store keeps only a keyed hash of it, to count one install and one like per device and to show what this device installed and liked.
 - To show which store faces are on the band and which have updates, the page sends the band IDs of the faces on the band to `POST /v1/lookup`. The store doesn't keep them.
+- To list faces that fit the band, the page asks for the saved band's face build (`target`, such as `band-212x520`, which names a screen size). The store uses it to pick builds and doesn't keep it.
 - Views are counted per face and day with no ID. Downloads are counted when `face.face` is fetched.
 - No ads and no third-party analytics. The store's own counts are per face and per day.
 - IP addresses are used for rate limiting. The store's database doesn't keep them, except on a publisher's sign-in session.

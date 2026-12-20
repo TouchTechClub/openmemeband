@@ -39,6 +39,7 @@ Android's own cloud backup is turned off for the app. The app's backup feature w
 - **Community face store**, only if you turn it on (off by default): the app shows the store website at store.omb.touchtech.club. It sends:
   - a random ID the app made just for the store, so the store can count one install and one like per phone. It isn't linked to you, your phone or your band, and the store keeps only a keyed hash of it;
   - the IDs of the watch faces on your band, to show which store faces you have and which have updates. The store doesn't keep them.
+  - the face build your band takes, which names its screen size (for example band-212x520), so the store lists faces made for it. The store doesn't keep it.
 
   The store sees your IP address for rate limiting and doesn't store it. No account, name or health data is sent. Details: [docs/community-store.md §6](docs/community-store.md#6-privacy). While the store is on, the "Design your own face" sheet also loads the logos of AI apps that aren't installed on your phone from the store.
 - **Design your own face**: tapping an AI app copies a prompt and opens that app with it. Nothing goes to us; the app you choose handles it under its own policy.

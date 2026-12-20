@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.ActivityFile
 import club.touchtech.openmemeband.protocol.activity.ActivityFileId
 import club.touchtech.openmemeband.protocol.activity.DailySummary
@@ -457,7 +458,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 DailyTotals.SummaryCounters(old.steps, old.activeKcal, old.stepsOffset, old.stepsBand, old.kcalOffset, old.kcalBand),
                 newSteps = newSteps,
                 newKcal = newKcal,
-            )
+            ).also { if (it.reset) LogBook.i("Summary: band counters dropped, read as a mid-day reset") }
         } else {
             DailyTotals.MergedCounters(
                 steps = newSteps ?: old?.steps,
