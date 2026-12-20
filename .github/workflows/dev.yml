@@ -2,15 +2,14 @@ name: Dev build
 
 # Run by hand from the Actions tab on main, naming the branch (or `gh workflow run dev.yml --ref main
 # -f branch=<branch>`), for unfinished work that needs testing on a real band. It builds the same app as a nightly (release
-# key, nightly update channel, project-signed band apps) and publishes it as its own pre-release,
-# "<version>-dev<n>", with an update.json that only records its versionCode. The app's updater only
-# reads the update.json of the latest stable release and of the "nightly" tag, and a dev build is
-# neither (it's a pre-release, never marked latest), so nobody's app is offered it: install it by
-# hand. Its versionCode is +1 above the highest published stable, nightly or dev release, so it
-# installs over any current build; the next nightly or stable takes +1 over it and replaces it again.
+# key, nightly update channel, project-signed band apps) as "<version>-dev<run number>" and uploads it
+# as a workflow artifact, "openmemeband-<version>", kept 30 days (`gh run download <run id>`). It is
+# not a release, so the releases page stays stable and nightly only, and the app's updater never
+# offers it: install it by hand. Its versionCode is +1 above the highest published release, and
+# nightly and stable builds take +2, so it installs over the last release and the next one replaces it.
 #
 # This is what "send me a dev build" means: run this on the branch and send the APK from its
-# pre-release. Not a debug build (".debug" app ID, debug key) and not a nightly.
+# artifact. Not a debug build (".debug" app ID, debug key) and not a nightly.
 #
 # Only internal contributors' work gets signed: the run must be started by someone with write access,
 # and every commit on the branch (since main) must be authored by one. That check runs on a free
@@ -148,14 +147,13 @@ jobs:
         uses: ./.ci/.github/actions/next-version-code
         with:
           token: ${{ github.token }}
+          kind: dev
 
-      # Same version rules as a nightly (next patch after the latest v* tag), but "-dev<n>", where n
-      # counts this version's earlier dev builds. The versionCode is +1 above the highest published
-      # stable, nightly or dev release so it always installs cleanly over any existing build.
+      # Same version rules as a nightly (next patch after the latest v* tag), but "-dev<n>", where n is
+      # this workflow's run number, so every dev build has its own name.
       - name: Version and key
         id: version
         env:
-          GH_TOKEN: ${{ github.token }}
           NEXT_VERSION_CODE: ${{ steps.next_code.outputs.code }}
           KEYSTORE_B64: ${{ secrets.APK_RELEASE_KEYSTORE_B64 }}
         run: |
@@ -169,9 +167,7 @@ jobs:
             IFS='.' read -r maj min pat <<< "$latest_ver"
             target_ver="${maj}.${min}.$((pat + 1))"
           fi
-          last_n=$(gh release list --limit 200 --json tagName --jq '.[].tagName' \
-            | sed -n "s/^${target_ver//./\\.}-dev\([0-9]*\)$/\1/p" | sort -n | tail -n 1)
-          version="${target_ver}-dev$(( ${last_n:-0} + 1 ))"
+          version="${target_ver}-dev${GITHUB_RUN_NUMBER}"
 
           code="$NEXT_VERSION_CODE"
 
@@ -203,7 +199,7 @@ jobs:
         with:
           apk: app/build/outputs/apk/release/app-release.apk
 
-      - name: APK, update.json and notes
+      - name: APK and notes
         env:
           VERSION: ${{ steps.version.outputs.version }}
           CODE: ${{ steps.version.outputs.code }}
@@ -211,59 +207,25 @@ jobs:
           SHA: ${{ needs.contributors.outputs.sha }}
         run: |
           mkdir -p out
-          name="openmemeband-${VERSION}.apk"
-          cp app/build/outputs/apk/release/app-release.apk "out/$name"
+          cp app/build/outputs/apk/release/app-release.apk "out/openmemeband-${VERSION}.apk"
           cp rpk-out/*.rpk out/
-          # Records the versionCode for the next build's numbering. No app reads it (see the top).
-          jq -n --arg name "$VERSION" --argjson code "$CODE" \
-            --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${VERSION}/${name}" \
-            --arg sha "$(sha256sum "out/$name" | cut -d' ' -f1)" --argjson size "$(stat -c %s "out/$name")" \
-            '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size, changelog: "", channel: "dev"}' > out/update.json
-          cat out/update.json
           base=$(git merge-base origin/main HEAD 2>/dev/null || true)
           {
             tick=$(printf '\140')
-            echo "Dev build of ${tick}${BRANCH}${tick} at ${SHA::7} (versionCode ${CODE}). Unfinished work for testing: it is not offered by the app's updater, so install it by hand. The next nightly replaces it."
+            echo "## Dev build ${VERSION}"
+            echo
+            echo "Branch ${tick}${BRANCH}${tick} at ${SHA::7}, versionCode ${CODE}. Unfinished work for testing: the app's updater doesn't offer it, so install it by hand from the **openmemeband-${VERSION}** artifact below. The next nightly replaces it."
             echo
             if [ -n "$base" ]; then
               printf '### Changes on this branch\n'
-              git log --no-merges --pretty=format:'• %s' "${base}..HEAD"
+              git log --no-merges --pretty=format:'- %s' "${base}..HEAD"
               printf '\n'
             fi
-          } > out/notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dev-build
+          name: openmemeband-${{ steps.version.outputs.version }}
           path: out/
           if-no-files-found: error
-
-  # Only this job can write to the repository, and it runs none of the branch's code.
-  publish:
-    name: Publish dev pre-release
-    needs: build
-    runs-on: blacksmith-4vcpu-ubuntu-2404
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: dev-build
-          path: out
-
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.build.outputs.version }}
-          SHA: ${{ needs.build.outputs.sha }}
-        run: |
-          # Never the nightly tag or a v* stable tag: the updater reads those.
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev[0-9]+$ ]]; then
-            echo "::error::'$VERSION' isn't a dev version"
-            exit 1
-          fi
-          gh release create "$VERSION" --prerelease --latest=false --target "$SHA" \
-            --title "Dev ${VERSION}" --notes-file out/notes.md \
-            "out/openmemeband-${VERSION}.apk" out/*.rpk out/update.json
+          retention-days: 30
