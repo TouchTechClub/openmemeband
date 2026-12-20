@@ -1,0 +1,3 @@
+Fonts (bundled with Facekit, linked from /@facekit/fonts/): Barlow and Barlow
+Condensed, Copyright 2017 The Barlow Project Authors, SIL Open Font License 1.1
+(Facekit's fonts/OFL-Barlow.txt).

@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "name": "My Face",
+  "description": "A big clock with the date, steps and battery.",
+  "author": "Your name",
+  "license": "CC-BY-4.0",
+  "tags": ["minimal"],
+  "version": "1.0.0",
+  "targets": ["band-212x520", "band-192x490", "band-336x480", "watch-432x514"],
+  "responsive": true,
+  "styles": [
+    { "name": "Mint", "vars": { "--accent": "#5ef2c0", "--glow": "#0b3b2e" } },
+    { "name": "Coral", "vars": { "--accent": "#ff8a6b", "--glow": "#3d1a12" } }
+  ]
+}

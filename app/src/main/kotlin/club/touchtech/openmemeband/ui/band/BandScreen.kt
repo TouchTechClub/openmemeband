@@ -191,7 +191,7 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
         item {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (alarmsShown) AlarmsTile(alarms, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.Alarms) }
-                FacesTile(faces, facePreviews, faceAspect(lastSeen.model, state.band?.name), apps?.size, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.FacesApps) }
+                FacesTile(faces, facePreviews, faceFrame(lastSeen.model, state.band?.name), apps?.size, connected, Modifier.weight(1f).fillMaxHeight()) { navigator.push(Route.FacesApps) }
             }
         }
         item { SectionTitle(stringResource(R.string.band_section_daily)) }
@@ -512,7 +512,7 @@ private fun AlarmsTile(book: club.touchtech.openmemeband.features.AlarmBook?, co
 private fun FacesTile(
     faces: List<club.touchtech.openmemeband.protocol.features.WatchFace>?,
     previews: Map<String, club.touchtech.openmemeband.features.Picture>,
-    aspect: Float,
+    frame: FaceFrame,
     appCount: Int?,
     connected: Boolean,
     modifier: Modifier,
@@ -553,7 +553,7 @@ private fun FacesTile(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (current != null && preview != null) {
-                FaceThumb(picture = preview, current = false, swatch = c.surface, screenWidth = 24.dp, aspect = aspect)
+                FaceThumb(picture = preview, current = false, swatch = c.surface, screenWidth = 24.dp, frame = frame)
             }
             Text(
                 figure,

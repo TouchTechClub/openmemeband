@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.communityStore
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.features.ThemeMode
@@ -65,6 +66,7 @@ fun SettingsScreen(
 ) {
     val navigator = nav
     val updater = LocalContext.current.updater
+    val store = LocalContext.current.communityStore
     val s by features.settings.collectAsStateWithLifecycle()
     val setupState by setup.state.collectAsStateWithLifecycle()
     var editGoals by remember { mutableStateOf(false) }
@@ -126,6 +128,20 @@ fun SettingsScreen(
                     iconContainer = Omb.colors.mintContainer,
                     iconContent = Omb.colors.onMintContainer,
                 ) { navigator.push(Route.SettingsSub(SettingsPage.DATA_BACKUPS)) }
+            }
+        }
+
+        settingsSection(R.string.store_settings_section) {
+            row {
+                val on by store.enabled.collectAsStateWithLifecycle()
+                SettingsSwitchRow(
+                    stringResource(R.string.store_settings_title),
+                    stringResource(R.string.store_settings_sub),
+                    on,
+                    icon = R.drawable.ic_watch,
+                    iconContainer = Omb.colors.mintContainer,
+                    iconContent = Omb.colors.onMintContainer,
+                ) { store.setEnabled(it) }
             }
         }
 

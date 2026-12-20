@@ -1,5 +1,7 @@
 package club.touchtech.openmemeband.protocol.features
 
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
+import club.touchtech.openmemeband.protocol.devices.ScreenSize
 import club.touchtech.openmemeband.protocol.mifitness.Json
 import club.touchtech.openmemeband.protocol.wire.ProtoMessage
 import club.touchtech.openmemeband.protocol.wire.ProtoWriter
@@ -497,6 +499,141 @@ public object BandFilesFormat {
         return null
     }
 
+    /**
+     * Whether a 5AA5 face carries a script: any packed file (type 5), since files are only packed
+     * alongside a script. Face records follow the main header and an optional colour table (count
+     * at 0x18), are 0x58 or 0x68 bytes, and may each carry a 0x48-byte name block and their own
+     * copy of the colour table. Every layout whose tables all check out is read, and any of them
+     * holding a packed file counts. Null when no layout checks out, so the caller can't tell and
+     * should treat the face as one that may run a script.
+     */
+    public fun faceHasScript(data: ByteArray): Boolean? {
+        val layouts = recordLayouts(data)
+        if (layouts.isEmpty()) return null
+        return layouts.any { records -> records.any { 5 in it } }
+    }
+
+    /** A definition table: [count] 16-byte entries at [at]. */
+    private class Table(val count: Int, val at: Int)
+
+    /**
+     * Every record layout of a 5AA5 face whose tables all check out (see [faceHasScript]); for each,
+     * every record's non-empty tables by type. Empty when none checks out.
+     */
+    private fun recordLayouts(data: ByteArray): List<List<Map<Int, Table>>> {
+        if (data.size < MAIN_HEADER + FACE_HEADER || !data.copyOfRange(0, 4).contentEquals(FACE_MAGIC)) return emptyList()
+        val faces = maxOf(1, u16(data, 0x1C))
+        val colours = u32(data, 0x18) * 4
+        if (faces > MAX_FACES || colours > MAX_COLOUR_BYTES) return emptyList()
+        val table = colours.toInt()
+        val out = mutableListOf<List<Map<Int, Table>>>()
+        for (start in setOf(MAIN_HEADER, MAIN_HEADER + table)) {
+            for (header in intArrayOf(FACE_HEADER, FACE_HEADER_V3)) {
+                for (extra in setOf(0, NAMED_BLOCK, NAMED_BLOCK + table)) {
+                    records(data, start, header, header + extra, faces)?.let(out::add)
+                }
+            }
+        }
+        return out
+    }
+
+    /**
+     * Reads [faces] records of [header] bytes every [stride] bytes from [start]: each one's tables,
+     * or null when any (count, offset) pair doesn't point at a table of its own type.
+     */
+    private fun records(data: ByteArray, start: Int, header: Int, stride: Int, faces: Int): List<Map<Int, Table>>? {
+        val end = start.toLong() + (faces - 1).toLong() * stride + header
+        if (end > data.size) return null
+        return (0 until faces).map { i ->
+            val at = start + i * stride
+            val tables = mutableMapOf<Int, Table>()
+            for (type in 0 until header / 8 - 1) {
+                val count = u32(data, at + 8 + 8 * type)
+                if (count == 0L) continue
+                val table = u32(data, at + 12 + 8 * type)
+                if (count > MAX_ENTRIES || table < end || table + count * 16 > data.size) return null
+                // Each entry says its type and points at its record inside the file.
+                val entry = table.toInt()
+                if (data[entry + 3].toInt() != type || u32(data, entry + 8) + u32(data, entry + 12) > data.size) return null
+                tables[type] = Table(count.toInt(), entry)
+            }
+            tables
+        }
+    }
+
+    /**
+     * Why a 5AA5 face looks made for a screen other than [screen] (for the log), or null when
+     * nothing clearly says so. Faces don't name their screen, so this goes by what they carry:
+     * - a preview bigger than the screen, or of another shape (previews keep the screen's shape,
+     *   though not always its size);
+     * - pictures drawn well past the screen's edges;
+     * - a full-screen background the size of another screen faces are built for ([otherScreens]).
+     *
+     * A file it can't read gives null: only clear signs count, so a face for a screen of almost the
+     * same shape may pass.
+     */
+    public fun faceScreenMismatch(data: ByteArray, screen: ScreenSize, otherScreens: Collection<ScreenSize> = FACE_SCREENS): String? {
+        if (data.size < 0x24 || !data.copyOfRange(0, 4).contentEquals(FACE_MAGIC) || screen.widthPx <= 0 || screen.heightPx <= 0) return null
+        val sw = screen.widthPx
+        val sh = screen.heightPx
+        val size = "${sw}x$sh"
+        imageSize(data, le32(data, 0x20))?.let { (w, h) ->
+            if (w > sw + SLACK_PX || h > sh + SLACK_PX) return "its preview (${w}x$h) is bigger than the $size screen"
+            val shape = (w.toFloat() / h) / screen.aspect
+            if (shape > SHAPE_TOLERANCE || shape < 1 / SHAPE_TOLERANCE) return "its preview (${w}x$h) has another shape from the $size screen"
+        }
+        // Each layout that checks out is read; only what all of them show counts.
+        val drawn = recordLayouts(data).map { drawn(data, it) }
+        if (drawn.isEmpty()) return null
+        val right = drawn.minOf { it.right }
+        val bottom = drawn.minOf { it.bottom }
+        if (right > sw * PAST_EDGE || bottom > sh * PAST_EDGE) return "it draws up to ${right}x$bottom, well past the $size screen"
+        val backgrounds = drawn.map { d ->
+            d.atOrigin.filter { it != screen && it in otherScreens && it.widthPx >= sw * BACKGROUND_SHARE && it.heightPx >= sh * BACKGROUND_SHARE }.toSet()
+        }.reduce { a, b -> a intersect b }
+        backgrounds.firstOrNull()?.let { return "its background is ${it.widthPx}x${it.heightPx}, another face build's screen, not $size" }
+        return null
+    }
+
+    /** How far a face's pictures reach, and the sizes of those drawn at the top left corner. */
+    private class Drawn(val right: Int, val bottom: Int, val atOrigin: Set<ScreenSize>)
+
+    /** What the base elements (type 0) that draw single images (type 2) cover, over every record. */
+    private fun drawn(data: ByteArray, records: List<Map<Int, Table>>): Drawn {
+        var right = 0
+        var bottom = 0
+        val atOrigin = mutableSetOf<ScreenSize>()
+        for (tables in records) {
+            val elements = tables[0] ?: continue
+            val images = tables[2] ?: continue
+            val sizes = HashMap<Int, Pair<Int, Int>>()
+            for (k in 0 until images.count) {
+                val entry = images.at + 16 * k
+                imageSize(data, u32(data, entry + 8).toInt())?.let { sizes[u16(data, entry)] = it }
+            }
+            for (k in 0 until elements.count) {
+                val at = u32(data, elements.at + 16 * k + 8).toInt()
+                if (at < 0 || at > data.size - BASE_ELEMENT) continue
+                if (data[at + 3].toInt() != 2) continue
+                val (w, h) = sizes[u16(data, at) or ((data[at + 2].toInt() and 0xFF) shl 16)] ?: continue
+                val x = u16(data, at + 4)
+                val y = u16(data, at + 6)
+                right = maxOf(right, x + w)
+                bottom = maxOf(bottom, y + h)
+                if (x == 0 && y == 0) atOrigin += ScreenSize(w, h)
+            }
+        }
+        return Drawn(right, bottom, atOrigin)
+    }
+
+    /** Width and height from the image block at [at], or null when there's no sane one there. */
+    private fun imageSize(data: ByteArray, at: Int): Pair<Int, Int>? {
+        if (at < 0 || at > data.size - IMAGE_HEADER) return null
+        val w = u16(data, at + 4)
+        val h = u16(data, at + 6)
+        return if (w in 1..MAX_SIDE && h in 1..MAX_SIDE) w to h else null
+    }
+
     /** True for a placeholder ID like "000000000000", which would clash with any other face that has one. */
     public fun isPlaceholderId(id: String): Boolean = id.all { it == '0' }
 
@@ -515,21 +652,20 @@ public object BandFilesFormat {
     public fun randomId(length: Int, random: java.util.Random = java.security.SecureRandom()): String =
         (1 + random.nextInt(9)).toString() + (1 until length).joinToString("") { random.nextInt(10).toString() }
 
-    /** Reads manifest.json from an .rpk (a zip); null when it isn't one or lacks the required keys. */
+    /**
+     * Reads manifest.json from an .rpk (a zip); null when it isn't one, lacks the required keys, or
+     * the manifest unpacks to more than [MAX_ICON_BYTES], so a small file can't fill memory.
+     */
     public fun app(data: ByteArray): AppFile? = runCatching {
-        ZipInputStream(ByteArrayInputStream(data)).use { zip ->
-            var entry = zip.nextEntry
-            while (entry != null && entry.name.trimStart('/') != "manifest.json") entry = zip.nextEntry
-            if (entry == null) return@use null
-            val json = Json.obj(zip.readBytes().toString(Charsets.UTF_8).trimStart('\uFEFF')) ?: return@use null
-            val pkg = json["package"] as? String ?: return@use null
-            AppFile(
-                packageName = pkg,
-                name = json["name"] as? String ?: pkg,
-                versionName = json["versionName"]?.toString().orEmpty(),
-                versionCode = (json["versionCode"] as? Number)?.toInt() ?: 1,
-            )
-        }
+        val manifest = zipEntry(data, "manifest.json") ?: return null
+        val json = Json.obj(manifest.toString(Charsets.UTF_8).trimStart('\uFEFF')) ?: return null
+        val pkg = json["package"] as? String ?: return null
+        AppFile(
+            packageName = pkg,
+            name = json["name"] as? String ?: pkg,
+            versionName = json["versionName"]?.toString().orEmpty(),
+            versionCode = (json["versionCode"] as? Number)?.toInt() ?: 1,
+        )
     }.getOrNull()
 
     /**
@@ -546,13 +682,28 @@ public object BandFilesFormat {
     /** Cap on an app icon (and on the manifest read to find it). */
     public const val MAX_ICON_BYTES: Int = 512 * 1024
 
-    /** Bytes of the zip entry [name] (leading slashes ignored); null when missing or over [MAX_ICON_BYTES]. */
+    /**
+     * Bytes of the zip entry [name] (leading slashes ignored); null when missing, over
+     * [MAX_ICON_BYTES], or when the entries before it unpack to more than [MAX_UNPACKED] bytes.
+     */
     private fun zipEntry(data: ByteArray, name: String): ByteArray? = ZipInputStream(ByteArrayInputStream(data)).use { zip ->
-        var e = zip.nextEntry
-        while (e != null && e.name.trimStart('/') != name) e = zip.nextEntry
-        if (e == null || e.isDirectory) return null
-        val out = java.io.ByteArrayOutputStream()
         val buf = ByteArray(8192)
+        var skipped = 0L
+        while (true) {
+            val e = zip.nextEntry ?: return null
+            if (e.name.trimStart('/') == name) {
+                if (e.isDirectory) return null
+                break
+            }
+            // Skipping an entry unpacks it; count that, so a zip bomb ends here.
+            while (true) {
+                val n = zip.read(buf)
+                if (n < 0) break
+                skipped += n
+                if (skipped > MAX_UNPACKED) return null
+            }
+        }
+        val out = java.io.ByteArrayOutputStream()
         while (true) {
             val n = zip.read(buf)
             if (n < 0) break
@@ -561,6 +712,9 @@ public object BandFilesFormat {
         }
         out.toByteArray()
     }
+
+    /** Cap on what the entries before the one wanted may unpack to. */
+    private const val MAX_UNPACKED = 64L * 1024 * 1024
 
     /** The first 0x80 bytes as hex, for the log: face headers hold no personal data. */
     public fun header(data: ByteArray): String = data.copyOfRange(0, minOf(0x80, data.size)).joinToString("") { "%02x".format(it) }
@@ -591,4 +745,34 @@ public object BandFilesFormat {
     private val V3_MAGIC = byteArrayOf(0, 0, 6, 7, 0, 2, 0, 1)
     private val PNG_MAGIC = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
     private const val ID_AT = 0x28
+    private val FACE_MAGIC = byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12)
+    private const val MAIN_HEADER = 0xA8
+    private const val FACE_HEADER = 0x58
+    private const val FACE_HEADER_V3 = 0x68
+    private const val NAMED_BLOCK = 0x48
+    private const val MAX_FACES = 64
+    private const val MAX_COLOUR_BYTES = 1024L
+    private const val MAX_ENTRIES = 65536L
+    private const val IMAGE_HEADER = 12
+    private const val BASE_ELEMENT = 8
+    private const val MAX_SIDE = 2048
+
+    /** Pixels a preview may run over the screen before it counts as bigger. */
+    private const val SLACK_PX = 2
+
+    /** How far a preview's width over height may stray from the screen's; capsule bands, rectangles and round watches are further apart. */
+    private const val SHAPE_TOLERANCE = 1.15f
+
+    /** How far past an edge a picture may reach; faces made for the screen stay well within this. */
+    private const val PAST_EDGE = 1.25f
+
+    /** A picture at the top left this big, in both directions, is a background, not a corner detail. */
+    private const val BACKGROUND_SHARE = 0.75f
+
+    /** The screens faces are built for, one build each. */
+    private val FACE_SCREENS: Set<ScreenSize> by lazy { DeviceRegistry.all.filter { it.faceTarget != null }.mapNotNullTo(mutableSetOf()) { it.screen } }
+
+    private fun u16(b: ByteArray, at: Int): Int = (b[at].toInt() and 0xFF) or ((b[at + 1].toInt() and 0xFF) shl 8)
+
+    private fun u32(b: ByteArray, at: Int): Long = (u16(b, at) or (u16(b, at + 2) shl 16)).toLong() and 0xFFFFFFFFL
 }

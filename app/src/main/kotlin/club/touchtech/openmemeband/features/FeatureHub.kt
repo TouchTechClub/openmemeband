@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
 import androidx.core.content.ContextCompat
+import club.touchtech.openmemeband.communityStore
 import club.touchtech.openmemeband.data.BandManager
 import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.data.LinkState
@@ -76,7 +77,15 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         values[SettingKind.WEAR_MODE]?.let { WearMode.read(it)?.mode } ?: pushed
     }.stateIn(scope, SharingStarted.Eagerly, null)
     val icons = AppIcons(context, connection) { notifications.recentApps.value + state.value.allowedApps }
-    val files = BandFiles(context, connection, scope) { icons.busy }
+    val files = BandFiles(
+        context,
+        connection,
+        scope,
+        screen = { support.profile.value?.screen },
+        iconUploadBusy = { icons.busy },
+        // A store face's note goes once the face is deleted or another file replaces it.
+        faceChanged = { id -> context.communityStore.forgetInstalled((manager.link.value as? LinkState.Connected)?.address, id) },
+    )
     val storage = StorageLeft(connection, scope) { bandSettings.awaitConnectReads() }
     val bandApps = BandAppLink(connection, scope, files.apps)
     val navigation = MapsNavigation(context, bandApps, scope, current)

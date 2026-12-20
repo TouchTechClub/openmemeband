@@ -7,7 +7,7 @@ OpenMemeBand is an open-source Android app for the Xiaomi Smart Band 10. This po
 ## In short
 
 - Your health data, notifications, contacts and settings stay on your phone and your band.
-- Only two things go online today: weather from Open-Meteo, and the update check on GitHub.
+- Only two things go online today: weather from Open-Meteo, and the update check on GitHub. A third, the community face store, only if you turn it on.
 - A later version will be able to send anonymous crash reports, error logs and usage statistics to help fix bugs. It will ask you first, and nothing is sent unless you say yes.
 - We don't sell or share data, and we don't show ads.
 
@@ -36,6 +36,13 @@ Android's own cloud backup is turned off for the app. The app's backup feature w
 
 - **Weather**, from [Open-Meteo](https://open-meteo.com/en/terms#privacy): the app sends the coordinates of your weather place, rounded to about 1 km, and the text you type when searching for a city. Air quality comes from the same service.
 - **Update check**, from GitHub: once a day while the app is open, it downloads the latest release's details and, when you update, the APK. GitHub sees your IP address, as with any download ([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). You can turn the check off in Settings → Updates.
+- **Community face store**, only if you turn it on (off by default): the app shows the store website at store.omb.touchtech.club. It sends:
+  - a random ID the app made just for the store, so the store can count one install and one like per phone. It isn't linked to you, your phone or your band, and the store keeps only a keyed hash of it;
+  - the IDs of the watch faces on your band, to show which store faces you have and which have updates. The store doesn't keep them.
+  - the face build your band takes, which names its screen size (for example band-212x520), so the store lists faces made for it. The store doesn't keep it.
+
+  The store sees your IP address for rate limiting and doesn't store it. No account, name or health data is sent. Details: [docs/community-store.md §6](docs/community-store.md#6-privacy). While the store is on, the "Design your own face" sheet also loads the logos of AI apps that aren't installed on your phone from the store.
+- **Design your own face**: tapping an AI app copies a prompt and opens that app with it. Nothing goes to us; the app you choose handles it under its own policy.
 - **Links you open**: the app opens links in your browser or in other apps, and those services' own policies apply.
 
 ## Diagnostics (planned)

@@ -1,0 +1,74 @@
+name: Facekit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - facekit/**
+      - .github/workflows/facekit.yml
+  pull_request:
+    paths:
+      - facekit/**
+      - .github/workflows/facekit.yml
+  workflow_dispatch:
+
+concurrency:
+  group: facekit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Facekit's checks: typecheck, the generated JSON schema, the npm build (which must still run on
+# Node) and the tests, including the builds of the examples in Chromium. Runners as in ci.yml: our own
+# pushes and same-repo pull requests use Blacksmith, pull requests from forks GitHub's free runners.
+# Bun is downloaded with a pinned checksum, since only GitHub-owned actions are allowed here.
+
+jobs:
+  check:
+    name: Facekit
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: facekit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Bun
+        env:
+          BUN_VERSION: 1.4.4
+          BUN_SHA256: bf8ccbfb2b0b80159e0f9a6d15c55317add8077534dbc6130a3edb52fccb395c
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bun.zip" "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-x64.zip"
+          echo "$BUN_SHA256  $RUNNER_TEMP/bun.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/bun.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/bun-linux-x64" >> "$GITHUB_PATH"
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Schema is up to date
+        run: |
+          bun scripts/schema.ts
+          git diff --exit-code -- schema/ || { echo "::error::schema/face.schema.json is out of date: run bun scripts/schema.ts"; exit 1; }
+
+      - name: npm build runs on Node
+        run: |
+          bun run build
+          node dist/cli.js --version
+
+      - name: Chromium
+        run: |
+          chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)
+          if [ -z "$chrome" ]; then
+            bun src/cli.ts install-browser
+          else
+            echo "FACEKIT_CHROMIUM=$chrome" >> "$GITHUB_ENV"
+          fi
+
+      - name: Test
+        run: bun run test
