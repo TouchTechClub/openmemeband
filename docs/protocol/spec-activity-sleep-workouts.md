@@ -40,7 +40,7 @@ Examples: `0x0C` is activity/3/0 (night sleep). `0x21` is activity/8/1 (all-day 
 | Part | Size | Notes |
 |---|---|---|
 | File ID | 7 | as above |
-| Pad | 1 | always 0x00 |
+| Mode | 1 | encryption / compression mode, one nibble each (which is which is not confirmed). `0x00` (plain, uncompressed) on every file seen. |
 | Validity bitmap | N | N depends on type, subtype, detailType and version (tables below). It is 0 for some raw files. |
 | Body | rest | layout per file kind |
 | CRC | 4 | CRC-32 (zlib/IEEE polynomial), u32 LE, over every byte before it |
@@ -69,7 +69,9 @@ Details files contain one record per second, and each record is a fixed sequence
 | 1 (0x2) | the "middle" value is valid |
 | 0 (0x1) | the "low" value is valid |
 
-Use only bit 3 to work out the layout. A group can hold real data even when bits 0–2 are 0, so treat bits 0–2 as hints at most. Their exact meaning is **Not yet confirmed on hardware**.
+Use only bit 3 to work out the layout: a group whose value bits are 0 still takes its bytes. For a single-value group (HR, distance, cadence, speed) bit 2 says whether the value can be used; OpenMemeBand ignores the value when it is 0. The altitude-change byte (§4.2) packs three values: bit 2 is the whole-km marker, bit 1 the direction and bit 0 the change. OpenMemeBand applies a change only when bits 1 and 0 are both set.
+
+Some older details versions (§4.2) use the one-dimensional bitmap of §1.3 instead: one bit per field, and every field in every record.
 
 ### 1.5 The files this document covers
 
@@ -77,7 +79,7 @@ Use only bit 3 to work out the layout. A group can hold real data even when bits
 |---|---|---|---|
 | 0 | 2 | 0 | Daytime sleep (nap) report and stages |
 | 0 | 3 | 0 | Night sleep report and stages |
-| 0 | 7, 8 | 0 or 1 | All-day sleep: HR, SpO₂, snore series and raw sleep-algorithm packets |
+| 0 | 8 | 0 or 1 | All-day sleep: HR, SpO₂, snore series and raw sleep-algorithm packets |
 | 1 | sport (§3.1) | 0 | Workout details (per-second records) |
 | 1 | sport | 1 | Workout summary |
 | 1 | sport | 2 | Workout GPS track |
@@ -157,36 +159,48 @@ Version 2 has a **1-byte** validity bitmap. Version 1 is not supported. The body
 | 0x09 | u16 | nap duration, minutes |
 | 0x0B | 5 × n | (u32 ts, u8 state) records, the same as in §2.1 |
 
-A test Band 10 has never sent this file. It records naps inside the all-day file instead (§2.5, §2.6).
+A test Band 10 has never sent this file. It records naps inside the all-day file instead (§2.5, §2.6). OpenMemeBand stores each nap file as a nap, so it never counts as the night: where a nap and a main sleep overlap, the main sleep is kept.
 
-### 2.4 All-day sleep: activity / subtype 8 (also 7) / detailType 0 or 1
+### 2.4 All-day sleep: activity / subtype 8 / detailType 0 or 1
 
-Versions 1–4 have a **1-byte** validity bitmap; version 5 has **2 bytes**. The Band 10 sends v5 (**Confirmed on a Band 10**).
+Versions 1–4 have a **1-byte** validity bitmap; version 5 has **2 bytes**; version 6 has **3 bytes**. The Band 10 sends v5 (**Confirmed on a Band 10**). The Band 11 (firmware 4.200.086) sends v6 (seen in a user's log; the v6 layout below is not yet confirmed against a Band 11 file).
 
-Fixed part:
+Fixed part. The **Bit** column is the field's validity bit (§1.3). A field takes its bytes even when its bit is 0.
 
-| Off | Size | Field | Notes |
-|---|---|---|---|
-| 0x08 | 1 (v1–4) or 2 (v5) | validity | |
-| next | u8 | isSleepFinish | 1 when the sleep has ended |
-| next | u32 | bed time | ts |
-| next | u32 | wake-up time | ts |
-| next | u8 | sleep quality (**v4+**) | 0–100, probably. Read 0 on a test Band 10. |
-| (v5 only) | 17 | u32 counter (unknown), u8 0, u32 duration (s), u32 second bed time ("into bed"), u32 second wake time | The 17-byte size is **Confirmed on a Band 10**. The meanings are not. |
+| Bit | Off | Size | Field | Notes |
+|---|---|---|---|---|
+| — | 0x08 | 1 (v1–4), 2 (v5) or 3 (v6) | validity | |
+| — | next | u8 | isSleepFinish | 1 when the sleep has ended. **No validity bit** in any version. |
+| 0 | next | u32 | bed time | ts. Ignore when the bit is 0. |
+| 1 | next | u32 | wake-up time | ts. Ignore when the bit is 0. |
+| 2 | next | u8 | breathing quality (**v4+**) | quality of breathing during the sleep, 40–100; 0 = no value. Only filled in for long sleeps. Read 0 on a test Band 10. |
+| 3 | next | u8 | sleep efficiency (**v5+**) | %, time asleep ÷ time in bed |
+| 4 | next | u32 | time to fall asleep (**v5+**) | s (unit not confirmed) |
+| 5 | next | u32 | time in bed (**v5+**) | s |
+| 6 | next | u32 | got into bed (**v5+**) | ts |
+| 7 | next | u32 | got out of bed (**v5+**) | ts |
+| 8–18 | next | 24 | night HRV summary (**v6**) | u16 average (8), u16 standard deviation (9), u16 median (10), u16 lower (11), upper (12) and middle (13) percentiles, u32 time it was computed (14), u16 max (15), u16 min (16), u16 baseline max (17), u16 baseline min (18). Unit probably ms; how the band computes it is not known. |
 
-Next come three flag fields that **have validity bits but no bytes**: HR series present, SpO₂ series present, and snore series present (snore only from **v3**). For each flag that is set, one series follows, in the order HR, SpO₂, snore:
+OpenMemeBand uses the bed–wake window only when both bits are set. Without stage packets the window becomes the sleep; with them, the header fields go to the sleep that overlaps the window most, and to none when no sleep overlaps it. When the window is invalid they go to the longest sleep.
+
+The v5 sizes (17 bytes after the quality byte) are **Confirmed on a Band 10**; the meaning of each v5 field is not yet confirmed against a real file. OpenMemeBand reads all these fields but does not store or show them yet.
+
+Next come flag fields that **have validity bits but no bytes**: HR series present, SpO₂ series present, HRV series present (only from **v6**) and snore series present (only from **v3**). For each flag that is set, one series follows, in the order HR, SpO₂, HRV, snore:
 
 | +Off | Size | Meaning |
 |---|---|---|
 | +0 | u16 | sample interval, seconds |
 | +2 | u16 | sample count *c* |
-| +4 | u32 | ts of the first sample (**v2+**). In v1 the series starts at the bed time. |
-| +8 | c × size | HR: u8 bpm. SpO₂: u8 %. Snore: f32 (unit unknown). 0 or 0xFF means no reading. |
+| +4 | u32 | ts of the first sample (**v2+**), only when *c* > 0. In v1 the series starts at the bed time. |
+| +8 | c × size | HR: u8 bpm. SpO₂: u8 %. HRV: u16. Snore: 4 bytes, unit and type not confirmed (u32 dB or f32). 0 or 0xFF means no reading. |
 
-Where the three flag bits sit:
+Where the flag bits sit (isSleepFinish has no bit, so bed time is bit 0):
 
-- **v5**: bits 8, 9 and 10. Bits 0–7 are isSleepFinish, bed time, wake-up time, quality, then five bits for the v5 extra header fields (**Confirmed on a Band 10**).
-- **v1–v4**: it is not confirmed whether isSleepFinish has a validity bit. Without one, the flags start at bit 2 (v1–3) or 3 (v4); with one, a bit later. A parser can try both and keep the reading whose series lengths line up with the start of the packets. OpenMemeBand does this.
+- **v6**: bits 19 (HR), 20 (SpO₂), 21 (HRV) and 22 (snore).
+- **v5**: bits 8 (HR), 9 (SpO₂) and 10 (snore) (**Confirmed on a Band 10**).
+- **v4**: bits 3, 4 and 5. **v3**: bits 2, 3 and 4. **v1–v2**: bits 2 and 3.
+
+OpenMemeBand starts at these bits and tries a later one only when the series lengths don't line up with the start of the packets.
 
 All bytes after the series and before the CRC are **raw sleep-algorithm packets** (§2.5).
 
@@ -248,6 +262,7 @@ The stages run one after another from the packet ts. Note that this stage number
 - Use **subtype 3** as the main source for a night when it exists: it has scores and exact stage times. Use the 0x10/0x11 packets in **subtype 8** for naps, and as the source for nights when subtype 3 is missing (always, on the Band 10). Take HR and SpO₂ during sleep from the subtype 8 series.
 - With no subtype 3 file there is no band score. OpenMemeBand estimates one on the phone: see [sleep-score.md](sleep-score.md).
 - Reject versions not listed here: the validity length would be wrong and the parse would misalign. Keep the raw file so support can be added later.
+- Daily subtype 7 shares the all-day validity lengths, but its body layout is not known and no band has been seen sending it. OpenMemeBand keeps it raw and does not read it as sleep.
 
 ---
 
@@ -282,6 +297,8 @@ The file subtype selects the **layout family**, not the exact sport. The exact s
 | 25 | Diving | not tabled |
 
 For families marked "not tabled", compute the length as ceil(bits / 8) from the field list in §3.3. That calculation reproduces every tabled entry above.
+
+The last version in each row is the newest one this document maps. A newer version can insert or drop fields in the middle of the list, so ceil(bits / 8) can still come out right while every later field is read from the wrong place. Don't decode a version newer than the table with the newest known list: keep the raw file. OpenMemeBand leaves such files unparsed and names them in its log.
 
 ### 3.2 Field dictionary
 
@@ -379,7 +396,7 @@ Notation: `id:size`. `f` = f32. `@v` = present from version v. `[c]` = condition
 | Yoga (12) | 1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30–34:4 158–162:1@7 7:2 4:4@2 26:4f@2 108:1@4 163:4f@7 164:1@7 90:1@3 [c course 8] 91:1@3 92:4@3 93:2@3 110:2@4 111:1@4 117:1@5 152:1@6 165:2@7 |
 | OutdoorSport (1, 2, 4, 5) | 1:4 2:4 3:4 5:4 6:2 8:4 9:4 12:4f 13:4 14:2 16:1 17:1 18:1 19–23:4f 25:4f 27:1 28:1 29:2 30–34:4 7:2@2 4:4@3 26:4f@3 90:1@4 [c course 8] 91:1@4 92:4@4 93:2@4 94:4@4 95:4@4 96:2@4 |
 | OutdoorBiking (6) | as OutdoorSport without 13, 14 and 96 |
-| Hiking (15) | as OutdoorSport, but 90 and the goals start at v3 |
+| Hiking (15) | as OutdoorSport, but every since-version is one lower: 7 from v1, 4 and 26 from v2, 90 and the goals from v3. The byte totals per version are the same as with the OutdoorSport versions, so a wrong table goes unnoticed in the length check. |
 | Others (17–21, 24, 25) | not mapped |
 
 Notes:
@@ -434,8 +451,8 @@ Display rule: use field 65 when its bit is valid and the value is known. Otherwi
 
 | Part | Size | Notes |
 |---|---|---|
-| File ID + pad | 8 | |
-| Group validity | per table | one nibble per group (§1.4) |
+| File ID + mode byte | 8 | |
+| Group validity | per table | one nibble per group (§1.4), or one bit per field for the versions marked below |
 | Segment × n | | until the CRC |
 | CRC | 4 | |
 
@@ -445,11 +462,14 @@ Details validity length (bytes) by family and version:
 |---|---|
 | OutdoorStep (22) | v1: 2, v2–4: 3, v5: 5, v6–7: 6, v8: 7 |
 | OutdoorNoStep (23) | v1–2: 2, v3–5: 3 |
-| FreeTraining (8) | v1–2: 1, v3–4: 2 |
+| FreeTraining (8) | v1–2: 1 (one bit per field), v3–4: 2 |
 | IndoorRun (3) | v1–4: 2, v5: 3, v6: 4, v7–8: 5, v9: 6 |
 | RowingMachine (13) | v1–4: 2 |
+| HITraining (16) | v1–2: 1 (one bit per field) |
 | EllipticalMachine (11) | v1–2: 1, v3: 2 |
-| IndoorBiking (7) | v1: 1, v2–4: 2, v5: 3, v6: 4 |
+| IndoorBiking (7) | v1: 1 (one bit per field), v2–4: 2, v5: 3, v6: 4 |
+
+As with summaries (§3.1), a version newer than the last one listed is not decoded: newer versions change group sizes and the segment summary. Keep the raw file.
 
 **Segments.** A new segment starts after each pause.
 
@@ -460,6 +480,7 @@ Details validity length (bytes) by family and version:
 | next | u32 | segment start | ts of record 0 |
 | next | … | segment summary | per family, below |
 | next | r × recordSize | records | record *k* is at segment start + *k* seconds |
+| next | g × recordSize | rest records | **interval header only** (below) |
 
 Segment summary fields (in order):
 
@@ -473,7 +494,20 @@ Segment summary fields (in order):
 | RowingMachine | state u8 @v2, stroke count u32 @v3 |
 | IndoorBiking | state u8 @v3, distance u32 @v4 |
 
-The OutdoorNoStep v5 segment header is therefore 4 + 4 + 4 + 1 + 4 + 4 + 2 = **23 bytes**. State values: 0x7F (normal); rowing uses 0x81 (active) and 0x82 (rest). The meaning in general is not confirmed.
+The OutdoorNoStep v5 segment header is therefore 4 + 4 + 4 + 1 + 4 + 4 + 2 = **23 bytes**.
+
+**Interval header (HITraining v1, RowingMachine v1).** These versions have no segment summary. Each segment header is 13 bytes instead:
+
+| +Off | Size | Field | Notes |
+|---|---|---|---|
+| +0 | u32 | record count *r* | |
+| +4 | u32 | segment start | ts of record 0 |
+| +8 | u8 | group end | non-zero when this segment closes an interval group |
+| +9 | u32 | group record count *n* | records in the whole group, rest included |
+
+A group can span several segments. Count the records of every segment since the last group end, this one included (*a*). When the group-end byte is set and *n* > *a*, then *g* = *n* − *a* rest records follow this segment's records, with no header of their own. Rest record *k* is at segment start + *r* + *k* seconds. Then start counting again from 0. OpenMemeBand returns the rest records as a segment of their own.
+
+The state byte: bit 7 = how the segment ended (0 pause, 1 end of a segment such as an interval or lap), bits 6..0 = segment type: 127 normal, 32 auto lap, 33 manual lap; small values are interval or plan phases. So 0x7F is a normal segment. Rowing sends 0x81 and 0x82 (likely the end of a training and of a rest interval; not confirmed). OpenMemeBand doesn't use the byte yet.
 
 ### 4.2 Per-second record groups
 
@@ -505,13 +539,16 @@ That is 21 bytes per record at v8. A v9 record is 25 bytes; its extra groups are
 
 **Others:**
 
+FreeTraining v1–2, HITraining v1–2 and IndoorBiking v1 have a 1-byte bitmap with one bit per field (§1.3): bit 0 HR, bit 1 calories. Both bytes are in every record, HR first, even when a bit is 0.
+
 | Family | Groups |
 |---|---|
-| FreeTraining | HR, calories (v1–2). Adds SpO₂ % and stress from v3. 1 byte each. |
+| FreeTraining | v1–2: HR, calories, one bit each. v3+: HR, calories, SpO₂ %, stress, one nibble each. 1 byte each. |
 | HITraining, Yoga, Triathlon | HR, calories |
+| IndoorBiking v1 | HR, calories, one bit each |
 | EllipticalMachine | cal/steps nibbles, HR, cadence (@v3) |
 | IndoorBiking (v2+) | cal/revolutions nibbles, HR, distance, resistance, power u16 (@v5), speed u16 (@v6), cadence (@v6) |
-| RowingMachine (v4) | HR, calories, stroke rate |
+| RowingMachine | v1–3: HR, calories, stroke byte. v4: HR, calories, stroke rate. 1 byte each. |
 
 Derived values:
 
@@ -524,7 +561,7 @@ Derived values:
 
 | Part | Size | Notes |
 |---|---|---|
-| File ID + pad | 8 | |
+| File ID + mode byte | 8 | |
 | Validity | 1 (v1–3) | bits MSB-first: time, longitude, latitude, accuracy, speed, GPS-source (a flag with no bytes), altitude, HDOP |
 | Points | n × size | |
 | CRC | 4 | |
@@ -547,9 +584,9 @@ Rules:
 
 - Reject the file unless the time, longitude and latitude bits are all set.
 - Skip points at (0, 0): no fix.
-- A 13-byte file (ID, pad, validity, CRC, no points) is normal for indoor sports or when there was never a fix.
+- A 13-byte file (ID, mode byte, validity, CRC, no points) is normal for indoor sports or when there was never a fix.
 - An f32 has about 1–2 m of precision at typical latitudes. That is fine for display; do not use it to rebuild exact distances.
-- For triathlon (17) and ski (21) the points are probably split into blocks. Each block is: u8 sub-sport, u32 point count, then the points. **Not yet confirmed on hardware.**
+- Triathlon (17) and skiing (21) split the points into blocks, in every version. Each block is: u8 block type, u32 point count, then that many points. Skiing block types: 1 run, 2 lift, 3 unknown; triathlon: the leg. OpenMemeBand reads the points of every block and drops the type. **Not yet confirmed on hardware.**
 
 ---
 
@@ -869,7 +906,7 @@ TCX works for indoor workouts with no GPS (HR and distance only). Prefer it to G
 ## Open questions about the band
 
 1. Does the Band 10 ever send a night-sleep (subtype 3) or nap (subtype 2) file, for example on other firmware or with other sleep settings?
-2. All-day sleep v1–v4: does isSleepFinish have a validity bit?
+2. All-day sleep: the v5 header fields (efficiency, time to fall asleep, time in bed, bed times) on a real night, and the v6 HRV summary on a real Band 11 file.
 3. The meaning of the type 0x10 flags byte, packet type 0x0B, and sleep state 6 ("sleep trace") in practice.
 4. Details files: what the validity hint bits 0–2 mean. The 25-byte OutdoorStep v9 record.
 5. GPS v2 speed/source word: the source values, and whether speed is really ×0.1 m/s.

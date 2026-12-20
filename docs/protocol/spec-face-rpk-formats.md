@@ -269,11 +269,11 @@ common/*.png             images (plain PNG)
 | `minPlatformVersion` | 1000 | Optional |
 | `minAPILevel` | 1 | Default 1 |
 | `deviceTypeList` | `["watch"]` | Only `watch` is supported |
-| `icon` | `/common/logo.png` | 192 × 192 is enough |
+| `icon` | `/common/icon-128.png` | The launcher icon. OpenMemeBand's apps use 128 × 128, the size of the toolkit's own app template. The band seems to draw it at its pixel size: a 192 × 192 icon filled a Band 9's whole width. 128 is a cautious choice, not yet checked against the stock icons or seen on a band |
 | `features` | `[{"name": "system.router"}, {"name": "system.interconnect"}]` | Each system module the app uses |
 | `permissions` | `[{"origin": "*"}]` | Optional |
 | `router` | `entry` + `pages{name: {component, …}}` | |
-| `config.designWidth` | 212 | The Band 10's width. 192 means the app was laid out for the Band 9 |
+| `config.designWidth` | 212 | The width the app was laid out for, in px: 212 for the Band 10, 192 for the Band 9. See §3.1 for how px lengths scale |
 | `display.backgroundColor` | `#000000` | |
 | `packageInfo` | | Added by the toolkit. Not in `manifest-watch.json` |
 
@@ -332,7 +332,13 @@ A reader can ignore `manifest-watch.json`.
   - `aiot release` takes `sign/release/…`, then `sign/…`, and stops if neither exists;
   - make an RSA key pair and a self-signed X.509 certificate in PEM, for example with `openssl req -x509 -newkey rsa:4096 …`;
   - in CI, keep the key in a repository secret.
-- **Screen:** the Band 10 is a 212 × 520 capsule screen, 326 PPI. Use `designWidth: 212`. The Band 9 is 192 × 490.
+- **Screen:** the Band 10 is a 212 × 520 capsule screen, 326 PPI. The Band 9 is 192 × 490. OpenMemeBand's apps use `designWidth: 212`.
+- **px scaling:** the framework multiplies every px length by the screen's width / `designWidth` (Vela docs, multi-screen adaptation). Widths and heights scale by the same factor, so:
+  - with `designWidth: 212`, a Band 9 draws everything at 192 / 212 of its size, and its screen is 490 × 212 / 192 ≈ 541 layout px high, not 520: a taller capsule;
+  - a page that only uses the Band 10's 520 px leaves about 20 px unused at the bottom of a Band 9;
+  - something that has to stay sharp, such as a QR module, should be a whole number of layout px; on a Band 9 one layout px is about 0.906 screen pixels.
+- **Other screens:** to use the full height, read the size at run time with `@system.device` `getInfo` (`screenWidth`, `screenHeight`), as `bandapp/shared/screen.js` does. Round and square screens need their own layout (`@media (shape: …)` or a page per shape).
+- **Not yet confirmed on hardware:** the scaling rule above comes from Xiaomi's docs. `getInfo`, the taller-page layout and the 128 px icon have not run on a band yet; the Band 10 layout at `designWidth: 212` is the one confirmed. See [bandapp/README.md](../../bandapp/README.md#screen-sizes).
 - **Installing:** upload type 64, see [spec-watchfaces-apps.md](spec-watchfaces-apps.md) §2.3.
 
 ### 3.2 What apps can do on a Band 10

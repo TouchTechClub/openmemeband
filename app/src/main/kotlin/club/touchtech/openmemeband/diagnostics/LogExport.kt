@@ -11,11 +11,14 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
  * Builds one text file with everything needed to debug a test run and opens the share sheet.
- * Contains no auth key and no notification contents.
+ * Contains no auth key and no notification contents, and no full MAC or device name: people attach
+ * it to public issues, so [LogRedaction] shortens MACs and puts the model's name in place of the
+ * band's own.
  */
 object LogExport {
 
@@ -37,6 +40,7 @@ object LogExport {
         val file = File(dir, "openmemeband-log-$stamp.txt")
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         val features = manager.featureReport()
+        val bandName = runCatching { manager.settings.settings.first().band?.name }.getOrNull()
         val text = buildString {
             appendLine("OpenMemeBand ${info.versionName} (${info.longVersionCode})")
             appendLine("Phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
@@ -58,7 +62,7 @@ object LogExport {
             appendLine("== logcat warnings and errors (this process) ==")
             append(ownLogcat())
         }
-        file.writeText(text)
+        file.writeText(LogRedaction.redact(text, listOf(bandName)))
         return file
     }
 

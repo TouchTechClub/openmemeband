@@ -40,6 +40,7 @@ import club.touchtech.openmemeband.protocol.features.DayTime
 import club.touchtech.openmemeband.protocol.features.OffWristLock
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
+import club.touchtech.openmemeband.protocol.features.WearMode
 import club.touchtech.openmemeband.ui.alerts.TimeField
 import club.touchtech.openmemeband.ui.alerts.TimePickerDialog
 import club.touchtech.openmemeband.ui.alerts.clockText
@@ -52,10 +53,12 @@ import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.nav
+import club.touchtech.openmemeband.ui.settings.AskOnOpen
+import club.touchtech.openmemeband.ui.settings.ChoicePills
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 
-/** Raise to wake, always-on display, band language, how it’s worn, and the off-wrist lock. */
+/** Raise to wake, always-on display, band language, where it’s worn, and the off-wrist lock. */
 @Composable
 fun DisplayLockScreen() {
     val viewModel: FeaturesViewModel = viewModel()
@@ -64,12 +67,16 @@ fun DisplayLockScreen() {
     val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
     val noAnswer by viewModel.noAnswerSettings.collectAsStateWithLifecycle()
     val wearing by viewModel.wearingMode.collectAsStateWithLifecycle()
+    val capabilities by viewModel.capabilities.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
     val navigator = nav
     val locale = LocalConfiguration.current.locales[0]
     var picking by remember { mutableStateOf<Boolean?>(null) }
+
+    // Wear mode is read for the first time only from here (spec-band-settings-extra.md §6).
+    AskOnOpen(viewModel, SettingKind.WEAR_MODE)
 
     /**
      * The state row for a setting that isn't on screen yet. Settings the band doesn't offer (it
@@ -128,27 +135,49 @@ fun DisplayLockScreen() {
                         leading = { RowIcon(R.drawable.ic_translate) },
                     )
                 }
-                row {
-                    val w = wearing
-                    ListRow(
-                        title = stringResource(R.string.bandsettings_worn_as),
-                        subtitle = if (w == null) {
-                            stringResource(R.string.bandsettings_worn_unknown)
-                        } else {
-                            stringResource(
+                // What the band reported on its own (2/42), while the wear mode setting itself isn't offered.
+                val w = wearing
+                if (w != null && SettingKind.WEAR_MODE in unsupported) {
+                    row {
+                        ListRow(
+                            title = stringResource(R.string.bandsettings_worn_as),
+                            subtitle = stringResource(
                                 R.string.bandsettings_worn_sub,
                                 stringResource(
                                     when (w) {
-                                        0 -> R.string.feat_wearing_wrist
-                                        1 -> R.string.feat_wearing_clip
-                                        2 -> R.string.feat_wearing_necklace
+                                        WearMode.WRIST -> R.string.feat_wearing_wrist
+                                        WearMode.SHOE_CLIP -> R.string.feat_wearing_clip
+                                        WearMode.NECKLACE -> R.string.feat_wearing_necklace
                                         else -> R.string.feat_wearing_other
                                     },
                                 ),
-                            )
+                            ),
+                            leading = { RowIcon(R.drawable.ic_watch) },
+                        )
+                    }
+                }
+            }
+        }
+        // Shown once this band has answered the wear mode read; hidden while it never has.
+        // A band with the necklace capability bit has no shoe clip mode. A mode with no known name
+        // shows as "Other (n)" while it's current, and is only written if the user picks another.
+        if (SettingKind.WEAR_MODE !in unsupported) item {
+            val mode = values[SettingKind.WEAR_MODE]?.let { WearMode.read(it) }
+            BandCard(stringResource(R.string.bandsettings_wear_title)) {
+                if (connected && mode != null) {
+                    ChoicePills(
+                        WearMode.options(mode.mode, capabilities?.necklaceMode == true).map {
+                            it to when (it) {
+                                WearMode.WRIST -> stringResource(R.string.bandsettings_wear_wrist)
+                                WearMode.SHOE_CLIP -> stringResource(R.string.bandsettings_wear_clip)
+                                WearMode.NECKLACE -> stringResource(R.string.bandsettings_wear_necklace)
+                                else -> stringResource(R.string.bandsettings_wear_other, it)
+                            }
                         },
-                        leading = { RowIcon(R.drawable.ic_watch) },
-                    )
+                        mode.mode,
+                    ) { viewModel.writeSetting(SettingKind.WEAR_MODE, WearMode(it).toRaw()) }
+                } else {
+                    StateRow(SettingKind.WEAR_MODE)
                 }
             }
         }

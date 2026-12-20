@@ -43,7 +43,7 @@ import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlinx.coroutines.launch
 
-/** Diagnostics & developer: share logs, and the band message inspector. */
+/** Diagnostics & developer: share logs and the band message inspector. */
 @Composable
 internal fun DeveloperPage(setup: SetupViewModel = viewModel()) {
     val navigator = nav

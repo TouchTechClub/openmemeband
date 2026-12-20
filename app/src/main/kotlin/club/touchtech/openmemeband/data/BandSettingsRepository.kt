@@ -30,16 +30,38 @@ class BandSettingsRepository(private val context: Context) {
         BandSettings(band, key, prefs[KEEP_CONNECTED] == true)
     }
 
-    suspend fun saveBand(band: SavedBand) {
+    /**
+     * Saves the chosen band. Another band than the saved one also drops the saved key and turns the
+     * background connection off, in the same write: the key belongs to the band it was saved for.
+     * Returns true when the band changed.
+     */
+    suspend fun saveBand(band: SavedBand): Boolean {
+        var changed = false
         context.bandDataStore.edit { prefs ->
+            changed = !band.address.equals(prefs[ADDRESS], ignoreCase = true)
             prefs[ADDRESS] = band.address
             if (band.name != null) prefs[NAME] = band.name else prefs.remove(NAME)
+            if (changed) {
+                prefs.remove(SEALED_KEY)
+                prefs[KEEP_CONNECTED] = false
+            }
         }
+        return changed
     }
 
-    suspend fun saveAuthKey(key: AuthKey) {
+    /**
+     * Saves [key] for the band at [forAddress], only if that band is still the chosen one when the
+     * key is written: checked in the same write, so a key never lands under a band chosen meanwhile.
+     * Returns false, saving nothing, when another band (or none) is chosen by then.
+     */
+    suspend fun saveAuthKey(key: AuthKey, forAddress: String?): Boolean {
         val sealed = KeyVault.seal(key.toHex())
-        context.bandDataStore.edit { it[SEALED_KEY] = sealed }
+        var saved = false
+        context.bandDataStore.edit { prefs ->
+            saved = forAddress != null && forAddress.equals(prefs[ADDRESS], ignoreCase = true)
+            if (saved) prefs[SEALED_KEY] = sealed
+        }
+        return saved
     }
 
     suspend fun setKeepConnected(on: Boolean) {

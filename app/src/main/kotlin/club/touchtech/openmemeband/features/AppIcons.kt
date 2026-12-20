@@ -53,7 +53,7 @@ class AppIcons(
                 upload = null
                 if (event.ack.errno != 0) return LogBook.w("Band refused the icon for ${u.packageName}: errno ${event.ack.errno}")
                 if (event.ack.md5 != null && !event.ack.md5.contentEquals(u.md5)) return LogBook.w("Band acked a different upload; dropped")
-                val parts = DataUpload.parts(DataUpload.TYPE_ICON, u.data, event.ack.resumePosition, event.ack.chunkSize)
+                val parts = DataUpload.parts(DataUpload.TYPE_ICON, u.data, event.ack.resumePosition, DataUpload.partSize(event.ack.chunkSize))
                 if (connection.sendBulk(parts, "icon for ${u.packageName}")) sent++
                 offered = null
             }

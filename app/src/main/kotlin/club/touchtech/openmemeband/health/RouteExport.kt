@@ -3,6 +3,9 @@ package club.touchtech.openmemeband.health
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.lastSeen
+import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.protocol.fit.FitActivity
 import java.io.File
 import java.io.FileOutputStream
@@ -13,6 +16,7 @@ import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /** GPX, TCX and FIT files for one workout, shared through the share sheet. */
@@ -24,6 +28,7 @@ object RouteExport {
     }
 
     suspend fun share(context: Context, store: HealthStore, workoutStart: Long, format: Format) {
+        val bandName = context.bandManager.settings.settings.first().band?.name
         val file = withContext(Dispatchers.IO) {
             val w = store.workout(workoutStart) ?: return@withContext null
             // Indoor and strength workouts never carry a route, even if points were recorded.
@@ -31,7 +36,7 @@ object RouteExport {
             val samples = store.samples(w.start)
             val bytes = when (format) {
                 Format.GPX -> gpx(w, route, samples).toByteArray()
-                Format.TCX -> tcx(w, route, samples).toByteArray()
+                Format.TCX -> tcx(w, route, samples, deviceName(context.lastSeen.value.value.model, bandName)).toByteArray()
                 Format.FIT -> fit(w, route, samples)
             }
             File(sharedDir(context), "workout-${stamp(w)}.${format.extension}").apply { writeBytes(bytes) }
@@ -108,7 +113,22 @@ object RouteExport {
         appendLine("</gpx>")
     }
 
-    internal fun tcx(w: HealthStore.Workout, route: List<HealthStore.Point>, samples: List<HealthStore.Sample>): String = buildString {
+    /**
+     * The band's retail name ("Xiaomi Smart Band 10"), by the model code it last reported or else its
+     * Bluetooth [name]; else the raw code.
+     */
+    internal fun deviceName(modelCode: String?, name: String?): String =
+        DeviceRegistry.known(modelCode, name)?.retailName ?: modelCode?.trim()?.ifEmpty { null } ?: DeviceRegistry.UNRECOGNISED.retailName
+
+    /** [s] safe inside an XML element: a model code comes from the band. */
+    private fun xml(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    internal fun tcx(
+        w: HealthStore.Workout,
+        route: List<HealthStore.Point>,
+        samples: List<HealthStore.Sample>,
+        deviceName: String,
+    ): String = buildString {
         val sport = Sports.of(w)
         val seconds = w.durationS ?: (w.end - w.start).toInt()
         appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
@@ -145,7 +165,7 @@ object RouteExport {
         }
         appendLine("        </Track>")
         appendLine("      </Lap>")
-        appendLine("      <Creator xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"Device_t\"><Name>Xiaomi Smart Band 10</Name>" +
+        appendLine("      <Creator xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"Device_t\"><Name>${xml(deviceName)}</Name>" +
             "<UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>0</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator>")
         appendLine("    </Activity>")
         appendLine("  </Activities>")

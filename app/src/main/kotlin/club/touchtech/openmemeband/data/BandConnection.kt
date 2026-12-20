@@ -25,6 +25,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelChildren
@@ -44,7 +45,9 @@ sealed interface LinkState {
     data object Idle : LinkState
     data object Connecting : LinkState
     data class LoggingIn(val stage: Stage) : LinkState
-    data class Connected(val info: DeviceInfo? = null, val battery: BatteryStatus? = null) : LinkState
+
+    /** [address]: the band this link is to. */
+    data class Connected(val info: DeviceInfo? = null, val battery: BatteryStatus? = null, val address: String? = null) : LinkState
 
     /** Between attempts. [lastError] is why the previous attempt ended; null for a clean start. */
     data class Waiting(val lastError: LinkError?, val retryAtMillis: Long?) : LinkState
@@ -74,6 +77,33 @@ enum class LinkError {
 /** A command from the band we don't handle yet, decoded generically for the inspector. */
 data class RawCommand(val time: String, val type: Int, val subtype: Int, val dump: String, val redactedDump: String)
 
+/** The capability words one login sent, and the band ([address]) that sent them. */
+data class CapabilityReport(val address: String, val words: BandCapabilities)
+
+/**
+ * One login to one band: the band's [address], and a number no other login in this run shares, so
+ * a reconnect to the same band is a different owner.
+ */
+data class LinkOwner(val address: String, val login: Long)
+
+/** A command the band sent, with the login ([owner]) it came in on. */
+data class FromBand(val owner: LinkOwner, val event: Incoming)
+
+/** The part of the link a feature reads and writes the band through, so the feature can be tested without one. */
+interface BandLink {
+    /** The login under way or up now; null between connections. */
+    val owner: LinkOwner?
+
+    /** Logged in and ready for commands. */
+    val isReady: Boolean
+
+    /**
+     * Sends an encoded command; false when not logged in. With [to], only while that is still the
+     * login that's up. See [BandConnection.send].
+     */
+    fun send(bytes: ByteArray, label: String, quiet: Boolean = false, to: LinkOwner? = null): Boolean
+}
+
 /** How one connection attempt ended. */
 data class Outcome(val error: LinkError, val reachedReady: Boolean)
 
@@ -81,7 +111,7 @@ data class Outcome(val error: LinkError, val reachedReady: Boolean)
  * Bluetooth serial connection to the band. [runOnce] opens the socket, logs in, and keeps the
  * link until it drops or the caller is cancelled. [BandManager] runs it in a reconnect loop.
  */
-class BandConnection(private val context: Context, private val is24Hour: () -> Boolean) {
+class BandConnection(private val context: Context, private val is24Hour: () -> Boolean) : BandLink {
     private val _state = MutableStateFlow<LinkState>(LinkState.Idle)
     val state: StateFlow<LinkState> = _state.asStateFlow()
 
@@ -93,10 +123,26 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     @Volatile
     private var session: BandSession? = null
 
-    private val _incoming = MutableSharedFlow<Incoming>(extraBufferCapacity = 64)
+    @Volatile
+    private var _owner: LinkOwner? = null
 
-    /** Decoded band-initiated commands for the feature handlers. Hot; nothing is replayed. */
-    val incoming: SharedFlow<Incoming> = _incoming.asSharedFlow()
+    /**
+     * The login under way or up now; null between connections. Set before that login's session
+     * starts and cleared after it ends, so an event tagged with an older login never matches it.
+     */
+    override val owner: LinkOwner? get() = _owner
+
+    /** Counts logins in this run, for [LinkOwner.login]. */
+    private val logins = AtomicLong()
+
+    private val _incoming = MutableSharedFlow<FromBand>(extraBufferCapacity = 64)
+
+    /**
+     * Decoded band-initiated commands for the feature handlers, each with the login it came in on.
+     * Hot; nothing is replayed. An event can still be queued here after its login ended, so whoever
+     * keeps or stores what it says checks [owner] first.
+     */
+    val incoming: SharedFlow<FromBand> = _incoming.asSharedFlow()
 
     private val _activity = MutableSharedFlow<BandEvent>(extraBufferCapacity = 256)
 
@@ -108,17 +154,48 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     /** Fires each time a login completes, after the clock sync, so features can push their state. */
     val ready: SharedFlow<Unit> = _ready.asSharedFlow()
 
-    val isReady: Boolean get() = session?.stage == Stage.READY
+    override val isReady: Boolean get() = session?.stage == Stage.READY
 
     private val _capabilities = MutableStateFlow<BandCapabilities?>(null)
 
-    /** The capability word from this login, or null before login or when the band left it out. */
+    /**
+     * The capability words from this login, each null when the band left it out (set even when it
+     * sent none, so a login always replaces the last one); null before login.
+     */
     val capabilities: StateFlow<BandCapabilities?> = _capabilities.asStateFlow()
+
+    private val _capabilityReport = MutableStateFlow<CapabilityReport?>(null)
+
+    /**
+     * The same words as [capabilities], with the band that sent them, so what they say is only
+     * ever applied to that band; null before login.
+     */
+    val capabilityReport: StateFlow<CapabilityReport?> = _capabilityReport.asStateFlow()
+
+    private val _unsupportedTransport = MutableStateFlow<Failure.UnsupportedTransport?>(null)
+
+    /**
+     * Set when the last login ended because the band answered with a transport version the app
+     * can't speak (its version, or null when it sent none); cleared by the next login that works.
+     */
+    val unsupportedTransport: StateFlow<Failure.UnsupportedTransport?> = _unsupportedTransport.asStateFlow()
+
+    /**
+     * Another band was chosen: the last band's refusal, failure and capability words aren't about
+     * it. The connection to the old band is stopping (its key is gone), so the link shows idle.
+     */
+    fun forgetBand() {
+        _unsupportedTransport.value = null
+        _capabilities.value = null
+        _capabilityReport.value = null
+        _state.update { if (it is LinkState.Failed) LinkState.Idle else it }
+    }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     suspend fun runOnce(address: String, key: AuthKey): Outcome = withContext(Dispatchers.IO) {
         _state.value = LinkState.Connecting
         _capabilities.value = null
+        _capabilityReport.value = null
         val device = context.getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address)
             ?: return@withContext Outcome(LinkError.CANT_REACH, false).also { note("No Bluetooth adapter") }
         val sock = try {
@@ -153,6 +230,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 _state.value = LinkState.LoggingIn(Stage.IDLE)
 
                 val output = sock.outputStream
+                val owner = LinkOwner(address, logins.incrementAndGet())
                 val newSession = BandSession(
                     authKey = key,
                     phone = phoneInfo(),
@@ -169,7 +247,8 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                                 when (event.stage) {
                                     Stage.READY -> {
                                         reachedReady = true
-                                        _state.value = LinkState.Connected()
+                                        _unsupportedTransport.value = null
+                                        _state.value = LinkState.Connected(address = address)
                                         afterLogin()
                                     }
                                     Stage.FAILED, Stage.IDLE -> Unit
@@ -178,13 +257,16 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                             }
                             is BandEvent.Failed -> {
                                 ending = event.failure.toLinkError()
+                                (event.failure as? Failure.UnsupportedTransport)?.let { _unsupportedTransport.value = it }
                                 note("Login failed: ${event.failure}")
                                 runCatching { sock.close() }
                             }
-                            else -> onEvent(event)
+                            is BandEvent.Capabilities -> onCapabilities(address, event)
+                            else -> onEvent(event, owner)
                         }
                     },
                 )
+                _owner = owner
                 session = newSession
 
                 launch {
@@ -218,6 +300,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 }
             } finally {
                 session = null
+                _owner = null
                 // Stops the closer, the login watchdog and the battery ticker so the scope can finish.
                 coroutineContext.cancelChildren()
             }
@@ -236,10 +319,12 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     /**
      * Sends an encoded command built by a feature. [label] goes in the log, so it must never
      * contain message text. Returns false when not logged in. [quiet] skips the "Sent" log line,
-     * for once-a-second traffic.
+     * for once-a-second traffic. With [to], it goes only while that is still the login that's up,
+     * so a read or retry started for one login never goes out on the next one.
      */
-    fun send(bytes: ByteArray, label: String, quiet: Boolean = false): Boolean {
-        val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
+    override fun send(bytes: ByteArray, label: String, quiet: Boolean, to: LinkOwner?): Boolean {
+        val s = session?.takeIf { it.stage == Stage.READY && (to == null || _owner == to) }
+            ?: return false.also { note("Not connected, dropped $label") }
         // Socket writes can block when the link degrades; never do them on the caller's (often main) thread.
         writer.execute {
             if (s.stage != Stage.READY) return@execute note("Link went down, dropped $label")
@@ -263,31 +348,43 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     /**
      * Sends a large upload (a watch face or band app) on its own thread so commands keep flowing,
-     * keeping at most [UPLOAD_WINDOW] frames unacknowledged so the band isn't flooded. [onProgress]
-     * gets parts sent and the total; [onDone] gets null on success or a short reason.
+     * keeping at most [UPLOAD_WINDOW] frames unacknowledged so the band isn't flooded. [cancelled]
+     * is the band calling it off; once [active] is false (the job was cancelled) nothing more is
+     * sent and [onProgress] isn't called again. [onProgress] gets parts sent and the total;
+     * [onDone] gets null on success or a short reason.
      */
     fun sendBulkPaced(
         parts: List<ByteArray>,
         label: String,
         cancelled: () -> Boolean,
+        active: () -> Boolean,
         onProgress: (Int, Int) -> Unit,
         onDone: (String?) -> Unit,
     ): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
+
+        // The link is up while this login's session is still the current one.
+        fun up() = s.stage == Stage.READY && session === s
         uploader.execute {
             val error = runCatching {
                 parts.forEachIndexed { i, part ->
                     check(!cancelled()) { "the band cancelled the upload" }
                     var waited = 0L
                     while (s.inFlight() >= UPLOAD_WINDOW) {
-                        check(s.stage == Stage.READY) { "the link went down" }
+                        // The band's own cancel can come in while the window is full: stop waiting for acks.
+                        check(!cancelled()) { "the band cancelled the upload" }
+                        check(active()) { "the upload was stopped" }
+                        check(up()) { "the link went down" }
                         check(waited < UPLOAD_STALL_MS) { "the band stopped acknowledging" }
                         Thread.sleep(5)
                         waited += 5
                     }
-                    check(s.stage == Stage.READY) { "the link went down" }
+                    check(up()) { "the link went down" }
+                    check(active()) { "the upload was stopped" }
+                    // Checked again right before each part, so a cancel during the wait doesn't let one more (maybe the last) go.
+                    check(!cancelled()) { "the band cancelled the upload" }
                     s.sendBulk(part)
-                    onProgress(i + 1, parts.size)
+                    if (active()) onProgress(i + 1, parts.size)
                 }
             }.exceptionOrNull()
             if (error == null) note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)")
@@ -346,7 +443,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         _ready.tryEmit(Unit)
     }
 
-    private fun onEvent(event: BandEvent) {
+    private fun onEvent(event: BandEvent, owner: LinkOwner) {
         when (event) {
             is BandEvent.Info -> {
                 note("Device: ${event.info.model}, firmware ${event.info.firmware}")
@@ -358,15 +455,18 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             }
             is BandEvent.Unhandled -> {
                 val decoded = Incoming.parse(event.type, event.subtype, event.command)
-                // Once-a-second streams: delivered, not logged.
-                if (decoded is Incoming.Realtime || (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats)) {
-                    _incoming.tryEmit(decoded)
+                // Once-a-second streams: delivered, not logged. Phone-usage requests are logged once by the feature hub.
+                if (decoded is Incoming.Realtime ||
+                    (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
+                    decoded is Incoming.PhoneUsageRequest
+                ) {
+                    _incoming.tryEmit(FromBand(owner, decoded))
                     return
                 }
                 if (decoded != null) {
                     // Class name only: the decoded value can hold message text or phone numbers.
                     note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
-                    _incoming.tryEmit(decoded)
+                    _incoming.tryEmit(FromBand(owner, decoded))
                     return
                 }
                 note("Unhandled command ${event.type}/${event.subtype}")
@@ -382,12 +482,16 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             is BandEvent.ActivityFileReceived, is BandEvent.ActivityChunk, is BandEvent.ActivityFileError -> {
                 if (!_activity.tryEmit(event)) note("Activity event dropped: $event")
             }
-            is BandEvent.Capabilities -> {
-                note("Band capabilities: ${event.device?.let { "0x" + it.toString(16) } ?: "none"}, v2 ${event.v2?.let { "0x" + it.toString(16) } ?: "none"}")
-                _capabilities.value = event.device?.let(::BandCapabilities)
-            }
-            is BandEvent.StageChanged, is BandEvent.Failed -> Unit
+            is BandEvent.Capabilities, is BandEvent.StageChanged, is BandEvent.Failed -> Unit
         }
+    }
+
+    private fun onCapabilities(address: String, event: BandEvent.Capabilities) {
+        fun hex(word: Long?) = word?.let { "0x" + java.lang.Long.toUnsignedString(it, 16) } ?: "none"
+        note("Band capabilities: ${hex(event.device)}, v2 ${hex(event.v2)}, v3 ${hex(event.v3)}")
+        val words = BandCapabilities(event.device, event.v2, event.v3)
+        _capabilityReport.value = CapabilityReport(address, words)
+        _capabilities.value = words
     }
 
     private fun updateConnected(change: (LinkState.Connected) -> LinkState.Connected) =

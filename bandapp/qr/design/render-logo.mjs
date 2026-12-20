@@ -1,4 +1,4 @@
-// The app icon (src/common/logo.png): a QR-like glyph in the Halo accent on a black circle.
+// The app's logo (src/common/logo.png) and launcher icon (src/common/icon-128.png): a QR-like glyph in the Halo accent on a black circle.
 // Pure Node (zlib only), no downloads. Run with: node design/render-logo.mjs
 //
 // The band draws a palette PNG's transparent pixels black, so this writes truecolour + alpha
@@ -6,7 +6,6 @@
 import { deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
-const SIZE = 192 // same as Navigate's logo
 const ACCENT = [0x3e, 0xe0, 0x8f]
 const BLACK = [0, 0, 0]
 
@@ -24,39 +23,41 @@ const GLYPH = [
   '1...1.1..1.',
   '11111.11.11',
 ]
-const MODULE = 10
-const GLYPH_PX = GLYPH.length * MODULE
-const OFFSET = (SIZE - GLYPH_PX) / 2
 
-function glyphAt(x, y) {
-  const gx = Math.floor((x - OFFSET) / MODULE)
-  const gy = Math.floor((y - OFFSET) / MODULE)
-  if (gx < 0 || gy < 0 || gx >= GLYPH.length || gy >= GLYPH.length) return false
-  return GLYPH[gy][gx] === '1'
-}
-
-// 4 x 4 supersampling for a smooth circle edge; the glyph stays crisp (module edges sit on
-// whole pixels).
-const SS = 4
-const R = SIZE / 2
-const pixels = Buffer.alloc(SIZE * SIZE * 4)
-for (let y = 0; y < SIZE; y++) {
-  for (let x = 0; x < SIZE; x++) {
-    let inside = 0
-    for (let sy = 0; sy < SS; sy++) {
-      for (let sx = 0; sx < SS; sx++) {
-        const px = x + (sx + 0.5) / SS - R
-        const py = y + (sy + 0.5) / SS - R
-        if (px * px + py * py <= R * R) inside++
-      }
-    }
-    const c = glyphAt(x, y) ? ACCENT : BLACK
-    const o = (y * SIZE + x) * 4
-    pixels[o] = c[0]
-    pixels[o + 1] = c[1]
-    pixels[o + 2] = c[2]
-    pixels[o + 3] = Math.round((255 * inside) / (SS * SS))
+// Drawn on a 192 px canvas (10 px modules) and scaled to `size`.
+function render(size) {
+  const k = size / 192
+  const module = 10 * k
+  const offset = (size - GLYPH.length * module) / 2
+  const glyphAt = (x, y) => {
+    const gx = Math.floor((x - offset) / module)
+    const gy = Math.floor((y - offset) / module)
+    if (gx < 0 || gy < 0 || gx >= GLYPH.length || gy >= GLYPH.length) return false
+    return GLYPH[gy][gx] === '1'
   }
+  // 4 x 4 supersampling for a smooth circle edge. At 192 px the glyph's module edges sit on whole
+  // pixels, so it stays crisp; at other sizes its edges are antialiased too.
+  const SS = 4
+  const R = size / 2
+  const pixels = Buffer.alloc(size * size * 4)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let inside = 0
+      let lit = 0
+      for (let sy = 0; sy < SS; sy++) {
+        for (let sx = 0; sx < SS; sx++) {
+          const px = x + (sx + 0.5) / SS
+          const py = y + (sy + 0.5) / SS
+          if ((px - R) * (px - R) + (py - R) * (py - R) <= R * R) inside++
+          if (glyphAt(px, py)) lit++
+        }
+      }
+      const o = (y * size + x) * 4
+      for (let c = 0; c < 3; c++) pixels[o + c] = Math.round(BLACK[c] + ((ACCENT[c] - BLACK[c]) * lit) / (SS * SS))
+      pixels[o + 3] = Math.round((255 * inside) / (SS * SS))
+    }
+  }
+  return encode(size, pixels)
 }
 
 const CRC_TABLE = new Int32Array(256).map((_, n) => {
@@ -78,22 +79,30 @@ function chunk(type, data) {
   return Buffer.concat([len, body, crc])
 }
 
-const ihdr = Buffer.alloc(13)
-ihdr.writeUInt32BE(SIZE, 0)
-ihdr.writeUInt32BE(SIZE, 4)
-ihdr[8] = 8 // bit depth
-ihdr[9] = 6 // RGBA
-const raw = Buffer.alloc(SIZE * (SIZE * 4 + 1))
-for (let y = 0; y < SIZE; y++) {
-  raw[y * (SIZE * 4 + 1)] = 0 // filter: none
-  pixels.copy(raw, y * (SIZE * 4 + 1) + 1, y * SIZE * 4, (y + 1) * SIZE * 4)
+function encode(size, pixels) {
+  const ihdr = Buffer.alloc(13)
+  ihdr.writeUInt32BE(size, 0)
+  ihdr.writeUInt32BE(size, 4)
+  ihdr[8] = 8 // bit depth
+  ihdr[9] = 6 // RGBA
+  const raw = Buffer.alloc(size * (size * 4 + 1))
+  for (let y = 0; y < size; y++) {
+    raw[y * (size * 4 + 1)] = 0 // filter: none
+    pixels.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4)
+  }
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw, { level: 9 })),
+    chunk('IEND', Buffer.alloc(0)),
+  ])
 }
-const png = Buffer.concat([
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-  chunk('IHDR', ihdr),
-  chunk('IDAT', deflateSync(raw, { level: 9 })),
-  chunk('IEND', Buffer.alloc(0)),
-])
-const out = new URL('../src/common/logo.png', import.meta.url).pathname
-writeFileSync(out, png)
-console.log('ok', out, png.length, 'bytes')
+
+// logo.png: the "No codes yet" picture in the app (192 px, drawn at 96). icon-128.png: the
+// launcher icon (manifest "icon"), see bandapp/README.md "Screen sizes".
+for (const [name, size] of [['logo.png', 192], ['icon-128.png', 128]]) {
+  const png = render(size)
+  const out = new URL('../src/common/' + name, import.meta.url).pathname
+  writeFileSync(out, png)
+  console.log('ok', out, png.length, 'bytes')
+}

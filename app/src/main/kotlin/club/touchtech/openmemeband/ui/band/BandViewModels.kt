@@ -26,6 +26,7 @@ import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.BandAlarm
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.BandTask
+import club.touchtech.openmemeband.protocol.features.StorageSpace
 import club.touchtech.openmemeband.protocol.features.TaskDraft
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.protocol.features.WorldClocks
@@ -38,13 +39,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -121,10 +122,16 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     val settings = hub.state
     val findingBand = hub.find.findingBand
     val phoneRinging = hub.find.phoneRinging
-    val wearingMode = hub.find.wearingMode
+    val wearingMode = hub.wearingMode
     val weather = hub.weather.snapshot
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
+
+    /** The saved band's device profile (by model code once it has connected, else by name). */
+    val profile = hub.support.profile
+
+    /** Feature key → what the saved band answered before; see [club.touchtech.openmemeband.features.BandSupport]. */
+    val support = hub.support.known
 
     /** The last model, firmware and battery seen, kept across restarts (app-wide store). */
     val lastSeen: StateFlow<LastSeen> = application.lastSeen.value
@@ -132,7 +139,10 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     private val _attempts = MutableStateFlow(Attempts())
     val attempts: StateFlow<Attempts> = _attempts.asStateFlow()
 
-    /** The lists as last read on any connection, so the tiles keep their values while disconnected. */
+    /** The saved band's address; a new one means the lists below are about a band no longer chosen. */
+    private val bandAddress = manager.settings.settings.map { it.band?.address?.uppercase() }.distinctUntilChanged()
+
+    /** The lists as last read from this band, so the tiles keep their values while disconnected. */
     val alarms: StateFlow<AlarmBook?> = remembered(hub.alarms.book)
     val tasks: StateFlow<TaskBook?> = remembered(hub.schedule.tasks)
     val clocks: StateFlow<List<String>?> = remembered(hub.schedule.clocks)
@@ -161,6 +171,8 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     private fun <T : Any> remembered(live: StateFlow<T?>): StateFlow<T?> {
         val last = MutableStateFlow(live.value)
         viewModelScope.launch { live.collect { if (it != null) last.value = it } }
+        // Another band was chosen: start empty until it answers.
+        viewModelScope.launch { bandAddress.drop(1).collect { last.value = null } }
         return last.asStateFlow()
     }
 
@@ -331,11 +343,56 @@ class WorldClocksViewModel(application: Application) : BandScreenViewModel(appli
     }
 }
 
+/**
+ * A picked file looks bigger than the room the band says it has left. The band decides in the end
+ * (its storage figure isn't yet confirmed on hardware), so the user can still go ahead.
+ */
+data class RoomHint(val uri: Uri, val app: Boolean, val name: String?, val size: Long, val free: Long)
+
 class FacesAppsViewModel(application: Application) : BandScreenViewModel(application) {
     val faces = hub.files.faces
     val apps = hub.files.apps
     val job = hub.files.job
     val settings = hub.state
+
+    /** Room left on the band; null when it hasn't answered on this connection (the line is hidden then). */
+    val storage: StateFlow<StorageSpace?> = hub.storage.space
+
+    private val _roomHint = MutableStateFlow<RoomHint?>(null)
+    val roomHint: StateFlow<RoomHint?> = _roomHint.asStateFlow()
+
+    /** The faces page opened: check the band's faces against the list, once. */
+    fun onOpen() = hub.files.onFacesScreenOpen()
+
+    /** The faces page is open with the band connected: read the room left, once. */
+    fun refreshStorage() = hub.storage.refresh("faces page opened")
+
+    /** The room the band has left when a file of [size] bytes won't fit in it, else null. */
+    private fun tooBig(size: Long?): StorageSpace? = storage.value?.takeIf { size != null && size > it.free }
+
+    /** True (and the hint shown) when the file at [uri] looks bigger than the room left; only on the faces page. */
+    private fun holdForRoom(uri: Uri, app: Boolean, name: String?, size: Long?, from: Route): Boolean {
+        if (from != Route.FacesApps || job.value is FileJob.Working) return false
+        val space = tooBig(size) ?: return false
+        LogBook.i("${if (app) "App" else "Face"} file ($size bytes) is bigger than the band's free space (${space.free} bytes); asking the user first")
+        _roomHint.value = RoomHint(uri, app, name, size ?: 0, space.free)
+        return true
+    }
+
+    /** "Install anyway" on the room hint. */
+    fun installAnyway(from: Route) {
+        val hint = _roomHint.value ?: return
+        _roomHint.value = null
+        LogBook.i("Installing anyway, past the free-space hint")
+        if (start(from, hint.name)) if (hint.app) hub.files.installApp(hint.uri) else hub.files.installFace(hint.uri)
+    }
+
+    fun dismissRoomHint() {
+        _roomHint.value = null
+    }
+
+    /** The saved band can't take band apps: install offers are hidden and explained instead. */
+    val bandAppsUnavailable = hub.support.bandAppsUnavailable
 
     /** Face ID → preview, and package → icon, from files that went through this app. */
     val facePreviews: StateFlow<Map<String, Picture>> = hub.files.previews.faces
@@ -345,11 +402,10 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
     private val _fileName = MutableStateFlow<String?>(null)
     val fileName: StateFlow<String?> = _fileName.asStateFlow()
 
-    /** Both lists, or null until each has been read on this connection. */
-    val loaded: StateFlow<Boolean> = combine(faces, apps) { f, a -> f != null && a != null }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
     fun refresh() = hub.files.refresh()
+
+    /** Asks for the band app list on its own, when the faces came in but the apps didn't. */
+    fun refreshApps() = hub.files.refreshAppList()
 
     private val _bundledNav = MutableStateFlow<BundledApp?>(null)
     private val _bundledQr = MutableStateFlow<BundledApp?>(null)
@@ -401,16 +457,22 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
                 say(R.string.band_install_failed)
                 return@launch
             }
-            if (start(from, app.manifest.name)) hub.files.installApp(Uri.fromFile(file))
+            val uri = Uri.fromFile(file)
+            if (holdForRoom(uri, app = true, app.manifest.name, file.length(), from)) return@launch
+            if (start(from, app.manifest.name)) hub.files.installApp(uri)
         }
     }
 
     fun installFace(uri: Uri, from: Route) {
-        if (start(from, displayName(uri))) hub.files.installFace(uri)
+        val (name, size) = nameAndSize(uri)
+        if (holdForRoom(uri, app = false, name, size, from)) return
+        if (start(from, name)) hub.files.installFace(uri)
     }
 
     fun installApp(uri: Uri, from: Route) {
-        if (start(from, displayName(uri))) hub.files.installApp(uri)
+        val (name, size) = nameAndSize(uri)
+        if (holdForRoom(uri, app = true, name, size, from)) return
+        if (start(from, name)) hub.files.installApp(uri)
     }
 
     fun setFace(face: WatchFace, from: Route) {
@@ -430,9 +492,13 @@ class FacesAppsViewModel(application: Application) : BandScreenViewModel(applica
         _fileName.value = null
     }
 
-    private fun displayName(uri: Uri): String? = runCatching {
-        getApplication<Application>().contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-            if (c.moveToFirst()) c.getString(0) else null
+    /** The picked file's name and size, each null when the provider doesn't say. */
+    private fun nameAndSize(uri: Uri): Pair<String?, Long?> = runCatching {
+        getApplication<Application>().contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (!c.moveToFirst()) return@use null
+            val name = if (c.isNull(0)) null else c.getString(0)
+            val size = if (c.isNull(1)) null else c.getLong(1).takeIf { it > 0 }
+            name to size
         }
-    }.getOrNull()
+    }.getOrNull() ?: (null to null)
 }

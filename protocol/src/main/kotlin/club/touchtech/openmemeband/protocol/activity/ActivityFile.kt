@@ -60,13 +60,18 @@ public data class ActivityFileId(
     }
 }
 
-/** What a file holds, from its type/subtype/detail type. */
+/**
+ * What a file holds, from its type/subtype/detail type. Sleep: [SLEEP_DETAILS] is all-day sleep
+ * (subtype 8), [SLEEP_STAGES] night sleep (3), [SLEEP_NAP] daytime sleep (2). Subtype 7 has no known
+ * layout, so it stays [OTHER] and is kept raw.
+ */
 public enum class ActivityKind(public val label: String) {
     DAILY_DETAILS("daily details"),
     DAILY_SUMMARY("daily summary"),
     MANUAL_SAMPLES("manual samples"),
     SLEEP_DETAILS("sleep details"),
     SLEEP_STAGES("sleep stages"),
+    SLEEP_NAP("nap sleep"),
     WORKOUT_SUMMARY("workout summary"),
     WORKOUT_DETAILS("workout details"),
     WORKOUT_GPS("workout GPS"),
@@ -80,6 +85,7 @@ public enum class ActivityKind(public val label: String) {
             type == 0 && subtype == 6 && detail == 0 -> MANUAL_SAMPLES
             type == 0 && subtype == 8 -> SLEEP_DETAILS
             type == 0 && subtype == 3 -> SLEEP_STAGES
+            type == 0 && subtype == 2 -> SLEEP_NAP
             type == 1 && detail == 1 -> WORKOUT_SUMMARY
             type == 1 && detail == 0 -> WORKOUT_DETAILS
             type == 1 && detail == 2 -> WORKOUT_GPS
@@ -88,15 +94,18 @@ public enum class ActivityKind(public val label: String) {
     }
 }
 
-/** A whole file as reassembled from the band: ID, the reserved byte, then header + body, then CRC-32 (LE). */
+/**
+ * A whole file as reassembled from the band: ID, the encryption/compression mode byte (0, plain, on
+ * every file seen), then header + body, then CRC-32 (LE).
+ */
 public class ActivityFile(public val id: ActivityFileId, public val raw: ByteArray) {
-    /** Everything between the reserved byte and the CRC. */
+    /** Everything between the mode byte and the CRC. */
     public val payload: ByteArray get() = raw.copyOfRange(SIZE_PREFIX, raw.size - 4)
 
     public val crcOk: Boolean get() = checkCrc(raw)
 
     public companion object {
-        /** ID + reserved byte. */
+        /** ID + mode byte. */
         public const val SIZE_PREFIX: Int = ActivityFileId.SIZE + 1
 
         public fun parse(raw: ByteArray): ActivityFile {

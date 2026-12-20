@@ -19,7 +19,7 @@ All messages are `Command{type=1}`, sent as plaintext on channel 1 (see [transpo
 | DeviceVerify | band → phone | 26 | `nonce_b`, `hmac` |
 | *(error)* | band → phone | 26 | `Account.status` `4` = **device not bound** |
 | AppConfirm | phone → band | 27 | `HMAC(encKey, nonce_p‖nonce_b)` and `AES-CCM(encKey, CompanionDevice{type, API level, model, appCapability, region})` |
-| DeviceConfirm | band → phone | 27 | `ok`, then two capability words (fields 2 and 3) |
+| DeviceConfirm | band → phone | 27 | `ok`, then up to three capability words: field 2 (uint32), field 3 (uint32) and field 4 (uint64) |
 
 The session keys come from `HKDF-SHA256(salt = nonce_p‖nonce_b, ikm = authKey, info = "miwear-auth")`, which yields 64 bytes:
 
@@ -33,7 +33,7 @@ The session keys come from `HKDF-SHA256(salt = nonce_p‖nonce_b, ikm = authKey,
 - The band's `hmac` must equal `HMAC-SHA256(decKey, nonce_b‖nonce_p)`. If it doesn't, the auth key is wrong.
 - AES-CCM (4-byte tag) is used only for the `CompanionDevice` blob in AppConfirm.
 - After login, channel-1 commands on the v2 serial transport are AES-128-CTR with no MAC ([transport.md](transport.md) §3).
-- The capability word in DeviceConfirm field 2 was `0xf7efff3f` on a test Band 10 (fw 3.2.7). Individual bits are described where a feature depends on them, e.g. `0x800` in [spec-vibration.md](spec-vibration.md) §1.
+- The capability word in DeviceConfirm field 2 was `0xf7efff3f` on a test Band 10 (fw 3.2.7). Fields 3 and 4 are the second and third words; a band may leave either out. The third word is 64 bits wide. Individual bits are described where a feature depends on them, e.g. `0x800` in [spec-vibration.md](spec-vibration.md) §1. The bits that gate settings, and how far a set bit can be trusted, are in [spec-band-settings-extra.md](spec-band-settings-extra.md) §8.
 
 ## 2. Initial bind
 
@@ -97,6 +97,7 @@ Confirmed with a test Band 10 (2026-11-13).
   - multi-line `deviceInfo` blocks, preferring `"isCurrent": true`;
   - a `key=value` style (`mac=… model=… encryptKey=…`).
 - **Importer rule:** collect the distinct `encryptKey` values per (mac, model, name). If more than one candidate remains, prefer `isCurrent` and the newest file. Show the name, model and masked MAC to choose from, and never log the key.
+- **Fields stay with their record:** a key's `mac`, `model` and `name` come only from its own record: the `{…}` around the key, plus the device object for a key in `detail`, without the objects nested in them. A field the record lacks stays blank. A key that can't be tied to one record (no record around it, brackets that don't pair up, two values for one field, or the same key logged for two devices) is always offered to choose from.
 
 ## 4. Open questions about the band
 

@@ -42,7 +42,7 @@ How OpenMemeBand talks to the Xiaomi Smart Band 10, and the file formats it read
 
 ## Other band settings
 
-- [spec-band-settings-extra.md](spec-band-settings-extra.md): wrist, workout heart-rate alert, night mode, erase/unpair and heart-rate broadcast.
+- [spec-band-settings-extra.md](spec-band-settings-extra.md): wrist, workout heart-rate alert, night mode, erase/unpair, heart-rate broadcast, wear mode, Vitality reminders, the three capability words and which bits can be trusted, and the phone-usage requests (23/17, 23/18).
 - [spec-sos-todo-cycle.md](spec-sos-todo-cycle.md): emergency SOS contacts, to-dos and cycle tracking.
 - [spec-worldclock-reminders.md](spec-worldclock-reminders.md): world clocks, reminders and the 17/21 request.
 

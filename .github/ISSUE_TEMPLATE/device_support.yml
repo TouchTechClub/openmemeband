@@ -1,36 +1,78 @@
 name: New device support
-description: Track support for another band or watch. See CONTRIBUTING.md → New device support.
+description: Report how OpenMemeBand works on a band or watch other than the Smart Band 10. See CONTRIBUTING.md → New device support.
 labels: [device]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing on another device. A description of the device, its logs and the feature table are enough to list it as **community-tested**. Moving it to **tested** also needs a demo; see CONTRIBUTING.md.
   - type: input
     id: device
     attributes:
       label: Device
       description: Exact model name and number, region, and firmware version.
-    validations:
-      required: true
-  - type: textarea
-    id: features
-    attributes:
-      label: Feature table
-      description: Every feature in the app with ✅ works, ❌ not supported by the device, or ⚠️ partly works (and what's missing).
-      value: |
-        | Feature | Status | Notes |
-        | --- | --- | --- |
-        | Pairing and connection | | |
-        | Notifications | | |
-        | Health sync | | |
-    validations:
-      required: true
-  - type: textarea
-    id: demo
-    attributes:
-      label: Demo
-      description: Links to screen recordings or photos showing each ✅ feature on the real device.
+      placeholder: Xiaomi Smart Band 9, M0000X0, global, firmware 1.2.3
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
       label: Logs
-      description: Settings → Share logs after a full sync. Never post the device's auth key.
+      description: Connect the band and let it sync, then in the app, Settings → Diagnostics & developer → Share logs. Attach the file here. Look through it before you post, and never post the device's auth key.
+    validations:
+      required: true
+  - type: textarea
+    id: features
+    attributes:
+      label: Feature table
+      description: For each feature, ✅ works, ❌ not offered by the device, ⚠️ partly works (say what's missing in Notes), or ❔ not tried.
+      value: |
+        | Feature | Status | Notes |
+        | --- | --- | --- |
+        | **Connection** | | |
+        | Setup with the key from Mi Fitness logs | | |
+        | Connects and stays connected | | |
+        | Battery level and firmware on the Band tab | | |
+        | **Phone alerts** | | |
+        | Notifications with app icons | | |
+        | Per-app alert rules | | |
+        | Incoming calls (ring, reject, mute) | | |
+        | Quick replies to messages | | |
+        | Find band | | |
+        | Find phone (from the band) | | |
+        | Silent mode follows the phone | | |
+        | **On the band** | | |
+        | Weather | | |
+        | Music control | | |
+        | Alarms | | |
+        | Tasks or event reminders | | |
+        | World clocks | | |
+        | Calendar | | |
+        | Favourite contacts | | |
+        | Emergency (SOS) contacts | | |
+        | Cycle tracking | | |
+        | Band language follows the phone | | |
+        | Display and lock settings | | |
+        | App menu and workout list order | | |
+        | Watch faces: list, switch, delete | | |
+        | Watch faces: install from a file | | |
+        | Band apps: install Navigate and QR codes | | |
+        | Navigate: turn-by-turn directions | | |
+        | QR codes on the band | | |
+        | **Health** | | |
+        | Activity sync (steps, calories) | | |
+        | Heart rate (all-day and its settings) | | |
+        | Blood oxygen | | |
+        | Stress | | |
+        | Sleep (stages and score) | | |
+        | Workouts (summary, heart rate, route) | | |
+        | Profile and daily goals sent to the band | | |
+        | Export to Health Connect | | |
+        | Export a workout to GPX or TCX | | |
+    validations:
+      required: true
+  - type: textarea
+    id: demo
+    attributes:
+      label: Demo (for tested support)
+      description: Optional for community-tested. Links to screen recordings or photos showing each ✅ feature on the real device.

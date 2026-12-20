@@ -37,7 +37,6 @@ public sealed interface Incoming {
     public data class IconQuery(val packageName: String) : Incoming
     public data class IconRequest(val ok: Boolean, val pixelFormat: Int, val size: Int) : Incoming
     public data class CannedReplies(val replies: List<String>, val min: Int, val max: Int) : Incoming
-    public data class ScreenOnForNotifications(val on: Boolean) : Incoming
 
     /** The current value of a band setting, as raw bytes to read with the setting's typed view. */
     public class Setting(public val kind: SettingKind, public val raw: ByteArray) : Incoming {
@@ -54,26 +53,56 @@ public sealed interface Incoming {
 
     // Watch faces and quick apps
 
-    /** Reply to 4/0. */
-    public data class FaceList(val faces: List<WatchFace>) : Incoming
+    /**
+     * Reply to 4/0. [nextIndex] is non-zero when the band has more faces to send: ask again from
+     * there (see [FaceListPages]). [status] is the reply's `Command.100`, null when absent.
+     */
+    public data class FaceList(val faces: List<WatchFace>, val nextIndex: Int = 0, val status: Int? = null) : Incoming {
+        /** The band answered with an error: there is no list, not an empty one. */
+        public val failed: Boolean get() = status != null && status != 0
+    }
 
     /** Reply to 4/1 (set current) or 4/2 (delete). */
     public data class FaceAnswer(val subtype: Int, val ok: Boolean) : Incoming
 
-    /** Reply to 4/4. [status] 0 means go ahead; [canReplace] means the band could replace the current face. */
-    public data class FacePrepared(val status: Int, val canReplace: Boolean) : Incoming
+    /**
+     * Reply to 4/4. [status] 0 means go ahead; [canReplace] means the band could replace the current
+     * face. [partSize] is the upload part size the band asked for, null when it gave none. [id] is the
+     * face it answers, null in the older status-only form.
+     */
+    public data class FacePrepared(val status: Int, val canReplace: Boolean, val partSize: Int? = null, val id: String? = null) : Incoming
 
-    /** 4/5 after a face upload: [code] 2 or 3 means installed. */
+    /**
+     * 4/5 after a face upload: [code] `Watchfaces.RESULT_INSTALLED` or `RESULT_INSTALLED_CURRENT`
+     * means installed. [id] is the face it is about, empty when the band left it out.
+     */
     public data class FaceInstalled(val id: String, val code: Int) : Incoming
 
-    /** Reply to 20/0. */
-    public data class AppList(val apps: List<BandApp>) : Incoming
+    /**
+     * Reply to 4/7 (current face) or 4/14 (one face): [face] is null when the reply carried none,
+     * then [status] (`Command.100`) may say why.
+     */
+    public data class FaceInfo(val subtype: Int, val face: WatchFace?, val status: Int? = null) : Incoming
 
-    /** Reply to 20/1. 0 means go ahead. */
-    public data class AppPrepared(val status: Int) : Incoming
+    /** 4/15: a face was switched, removed or changed on the band itself. */
+    public data class FaceChanged(val event: FaceEvent) : Incoming
 
-    /** 20/2 after an app upload, or a 20/3 answer to an uninstall. */
-    public data class AppChanged(val subtype: Int) : Incoming
+    /** Reply to 20/0. [status] is the reply's `Command.100`, null when absent (see [listAnswer]). */
+    public data class AppList(val apps: List<BandApp>, val status: Int? = null) : Incoming {
+        /** The band answered with an error: there is no list, not an empty one. */
+        public val failed: Boolean get() = status != null && status != 0
+    }
+
+    /** Reply to 20/1. [status] 0 means go ahead. [partSize] is the upload part size the band asked for, null when it gave none. */
+    public data class AppPrepared(val status: Int, val partSize: Int? = null) : Incoming
+
+    /**
+     * 20/2 after an app upload, or a 20/3 answer to an uninstall. For 20/2, [code] is the install
+     * result (`QuickApps.INSTALL_*`) and [packageName] the app it is about, each null when the band
+     * left it out. A failed install names the app on its own; a successful one names it inside the
+     * installed app's entry.
+     */
+    public data class AppChanged(val subtype: Int, val code: Int? = null, val packageName: String? = null) : Incoming
 
     /** 20/6: a band app started and asks whether its phone side is there. Answer with 20/7. */
     public class AppStatusRequest(public val packageName: String, public val fingerprint: ByteArray?) : Incoming {
@@ -114,20 +143,20 @@ public sealed interface Incoming {
     /** 17/7: the band asks for the public-holiday calendar of [year]. We don't answer (spec §3.2). */
     public data class HolidayCalendarRequest(val year: Int) : Incoming
 
-    /** Reply to 17/0. */
-    public data class AlarmList(val alarms: List<BandAlarm>, val max: Int) : Incoming
+    /** Reply to 17/0. [status] is the reply's `Command.100`, null when absent (see [listAnswer]). */
+    public data class AlarmList(val alarms: List<BandAlarm>, val max: Int, val status: Int? = null) : Incoming
 
     /** The band answered an alarm change (or reported one); re-read the list. */
     public data class AlarmsChanged(val subtype: Int, val status: Int?) : Incoming
 
-    /** Reply to 17/10: the band's world clocks as Xiaomi city codes, in its order. */
-    public data class WorldClockList(val codes: List<String>) : Incoming
+    /** Reply to 17/10: the band's world clocks as Xiaomi city codes, in its order. [status] as in [AlarmList]. */
+    public data class WorldClockList(val codes: List<String>, val status: Int? = null) : Incoming
 
     /** Reply to 17/11 (add) or 17/13 (remove). [status] 0 OK, 1 failed, 2 full; null when missing. */
     public data class WorldClocksChanged(val subtype: Int, val status: Int?) : Incoming
 
-    /** Reply to 17/14: every entry of the band's task list (reminders and tasks share it). */
-    public data class TaskList(val tasks: List<BandTask>, val max: Int) : Incoming
+    /** Reply to 17/14: every entry of the band's task list (reminders and tasks share it). [status] as in [AlarmList]. */
+    public data class TaskList(val tasks: List<BandTask>, val max: Int, val status: Int? = null) : Incoming
 
     /** 17/20 from the band: a task was ticked or unticked there. */
     public data class TaskMarked(val mark: Tasks.Mark) : Incoming
@@ -177,7 +206,14 @@ public sealed interface Incoming {
     /** Reply to 8/20: the band's period history, or null when the reply had none (with [status] if it sent one). */
     public data class CycleRecords(val periods: List<BandPeriod>?, val status: Int?) : Incoming
 
-    /** 2/42: 0 wrist, 1 clip, 2 necklace. */
+    /**
+     * 23/17 ([start]) or 23/18: the band asks the phone to start or stop sending phone-usage stats
+     * (23/19), which it uses for sleep detection. Known, not supported: no reply is sent, and none
+     * is expected (spec-band-settings-extra.md §9).
+     */
+    public data class PhoneUsageRequest(val start: Boolean) : Incoming
+
+    /** 2/42: the wearing mode was changed on the band ([WearMode]: 0 wrist, 1 shoe clip, 2 necklace). */
     public data class WearingMode(val mode: Int) : Incoming
 
     /** Reply to 2/7: whether the band's camera app works as a Bluetooth (HID) shutter for the phone. */
@@ -189,7 +225,24 @@ public sealed interface Incoming {
     /** Reply to 2/59 (play now): the command [status] and the System.43 [ack], whichever the band sent. */
     public data class VibrationPlayed(val status: Int?, val ack: Int?) : Incoming
 
+    /** Reply to 2/62. [space] is null when it carried no usable System.44; then [status] may say why. */
+    public data class Storage(val space: StorageSpace?, val status: Int?) : Incoming
+
     public companion object {
+        /** `Command.100` for "not supported" (0 is OK; spec-weather-music-schedule.md). */
+        public const val STATUS_NOT_SUPPORTED: Int = 1
+
+        /**
+         * What a list read's reply says about the feature: true when the band answered with a list
+         * (no status, or 0), false only when it said "not supported" and sent no list, null for any
+         * other status (busy, a failure whose meaning isn't known, or a list that came with an error).
+         */
+        public fun listAnswer(status: Int?, empty: Boolean): Boolean? = when {
+            status == null || status == 0 -> true
+            status == STATUS_NOT_SUPPORTED && empty -> false
+            else -> null
+        }
+
         /** Returns null for commands no feature handles yet, or ones that don't carry what we expect. */
         public fun parse(type: Int, subtype: Int, command: ByteArray): Incoming? = runCatching {
             val cmd = ProtoMessage.parse(command)
@@ -199,6 +252,9 @@ public sealed interface Incoming {
         private fun ack(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? {
             val fields = cmd.fieldNumbers
             if (fields - setOf(1, 2, STATUS) == emptySet<Int>() && cmd.has(STATUS)) return Ack(type, subtype, cmd.int(STATUS))
+            // A setting read answered with an error, even next to an (empty) envelope, is a refusal, not a value.
+            val status = cmd.int(STATUS)
+            if (SettingKind.forGet(type, subtype) != null && status != null && status != 0) return Ack(type, subtype, status)
             // Setting writes and the quick-reply write are answered with an (often empty) echo of the body.
             if (SettingKind.forSet(type, subtype) != null ||
                 (type == Alerts.TYPE_NOTIFICATION && subtype == Alerts.SUB_CANNED_SET)
@@ -218,7 +274,9 @@ public sealed interface Incoming {
 
         private fun specific(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? = run {
             SettingKind.forGet(type, subtype)?.let { kind ->
+                // A read the band refuses comes back with a status, maybe with an empty setting message.
                 return@run DeviceSettings.parse(kind, cmd)?.let { Setting(kind, it) }
+                    ?: cmd.int(STATUS)?.takeIf { it != 0 }?.let { Ack(type, subtype, it) }
             }
             if (type == ActivitySync.TYPE) {
                 when (subtype) {
@@ -234,6 +292,7 @@ public sealed interface Incoming {
                 when (subtype) {
                     Vibration.SUB_LIST -> return@run VibrationList(Vibration.parse(cmd.message(Alerts.F_COMMAND_SYSTEM)), cmd.int(STATUS))
                     Vibration.SUB_PLAY -> return@run VibrationPlayed(cmd.int(STATUS), Vibration.ack(cmd.message(Alerts.F_COMMAND_SYSTEM)))
+                    BandStorage.SUB_GET -> return@run Storage(BandStorage.parse(cmd.message(Alerts.F_COMMAND_SYSTEM)), cmd.int(STATUS))
                 }
             }
             when (type) {
@@ -250,24 +309,34 @@ public sealed interface Incoming {
                 }
                 Watchfaces.TYPE -> cmd.message(Watchfaces.F_COMMAND).let { f ->
                     when (subtype) {
-                        Watchfaces.SUB_LIST -> FaceList(Watchfaces.parseList(f))
+                        Watchfaces.SUB_LIST -> FaceList(Watchfaces.parseList(f), Watchfaces.parseNextIndex(f), cmd.int(STATUS))
                         Watchfaces.SUB_SET, Watchfaces.SUB_DELETE -> FaceAnswer(subtype, f?.bool(Watchfaces.F_OK) ?: false)
                         Watchfaces.SUB_PREPARE -> {
                             val reply = f?.message(Watchfaces.F_PREPARE_REPLY)
                             FacePrepared(
                                 status = f?.int(Watchfaces.F_STATUS) ?: reply?.int(2) ?: cmd.int(STATUS) ?: -1,
                                 canReplace = reply?.bool(5) ?: false,
+                                partSize = reply?.int(4)?.takeIf { it > 0 },
+                                id = reply?.string(1)?.takeIf { it.isNotEmpty() },
                             )
                         }
                         Watchfaces.SUB_RESULT -> f?.message(Watchfaces.F_RESULT)?.let { FaceInstalled(it.string(1).orEmpty(), it.int(2) ?: -1) }
+                        Watchfaces.SUB_GET_CURRENT, Watchfaces.SUB_GET_ONE ->
+                            FaceInfo(subtype, f?.message(Watchfaces.F_FACE)?.let(Watchfaces::parseFace), cmd.int(STATUS))
+                        Watchfaces.SUB_FACE_EVENT -> Watchfaces.parseEvent(f)?.let(::FaceChanged)
                         else -> null
                     }
                 }
                 QuickApps.TYPE -> cmd.message(QuickApps.F_COMMAND).let { r ->
                     when (subtype) {
-                        QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r))
-                        QuickApps.SUB_PREPARE -> AppPrepared(r?.message(3)?.int(1) ?: cmd.int(STATUS) ?: -1)
-                        QuickApps.SUB_INSTALLED, QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
+                        QuickApps.SUB_LIST -> AppList(QuickApps.parseList(r), cmd.int(STATUS))
+                        QuickApps.SUB_PREPARE -> r?.message(3).let { p ->
+                            AppPrepared(p?.int(1) ?: cmd.int(STATUS) ?: -1, p?.int(2)?.takeIf { it > 0 })
+                        }
+                        QuickApps.SUB_INSTALLED -> r?.message(QuickApps.F_INSTALL_RESULT).let {
+                            AppChanged(subtype, it?.int(1), it?.string(2) ?: it?.message(3)?.string(1))
+                        }
+                        QuickApps.SUB_UNINSTALL -> AppChanged(subtype)
                         QuickApps.SUB_STATUS_REQUEST -> r?.message(5)?.let { ref -> ref.string(1)?.let { AppStatusRequest(it, ref.bytes(2)) } }
                         QuickApps.SUB_UNKNOWN_10 -> Ignored(type, subtype)
                         QuickApps.SUB_MESSAGE_FROM_BAND -> r?.message(9)?.let { m ->
@@ -276,16 +345,21 @@ public sealed interface Incoming {
                         else -> null
                     }
                 }
+                TYPE_INTERCONNECTION -> when (subtype) {
+                    SUB_REGISTER_PHONE_USAGE -> PhoneUsageRequest(start = true)
+                    SUB_UNREGISTER_PHONE_USAGE -> PhoneUsageRequest(start = false)
+                    else -> null
+                }
                 TYPE_SCHEDULE -> when (subtype) {
                     SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
-                    Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@run AlarmList(emptyList(), 0))
-                        .let { (alarms, max) -> AlarmList(alarms, max) }
+                    Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@run AlarmList(emptyList(), 0, cmd.int(STATUS)))
+                        .let { (alarms, max) -> AlarmList(alarms, max, cmd.int(STATUS)) }
                     in ALARM_CHANGES -> AlarmsChanged(subtype, cmd.int(STATUS))
-                    WorldClocks.SUB_LIST -> WorldClockList(WorldClocks.parseList(cmd.message(F_SCHEDULE)))
+                    WorldClocks.SUB_LIST -> WorldClockList(WorldClocks.parseList(cmd.message(F_SCHEDULE)), cmd.int(STATUS))
                     WorldClocks.SUB_ADD, WorldClocks.SUB_REMOVE ->
                         WorldClocksChanged(subtype, cmd.message(F_SCHEDULE)?.int(WorldClocks.F_STATUS) ?: cmd.int(STATUS))
                     Tasks.SUB_LIST -> Tasks.parseList(cmd.message(F_SCHEDULE), java.time.ZoneId.systemDefault())
-                        .let { (list, max) -> TaskList(list, max) }
+                        .let { (list, max) -> TaskList(list, max, cmd.int(STATUS)) }
                     Tasks.SUB_CREATE, Tasks.SUB_EDIT, Tasks.SUB_DELETE -> cmd.message(F_SCHEDULE).let {
                         TasksChanged(subtype, it?.int(Tasks.F_ACK_ID), it?.int(Tasks.F_ERROR) ?: cmd.int(STATUS))
                     }
@@ -310,7 +384,6 @@ public sealed interface Incoming {
             Alerts.SUB_CANNED_GET -> n?.message(Alerts.F_CANNED)?.let {
                 CannedReplies(replies = it.strings(2), min = it.int(1) ?: 0, max = it.int(3) ?: 0)
             }
-            Alerts.SUB_SCREEN_ON_GET -> n?.bool(Alerts.F_SCREEN_ON)?.let(::ScreenOnForNotifications)
             else -> null
         }
 
@@ -365,6 +438,9 @@ public sealed interface Incoming {
 
         private const val STATUS = 100
         private const val TYPE_SCHEDULE = 17
+        private const val TYPE_INTERCONNECTION = 23
+        private const val SUB_REGISTER_PHONE_USAGE = 17
+        private const val SUB_UNREGISTER_PHONE_USAGE = 18
         private val ALARM_CHANGES = setOf(Alarms.SUB_CREATE, Alarms.SUB_EDIT, 3, Alarms.SUB_DELETE, Alarms.SUB_TOGGLE)
         private const val SUB_HOLIDAY = 7
         private const val SUB_TODO_REQUEST = 21

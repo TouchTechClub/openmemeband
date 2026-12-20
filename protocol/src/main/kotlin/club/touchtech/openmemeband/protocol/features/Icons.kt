@@ -72,13 +72,16 @@ public object Icons {
     }
 }
 
-/** The band's answer to an upload request. */
-public data class UploadAck(val md5: ByteArray?, val errno: Int, val resumePosition: Int, val chunkSize: Int) {
+/**
+ * The band's answer to an upload request. [chunkSize] is the part size the band asked for, or null
+ * when it gave none (see [DataUpload.partSize]).
+ */
+public data class UploadAck(val md5: ByteArray?, val errno: Int, val resumePosition: Int, val chunkSize: Int?) {
     override fun equals(other: Any?): Boolean =
         other is UploadAck && md5.contentEquals(other.md5) && errno == other.errno &&
             resumePosition == other.resumePosition && chunkSize == other.chunkSize
 
-    override fun hashCode(): Int = (md5?.contentHashCode() ?: 0) * 31 + errno * 7 + resumePosition * 3 + chunkSize
+    override fun hashCode(): Int = (md5?.contentHashCode() ?: 0) * 31 + errno * 7 + resumePosition * 3 + (chunkSize ?: 0)
 }
 
 /** Generic file upload (type 22, Command field 24). Icons use upload type 50. */
@@ -86,7 +89,26 @@ public object DataUpload {
     public const val TYPE_ICON: Int = 50
     public const val TYPE_WATCHFACE: Int = 16
     public const val TYPE_APP: Int = 64
-    private const val DEFAULT_CHUNK = 2048
+
+    /** Other type bytes the upload carries (spec §3). Not used. */
+    public const val TYPE_SILENT_FIRMWARE: Int = 47
+    public const val TYPE_BACKGROUND_IMAGE: Int = 48
+    public const val TYPE_CARD_COVER: Int = 51
+    public const val TYPE_FACE_FONT: Int = 53
+    public const val TYPE_MUSIC_COVER: Int = 56
+
+    /** Part size, including the 4-byte part header, when neither the ack nor the install answer gives one. */
+    public const val DEFAULT_CHUNK: Int = 4096
+
+    /**
+     * The part size to send with: the upload ack's [ack] size, else the size the install answer
+     * gave ([prepared], from 4/4 or 20/1), else [DEFAULT_CHUNK]. A size too small to carry data
+     * counts as none.
+     */
+    public fun partSize(ack: Int?, prepared: Int? = null): Int =
+        ack?.takeIf { it > MIN_CHUNK } ?: prepared?.takeIf { it > MIN_CHUNK } ?: DEFAULT_CHUNK
+
+    private const val MIN_CHUNK = 8
 
     public fun md5(data: ByteArray): ByteArray = MessageDigest.getInstance("MD5").digest(data)
 
@@ -103,7 +125,7 @@ public object DataUpload {
             md5 = ack.bytes(1),
             errno = ack.int(2) ?: 0,
             resumePosition = ack.int(4) ?: 0,
-            chunkSize = ack.int(5)?.takeIf { it > 8 } ?: DEFAULT_CHUNK,
+            chunkSize = ack.int(5)?.takeIf { it > MIN_CHUNK },
         )
     }
 

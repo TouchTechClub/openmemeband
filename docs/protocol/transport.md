@@ -63,7 +63,7 @@ All login messages are `Command{type=1}` sent as plaintext on channel 1. The key
      - 3 = phone model;
      - 4 = app capability 224;
      - 5 = region (2 letters, upper case).
-5. **Band replies subtype 27** with `Account.deviceConfirm{1: ok}`. The phone is now logged in.
+5. **Band replies subtype 27** with `Account.deviceConfirm{1: ok, 2, 3, 4: capability words}`. The phone is now logged in.
 
 **After login**, channel-1 commands use opcode 2. The body is AES-128-CTR, with the key also used as the initial counter block:
 - phone → band uses encKey;
@@ -80,11 +80,11 @@ There is no MAC on these packets.
 | appVerify | 1 nonce (bytes), 2 deviceId (string, optional) |
 | deviceVerify | 1 nonce, 2 hmac |
 | appConfirm | 1 confirmation HMAC, 2 encrypted CompanionDevice |
-| deviceConfirm | 1 ok (bool), 2 and 3 capability bits |
+| deviceConfirm | 1 ok (bool), 2 and 3 capability words (uint32), 4 third capability word (uint64) |
 | System | 2 Power, 3 DeviceInfo |
 | Power | 1 Battery |
 | Battery | 1 level %, 2 state (1 charging, 2 or 3 not charging) |
-| DeviceInfo | 1 serial, 2 firmware, 3 unknown string, 4 model |
+| DeviceInfo | 1 serial, 2 firmware, 3 string (not used), 4 model, 5 product device (string), 6 version channel (uint32), 7 device id (string). Fields 5–7 are not yet confirmed on hardware and OpenMemeBand doesn't read them |
 | System (clock) | 4 Clock |
 | Clock | 1 Date{1 year, 2 month, 3 day}, 2 Time{1 h, 2 min, 3 s, 4 ms}, 3 TimeZone{1 zone offset, 2 DST offset (both `sint32`, in 15-minute blocks), 3 IANA name}, 4 isNot24hour |
 

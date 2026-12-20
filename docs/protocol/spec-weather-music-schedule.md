@@ -26,7 +26,7 @@ Shared sub-messages:
 |---|---|---|
 | 1 | Current | 10/0 |
 | 2 | Forecast | 10/1 (daily), 10/2 (hourly) |
-| 3 | float | purpose unknown |
+| 3 | pressure float | Air pressure, sent alone with 10/4: the same value as Current field 9. Mi Fitness sends it when the location is the current one on devices that ask for air pressure (likely to calibrate a barometric altimeter). OpenMemeBand doesn't send 10/4. |
 | 4 | LocationList `{1 repeated Location}` | 10/5 reply, 10/6, 10/8 |
 | 5 | Location `{1 code string *req*, 2 name string}` | 10/3 (band→phone), 10/7 |
 | 6 | Prefs `{1 temperatureScale u32, 2 warnings u32}` | 10/9 reply, 10/10 |
@@ -47,6 +47,7 @@ No weather message has a field for the data provider or source, so the band cann
 | 8 | P→B | 4 | Remove the listed locations. Matching is by code; send code and name. |
 | 9 | P→B, reply | none / 6 | Get prefs |
 | 10 | P→B | 6 | Set prefs |
+| 4 | P→B | 3 pressure | Air pressure alone (§1.1). Not sent by OpenMemeBand; not yet confirmed on hardware. |
 
 Prefs: `temperatureScale` 1 = °C, 2 = °F. `warnings` 0 = unsupported, 1 = on, 2 = off. Send temperatures in °C; the band converts for display according to this pref.
 
@@ -323,14 +324,15 @@ Reminder date and time are UTC wall-clock values, and the weekday bits follow th
 
 `2/42` is band→phone. Its body is `System.35` = **MiscSettingSet**, the same message the phone writes with 2/15. A test Band 10 sent `4{35{3{1:0}}}`: **WearingMode = 0, "band" (worn on the wrist)**. The other modes are 1 = pebble/clip and 2 = necklace (Band 10 accessory modes). The band reports the mode at connect and when it changes. **No reply is expected.**
 
-MiscSettingSet (`System.35`) is written with 2/15 and read with 2/14 `System.34 {1 setting}` (setting 2 = DND sync):
+MiscSettingSet (`System.35`) is written with 2/15 and read with 2/14 `System.34 {1 items}`. Field 1 is a bitmask: bit k asks for MiscSettingSet field k+1 (1 = notification options, 2 = DND sync, 4 = wearing mode, 256 = update settings; see [spec-band-settings-extra.md](spec-band-settings-extra.md) §6):
 
 | # | Sub-message | Meaning |
 |---|---|---|
-| 1 | `{1 wakeScreen, 2 onlyWhenPhoneLocked, 3 onlyWhenWorn}` | Notification behaviour. Each is a u32: 0 = leave unchanged, 1 = on, 2 = off. |
+| 1 | `{1 wakeScreen, 2 onlyWhenPhoneLocked, 3 onlyWhenWorn, 4 enum 0–2}` | Notification behaviour. Fields 1–3 are u32: 0 = leave unchanged, 1 = on, 2 = off. Field 4's meaning is not known. |
 | 2 | `{1 enabled u32 0/1}` | Sync DND with the phone |
-| 3 | `{1 mode u32}` | Wearing mode (above) |
-| 4–9 | bool / u32 messages | Meanings not known |
+| 3 | `{1 mode, 2 power mode}` | Wearing mode (above; [spec-band-settings-extra.md](spec-band-settings-extra.md) §6) |
+| 4–8, 10 | bool / u32 messages | Not used by OpenMemeBand; meanings on bands not known |
+| 9 | `{1 bool, 2 {1 download on Wi-Fi only, 2 update when idle}}` | Update settings |
 
 ### 4.2 Settings-screen reference
 
@@ -338,16 +340,17 @@ System settings use type 2 with the body in `Command.4`. Monitoring settings use
 
 | Setting | Get | Set | Field | Structure / values |
 |---|---|---|---|---|
-| DND state push (phone→band) | — | 2/23 | System.11 | `{1 status}`: 0 = DND on, 2 = off. Sent when the phone's DND changes. Not yet confirmed on hardware. |
+| DND state | 2/22 | 2/23 (both directions) | System.11 | `{1 status}`: 0 = DND on, 2 = off. The phone sends 2/23 when its DND changes; the band sends 2/23 when DND is changed on the band. Not yet confirmed on hardware. |
 | DND sync toggle | 2/14 (`34 {1:2}`) | 2/15 | System.35.2 | `{1 enabled 0/1}` |
-| Band's own DND schedule | — | — | | No command known. 2/64 `System.45 {1:1}` is related to DND; purpose not known. |
+| No DND permission | — | 2/64 | System.45 | `{1: 1}`, phone→band: the phone has no DND access, so it can't follow the band's DND. Not yet confirmed on hardware. |
+| Band's own DND schedule | — | — | | No command known on the Band 10. Newer firmware has DND rule sync (2/109 get, 2/110 sync, both directions, System.71), behind third-word capability bit `0x4`; not yet confirmed on hardware. |
 | Raise to wake | 2/24 | 2/25 | System.7 | `{1 mode, 2 start Time, 3 end Time, 4 sensitivity}`. Mode: 0 = all day, 1 = scheduled, 2 = off (3 also exists). Sensitivity is 0–2. A test Band 10 never answers 2/24. |
 | Language | — | 2/6 | System.20 | `{1 code}`: lowercase locale such as `en_us`, `en_in`, `pt_pt`. Send the phone locale. |
 | 12/24-hour | — | 2/3 (clock set) | System.4 field 4 | `isNot24hour` bool, inside the Clock message ([transport.md](transport.md) §4) |
 | Units (metric/imperial) | — | — | | No command known. The temperature unit is weather pref 10/10. |
 | Display items (app list) | 2/29 | 2/30 | System.10 | `{1 repeated {1 code, 2 name, 3 disabled, 4 isSettings u32, 5 u32 = 1, 6 inMoreSection}}`. Send all items, enabled ones first in order. See [spec-display-layout.md](spec-display-layout.md). |
 | Password (screen lock) | 2/9 | 2/21 | System.19 | `{1 state, 2 password string, 3 u32}`. State: 1 = off, 2 = on. Field 3 is 0 when the band returns it. |
-| Wearing mode | 2/42 (push) | 2/15 | System.35.3 | §4.1 |
+| Wearing mode | 2/14 (`34 {1:4}`); 2/42 push | 2/15 | System.35.3 | §4.1 and [spec-band-settings-extra.md](spec-band-settings-extra.md) §6 |
 | Heart-rate monitoring | 8/10 | 8/11 | Health.8 | `{1 disabled bool, 2 interval u32 (0 = smart, 1/10/30 min), 3 highAlarm bool, 4 highThreshold bpm (100–150), 5 {1 advanced bool}, 7 u32 = 1, 8 {1 lowAlarm bool, 2 lowThreshold 40/45/50}, 9 breathingScore, 10 irregularRhythm, 11 sleepRespRate}`. Fields 9–11: 0 = unsupported, 1 = on, 2 = off. |
 | SpO2 monitoring | 8/8 | 8/9 | Health.7 | `{1 allDayCapable u32, 2 mode (0 = off, 1 = sleep only, 2 = all day), 3 interval min (10/30; 0 on plain-switch models), 4 {1 lowAlarm bool, 2 threshold 90/85/80}}` |
 | Stress | 8/14 | 8/15 | Health.10 | `{1 allDay bool, 2 {1 relaxReminder bool, …}}` |
@@ -362,7 +365,7 @@ For every set, read back with the matching get. The band answers a set with the 
 1. Does 10/6 delete entries that are missing from the list?
 2. What is the maximum number of locations?
 3. Which hour does hourly forecast entry 0 cover?
-4. Is pressure in Pa, and does the Band 10 show it?
+4. Is pressure in Pa, and does the Band 10 show it? Does the Band 10 want 10/4?
 5. What do Music field 3 and MediaKey key 2 mean?
 6. What date-string format does the 17/6 holiday reply use?
 7. Does the alarm label (AlarmDetails.6) show on the Band 10?

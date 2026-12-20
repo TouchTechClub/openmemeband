@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">Tested</string>
+    <string name="device_tier_community">Community-tested</string>
+    <string name="device_tier_unknown">Untested</string>
+    <string name="device_note_community_title">Tested by the community</string>
+    <string name="device_note_community_body">Not checked by the team, so some features may be missing. An issue on GitHub with logs from Settings → Diagnostics &amp; developer → Share logs helps.</string>
+    <string name="device_note_unknown_title">Not tested on this device</string>
+    <string name="device_note_unknown_body">You can still set it up. Some features may be missing. An issue on GitHub with logs from Settings → Diagnostics &amp; developer → Share logs helps.</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">Not supported yet</string>
+    <string name="device_unsupported">Not supported</string>
+    <string name="device_unsupported_ble_short">Only connects over Bluetooth LE</string>
+    <string name="device_unsupported_wear_os_short">Wear OS watches use a different system</string>
+    <string name="device_unsupported_local_pairing_short">Pairs without a Xiaomi account</string>
+    <string name="setup_unsupported_device_title">This device can\'t be used</string>
+    <string name="setup_unsupported_ble_title">Bluetooth LE only</string>
+    <string name="setup_unsupported_ble_body">This device only connects over Bluetooth LE. OpenMemeBand connects over classic Bluetooth, so it can\'t be used yet.</string>
+    <string name="setup_unsupported_wear_os_title">A Wear OS watch</string>
+    <string name="setup_unsupported_wear_os_body">Wear OS watches pair and connect in a different way, so OpenMemeBand can\'t be used with them.</string>
+    <string name="setup_unsupported_local_pairing_title">Pairs without a Xiaomi account</string>
+    <string name="setup_unsupported_local_pairing_body">This watch pairs straight with your phone using a code, without a Xiaomi account. OpenMemeBand can\'t pair that way yet, so it can\'t be used with this watch for now.</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">This band answered with connection protocol version %1$d. OpenMemeBand needs version 2 or newer, so this device can\'t be used yet.</string>
+    <string name="band_err_unsupported_no_version">This band didn\'t say which connection protocol it uses. OpenMemeBand needs version 2 or newer, so this device can\'t be used yet.</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">Band apps aren\'t available on this device</string>
+    <string name="band_apps_unavailable_body">Installing band apps is known to fail on this device, or the band said it doesn\'t take them, so the app doesn\'t offer them here.</string>
+</resources>

@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.features
 
 import club.touchtech.openmemeband.data.BandConnection
+import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.CameraRemote
 import club.touchtech.openmemeband.protocol.features.Incoming
@@ -68,22 +69,24 @@ class CameraRemoteSwitch(private val connection: BandConnection, private val sco
     /** After login: one quiet read, so the switch can show up for a band that offers it. */
     fun onReady() = refresh()
 
-    private fun read(attempt: Int) {
-        if (support.never(BandSupport.CAMERA_REMOTE)) return
-        if (!connection.send(CameraRemote.request(), "read camera remote" + if (attempt > 1) " (retry)" else "")) return
+    /** Reads on [login] only: its retry and give-up stay with the connection the read went out on. */
+    private fun read(attempt: Int, login: LinkOwner? = connection.owner) {
+        if (support.never(BandSupport.CAMERA_REMOTE) || login == null) return
+        if (!connection.send(CameraRemote.request(), "read camera remote" + if (attempt > 1) " (retry)" else "", to = login)) return
         reads++
         // Keep a known value on screen while re-reading.
         if (_status.value !is CameraRemoteStatus.Known) _status.value = CameraRemoteStatus.Reading
         restartTimer {
+            if (connection.owner != login) return@restartTimer
             val shown = _status.value
             when {
-                attempt < MAX_ATTEMPTS -> read(attempt + 1)
+                attempt < MAX_ATTEMPTS -> read(attempt + 1, login)
                 // A write the band never confirmed: keep what the user picked, stop showing it as pending.
                 shown is CameraRemoteStatus.Known -> _status.value = shown.copy(saving = false)
                 else -> {
                     LogBook.i("No camera remote answer after $attempt tries")
                     _status.value = CameraRemoteStatus.Silent
-                    if (support.known.value[BandSupport.CAMERA_REMOTE] != true) support.record(BandSupport.CAMERA_REMOTE, offered = false)
+                    if (support.known.value[BandSupport.CAMERA_REMOTE] != true) support.record(BandSupport.CAMERA_REMOTE, offered = false, login)
                 }
             }
         }
@@ -99,12 +102,13 @@ class CameraRemoteSwitch(private val connection: BandConnection, private val sco
         return true
     }
 
-    fun onBand(event: Incoming) {
+    /** [from]: the login the event came in on. */
+    fun onBand(event: Incoming, from: LinkOwner) {
         when (event) {
             is Incoming.CameraRemoteState -> {
                 timer?.cancel()
                 _status.value = CameraRemoteStatus.Known(event.enabled)
-                support.record(BandSupport.CAMERA_REMOTE, offered = true)
+                support.record(BandSupport.CAMERA_REMOTE, offered = true, from)
             }
             is Incoming.Ack -> {
                 if (event.type != SYSTEM) return
@@ -112,7 +116,7 @@ class CameraRemoteSwitch(private val connection: BandConnection, private val sco
                     SUB_GET -> if (event.status != null && event.status != 0) {
                         timer?.cancel()
                         _status.value = CameraRemoteStatus.Refused
-                        support.record(BandSupport.CAMERA_REMOTE, offered = false)
+                        support.record(BandSupport.CAMERA_REMOTE, offered = false, from)
                     }
                     SUB_SET -> {
                         if (event.status != null && event.status != 0) {

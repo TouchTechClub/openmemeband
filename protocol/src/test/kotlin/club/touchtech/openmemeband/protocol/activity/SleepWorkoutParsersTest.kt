@@ -88,6 +88,105 @@ class SleepWorkoutParsersTest {
         assertEquals(59, s.avgHr)
     }
 
+    /**
+     * v6: 3-byte validity; header fields, 11 HRV summary fields, then HR, (no SpO2), HRV and an
+     * empty snore series. [sdValid] sets bit 9, the HRV standard deviation, whose value is [sd].
+     */
+    private fun allDayV6(sdValid: Boolean, sd: Long): ActivityFile {
+        val body = java.io.ByteArrayOutputStream().apply {
+            fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
+            write(0xFF); write(if (sdValid) 0b1111_1111 else 0b1011_1111); write(0b1111_0110)
+            write(1)
+            le(1795212600, 4); le(1795239000, 4); write(80)
+            write(91); le(600, 4); le(26400, 4); le(1795211000, 4); le(1795239600, 4)
+            listOf(45L, sd, 44L, 30L, 60L, 46L).forEach { le(it, 2) }; le(1795239000, 4)
+            listOf(80, 20, 55, 35).forEach { le(it.toLong(), 2) }
+            le(60, 2); le(3, 2); le(1795212600, 4); write(60); write(58); write(0)
+            le(300, 2); le(2, 2); le(1795212600, 4); le(40, 2); le(44, 2)
+            le(60, 2); le(0, 2)
+            write(hex("FB FA FC FF 11")); le(1795212600, 8); write(0); write(0x11); write(0); write(4)
+            write(hex("10 1E 20 3C"))
+        }.toByteArray()
+        val raw = hex("38 C5 00 6B 04 06 20 00") + body
+        val crc = java.util.zip.CRC32().apply { update(raw) }.value
+        return ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+    }
+
+    @Test
+    fun `all-day sleep v6 with the HRV summary and series`() {
+        // Bit 9 (the HRV standard deviation) is clear: its bytes are there but the value is ignored.
+        val file = allDayV6(sdValid = false, sd = 12)
+        assertEquals(6, file.id.version)
+        val parsed = SleepParsers.parse(file)!!
+        assertEquals(emptyList(), parsed.notes)
+        val s = parsed.value.single()
+        assertEquals(1795212600L, s.start)
+        assertEquals(1795212600L + 90 * 60, s.end)
+        assertEquals(listOf(SleepStage.LIGHT, SleepStage.DEEP), s.segments.map { it.stage })
+        assertEquals(59, s.avgHr)
+        assertEquals(80, s.breathingQuality)
+        assertEquals(91, s.efficiencyPct)
+        assertEquals(600, s.fallAsleepSec)
+        assertEquals(26400, s.inBedSec)
+        assertEquals(1795211000L, s.bedTime)
+        assertEquals(1795239600L, s.outOfBedTime)
+        assertEquals(
+            BandHrv(
+                average = 45, standardDeviation = null, median = 44, lowerPercentile = 30, upperPercentile = 60,
+                middlePercentile = 46, time = 1795239000L, max = 80, min = 20, baselineMax = 55, baselineMin = 35,
+            ),
+            s.bandHrv,
+        )
+    }
+
+    @Test
+    fun `all-day sleep v6 keeps a valid zero HRV standard deviation`() {
+        // Equal observations spread by nothing: 0 is a real value, unlike 0 for the average.
+        assertEquals(0, SleepParsers.parse(allDayV6(sdValid = true, sd = 0))!!.value.single().bandHrv!!.standardDeviation)
+        assertEquals(12, SleepParsers.parse(allDayV6(sdValid = true, sd = 12))!!.value.single().bandHrv!!.standardDeviation)
+        assertNull(SleepParsers.parse(allDayV6(sdValid = true, sd = 0xFFFF))!!.value.single().bandHrv!!.standardDeviation)
+    }
+
+    @Test
+    fun `all-day sleep v5 header fields honour their validity bits`() {
+        // v5: 2-byte validity. Bits 0-7: bed, wake, quality, efficiency, time to fall asleep (clear),
+        // time in bed, into bed, out of bed; bit 8 HR series; SpO2 and snore clear.
+        val body = java.io.ByteArrayOutputStream().apply {
+            fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
+            write(0b1111_0111); write(0b1000_0000)
+            write(1)
+            le(1795212600, 4); le(1795239000, 4)
+            // quality 0 (no value, as a Band 10 sends), efficiency 88, fall asleep 900 s (invalid), in bed 27000 s
+            write(0); write(88); le(900, 4); le(27000, 4); le(1795211700, 4); le(1795239300, 4)
+            le(60, 2); le(2, 2); le(1795212600, 4); write(60); write(58)
+            // an earlier short sleep (20 min light), then the night (light 30 min, deep 60 min)
+            write(hex("FB FA FC FF 11")); le(1795190000, 8); write(0); write(0x11); write(0); write(2)
+            write(hex("10 14"))
+            write(hex("FB FA FC FF 11")); le(1795212600, 8); write(0); write(0x11); write(0); write(4)
+            write(hex("10 1E 20 3C"))
+        }.toByteArray()
+        val raw = hex("38 C5 00 6B 04 05 21 00") + body
+        val crc = java.util.zip.CRC32().apply { update(raw) }.value
+        val file = ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+        assertEquals(5, file.id.version)
+        val parsed = SleepParsers.parse(file)!!
+        assertEquals(emptyList(), parsed.notes)
+        val (short, night) = parsed.value
+        assertEquals(1795212600L, night.start)
+        assertEquals(59, night.avgHr)
+        assertNull(night.breathingQuality)
+        assertEquals(88, night.efficiencyPct)
+        assertNull(night.fallAsleepSec)
+        assertEquals(27000, night.inBedSec)
+        assertEquals(1795211700L, night.bedTime)
+        assertEquals(1795239300L, night.outOfBedTime)
+        assertNull(night.bandHrv)
+        // The header describes the night, not the earlier short sleep.
+        assertEquals(1795190000L, short.start)
+        assertNull(short.efficiencyPct)
+        assertNull(short.inBedSec)
+    }
+
     @Test
     fun `workout summary worked example`() {
         val file = ActivityFile.parse(cycling)
@@ -148,9 +247,10 @@ class SleepWorkoutParsersTest {
         assertEquals(5.6f, points[0].speedMs!!, 0.01f)
 
         // Cycling details v3: groups cal, HR, altitude, distance, speed, cadence; one segment of 2 records.
+        // The altitude nibble is F: its direction and change bits are set too.
         val details = java.io.ByteArrayOutputStream().apply {
             fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
-            write(hex("CC CC CC"))
+            write(hex("CC FC CC"))
             le(100f.toRawBits().toLong(), 4); le(2, 4); le(1795246200, 4); write(0x7F); le(10, 4)
             write(1); write(120); write(0x45); write(5); le(180, 2); write(80)
             write(1); write(122); write(0x05); write(6); le(190, 2); write(82)

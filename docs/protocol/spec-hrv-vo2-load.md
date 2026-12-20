@@ -17,18 +17,18 @@ Notation follows the other specs. `daily/0/1 v5` means type daily, subtype 0, de
 
 | Metric | Where the band puts it | Computed by | OpenMemeBand | Mi Fitness export key |
 |---|---|---|---|---|
-| **HRV** | No HRV number in any file. Raw **RR intervals** (sleep-algorithm packet `0x01`) inside the all-day sleep file `daily/8/1 v5`. | **OpenMemeBand** (nightly RMSSD, §8.3) | Stored per night, shown, exported to Health Connect | none |
+| **HRV** | Up to all-day sleep v5 (the Band 10): no HRV number in any file, only raw **RR intervals** (sleep-algorithm packet `0x01`) inside `daily/8/1 v5`. All-day sleep **v6** (Band 11) adds the band's own night HRV summary and an HRV series (§2.1). | **OpenMemeBand** (nightly RMSSD, §8.3); band on v6 | RMSSD stored per night, shown, exported to Health Connect. The v6 summary is parsed, not stored yet. | none |
 | **VO₂ max** | Workout summary field 27 (u8, mL/kg/min) and field 109 (level), only in the run, walk, cycling and treadmill families. Also slot 4 of the user-profile file `daily/5`, which the band does not list. | Band (per workout) | Stored and shown when valid, with a level (§3.2) | `vo2_max`; `vo2_max`, `vo2_max_level` in sport rows |
 | **Training load (day / 7-day)** | Daily summary slots 21 (day), 22 (7 days), 23 (level 0–4), from v4 | Band | Stored and shown | `training_load` |
 | **Training load (per workout)** | Workout field 110 (u16), 111 (level) | Band | Stored and shown | `train_load`, `train_load_level` in sport rows |
 | **Recovery time** | Daily slot 14 (u16, hours, from v2); workout field 29 (u16, hours) | Band | Stored and shown | `recover_time` in sport rows |
 | **Training effect** | Workout fields 25 aerobic (f32), 26 anaerobic (f32), 107 and 108 (levels), 163 and 164 "top" TE (newer versions) | Band | Stored and shown, with a level (§6) | `train_effect`, `anaerobic_train_effect` in sport rows |
 | **Vitality** (PAI-like) | Daily slots 24–29 (from v5); workout field 117 (points gained) | Band | Stored and shown | `vitality` |
-| **Fitness status / fatigue** | Daily slots 30–33, **v6 only** | Band | Parsed and stored if they ever arrive. The Band 10 sends v5, so they don't. | `physical_fitness_status` |
+| **Form / fitness / fatigue (TSB, CTL, ATL, TSS)** | Daily slots 30–33, **v6 only** | Band | Parsed and stored if they ever arrive. The Band 10 sends v5, so they don't. | `physical_fitness_status` |
 | **Fitness / fatigue / form** | — | **OpenMemeBand** (Banister model, §8.3) | Shown in Trends | — |
 | **HR recovery after a workout** | Sport detail type 3 file | Band | No parser | — |
 
-Every one of these numbers except HRV and fitness/fatigue/form is **computed on the band** and arrives in files the phone already fetches.
+Every one of these numbers except HRV on the Band 10 (all-day sleep v5) and OpenMemeBand's fitness/fatigue/form is **computed on the band** and arrives in files the phone already fetches.
 
 ---
 
@@ -53,7 +53,8 @@ From OpenMemeBand's logs over many syncs:
 
 ### 2.1 What the band records
 
-- **No file carries an HRV value** (RMSSD, SDNN or a score): not the daily details, daily summary, manual samples, sleep or workout files.
+- **Up to all-day sleep v5, no file carries an HRV value** (RMSSD, SDNN or a score): not the daily details, daily summary, manual samples, sleep or workout files. This is the Band 10's case.
+- **All-day sleep v6** (sent by the Band 11) carries the band's own HRV for the night: a header summary with average, standard deviation, median, lower, middle and upper percentiles, min, max, the time it was computed and a **baseline range** (baseline min and max), plus an HRV series (u16 per sample) ([spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md) §2.4). How the band computes it is not known, so it should be labelled as the band's HRV, not as RMSSD; the unit is probably ms. The layout is **Not yet confirmed on hardware**. OpenMemeBand parses the summary but doesn't store or show it yet.
 - **The all-day sleep file carries raw RR intervals.** Inside `daily/8` (v5 on the Band 10), after the HR, SpO₂ and snore series, the band appends raw sleep-algorithm packets ([spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md) §2.5). Packet type **`0x01`** holds RR intervals:
   - The payload is a list of **u8, one per beat, in 10 ms units**, so 0–2.55 s at 10 ms resolution.
   - The packet header's u64 timestamp is in **nanoseconds** for this type. It marks roughly the start of a group of beats.
@@ -140,10 +141,10 @@ The Mi Fitness export has no HRV key. Imported history cannot fill HRV.
 
 - Workout field **110** (u16, load) and **111** (u8, level). In FreeTraining both exist from v7, so they are present in the Band 10's v10 files (**Confirmed on a Band 10**, layout). They are also in every other family from various versions.
 
-### 4.3 Fitness status, fatigue (v6 only)
+### 4.3 Form, fitness and fatigue (v6 only)
 
-- Daily summary **v6** adds slots 30 (**i16**, signed "physical fitness status"), 31 (u16, fitness level), 32 (u16, fatigue level) and 33 (u16, "physical status stress").
-- Slot 30 is most likely a training-stress balance (fitness minus fatigue, hence signed). Slots 31 and 32 are probably fitness (chronic load) and fatigue (acute load), and slot 33 the latest training stress. A fitness-status level runs from −1 (none) to 3. The mapping is **Not yet confirmed on hardware**.
+- Daily summary **v6** adds the band's own fitness/fatigue model: slot 30 **TSB** (**i16**, training stress balance or "form": fitness minus fatigue, hence signed), slot 31 **CTL** (u16, chronic training load or "fitness"), slot 32 **ATL** (u16, acute training load or "fatigue") and slot 33 **TSS** (u16, training stress score). Slot 31 is a load value, not a level code. This is the same kind of model as OpenMemeBand's own (§8.3), worked out on the band.
+- No v6 file has been seen yet, so the values are **Not yet confirmed on hardware**.
 - **The Band 10 sends v5, so none of this arrives** (**Confirmed on a Band 10**, version). A firmware update could switch to v6. OpenMemeBand's parser already sizes v6 correctly and stores slots 30–33.
 
 ### 4.4 Export
@@ -189,7 +190,7 @@ The Mi Fitness export has no HRV key. Imported history cannot fill HRV.
 - **Daily summary slots 24–29 (v5)**: 24, 25 and 26 are the low, medium and high-intensity points earned today (u8 each); 27 is the 7-day total (u16); 28 is the suggested activity type (0 none, 1 running); 29 is the suggested duration (u8, probably minutes). Layout **Confirmed on a Band 10** for v5.
 - **Workout field 117** (u8): Vitality points earned in that workout (FreeTraining v8+, so present in the Band 10's v10 files).
 - Computed by the **band**. It works like PAI (Personal Activity Intelligence, Nes et al. 2017): points earned from heart-rate activity over a rolling 7 days, with 100 as the weekly target.
-- **Shown on the band**: a "Vitality score" face slot. The band setting is `Health.14` (8/35 get, 8/36 set: `{1 sevenDay bool, 2 dailyProgress bool}`). **Not yet confirmed on hardware.**
+- **Shown on the band**: a "Vitality score" face slot. The band setting is `Health.14` (8/35 get, 8/36 set: `{1 sevenDay bool, 2 dailyProgress bool}`), the Vitality reminders in [spec-band-settings-extra.md](spec-band-settings-extra.md) §7. **Not yet confirmed on hardware.**
 - Export: `hlth_center_fitness_data` key `vitality`, one row per day: `latest_accumulated_vitality`, `daily_low_intensity_vitality`, `daily_medium_intensity_vitality`, `daily_high_intensity_vitality`, `suggested_activity_type`, `suggested_activity_duration`. OpenMemeBand imports it.
 
 ---
@@ -200,7 +201,7 @@ The Mi Fitness export has no HRV key. Imported history cannot fill HRV.
 
 All of these are in files the phone already fetches, stores raw and parses. Because the raw bytes are kept, a schema change plus a re-parse backfills history without a sync.
 
-- **Daily summary** (health store schema 2 added these columns): slot 14 recovery hours, slot 23 load level, slots 24, 25 and 26 separately, slots 28–29 (suggested activity), and v6 slots 30–33 (slot 30 signed), plus the time the newest copy arrived. Slots 21, 22 and 27 were stored before.
+- **Daily summary** (health store schema 2 added these columns): slot 14 recovery hours, slot 23 load level, slots 24, 25 and 26 separately, slots 28–29 (suggested activity), and v6 slots 30–33 (TSB signed, CTL, ATL, TSS; the columns keep their older names `fitness_status`, `fitness_level`, `fatigue_level` and `training_stress`), plus the time the newest copy arrived. Slots 21, 22 and 27 were stored before.
 - **Workout summary** (schema 2): field 27 (VO₂ max, kept when 10–100) and 109 (level), field 29 (recovery hours), field 26 (anaerobic TE), fields 107 and 108 (TE levels), field 111 (load level) and field 117 (Vitality gain). Fields 25 (aerobic TE) and 110 (load) were stored before. HR-zone seconds (30–34), zone limits (158–162) and the zone method (91) are read from the stored summary file for the workout screen ([sport-types-and-hr-zones.md](sport-types-and-hr-zones.md) §4).
 - **Health Connect**: `Vo2MaxRecord` from workout field 27, and `HeartRateVariabilityRmssdRecord` from the nightly RMSSD (§8.3). Training load, TE, recovery and Vitality have no Health Connect types; they stay in the app database.
 
@@ -216,7 +217,7 @@ Any new file kind the band lists (a sport detail-3 file, `daily/5`, `daily/9`, `
 
 ### 8.3 Computed on the phone
 
-**Nightly HRV (RMSSD).** The band gives no HRV number, so OpenMemeBand computes one from the RR intervals in each all-day sleep file (`NightlyHrv`):
+**Nightly HRV (RMSSD).** The Band 10 gives no HRV number (all-day sleep v5), so OpenMemeBand computes one from the RR intervals in each all-day sleep file (`NightlyHrv`):
 
 1. **Beat times.** Convert each u8 to ms (× 10). Place beats with a running clock that adds each interval, resynced to the packet header time when the two drift apart by more than 30 s (§2.1). Beats before the first usable header time are dropped.
 2. **Range filter.** Keep intervals within 300–2000 ms (30–200 bpm). Anything else is a missed or split beat.
@@ -249,7 +250,7 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 2. Which of daily slots 14 and 21–29 and workout fields 25, 26, 27, 29, 110 and 117 does the Band 10 mark valid?
 3. What does daily slot 14 mean: remaining recovery hours when written, or the latest workout's recommendation?
 4. Does the Band 10 ever produce VO₂ max (field 27), and for which sports?
-5. Will a firmware update move the daily summary to v6 (fitness/fatigue slots)?
+5. Will a firmware update move the daily summary to v6 (TSB, CTL, ATL and TSS slots)?
 6. What are sleep packet type `0x0B` and workout field 114 (training status enum)?
 
 ---

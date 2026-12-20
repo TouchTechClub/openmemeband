@@ -27,16 +27,39 @@ public class BandApp(
 
 /** Watch faces, type 4, Command field 6 (docs/protocol/spec-watchfaces-apps.md §1). */
 public object Watchfaces {
-    /** 4/4 status codes (spec §1.6). */
+    /**
+     * 4/4 status codes (spec §1.6). The band uses the same codes when it refuses a quick-app
+     * install (20/1) or a file upload (22/0).
+     */
     public const val OK: Int = 0
     public const val BUSY: Int = 1
     public const val ALREADY_INSTALLED: Int = 2
     public const val NO_SPACE: Int = 3
     public const val LOW_BATTERY: Int = 4
-    public const val TOO_MANY: Int = 7
 
-    /** 4/0 */
-    public fun listRequest(): ByteArray = command(SUB_LIST) {}
+    /** The band has a newer version of this face (or app). */
+    public const val DOWNGRADE: Int = 5
+    public const val NOT_SUPPORTED: Int = 6
+    public const val TOO_MANY: Int = 7
+    public const val NETWORK_ERROR: Int = 8
+    public const val TOO_HOT: Int = 9
+    public const val TOO_COLD: Int = 10
+    public const val FAILED: Int = 255
+
+    /**
+     * 4/5 result codes after an upload: installed, or installed and already current. Any other
+     * code is a failure whose meaning isn't known; it is not a 4/4 status.
+     */
+    public const val RESULT_INSTALLED: Int = 2
+    public const val RESULT_INSTALLED_CURRENT: Int = 3
+
+    /**
+     * 4/0. With [startIndex] 0 the body is empty, as for every band so far. A band that pages its
+     * list (spec §1.3) gives the next start index in its reply; ask again with that.
+     */
+    public fun listRequest(startIndex: Int = 0): ByteArray = command(SUB_LIST) {
+        if (startIndex > 0) message(F_LIST_REQUEST, ProtoWriter().uint(1, startIndex))
+    }
 
     /** 4/1 */
     public fun setCurrent(id: String): ByteArray = command(SUB_SET) { string(F_ID, id) }
@@ -44,14 +67,37 @@ public object Watchfaces {
     /** 4/2 */
     public fun delete(id: String): ByteArray = command(SUB_DELETE) { string(F_ID, id) }
 
-    /** 4/4: announce a face of [size] bytes before uploading it. */
+    /**
+     * 4/4: announce a face of [size] bytes before uploading it. Field 3 (version code), 4 (compression
+     * mode) and 5 (store licence) are left out.
+     */
     public fun prepare(id: String, size: Int): ByteArray = command(SUB_PREPARE) { message(F_INSTALL_START, ProtoWriter().string(1, id).uint(2, size)) }
 
+    /**
+     * 4/7: ask which face is current. Only type and subtype, no body. The band answers 4/7 with
+     * that face in `Watchface.10` (spec §1.8). Not yet confirmed on hardware.
+     */
+    public fun currentRequest(): ByteArray = ProtoWriter().uint(1, TYPE).uint(2, SUB_GET_CURRENT).toByteArray()
+
+    /** 4/14: ask for one face by [id]; the band answers 4/14 with it in `Watchface.10`. Not yet confirmed on hardware. */
+    public fun faceRequest(id: String): ByteArray = command(SUB_GET_ONE) { string(F_ID, id) }
+
     internal fun parseList(face: ProtoMessage?): List<WatchFace> =
-        face?.message(F_LIST)?.messages(1).orEmpty().mapNotNull { f ->
-            val id = f.string(1) ?: return@mapNotNull null
-            WatchFace(id, f.string(2).orEmpty(), f.bool(3) ?: false, f.bool(4) ?: false)
-        }
+        face?.message(F_LIST)?.messages(1).orEmpty().mapNotNull(::parseFace)
+
+    /** One `FaceInfo`; null without an ID. */
+    internal fun parseFace(f: ProtoMessage): WatchFace? {
+        val id = f.string(1)?.takeIf { it.isNotEmpty() } ?: return null
+        return WatchFace(id, f.string(2).orEmpty(), f.bool(3) ?: false, f.bool(4) ?: false)
+    }
+
+    /** `Watchface.17` of a 4/15; null when it carries none. A type left out is 0, [FaceEvent.SWITCHED]. */
+    internal fun parseEvent(face: ProtoMessage?): FaceEvent? = face?.message(F_FACE_EVENT)?.let { e ->
+        FaceEvent(e.int(1) ?: FaceEvent.SWITCHED, e.string(2).orEmpty(), e.string(3)?.takeIf { it.isNotEmpty() })
+    }
+
+    /** `WatchfaceList.2`: where the next page starts; 0 or absent when this was the last page. */
+    internal fun parseNextIndex(face: ProtoMessage?): Int = face?.message(F_LIST)?.int(F_LIST_NEXT_INDEX)?.takeIf { it > 0 } ?: 0
 
     private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
         ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
@@ -61,15 +107,297 @@ public object Watchfaces {
     internal const val SUB_LIST = 0
     public const val SUB_SET: Int = 1
     public const val SUB_DELETE: Int = 2
+
+    /** Remove a photo from a photo face. Not used. */
+    internal const val SUB_REMOVE_PHOTO = 3
     internal const val SUB_PREPARE = 4
     internal const val SUB_RESULT = 5
+    internal const val SUB_DELETE_MANY = 6
+
+    /** Ask for the current face; the reply carries it in [F_FACE]. */
+    public const val SUB_GET_CURRENT: Int = 7
+    internal const val SUB_DATA_LIST = 10
+    internal const val SUB_EDIT = 11
+
+    /** B→P after a background-image upload (type 48). Not used. */
+    internal const val SUB_IMAGE_RESULT = 12
+
+    /** B→P after a font upload (type 53). Not used. */
+    internal const val SUB_FONT_RESULT = 13
+
+    /** Ask for one face by ID; the reply carries it in [F_FACE]. */
+    public const val SUB_GET_ONE: Int = 14
+
+    /** B→P: a face was switched, deleted or changed on the band ([F_FACE_EVENT]). */
+    internal const val SUB_FACE_EVENT = 15
+
     internal const val F_LIST = 1
     internal const val F_ID = 2
+
+    /** A file path (string). Not used. */
+    internal const val F_PATH = 3
     internal const val F_OK = 4
     internal const val F_STATUS = 5
     internal const val F_INSTALL_START = 6
     internal const val F_RESULT = 7
     internal const val F_PREPARE_REPLY = 9
+
+    /** One `FaceInfo`, the reply to [SUB_GET_CURRENT] and [SUB_GET_ONE]. */
+    internal const val F_FACE = 10
+
+    /** `{1: start index}` in a 4/0 request, for a band that pages its list. */
+    internal const val F_LIST_REQUEST = 16
+
+    /** `{1: type, 2: id, 3: next current id}` in a [SUB_FACE_EVENT]. */
+    internal const val F_FACE_EVENT = 17
+
+    /** `WatchfaceList.2`, the next page's start index. */
+    internal const val F_LIST_NEXT_INDEX = 2
+}
+
+/**
+ * 4/15 from the band: something happened to a face on the band itself (spec §1.8). Sent only by a
+ * band with [BandCapabilities.faceEvents]. Not yet confirmed on hardware.
+ *
+ * [id] is the face it is about (empty if the band left it out). For [REMOVED], [nextCurrentId] is
+ * the face the band switched to, when it says.
+ */
+public data class FaceEvent(val type: Int, val id: String, val nextCurrentId: String? = null) {
+    public companion object {
+        /** The user picked [id] as the current face on the band. */
+        public const val SWITCHED: Int = 0
+
+        /** [id] was deleted on the band; [nextCurrentId] is current now. */
+        public const val REMOVED: Int = 1
+
+        /** [id] was added or changed on the band (for example its style); ask for it again. */
+        public const val CHANGED: Int = 2
+    }
+}
+
+/**
+ * Joins the pages of a 4/0 reply (spec §1.3) and keeps to one list read at a time. Call [begin]
+ * before asking for the list: it says whether to send the request or wait for the read already
+ * under way. Feed every [Incoming.FaceList] to [onPage]: it says whether to ask for another page or
+ * gives the whole list. A band that doesn't page gives the whole list at once, so its first reply
+ * comes back unchanged. At most [maxPages] pages are read, and a next index that doesn't move
+ * forward ends the list, so a confused band can't loop. Call [expire] on a timer after each request:
+ * a read the band stopped answering ends on its own, without waiting for the next [begin].
+ *
+ * Times are any clock in milliseconds that only goes forward (elapsed realtime on the phone).
+ */
+public class FaceListPages(private val maxPages: Int = MAX_PAGES) {
+    public sealed interface Step {
+        /** Ask for the page starting at [startIndex] (`Watchfaces.listRequest(startIndex)`). */
+        public data class More(val startIndex: Int) : Step
+
+        /**
+         * The whole list. [cut] is true when it ended early at the page cap or a bad next index.
+         * [stale] is true when a face changed on the band while it was being read ([changed]), so
+         * it may be out of date: read it again.
+         */
+        public data class Done(val faces: List<WatchFace>, val cut: Boolean = false, val stale: Boolean = false) : Step
+
+        /**
+         * The first page since a read was dropped can't be told from the dropped read's late page
+         * (its tail, or a page past it). Ask for the list from the start once more
+         * (`Watchfaces.listRequest()`): the band answers in order, so the next page is a fresh first page.
+         */
+        public data object Verify : Step
+
+        /** A page that belongs to no read under way (late, or a repeat), which would only give part of the list. */
+        public data object Ignored : Step
+
+        /**
+         * The band answered the read with an error [status]: the read is over, with no list (not an
+         * empty one). [stale] is true when a face changed on the band during it: read the list again.
+         */
+        public data class Failed(val status: Int, val stale: Boolean = false) : Step
+    }
+
+    /** What [expire] dropped. [stale] is true when a face changed on the band during it: read the list again. */
+    public data class Expired(val stale: Boolean)
+
+    /** What [begin] decided. */
+    public enum class Begin {
+        /** No read was under way: send the first request. */
+        STARTED,
+
+        /** A read is under way and still moving: its list answers this one too. Send nothing. */
+        JOINED,
+
+        /** A read was under way but its next page never came: it was dropped. Send the first request. */
+        RESTARTED,
+    }
+
+    private val faces = mutableListOf<WatchFace>()
+    private var pages = 0
+    private var lastStart = 0
+
+    /** When the read under way last moved (request sent or page in); null when none is. */
+    private var activeAt: Long? = null
+
+    private var changedDuring = false
+
+    /**
+     * The start index of a page asked for by a read that was dropped before its answer came (it
+     * went quiet and was started over, or was cut short); 0 when nothing is owed. The band answers
+     * in order, so that page, if it still comes, comes before anything a new read asks for. Its
+     * answer is recognised by its next index: 0 (the old list's last page) or past this index. A
+     * new read's first page usually points no further, but one that does (the list got shorter, or
+     * the page size changed) looks the same, so such a page is checked with [Step.Verify].
+     */
+    private var owedFrom = 0
+
+    /** The page [Step.Verify] put aside, to compare with the page that answers the fresh request. */
+    private var held: Incoming.FaceList? = null
+
+    /** This read's first page. */
+    private var firstPage: Incoming.FaceList? = null
+
+    /**
+     * After a [Step.Verify] whose put-aside page turned out to be the dropped read's, two requests
+     * from the start were on their way, so one more first page may still come. While a read pages,
+     * a page equal to its first page is that answer, not a repeat, and is skipped once. Kept across
+     * reads until it comes or the connection ends.
+     */
+    private var extraFirst = false
+
+    /** True while a list read is under way. */
+    public val inProgress: Boolean
+        @Synchronized get() = activeAt != null || pages > 0
+
+    /** Before asking for the list from the start at [now]. A read that hasn't moved for [staleMs] is dropped. */
+    @Synchronized
+    public fun begin(now: Long, staleMs: Long): Begin {
+        val at = activeAt
+        val result = when {
+            at == null && pages == 0 -> Begin.STARTED
+            at != null && now - at < staleMs -> return Begin.JOINED
+            else -> Begin.RESTARTED
+        }
+        drop()
+        activeAt = now
+        return result
+    }
+
+    /**
+     * Drops the read under way if it hasn't moved for [staleMs] at [now]; null when there is none or
+     * it is still moving. Its deferred face changes ([changed]) come back in [Expired.stale].
+     */
+    @Synchronized
+    public fun expire(now: Long, staleMs: Long): Expired? {
+        val at = activeAt ?: return null
+        if (now - at < staleMs) return null
+        val stale = changedDuring
+        drop()
+        return Expired(stale)
+    }
+
+    @Synchronized
+    public fun onPage(page: Incoming.FaceList, now: Long = 0L): Step {
+        val next = page.nextIndex
+        if (page.failed) {
+            // Nothing waits for a list.
+            if (activeAt == null) return Step.Ignored
+            // The first answer since a read was dropped may be that read's: this read keeps waiting (or expires).
+            if (pages == 0 && owedFrom > 0) {
+                owedFrom = 0
+                activeAt = now
+                return Step.Ignored
+            }
+            val stale = changedDuring
+            clearRead()
+            return Step.Failed(page.status ?: 0, stale)
+        }
+        if (pages == 0 && owedFrom > 0) {
+            // The first page since a read was dropped: the page that read still waited for (its
+            // tail, or a page past it) would give only part of the list.
+            val fresh = next in 1..owedFrom
+            owedFrom = 0
+            if (!fresh) {
+                // Nothing waits for a list: it can only be the late page.
+                if (activeAt == null) return Step.Ignored
+                // It may also be this read's own answer: put it aside and ask once more.
+                held = page
+                activeAt = now
+                return Step.Verify
+            }
+        }
+        held?.let {
+            // The answer to the fresh request. If it differs from the page put aside, that page was the
+            // dropped read's, and the first request's answer may still be on its way.
+            if (pages == 0) extraFirst = extraFirst || page != it
+            held = null
+        }
+        if (activeAt == null && pages == 0) {
+            // No read under way: most likely the extra first page, if one was still to come.
+            extraFirst = false
+            // A whole list still counts (the band may answer a request sent some other way), but part of a paged one doesn't.
+            if (next > 0) return Step.Ignored
+        }
+        if (pages > 0 && extraFirst && page == firstPage) {
+            extraFirst = false
+            activeAt = now
+            return Step.Ignored
+        }
+        faces += page.faces
+        if (pages == 0) firstPage = page
+        pages++
+        return when {
+            next <= 0 -> done(cut = false)
+            // A repeat: the page asked for last (at lastStart) is still on its way.
+            next <= lastStart -> lastStart.let { owed -> done(cut = true).also { owedFrom = owed } }
+            pages >= maxPages -> done(cut = true)
+            else -> {
+                lastStart = next
+                activeAt = now
+                Step.More(next)
+            }
+        }
+    }
+
+    /**
+     * A face changed on the band. True when a read is under way: its list may miss the change, so
+     * it comes back [Step.Done.stale] (or [Expired.stale]); false when there's no read to wait for.
+     */
+    @Synchronized
+    public fun changed(): Boolean {
+        if (!inProgress) return false
+        changedDuring = true
+        return true
+    }
+
+    /** Drop a part-read list, any read under way and anything still owed (after a disconnect, or when the request couldn't be sent). */
+    @Synchronized
+    public fun reset() {
+        clearRead()
+        extraFirst = false
+    }
+
+    /** Ends the read under way; a read that had gone past its first page still owes the page it last asked for. */
+    private fun drop() {
+        val owed = if (pages > 0) lastStart else owedFrom
+        clearRead()
+        owedFrom = owed
+    }
+
+    private fun clearRead() {
+        faces.clear()
+        pages = 0
+        lastStart = 0
+        activeAt = null
+        changedDuring = false
+        owedFrom = 0
+        held = null
+        firstPage = null
+    }
+
+    private fun done(cut: Boolean): Step.Done = Step.Done(faces.distinctBy { it.id }, cut, changedDuring).also { clearRead() }
+
+    public companion object {
+        public const val MAX_PAGES: Int = 20
+    }
 }
 
 /** Quick apps (RPK), type 20, Command field 22 (spec-watchfaces-apps.md §2). */
@@ -117,8 +445,16 @@ public object QuickApps {
     private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
         ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
 
+    /** `Rpk.4.1`, the result code in 20/2 after an install. */
+    public const val INSTALL_OK: Int = 0
+    public const val INSTALL_FAILED: Int = 1
+
+    /** The band couldn't verify the app's signature. */
+    public const val INSTALL_SIGNATURE_FAILED: Int = 2
+
     internal const val TYPE = 20
     internal const val F_COMMAND = 22
+    internal const val F_INSTALL_RESULT = 4
     internal const val SUB_LIST = 0
     internal const val SUB_PREPARE = 1
     internal const val SUB_INSTALLED = 2

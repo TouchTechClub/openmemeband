@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.features
 
 import club.touchtech.openmemeband.data.BandConnection
+import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.BandContact
 import club.touchtech.openmemeband.protocol.features.EmergencySetup
@@ -77,11 +78,12 @@ class EmergencyContacts(private val connection: BandConnection, private val scop
         return true
     }
 
-    fun onBand(event: Incoming) {
+    /** [from]: the login the event came in on. */
+    fun onBand(event: Incoming, from: LinkOwner) {
         when (event) {
             is Incoming.EmergencyInfo -> {
                 _state.value = SosRead(event.setup)
-                support.record(BandSupport.SOS, offered = event.setup != null)
+                support.record(BandSupport.SOS, offered = event.setup != null, from)
                 LogBook.i("Band SOS: ${event.setup ?: "not offered"}")
             }
             is Incoming.EmergencyChanged -> {

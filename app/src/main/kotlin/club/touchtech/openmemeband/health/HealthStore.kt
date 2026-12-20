@@ -14,7 +14,6 @@ import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
 import club.touchtech.openmemeband.protocol.activity.SleepStage
-import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -157,12 +156,51 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         )
     }
 
-    /** Raw files, oldest first. [onlyUnparsed] for retrying after an upgrade. */
-    fun rawFiles(onlyUnparsed: Boolean = false): List<ActivityFile> =
+    /** Raw files, oldest first. */
+    fun rawFiles(): List<ActivityFile> =
+        readableDatabase.rawQuery("SELECT bytes FROM raw_files ORDER BY ts, detail DESC", null)
+            .use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+
+    /**
+     * Raw night, nap and all-day sleep files not parsed yet, oldest first, picked in the query so
+     * other kinds are never loaded. Null for a stored file too short to be one.
+     */
+    fun unparsedSleepRawFiles(): List<ActivityFile?> = sleepRawFiles("parsed != 1")
+
+    /** Raw night, nap and all-day sleep files whose file time is in [from, to), like [unparsedSleepRawFiles]. */
+    fun sleepRawFiles(from: Long, to: Long): List<ActivityFile?> = sleepRawFiles("ts >= ? AND ts < ?", from.toString(), to.toString())
+
+    private fun sleepRawFiles(where: String, vararg args: String): List<ActivityFile?> =
         readableDatabase.rawQuery(
-            "SELECT bytes FROM raw_files ${if (onlyUnparsed) "WHERE parsed != 1" else ""} ORDER BY ts, detail DESC",
-            null,
-        ).use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+            "SELECT bytes FROM raw_files WHERE $where AND type = 0 AND subtype IN (2, 3, 8) ORDER BY ts, detail DESC",
+            args,
+        ).use { c -> c.map { runCatching { ActivityFile.parse(it.getBlob(0)) }.getOrNull() } }
+
+    /**
+     * Removes the sleeps and nightly HRV that an earlier build derived from daily subtype 7 files,
+     * which it wrongly read as all-day sleep, and marks those files as kept raw. Rows are picked by
+     * the file key they were stored with (see [StaleSleepFiles]), never by their source. Returns
+     * the removed sleeps' windows (start to end), so what they displaced can be parsed again.
+     */
+    fun dropDailySubtype7Sleep(): List<Pair<Long, Long>> {
+        val removed = ArrayList<Pair<Long, Long>>()
+        tx { db ->
+            val sleeps = db.rawQuery("SELECT start, end_ts, file FROM sleep WHERE file IS NOT NULL", null)
+                .use { c -> c.map { Triple(it.getLong(0), it.getLong(1), it.getString(2)) } }
+                .filter { StaleSleepFiles.isDailySubtype7(it.third) }
+            sleeps.forEach { (start, end, _) ->
+                db.delete("sleep", "start = ?", arrayOf(start.toString()))
+                db.delete("sleep_stages", "session = ?", arrayOf(start.toString()))
+                removed += start to end
+            }
+            db.rawQuery("SELECT start, file FROM hrv WHERE file IS NOT NULL", null)
+                .use { c -> c.map { it.getLong(0) to it.getString(1) } }
+                .filter { StaleSleepFiles.isDailySubtype7(it.second) }
+                .forEach { (start, _) -> db.delete("hrv", "start = ?", arrayOf(start.toString())) }
+            db.execSQL("UPDATE raw_files SET parsed = -1, note = 'no parser' WHERE type = 0 AND subtype = 7 AND parsed = 1")
+        }
+        return removed
+    }
 
     /** Raw all-day sleep files (the ones with RR intervals), oldest first. */
     fun allDaySleepRawFiles(): List<ActivityFile> =
@@ -376,10 +414,11 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         val vitalityHigh: Int?,
         val vitalitySuggestType: Int?,
         val vitalitySuggestMin: Int?,
-        val fitnessStatus: Int?,
-        val fitnessLevel: Int?,
-        val fatigueLevel: Int?,
-        val trainingStress: Int?,
+        // Summary slots 30–33; the column names (fitness_status … training_stress) predate the labels.
+        val tsb: Int?,
+        val ctl: Int?,
+        val atl: Int?,
+        val tss: Int?,
         val stepsOffset: Int,
         val stepsBand: Int?,
         val kcalOffset: Int,
@@ -403,8 +442,8 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             loadDay = c.int(16), loadWeek = c.int(17), recoveryHours = c.int(18),
             updatedAt = if (c.isNull(19)) null else c.getLong(19), loadLevel = c.int(20),
             vitalityLow = c.int(21), vitalityMedium = c.int(22), vitalityHigh = c.int(23),
-            vitalitySuggestType = c.int(24), vitalitySuggestMin = c.int(25), fitnessStatus = c.int(26),
-            fitnessLevel = c.int(27), fatigueLevel = c.int(28), trainingStress = c.int(29),
+            vitalitySuggestType = c.int(24), vitalitySuggestMin = c.int(25), tsb = c.int(26),
+            ctl = c.int(27), atl = c.int(28), tss = c.int(29),
             stepsOffset = c.int(30) ?: 0, stepsBand = c.int(31), kcalOffset = c.int(32) ?: 0, kcalBand = c.int(33),
         )
     }
@@ -473,10 +512,10 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 putOrNull("vitality_high", s.vitalityHigh ?: old?.vitalityHigh)
                 putOrNull("vitality_suggest_type", s.vitalitySuggestedType ?: old?.vitalitySuggestType)
                 putOrNull("vitality_suggest_min", s.vitalitySuggestedMin ?: old?.vitalitySuggestMin)
-                putOrNull("fitness_status", s.fitnessStatus ?: old?.fitnessStatus)
-                putOrNull("fitness_level", s.fitnessLevel ?: old?.fitnessLevel)
-                putOrNull("fatigue_level", s.fatigueLevel ?: old?.fatigueLevel)
-                putOrNull("training_stress", s.trainingStress ?: old?.trainingStress)
+                putOrNull("fitness_status", s.tsb ?: old?.tsb)
+                putOrNull("fitness_level", s.ctl ?: old?.ctl)
+                putOrNull("fatigue_level", s.atl ?: old?.atl)
+                putOrNull("training_stress", s.tss ?: old?.tss)
                 put("steps_offset", merged.stepsOffset)
                 putOrNull("steps_band", merged.stepsBand)
                 put("kcal_offset", merged.kcalOffset)
@@ -497,10 +536,10 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         putOrNull("vitality_high", s.vitalityHigh)
         putOrNull("vitality_suggest_type", s.vitalitySuggestedType)
         putOrNull("vitality_suggest_min", s.vitalitySuggestedMin)
-        putOrNull("fitness_status", s.fitnessStatus)
-        putOrNull("fitness_level", s.fitnessLevel)
-        putOrNull("fatigue_level", s.fatigueLevel)
-        putOrNull("training_stress", s.trainingStress)
+        putOrNull("fitness_status", s.tsb)
+        putOrNull("fitness_level", s.ctl)
+        putOrNull("fatigue_level", s.atl)
+        putOrNull("training_stress", s.tss)
     }
 
     /** Fills the schema-2 columns of a stored day from its raw summary. */
@@ -683,14 +722,19 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     data class Stage(val start: Long, val end: Long, val stage: SleepStage)
 
-    /** Stores a sleep unless a better source already covers that time; replaces weaker overlapping ones. */
+    /**
+     * Stores a sleep unless a stronger one already covers that time; replaces weaker overlapping
+     * ones (see [SleepReplacement]), so a nap and a night never both count for the same time. A
+     * sleep that doesn't end after it starts is never stored and never replaces anything.
+     */
     fun putSleep(s: Sleep, stages: List<Stage>, file: String) = tx { db ->
+        if (s.end <= s.start) return@tx
         val overlapping = db.rawQuery(
-            "SELECT start, source FROM sleep WHERE start < ? AND end_ts > ?",
+            "SELECT start, source, is_nap FROM sleep WHERE start < ? AND end_ts > ?",
             arrayOf(s.end.toString(), s.start.toString()),
-        ).use { c -> c.map { it.getLong(0) to it.getInt(1) } }
-        if (overlapping.any { rank(it.second) > rank(s.source) }) return@tx
-        overlapping.forEach { (old, _) ->
+        ).use { c -> c.map { SleepReplacement.Stored(it.getLong(0), it.getInt(1), it.getInt(2) == 1) } }
+        val replaced = SleepReplacement.replaced(s.start, s.end, s.source, s.nap, overlapping) ?: return@tx
+        replaced.forEach { old ->
             db.delete("sleep", "start = ?", arrayOf(old.toString()))
             db.delete("sleep_stages", "session = ?", arrayOf(old.toString()))
         }
@@ -960,13 +1004,6 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         listOf("minutes", "summaries", "manual", "sleep", "sleep_stages", "workout_samples", "hrv").forEach { db.delete(it, null, null) }
         db.delete("route", "source = 0", null)
         db.execSQL("UPDATE raw_files SET parsed = 0, note = NULL")
-    }
-
-    private fun rank(source: Int) = when (source) {
-        3 -> 3
-        2 -> 2
-        MiFitnessExport.SLEEP_SOURCE -> 0
-        else -> 1
     }
 
     private inline fun tx(block: (SQLiteDatabase) -> Unit) {

@@ -229,13 +229,13 @@ Reassembly rules:
 - When `index == total`, the file is complete: concatenate the `data` parts in order.
 - Chunk size is set by the band. It is bounded by the v2 maximum packet size from the session config (OpenMemeBand offers 0xFC00). Typical sizes are **Not yet confirmed on hardware**.
 
-A complete file is `fileId (7) | reserved (1) | header bitmap | payload | crc32 (4)` (§5). The smallest valid file is 13 bytes (empty bitmap and payload). Treat anything shorter as an error.
+A complete file is `fileId (7) | mode (1) | header bitmap | payload | crc32 (4)` (§5). The smallest valid file is 13 bytes (empty bitmap and payload). Treat anything shorter as an error.
 
 Example of a whole file in a single chunk (plaintext, after decryption). This is the made-up manual-samples file from [spec-activity-daily.md](spec-activity-daily.md) §5.2:
 
 `01 00 01 00` · `00 FE FF 6A 04 02 18` · `00` · `2C FF FF 6A 12 62` · `58 00 00 6B 13 00` · `84 01 00 6B 44 5A 0E 00 00` · `13 2C 0C 97`
 
-That is total 1 and index 1; the file ID (manual measurement, v2); the reserved byte; no bitmap (v2 has none); three records; and the CRC-32 (0x970C2C13 over the first 29 file bytes).
+That is total 1 and index 1; the file ID (manual measurement, v2); the mode byte; no bitmap (v2 has none); three records; and the CRC-32 (0x970C2C13 over the first 29 file bytes).
 
 ### 4.6 Verify
 
@@ -296,7 +296,7 @@ Every file has the same outer shape. Only the payload differs by type.
 | Offset | Size | Field | Notes |
 |---|---|---|---|
 | 0 | 7 | file ID | Identical to the ID in the list (§2) |
-| 7 | 1 | reserved | Always `0x00` |
+| 7 | 1 | encryption / compression mode | One nibble each (which is which is not confirmed). `0x00` (plain, uncompressed) on every file seen. |
 | 8 | B | header bitmap ("validity") | B depends on type, subtype, detail type and version (§5.1). B can be 0. |
 | 8 + B | … | payload | Type-specific records (see the per-type specs) |
 | end − 4 | 4 | CRC-32 | §4.6 |
@@ -378,7 +378,7 @@ A test Band 10 sends free-training details as v3 (**Confirmed on a Band 10**).
 
 A test Band 10 sends free-training summaries as v10 (**Confirmed on a Band 10**).
 
-**Sport, detail 2 (GPS):** v1–3: 1. An indoor workout or one with no fix may still produce a GPS file. It holds only the ID, the reserved byte, the 1-byte bitmap and the CRC, 13 bytes in all: an empty placeholder.
+**Sport, detail 2 (GPS):** v1–3: 1. An indoor workout or one with no fix may still produce a GPS file. It holds only the ID, the mode byte, the 1-byte bitmap and the CRC, 13 bytes in all: an empty placeholder.
 
 **Sport, detail 3 (heart-rate recovery):** 0 for every version.
 
@@ -389,7 +389,7 @@ From the hex in §4.5:
 | Bytes | Meaning |
 |---|---|
 | `00 FE FF 6A 04 02 18` | ID: 2026-11-20 08:00:00 UTC, UTC+1, v2, daily / manual / details |
-| `00` | reserved |
+| `00` | mode: plain |
 | (none) | v2 has no bitmap |
 | `2C FF FF 6A 12 62` | 08:05:00, SpO₂ (length 1), 98 % |
 | `58 00 00 6B 13 00` | 08:10:00, stress (length 1), 0 = failed measurement |

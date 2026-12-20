@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.protocol.activity.ActivityCoverage
 import club.touchtech.openmemeband.protocol.activity.ActivityFile
 import club.touchtech.openmemeband.protocol.activity.ActivityFileId
 import club.touchtech.openmemeband.protocol.activity.ActivityKind
@@ -101,9 +102,52 @@ class ActivitySyncer(
      * Once after the schema-2 upgrade: fills the new training columns (recovery, load level, Vitality
      * by intensity, VO₂ max, training effect levels) from the stored raw files, so history shows them
      * without a sync, and logs each file's census. Other columns are left alone.
+     *
+     * Then, once per [SLEEP_REPLAY] revision: stored sleep files that an earlier build kept raw
+     * because it couldn't read them (all-day sleep v6, naps), or that failed to store, are parsed
+     * now, so those nights show without a sync. The band has usually dropped them after the
+     * acknowledgement.
      */
     fun backfillOnce() = scope.launch(Dispatchers.IO) {
-        if (prefs.getInt("training_backfill", 0) >= 1) return@launch
+        if (prefs.getInt("training_backfill", 0) < 1) trainingBackfill()
+        if (prefs.getInt("subtype7_cleanup", 0) < 1) subtype7Cleanup()
+        if (prefs.getInt("sleep_replay", 0) < SLEEP_REPLAY) sleepReplay()
+    }
+
+    /**
+     * Once: an earlier build read daily subtype 7 files as all-day sleep. Their sleeps and HRV are
+     * removed and the files kept raw (see [HealthStore.dropDailySubtype7Sleep]); then the real
+     * sleep files around each removed sleep are parsed again, so a night it displaced comes back.
+     * A file that fails here is left to the sleep replay on the next launch.
+     */
+    private fun subtype7Cleanup() {
+        val result = runCatching {
+            val removed = store.dropDailySubtype7Sleep()
+            val tally = IngestTally()
+            if (removed.isNotEmpty()) {
+                val from = removed.minOf { it.first } - REBUILD_MARGIN_S
+                val to = removed.maxOf { it.second } + REBUILD_MARGIN_S
+                store.sleepRawFiles(from, to).forEach { file ->
+                    when {
+                        file == null -> tally.unreadable()
+                        ActivityCoverage.readableSleep(file.id) -> tally += ingest.ingest(file)
+                    }
+                }
+            }
+            removed.size to tally
+        }
+        result.onFailure { LogBook.w("Activity: subtype 7 cleanup failed; trying again next launch", it) }
+        result.onSuccess { (removed, tally) ->
+            prefs.edit {
+                putInt("subtype7_cleanup", 1)
+                if (!tally.complete) putInt("sleep_replay", 0)
+            }
+            LogBook.i("Activity: subtype 7 cleanup: $removed sleeps removed; sleep files parsed again: $tally")
+            if (removed > 0) store.notifyChanged()
+        }
+    }
+
+    private fun trainingBackfill() {
         var days = 0
         var workouts = 0
         val result = runCatching {
@@ -130,6 +174,34 @@ class ActivitySyncer(
             prefs.edit { putInt("training_backfill", 1) }
             LogBook.i("Activity: training backfill: $days daily summaries, $workouts workouts")
             store.notifyChanged()
+        }
+    }
+
+    /**
+     * Marks the replay done only when no file failed for a reason that may pass (an exception or a
+     * database error): those stay unparsed and are tried again on the next launch. Damaged files
+     * are counted apart and not retried.
+     */
+    private fun sleepReplay() {
+        val result = runCatching {
+            val tally = IngestTally()
+            store.unparsedSleepRawFiles().forEach { file ->
+                when {
+                    file == null -> tally.unreadable()
+                    ActivityCoverage.readableSleep(file.id) -> tally += ingest.ingest(file)
+                }
+            }
+            tally
+        }
+        result.onFailure { LogBook.w("Activity: sleep replay failed; trying again next launch", it) }
+        result.onSuccess { tally ->
+            LogBook.i("Activity: sleep replay: $tally")
+            if (tally.complete) {
+                prefs.edit { putInt("sleep_replay", SLEEP_REPLAY) }
+            } else {
+                LogBook.w("Activity: sleep replay: ${tally.failed} files failed; trying again next launch")
+            }
+            if (tally.parsed > 0) store.notifyChanged()
         }
     }
 
@@ -212,7 +284,11 @@ class ActivitySyncer(
     private fun keep(file: ActivityFile) {
         store.putRaw(file)
         connection.send(ActivitySync.ack(file.id), "ack ${file.id.kind.label}")
-        ingest.ingest(file)
+        // The band may drop an acknowledged file, so a sleep that failed to store is replayed from
+        // the raw copy on the next launch.
+        if (ingest.ingest(file) == IngestOutcome.FAILED && ActivityCoverage.readableSleep(file.id)) {
+            prefs.edit { putInt("sleep_replay", 0) }
+        }
         filesOk++
         versionsSeen += "${file.id.kind.label} v${file.id.version}"
     }
@@ -256,11 +332,18 @@ class ActivitySyncer(
         "Activity sync: last ${status.value.lastSyncMillis?.let { java.text.DateFormat.getDateTimeInstance().format(it) } ?: "never"} " +
             "(${status.value.lastResult ?: "-"}); this run: $filesOk stored, $filesBad bad, $filesTimedOut timed out",
         "Activity files seen: ${versionsSeen.joinToString().ifEmpty { "none" }}",
+        "Activity files not parsed yet (since app start): ${ingest.notParsedYet.joinToString().ifEmpty { "none" }}",
         "Health store: ${store.counts().entries.joinToString { "${it.key} ${it.value}" }}",
     )
 
     private companion object {
         const val HRV_BACKFILL = 2
+
+        /** How far around a removed sleep the subtype 7 cleanup parses sleep files again (by file time). */
+        const val REBUILD_MARGIN_S = 2 * 86_400L
+
+        /** Raise when a parser fix makes more stored sleep files readable. */
+        const val SLEEP_REPLAY = 1
         const val LIST_TIMEOUT_MS = 20_000L
         const val FILE_TIMEOUT_MS = 10_000L
         const val SUBTYPE_PROFILE = 5

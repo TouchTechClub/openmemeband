@@ -7,7 +7,7 @@ The implementation is `protocol/.../activity/SleepScore.kt`, with tests in `Slee
 ## 1. Does the band send a score?
 
 - The **night-sleep file** (activity subtype 3, see [spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md) §2.1) carries scores: a total score in field 0, quality and duration sub-scores, and a "friendly" total in field 15 (v2 only). OpenMemeBand reads field 15, then field 0.
-- The **Band 10 does not send that file.** On firmware 3.2.7 a test Band 10 only ever sent the all-day sleep file (subtype 8, v5, §2.6). The all-day file has no score. Its v4+ header has a "sleep quality" byte, but it read 0 on a test Band 10.
+- The **Band 10 does not send that file.** On firmware 3.2.7 a test Band 10 only ever sent the all-day sleep file (subtype 8, v5, §2.6). The all-day file has no score. Its v4+ header has a "sleep quality" byte, but that is the quality of breathing during sleep (40–100, 0 = no value), not a score, and it read 0 on a test Band 10.
 - So the band gives no score for its sleeps, and re-parsing stored files won't add one. Scores imported from a Mi Fitness export ([spec-mi-fitness-export.md](spec-mi-fitness-export.md)) are stored and shown as they are.
 
 ## 2. Where the inputs come from
@@ -35,13 +35,15 @@ The stage shares are whole percentages of time asleep that add up to 100: take e
 |---|---|---|
 | Deep share | <6 % / 6–10 / 11–20 / 21–60 / >60 | 9 / 14 / 19 / **24** / 19 |
 | Light share | ≤55 % / 56–65 / >65 | **12** / 9 / 6 |
-| REM share | ≤10 % / 11–20 / 21–25 / 26–30 / >30 | 14 / 19 / **24** / 19 / 14 |
+| REM share | ≤10 % / 11–20 / 21–25 / 26–35 / >35 | 20 / 22 / **24** / 22 / 20 |
 | Bedtime (local, hours after midnight; each bound inclusive) | ≤1 / ≤2 / ≤3 / ≤9 / ≤18 / ≤20 / ≤22 / ≤23 / later | 13 / 10 / 7 / 4 / 14 / 16 / 17 / **19** / 16 |
 | Wake-ups | 0 / 1 / 2 / 3 / 4 / 5 / 6+ | **7** / 4 / 0 / −4 / −6 / −8 / −10 |
 | Stage at the end of the sleep | REM / deep / anything else | **4.5** / 2.5 / 3.5 |
 | Regularity: \|bedtime − previous bedtime − 24 h\| | <26 min / <31 / <36 / <41 / <46 / <51 / <56 / <61 / more | **9.5** / 8.5 / 7.5 / 6.5 / 5.5 / 4.5 / 3.5 / 2.5 / 1.5 |
 | Regularity with no previous night | | 5.5 |
 | Minutes awake | ≤30 / 31–40 / 41–50 / 51–60 / >60 | **0** / −4 / −6 / −8 / −10 |
+
+The REM row was revised in December 2026 (it used to be 14 / 19 / 24 / 19 / 14 with the cut-off at 30 %). The new row has not yet been checked against a score Mi Fitness showed for the same night.
 
 Bedtime is measured in hours and minutes (23:30 is 23.5). The best values (bold) add up to exactly 100. The sum is then multiplied by a duration factor, and the result is truncated to a whole number and kept within 0–100:
 
@@ -61,15 +63,15 @@ The night in [spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md) 
 |---|---|---|
 | Deep share | 22 % | 24 |
 | Light share | 62 % | 9 |
-| REM share | 16 % | 19 |
+| REM share | 16 % | 22 |
 | Bedtime | 23.17 h | 16 |
 | Wake-ups | 1 | 4 |
 | Stage at the end | light | 3.5 |
 | Regularity | no previous night | 5.5 |
 | Minutes awake | 5 | 0 |
-| **Sum** | | **81** |
+| **Sum** | | **84** |
 
-435 min asleep gives a factor of 1.00, so the score is **81**.
+435 min asleep gives a factor of 1.00, so the score is **84**. (The band's own night file for this made-up night says 82.)
 
 ## 5. In the app
 
