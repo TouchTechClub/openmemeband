@@ -1,12 +1,14 @@
 package club.touchtech.openmemeband.ui.today
 
-import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
+import club.touchtech.openmemeband.ui.LocalUnits
+import club.touchtech.openmemeband.ui.components.rememberTimeFormatter
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -23,8 +25,13 @@ fun formatInt(value: Int): String = NumberFormat.getIntegerInstance().format(val
 /** 444 → "7h 24m"; under an hour "38m". */
 fun formatMinutes(minutes: Int): String = if (minutes >= 60) "${minutes / 60}h ${minutes % 60}m" else "${minutes}m"
 
-/** Metres as kilometres with one decimal: "6.1". */
-fun formatKm(metres: Int): String = "%.1f".format(Locale.getDefault(), metres / 1000.0)
+/** Metres as kilometres or miles with one decimal and unit: "6.1 km" or "3.8 mi". */
+@Composable
+fun formatDistance(metres: Int, system: UnitSystem = LocalUnits.current.system): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val formatted = Units.formatDistance(metres, system, decimals = 1, locale = locale)
+    return stringResource(if (system == UnitSystem.IMPERIAL) R.string.today_mi else R.string.today_km, formatted)
+}
 
 /** Formats times of day the way the phone is set (24 h or AM/PM). */
 class Clock(private val pattern: DateTimeFormatter, private val zone: ZoneId) {
@@ -38,12 +45,8 @@ class Clock(private val pattern: DateTimeFormatter, private val zone: ZoneId) {
 
 @Composable
 fun rememberClock(): Clock {
-    val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
-    val h24 = DateFormat.is24HourFormat(context)
-    return remember(h24, locale) {
-        Clock(DateTimeFormatter.ofPattern(if (h24) "HH:mm" else "h:mm a", locale), ZoneId.systemDefault())
-    }
+    val formatter = rememberTimeFormatter()
+    return remember(formatter) { Clock(formatter, ZoneId.systemDefault()) }
 }
 
 /** "Thursday" for a day this week, otherwise a short date. */

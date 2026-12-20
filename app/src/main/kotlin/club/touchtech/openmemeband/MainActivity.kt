@@ -4,10 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.ui.AppShell
+import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.theme.OpenMemeBandTheme
 import club.touchtech.openmemeband.ui.theme.isAppDark
@@ -29,7 +31,9 @@ class MainActivity : ComponentActivity() {
             val features: FeaturesViewModel = viewModel()
             val settings by features.settings.collectAsStateWithLifecycle()
             OpenMemeBandTheme(darkTheme = isAppDark(settings.themeMode)) {
-                AppShell(startOnSetup = needsSetup)
+                CompositionLocalProvider(LocalUnits provides settings.unitPrefs) {
+                    AppShell(startOnSetup = needsSetup)
+                }
             }
         }
     }

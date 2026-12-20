@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,10 +44,14 @@ import club.touchtech.openmemeband.features.BundledApp
 import club.touchtech.openmemeband.features.FileJob
 import club.touchtech.openmemeband.features.MapsNavigation
 import club.touchtech.openmemeband.features.NotificationForwarder
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.protocol.features.BandApp
 import club.touchtech.openmemeband.protocol.features.NavCue
+import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.alerts.Perm
 import club.touchtech.openmemeband.ui.alerts.PermissionSheets
+import club.touchtech.openmemeband.ui.alerts.clockText
 import club.touchtech.openmemeband.ui.alerts.rememberPermissionFlow
 import club.touchtech.openmemeband.ui.alerts.rememberResumeTick
 import club.touchtech.openmemeband.ui.band.CollectBandMessages
@@ -320,6 +325,13 @@ private fun PreviewCard(state: NavState, autoOpen: Boolean, canInstall: Boolean,
 @Composable
 private fun BandPreview() {
     val c = Omb.colors
+    val units = LocalUnits.current
+    val locale = LocalConfiguration.current.locales[0]
+    val etaDistance = if (units.imperial) {
+        stringResource(R.string.workouts_value_mi, Units.formatDistance(2_400, UnitSystem.IMPERIAL, locale = locale))
+    } else {
+        stringResource(R.string.workouts_value_km, Units.formatDistance(2_400, UnitSystem.METRIC, locale = locale))
+    }
     Box(Modifier.width(124.dp).height(200.dp).clip(RoundedCornerShape(44.dp)).background(c.text).padding(8.dp)) {
         Column(
             Modifier.fillMaxSize().clip(RoundedCornerShape(36.dp)).background(c.inverseSurface).padding(horizontal = 10.dp, vertical = 16.dp),
@@ -327,10 +339,14 @@ private fun BandPreview() {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(painterResource(R.drawable.ic_turn_left), null, Modifier.size(40.dp), tint = c.mintContainer)
-            Text(stringResource(R.string.bandsettings_nav_preview_distance), style = Omb.text.figureM.copy(fontSize = 24.sp, lineHeight = 26.sp), color = c.inverseOnSurface)
+            Text(
+                stringResource(if (units.imperial) R.string.bandsettings_nav_preview_distance_imperial else R.string.bandsettings_nav_preview_distance),
+                style = Omb.text.figureM.copy(fontSize = 24.sp, lineHeight = 26.sp),
+                color = c.inverseOnSurface,
+            )
             Text(stringResource(R.string.bandsettings_nav_preview_street), style = Omb.text.meta.copy(lineHeight = 15.sp), color = c.inverseOnSurface, textAlign = TextAlign.Center)
             Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.bandsettings_nav_preview_eta), style = Omb.text.meta, color = c.mintContainer)
+            Text(stringResource(R.string.bandsettings_nav_preview_eta, clockText(14 * 60 + 52), etaDistance), style = Omb.text.meta, color = c.mintContainer)
         }
     }
 }

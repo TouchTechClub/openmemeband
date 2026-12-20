@@ -5,21 +5,24 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.lifecycle.AndroidViewModel
 import club.touchtech.openmemeband.features
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.HealthConnectExport
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.Sports
 import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
 import kotlin.math.asin
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** One kilometre (or the last, shorter stretch) of a route. */
-data class Split(val km: Double, val seconds: Int) {
-    val paceS: Int get() = (seconds / km).toInt()
-    val full: Boolean get() = km >= 0.999
+/** One kilometre or mile (or the last, shorter stretch) of a route. */
+data class Split(val units: Double, val seconds: Double) {
+    val paceS: Int get() = (seconds / units).roundToInt()
+    val full: Boolean get() = units >= 0.999
 }
 
 /** What a workout shows besides its summary: heart rate, route, zones and splits. */
@@ -44,7 +47,7 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
 
     suspend fun workout(start: Long): HealthStore.Workout? = withContext(Dispatchers.IO) { health.store.workout(start) }
 
-    suspend fun extras(w: HealthStore.Workout): WorkoutExtras = withContext(Dispatchers.IO) {
+    suspend fun extras(w: HealthStore.Workout, system: UnitSystem = hub.state.value.unitSystem): WorkoutExtras = withContext(Dispatchers.IO) {
         val samples = health.store.samples(w.start)
         // Only GPS sports have a route: points recorded during a strength workout are not one.
         val route = if (Sports.hasRoute(w)) health.store.route(w.start) else emptyList()
@@ -65,7 +68,7 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
                 maxHr = hub.state.value.profile?.maxHeartRate,
                 maxGapS = if (fromMinutes) HeartZoneMath.MINUTE_GAP_S else HeartZoneMath.MAX_GAP_S,
             ),
-            splits = if (Sports.of(w).distance) splits(route) else emptyList(),
+            splits = if (Sports.of(w).distance) splits(route, system) else emptyList(),
             savedToHealthConnect = inHealthConnect(w),
         )
     }
@@ -82,12 +85,14 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
     }
 
     companion object {
-        fun splits(route: List<HealthStore.Point>): List<Split> {
+        fun splits(route: List<HealthStore.Point>, system: UnitSystem = UnitSystem.METRIC): List<Split> {
             if (route.size < 2) return emptyList()
+            val unitMetres = Units.splitLengthMetres(system)
+            val minRemainder = unitMetres * 0.05
             val out = mutableListOf<Split>()
             var total = 0.0
             var splitStartT = route.first().time.toDouble()
-            var nextMark = 1000.0
+            var nextMark = unitMetres
             for (i in 1 until route.size) {
                 val a = route[i - 1]
                 val b = route[i]
@@ -96,16 +101,16 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
                 while (total + d >= nextMark) {
                     val f = (nextMark - total) / d
                     val t = a.time + f * (b.time - a.time)
-                    out += Split(1.0, (t - splitStartT).toInt())
+                    out += Split(1.0, t - splitStartT)
                     splitStartT = t
-                    nextMark += 1000.0
+                    nextMark += unitMetres
                 }
                 total += d
             }
             if (out.isEmpty()) return emptyList()
-            val rest = total - (nextMark - 1000.0)
+            val rest = total - (nextMark - unitMetres)
             val restT = route.last().time - splitStartT
-            if (rest >= 50 && restT > 0) out += Split(rest / 1000.0, restT.toInt())
+            if (rest >= minRemainder && restT > 0) out += Split(rest / unitMetres, restT)
             return out
         }
 

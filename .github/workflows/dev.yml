@@ -192,7 +192,7 @@ jobs:
           OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
           OMB_RELEASE_KEY_PASSWORD: ${{ secrets.APK_RELEASE_KEY_PASSWORD }}
         run: |
-          ./gradlew --no-configuration-cache :protocol:test :app:assembleRelease
+          ./gradlew --no-configuration-cache :protocol:test :app:testDebugUnitTest :app:assembleRelease
           rm -f "$RUNNER_TEMP/release.keystore"
 
       - uses: ./.ci/.github/actions/check-apk

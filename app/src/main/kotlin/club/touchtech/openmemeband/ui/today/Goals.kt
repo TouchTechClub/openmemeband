@@ -10,8 +10,11 @@ import androidx.compose.ui.res.stringResource
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
+import club.touchtech.openmemeband.features.UnitSystem
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
+import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.theme.Omb
 import java.time.LocalDate
 import java.util.Locale
@@ -33,14 +36,14 @@ data class GoalInputs(
     val hasData: Boolean
         get() = activeKcal != null || sleepMin != null || workouts > 0 || steps != null || standingHours != null || distanceM != null
 
-    /** The day's value in [kind]'s unit (kcal, hours, sessions, steps, hours, minutes, km). */
-    fun value(kind: GoalKind): Double = when (kind) {
+    /** The day's value in [kind]'s unit (kcal, hours, sessions, steps, hours, km or mi). */
+    fun value(kind: GoalKind, system: UnitSystem = UnitSystem.METRIC): Double = when (kind) {
         GoalKind.CALORIES -> (activeKcal ?: 0).toDouble()
         GoalKind.SLEEP -> (sleepMin ?: 0) / 60.0
         GoalKind.WORKOUT -> workouts.toDouble()
         GoalKind.STEPS -> (steps ?: 0).toDouble()
         GoalKind.STANDING -> (standingHours ?: 0).toDouble()
-        GoalKind.DISTANCE -> (distanceM ?: 0) / 1000.0
+        GoalKind.DISTANCE -> Units.metresToDistance((distanceM ?: 0).toDouble(), system)
     }
 
     /** Today's stored numbers topped up with the band's live counters. */
@@ -55,7 +58,22 @@ data class GoalInputs(
         )
     }
 
-    fun progress(goals: List<DailyGoal>): List<GoalProgress> = goals.map { GoalProgress(it, value(it.kind)) }
+    fun progress(
+        goals: List<DailyGoal>,
+        displaySystem: UnitSystem = UnitSystem.METRIC,
+        distanceGoalUnit: UnitSystem = displaySystem,
+    ): List<GoalProgress> = goals.map { goal ->
+        if (goal.kind == GoalKind.DISTANCE) {
+            val goalMetres = Units.distanceGoalMetres(goal.target, distanceGoalUnit)
+            val met = (distanceM ?: 0) >= goalMetres
+            val targetInDisplay = Units.distanceGoalTarget(goal.target, distanceGoalUnit, displaySystem)
+            val valueInDisplay = Units.metresToDistance((distanceM ?: 0).toDouble(), displaySystem)
+            GoalProgress(goal, valueInDisplay, targetInDisplay, met)
+        } else {
+            val v = value(goal.kind, displaySystem)
+            GoalProgress(goal, v, goal.target.toDouble(), v >= goal.target)
+        }
+    }
 
     companion object {
         val EMPTY = GoalInputs(null, null, 0, null, null, null)
@@ -63,10 +81,14 @@ data class GoalInputs(
 }
 
 /** One goal on one day. */
-data class GoalProgress(val goal: DailyGoal, val value: Double) {
-    val met: Boolean get() = value >= goal.target
-    val fraction: Float get() = (value / goal.target).toFloat().coerceIn(0f, 1f)
-    val left: Double get() = (goal.target - value).coerceAtLeast(0.0)
+data class GoalProgress(
+    val goal: DailyGoal,
+    val value: Double,
+    val targetValue: Double = goal.target.toDouble(),
+    val met: Boolean = value >= targetValue,
+) {
+    val fraction: Float get() = if (met) 1f else (value / targetValue).toFloat().coerceIn(0f, 1f)
+    val left: Double get() = if (met) 0.0 else (targetValue - value).coerceAtLeast(0.0)
 }
 
 /** A day of the week strip: its date and which goals were met. */
@@ -84,16 +106,15 @@ val GoalKind.label: Int
     }
 
 /** "kcal a day", "hours a night", … under the goal's name in the sheet. */
-@get:StringRes
-val GoalKind.unitLabel: Int
-    get() = when (this) {
-        GoalKind.CALORIES -> R.string.today_unit_calories
-        GoalKind.SLEEP -> R.string.today_unit_sleep
-        GoalKind.WORKOUT -> R.string.today_unit_workout
-        GoalKind.STEPS -> R.string.today_unit_steps
-        GoalKind.STANDING -> R.string.today_unit_standing
-        GoalKind.DISTANCE -> R.string.today_unit_distance
-    }
+@StringRes
+fun GoalKind.unitLabel(system: UnitSystem = UnitSystem.METRIC): Int = when (this) {
+    GoalKind.CALORIES -> R.string.today_unit_calories
+    GoalKind.SLEEP -> R.string.today_unit_sleep
+    GoalKind.WORKOUT -> R.string.today_unit_workout
+    GoalKind.STEPS -> R.string.today_unit_steps
+    GoalKind.STANDING -> R.string.today_unit_standing
+    GoalKind.DISTANCE -> if (system == UnitSystem.IMPERIAL) R.string.today_unit_distance_mi else R.string.today_unit_distance
+}
 
 @get:DrawableRes
 val GoalKind.icon: Int
@@ -119,26 +140,34 @@ fun GoalKind.discColors(): Pair<Color, Color> {
 }
 
 /** The figure in a goal ring: "412", "7:24", "8,412", "4.2". */
-fun GoalProgress.figure(): String = when (goal.kind) {
+fun GoalProgress.figure(locale: Locale = Locale.getDefault()): String = when (goal.kind) {
     GoalKind.SLEEP -> {
         val minutes = (value * 60).roundToInt()
-        "%d:%02d".format(Locale.getDefault(), minutes / 60, minutes % 60)
+        "%d:%02d".format(locale, minutes / 60, minutes % 60)
     }
-    GoalKind.DISTANCE -> "%.1f".format(Locale.getDefault(), value)
+    GoalKind.DISTANCE -> "%.1f".format(locale, value)
     else -> formatInt(value.toInt())
 }
 
 /** "of 600 kcal", "of 8 h", "of 1 session" under the figure. */
 @Composable
-fun goalOf(goal: DailyGoal): String {
+fun goalOf(
+    goal: DailyGoal,
+    distanceGoalUnit: UnitSystem = LocalUnits.current.system,
+    displaySystem: UnitSystem = LocalUnits.current.system,
+): String {
     val t = goal.target
+    val locale = LocalConfiguration.current.locales[0]
     return when (goal.kind) {
         GoalKind.CALORIES -> stringResource(R.string.today_of_kcal, formatInt(t))
         GoalKind.SLEEP -> stringResource(R.string.today_of_hours, t)
         GoalKind.WORKOUT -> pluralStringResource(R.plurals.today_of_sessions, t, t)
         GoalKind.STEPS -> stringResource(R.string.today_of_steps, formatInt(t))
         GoalKind.STANDING -> stringResource(R.string.today_of_hours, t)
-        GoalKind.DISTANCE -> stringResource(R.string.today_of_km, t)
+        GoalKind.DISTANCE -> stringResource(
+            if (displaySystem == UnitSystem.IMPERIAL) R.string.today_of_mi else R.string.today_of_km,
+            Units.formatDistanceGoal(t, distanceGoalUnit, displaySystem, locale),
+        )
     }
 }
 
@@ -147,7 +176,7 @@ fun goalOf(goal: DailyGoal): String {
  * still open ("Workout done. 188 kcal left to burn."). Past days get a short tally instead.
  */
 @Composable
-fun goalHeadline(progress: List<GoalProgress>, isToday: Boolean, hasData: Boolean): String {
+fun goalHeadline(progress: List<GoalProgress>, isToday: Boolean, hasData: Boolean, system: UnitSystem = LocalUnits.current.system): String {
     if (progress.isEmpty()) return stringResource(R.string.today_headline_no_goals)
     if (!hasData) return stringResource(if (isToday) R.string.today_headline_nothing_yet else R.string.today_headline_no_data)
     val met = progress.filter { it.met }
@@ -155,7 +184,7 @@ fun goalHeadline(progress: List<GoalProgress>, isToday: Boolean, hasData: Boolea
     if (!isToday) return stringResource(R.string.today_headline_past, met.size, progress.size)
     val done = met.take(2).map { doneLine(it.goal.kind) }
     val open = progress.first { !it.met }
-    return (done + leftLine(open)).joinToString(" ")
+    return (done + leftLine(open, system)).joinToString(" ")
 }
 
 @Composable
@@ -171,7 +200,7 @@ private fun doneLine(kind: GoalKind): String = stringResource(
 )
 
 @Composable
-private fun leftLine(p: GoalProgress): String {
+private fun leftLine(p: GoalProgress, system: UnitSystem): String {
     val left = p.left
     return when (p.goal.kind) {
         GoalKind.CALORIES -> stringResource(R.string.today_left_calories, formatInt(ceil(left).toInt()))
@@ -183,6 +212,9 @@ private fun leftLine(p: GoalProgress): String {
         }
         GoalKind.STEPS -> stringResource(R.string.today_left_steps, formatInt(ceil(left).toInt()))
         GoalKind.STANDING -> pluralStringResource(R.plurals.today_left_standing, ceil(left).toInt(), ceil(left).toInt())
-        GoalKind.DISTANCE -> stringResource(R.string.today_left_distance, "%.1f".format(LocalConfiguration.current.locales[0], left))
+        GoalKind.DISTANCE -> stringResource(
+            if (system == UnitSystem.IMPERIAL) R.string.today_left_distance_mi else R.string.today_left_distance,
+            "%.1f".format(LocalConfiguration.current.locales[0], left),
+        )
     }
 }

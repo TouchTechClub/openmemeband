@@ -53,6 +53,7 @@ import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.features.BandSupport
 import club.touchtech.openmemeband.features.FeatureHub
+import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.ui.components.ConnectionBanner
@@ -73,7 +74,6 @@ import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /** What the device card shows, from the link and setup state. */
@@ -649,7 +649,7 @@ private fun weatherSubtitle(on: Boolean, place: String?, tempC: Int?, fahrenheit
     val weather = when {
         !on -> stringResource(R.string.band_weather_off)
         place != null && tempC != null -> {
-            val t = if (fahrenheit) (tempC * 9 / 5.0 + 32).roundToInt() else tempC
+            val t = Units.temperatureInt(tempC, fahrenheit)
             "$place $t°"
         }
         place != null -> place

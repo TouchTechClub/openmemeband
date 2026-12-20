@@ -29,14 +29,18 @@
     <!-- Units and values -->
     <string name="workouts_unit_time">time</string>
     <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mi</string>
     <string name="workouts_unit_kcal">kcal</string>
     <string name="workouts_unit_avg_bpm">avg bpm</string>
     <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mi</string>
     <string name="workouts_value_kcal">%1$s kcal</string>
     <string name="workouts_value_avg">avg %1$d</string>
     <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mi</string>
     <string name="workouts_value_spm">%1$d spm</string>
     <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
     <string name="workouts_none">–</string>
 
@@ -92,6 +96,7 @@
     <string name="workouts_zone_lactate">Lactate threshold</string>
     <string name="workouts_splits">Splits</string>
     <string name="workouts_fastest_km">Fastest km %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Fastest mi %1$d · %2$s</string>
     <string name="workouts_stride">Stride</string>
     <string name="workouts_saved_hc">Saved to Health Connect</string>
     <string name="workouts_not_found">This workout is no longer stored on the phone.</string>

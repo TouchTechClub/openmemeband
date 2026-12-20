@@ -96,7 +96,6 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
@@ -126,7 +125,8 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
     var showHrvInfo by rememberSaveable { mutableStateOf(false) }
     val noBeatsHiddenThrough by sleepVm.noBeatsHiddenThrough.collectAsStateWithLifecycle()
     val today = LocalDate.now()
-    val firstDay = remember { Period.firstDayOfWeek() }
+    val locale = uiLocale()
+    val firstDay = remember(locale) { Period.firstDayOfWeek(locale) }
 
     Column(Modifier.fillMaxSize().background(Omb.colors.surface).windowInsetsPadding(WindowInsets.statusBars)) {
         val allDays = days
@@ -284,7 +284,6 @@ private fun sleepPeriodSubtitle(period: Period, start: LocalDate, today: LocalDa
 @Composable
 private fun NapCards(naps: List<SleepNight>) {
     val c = Omb.colors
-    val locale = uiLocale()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(stringResource(R.string.sleep_naps))
         naps.forEach { nap ->
@@ -293,7 +292,7 @@ private fun NapCards(naps: List<SleepNight>) {
             val hasDetails = nap.stages.isNotEmpty()
             val label = stringResource(if (s.nap || s.asleepMin < 180) R.string.sleep_nap else R.string.sleep_extra)
             val metaParts = buildList {
-                add("${clock(s.start, locale)} → ${clock(s.end, locale)}")
+                add("${clock(s.start)} → ${clock(s.end)}")
                 s.avgHr?.let { add(stringResource(R.string.sleep_nap_hr, it)) }
             }.joinToString(" · ")
             Column(
@@ -428,7 +427,6 @@ private fun sleepDaySubtitle(s: HealthStore.Sleep, isLatest: Boolean): String {
 private fun SleepHero(n: SleepNight, score: NightScore?, extras: List<SleepNight>, goalHours: Int) {
     val c = Omb.colors
     val on = c.onPrimaryContainer
-    val locale = uiLocale()
     val s = n.session
     val asleep = s.asleepMin
     val extrasMin = extras.sumOf { it.session.asleepMin }
@@ -441,7 +439,7 @@ private fun SleepHero(n: SleepNight, score: NightScore?, extras: List<SleepNight
             Text(stringResource(R.string.sleep_asleep), style = Omb.text.chip, color = on)
             Text(hm(asleep), style = Omb.text.figureHero.copy(lineHeight = 50.sp, letterSpacing = (-2.4).sp), color = on)
             Text(
-                stringResource(R.string.sleep_in_bed, clock(s.start, locale), clock(s.end, locale), hm(((s.end - s.start) / 60).toInt())),
+                stringResource(R.string.sleep_in_bed, clock(s.start), clock(s.end), hm(((s.end - s.start) / 60).toInt())),
                 style = Omb.text.button.copy(fontWeight = FontWeight.Bold),
                 color = on,
             )
@@ -519,7 +517,6 @@ private fun lane(stage: SleepStage): Int = when (stage) {
 @Composable
 private fun StageTimeline(n: SleepNight) {
     val c = Omb.colors
-    val locale = uiLocale()
     val looks = sleepStageLooks().associateBy { it.stage }
     fun colorOf(stage: SleepStage) = when (stage) {
         SleepStage.OUT_OF_BED -> looks.getValue(SleepStage.AWAKE).color
@@ -563,8 +560,8 @@ private fun StageTimeline(n: SleepNight) {
                         stringResource(
                             R.string.sleep_stage_tip,
                             stringResource(name),
-                            clock(st.start, locale),
-                            clock(st.end, locale),
+                            clock(st.start),
+                            clock(st.end),
                             hm(((st.end - st.start) / 60).toInt().coerceAtLeast(1)),
                         )
                     }
@@ -592,13 +589,13 @@ private fun StageTimeline(n: SleepNight) {
                 }
             }
         }
-        TimeAxis(s.start, s.end, locale, Modifier.fillMaxWidth().padding(start = 44.dp))
+        TimeAxis(s.start, s.end, Modifier.fillMaxWidth().padding(start = 44.dp))
     }
 }
 
 /** Start and end, and whole hours between (every 2 h on long nights), at their true positions. */
 @Composable
-private fun TimeAxis(start: Long, end: Long, locale: Locale, modifier: Modifier) {
+private fun TimeAxis(start: Long, end: Long, modifier: Modifier) {
     val ticks = remember(start, end) {
         val out = mutableListOf(start)
         val hours = (end - start) / 3600f
@@ -617,7 +614,7 @@ private fun TimeAxis(start: Long, end: Long, locale: Locale, modifier: Modifier)
     val color = Omb.colors.textSecondary
     Layout(
         modifier = modifier,
-        content = { ticks.forEach { Text(clock(it, locale), style = Omb.text.meta, color = color, maxLines = 1, softWrap = false) } },
+        content = { ticks.forEach { Text(clock(it), style = Omb.text.meta, color = color, maxLines = 1, softWrap = false) } },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }

@@ -51,8 +51,9 @@
     <string name="bandsettings_nav_shows_arrived">Arrived</string>
     <string name="bandsettings_nav_note_access">Uses notification access to read Maps directions</string>
     <string name="bandsettings_nav_preview_distance">120 m</string>
+    <string name="bandsettings_nav_preview_distance_imperial">400 ft</string>
     <string name="bandsettings_nav_preview_street">Next street</string>
-    <string name="bandsettings_nav_preview_eta">14:52 · 2.4 km</string>
+    <string name="bandsettings_nav_preview_eta">%1$s · %2$s</string>
     <string name="bandsettings_nav_app">On the band</string>
     <string name="bandsettings_nav_version">Version</string>
     <string name="bandsettings_nav_version_value">%1$s (build %2$d)</string>

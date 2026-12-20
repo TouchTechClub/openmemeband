@@ -348,7 +348,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             calendar.report() + contacts.report() + sos.report() + cycle.report() + camera.report() + support.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",
-                "Profile saved: ${state.value.profile != null}; band language last sent: ${state.value.bandLanguage ?: "never"}",
+                "Profile saved: ${state.value.profile != null}; units: ${state.value.unitSystem.name.lowercase()} (°F ${state.value.fahrenheit}); band language last sent: ${state.value.bandLanguage ?: "never"}",
             )
 
     companion object {

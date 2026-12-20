@@ -433,9 +433,9 @@ private fun RecoveryTile(r: RecoverySnapshot, modifier: Modifier, onInfo: () -> 
         r.asOf?.let { at ->
             val date = Instant.ofEpochSecond(at).atZone(ZoneId.systemDefault()).toLocalDate()
             val text = if (date == LocalDate.now()) {
-                stringResource(R.string.trends_as_of, clock(at, locale))
+                stringResource(R.string.trends_as_of, clock(at))
             } else {
-                stringResource(R.string.trends_as_of_day, dayWord(date, locale), clock(at, locale))
+                stringResource(R.string.trends_as_of_day, dayWord(date, locale), clock(at))
             }
             Meta(text, on)
         }
