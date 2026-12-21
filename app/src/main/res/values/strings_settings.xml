@@ -121,6 +121,8 @@
     <string name="settings_probe_display_sub">Asks the band again for always-on display, raise to wake and sleep mode, one at a time, and writes only its answer codes to the log. Changes nothing on the band.</string>
     <string name="settings_probe_display_run">Run probe</string>
     <string name="settings_probe_display_started">Running. Share the log in about 40 seconds.</string>
+    <string name="settings_probe_workout_title">Workout probe</string>
+    <string name="settings_probe_workout_sub">Test phone-led workout commands (8/29, 8/30, 8/26, 8/49, 8/111)</string>
 
     <!-- Permission sheets -->
     <string name="settings_perm_open_settings">Open settings</string>

@@ -65,6 +65,7 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
     val live = hub.live
     val healthConnect = hub.healthConnect.status
     val gps = hub.gps.state
+    val workoutProbe = hub.workoutProbe
 
     private val zone: ZoneId get() = ZoneId.systemDefault()
     private val _day = MutableStateFlow(LocalDate.now())

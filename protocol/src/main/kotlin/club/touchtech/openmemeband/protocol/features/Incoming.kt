@@ -283,7 +283,8 @@ public sealed interface Incoming {
                     ActivitySync.SUB_TODAY, ActivitySync.SUB_PAST ->
                         return@run ActivityFileIds(subtype == ActivitySync.SUB_TODAY, ActivitySync.parseIds(cmd))
                     ActivitySync.SUB_REALTIME -> return@run ActivitySync.parseRealtime(cmd)?.let(::Realtime)
-                    LiveWorkout.SUB_OPEN, LiveWorkout.SUB_STATUS, LiveWorkout.SUB_STATS -> return@run LiveWorkout.parse(subtype, cmd)?.let(::Workout)
+                    LiveWorkout.SUB_OPEN, LiveWorkout.SUB_STATUS, LiveWorkout.SUB_QUERY, LiveWorkout.SUB_STATS, LiveWorkout.SUB_SECONDARY_DISPLAY ->
+                        return@run LiveWorkout.parse(subtype, cmd)?.let(::Workout)
                     CycleSync.SUB_RECORDS -> return@run CycleRecords(CycleSync.parseRecords(cmd.message(ActivitySync.F_HEALTH)), cmd.int(STATUS))
                     CycleSync.SUB_CONFIG, CycleSync.SUB_PREDICT, CycleSync.SUB_REMINDERS -> return@run Ack(type, subtype, cmd.int(STATUS) ?: 0)
                 }

@@ -85,6 +85,7 @@ class PhoneGps(
                 // Reconnected mid-workout: the band won't ask again, so pick the stream back up.
                 if (!_state.value.active && enabled && canLocate() && replied) resume()
             }
+            is WorkoutMessage.PreResponse, is WorkoutMessage.ControlResponse, is WorkoutMessage.ActiveStatus -> Unit
         }
     }
 

@@ -30,6 +30,7 @@ enum class SettingsPage {
     SYNCED_DATA,
     IMPORT_MI_FITNESS,
     INSPECTOR,
+    WORKOUT_PROBE,
 }
 
 /** Screens pushed over the tabs (no bottom bar). */

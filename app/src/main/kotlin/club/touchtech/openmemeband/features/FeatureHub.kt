@@ -311,6 +311,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.Ack -> {
                 bandSettings.onBand(event, from)
                 camera.onBand(event, from)
+                health.workoutProbe.onBand(event)
                 if (event.status != null && event.status != 0) LogBook.w("Band answered ${event.type}/${event.subtype} with status ${event.status}")
             }
             is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec

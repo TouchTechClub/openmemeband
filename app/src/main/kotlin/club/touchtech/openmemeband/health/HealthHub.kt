@@ -28,6 +28,7 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
         }
     }
     val gps = PhoneGps(context, connection, scope, store) { syncer.sync(background = true) }
+    val workoutProbe = WorkoutProbe(connection, scope) { syncer.sync(background = false) }
     val importer = MiFitnessImport(context, store, scope)
 
     private val _live = MutableStateFlow<RealtimeStats?>(null)
@@ -62,6 +63,7 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
     fun onDisconnected() {
         syncer.onDisconnected()
         gps.onDisconnected()
+        workoutProbe.onDisconnected()
         _live.value = null
     }
 
@@ -73,7 +75,10 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
             } else {
                 connection.send(ActivitySync.realtime(false), "live stats off (nobody watching)")
             }
-            else -> gps.onBand(event)
+            else -> {
+                gps.onBand(event)
+                workoutProbe.onBand(event)
+            }
         }
     }
 
@@ -104,7 +109,7 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
     /** Opening the health screens syncs, at most every 5 minutes. */
     fun syncIfStale() = syncer.sync(background = false, minGapMillis = SCREEN_SYNC_GAP_MS)
 
-    fun report(): List<String> = syncer.report() + gps.report() +
+    fun report(): List<String> = syncer.report() + gps.report() + workoutProbe.report() +
         listOf("Health Connect: ${if (healthConnect.enabled) "on" else "off"}, last ${healthConnect.status.value.lastResult ?: "never"}")
 
     fun log(line: String) = LogBook.i(line)
