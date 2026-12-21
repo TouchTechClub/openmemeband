@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alarmowe SOS i Śledzenie cyklu: dane synchronizowane z opaską. -->
+<resources>
+    <string name="lists_less">Mniej</string>
+    <string name="lists_more">Więcej</string>
+
+    <!-- Alarmowe SOS -->
+    <string name="sos_title">Alarmowe SOS</string>
+    <string name="sos_row_sub">Do kogo zadzwoni opaska, gdy będziesz potrzebować pomocy</string>
+    <string name="sos_capacity">%1$d z %2$d</string>
+    <string name="sos_switch">Alarmowe SOS</string>
+    <string name="sos_switch_sub">Naciśnij przycisk opaski trzy razy, aby zadzwonić do kontaktów alarmowych. Opaska musi być połączona z tym telefonem.</string>
+    <string name="sos_contacts">Kontakty alarmowe</string>
+    <string name="sos_no_contacts">Brak kontaktów alarmowych. Dodaj maksymalnie trzy osoby, do których opaska ma dzwonić.</string>
+    <string name="sos_first">Pierwszy do połączenia · %s</string>
+    <string name="sos_remove">Usuń</string>
+    <string name="sos_remove_q">Usunąć z kontaktów alarmowych: %s?</string>
+    <string name="sos_pick">Z kontaktów</string>
+    <string name="sos_type">Wpisz numer</string>
+    <string name="sos_type_title">Dodaj kontakt</string>
+    <string name="sos_name">Imię i nazwisko</string>
+    <string name="sos_number">Numer telefonu</string>
+    <string name="sos_add">Dodaj</string>
+    <string name="sos_order_note">Opaska dzwoni do nich w tej kolejności. Zmiany są od razu zapisywane na opasce.</string>
+    <string name="sos_on_band">Także na opasce</string>
+    <string name="sos_fall">Wykrywanie upadku</string>
+    <string name="sos_text_location">Wyślij SMS z lokalizacją</string>
+    <string name="sos_text_location_on">Włączone, ale OpenMemeBand nie wysyła SMS-ów</string>
+    <string name="sos_services">Zadzwoń na numer alarmowy</string>
+    <string name="sos_value_on">Wł.</string>
+    <string name="sos_value_off">Wył.</string>
+    <string name="sos_on_band_note">Wyświetlane zgodnie ze stanem opaski. OpenMemeBand nie zmienia tych ustawień.</string>
+    <string name="sos_on_saved">Alarmowe SOS włączone</string>
+    <string name="sos_off_saved">Alarmowe SOS wyłączone</string>
+    <string name="sos_contact_saved">Kontakty alarmowe zapisane na opasce</string>
+    <string name="sos_contact_removed">Kontakt usunięty</string>
+    <string name="sos_no_number">Ten kontakt nie ma numeru telefonu.</string>
+    <string name="sos_already">Ten numer jest już kontaktem alarmowym.</string>
+    <string name="sos_full">Opaska obsługuje maksymalnie %d kontakty alarmowe.</string>
+    <string name="sos_add_first">Najpierw dodaj kontakt alarmowy.</string>
+    <string name="sos_refused">Opaska nie przyjęła zmiany (kod %d).</string>
+
+    <!-- Śledzenie cyklu -->
+    <string name="cycle_title">Śledzenie cyklu</string>
+    <string name="cycle_row_off">Wył.</string>
+    <string name="cycle_row_on">Wł. · wysyłane do aplikacji Cykle na opasce</string>
+    <string name="cycle_switch">Śledzenie cyklu</string>
+    <string name="cycle_switch_sub">Zapisuj miesiączki tutaj i przeglądaj je na opasce</string>
+    <string name="cycle_off_note">Domyślnie wyłączone. Po włączeniu zapisane dane zostają w tym telefonie i trafiają wyłącznie na Twoją opaskę. Gdy opcja jest wyłączona, nic nie jest wysyłane.</string>
+    <string name="cycle_today">Dziś</string>
+    <string name="cycle_nothing">Jeszcze nic nie zapisano</string>
+    <string name="cycle_nothing_sub">Zapisz dzień rozpoczęcia miesiączki.</string>
+    <string name="cycle_today_period">Miesiączka · dzień %d</string>
+    <string name="cycle_today_ovulation">Dzień owulacji (szacunkowy)</string>
+    <string name="cycle_today_fertile">Dni płodne (szacunkowe)</string>
+    <string name="cycle_today_day">%d. dzień cyklu</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Następna miesiączka za %1$d dzień · %2$s</item>
+        <item quantity="few">Następna miesiączka za %1$d dni · %2$s</item>
+        <item quantity="many">Następna miesiączka za %1$d dni · %2$s</item>
+        <item quantity="other">Następna miesiączka za %1$d dnia · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Początek miesiączki</string>
+    <string name="cycle_ended">Koniec miesiączki</string>
+    <string name="cycle_estimates">Szacunki</string>
+    <string name="cycle_next_period">Następna miesiączka</string>
+    <string name="cycle_fertile">Dni płodne</string>
+    <string name="cycle_ovulation">Owulacja</string>
+    <string name="cycle_lengths">Cykl i miesiączka</string>
+    <string name="cycle_lengths_value">Cykl %1$d dni · miesiączka %2$d dni</string>
+    <string name="cycle_estimate_note">Szacowane na podstawie ustawień, a później ostatnich cykli po zapisaniu wystarczającej liczby wpisów. Szacunki mogą być niedokładne i nie służą jako metoda antykoncepcji.</string>
+    <string name="cycle_history">Historia</string>
+    <string name="cycle_ongoing">Trwa · dzień %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d dzień</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dni</item>
+        <item quantity="other">%d dnia</item>
+    </plurals>
+    <string name="cycle_delete">Usuń</string>
+    <string name="cycle_delete_q">Usunąć tę miesiączkę?</string>
+    <string name="cycle_period_deleted">Miesiączka usunięta</string>
+    <string name="cycle_overlaps">Ta data przypada w trakcie zapisanej już miesiączki.</string>
+    <string name="cycle_settings">Ustawienia</string>
+    <string name="cycle_period_length">Długość miesiączki</string>
+    <string name="cycle_cycle_length">Długość cyklu</string>
+    <string name="cycle_predictions">Prognozy</string>
+    <string name="cycle_predictions_sub">Pokazuj następną miesiączkę, dni płodne i owulację</string>
+    <string name="cycle_band_reminders">Przypomnienia na opasce</string>
+    <string name="cycle_band_reminders_sub">3 dni przed miesiączką, 1 dzień przed owulacją i dniami płodnymi</string>
+    <string name="cycle_band_later">Zostanie wysłane na opaskę po połączeniu.</string>
+    <string name="cycle_band_reading">Odczytywanie historii z opaski…</string>
+    <string name="cycle_band_took">Opaska miała nowsze zmiany; zostały tutaj pobrane.</string>
+    <string name="cycle_band_sent">Wysłano na opaskę.</string>
+    <string name="cycle_privacy_note">Dane są przechowywane w prywatnej pamięci aplikacji oraz w kopiach zapasowych, które robisz w Ustawieniach. Nigdy nie trafiają do logów ani na żaden serwer. Wyłączenie śledzenia zatrzymuje wysyłanie; dane już zapisane na opasce pozostają tam, dopóki ich nie zmienisz na opasce.</string>
+    <string name="cycle_clear">Usuń wszystkie dane cyklu</string>
+    <string name="cycle_clear_q">Usunąć wszystkie zapisane miesiączki i ustawienia z tego telefonu oraz wyłączyć śledzenie?</string>
+    <string name="cycle_cleared">Dane cyklu usunięte</string>
+</resources>

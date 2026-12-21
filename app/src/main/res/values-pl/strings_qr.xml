@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kody QR: obsługa w telefonie dla aplikacji Kody QR na opasce (bandapp/qr). -->
+    <string name="qrc_title">Kody QR</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d kod</item>
+        <item quantity="few">%1$d kody</item>
+        <item quantity="many">%1$d kodów</item>
+        <item quantity="other">%1$d kodu</item>
+    </plurals>
+    <string name="qrc_app_desc">Pokazuj bilety, kody płatności i dane Wi-Fi z nadgarstka</string>
+    <string name="qrc_app_open">Twoje kody · Zarządzaj</string>
+
+    <string name="qrc_install_title">Dodaj Kody QR na opaskę</string>
+    <string name="qrc_install_body">Opaska przechowuje kopię Twoich kodów, więc wyświetli je nawet bez telefonu w pobliżu.</string>
+    <string name="qrc_install_missing">Ta kompilacja nie zawiera aplikacji na opaskę. Zainstaluj ją w sekcji Tarcze i aplikacje.</string>
+
+    <string name="qrc_empty_title">Brak kodów</string>
+    <string name="qrc_empty_body">Dodaj bilet lub kod płatności ze zrzutu ekranu albo wpisz link lub tekst.</string>
+    <string name="qrc_synced_note">Zmiany trafią na opaskę przy następnym otwarciu tam aplikacji QR codes.</string>
+
+    <string name="qrc_add">Dodaj kod</string>
+
+    <string name="qrc_reading">Szukanie kodu…</string>
+    <string name="qrc_none_found">Nie znaleziono kodu na tym obrazie. Spróbuj wyraźniejszego zdjęcia lub zbliżenia.</string>
+    <string name="qrc_unsupported">Tego typu kodu nie można wyświetlić na opasce.</string>
+    <string name="qrc_too_big">Ten kod zawiera za dużo danych, by zeskanować go z małego ekranu opaski.</string>
+    <string name="qrc_invalid">Nie można utworzyć takiego kodu z podanych danych.</string>
+    <string name="qrc_full">Opaska mieści maksymalnie %1$d kodów. Najpierw usuń jeden z nich.</string>
+    <string name="qrc_saved">Zapisano. Kod trafi na opaskę przy następnym otwarciu tam aplikacji QR codes.</string>
+    <string name="qrc_deleted">Kod usunięty</string>
+
+    <string name="qrc_found_title">Znaleziono kod</string>
+    <string name="qrc_new_title">Nowy kod</string>
+    <string name="qrc_edit_title">Edytuj kod</string>
+    <string name="qrc_scan_picture">Skanuj zdjęcie lub zrzut ekranu</string>
+    <string name="qrc_or_make">Lub utwórz ręcznie</string>
+    <string name="qrc_field_address">Adres strony</string>
+    <string name="qrc_address_hint">example.com/strona</string>
+    <string name="qrc_address_bad">Adres strony nie może zawierać spacji.</string>
+    <string name="qrc_protocol">Protokół</string>
+    <string name="qrc_password_hint">Zostaw puste dla sieci otwartej</string>
+    <string name="qrc_field_number">Numer na karcie</string>
+    <string name="qrc_number_hint">13 cyfr tworzy sklepowy kod kreskowy (EAN-13); pozostałe wartości tworzą Code 128.</string>
+    <string name="qrc_field_name">Nazwa na opasce</string>
+    <string name="qrc_field_text">Tekst</string>
+    <string name="qrc_field_ssid">Nazwa sieci</string>
+    <string name="qrc_field_password">Hasło</string>
+    <string name="qrc_preview_show">Pokaż podgląd</string>
+    <string name="qrc_preview_hide">Ukryj podgląd</string>
+    <string name="qrc_save">Zapisz</string>
+    <string name="qrc_show_on_band">Pokaż na opasce</string>
+    <string name="qrc_shown">Otwieranie na opasce</string>
+    <string name="qrc_delete_q">Usunąć „%1$s”? Kod zniknie również z opaski.</string>
+    <string name="qrc_preview">Podgląd kodu</string>
+    <string name="qrc_small_warning">Mały na ekranie opaski: przybliż ją do skanera.</string>
+
+    <string name="qrc_type_link">Link</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">Płatność UPI</string>
+    <string name="qrc_type_contact">Kontakt</string>
+    <string name="qrc_type_email">E-mail</string>
+    <string name="qrc_type_phone">Telefon</string>
+    <string name="qrc_type_text">Tekst</string>
+    <string name="qrc_type_barcode">Kod kreskowy</string>
+
+    <string name="qrc_on_band">Na opasce</string>
+    <string name="qrc_version">Wersja</string>
+    <string name="qrc_update">Zaktualizuj do %1$s</string>
+    <string name="qrc_update_sub">Ta aplikacja zawiera nowszą wersję aplikacji Kody QR</string>
+    <string name="qrc_remove">Usuń z opaski</string>
+    <string name="qrc_remove_sub">Twoje kody pozostaną tutaj; możesz ją później zainstalować ponownie</string>
+    <string name="qrc_remove_q">Usunąć Kody QR z opaski? Twoje kody pozostaną w telefonie.</string>
+
+    <string name="qrc_share_label">Dodaj do Kodów QR opaski</string>
+</resources>

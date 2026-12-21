@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Odkrywaj tarcze</string>
+    <string name="store_row_sub">Darmowe tarcze stworzone przez innych użytkowników, instalacja jednym stuknięciem</string>
+    <string name="store_row_off">Stuknij, aby włączyć i zacząć przeglądać</string>
+    <string name="store_open_with_label">Zainstaluj na opasce</string>
+
+    <string name="store_optin_eyebrow">Odkrywaj tarcze</string>
+    <string name="store_optin_title">Przeglądaj tarcze innych osób</string>
+    <string name="store_optin_body">Włączenie tej opcji otwiera w aplikacji stronę sklepu store.omb.touchtech.club.</string>
+    <string name="store_optin_reason_previews">Zobacz każdą tarczę i jej warianty kolorystyczne przed instalacją</string>
+    <string name="store_optin_reason_install">Instaluj jednym stuknięciem. Każdy plik jest sprawdzany przed wysłaniem na opaskę</string>
+    <string name="store_optin_reason_update">Sprawdzaj nowe wersje zainstalowanych tarcz</string>
+    <string name="store_optin_privacy">Sklep widzi, jakie tarcze masz na opasce, oraz losowy identyfikator tego telefonu używany do zliczania instalacji i polubień. Nie są wysyłane żadne konta, imiona ani dane zdrowotne. Możesz to wyłączyć w dowolnym momencie w Ustawieniach.</string>
+    <string name="store_optin_allow">Włącz</string>
+    <string name="store_optin_later">Nie teraz</string>
+
+    <string name="store_loading">Otwieranie sklepu…</string>
+    <string name="store_failed_title">Nie udało się połączyć ze sklepem</string>
+    <string name="store_failed_sub">Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="store_retry">Spróbuj ponownie</string>
+    <string name="store_install_invalid">Tej tarczy nie można zainstalować</string>
+    <string name="store_not_connected">Połącz opaskę, aby instalować tarcze</string>
+    <string name="store_no_build">W sklepie nie ma jeszcze tarcz dla tego urządzenia</string>
+    <string name="store_wrong_build">Ta tarcza nie jest przeznaczona dla urządzenia %1$s</string>
+    <string name="store_old_version_kept">Starsza wersja nadal jest na opasce. Usuń ją w sekcji Tarcze i aplikacje, jeśli jej nie potrzebujesz.</string>
+    <string name="store_busy">Opaska jest zajęta innym plikiem. Spróbuj ponownie, gdy skończy.</string>
+
+    <string name="store_settings_section">Tarcze</string>
+    <string name="store_settings_title">Odkrywaj tarcze</string>
+    <string name="store_settings_sub">Przeglądaj i instaluj tarcze ze sklepu OpenMemeBand</string>
+</resources>

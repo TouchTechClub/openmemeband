@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ciągi dla powłoki aplikacji i wspólnych komponentów (nawigacja, banery połączenia, stany). -->
+<resources>
+    <string name="nav_back">Wstecz</string>
+    <string name="tab_today">Dziś</string>
+    <string name="tab_trends">Trendy</string>
+    <string name="tab_workouts">Treningi</string>
+    <string name="stored_on_band">Zapisane na opasce</string>
+
+    <!-- Banery połączenia -->
+    <string name="bn_not_set_up">Opaska nieskonfigurowana</string>
+    <string name="bn_not_set_up_sub">Wybierz opaskę i dodaj jej klucz</string>
+    <string name="bn_set_up">Skonfiguruj</string>
+    <string name="bn_stopped">Połączenie zatrzymane</string>
+    <string name="bn_stopped_sub">Dane zsynchronizują się po ponownym połączeniu</string>
+    <string name="bn_connecting">Łączenie…</string>
+    <string name="bn_connecting_sub">Otwieranie połączenia Bluetooth</string>
+    <string name="bn_logging_in">Logowanie…</string>
+    <string name="bn_logging_in_sub">Sprawdzanie klucza uwierzytelniania z opaską</string>
+    <string name="bn_retrying_in">Ponowna próba za %1$d s</string>
+    <string name="bn_reconnecting">Ponowne łączenie…</string>
+    <string name="bn_bluetooth_off">Bluetooth jest wyłączony</string>
+    <string name="bn_bluetooth_off_sub">Włącz go, aby połączyć się z opaską</string>
+    <string name="bn_turn_on">Włącz</string>
+    <string name="bn_allow_nearby">Zezwól na Urządzenia w pobliżu</string>
+    <string name="bn_allow_nearby_sub">Wymagane do znalezienia opaski i komunikacji z nią</string>
+    <string name="bn_wrong_key">Błędny klucz uwierzytelniania</string>
+    <string name="bn_wrong_key_sub">Opaska odrzuciła ten klucz</string>
+    <string name="bn_fix_key">Popraw klucz</string>
+    <string name="bn_cant_reach">Nie można połączyć z opaską</string>
+    <string name="bn_cant_reach_sub">Inna aplikacja może zajmować połączenie</string>
+    <string name="bn_not_bound">Opaska nie jest sparowana z kontem</string>
+    <string name="bn_failed">Nie udało się zalogować</string>
+
+    <!-- Krótkie przyczyny błędów połączenia -->
+    <string name="why_cant_reach">Inna aplikacja może zajmować połączenie</string>
+    <string name="why_timeout">Opaska przestała odpowiadać</string>
+    <string name="why_wrong_key">Opaska odrzuciła ten klucz</string>
+    <string name="why_not_bound">Najpierw sparuj ją w Mi Fitness</string>
+    <string name="why_unsupported">Starszy protokół, jeszcze nieobsługiwany</string>
+    <string name="why_rejected">Opaska odrzuciła logowanie</string>
+    <string name="why_protocol">Opaska wysłała nieoczekiwane dane</string>
+    <string name="why_disconnected">Połączenie zostało przerwane</string>
+    <string name="why_bluetooth_off">Bluetooth jest wyłączony</string>
+    <string name="why_no_permission">Brak uprawnienia Urządzenia w pobliżu</string>
+
+    <!-- Arkusz uprawnienia Urządzenia w pobliżu -->
+    <string name="perm_not_now">Nie teraz</string>
+    <string name="perm_nearby_eyebrow">Wymagane do połączenia</string>
+    <string name="perm_nearby_title">Zezwól na Urządzenia w pobliżu</string>
+    <string name="perm_nearby_body">Aplikacja używa Bluetooth, aby znaleźć opaskę i utrzymywać połączenie w tle.</string>
+    <string name="perm_nearby_why1">Synchronizacja kroków, snu i tętna</string>
+    <string name="perm_nearby_why2">Wysyłanie powiadomień i ustawień na opaskę</string>
+    <string name="perm_nearby_privacy">Aplikacja nie pobiera w ten sposób Twojej lokalizacji</string>
+    <string name="snackbar_dismiss">Odrzuć</string>
+</resources>

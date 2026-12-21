@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dziś: karta „Dostosuj do siebie” z opcjonalnymi dodatkami po zakończeniu konfiguracji -->
+    <string name="miy_title">Dostosuj do siebie</string>
+    <string name="miy_optional">Opcjonalnie</string>
+    <string name="miy_dismiss">Odrzuć</string>
+    <string name="miy_sub">Włącz, czego potrzebujesz, teraz lub później w Ustawieniach.</string>
+    <string name="miy_hc_sub">Eksportuj kroki, sen, tętno i treningi</string>
+    <string name="miy_hc_done">Eksport włączony · %1$d z %2$d typów danych</string>
+    <string name="miy_alerts_title">Powiadomienia i połączenia</string>
+    <string name="miy_alerts_sub">Wyświetlaj powiadomienia i połączenia przychodzące na opasce</string>
+    <string name="miy_alerts_some">Przyznano %1$d z %2$d uprawnień</string>
+    <string name="miy_companion_done">Aktywne · łączy ponownie w pobliżu</string>
+    <string name="miy_profile_title">Profil i cele</string>
+    <string name="miy_profile_sub">Wzrost, waga i dzienne cele na opasce</string>
+    <string name="miy_done">Gotowe</string>
+</resources>

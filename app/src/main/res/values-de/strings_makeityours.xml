@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Mach es zu deinem</string>
+    <string name="miy_optional">Optional</string>
+    <string name="miy_dismiss">Ausblenden</string>
+    <string name="miy_sub">Schalte ein, was du möchtest – jetzt oder später in den Einstellungen.</string>
+    <string name="miy_hc_sub">Schritte, Schlaf, Herzfrequenz und Trainings exportieren</string>
+    <string name="miy_hc_done">Exportiert · %1$d von %2$d Typen erlaubt</string>
+    <string name="miy_alerts_title">Anruf- &amp; Nachrichtenhinweise</string>
+    <string name="miy_alerts_sub">Benachrichtigungen und eingehende Anrufe ans Band senden</string>
+    <string name="miy_alerts_some">%1$d von %2$d Berechtigungen erlaubt</string>
+    <string name="miy_companion_done">Aktiv · verbindet sich automatisch in der Nähe</string>
+    <string name="miy_profile_title">Profil &amp; Ziele</string>
+    <string name="miy_profile_sub">Größe, Gewicht und tägliche Band-Ziele</string>
+    <string name="miy_done">Fertig</string>
+</resources>

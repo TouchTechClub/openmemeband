@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">QR-Codes</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d Code</item>
+        <item quantity="other">%1$d Codes</item>
+    </plurals>
+    <string name="qrc_app_desc">Tickets, Zahlungscodes und WLAN direkt am Handgelenk zeigen</string>
+    <string name="qrc_app_open">Deine Codes · Verwalten</string>
+
+    <string name="qrc_install_title">QR-Codes aufs Band bringen</string>
+    <string name="qrc_install_body">Das Band speichert eine Kopie deiner Codes, sodass sie auch ohne Smartphone in der Nähe verfügbar sind.</string>
+    <string name="qrc_install_missing">Dieser Build enthält die Band-App nicht. Installiere sie über Zifferblätter &amp; Apps.</string>
+
+    <string name="qrc_empty_title">Noch keine Codes</string>
+    <string name="qrc_empty_body">Füge ein Ticket oder einen Zahlungscode aus einem Screenshot hinzu oder gib einen Link oder Text ein.</string>
+    <string name="qrc_synced_note">Änderungen erscheinen auf dem Band, sobald du dort die App „QR codes“ öffnest.</string>
+
+    <string name="qrc_add">Code hinzufügen</string>
+
+    <string name="qrc_reading">Code wird gesucht…</string>
+    <string name="qrc_none_found">Kein Code in diesem Bild gefunden. Versuche ein schärferes oder näheres Bild.</string>
+    <string name="qrc_unsupported">Diese Art von Code kann auf dem Band nicht angezeigt werden.</string>
+    <string name="qrc_too_big">Dieser Code enthält zu viele Daten für das kleine Band-Display.</string>
+    <string name="qrc_invalid">Daraus lässt sich diese Art von Code nicht erstellen.</string>
+    <string name="qrc_full">Das Band hat Platz für %1$d Codes. Lösche zuerst einen.</string>
+    <string name="qrc_saved">Gespeichert. Wird aufs Band übertragen, sobald du dort die App „QR codes“ öffnest.</string>
+    <string name="qrc_deleted">Code gelöscht</string>
+
+    <string name="qrc_found_title">Code gefunden</string>
+    <string name="qrc_new_title">Neuer Code</string>
+    <string name="qrc_edit_title">Code bearbeiten</string>
+    <string name="qrc_scan_picture">Foto oder Screenshot scannen</string>
+    <string name="qrc_or_make">Oder selbst erstellen</string>
+    <string name="qrc_field_address">Webadresse</string>
+    <string name="qrc_address_hint">beispiel.de/seite</string>
+    <string name="qrc_address_bad">Eine Webadresse darf keine Leerzeichen enthalten.</string>
+    <string name="qrc_protocol">Protokoll</string>
+    <string name="qrc_password_hint">Für ein offenes Netzwerk leer lassen</string>
+    <string name="qrc_field_number">Nummer auf der Karte</string>
+    <string name="qrc_number_hint">13 Ziffern ergeben einen EAN-13-Barcode, alles andere einen Code 128.</string>
+    <string name="qrc_field_name">Name auf dem Band</string>
+    <string name="qrc_field_text">Text</string>
+    <string name="qrc_field_ssid">Netzwerkname</string>
+    <string name="qrc_field_password">Passwort</string>
+    <string name="qrc_preview_show">Vorschau anzeigen</string>
+    <string name="qrc_preview_hide">Vorschau ausblenden</string>
+    <string name="qrc_save">Speichern</string>
+    <string name="qrc_show_on_band">Auf Band anzeigen</string>
+    <string name="qrc_shown">Wird auf dem Band geöffnet</string>
+    <string name="qrc_delete_q">„%1$s“ löschen? Wird auch vom Band entfernt.</string>
+    <string name="qrc_preview">Code-Vorschau</string>
+    <string name="qrc_small_warning">Klein auf dem Band-Display: nah an den Scanner halten.</string>
+
+    <string name="qrc_type_link">Weblink</string>
+    <string name="qrc_type_wifi">WLAN</string>
+    <string name="qrc_type_upi">UPI-Zahlung</string>
+    <string name="qrc_type_contact">Kontakt</string>
+    <string name="qrc_type_email">E-Mail</string>
+    <string name="qrc_type_phone">Telefon</string>
+    <string name="qrc_type_text">Text</string>
+    <string name="qrc_type_barcode">Barcode</string>
+
+    <string name="qrc_on_band">Auf dem Band</string>
+    <string name="qrc_version">Version</string>
+    <string name="qrc_update">Auf %1$s aktualisieren</string>
+    <string name="qrc_update_sub">Diese App enthält eine neuere Version von QR-Codes</string>
+    <string name="qrc_remove">Vom Band entfernen</string>
+    <string name="qrc_remove_sub">Deine Codes bleiben hier und du kannst es wieder installieren</string>
+    <string name="qrc_remove_q">QR-Codes vom Band entfernen? Deine Codes bleiben auf dem Smartphone.</string>
+
+    <string name="qrc_share_label">Zu Band-QR-Codes hinzufügen</string>
+</resources>

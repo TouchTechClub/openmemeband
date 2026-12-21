@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Zifferblätter entdecken</string>
+    <string name="store_row_sub">Kostenlose Zifferblätter von anderen Band-Nutzern, mit einem Tipp installiert</string>
+    <string name="store_row_off">Tippen zum Aktivieren und Stöbern</string>
+    <string name="store_open_with_label">Auf Band installieren</string>
+
+    <string name="store_optin_eyebrow">Zifferblätter entdecken</string>
+    <string name="store_optin_title">Zifferblätter aus der Community durchstöbern</string>
+    <string name="store_optin_body">Wenn du das einschaltest, wird die Store-Website store.omb.touchtech.club innerhalb der App geöffnet.</string>
+    <string name="store_optin_reason_previews">Sieh dir jedes Zifferblatt und seine Farbstile vor der Installation an</string>
+    <string name="store_optin_reason_install">Mit einem Tipp installieren. Jede Datei wird vor der Übertragung aufs Band geprüft</string>
+    <string name="store_optin_reason_update">Erkenne neue Versionen deiner installierten Zifferblätter</string>
+    <string name="store_optin_privacy">Der Store sieht, welche Zifferblätter auf deinem Band sind, sowie eine zufällige ID für dieses Smartphone zum Zählen von Installationen und Likes. Kein Konto, Name oder Gesundheitsdaten werden gesendet. Jederzeit in den Einstellungen abschaltbar.</string>
+    <string name="store_optin_allow">Aktivieren</string>
+    <string name="store_optin_later">Nicht jetzt</string>
+
+    <string name="store_loading">Store wird geöffnet…</string>
+    <string name="store_failed_title">Store nicht erreichbar</string>
+    <string name="store_failed_sub">Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="store_retry">Erneut versuchen</string>
+    <string name="store_install_invalid">Dieses Zifferblatt kann nicht installiert werden</string>
+    <string name="store_not_connected">Verbinde dein Band, um Zifferblätter zu installieren</string>
+    <string name="store_no_build">Für dieses Gerät gibt es noch keine Store-Zifferblätter</string>
+    <string name="store_wrong_build">Dieses Zifferblatt ist nicht für dein %1$s gedacht</string>
+    <string name="store_old_version_kept">Die ältere Version ist noch auf dem Band. Lösche sie unter Zifferblätter &amp; Apps, wenn du sie nicht mehr brauchst.</string>
+    <string name="store_busy">Das Band ist mit einer anderen Datei beschäftigt. Versuche es gleich noch einmal.</string>
+
+    <string name="store_settings_section">Zifferblätter</string>
+    <string name="store_settings_title">Zifferblätter entdecken</string>
+    <string name="store_settings_sub">Zifferblätter aus dem OpenMemeBand-Store durchstöbern und installieren</string>
+</resources>

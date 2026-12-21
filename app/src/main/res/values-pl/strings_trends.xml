@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ciągi dla karty Trendy i ekranu Sen. -->
+<resources>
+    <!-- Trendy: nagłówek i okres -->
+    <string name="trends_prev_period">Poprzedni okres</string>
+    <string name="trends_next_period">Następny okres</string>
+    <string name="trends_last_7_days">Ostatnie 7 dni</string>
+    <string name="trends_last_30_days">Ostatnie 30 dni</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="one">%1$d tydzień wstecz</item>
+        <item quantity="few">%1$d tygodnie wstecz</item>
+        <item quantity="many">%1$d tygodni wstecz</item>
+        <item quantity="other">%1$d tygodnia wstecz</item>
+    </plurals>
+    <string name="trends_days_back">%1$d dni wstecz</string>
+    <string name="trends_synced_lower">zsynchronizowano %1$s</string>
+    <string name="trends_synced">Zsynchronizowano %1$s</string>
+    <string name="trends_syncing_lower">synchronizowanie…</string>
+    <string name="trends_syncing">Synchronizowanie…</string>
+    <string name="trends_never_synced_lower">jeszcze nie zsynchronizowano</string>
+    <string name="trends_never_synced">Jeszcze nie zsynchronizowano</string>
+    <string name="trends_empty_title">Brak zsynchronizowanych danych za te dni</string>
+    <string name="trends_empty_body">Kroki, sen, tętno, stres i SpO₂ są pobierane z opaski podczas synchronizacji. Noś ją, połącz, a dni się tu wypełnią.</string>
+
+    <!-- Trendy: karta celów -->
+    <string name="trends_goal_calories">Kalorie</string>
+    <string name="trends_goal_sleep">Sen</string>
+    <string name="trends_goal_workout">Trening</string>
+    <string name="trends_goal_steps">Kroki</string>
+    <string name="trends_goal_standing">Stanie</string>
+    <string name="trends_goal_distance">Dystans</string>
+    <!-- Nazwy celów w zdaniu podsumowującym (małą literą, wielką na początku zdania). -->
+    <string name="trends_goal_in_calories">kalorie</string>
+    <string name="trends_goal_in_sleep">sen</string>
+    <string name="trends_goal_in_workout">treningi</string>
+    <string name="trends_goal_in_steps">kroki</string>
+    <string name="trends_goal_in_standing">stanie</string>
+    <string name="trends_goal_in_distance">dystans</string>
+    <string name="trends_join_two">%1$s i %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s i %3$s</string>
+    <string name="trends_on_track">%1$s zgodnie z planem.</string>
+    <string name="trends_all_on_track">Wszystkie cele zgodnie z planem.</string>
+    <string name="trends_short_nights">%1$s poniżej celu przez większość nocy.</string>
+    <string name="trends_short_days">%1$s poniżej celu przez większość dni.</string>
+    <string name="trends_mixed_week">Mieszany tydzień dla Twoich celów.</string>
+    <string name="trends_mixed_month">Mieszany miesiąc dla Twoich celów.</string>
+    <string name="trends_no_goal_data">Twoje cele uzupełnią się po synchronizacji opaski.</string>
+    <string name="trends_goal_row_desc">%1$s: osiągnięto przez %2$d z %3$d dni</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: jeszcze nie zmierzono</string>
+
+    <!-- Trendy: kafelki -->
+    <string name="trends_sleep_avg">Sen · średnio na noc</string>
+    <string name="trends_deep_chip">Głęboki %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="one">%1$d noc</item>
+        <item quantity="few">%1$d noce</item>
+        <item quantity="many">%1$d nocy</item>
+        <item quantity="other">%1$d nocy</item>
+    </plurals>
+    <string name="trends_score_chip">Śr. wynik %1$d</string>
+    <string name="trends_goal_hours">%1$d godz.</string>
+    <string name="trends_steps">Kroki</string>
+    <string name="trends_steps_meta">Łącznie %1$s · %2$s</string>
+    <string name="trends_steps_total">Łącznie %1$s</string>
+    <string name="trends_km">%1$s km</string>
+    <string name="trends_mi">%1$s mi</string>
+    <string name="trends_goal_met_days">Cel: %1$d/%2$d dni</string>
+    <string name="trends_resting_hr">Tętno spocz.</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">Najniższe %1$d (%2$s)</string>
+    <string name="trends_below_last_week">%1$d mniej niż w zeszłym tygodniu</string>
+    <string name="trends_above_last_week">%1$d więcej niż w zeszłym tygodniu</string>
+    <string name="trends_same_last_week">Tak samo jak w zeszłym tygodniu</string>
+    <string name="trends_below_last_month">%1$d mniej niż w poprzednich 30 dniach</string>
+    <string name="trends_above_last_month">%1$d więcej niż w poprzednich 30 dniach</string>
+    <string name="trends_same_last_month">Tak samo jak w poprzednich 30 dniach</string>
+    <string name="trends_stress">Stres</string>
+    <string name="trends_highest_on">Najwyższy: %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">Stabilnie cały tydzień</string>
+    <string name="trends_steady_month">Stabilnie cały miesiąc</string>
+    <string name="trends_spo2_range">Między %1$d%% a %2$d%%</string>
+    <string name="trends_no_data">Jeszcze brak danych</string>
+
+    <!-- Trendy: sekcja treningowa (obliczenia opaski) -->
+    <string name="trends_training">Trening</string>
+    <string name="trends_today">Dziś</string>
+    <string name="trends_today_lower">dziś</string>
+    <string name="trends_load_title">Obciążenie treningowe · 7 dni</string>
+    <string name="trends_load_info_title">Obciążenie treningowe</string>
+    <string name="trends_load_low">Niskie</string>
+    <string name="trends_load_optimal">Optymalne</string>
+    <string name="trends_load_high">Wysokie</string>
+    <string name="trends_load_very_high">Bardzo wysokie</string>
+    <!-- „Dziś: obciążenie 45” -->
+    <string name="trends_load_day">%1$s: obciążenie %2$d</string>
+    <string name="trends_vitality_title">Witalność · wynik 7-dniowy</string>
+    <string name="trends_vitality_info_title">Witalność</string>
+    <!-- „Dziś: +12 punktów” -->
+    <plurals name="trends_vitality_day">
+        <item quantity="one">%1$s: +%2$d punkt</item>
+        <item quantity="few">%1$s: +%2$d punkty</item>
+        <item quantity="many">%1$s: +%2$d punktów</item>
+        <item quantity="other">%1$s: +%2$d punktu</item>
+    </plurals>
+    <string name="trends_vitality_split">Niska %1$d · średnia %2$d · wysoka intensywność %3$d</string>
+    <string name="trends_recovery">Regeneracja</string>
+    <string name="trends_hours">%1$d godz.</string>
+    <string name="trends_as_of">Stan na %1$s</string>
+    <!-- „Stan na wtorek 21:40” -->
+    <string name="trends_as_of_day">Stan na %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/min</string>
+    <string name="trends_vo2_poor">Niski</string>
+    <string name="trends_vo2_fair">Przeciętny</string>
+    <string name="trends_vo2_good">Dobry</string>
+    <string name="trends_vo2_excellent">Świetny</string>
+    <string name="trends_vo2_superior">Doskonały</string>
+    <!-- „Dobry jak na Twój wiek” -->
+    <string name="trends_vo2_rating">%1$s jak na Twój wiek</string>
+    <string name="trends_vo2_measured">Zmierzono %1$s</string>
+    <string name="trends_form_title">Forma</string>
+    <string name="trends_form_fitness">Kondycja %1$d</string>
+    <string name="trends_form_fatigue">Zmęczenie %1$d</string>
+    <string name="trends_form_very_fresh">Pełna świeżość</string>
+    <string name="trends_form_fresh">Wypoczęcie</string>
+    <string name="trends_form_neutral">Stabilna</string>
+    <string name="trends_form_building">Wyższe obciążenie</string>
+    <string name="trends_form_overreaching">Ciężki okres</string>
+    <string name="trends_form_very_fresh_about">Ostatnie obciążenie jest wyraźnie poniżej Twojej 6-tygodniowej średniej.</string>
+    <string name="trends_form_fresh_about">Ostatnie obciążenie jest lżejsze niż Twoja 6-tygodniowa średnia.</string>
+    <string name="trends_form_neutral_about">Ostatnie obciążenie odpowiada Twojej 6-tygodniowej średniej.</string>
+    <string name="trends_form_building_about">Ostatnie obciążenie jest wyższe niż Twoja 6-tygodniowa średnia.</string>
+    <string name="trends_form_overreaching_about">Ostatnie obciążenie jest wyraźnie powyżej Twojej 6-tygodniowej średniej — to normalne w intensywnym tygodniu, ale warto zrównoważyć je odpoczynkiem, jeśli czujesz zmęczenie.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="one">%1$d dzień historii · stabilizuje się po %2$d</item>
+        <item quantity="few">%1$d dni historii · stabilizuje się po %2$d</item>
+        <item quantity="many">%1$d dni historii · stabilizuje się po %2$d</item>
+        <item quantity="other">%1$d dnia historii · stabilizuje się po %2$d</item>
+    </plurals>
+    <string name="trends_form_note">Różnica między 6-tygodniową a 1-tygodniową średnią obciążenia</string>
+    <string name="trends_readiness_week">Średnia 7-dniowa %1$d</string>
+    <string name="trends_readiness_note">Podsumowanie HRV, snu, tętna spoczynkowego i ostatniego obciążenia względem Twojej bazy</string>
+    <string name="trends_hrv_title">Nocne HRV</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">Typowe</string>
+    <string name="trends_hrv_below">Niższe niż zwykle</string>
+    <string name="trends_hrv_above">Wyższe niż zwykle</string>
+    <!-- „Noc: poniedziałek” -->
+    <string name="trends_hrv_night">Noc (%1$s)</string>
+    <string name="trends_hrv_week">Średnia 7-dniowa %1$d ms</string>
+    <!-- „Twój typowy zakres 38–55 ms” -->
+    <string name="trends_hrv_range">Twój typowy zakres %1$d–%2$d ms</string>
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="one">Dotąd %1$d noc · Twój typowy zakres pojawi się po %2$d</item>
+        <item quantity="few">Dotąd %1$d noce · Twój typowy zakres pojawi się po %2$d</item>
+        <item quantity="many">Dotąd %1$d nocy · Twój typowy zakres pojawi się po %2$d</item>
+        <item quantity="other">Dotąd %1$d nocy · Twój typowy zakres pojawi się po %2$d</item>
+    </plurals>
+    <string name="trends_hrv_note">Osobisty trend z tętna nadgarstkowego podczas snu</string>
+
+    <!-- Okna informacji o metrykach -->
+    <string name="info_about">O wskaźniku: %1$s</string>
+    <string name="info_heading_what">Co to jest</string>
+    <string name="info_heading_how">Jak to interpretować</string>
+    <string name="info_hrv_what">Nocne HRV (RMSSD, w milisekundach) mierzy drobne, naturalne różnice w odstępach między uderzeniami serca podczas snu, szacowane przez czujnik tętna w opasce.</string>
+    <string name="info_hrv_how">Nie ma uniwersalnej „dobrej” wartości — prawidłowe HRV różni się znacznie u różnych osób (ok. 20 do 100+ ms) i zmienia się z wiekiem. Porównuj wyniki wyłącznie z własnym typowym zakresem i zwracaj uwagę na wielodniowe trendy, a nie pojedynczą noc. Niższy wynik zdarza się po późnym posiłku, słabym śnie, podróży, alkoholu lub ciężkim treningu i zwykle sam wraca do normy.</string>
+    <string name="info_form_what">Forma porównuje dwie kroczące średnie Twojego obciążenia treningowego: Kondycję (z ok. ostatnich 6 tygodni) minus Zmęczenie (z ok. ostatniego tygodnia).</string>
+    <string name="info_form_how">Wartość ujemna nie jest niczym złym — oznacza po prostu, że ten tydzień był bardziej intensywny niż 6-tygodniowa średnia, co jest normalne przy zwiększaniu obciążeń. Wartość dodatnia wskazuje na lżejszy okres lub odpoczynek. Traktuj to jako wskazówkę obok własnego samopoczucia, a nie ocenę.</string>
+    <string name="info_readiness_what">Wskaźnik w skali 0–100 łączący nocne HRV, wynik snu, tętno spoczynkowe i ostatnie obciążenie treningowe, porównywane z Twoją własną bazą.</string>
+    <string name="info_readiness_how">Traktuj go jako przybliżone podsumowanie, a nie sztywną regułę. Czujniki nadgarstkowe bywają podatne na zakłócenia, a jeden słabszy poranek nie oznacza konieczności rezygnacji z ruchu — zawsze ufaj swojemu samopoczuciu bardziej niż wyliczonemu wynikowi.</string>
+    <string name="info_load_what">Krocząca 7-dniowa suma obciążenia treningowego wyliczana przez opaskę na podstawie tętna i czasu trwania zarejestrowanych treningów.</string>
+    <string name="info_load_how">Opaska opisuje tę sumę w odniesieniu do Twoich ostatnich tygodni. Więcej nie znaczy automatycznie lepiej — stabilne obciążenie z dniami regeneracji sprawdza się zwykle lepiej niż nagłe skoki.</string>
+    <string name="info_vitality_what">Kroczące 7-dniowe punkty aktywności z opaski zdobywane za ruch o niskiej, średniej i wysokiej intensywności, z tygodniowym celem 100.</string>
+    <string name="info_vitality_how">Punkty pochodzą zarówno z codziennego ruchu, jak i z treningów, więc zwykłe spacery i codzienne obowiązki też się liczą. To łagodny drogowskaz tygodniowego rytmu, a nie cel, który trzeba codziennie maksymalizować.</string>
+    <string name="info_recovery_what">Szacowana przez opaskę liczba godzin potrzebnych organizmowi na powrót do normy po ostatnich treningach.</string>
+    <string name="info_recovery_how">To jedynie przybliżony szacunek oparty na tętnie podczas treningu. Nie musisz pozostawać całkowicie w bezruchu, dopóki nie spadnie do zera — lekki ruch, rozciąganie lub spokojny trening są zazwyczaj w porządku.</string>
+    <string name="info_vo2_what">Szacowana przez opaskę wydolność tlenowa (maksymalny pobór tlenu), aktualizowana na podstawie biegów i energicznych marszów na zewnątrz z pomiarem tętna i tempa.</string>
+    <string name="info_vo2_how">Szacunki z nadgarstka mogą wahać się przez upał, podbiegi, zmęczenie lub zakłócenia GPS. Obserwuj zmiany w skali miesięcy, a nie z tygodnia na tydzień, i pamiętaj, że przedziały wiekowe to tylko szerokie średnie.</string>
+    <!-- Ekran Sen: nocne HRV w ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">Nocne HRV</string>
+    <!-- Ekran Sen: karta dla nocy z fazami, ale bez danych o odstępach między uderzeniami -->
+    <string name="sleep_no_beats_title">Brak HRV za tę noc</string>
+    <string name="sleep_no_beats_sub">Opaska nie zapisała danych o rytmie serca. Sprawdź Monitorowanie snu.</string>
+    <string name="sleep_no_beats_action">Ustawienia</string>
+    <string name="sleep_no_beats_close">Ukryj</string>
+
+    <!-- Czasy trwania -->
+    <string name="trends_dur_hm">%1$dh %2$02dm</string>
+    <string name="trends_dur_m">%1$dm</string>
+    <string name="trends_span_hmin">%1$d godz. %2$d min</string>
+    <string name="trends_span_min">%1$d min</string>
+
+    <!-- Ekran Sen -->
+    <string name="sleep_title">Sen</string>
+    <string name="sleep_last_night">Ostatnia noc</string>
+    <string name="sleep_night_of">Noc %1$s → %2$s</string>
+    <string name="sleep_night_of_dated">Noc %1$s → %2$s · %3$s</string>
+    <string name="sleep_naps">Drzemki i dodatkowy sen</string>
+    <string name="sleep_nap">Drzemka</string>
+    <string name="sleep_extra">Dodatkowy sen</string>
+    <string name="sleep_nap_on">Drzemka · %1$s</string>
+    <string name="sleep_nap_hr">Śr. %1$d bpm</string>
+    <string name="sleep_total_with_naps">Łącznie z drzemkami: %1$s</string>
+    <string name="sleep_avg_per_night">Średnio na noc</string>
+    <string name="sleep_avg_score">Śr. wynik</string>
+    <string name="sleep_each_night">Każda noc</string>
+    <string name="sleep_goal_label">Cel %1$d godz.</string>
+    <string name="sleep_per_night">Sen na noc</string>
+    <string name="sleep_stage_avgs">Średnie fazy</string>
+    <string name="sleep_avg_bedtime">Śr. pora snu</string>
+    <string name="sleep_avg_wake">Śr. pobudka</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="one">%1$d drzemka · %2$s</item>
+        <item quantity="few">%1$d drzemki · %2$s</item>
+        <item quantity="many">%1$d drzemek · %2$s</item>
+        <item quantity="other">%1$d drzemki · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">Noc po nocy</string>
+    <string name="sleep_row_score">Wynik %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="one">+%d drzemka</item>
+        <item quantity="few">+%d drzemki</item>
+        <item quantity="many">+%d drzemek</item>
+        <item quantity="other">+%d drzemki</item>
+    </plurals>
+    <string name="sleep_no_data_week">Brak zapisanego snu w tym tygodniu</string>
+    <string name="sleep_no_data_month">Brak zapisanego snu w tym miesiącu</string>
+    <string name="sleep_short_of_goal">Brakuje %1$s do celu %2$d godz.</string>
+    <string name="sleep_over_goal">%1$s ponad cel %2$d godz.</string>
+    <string name="sleep_met_goal">Dokładnie w celu %1$d godz.</string>
+    <string name="sleep_score">wynik</string>
+    <string name="sleep_score_desc">Wynik snu %1$d</string>
+    <string name="sleep_asleep">Czas snu</string>
+    <string name="sleep_in_bed">W łóżku %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">Fazy w ciągu nocy</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">Opaska nie zapisała faz dla tego snu.</string>
+    <string name="sleep_deep">Głęboki</string>
+    <string name="sleep_light">Płytki</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">Czuwanie</string>
+    <string name="sleep_pct_night">%1$d%% nocy</string>
+    <string name="sleep_avg_hr">Śr. tętno</string>
+    <string name="sleep_avg_spo2">Śr. SpO₂</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+</resources>
