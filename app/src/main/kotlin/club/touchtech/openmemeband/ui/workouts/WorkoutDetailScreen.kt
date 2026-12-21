@@ -81,7 +81,7 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
     val sport = Sports.of(w)
     val extras = loaded?.extras
     PushedScreen(
-        title = sport.name,
+        title = stringResource(sport.nameRes),
         subtitle = stringResource(R.string.workouts_detail_when, dayName(w.start), timeOfDay(w.start), timeOfDay(w.end)),
         onBack = { n.back() },
     ) {

@@ -102,8 +102,8 @@ fun WorkoutsTab(health: HealthViewModel = viewModel(), vm: WorkoutsViewModel = v
     val all = workouts
     // Each type once, with its sport for the icon and group; groups in the table's order.
     val sports = remember(all) { all.orEmpty().map { Sports.of(it) }.distinctBy { it.name } }
-    val types = remember(sports) { sports.map { it.name } }
-    val active = filter?.takeIf { it in types }
+    val activeSport = sports.firstOrNull { it.name == filter }
+    val active = activeSport?.name
     val shown = remember(all, active) { all?.filter { active == null || Sports.of(it).name == active } }
     val open = when (openKey) {
         NONE -> null
@@ -116,7 +116,11 @@ fun WorkoutsTab(health: HealthViewModel = viewModel(), vm: WorkoutsViewModel = v
             TabHeader(
                 title = stringResource(R.string.tab_workouts),
                 subtitle = syncedText(sync),
-                trailing = { if (types.size > 1) FilterChip(active ?: stringResource(R.string.workouts_filter_all)) { picking = true } },
+                trailing = {
+                    if (sports.size > 1) {
+                        FilterChip(activeSport?.let { stringResource(it.nameRes) } ?: stringResource(R.string.workouts_filter_all)) { picking = true }
+                    }
+                },
             )
         }
         if (gps.active) item(key = "live") { LiveCard(gps) }
@@ -161,7 +165,7 @@ fun WorkoutsTab(health: HealthViewModel = viewModel(), vm: WorkoutsViewModel = v
                 RowGroup {
                     members.forEach { sport ->
                         row {
-                            TypeOption(sport.name, sportIcon(sport), selected = active == sport.name) {
+                            TypeOption(stringResource(sport.nameRes), sportIcon(sport), selected = active == sport.name) {
                                 filter = sport.name
                                 openKey = NEWEST
                                 picking = false
@@ -208,7 +212,7 @@ private fun FilterChip(label: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(painterResource(R.drawable.ic_tune), null, Modifier.size(16.dp), tint = Omb.colors.text)
-        Text(label, style = Omb.text.chip, color = Omb.colors.text, maxLines = 1)
+        Text(label, style = Omb.text.chip, color = Omb.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -231,7 +235,7 @@ private fun TypeOption(label: String, icon: Int?, selected: Boolean, onClick: ()
 @Composable
 private fun LiveCard(gps: PhoneGps.State) {
     val c = Omb.colors
-    val sport = gps.sport?.let { SportCodes.byCode(it)?.name } ?: stringResource(R.string.workouts_live_workout)
+    val sport = gps.sport?.let { SportCodes.byCode(it)?.nameRes }?.let { stringResource(it) } ?: stringResource(R.string.workouts_live_workout)
     Column(
         Modifier.fillMaxWidth().clip(OmbShapes.hero).background(c.primary).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -342,7 +346,7 @@ private fun WorkoutRow(w: HealthStore.Workout, onClick: () -> Unit) {
     ) {
         IconTile(sportIcon(sport))
         Column(Modifier.weight(1f)) {
-            Text(sport.name, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(sport.nameRes), style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(whenText(w.start), style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
             Text(summaryLine(w), style = Omb.text.rowSub.copy(fontWeight = Omb.text.meta.fontWeight), color = c.text)
         }
@@ -385,7 +389,7 @@ private fun ExpandedCard(
                     Icon(painterResource(sportIcon(sport)), null, Modifier.size(24.dp), tint = c.sunContainer)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(sport.name, style = Omb.text.cardTitle.copy(fontSize = 17.sp), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(sport.nameRes), style = Omb.text.cardTitle.copy(fontSize = 17.sp), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(whenText(w.start), style = Omb.text.rowSub, color = fg)
                 }
             }

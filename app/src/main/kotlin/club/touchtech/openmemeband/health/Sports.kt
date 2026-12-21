@@ -1,6 +1,8 @@
 package club.touchtech.openmemeband.health
 
+import androidx.annotation.StringRes
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import club.touchtech.openmemeband.R
 
 /**
  * Names, groups and export types for the band's workout kinds. The exact sport code (summary
@@ -12,7 +14,10 @@ object Sports {
     enum class Category { OUTDOOR_DISTANCE, INDOOR_CARDIO, STRENGTH, BALL, WATER, MIND_BODY, WINTER, OTHER }
 
     data class Sport(
+        /** Canonical English name (used for GPX/Health Connect exports and stable filter keys). */
         val name: String,
+        /** Localized UI label for this sport. */
+        @StringRes val nameRes: Int,
         val healthConnect: Int,
         val gpxType: String,
         val tcxSport: String,
@@ -26,7 +31,7 @@ object Sports {
         val pace: Boolean = false,
     )
 
-    private val OTHER = Sport("Workout", ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT, "workout", "Other")
+    private val OTHER = Sport("Workout", R.string.sport_workout, ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT, "workout", "Other")
 
     /**
      * File subtypes ("proto types") we treat as GPS sports: only these get the phone's
