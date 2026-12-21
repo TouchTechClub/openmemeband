@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">Sincronizzazione…</string>
+    <string name="today_last_synced">Ultima sincronizzazione %1$s</string>
+    <string name="today_last_synced_on">Ultima sincronizzazione %1$s, %2$s</string>
+    <string name="today_synced_now">Sincronizzato ora</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="one">Sincronizzato %d min fa</item>
+        <item quantity="other">Sincronizzato %d min fa</item>
+    </plurals>
+    <string name="today_synced_at">Sincronizzato alle %1$s</string>
+    <string name="today_band_button">Band</string>
+    <string name="today_band_button_battery">Band, batteria al %1$d%%</string>
+    <string name="today_edit_goals">Modifica obiettivi</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">Ti piace OpenMemeBand?</string>
+    <string name="star_nudge_sub">Una stella su GitHub aiuta altri utenti a trovarla.</string>
+    <string name="star_nudge_action">Metti una stella</string>
+    <string name="star_nudge_close">Non mostrare più</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">Calorie</string>
+    <string name="today_goal_sleep">Sonno</string>
+    <string name="today_goal_workout">Allenamento</string>
+    <string name="today_goal_steps">Passi</string>
+    <string name="today_goal_standing">In piedi</string>
+    <string name="today_goal_distance">Distanza</string>
+    <string name="today_unit_calories">kcal attive</string>
+    <string name="today_unit_sleep">Ore di sonno</string>
+    <string name="today_unit_workout">Sessioni</string>
+    <string name="today_unit_steps">Passi al giorno</string>
+    <string name="today_unit_standing">Ore con movimento in piedi</string>
+    <string name="today_unit_distance">Chilometri</string>
+    <string name="today_unit_distance_mi">Miglia</string>
+    <string name="today_of_kcal">su %1$s kcal</string>
+    <string name="today_of_hours">su %1$d h</string>
+    <plurals name="today_of_sessions">
+        <item quantity="one">su %d sessione</item>
+        <item quantity="other">su %d sessioni</item>
+    </plurals>
+    <string name="today_of_steps">su %1$s passi</string>
+    <string name="today_of_km">su %1$s km</string>
+    <string name="today_of_mi">su %1$s mi</string>
+    <string name="today_headline_no_goals">Scegli fino a tre obiettivi giornalieri per riempire questa scheda.</string>
+    <string name="today_headline_nothing_yet">Ancora nessun dato oggi. La band riempirà questa scheda.</string>
+    <string name="today_headline_no_data">Nessun dato registrato in questo giorno.</string>
+    <string name="today_headline_all_met">Tutti gli obiettivi raggiunti. Ottimo lavoro.</string>
+    <string name="today_headline_past">%1$d obiettivi su %2$d raggiunti.</string>
+    <string name="today_done_calories">Calorie bruciate.</string>
+    <string name="today_done_sleep">Sonno sufficiente.</string>
+    <string name="today_done_workout">Allenamento completato.</string>
+    <string name="today_done_steps">Passi completati.</string>
+    <string name="today_done_standing">Ore in piedi completate.</string>
+    <string name="today_done_distance">Distanza completata.</string>
+    <string name="today_left_calories">Mancano %1$s kcal da bruciare.</string>
+    <string name="today_left_sleep">Mancano %1$s di sonno.</string>
+    <string name="today_left_workout_none">Ancora nessun allenamento.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="one">Manca ancora %d allenamento.</item>
+        <item quantity="other">Mancano ancora %d allenamenti.</item>
+    </plurals>
+    <string name="today_left_steps">Mancano %1$s passi.</string>
+    <plurals name="today_left_standing">
+        <item quantity="one">Manca ancora %d ora in piedi.</item>
+        <item quantity="other">Mancano ancora %d ore in piedi.</item>
+    </plurals>
+    <string name="today_left_distance">Mancano %1$s km.</string>
+    <string name="today_left_distance_mi">Mancano %1$s mi.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">Cuore</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">Ultima lettura %1$s</string>
+    <string name="today_heart_meta">A riposo %1$d · %2$d–%3$d</string>
+    <string name="today_resting">A riposo %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">Nessuna lettura</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">rilassato</string>
+    <string name="today_stress_normal">normale</string>
+    <string name="today_stress_medium">medio</string>
+    <string name="today_stress_high">alto</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
+    <string name="today_stood">%1$d di %2$d h in piedi</string>
+    <string name="today_no_sleep">Nessun sonno registrato</string>
+    <string name="today_sleep_meta">Punteggio %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">Minimo %1$d%% alle %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">Obiettivi giornalieri</string>
+    <string name="today_goals_sub">Scegline fino a tre. Riempiono la scheda obiettivi e i pallini sotto ogni giorno.</string>
+    <string name="today_goals_add">Aggiungi un obiettivo</string>
+    <string name="today_goals_swap">Sostituisci con questo</string>
+    <string name="today_goals_send">Invia obiettivi alla band</string>
+    <string name="today_goals_send_sub">Obiettivi di passi, calorie e ore in piedi</string>
+    <string name="today_goals_send_no_profile">Imposta prima il tuo profilo in Impostazioni</string>
+    <string name="today_goals_buzz">Vibra al raggiungimento di un obiettivo</string>
+    <string name="today_goals_buzz_sub">La band vibra quando raggiungi un obiettivo</string>
+    <string name="today_goals_buzz_connect">Connetti la band per modificare questa impostazione</string>
+    <string name="today_goals_buzz_reading">Lettura dalla band…</string>
+    <string name="today_goals_save">Salva obiettivi</string>
+    <string name="today_goals_saved">Obiettivi salvati</string>
+    <string name="today_goals_sent">Obiettivi salvati e inviati alla band</string>
+    <string name="today_goals_send_later">Obiettivi salvati. Verranno inviati alla band quando si connette.</string>
+    <string name="today_goals_reorder">Trascina per riordinare</string>
+    <string name="today_goals_remove">Rimuovi %1$s</string>
+    <string name="today_goals_less">Meno</string>
+    <string name="today_goals_more">Più</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">Giorno precedente</string>
+    <string name="today_next_day">Giorno successivo</string>
+    <string name="today_blood_oxygen">Ossigeno nel sangue</string>
+    <string name="today_calories">Calorie</string>
+    <string name="today_sub_steps_live">aggiornamento in tempo reale</string>
+    <string name="today_sub_heart_live">in tempo reale dalla band</string>
+    <string name="today_sub_stress">misurato tutto il giorno</string>
+    <string name="today_sub_calories">consumo attivo</string>
+    <string name="today_goal_reached">Obiettivo raggiunto</string>
+    <string name="today_steps_to_go">Mancano %1$s · circa %2$d minuti di camminata</string>
+    <string name="today_steps_short">Mancano %1$s all’obiettivo</string>
+    <string name="today_by_hour">Per ora</string>
+    <string name="today_peak_at">Picco %1$s alle %2$s</string>
+    <string name="today_peak_hour">Picco %1$s</string>
+    <string name="today_active_calories">Calorie attive</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d di %2$d h</string>
+    <string name="today_vitality_score">Punteggio Vitalità</string>
+    <string name="today_this_week">Questa settimana</string>
+    <string name="today_goal_met_days">Obiettivo raggiunto %1$d giorni su %2$d</string>
+    <string name="today_bpm_now">bpm ora</string>
+    <string name="today_bpm_at">bpm alle %1$s</string>
+    <string name="today_live">LIVE</string>
+    <string name="today_through_day">Durante la giornata</string>
+    <string name="today_max_at">Max %1$d alle %2$s</string>
+    <string name="today_resting_label">a riposo %1$d</string>
+    <string name="today_nothing_recorded">nessun dato registrato</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">Misurazione e avvisi</string>
+    <string name="today_settings_generic">Misurazione e avvisi sulla band</string>
+    <string name="today_hr_off">Off</string>
+    <string name="today_hr_smart">Misurazione intelligente</string>
+    <plurals name="today_hr_every">
+        <item quantity="one">Ogni minuto</item>
+        <item quantity="other">Ogni %d min</item>
+    </plurals>
+    <string name="today_alert_both">avviso sopra %1$d o sotto %2$d</string>
+    <string name="today_alert_above">avviso sopra %1$d</string>
+    <string name="today_alert_below">avviso sotto %1$d</string>
+    <string name="today_alert_below_percent">avviso sotto il %1$d%%</string>
+    <string name="today_alerts_off">nessun avviso</string>
+    <string name="today_stress_relaxed_cap">Rilassato</string>
+    <string name="today_stress_normal_cap">Normale</string>
+    <string name="today_stress_medium_cap">Medio</string>
+    <string name="today_stress_high_cap">Alto</string>
+    <string name="today_stress_latest">Ultimo</string>
+    <string name="today_stress_highest">Massimo</string>
+    <string name="today_stress_levels">Tempo in ciascun livello di stress</string>
+    <string name="today_stress_spot">Controllo stress sulla band</string>
+    <string name="today_stress_settings">Misurazione stress</string>
+    <string name="today_all_day">Tutto il giorno</string>
+    <string name="today_on_demand">Solo quando controlli</string>
+    <string name="today_relax_on">promemoria relax attivi</string>
+    <string name="today_relax_off">promemoria relax off</string>
+    <string name="today_average_today">Media di oggi</string>
+    <string name="today_time_asleep">%1$s, durante il sonno</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">Sonno %1$s–%2$s</string>
+    <string name="today_below_percent">Sotto il %1$d%%</string>
+    <string name="today_during_sleep">Durante il sonno</string>
+    <string name="today_during_sleep_sub">Media %1$d%% · %2$d min sotto il %3$d%%</string>
+    <string name="today_spo2_spot">Controllo SpO₂ sulla band</string>
+    <string name="today_spo2_settings">Misurazione ossigeno nel sangue</string>
+    <string name="today_kcal_left">Mancano %1$s all’obiettivo</string>
+    <string name="today_kcal_short">Mancano %1$s all’obiettivo</string>
+    <string name="today_total_burned">Totale bruciato</string>
+    <string name="today_resting_estimated">A riposo, stimate</string>
+    <string name="today_calories_by_hour">Calorie attive per ora</string>
+    <string name="today_sources">Da dove provengono</string>
+    <string name="today_everyday_movement">Movimento quotidiano</string>
+    <string name="today_everyday_movement_sub">Camminata, scale, in piedi</string>
+    <string name="today_calorie_goal">Obiettivo calorie · %1$s kcal attive</string>
+    <string name="today_calorie_goal_sub">Modificalo in Obiettivi giornalieri</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">Giorno</string>
+    <string name="today_period_week">Settimana</string>
+    <string name="today_period_month">Mese</string>
+    <string name="today_prev_week">Settimana precedente</string>
+    <string name="today_next_week">Settimana successiva</string>
+    <string name="today_prev_month">Mese precedente</string>
+    <string name="today_next_month">Mese successivo</string>
+    <string name="today_this_month">Questo mese</string>
+    <string name="today_no_data_week">Nessun dato per questa settimana</string>
+    <string name="today_no_data_month">Nessun dato per questo mese</string>
+    <string name="today_each_day">Ogni giorno</string>
+    <string name="today_day_by_day">Giorno per giorno</string>
+    <string name="today_avg_a_day">Media al giorno</string>
+    <string name="today_goal_met">Obiettivo raggiunto</string>
+    <string name="today_days_of">%1$d di %2$d giorni</string>
+    <string name="today_goal_value">Obiettivo %1$s</string>
+    <string name="today_goal_kcal">Obiettivo %1$s kcal</string>
+    <string name="today_best_day">Giorno migliore · %1$s</string>
+    <string name="today_steps_lower">passi</string>
+    <string name="today_steps_per_day">Passi al giorno</string>
+    <string name="today_bpm_resting_avg">bpm a riposo, in media</string>
+    <string name="today_bpm_avg">bpm in media</string>
+    <string name="today_hr_per_day">Frequenza cardiaca al giorno</string>
+    <string name="today_hr_day_sub">A riposo %1$s · media %2$s</string>
+    <string name="today_calmest_day">Giorno più calmo</string>
+    <string name="today_stress_per_day">Stress al giorno</string>
+    <string name="today_spo2_per_day">Ossigeno nel sangue al giorno</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">Minimo %1$d%%</string>
+    <string name="today_kcal_active">kcal attive</string>
+    <string name="today_kcal_per_day">Calorie attive al giorno</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">Prontezza</string>
+    <string name="readiness_ready">Alta</string>
+    <string name="readiness_steady">Tipica</string>
+    <string name="readiness_take_it_easy">Bassa</string>
+    <string name="readiness_reason_hrv">L’HRV notturna era sotto la tua media</string>
+    <string name="readiness_reason_sleep">Il punteggio del sonno era più basso del solito</string>
+    <string name="readiness_reason_resting_hr">La frequenza cardiaca a riposo era leggermente più alta</string>
+    <string name="readiness_reason_load">Il carico di allenamento recente è stato più alto</string>
+    <string name="readiness_reason_none">I valori sono vicini alla tua media recente</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · solita %2$d</string>
+    <string name="readiness_chip_sleep">Punteggio sonno %1$d</string>
+    <string name="readiness_chip_resting_hr">FC a riposo %1$d · solita %2$d</string>
+    <string name="readiness_chip_form">Forma: %1$s</string>
+    <string name="readiness_chip_recovery">Recupero %1$d h rimaste</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="one">La prontezza inizia dopo %2$d notti di HRV (%1$d finora)</item>
+        <item quantity="other">La prontezza inizia dopo %2$d notti di HRV (%1$d finora)</item>
+    </plurals>
+    <string name="readiness_no_hrv">Nessuna HRV notturna per stamattina, quindi nessun punteggio.</string>
+</resources>

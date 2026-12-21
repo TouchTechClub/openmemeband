@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Telecomando fotocamera</string>
+    <string name="camera_remote_sub">L’app Fotocamera della band scatta la foto nell’app fotocamera del telefono</string>
+    <string name="camera_remote_offline">Connetti la band per cambiare questa impostazione</string>
+    <string name="camera_remote_reading">Controllo della band…</string>
+    <string name="camera_remote_saving">Salvataggio sulla band…</string>
+    <string name="camera_remote_open">Apri fotocamera del telefono</string>
+    <string name="camera_remote_open_sub">Poi premi il pulsante di scatto sulla band</string>
+</resources>

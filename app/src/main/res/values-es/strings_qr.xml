@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">Códigos QR</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d código</item>
+        <item quantity="other">%1$d códigos</item>
+    </plurals>
+    <string name="qrc_app_desc">Muestra entradas, códigos de pago y Wi-Fi desde tu muñeca</string>
+    <string name="qrc_app_open">Tus códigos · Gestionar</string>
+
+    <string name="qrc_install_title">Pon códigos QR en tu pulsera</string>
+    <string name="qrc_install_body">La pulsera guarda una copia de tus códigos, así se muestran incluso sin el teléfono cerca.</string>
+    <string name="qrc_install_missing">Esta compilación no incluye la app de pulsera. Instálala desde Esferas y apps.</string>
+
+    <string name="qrc_empty_title">Aún no hay códigos</string>
+    <string name="qrc_empty_body">Añade una entrada o un código de pago desde una captura, o escribe un enlace o texto.</string>
+    <string name="qrc_synced_note">Los cambios llegan a la pulsera la próxima vez que abras la app QR codes allí.</string>
+
+    <string name="qrc_add">Añadir código</string>
+
+    <string name="qrc_reading">Buscando un código…</string>
+    <string name="qrc_none_found">No se encontró ningún código en esa imagen. Prueba con una más nítida o cercana.</string>
+    <string name="qrc_unsupported">Este tipo de código no se puede mostrar en la pulsera.</string>
+    <string name="qrc_too_big">Este código tiene demasiados datos para escanearse en la pantalla pequeña de la pulsera.</string>
+    <string name="qrc_invalid">Eso no se puede convertir en este tipo de código.</string>
+    <string name="qrc_full">La pulsera tiene espacio para %1$d. Borra uno primero.</string>
+    <string name="qrc_saved">Guardado. Llegará a la pulsera la próxima vez que abras la app QR codes allí.</string>
+    <string name="qrc_deleted">Código eliminado</string>
+
+    <string name="qrc_found_title">Código encontrado</string>
+    <string name="qrc_new_title">Nuevo código</string>
+    <string name="qrc_edit_title">Editar código</string>
+    <string name="qrc_scan_picture">Escanear foto o captura</string>
+    <string name="qrc_or_make">O crea uno</string>
+    <string name="qrc_field_address">Dirección web</string>
+    <string name="qrc_address_hint">ejemplo.com/pagina</string>
+    <string name="qrc_address_bad">Una dirección web no puede llevar espacios.</string>
+    <string name="qrc_protocol">Protocolo</string>
+    <string name="qrc_password_hint">Déjalo vacío para una red abierta</string>
+    <string name="qrc_field_number">Número de la tarjeta</string>
+    <string name="qrc_number_hint">13 dígitos generan un código de barras de tienda (EAN-13); cualquier otro, un Code 128.</string>
+    <string name="qrc_field_name">Nombre en la pulsera</string>
+    <string name="qrc_field_text">Texto</string>
+    <string name="qrc_field_ssid">Nombre de la red</string>
+    <string name="qrc_field_password">Contraseña</string>
+    <string name="qrc_preview_show">Mostrar vista previa</string>
+    <string name="qrc_preview_hide">Ocultar vista previa</string>
+    <string name="qrc_save">Guardar</string>
+    <string name="qrc_show_on_band">Mostrar en la pulsera</string>
+    <string name="qrc_shown">Abriéndolo en la pulsera</string>
+    <string name="qrc_delete_q">¿Eliminar “%1$s”? También se borrará de la pulsera.</string>
+    <string name="qrc_preview">Vista previa del código</string>
+    <string name="qrc_small_warning">Se verá pequeño en la pantalla de la pulsera: acércalo bien al escáner.</string>
+
+    <string name="qrc_type_link">Enlace web</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">Pago UPI</string>
+    <string name="qrc_type_contact">Contacto</string>
+    <string name="qrc_type_email">Correo electrónico</string>
+    <string name="qrc_type_phone">Teléfono</string>
+    <string name="qrc_type_text">Texto</string>
+    <string name="qrc_type_barcode">Código de barras</string>
+
+    <string name="qrc_on_band">En la pulsera</string>
+    <string name="qrc_version">Versión</string>
+    <string name="qrc_update">Actualizar a %1$s</string>
+    <string name="qrc_update_sub">Esta app incluye una versión más nueva de Códigos QR</string>
+    <string name="qrc_remove">Quitar de la pulsera</string>
+    <string name="qrc_remove_sub">Tus códigos se quedan aquí; puedes volver a instalarla</string>
+    <string name="qrc_remove_q">¿Quitar Códigos QR de la pulsera? Tus códigos permanecerán en el teléfono.</string>
+
+    <string name="qrc_share_label">Añadir a Códigos QR de la pulsera</string>
+</resources>

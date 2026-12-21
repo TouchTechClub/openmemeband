@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">Codes QR</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d code</item>
+        <item quantity="other">%1$d codes</item>
+    </plurals>
+    <string name="qrc_app_desc">Affichez billets, codes de paiement et Wi-Fi au poignet</string>
+    <string name="qrc_app_open">Vos codes · Gérer</string>
+
+    <string name="qrc_install_title">Mettez des codes QR sur votre bracelet</string>
+    <string name="qrc_install_body">Le bracelet garde une copie de vos codes ; ils s’affichent même sans votre téléphone.</string>
+    <string name="qrc_install_missing">Cette version n’inclut pas l’appli du bracelet. Installez-la depuis Cadrans et applis.</string>
+
+    <string name="qrc_empty_title">Aucun code pour l’instant</string>
+    <string name="qrc_empty_body">Ajoutez un billet ou un code de paiement depuis une capture d’écran, ou saisissez un lien ou un texte.</string>
+    <string name="qrc_synced_note">Les changements arrivent sur le bracelet à la prochaine ouverture de l’appli QR codes dessus.</string>
+
+    <string name="qrc_add">Ajouter un code</string>
+
+    <string name="qrc_reading">Recherche d’un code…</string>
+    <string name="qrc_none_found">Aucun code détecté dans cette image. Essayez une image plus nette ou plus proche.</string>
+    <string name="qrc_unsupported">Ce type de code ne peut pas s’afficher sur le bracelet.</string>
+    <string name="qrc_too_big">Ce code contient trop de données pour être scanné depuis le petit écran du bracelet.</string>
+    <string name="qrc_invalid">Impossible de créer ce type de code avec ce contenu.</string>
+    <string name="qrc_full">Le bracelet peut contenir %1$d codes. Supprimez-en un d’abord.</string>
+    <string name="qrc_saved">Enregistré. Il apparaîtra sur le bracelet à la prochaine ouverture de l’appli QR codes.</string>
+    <string name="qrc_deleted">Code supprimé</string>
+
+    <string name="qrc_found_title">Code détecté</string>
+    <string name="qrc_new_title">Nouveau code</string>
+    <string name="qrc_edit_title">Modifier le code</string>
+    <string name="qrc_scan_picture">Scanner une photo ou capture</string>
+    <string name="qrc_or_make">Ou en créer un</string>
+    <string name="qrc_field_address">Adresse Web</string>
+    <string name="qrc_address_hint">exemple.com/page</string>
+    <string name="qrc_address_bad">Une adresse Web ne contient pas d’espaces.</string>
+    <string name="qrc_protocol">Protocole</string>
+    <string name="qrc_password_hint">Laisser vide pour un réseau ouvert</string>
+    <string name="qrc_field_number">Numéro sur la carte</string>
+    <string name="qrc_number_hint">13 chiffres créent un code-barres de magasin (EAN-13) ; le reste un Code 128.</string>
+    <string name="qrc_field_name">Nom sur le bracelet</string>
+    <string name="qrc_field_text">Texte</string>
+    <string name="qrc_field_ssid">Nom du réseau</string>
+    <string name="qrc_field_password">Mot de passe</string>
+    <string name="qrc_preview_show">Afficher l’aperçu</string>
+    <string name="qrc_preview_hide">Masquer l’aperçu</string>
+    <string name="qrc_save">Enregistrer</string>
+    <string name="qrc_show_on_band">Afficher sur le bracelet</string>
+    <string name="qrc_shown">Ouverture sur le bracelet</string>
+    <string name="qrc_delete_q">Supprimer « %1$s » ? Il sera aussi retiré du bracelet.</string>
+    <string name="qrc_preview">Aperçu du code</string>
+    <string name="qrc_small_warning">Petit sur l’écran du bracelet : approchez-le bien du lecteur.</string>
+
+    <string name="qrc_type_link">Lien Web</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">Paiement UPI</string>
+    <string name="qrc_type_contact">Contact</string>
+    <string name="qrc_type_email">E-mail</string>
+    <string name="qrc_type_phone">Téléphone</string>
+    <string name="qrc_type_text">Texte</string>
+    <string name="qrc_type_barcode">Code-barres</string>
+
+    <string name="qrc_on_band">Sur le bracelet</string>
+    <string name="qrc_version">Version</string>
+    <string name="qrc_update">Mettre à jour vers %1$s</string>
+    <string name="qrc_update_sub">Cette appli inclut une version plus récente de Codes QR</string>
+    <string name="qrc_remove">Supprimer du bracelet</string>
+    <string name="qrc_remove_sub">Vos codes restent ici ; vous pourrez la réinstaller</string>
+    <string name="qrc_remove_q">Supprimer Codes QR du bracelet ? Vos codes restent sur le téléphone.</string>
+
+    <string name="qrc_share_label">Ajouter aux codes QR du bracelet</string>
+</resources>

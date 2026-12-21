@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Band tab -->
+    <string name="band_settings">Paramètres</string>
+    <string name="band_your_band">Votre bracelet</string>
+    <string name="band_connected">Connecté</string>
+    <string name="band_not_connected_chip">Non connecté</string>
+    <string name="band_charging">En charge</string>
+    <string name="band_firmware">Firmware %1$s</string>
+    <string name="band_why">Pourquoi ?</string>
+    <string name="band_worn_wrist">Porté au poignet</string>
+    <string name="band_worn_clip">Porté en clip</string>
+    <string name="band_worn_necklace">Porté en pendentif</string>
+    <string name="band_worn_other">Porté autrement</string>
+    <string name="band_ringing_title">Votre bracelet cherche ce téléphone</string>
+    <string name="band_ringing_sub">Le téléphone sonne, même en mode silencieux.</string>
+    <string name="band_find_stop">Arrêter de vibrer</string>
+    <string name="band_not_connected">Non connecté.</string>
+    <string name="band_alarms">Alarmes</string>
+    <string name="band_off">Arrêt</string>
+    <string name="band_no_alarms_on">Aucune alarme active</string>
+    <string name="band_reading">Lecture…</string>
+    <string name="band_connect_to_read">Connectez pour voir</string>
+    <string name="band_erase_row">Effacer et dissocier le bracelet</string>
+    <string name="band_erase_row_sub">Réinitialisation d’usine. Il faudra Mi Fitness pour le réappairer.</string>
+    <string name="band_connect_to_erase">Connectez pour effacer</string>
+    <string name="band_erase_title">Effacer et dissocier le bracelet ?</string>
+    <string name="band_erase_body">Il s’agit d’une réinitialisation d’usine. Le bracelet efface tout son contenu : données non synchronisées, cadrans, applis, alarmes, tâches et paramètres. Il est aussi dissocié : la clé de cette appli ne fonctionnera plus et le bracelet se déconnectera.\n\nPour le réutiliser, appairez-le dans Mi Fitness, puis importez la nouvelle clé dans cette appli. Cette action est irréversible.</string>
+    <string name="band_erase_type">Tapez %1$s pour confirmer</string>
+    <string name="band_erase_word">EFFACER</string>
+    <string name="band_erase_button">Effacer le bracelet</string>
+    <string name="band_erase_done">Commande d’effacement envoyée. Oubliez le bracelet dans les paramètres Bluetooth d’Android, puis appairez-le à nouveau dans Mi Fitness.</string>
+    <string name="band_face_unnamed">Cadran 0x%1$s</string>
+    <string name="band_section_daily">Téléphone et quotidien</string>
+    <string name="band_section_customise">Personnaliser le bracelet</string>
+    <string name="band_row_alerts">Alertes et appels</string>
+    <string name="band_row_faces">Cadrans et applis</string>
+    <string name="band_row_display">Affichage et verrouillage</string>
+    <string name="band_row_weather">Météo et musique</string>
+    <string name="band_quiet_range">silencieux %1$s–%2$s</string>
+    <string name="band_none_set">Aucune définie</string>
+    <string name="band_next_at">prochaine %1$s</string>
+    <string name="band_none_yet">Aucune pour l’instant</string>
+    <string name="band_display_sub">Lever pour allumer, verrouillage d’écran</string>
+    <string name="band_raise_on">Lever pour allumer activé</string>
+    <string name="band_raise_range">Lever pour allumer %1$s–%2$s</string>
+    <string name="band_raise_off">Lever pour allumer désactivé</string>
+    <string name="band_weather_off">Météo désactivée</string>
+    <string name="band_weather_on">Météo activée</string>
+    <string name="band_music_on">musique activée</string>
+    <string name="band_music_off">musique désactivée</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="one">%d&#160;alarme&#160;active</item>
+        <item quantity="other">%d&#160;alarmes&#160;actives</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="one">%d cadran</item>
+        <item quantity="other">%d cadrans</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="one">%d appli</item>
+        <item quantity="other">%d applis</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="one">%d en cours</item>
+        <item quantity="other">%d en cours</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="one">%d tentative</item>
+        <item quantity="other">%d tentatives</item>
+    </plurals>
+
+    <!-- Connection errors sheet -->
+    <string name="band_err_timeout">Le bracelet ne répond plus</string>
+    <string name="band_err_unsupported">Ce bracelet n’est pas pris en charge</string>
+    <string name="band_err_rejected">Le bracelet a refusé</string>
+    <string name="band_err_protocol">Réponse inattendue</string>
+    <string name="band_err_disconnected">La connexion a été coupée</string>
+    <string name="band_err_bluetooth_off">Le Bluetooth est désactivé</string>
+    <string name="band_err_no_permission">Appareils à proximité non autorisé</string>
+    <string name="band_err_cant_reach_sub">Le bracelet est hors de portée, éteint ou utilisé par une autre appli.</string>
+    <string name="band_err_timeout_sub">Il a cessé de répondre en cours de route. Réessayer résout généralement le problème.</string>
+    <string name="band_err_wrong_key_sub">La clé d’authentification ne correspond plus à ce bracelet.</string>
+    <string name="band_err_not_bound_sub">Le bracelet a été réinitialisé ou dissocié de Mi Fitness.</string>
+    <string name="band_err_unsupported_sub">Le bracelet utilise un ancien protocole de connexion ; cet appareil ne peut donc pas encore être utilisé.</string>
+    <string name="band_err_rejected_sub">Le bracelet a refusé la connexion.</string>
+    <string name="band_err_protocol_sub">Le bracelet a envoyé une donnée que l’appli ne comprend pas.</string>
+    <string name="band_err_disconnected_sub">Le bracelet est hors de portée. Il se reconnectera automatiquement.</string>
+    <string name="band_err_bluetooth_off_sub">Activez le Bluetooth pour joindre le bracelet.</string>
+    <string name="band_err_no_permission_sub">L’appli a besoin d’Appareils à proximité pour communiquer avec le bracelet.</string>
+    <string name="band_err_cant_reach_note">Une autre appli occupe peut-être le bracelet. Fermez l’autre appli, comme Mi Fitness, puis réessayez.</string>
+    <string name="band_err_other">Autres causes d’échec possibles</string>
+    <string name="band_err_all">Causes d’échec possibles</string>
+    <string name="band_last_tried">Dernier essai %1$s</string>
+    <string name="band_how_to">Comment faire</string>
+    <string name="band_allow">Autoriser</string>
+    <string name="band_details">Détails</string>
+
+    <!-- Shared list pieces -->
+    <string name="band_capacity">%1$d sur %2$d sur le bracelet</string>
+    <string name="band_full">Le bracelet est plein (limite : %1$d).</string>
+    <string name="band_retry">Réessayer</string>
+    <string name="band_save_to_band">Enregistrer sur le bracelet</string>
+    <string name="band_save_no_answer">Impossible d’enregistrer. Le bracelet n’a pas répondu.</string>
+    <string name="band_delete_no_answer">Impossible de supprimer. Le bracelet n’a pas répondu.</string>
+    <string name="band_restore_no_answer">Impossible de restaurer. Le bracelet n’a pas répondu.</string>
+    <string name="band_undo">Annuler</string>
+    <string name="band_repeat">Répéter</string>
+    <string name="band_clear">Effacer</string>
+    <string name="band_state_connect">Connectez pour voir ceci</string>
+    <string name="band_state_connect_sub">Ces données sont sur le bracelet ; l’appli les lit une fois connectée.</string>
+    <string name="band_state_loading">Lecture depuis le bracelet…</string>
+    <string name="band_state_loading_sub">Cela prend un instant.</string>
+    <string name="band_state_no_answer">Le bracelet n’a pas répondu</string>
+    <string name="band_state_no_answer_sub">Il est peut-être occupé. Réessayez.</string>
+    <string name="band_today">Aujourd’hui</string>
+    <string name="band_tomorrow">Demain</string>
+    <string name="band_every_day">Tous les jours</string>
+    <string name="band_mon_fri">Lun–Ven</string>
+
+    <!-- Alarms -->
+    <string name="band_new_alarm">Nouvelle alarme</string>
+    <string name="band_alarm_saved">Alarme enregistrée sur le bracelet</string>
+    <string name="band_alarm_deleted">Alarme supprimée</string>
+    <string name="band_alarm_restored">Alarme restaurée</string>
+    <string name="band_once">Une fois</string>
+    <string name="band_once_on">Une fois · %1$s</string>
+    <string name="band_custom">Personnalisé</string>
+    <string name="band_smart_sub">Vous réveille jusqu’à 30 minutes plus tôt, en sommeil léger</string>
+    <string name="band_alarm_other_note">Cette alarme a été créée dans une autre appli. L’enregistrement conserve sa répétition sauf si vous en choisissez une nouvelle.</string>
+    <string name="band_delete_alarm_q">Supprimer l’alarme de %1$s ?</string>
+
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">Tâches</string>
+    <string name="band_tasks_none">Aucune tâche sur le bracelet pour l’instant.</string>
+    <string name="band_tasks_done">Terminées</string>
+    <string name="band_tasks_all_done">Tout est terminé</string>
+    <string name="band_task_new">Nouvelle tâche</string>
+    <string name="band_task_edit">Modifier la tâche</string>
+    <string name="band_task_field">À faire</string>
+    <string name="band_task_untitled">Sans titre</string>
+    <string name="band_task_remind">Me le rappeler</string>
+    <string name="band_task_remind_sub">Le bracelet vibre à cette heure</string>
+    <string name="band_task_tick">Terminée</string>
+    <string name="band_task_state_done">Cochée</string>
+    <string name="band_task_state_open">Non cochée</string>
+    <string name="band_task_checklist">%d sous-éléments</string>
+    <string name="band_task_checklist_note">Ses sous-éléments restent tels quels sur le bracelet.</string>
+    <string name="band_next_up">À venir</string>
+    <string name="band_task_saved">Tâche enregistrée sur le bracelet</string>
+    <string name="band_task_deleted">Tâche supprimée</string>
+    <string name="band_task_restored">Tâche restaurée</string>
+    <string name="band_task_other_note">La répétition de cette tâche a été définie dans une autre appli. L’enregistrement la conserve sauf si vous en choisissez une nouvelle.</string>
+    <string name="band_delete_task_q">Supprimer « %1$s » ?</string>
+    <string name="band_starts">Début</string>
+    <string name="band_at">À</string>
+    <string name="band_weekly">Chaque semaine</string>
+    <string name="band_monthly_on_day">le %1$d de chaque mois</string>
+    <string name="band_monthly_on_day_cap">Le %1$d de chaque mois</string>
+    <string name="band_yearly">Chaque année</string>
+    <string name="band_dupes_sub">Même texte, heure et répétition. Un seul exemplaire est conservé.</string>
+    <string name="band_dupes_remove">Supprimer</string>
+    <string name="band_dupes_removing">Suppression…</string>
+    <string name="band_dupes_explain">Les tâches sont considérées comme des doublons si leur texte, heure, répétition et état concordent. Pour les tâches récurrentes, la date de début n’importe pas : l’exemplaire qui commence le plus tôt est conservé, et il sonne déjà tous les jours prévus.</string>
+    <string name="band_dupes_group">%1$d exemplaires → 1</string>
+    <string name="band_dupes_more">et %1$d autres</string>
+    <string name="band_dupes_partial">%1$d doublons sur %2$d supprimés. Les autres sont encore sur le bracelet.</string>
+    <string name="band_dupes_failed">Impossible de supprimer les doublons. Le bracelet n’a pas répondu.</string>
+    <plurals name="band_dupes_title">
+        <item quantity="one">%d tâche en double</item>
+        <item quantity="other">%d tâches en double</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="one">Supprimer %d doublon du bracelet ?</item>
+        <item quantity="other">Supprimer %d doublons du bracelet ?</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="one">Supprimer %d</item>
+        <item quantity="other">Supprimer %d</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="one">%d doublon supprimé</item>
+        <item quantity="other">%d doublons supprimés</item>
+    </plurals>
+
+    <!-- World clocks -->
+    <string name="band_here">Ici · %1$s</string>
+    <string name="band_ahead">%1$s d’avance</string>
+    <string name="band_behind">%1$s de retard</string>
+    <string name="band_same_time">même heure</string>
+    <string name="band_city_added">Ville ajoutée au bracelet</string>
+    <string name="band_city_removed">%1$s retirée</string>
+    <string name="band_city_restored">Ville restaurée</string>
+    <string name="band_add_city_title">Ajouter une ville</string>
+    <string name="band_search_city">Rechercher des villes</string>
+    <string name="band_no_city">Aucune ville correspondante.</string>
+    <string name="band_add_named">Ajouter %1$s</string>
+
+    <!-- Faces and apps -->
+    <string name="band_on_band">%1$d sur le bracelet</string>
+    <string name="band_current_face">Cadran actuel</string>
+    <string name="band_face_no_name">Sans nom sur le bracelet</string>
+    <string name="band_built_in">Intégré</string>
+    <string name="band_in_use">Actif</string>
+    <string name="band_styles_note">Certains cadrans proposent des styles de couleur. Choisissez-en un directement sur le bracelet.</string>
+    <string name="band_preview_of">Aperçu de %1$s</string>
+    <string name="band_apps_title">Applis du bracelet</string>
+    <string name="band_install_face">Cadran (.bin)</string>
+    <string name="band_install_app">Appli (.rpk)</string>
+    <string name="fa_more">Plus d’options</string>
+    <string name="fa_install_link">Installer depuis un lien</string>
+    <string name="fa_install_link_body">Un fichier de cadran ou d’appli de bracelet (.rpk) sur le Web. L’appli le télécharge puis l’installe sur le bracelet.</string>
+    <string name="fa_install_link_field">Lien</string>
+    <string name="fa_install_link_bad">Utilisez un lien https://</string>
+    <string name="fa_install_link_go">Télécharger et installer</string>
+    <string name="fa_untrusted_title">Installer ce cadran ?</string>
+    <string name="fa_untrusted_body">N’installez que des cadrans provenant de sources fiables. Un cadran défectueux peut faire redémarrer votre bracelet en boucle jusqu’à sa réinitialisation.</string>
+    <string name="fa_untrusted_app_title">Installer cette appli ?</string>
+    <string name="fa_untrusted_app_body">Les applis s’exécutent sur votre bracelet et peuvent lire ou modifier ses fichiers. N’installez que des applis de sources fiables.</string>
+    <string name="fa_untrusted_install">Installer</string>
+    <string name="fa_untrusted_script_title">Ce cadran exécute un script</string>
+    <string name="fa_untrusted_script_body">Les scripts permettent des fonctions avancées, comme des jeux ou animations en direct. Comme pour tout cadran, ne l’installez que si vous faites confiance à son auteur.</string>
+    <string name="fa_untrusted_maybe_script_title">Ce cadran peut exécuter un script</string>
+    <string name="fa_untrusted_maybe_script_body">L’appli n’a pas pu analyser ce cadran assez finement pour savoir s’il contient un script. Ne l’installez que si vous faites confiance à son auteur.</string>
+    <string name="fa_all_faces">Tous (%1$d)</string>
+    <string name="fa_all_faces_desc">Voir les %1$d cadrans</string>
+    <string name="fa_shelf_discover">Découvrir</string>
+    <string name="fa_shelf_discover_sub">Cadrans gratuits</string>
+    <string name="fa_shelf_discover_off">Activer pour parcourir</string>
+    <string name="fa_shelf_design">Créer</string>
+    <string name="fa_shelf_design_sub">Avec l’IA</string>
+    <string name="fa_face_on_band">Sur votre bracelet</string>
+    <string name="fa_use_face">Utiliser ce cadran</string>
+    <string name="fa_search_faces">Rechercher des cadrans</string>
+    <string name="fa_filter_all">Tous (%1$d)</string>
+    <string name="fa_filter_removable">Supprimables (%1$d)</string>
+    <string name="fa_filter_built_in">Intégrés (%1$d)</string>
+    <string name="fa_no_match">Aucun cadran correspondant.</string>
+    <string name="fa_view_grid">Afficher en grille</string>
+    <string name="fa_view_list">Afficher en liste</string>
+    <string name="fa_app_settings">Paramètres</string>
+    <string name="fa_app_codes">Vos codes</string>
+    <string name="fa_app_update_to">Mettre à jour vers %1$s</string>
+    <string name="fa_update_available">%1$s, mise à jour disponible</string>
+    <string name="fa_ai_title">Créez votre propre cadran</string>
+    <string name="fa_ai_sub">Décrivez-le et un assistant IA le conçoit</string>
+    <string name="fa_ai_body">Un agent IA le construit à partir de votre idée et vous montre d’abord des aperçus.</string>
+    <string name="fa_ai_copy">Copier le prompt</string>
+    <string name="fa_ai_copied">Copié</string>
+    <string name="fa_ai_agents">Envoyer à un agent</string>
+    <string name="fa_ai_coding">Ou collez-le dans n’importe quel agent de code</string>
+    <string name="fa_ai_more">Plus</string>
+    <string name="fa_ai_share_title">Envoyer le prompt à</string>
+    <string name="fa_ai_close">Fermer</string>
+    <string name="band_battery_note" formatted="false">Les gros fichiers nécessitent environ 20% de batterie minimum sur le bracelet.</string>
+    <string name="band_storage_free">%1$s libres sur %2$s sur le bracelet</string>
+    <string name="band_room_title">Le bracelet est peut-être plein</string>
+    <string name="band_room_sizes">Ce fichier fait %1$s et le bracelet dispose de %2$s libres.</string>
+    <string name="band_install_anyway">Installer quand même</string>
+    <string name="band_installing">Installation</string>
+    <string name="band_installing_named">Installation de %1$s</string>
+    <string name="band_install_done">Installé</string>
+    <string name="band_install_failed">Échec de l’installation</string>
+    <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">Suggéré</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">Itinéraires Google Maps étape par étape sur votre bracelet</string>
+    <string name="band_nav_app_settings">Itinéraires Google Maps · Paramètres</string>
+    <string name="band_nav_app_update">Mise à jour disponible : %1$s</string>
+    <string name="band_install">Installer</string>
+    <string name="band_update">Mettre à jour</string>
+
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">Le bracelet est occupé. Réessayez dans un instant.</string>
+    <string name="band_job_disconnected">Le bracelet s’est déconnecté avant la fin. Vérifiez la liste une fois reconnecté.</string>
+    <string name="band_install_low_battery">La batterie du bracelet est trop faible. Rechargez-le et réessayez.</string>
+    <string name="band_install_not_supported">Le bracelet ne prend pas ceci en charge.</string>
+    <string name="band_install_network">Le bracelet a signalé une erreur réseau. Réessayez.</string>
+    <string name="band_install_too_hot">Le bracelet est trop chaud pour installer maintenant. Laissez-le refroidir et réessayez.</string>
+    <string name="band_install_too_cold">Le bracelet est trop froid pour installer maintenant. Laissez-le se réchauffer et réessayez.</string>
+    <string name="band_face_no_space">Espace insuffisant sur le bracelet. Supprimez des cadrans et réessayez.</string>
+    <string name="band_face_no_space_replace">Espace insuffisant sur le bracelet, mais supprimer un seul cadran devrait suffire. Supprimez un cadran et réessayez.</string>
+    <string name="band_face_too_many">Le bracelet ne peut pas contenir plus de cadrans. Supprimez-en un d’abord.</string>
+    <string name="band_face_downgrade">Le bracelet possède déjà une version plus récente de ce cadran.</string>
+    <string name="band_face_other_screen">Ce cadran a été conçu pour un autre écran ; il n’a donc pas été installé.</string>
+    <string name="band_face_failed">Le bracelet n’a pas pu installer le cadran.</string>
+    <string name="band_face_code">Le bracelet n’a pas pu installer le cadran (code %1$d).</string>
+    <string name="band_app_no_space">Espace insuffisant sur le bracelet. Supprimez une appli ou des cadrans et réessayez.</string>
+    <string name="band_app_downgrade">Le bracelet possède déjà une version plus récente de cette appli.</string>
+    <string name="band_app_failed">Le bracelet n’a pas pu installer l’appli.</string>
+    <string name="band_app_code">Le bracelet a refusé (code %1$d). Il est peut-être occupé ou plein.</string>
+    <string name="band_app_signature_failed">Le bracelet a rejeté la signature de l’appli. Si cette appli est déjà installée avec une autre signature (provenant d’une autre source), supprimez-la d’abord. Sinon, le fichier est peut-être endommagé ou non signé.</string>
+    <string name="band_app_result_code">Le bracelet n’a pas pu installer l’appli (code %1$d).</string>
+
+    <!-- Notifications -->
+    <string name="band_notif_sub">connexion au bracelet</string>
+    <string name="band_notif_connected_charging">Connecté · batterie %1$d%% (en charge)</string>
+    <string name="band_notif_in_reach">%1$s est à portée</string>
+    <string name="band_notif_hide">Masquer</string>
+    <string name="band_find_phone_silent">Sonne même si le téléphone est en silencieux</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">Le bracelet n’a pas accepté cette modification.</string>
+    <string name="band_clocks_full">Le bracelet ne peut pas contenir plus d’horloges mondiales.</string>
+    <string name="band_task_rejected">Le bracelet n’a pas accepté la tâche.</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">Téléchargement</string>
+    <string name="band_step_switching_face">Changement de cadran</string>
+    <string name="band_step_deleting_face">Suppression du cadran</string>
+    <string name="band_step_removing_app">Suppression de l’appli</string>
+    <string name="band_step_reading_file">Lecture du fichier</string>
+    <string name="band_step_removing_old">Suppression de l’ancienne version</string>
+    <string name="band_step_waiting_confirm">En attente de confirmation</string>
+    <string name="band_step_asking_band">Demande au bracelet</string>
+    <string name="band_step_starting_upload">Démarrage du transfert</string>
+    <string name="band_step_sending">Envoi</string>
+    <string name="band_step_installing">Installation sur le bracelet</string>
+    <string name="band_job_face_set">Cadran appliqué</string>
+    <string name="band_job_face_switch_failed">Le bracelet n’a pas changé de cadran</string>
+    <string name="band_job_face_cannot_delete">Ce cadran ne peut pas être supprimé</string>
+    <string name="band_job_face_delete_failed">Le bracelet n’a pas supprimé le cadran</string>
+    <string name="band_job_face_deleted">Cadran supprimé</string>
+    <string name="band_job_app_builtin">Cette appli est intégrée au bracelet et ne peut pas être supprimée</string>
+    <string name="band_job_app_still_installed">L’appli est toujours sur le bracelet</string>
+    <string name="band_job_app_removed">Appli supprimée</string>
+    <string name="band_job_file_empty">Le fichier est vide</string>
+    <string name="band_job_file_too_big">Le fichier est trop volumineux</string>
+    <string name="band_job_file_open_failed">Impossible d’ouvrir le fichier</string>
+    <string name="band_job_store_mismatch">La boutique a envoyé un cadran différent de celui choisi ; il n’a donc pas été installé</string>
+    <string name="band_job_disconnected_download">Le bracelet s’est déconnecté pendant le téléchargement. Réessayez.</string>
+    <string name="band_job_unknown_file">Ce fichier n’est ni un cadran ni une appli de bracelet</string>
+    <string name="band_job_download_damaged">Le fichier téléchargé est endommagé. Réessayez.</string>
+    <string name="band_job_download_http">Le serveur a répondu par une erreur (HTTP %1$d)</string>
+    <string name="band_job_store_off">La boutique communautaire est désactivée</string>
+    <string name="band_job_download_network">Impossible de télécharger le fichier. Vérifiez votre connexion Internet et réessayez.</string>
+    <string name="band_job_face_unknown">Ce fichier de cadran n’est pas reconnu par le bracelet</string>
+    <string name="band_job_face_no_id">Ce fichier de cadran n’a pas d’identifiant (nouveau format) ; il ne peut pas encore être installé</string>
+    <string name="band_job_no_answer">Le bracelet n’a pas répondu</string>
+    <string name="band_job_face_already_installed">Ce cadran était déjà sur le bracelet ; il est maintenant actif</string>
+    <string name="band_job_face_not_kept">Le bracelet n’a pas conservé le cadran</string>
+    <string name="band_job_face_installed">Cadran installé : %1$s</string>
+    <string name="band_job_face_updated">Cadran mis à jour : %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s. L’ancienne version est toujours sur le bracelet ; supprimez-la de la liste.</string>
+    <string name="band_job_app_not_rpk">Ce fichier n’est pas une appli de bracelet (.rpk)</string>
+    <string name="band_job_app_not_kept">Le bracelet n’a pas conservé l’appli</string>
+    <string name="band_job_app_wrong_version">Le bracelet possède toujours la version %1$d de l’appli, et non %2$d</string>
+    <string name="band_job_app_installed">Appli installée : %1$s</string>
+    <string name="band_job_not_connected">Non connecté</string>
+    <string name="band_job_failed_detail">Échec : %1$s</string>
+    <string name="band_job_upload_no_answer">Le bracelet n’a pas répondu au transfert</string>
+    <string name="band_job_upload_refused">Le bracelet a refusé le transfert (erreur %1$d)</string>
+    <string name="band_job_upload_mismatch">Le bracelet a répondu à un autre transfert</string>
+    <string name="band_job_upload_resume">Le bracelet souhaitait reprendre un transfert précédent ; réessayez dans une minute</string>
+    <string name="band_job_upload_cancelled">Le bracelet a annulé le transfert</string>
+    <string name="band_job_upload_no_acks">Le bracelet a cessé de répondre pendant le transfert</string>
+    <string name="band_job_unconfirmed">Le bracelet n’a pas confirmé l’installation. Vérifiez la liste dans un instant.</string>
+    <string name="band_job_unconfirmed_removal">Le bracelet n’a pas confirmé la suppression. Vérifiez la liste dans un instant.</string>
+</resources>

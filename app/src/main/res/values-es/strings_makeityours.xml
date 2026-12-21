@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Hazla tuya</string>
+    <string name="miy_optional">Opcional</string>
+    <string name="miy_dismiss">Descartar</string>
+    <string name="miy_sub">Activa lo que quieras, ahora o más tarde en Ajustes.</string>
+    <string name="miy_hc_sub">Exporta pasos, sueño, frecuencia cardíaca y entrenamientos</string>
+    <string name="miy_hc_done">Exportando · %1$d de %2$d tipos permitidos</string>
+    <string name="miy_alerts_title">Alertas de llamadas y mensajes</string>
+    <string name="miy_alerts_sub">Recibe notificaciones y llamadas entrantes en tu pulsera</string>
+    <string name="miy_alerts_some">%1$d de %2$d permisos concedidos</string>
+    <string name="miy_companion_done">Activo · se reconecta al estar cerca</string>
+    <string name="miy_profile_title">Perfil y objetivos</string>
+    <string name="miy_profile_sub">Altura, peso y objetivos diarios de la pulsera</string>
+    <string name="miy_done">Listo</string>
+</resources>

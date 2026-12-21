@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Menos</string>
+    <string name="lists_more">Más</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">Emergencia SOS</string>
+    <string name="sos_row_sub">A quién llama la pulsera cuando necesitas ayuda</string>
+    <string name="sos_capacity">%1$d de %2$d</string>
+    <string name="sos_switch">Emergencia SOS</string>
+    <string name="sos_switch_sub">Pulsa el botón de la pulsera tres veces para llamar a tus contactos de emergencia. La pulsera debe estar conectada a este teléfono.</string>
+    <string name="sos_contacts">Contactos de emergencia</string>
+    <string name="sos_no_contacts">Aún no hay contactos de emergencia. Añade hasta tres personas a las que llamará la pulsera.</string>
+    <string name="sos_first">Se llama primero · %s</string>
+    <string name="sos_remove">Quitar</string>
+    <string name="sos_remove_q">¿Quitar a %s de tus contactos de emergencia?</string>
+    <string name="sos_pick">Desde contactos</string>
+    <string name="sos_type">Escribir un número</string>
+    <string name="sos_type_title">Añadir contacto</string>
+    <string name="sos_name">Nombre</string>
+    <string name="sos_number">Número de teléfono</string>
+    <string name="sos_add">Añadir</string>
+    <string name="sos_order_note">La pulsera los llama en este orden. Los cambios se guardan en la pulsera al instante.</string>
+    <string name="sos_on_band">También en la pulsera</string>
+    <string name="sos_fall">Detección de caídas</string>
+    <string name="sos_text_location">Enviar mi ubicación por SMS</string>
+    <string name="sos_text_location_on">Activado, pero OpenMemeBand no envía mensajes de texto</string>
+    <string name="sos_services">Llamar a servicios de emergencia</string>
+    <string name="sos_value_on">Activado</string>
+    <string name="sos_value_off">Desactivado</string>
+    <string name="sos_on_band_note">Se muestra tal como lo informa la pulsera. OpenMemeBand no modifica estos ajustes.</string>
+    <string name="sos_on_saved">Emergencia SOS activada</string>
+    <string name="sos_off_saved">Emergencia SOS desactivada</string>
+    <string name="sos_contact_saved">Contactos de emergencia guardados en la pulsera</string>
+    <string name="sos_contact_removed">Contacto eliminado</string>
+    <string name="sos_no_number">Ese contacto no tiene número de teléfono.</string>
+    <string name="sos_already">Ese número ya es un contacto de emergencia.</string>
+    <string name="sos_full">La pulsera admite hasta %d contactos de emergencia.</string>
+    <string name="sos_add_first">Añade primero un contacto de emergencia.</string>
+    <string name="sos_refused">La pulsera no aceptó el cambio (código %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Seguimiento del ciclo</string>
+    <string name="cycle_row_off">Desactivado</string>
+    <string name="cycle_row_on">Activado · enviado a la app Ciclos de la pulsera</string>
+    <string name="cycle_switch">Seguimiento del ciclo</string>
+    <string name="cycle_switch_sub">Registra tus periodos aquí y consúltalos en la pulsera</string>
+    <string name="cycle_off_note">Desactivado por defecto. Al activarlo, lo que registras se queda en este teléfono y solo se envía a tu pulsera. Mientras está desactivado no se envía nada.</string>
+    <string name="cycle_today">Hoy</string>
+    <string name="cycle_nothing">Aún no hay registros</string>
+    <string name="cycle_nothing_sub">Registra el día en que empezó tu periodo.</string>
+    <string name="cycle_today_period">Periodo · día %d</string>
+    <string name="cycle_today_ovulation">Día de ovulación (estimado)</string>
+    <string name="cycle_today_fertile">Ventana fértil (estimada)</string>
+    <string name="cycle_today_day">Día %d de tu ciclo</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Próximo periodo en %1$d día · %2$s</item>
+        <item quantity="other">Próximo periodo en %1$d días · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Inicio del periodo</string>
+    <string name="cycle_ended">Fin del periodo</string>
+    <string name="cycle_estimates">Estimaciones</string>
+    <string name="cycle_next_period">Próximo periodo</string>
+    <string name="cycle_fertile">Ventana fértil</string>
+    <string name="cycle_ovulation">Ovulación</string>
+    <string name="cycle_lengths">Ciclo y periodo</string>
+    <string name="cycle_lengths_value">Ciclo de %1$d días · periodo de %2$d días</string>
+    <string name="cycle_estimate_note">Se estima según tus ajustes y luego con tus últimos ciclos cuando registres suficientes. Las estimaciones pueden fallar y no son un método anticonceptivo.</string>
+    <string name="cycle_history">Historial</string>
+    <string name="cycle_ongoing">En curso · día %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <string name="cycle_delete">Eliminar</string>
+    <string name="cycle_delete_q">¿Eliminar este periodo?</string>
+    <string name="cycle_period_deleted">Periodo eliminado</string>
+    <string name="cycle_overlaps">Esa fecha coincide con un periodo que ya registraste.</string>
+    <string name="cycle_settings">Ajustes</string>
+    <string name="cycle_period_length">Duración del periodo</string>
+    <string name="cycle_cycle_length">Duración del ciclo</string>
+    <string name="cycle_predictions">Predicciones</string>
+    <string name="cycle_predictions_sub">Muestra tu próximo periodo, ventana fértil y ovulación</string>
+    <string name="cycle_band_reminders">Recordatorios en la pulsera</string>
+    <string name="cycle_band_reminders_sub">3 días antes del periodo, 1 día antes de la ovulación y la ventana fértil</string>
+    <string name="cycle_band_later">Se enviará a la pulsera cuando se conecte.</string>
+    <string name="cycle_band_reading">Leyendo el historial de la pulsera…</string>
+    <string name="cycle_band_took">La pulsera tenía cambios más recientes; ya están aquí.</string>
+    <string name="cycle_band_sent">Enviado a la pulsera.</string>
+    <string name="cycle_privacy_note">Se guarda en el almacenamiento privado de esta app y en las copias de seguridad que hagas en Ajustes. Nunca se registra ni se sube a internet. Al desactivar el seguimiento se deja de enviar; lo que ya está en la pulsera permanece allí hasta que lo cambies en ella.</string>
+    <string name="cycle_clear">Borrar todos los datos del ciclo</string>
+    <string name="cycle_clear_q">¿Borrar todos los periodos registrados y ajustes de este teléfono y desactivar el seguimiento?</string>
+    <string name="cycle_cleared">Datos del ciclo borrados</string>
+</resources>

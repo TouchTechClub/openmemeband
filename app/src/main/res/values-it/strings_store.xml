@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Scopri quadranti</string>
+    <string name="store_row_sub">Quadranti gratuiti creati da altri utenti, installabili con un tocco</string>
+    <string name="store_row_off">Tocca per attivare e iniziare a esplorare</string>
+    <string name="store_open_with_label">Installa sulla band</string>
+
+    <string name="store_optin_eyebrow">Scopri quadranti</string>
+    <string name="store_optin_title">Esplora i quadranti creati da altri</string>
+    <string name="store_optin_body">Attivando questa opzione si apre il sito dello store, store.omb.touchtech.club, all’interno dell’app.</string>
+    <string name="store_optin_reason_previews">Guarda ogni quadrante e i suoi stili di colore prima di installarlo</string>
+    <string name="store_optin_reason_install">Installa con un tocco. Ogni file viene verificato prima di essere inviato alla band</string>
+    <string name="store_optin_reason_update">Scopri le nuove versioni dei quadranti che hai installato</string>
+    <string name="store_optin_privacy">Lo store vede quali quadranti sono sulla tua band e un ID casuale per questo telefono, usato per contare installazioni e “Mi piace”. Non vengono inviati account, nomi o dati sanitari. Puoi disattivarlo in qualsiasi momento in Impostazioni.</string>
+    <string name="store_optin_allow">Attiva</string>
+    <string name="store_optin_later">Non ora</string>
+
+    <string name="store_loading">Apertura dello store…</string>
+    <string name="store_failed_title">Impossibile raggiungere lo store</string>
+    <string name="store_failed_sub">Controlla la connessione a Internet e riprova.</string>
+    <string name="store_retry">Riprova</string>
+    <string name="store_install_invalid">Impossibile installare questo quadrante</string>
+    <string name="store_not_connected">Connetti la band per installare quadranti</string>
+    <string name="store_no_build">I quadranti dello store non sono ancora disponibili per questo dispositivo</string>
+    <string name="store_wrong_build">Questo quadrante non è progettato per %1$s</string>
+    <string name="store_old_version_kept">La versione precedente è ancora sulla band. Eliminala da Quadranti e app se non ti serve.</string>
+    <string name="store_busy">La band è occupata con un altro file. Riprova quando ha finito.</string>
+
+    <string name="store_settings_section">Quadranti</string>
+    <string name="store_settings_title">Scopri quadranti</string>
+    <string name="store_settings_sub">Esplora e installa quadranti dallo store di OpenMemeBand</string>
+</resources>

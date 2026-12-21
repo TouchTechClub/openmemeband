@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Moins</string>
+    <string name="lists_more">Plus</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">SOS d’urgence</string>
+    <string name="sos_row_sub">Qui le bracelet appelle si vous avez besoin d’aide</string>
+    <string name="sos_capacity">%1$d sur %2$d</string>
+    <string name="sos_switch">SOS d’urgence</string>
+    <string name="sos_switch_sub">Appuyez trois fois sur le bouton du bracelet pour appeler vos contacts d’urgence. Le bracelet doit être connecté à ce téléphone.</string>
+    <string name="sos_contacts">Contacts d’urgence</string>
+    <string name="sos_no_contacts">Aucun contact d’urgence pour l’instant. Ajoutez jusqu’à trois personnes que le bracelet pourra appeler.</string>
+    <string name="sos_first">Appelé en premier · %s</string>
+    <string name="sos_remove">Retirer</string>
+    <string name="sos_remove_q">Retirer %s de vos contacts d’urgence ?</string>
+    <string name="sos_pick">Depuis les contacts</string>
+    <string name="sos_type">Saisir un numéro</string>
+    <string name="sos_type_title">Ajouter un contact</string>
+    <string name="sos_name">Nom</string>
+    <string name="sos_number">Numéro de téléphone</string>
+    <string name="sos_add">Ajouter</string>
+    <string name="sos_order_note">Le bracelet les appelle dans cet ordre. Les modifications sont enregistrées immédiatement sur le bracelet.</string>
+    <string name="sos_on_band">Également sur le bracelet</string>
+    <string name="sos_fall">Détection de chute</string>
+    <string name="sos_text_location">Envoyer ma position par SMS</string>
+    <string name="sos_text_location_on">Activé, mais OpenMemeBand n’envoie pas de SMS</string>
+    <string name="sos_services">Appeler les secours</string>
+    <string name="sos_value_on">Activé</string>
+    <string name="sos_value_off">Désactivé</string>
+    <string name="sos_on_band_note">Affiché tel que rapporté par le bracelet. OpenMemeBand ne modifie pas ces réglages.</string>
+    <string name="sos_on_saved">SOS d’urgence activé</string>
+    <string name="sos_off_saved">SOS d’urgence désactivé</string>
+    <string name="sos_contact_saved">Contacts d’urgence enregistrés sur le bracelet</string>
+    <string name="sos_contact_removed">Contact retiré</string>
+    <string name="sos_no_number">Ce contact n’a pas de numéro de téléphone.</string>
+    <string name="sos_already">Ce numéro est déjà un contact d’urgence.</string>
+    <string name="sos_full">Le bracelet accepte jusqu’à %d contacts d’urgence.</string>
+    <string name="sos_add_first">Ajoutez d’abord un contact d’urgence.</string>
+    <string name="sos_refused">Le bracelet n’a pas accepté la modification (code %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Suivi du cycle</string>
+    <string name="cycle_row_off">Désactivé</string>
+    <string name="cycle_row_on">Activé · envoyé à l’appli Cycles du bracelet</string>
+    <string name="cycle_switch">Suivi du cycle</string>
+    <string name="cycle_switch_sub">Notez vos règles ici et consultez-les sur le bracelet</string>
+    <string name="cycle_off_note">Désactivé par défaut. Une fois activé, vos saisies restent sur ce téléphone et ne sont envoyées qu’à votre bracelet. Rien n’est envoyé tant qu’il est désactivé.</string>
+    <string name="cycle_today">Aujourd’hui</string>
+    <string name="cycle_nothing">Rien enregistré pour l’instant</string>
+    <string name="cycle_nothing_sub">Enregistrez le jour de début de vos règles.</string>
+    <string name="cycle_today_period">Règles · jour %d</string>
+    <string name="cycle_today_ovulation">Jour d’ovulation (estimation)</string>
+    <string name="cycle_today_fertile">Fenêtre de fertilité (estimation)</string>
+    <string name="cycle_today_day">Jour %d de votre cycle</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Prochaines règles dans %1$d jour · %2$s</item>
+        <item quantity="other">Prochaines règles dans %1$d jours · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Début des règles</string>
+    <string name="cycle_ended">Fin des règles</string>
+    <string name="cycle_estimates">Estimations</string>
+    <string name="cycle_next_period">Prochaines règles</string>
+    <string name="cycle_fertile">Fenêtre de fertilité</string>
+    <string name="cycle_ovulation">Ovulation</string>
+    <string name="cycle_lengths">Cycle et règles</string>
+    <string name="cycle_lengths_value">Cycle de %1$d j · règles de %2$d j</string>
+    <string name="cycle_estimate_note">Estimé à partir de vos paramètres, puis de vos derniers cycles une fois que vous en aurez enregistré assez. Les estimations peuvent être imprécises et ne constituent pas un moyen de contraception.</string>
+    <string name="cycle_history">Historique</string>
+    <string name="cycle_ongoing">En cours · jour %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+    <string name="cycle_delete">Supprimer</string>
+    <string name="cycle_delete_q">Supprimer cette période de règles ?</string>
+    <string name="cycle_period_deleted">Période supprimée</string>
+    <string name="cycle_overlaps">Cette date tombe dans une période déjà enregistrée.</string>
+    <string name="cycle_settings">Paramètres</string>
+    <string name="cycle_period_length">Durée des règles</string>
+    <string name="cycle_cycle_length">Durée du cycle</string>
+    <string name="cycle_predictions">Prévisions</string>
+    <string name="cycle_predictions_sub">Afficher les prochaines règles, la fenêtre de fertilité et l’ovulation</string>
+    <string name="cycle_band_reminders">Rappels sur le bracelet</string>
+    <string name="cycle_band_reminders_sub">3 jours avant les règles, 1 jour avant l’ovulation et la fenêtre de fertilité</string>
+    <string name="cycle_band_later">Envoyé au bracelet lors de sa connexion.</string>
+    <string name="cycle_band_reading">Lecture de l’historique du bracelet…</string>
+    <string name="cycle_band_took">Le bracelet avait des modifications plus récentes ; elles sont maintenant ici.</string>
+    <string name="cycle_band_sent">Envoyé au bracelet.</string>
+    <string name="cycle_privacy_note">Conservé dans le stockage privé de l’appli et dans les sauvegardes que vous faites depuis les Paramètres. Jamais journalisé ni envoyé en ligne. Désactiver le suivi arrête l’envoi ; ce qui est déjà sur le bracelet y reste jusqu’à ce que vous le modifiiez sur le bracelet.</string>
+    <string name="cycle_clear">Supprimer toutes les données de cycle</string>
+    <string name="cycle_clear_q">Supprimer toutes les règles enregistrées et les paramètres de ce téléphone et désactiver le suivi ?</string>
+    <string name="cycle_cleared">Données de cycle supprimées</string>
+</resources>

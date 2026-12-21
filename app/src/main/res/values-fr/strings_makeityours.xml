@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Personnalisez votre expérience</string>
+    <string name="miy_optional">Facultatif</string>
+    <string name="miy_dismiss">Ignorer</string>
+    <string name="miy_sub">Activez ce qui vous convient, maintenant ou plus tard dans Paramètres.</string>
+    <string name="miy_hc_sub">Exporter pas, sommeil, fréquence cardiaque et séances</string>
+    <string name="miy_hc_done">Export actif · %1$d types sur %2$d autorisés</string>
+    <string name="miy_alerts_title">Alertes d’appels et de messages</string>
+    <string name="miy_alerts_sub">Afficher vos notifications et appels entrants sur le bracelet</string>
+    <string name="miy_alerts_some">%1$d autorisations sur %2$d accordées</string>
+    <string name="miy_companion_done">Actif · se reconnecte à proximité</string>
+    <string name="miy_profile_title">Profil et objectifs</string>
+    <string name="miy_profile_sub">Taille, poids et objectifs quotidiens du bracelet</string>
+    <string name="miy_done">Fait</string>
+</resources>

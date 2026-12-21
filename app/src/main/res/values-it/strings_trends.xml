@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">Periodo precedente</string>
+    <string name="trends_next_period">Periodo successivo</string>
+    <string name="trends_last_7_days">Ultimi 7 giorni</string>
+    <string name="trends_last_30_days">Ultimi 30 giorni</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="one">%1$d settimana fa</item>
+        <item quantity="other">%1$d settimane fa</item>
+    </plurals>
+    <string name="trends_days_back">%1$d giorni fa</string>
+    <string name="trends_synced_lower">sincronizzato %1$s</string>
+    <string name="trends_synced">Sincronizzato %1$s</string>
+    <string name="trends_syncing_lower">sincronizzazione…</string>
+    <string name="trends_syncing">Sincronizzazione…</string>
+    <string name="trends_never_synced_lower">non ancora sincronizzato</string>
+    <string name="trends_never_synced">Non ancora sincronizzato</string>
+    <string name="trends_empty_title">Nessun dato sincronizzato per questi giorni</string>
+    <string name="trends_empty_body">Passi, sonno, frequenza cardiaca, stress e SpO₂ arrivano dalla band quando si sincronizza. Indossala, connettila e i giorni si riempiranno qui.</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">Calorie</string>
+    <string name="trends_goal_sleep">Sonno</string>
+    <string name="trends_goal_workout">Allenamento</string>
+    <string name="trends_goal_steps">Passi</string>
+    <string name="trends_goal_standing">In piedi</string>
+    <string name="trends_goal_distance">Distanza</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">calorie</string>
+    <string name="trends_goal_in_sleep">sonno</string>
+    <string name="trends_goal_in_workout">allenamenti</string>
+    <string name="trends_goal_in_steps">passi</string>
+    <string name="trends_goal_in_standing">ore in piedi</string>
+    <string name="trends_goal_in_distance">distanza</string>
+    <string name="trends_join_two">%1$s e %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s e %3$s</string>
+    <string name="trends_on_track">%1$s in linea con l’obiettivo.</string>
+    <string name="trends_all_on_track">Tutti gli obiettivi in linea.</string>
+    <string name="trends_short_nights">%1$s sotto l’obiettivo quasi tutte le notti.</string>
+    <string name="trends_short_days">%1$s sotto l’obiettivo quasi tutti i giorni.</string>
+    <string name="trends_mixed_week">Una settimana altalenante per i tuoi obiettivi.</string>
+    <string name="trends_mixed_month">Un mese altalenante per i tuoi obiettivi.</string>
+    <string name="trends_no_goal_data">I tuoi obiettivi si riempiono man mano che la band si sincronizza.</string>
+    <string name="trends_goal_row_desc">%1$s: raggiunto in %2$d giorni su %3$d</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: non ancora misurato</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">Sonno · media per notte</string>
+    <string name="trends_deep_chip">Profondo %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="one">%1$d notte</item>
+        <item quantity="other">%1$d notti</item>
+    </plurals>
+    <string name="trends_score_chip">Punteggio medio %1$d</string>
+    <string name="trends_goal_hours">%1$d h</string>
+    <string name="trends_steps">Passi</string>
+    <string name="trends_steps_meta">%1$s totali · %2$s</string>
+    <string name="trends_steps_total">%1$s totali</string>
+    <string name="trends_km">%1$s km</string>
+    <string name="trends_mi">%1$s mi</string>
+    <string name="trends_goal_met_days">Obiettivo raggiunto %1$d/%2$d giorni</string>
+    <string name="trends_resting_hr">FC a riposo</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">Minimo %1$d il %2$s</string>
+    <string name="trends_below_last_week">%1$d sotto la scorsa settimana</string>
+    <string name="trends_above_last_week">%1$d sopra la scorsa settimana</string>
+    <string name="trends_same_last_week">Come la scorsa settimana</string>
+    <string name="trends_below_last_month">%1$d sotto i 30 giorni precedenti</string>
+    <string name="trends_above_last_month">%1$d sopra i 30 giorni precedenti</string>
+    <string name="trends_same_last_month">Come i 30 giorni precedenti</string>
+    <string name="trends_stress">Stress</string>
+    <string name="trends_highest_on">Picco il %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">Stabile tutta la settimana</string>
+    <string name="trends_steady_month">Stabile tutto il mese</string>
+    <string name="trends_spo2_range">Tra %1$d%% e %2$d%%</string>
+    <string name="trends_no_data">Ancora nessun dato</string>
+
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">Allenamento</string>
+    <string name="trends_today">Oggi</string>
+    <string name="trends_today_lower">oggi</string>
+    <string name="trends_load_title">Carico di allenamento · 7 giorni</string>
+    <string name="trends_load_info_title">Carico di allenamento</string>
+    <string name="trends_load_low">Basso</string>
+    <string name="trends_load_optimal">Ottimale</string>
+    <string name="trends_load_high">Alto</string>
+    <string name="trends_load_very_high">Molto alto</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s: carico %2$d</string>
+    <string name="trends_vitality_title">Vitalità · punteggio 7 giorni</string>
+    <string name="trends_vitality_info_title">Vitalità</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="one">%1$s: +%2$d punto</item>
+        <item quantity="other">%1$s: +%2$d punti</item>
+    </plurals>
+    <string name="trends_vitality_split">Bassa %1$d · media %2$d · alta intensità %3$d</string>
+    <string name="trends_recovery">Recupero</string>
+    <string name="trends_hours">%1$d h</string>
+    <string name="trends_as_of">Alle %1$s</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">Al %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/min</string>
+    <string name="trends_vo2_poor">Basso</string>
+    <string name="trends_vo2_fair">Discreto</string>
+    <string name="trends_vo2_good">Buono</string>
+    <string name="trends_vo2_excellent">Ottimo</string>
+    <string name="trends_vo2_superior">Eccellente</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">%1$s per la tua età</string>
+    <string name="trends_vo2_measured">Misurato %1$s</string>
+    <string name="trends_form_title">Forma</string>
+    <string name="trends_form_fitness">Fitness %1$d</string>
+    <string name="trends_form_fatigue">Fatica %1$d</string>
+    <string name="trends_form_very_fresh">Ben riposato</string>
+    <string name="trends_form_fresh">Riposato</string>
+    <string name="trends_form_neutral">Costante</string>
+    <string name="trends_form_building">Carico elevato</string>
+    <string name="trends_form_overreaching">Periodo intenso</string>
+    <string name="trends_form_very_fresh_about">Il carico recente è ben al di sotto della tua media delle ultime 6 settimane.</string>
+    <string name="trends_form_fresh_about">Il carico recente è più leggero della tua media delle ultime 6 settimane.</string>
+    <string name="trends_form_neutral_about">Il carico recente è in linea con la tua media delle ultime 6 settimane.</string>
+    <string name="trends_form_building_about">Il carico recente è più alto della tua media delle ultime 6 settimane.</string>
+    <string name="trends_form_overreaching_about">Il carico recente è ben sopra la tua media delle ultime 6 settimane: normale durante una settimana intensa, ma conviene bilanciare con riposo se ti senti stanco.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="one">%1$d giorno di cronologia · si stabilizza dopo %2$d</item>
+        <item quantity="other">%1$d giorni di cronologia · si stabilizza dopo %2$d</item>
+    </plurals>
+    <string name="trends_form_note">Differenza tra la media del carico a 6 settimane e quella a 1 settimana</string>
+    <string name="trends_readiness_week">Media 7 giorni %1$d</string>
+    <string name="trends_readiness_note">Sintesi di HRV, sonno, FC a riposo e carico recente rispetto alla tua media abituale</string>
+    <string name="trends_hrv_title">HRV notturna</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">Tipica</string>
+    <string name="trends_hrv_below">Più bassa del solito</string>
+    <string name="trends_hrv_above">Più alta del solito</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">Notte di %1$s</string>
+    <string name="trends_hrv_week">Media 7 giorni %1$d ms</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">Il tuo intervallo abituale %1$d–%2$d ms</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="one">%1$d notte finora · l’intervallo abituale compare dopo %2$d</item>
+        <item quantity="other">%1$d notti finora · l’intervallo abituale compare dopo %2$d</item>
+    </plurals>
+    <string name="trends_hrv_note">Andamento personale rilevato dal polso durante il sonno</string>
+
+    <!-- Metric info dialogs -->
+    <string name="info_about">Info su %1$s</string>
+    <string name="info_heading_what">Cos’è</string>
+    <string name="info_heading_how">Come leggerlo</string>
+    <string name="info_hrv_what">L’HRV notturna (RMSSD, in millisecondi) misura le piccole variazioni naturali di tempo tra un battito cardiaco e l’altro mentre dormi, stimate dal sensore da polso della band.</string>
+    <string name="info_hrv_how">Non esiste un valore “buono” universale: un’HRV normale varia molto da persona a persona (circa da 20 a oltre 100 ms) e cambia con l’età. Confrontala solo con il tuo intervallo abituale e osserva l’andamento su più giorni invece che una sola notte. Una notte più bassa è comune dopo una cena tardi, sonno scarso, viaggi, alcol o un allenamento duro, e di solito torna normale da sola.</string>
+    <string name="info_form_what">Forma confronta due medie mobili del tuo carico di allenamento: Fitness (circa le ultime 6 settimane) meno Fatica (circa l’ultima settimana).</string>
+    <string name="info_form_how">Un numero negativo non è un male: significa semplicemente che questa settimana è stata più intensa della tua media a 6 settimane, cosa normale quando aumenti il ritmo. Un numero positivo indica un periodo più leggero o di recupero. Usalo come contesto insieme a come si sente davvero il tuo corpo, non come un voto.</string>
+    <string name="info_readiness_what">Un riepilogo da 0 a 100 che combina HRV notturna, punteggio del sonno, frequenza cardiaca a riposo e carico di allenamento recente, ciascuno confrontato con la tua media recente.</string>
+    <string name="info_readiness_how">Consideralo una stima orientativa, non una regola. I sensori da polso possono avere imprecisioni e una singola mattina più bassa non significa che devi evitare di muoverti: fidati sempre di come ti senti più che di un punteggio calcolato.</string>
+    <string name="info_load_what">Il totale mobile su 7 giorni del carico di allenamento calcolato dalla band, stimato dalla frequenza cardiaca e dalla durata degli allenamenti registrati.</string>
+    <string name="info_load_how">La band classifica il totale rispetto alle tue settimane recenti. Più alto non significa automaticamente meglio: un carico costante con giorni di recupero è di solito più sostenibile che inseguire grandi picchi.</string>
+    <string name="info_vitality_what">I punti attività mobili su 7 giorni della band guadagnati con movimento a bassa, media e alta intensità, con un obiettivo settimanale di 100.</string>
+    <string name="info_vitality_how">I punti arrivano sia dal movimento quotidiano sia dagli allenamenti, quindi anche le normali camminate e le faccende contano. È una guida leggera al ritmo settimanale, non qualcosa da portare al massimo ogni giorno.</string>
+    <string name="info_recovery_what">La stima della band di quante ore servono al tuo corpo per tornare al livello di base dopo gli allenamenti recenti.</string>
+    <string name="info_recovery_how">È solo una stima approssimativa basata sulla frequenza cardiaca in allenamento. Non devi restare completamente fermo finché non arriva a zero: movimento leggero, stretching o sessioni blande vanno di solito benissimo.</string>
+    <string name="info_vo2_what">La stima della band della capacità aerobica (massimo consumo di ossigeno), aggiornata da corse all’aperto e camminate veloci con frequenza cardiaca e passo.</string>
+    <string name="info_vo2_how">Le stime da polso possono variare con caldo, salite, stanchezza o imprecisioni del GPS. Guarda le variazioni nell’arco di mesi anziché di settimana in settimana, e ricorda che le fasce d’età sono solo medie generali.</string>
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">HRV notturna</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">Nessuna HRV per questa notte</string>
+    <string name="sleep_no_beats_sub">La band non ha registrato i dati battito per battito. Controlla Monitoraggio del sonno.</string>
+    <string name="sleep_no_beats_action">Impostazioni</string>
+    <string name="sleep_no_beats_close">Nascondi</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$dh %2$02dm</string>
+    <string name="trends_dur_m">%1$dm</string>
+    <string name="trends_span_hmin">%1$d h %2$d min</string>
+    <string name="trends_span_min">%1$d min</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">Sonno</string>
+    <string name="sleep_last_night">Stanotte</string>
+    <string name="sleep_night_of">Notte di %1$s → %2$s</string>
+    <string name="sleep_night_of_dated">Notte di %1$s → %2$s · %3$s</string>
+    <string name="sleep_naps">Pisolini e altro sonno</string>
+    <string name="sleep_nap">Pisolino</string>
+    <string name="sleep_extra">Sonno extra</string>
+    <string name="sleep_nap_on">Pisolino · %1$s</string>
+    <string name="sleep_nap_hr">Media %1$d bpm</string>
+    <string name="sleep_total_with_naps">Totale con pisolini: %1$s</string>
+    <string name="sleep_avg_per_night">Media per notte</string>
+    <string name="sleep_avg_score">Punteggio medio</string>
+    <string name="sleep_each_night">Ogni notte</string>
+    <string name="sleep_goal_label">Obiettivo %1$d h</string>
+    <string name="sleep_per_night">Sonno per notte</string>
+    <string name="sleep_stage_avgs">Fasi medie</string>
+    <string name="sleep_avg_bedtime">Ora di coricarsi media</string>
+    <string name="sleep_avg_wake">Risveglio medio</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="one">%1$d pisolino · %2$s</item>
+        <item quantity="other">%1$d pisolini · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">Notte per notte</string>
+    <string name="sleep_row_score">Punteggio %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="one">+%d pisolino</item>
+        <item quantity="other">+%d pisolini</item>
+    </plurals>
+    <string name="sleep_no_data_week">Nessun sonno registrato questa settimana</string>
+    <string name="sleep_no_data_month">Nessun sonno registrato questo mese</string>
+    <string name="sleep_short_of_goal">%1$s sotto l’obiettivo di %2$d h</string>
+    <string name="sleep_over_goal">%1$s sopra l’obiettivo di %2$d h</string>
+    <string name="sleep_met_goal">Esattamente sull’obiettivo di %1$d h</string>
+    <string name="sleep_score">punteggio</string>
+    <string name="sleep_score_desc">Punteggio sonno %1$d</string>
+    <string name="sleep_asleep">Sonno</string>
+    <string name="sleep_in_bed">A letto %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">Fasi durante la notte</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">La band non ha registrato le fasi per questo sonno.</string>
+    <string name="sleep_deep">Profondo</string>
+    <string name="sleep_light">Leggero</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">Sveglio</string>
+    <string name="sleep_pct_night">%1$d%% della notte</string>
+    <string name="sleep_avg_hr">FC media</string>
+    <string name="sleep_avg_spo2">SpO₂ media</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+</resources>

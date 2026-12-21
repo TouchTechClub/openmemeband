@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Sauvegarder</string>
+    <string name="backup_sub">Données de santé, données du cycle, codes QR et paramètres dans un seul fichier. Il n’est pas chiffré : gardez-le en lieu sûr.</string>
+    <string name="backup_saving">Enregistrement…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Sauvegarde enregistrée (%d fichier)</item>
+        <item quantity="other">Sauvegarde enregistrée (%d fichiers)</item>
+    </plurals>
+    <string name="backup_failed">Impossible d’enregistrer la sauvegarde</string>
+
+    <string name="restore_title">Restaurer</string>
+    <string name="restore_sub">Remplacer les données de cette appli par une sauvegarde</string>
+    <string name="restore_reading">Lecture de la sauvegarde…</string>
+    <string name="restore_not_a_backup">Ce fichier n’est pas une sauvegarde OpenMemeBand</string>
+    <string name="restore_too_new">Cette sauvegarde provient d’une version plus récente. Mettez l’appli à jour avant de la restaurer.</string>
+    <string name="restore_confirm_title">Restaurer cette sauvegarde ?</string>
+    <string name="restore_confirm_from">Créée le %1$s avec la version %2$s.</string>
+    <string name="restore_confirm_body">Cela remplace les données de santé, codes QR, données de cycle et paramètres de cette appli, puis redémarre l’appli. Le bracelet n’est pas inclus : reconfigurez-le ensuite avec sa clé d’authentification.</string>
+    <string name="restore_confirm_button">Restaurer et redémarrer</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">Atrás</string>
+    <string name="tab_today">Hoy</string>
+    <string name="tab_trends">Tendencias</string>
+    <string name="tab_workouts">Entrenos</string>
+    <string name="stored_on_band">Guardado en la pulsera</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">Pulsera sin configurar</string>
+    <string name="bn_not_set_up_sub">Elige tu pulsera y añade su clave</string>
+    <string name="bn_set_up">Configurar</string>
+    <string name="bn_stopped">Conexión detenida</string>
+    <string name="bn_stopped_sub">Los datos se sincronizan al reconectar</string>
+    <string name="bn_connecting">Conectando…</string>
+    <string name="bn_connecting_sub">Abriendo el enlace Bluetooth</string>
+    <string name="bn_logging_in">Iniciando sesión…</string>
+    <string name="bn_logging_in_sub">Comprobando la clave de autenticación con la pulsera</string>
+    <string name="bn_retrying_in">Reintentando en %1$d s</string>
+    <string name="bn_reconnecting">Reconectando…</string>
+    <string name="bn_bluetooth_off">Bluetooth desactivado</string>
+    <string name="bn_bluetooth_off_sub">Actívalo para conectar con tu pulsera</string>
+    <string name="bn_turn_on">Activar</string>
+    <string name="bn_allow_nearby">Permitir Dispositivos cercanos</string>
+    <string name="bn_allow_nearby_sub">Necesario para buscar y hablar con la pulsera</string>
+    <string name="bn_wrong_key">Clave de autenticación incorrecta</string>
+    <string name="bn_wrong_key_sub">La pulsera rechazó esta clave</string>
+    <string name="bn_fix_key">Corregir clave</string>
+    <string name="bn_cant_reach">No se encuentra la pulsera</string>
+    <string name="bn_cant_reach_sub">Puede que otra app la esté usando</string>
+    <string name="bn_not_bound">Pulsera no vinculada a una cuenta</string>
+    <string name="bn_failed">No se pudo iniciar sesión</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">Puede que otra app la esté usando</string>
+    <string name="why_timeout">La pulsera dejó de responder</string>
+    <string name="why_wrong_key">La pulsera rechazó esta clave</string>
+    <string name="why_not_bound">Emparéjala primero con Mi Fitness</string>
+    <string name="why_unsupported">Protocolo antiguo, aún no compatible</string>
+    <string name="why_rejected">La pulsera rechazó el inicio de sesión</string>
+    <string name="why_protocol">La pulsera envió algo inesperado</string>
+    <string name="why_disconnected">Se perdió la conexión</string>
+    <string name="why_bluetooth_off">Bluetooth está desactivado</string>
+    <string name="why_no_permission">El permiso de Dispositivos cercanos está desactivado</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">Ahora no</string>
+    <string name="perm_nearby_eyebrow">Necesario para conectar</string>
+    <string name="perm_nearby_title">Permitir Dispositivos cercanos</string>
+    <string name="perm_nearby_body">La app usa Bluetooth para encontrar tu pulsera y mantenerla conectada en segundo plano.</string>
+    <string name="perm_nearby_why1">Sincroniza pasos, sueño y frecuencia cardíaca</string>
+    <string name="perm_nearby_why2">Envía alertas y ajustes a la pulsera</string>
+    <string name="perm_nearby_privacy">La app no usa tu ubicación con este permiso</string>
+    <string name="snackbar_dismiss">Descartar</string>
+</resources>

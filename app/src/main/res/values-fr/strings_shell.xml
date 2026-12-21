@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">Retour</string>
+    <string name="tab_today">Aujourd’hui</string>
+    <string name="tab_trends">Tendances</string>
+    <string name="tab_workouts">Séances</string>
+    <string name="stored_on_band">Stocké sur le bracelet</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">Bracelet non configuré</string>
+    <string name="bn_not_set_up_sub">Choisissez votre bracelet et ajoutez sa clé</string>
+    <string name="bn_set_up">Configurer</string>
+    <string name="bn_stopped">Connexion arrêtée</string>
+    <string name="bn_stopped_sub">Les données se synchroniseront à la reconnexion</string>
+    <string name="bn_connecting">Connexion…</string>
+    <string name="bn_connecting_sub">Ouverture du lien Bluetooth</string>
+    <string name="bn_logging_in">Authentification…</string>
+    <string name="bn_logging_in_sub">Vérification de la clé d’authentification</string>
+    <string name="bn_retrying_in">Nouvel essai dans %1$d s</string>
+    <string name="bn_reconnecting">Reconnexion…</string>
+    <string name="bn_bluetooth_off">Bluetooth désactivé</string>
+    <string name="bn_bluetooth_off_sub">Activez-le pour joindre votre bracelet</string>
+    <string name="bn_turn_on">Activer</string>
+    <string name="bn_allow_nearby">Autoriser Appareils à proximité</string>
+    <string name="bn_allow_nearby_sub">Requis pour trouver le bracelet et y communiquer</string>
+    <string name="bn_wrong_key">Clé d’authentification incorrecte</string>
+    <string name="bn_wrong_key_sub">Le bracelet a refusé cette clé</string>
+    <string name="bn_fix_key">Corriger la clé</string>
+    <string name="bn_cant_reach">Bracelet injoignable</string>
+    <string name="bn_cant_reach_sub">Une autre appli l’occupe peut-être</string>
+    <string name="bn_not_bound">Bracelet non appairé à un compte</string>
+    <string name="bn_failed">Connexion impossible</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">Une autre appli l’occupe peut-être</string>
+    <string name="why_timeout">Le bracelet ne répond plus</string>
+    <string name="why_wrong_key">Le bracelet a refusé cette clé</string>
+    <string name="why_not_bound">Appairez-le d’abord dans Mi Fitness</string>
+    <string name="why_unsupported">Ancien protocole, pas encore pris en charge</string>
+    <string name="why_rejected">Le bracelet a refusé la connexion</string>
+    <string name="why_protocol">Le bracelet a envoyé une réponse inattendue</string>
+    <string name="why_disconnected">La connexion a été coupée</string>
+    <string name="why_bluetooth_off">Le Bluetooth est désactivé</string>
+    <string name="why_no_permission">Autorisation Appareils à proximité désactivée</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">Pas maintenant</string>
+    <string name="perm_nearby_eyebrow">Requis pour se connecter</string>
+    <string name="perm_nearby_title">Autoriser Appareils à proximité</string>
+    <string name="perm_nearby_body">L’appli utilise le Bluetooth pour trouver votre bracelet et le garder connecté en arrière-plan.</string>
+    <string name="perm_nearby_why1">Synchroniser pas, sommeil et fréquence cardiaque</string>
+    <string name="perm_nearby_why2">Envoyer alertes et paramètres au bracelet</string>
+    <string name="perm_nearby_privacy">L’appli n’utilise pas votre position via cette autorisation</string>
+    <string name="snackbar_dismiss">Fermer</string>
+</resources>
