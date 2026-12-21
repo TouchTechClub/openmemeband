@@ -298,4 +298,62 @@
     <string name="band_notif_in_reach">%1$s is in reach</string>
     <string name="band_notif_hide">Hide this</string>
     <string name="band_find_phone_silent">Ringing even though the phone is on silent</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">The band didn’t take that change.</string>
+    <string name="band_clocks_full">The band can’t hold more world clocks.</string>
+    <string name="band_task_rejected">The band didn’t take the task.</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">Downloading</string>
+    <string name="band_step_switching_face">Switching face</string>
+    <string name="band_step_deleting_face">Deleting face</string>
+    <string name="band_step_removing_app">Removing app</string>
+    <string name="band_step_reading_file">Reading the file</string>
+    <string name="band_step_removing_old">Removing the old version</string>
+    <string name="band_step_waiting_confirm">Waiting for your OK</string>
+    <string name="band_step_asking_band">Asking the band</string>
+    <string name="band_step_starting_upload">Starting the upload</string>
+    <string name="band_step_sending">Sending</string>
+    <string name="band_step_installing">Installing on the band</string>
+    <string name="band_job_face_set">Face set</string>
+    <string name="band_job_face_switch_failed">The band didn’t switch faces</string>
+    <string name="band_job_face_cannot_delete">This face can’t be deleted</string>
+    <string name="band_job_face_delete_failed">The band didn’t delete the face</string>
+    <string name="band_job_face_deleted">Face deleted</string>
+    <string name="band_job_app_builtin">This app comes with the band and can’t be removed</string>
+    <string name="band_job_app_still_installed">The app is still on the band</string>
+    <string name="band_job_app_removed">App removed</string>
+    <string name="band_job_file_empty">The file is empty</string>
+    <string name="band_job_file_too_big">The file is too big</string>
+    <string name="band_job_file_open_failed">Couldn’t open the file</string>
+    <string name="band_job_store_mismatch">The store sent a different face from the one you picked, so it wasn’t installed</string>
+    <string name="band_job_disconnected_download">The band disconnected during the download. Try again.</string>
+    <string name="band_job_unknown_file">This isn’t a watch face or band app file</string>
+    <string name="band_job_download_damaged">The download was damaged. Try again.</string>
+    <string name="band_job_download_http">The server answered with an error (HTTP %1$d)</string>
+    <string name="band_job_store_off">The community store is turned off</string>
+    <string name="band_job_download_network">Couldn’t download the file. Check your internet connection and try again.</string>
+    <string name="band_job_face_unknown">This isn’t a watch face file the band knows</string>
+    <string name="band_job_face_no_id">This face file has no face ID (newer format), so it can’t be installed yet</string>
+    <string name="band_job_no_answer">The band didn’t answer</string>
+    <string name="band_job_face_already_installed">That face was already on the band; it’s now the current one</string>
+    <string name="band_job_face_not_kept">The band didn’t keep the face</string>
+    <string name="band_job_face_installed">Face installed: %1$s</string>
+    <string name="band_job_face_updated">Face updated: %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s. The old version is still on the band; delete it from the list.</string>
+    <string name="band_job_app_not_rpk">This isn’t a band app (.rpk) file</string>
+    <string name="band_job_app_not_kept">The band didn’t keep the app</string>
+    <string name="band_job_app_wrong_version">The band still has version %1$d of the app, not %2$d</string>
+    <string name="band_job_app_installed">App installed: %1$s</string>
+    <string name="band_job_not_connected">Not connected</string>
+    <string name="band_job_failed_detail">Failed: %1$s</string>
+    <string name="band_job_upload_no_answer">The band didn’t answer the upload</string>
+    <string name="band_job_upload_refused">The band refused the upload (error %1$d)</string>
+    <string name="band_job_upload_mismatch">The band answered a different upload</string>
+    <string name="band_job_upload_resume">The band wanted to resume an earlier upload; try again in a minute</string>
+    <string name="band_job_upload_cancelled">The band cancelled the upload</string>
+    <string name="band_job_upload_no_acks">The band stopped answering during the upload</string>
+    <string name="band_job_unconfirmed">The band didn’t confirm the install. Check the list again in a moment.</string>
+    <string name="band_job_unconfirmed_removal">The band didn’t confirm the removal. Check the list again in a moment.</string>
 </resources>

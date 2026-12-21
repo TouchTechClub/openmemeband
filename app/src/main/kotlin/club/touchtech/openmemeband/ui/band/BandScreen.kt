@@ -417,7 +417,7 @@ private fun StatusChip(mode: CardMode, state: SetupUiState) {
         CardMode.Busy -> stringResource(if (state.link is LinkState.Waiting) R.string.bn_reconnecting else R.string.bn_connecting)
     }
     Box(Modifier.height(24.dp).clip(CircleShape).background(bg).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight), color = fg, maxLines = 1)
+        Text(text, style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -443,7 +443,7 @@ private fun DeviceButton(
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         Icon(painterResource(icon), null, Modifier.size(18.dp), tint = content)
-        Text(text, style = Omb.text.chip, color = content, maxLines = 1)
+        Text(text, style = Omb.text.chip, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -473,20 +473,18 @@ private fun AlarmsTile(book: club.touchtech.openmemeband.features.AlarmBook?, co
         }
         when {
             book == null -> Text("– –", style = Omb.text.figureL.copy(letterSpacing = 0.sp), color = c.onSunContainer, maxLines = 1)
-            nextClock == null -> Text(stringResource(R.string.band_off), style = Omb.text.figureL.copy(letterSpacing = 0.sp), color = c.onSunContainer, maxLines = 1)
-            else -> Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(nextClock.time, style = Omb.text.figureL.copy(letterSpacing = 0.sp), color = c.onSunContainer, maxLines = 1, softWrap = false)
-                if (nextClock.amPm != null) {
-                    Text(
-                        nextClock.amPm,
-                        style = Omb.text.figureS.copy(fontSize = 15.sp, letterSpacing = 0.sp),
-                        color = c.onSunContainer,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.padding(bottom = 3.dp),
-                    )
-                }
+            nextClock == null -> {
+                val off = stringResource(R.string.band_off)
+                val style = if (off.length > 5) Omb.text.figureM.copy(letterSpacing = 0.sp) else Omb.text.figureL.copy(letterSpacing = 0.sp)
+                Text(off, style = style, color = c.onSunContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            else -> ClockFigure(
+                nextClock,
+                Omb.text.figureL.copy(letterSpacing = 0.sp),
+                Omb.text.figureS.copy(fontSize = 15.sp, letterSpacing = 0.sp),
+                c.onSunContainer,
+                markerLift = 3.dp,
+            )
         }
         Spacer(Modifier.weight(1f))
         when {
@@ -545,7 +543,7 @@ private fun FacesTile(
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
         ) {
             Icon(painterResource(R.drawable.ic_nav_band), null, Modifier.size(18.dp), tint = c.onRoseContainer)
-            Text(stringResource(R.string.band_row_faces), style = Omb.text.chip, color = c.onRoseContainer, maxLines = 1)
+            Text(stringResource(R.string.band_row_faces), style = Omb.text.chip, color = c.onRoseContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(
             Modifier.fillMaxWidth(),

@@ -74,6 +74,18 @@ enum class LinkError {
     val isFatal: Boolean get() = this in setOf(WRONG_KEY, NOT_BOUND, UNSUPPORTED, REJECTED, NO_PERMISSION)
 }
 
+/** Why [BandConnection.sendBulkPaced] stopped before the end; [reason] is for the log. */
+enum class UploadError(val reason: String) {
+    CANCELLED("the band cancelled the upload"),
+
+    /** Our own side ended it: the job was cancelled. */
+    STOPPED("the upload was stopped"),
+    LINK_DOWN("the link went down"),
+    NO_ACKS("the band stopped acknowledging"),
+}
+
+private class UploadStopped(val why: UploadError) : Exception(why.reason)
+
 /** A command from the band we don't handle yet, decoded generically for the inspector. */
 data class RawCommand(val time: String, val type: Int, val subtype: Int, val dump: String, val redactedDump: String)
 
@@ -351,7 +363,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      * keeping at most [UPLOAD_WINDOW] frames unacknowledged so the band isn't flooded. [cancelled]
      * is the band calling it off; once [active] is false (the job was cancelled) nothing more is
      * sent and [onProgress] isn't called again. [onProgress] gets parts sent and the total;
-     * [onDone] gets null on success or a short reason.
+     * [onDone] gets null on success or why it stopped.
      */
     fun sendBulkPaced(
         parts: List<ByteArray>,
@@ -359,7 +371,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         cancelled: () -> Boolean,
         active: () -> Boolean,
         onProgress: (Int, Int) -> Unit,
-        onDone: (String?) -> Unit,
+        onDone: (UploadError?) -> Unit,
     ): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
 
@@ -368,28 +380,28 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         uploader.execute {
             val error = runCatching {
                 parts.forEachIndexed { i, part ->
-                    check(!cancelled()) { "the band cancelled the upload" }
+                    if (cancelled()) throw UploadStopped(UploadError.CANCELLED)
                     var waited = 0L
                     while (s.inFlight() >= UPLOAD_WINDOW) {
                         // The band's own cancel can come in while the window is full: stop waiting for acks.
-                        check(!cancelled()) { "the band cancelled the upload" }
-                        check(active()) { "the upload was stopped" }
-                        check(up()) { "the link went down" }
-                        check(waited < UPLOAD_STALL_MS) { "the band stopped acknowledging" }
+                        if (cancelled()) throw UploadStopped(UploadError.CANCELLED)
+                        if (!active()) throw UploadStopped(UploadError.STOPPED)
+                        if (!up()) throw UploadStopped(UploadError.LINK_DOWN)
+                        if (waited >= UPLOAD_STALL_MS) throw UploadStopped(UploadError.NO_ACKS)
                         Thread.sleep(5)
                         waited += 5
                     }
-                    check(up()) { "the link went down" }
-                    check(active()) { "the upload was stopped" }
+                    if (!up()) throw UploadStopped(UploadError.LINK_DOWN)
+                    if (!active()) throw UploadStopped(UploadError.STOPPED)
                     // Checked again right before each part, so a cancel during the wait doesn't let one more (maybe the last) go.
-                    check(!cancelled()) { "the band cancelled the upload" }
+                    if (cancelled()) throw UploadStopped(UploadError.CANCELLED)
                     s.sendBulk(part)
                     if (active()) onProgress(i + 1, parts.size)
                 }
             }.exceptionOrNull()
             if (error == null) note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)")
             else note("Sending $label failed: ${error.message}")
-            onDone(error?.let { it.message ?: it.javaClass.simpleName })
+            onDone(error?.let { (it as? UploadStopped)?.why ?: UploadError.LINK_DOWN })
         }
         return true
     }

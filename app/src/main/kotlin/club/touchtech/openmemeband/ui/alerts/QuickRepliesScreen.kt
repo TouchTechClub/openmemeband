@@ -34,7 +34,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
-import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.features.QuickReplies
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
@@ -96,7 +95,17 @@ fun QuickRepliesScreen() {
                     BandStateRow(BandState.NOT_OFFERED, stringResource(R.string.alerts_state_not_offered), stringResource(R.string.alerts_qr_unsupported_sub), null) {}
                 }
             }
-            else -> item { Editor(current, connected, smsGranted, onAskSms = { replyPerms = true }, onSave = viewModel::setQuickReplies) }
+            else -> item {
+                Editor(
+                    current = current,
+                    connected = connected,
+                    smsGranted = smsGranted,
+                    answerEntry = current.replies.firstOrNull(viewModel::isAnswerReply),
+                    smsReplies = viewModel.smsRepliesFor(current.replies),
+                    onAskSms = { replyPerms = true },
+                    onSave = viewModel::setQuickReplies,
+                )
+            }
         }
     }
 }
@@ -107,21 +116,29 @@ private fun StateCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Editor(current: QuickReplies, connected: Boolean, smsGranted: Boolean, onAskSms: () -> Unit, onSave: (List<String>) -> Unit) {
+private fun Editor(
+    current: QuickReplies,
+    connected: Boolean,
+    smsGranted: Boolean,
+    answerEntry: String?,
+    smsReplies: List<String>,
+    onAskSms: () -> Unit,
+    onSave: (List<String>) -> Unit,
+) {
     val c = Omb.colors
-    val hasAnswer = CallAlerts.ANSWER_REPLY in current.replies
+    val hasAnswer = answerEntry != null
     // "Answer call" takes one of the band's slots and isn't edited here.
     val slots = (current.max - if (hasAnswer) 1 else 0).coerceIn(0, MAX_EDIT_SLOTS)
-    val original = remember(current) {
-        CallAlerts.smsReplies(current.replies).take(slots).let { it + List(slots - it.size) { "" } }
+    val original = remember(current, smsReplies) {
+        smsReplies.take(slots).let { it + List(slots - it.size) { "" } }
     }
-    val fields = remember(current) { mutableStateListOf<String>().apply { addAll(original) } }
+    val fields = remember(current, smsReplies) { mutableStateListOf<String>().apply { addAll(original) } }
     val dirty = fields.map { it.trim() } != original.map { it.trim() }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (hasAnswer) {
+        if (answerEntry != null) {
             RowGroup {
-                row { ListRow(title = "“${CallAlerts.ANSWER_REPLY}”", subtitle = stringResource(R.string.alerts_qr_answer_row)) }
+                row { ListRow(title = "“$answerEntry”", subtitle = stringResource(R.string.alerts_qr_answer_row)) }
             }
         }
         RowGroup {

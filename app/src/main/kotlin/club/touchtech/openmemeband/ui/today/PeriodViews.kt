@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.today
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +108,7 @@ internal fun LazyListScope.stepsPeriod(x: PeriodContext) {
         ) {
             FigureOf(formatInt(x.total { it.steps } ?: 0), stringResource(R.string.today_steps_lower), c.onMintContainer)
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PeriodStat(stringResource(R.string.today_avg_a_day), x.average { it.steps }?.let(::formatInt), c.onMintContainer, Modifier.weight(1f))
+                PeriodStat(stringResource(R.string.today_avg_a_day), x.average { it.steps }?.let { formatInt(it) }, c.onMintContainer, Modifier.weight(1f))
                 PeriodStat(stringResource(R.string.today_goal_met), stringResource(R.string.today_days_of, met, counted.size), c.onMintContainer, Modifier.weight(1f))
             }
         }
@@ -139,7 +140,7 @@ internal fun LazyListScope.stepsPeriod(x: PeriodContext) {
             )
         }
     }
-    dayList(x) { d -> DayRowText(d.steps?.let(::formatInt), d.distanceM?.let { formatDistance(it) }) }
+    dayList(x) { d -> DayRowText(d.steps?.let { formatInt(it) }, d.distanceM?.let { formatDistance(it) }) }
 }
 
 // ------------------------------------------------------------------ Heart rate
@@ -402,7 +403,10 @@ private fun PeriodStat(label: String, value: String?, color: Color, modifier: Mo
 
 /** "Thu 20" for compact labels. */
 @Composable
-private fun shortDay(date: LocalDate): String = DateTimeFormatter.ofPattern("EEE d", LocalConfiguration.current.locales[0]).format(date)
+private fun shortDay(date: LocalDate): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEd"), locale).format(date)
+}
 
 /**
  * One day of a period chart: a bar from [from] (or the chart's floor) up to [to], or a flat stub

@@ -152,10 +152,7 @@ private fun AlarmCard(alarm: BandAlarm, onEdit: () -> Unit, onToggle: (Boolean) 
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(clock.time, style = BandType.alarmTime, color = fg)
-                if (clock.amPm != null) Text(" " + clock.amPm, style = Omb.text.figureM, color = fg, modifier = Modifier.padding(bottom = 4.dp))
-            }
+            ClockFigure(clock, BandType.alarmTime, Omb.text.figureM, fg, markerLift = 4.dp)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 alarmRepeatText(alarm)?.let { Text(it, style = Omb.text.chip.copy(fontWeight = Omb.text.meta.fontWeight), color = fg) }
                 if (alarm.smart) IconChip(stringResource(R.string.alarms_smart), R.drawable.ic_bedtime, c.surface, c.onPrimaryContainer)
@@ -245,12 +242,7 @@ private fun AlarmEditorSheet(alarm: BandAlarm, onSave: (BandAlarm) -> Unit, onDe
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
-                Text(clock.time, style = BandType.editorTime, color = Omb.colors.text, maxLines = 1)
-                if (clock.amPm != null) {
-                    Text(" " + clock.amPm, style = Omb.text.figureM, color = Omb.colors.text, maxLines = 1, modifier = Modifier.padding(bottom = 14.dp))
-                }
-            }
+            Box(Modifier.weight(1f)) { ClockFigure(clock, BandType.editorTime, Omb.text.figureM, Omb.colors.text, markerLift = 14.dp) }
             Icon(painterResource(R.drawable.ic_edit), null, Modifier.size(22.dp), tint = Omb.colors.primary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

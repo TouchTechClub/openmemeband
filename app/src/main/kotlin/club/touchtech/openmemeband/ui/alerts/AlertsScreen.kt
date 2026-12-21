@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
-import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.NotificationForwarder
 import club.touchtech.openmemeband.features.QuickReplies
@@ -215,7 +214,7 @@ fun AlertsScreen() {
             row {
                 NavRow(
                     stringResource(R.string.alerts_quick_replies),
-                    repliesSummary(replies),
+                    repliesSummary(replies, viewModel),
                     icon = R.drawable.ic_sms,
                     iconContainer = Omb.colors.sunContainer,
                     iconContent = Omb.colors.onSunContainer,
@@ -338,13 +337,13 @@ internal fun Chevron() {
 }
 
 @Composable
-private fun repliesSummary(replies: QuickReplies?): String = when {
+private fun repliesSummary(replies: QuickReplies?, viewModel: FeaturesViewModel): String = when {
     replies == null -> stringResource(R.string.alerts_replies_not_read)
     !replies.supported -> stringResource(R.string.alerts_replies_unsupported)
     else -> {
-        val n = CallAlerts.smsReplies(replies.replies).size
+        val n = viewModel.smsRepliesFor(replies.replies).size
         val count = pluralStringResource(R.plurals.alerts_replies_count, n, n)
-        if (CallAlerts.ANSWER_REPLY in replies.replies) stringResource(R.string.alerts_replies_answer_first, count) else count
+        if (replies.replies.any(viewModel::isAnswerReply)) stringResource(R.string.alerts_replies_answer_first, count) else count
     }
 }
 

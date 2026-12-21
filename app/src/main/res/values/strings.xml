@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenMemeBand</string>
+    <string name="app_name" translatable="false">OpenMemeBand</string>
 
 
     <!-- Band card -->
@@ -52,7 +52,7 @@
     <string name="import_error">Couldn\'t read that file: %1$s</string>
     <string name="import_choose_title">Several devices found</string>
     <string name="import_choose_text">Pick the one to use:</string>
-    <string name="import_device">%1$s · %2$s</string>
+    <string name="import_device" translatable="false">%1$s · %2$s</string>
     <string name="import_unknown_device">Unknown device</string>
     <string name="inspector_title">Band messages</string>
     <string name="inspector_hint">Messages from the band that OpenMemeBand doesn\'t handle yet, decoded field by field. For working out new features.</string>
@@ -79,6 +79,8 @@
     <string name="feat_weather_no_place">Not set</string>
     <string name="feat_weather_search_button">Search</string>
     <string name="feat_weather_search_failed">Search failed: %1$s</string>
+    <!-- The reason in "Search failed: …" and "Couldn’t get weather: …". -->
+    <string name="web_unreachable">couldn’t reach the server</string>
     <string name="feat_weather_no_results">No places found.</string>
     <string name="fa_none">None.</string>
     <string name="fa_faces">Watch faces</string>
@@ -176,7 +178,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">How OpenMemeBand uses health data</string>
-    <string name="hc_privacy_body">OpenMemeBand copies the data your Xiaomi Smart Band records (steps, distance, calories, heart rate, blood oxygen, sleep and workouts, including workout routes, plus the overnight heart rate variability the app works out from your sleep) from the band to this phone, and, only if you turn it on, writes it into Health Connect so other apps you choose can use it.\n\nIt only writes to Health Connect; it never reads other apps\' health data. Nothing is uploaded to any server: the data stays in this app and in Health Connect on this phone. You can stop sharing at any time in Health Connect, and delete the app\'s copy from its Setup tab.</string>
+    <string name="hc_privacy_body">OpenMemeBand copies the data your Xiaomi Smart Band records (steps, distance, calories, heart rate, blood oxygen, sleep and workouts, including workout routes, plus the overnight heart rate variability the app works out from your sleep) from the band to this phone, and, only if you turn it on, writes it into Health Connect so other apps you choose can use it.\n\nIt only writes to Health Connect; it never reads other apps\' health data. Nothing is uploaded to any server: the data stays in this app and in Health Connect on this phone. You can stop sharing at any time in Health Connect, and delete the app\'s copy by clearing the app\'s storage in Android\'s settings.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Today</string>
     <string name="h_yesterday">Yesterday</string>

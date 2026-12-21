@@ -111,6 +111,11 @@ jobs:
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -color
 
+      # Every language has every string, with matching placeholders and plural forms.
+      - name: String resources
+        if: github.event_name != 'schedule'
+        run: python3 tools/l10n/check_strings.py
+
       # The same check as `./gradlew ktlintCheck`, without starting Gradle. The version and file patterns
       # come from build.gradle.kts; a new version needs its checksum here.
       - name: Kotlin style

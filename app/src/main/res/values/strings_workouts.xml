@@ -42,7 +42,7 @@
     <string name="workouts_value_m">%1$s m</string>
     <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
-    <string name="workouts_none">–</string>
+    <string name="workouts_none" translatable="false">–</string>
 
     <!-- When -->
     <string name="workouts_today">Today</string>
@@ -57,9 +57,9 @@
     <string name="workouts_details">All details</string>
     <string name="workouts_expand">Show this workout</string>
     <string name="workouts_collapse">Hide details</string>
-    <string name="workouts_gpx">GPX</string>
-    <string name="workouts_tcx">TCX</string>
-    <string name="workouts_fit">FIT</string>
+    <string name="workouts_gpx" translatable="false">GPX</string>
+    <string name="workouts_tcx" translatable="false">TCX</string>
+    <string name="workouts_fit" translatable="false">FIT</string>
     <string name="workouts_share_as">Share as %1$s</string>
 
     <!-- Detail screen -->
@@ -112,7 +112,7 @@
     <string name="workouts_recovery">Recovery</string>
     <string name="workouts_vitality">Vitality</string>
     <!-- A value and its level: "3.2 · Improving" -->
-    <string name="workouts_value_level">%1$s · %2$s</string>
+    <string name="workouts_value_level" translatable="false">%1$s · %2$s</string>
     <string name="workouts_value_hours">%1$d h</string>
     <plurals name="workouts_value_points">
         <item quantity="one">+%1$d point</item>

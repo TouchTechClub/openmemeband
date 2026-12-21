@@ -11,14 +11,13 @@
         <item quantity="other">%1$d weeks back</item>
     </plurals>
     <string name="trends_days_back">%1$d days back</string>
-    <string name="trends_period_sub">%1$s · %2$s</string>
+    <string name="trends_period_sub" translatable="false">%1$s · %2$s</string>
     <string name="trends_synced_lower">synced %1$s</string>
     <string name="trends_synced">Synced %1$s</string>
     <string name="trends_syncing_lower">syncing…</string>
     <string name="trends_syncing">Syncing…</string>
     <string name="trends_never_synced_lower">not synced yet</string>
     <string name="trends_never_synced">Not synced yet</string>
-    <string name="trends_range">%1$s – %2$s</string>
     <string name="trends_empty_title">Nothing synced for these days</string>
     <string name="trends_empty_body">Steps, sleep, heart rate, stress and SpO₂ come off the band when it syncs. Wear it, connect, and the days fill in here.</string>
 
@@ -45,8 +44,8 @@
     <string name="trends_mixed_week">A mixed week for your goals.</string>
     <string name="trends_mixed_month">A mixed month for your goals.</string>
     <string name="trends_no_goal_data">Your goals fill in as the band syncs.</string>
-    <string name="trends_goal_count">%1$d/%2$d</string>
-    <string name="trends_goal_unknown">—</string>
+    <string name="trends_goal_count" translatable="false">%1$d/%2$d</string>
+    <string name="trends_goal_unknown" translatable="false">—</string>
     <string name="trends_goal_row_desc">%1$s: met on %2$d of %3$d days</string>
     <string name="trends_goal_row_unknown_desc">%1$s: not measured yet</string>
 
@@ -58,7 +57,7 @@
         <item quantity="one">%1$d night</item>
         <item quantity="other">%1$d nights</item>
     </plurals>
-    <string name="trends_chip_join">%1$s · %2$s</string>
+    <string name="trends_chip_join" translatable="false">%1$s · %2$s</string>
     <string name="trends_score_chip">Avg score %1$d</string>
     <string name="trends_goal_hours">%1$d h</string>
     <string name="trends_steps">Steps</string>
@@ -78,13 +77,13 @@
     <string name="trends_same_last_month">Same as the 30 days before</string>
     <string name="trends_stress">Stress</string>
     <string name="trends_highest_on">Highest on %1$s</string>
-    <string name="trends_spo2">SpO₂</string>
+    <string name="trends_spo2" translatable="false">SpO₂</string>
     <string name="trends_percent">%1$d%%</string>
     <string name="trends_steady_week">Steady all week</string>
     <string name="trends_steady_month">Steady all month</string>
     <string name="trends_spo2_range">Between %1$d%% and %2$d%%</string>
     <string name="trends_no_data">No data yet</string>
-    <string name="trends_none">—</string>
+    <string name="trends_none" translatable="false">—</string>
 
     <!-- Trends: training section (numbers the band works out) -->
     <string name="trends_training">Training</string>

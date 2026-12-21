@@ -88,7 +88,7 @@
     <string name="cycle_band_reading">Reading the band’s history…</string>
     <string name="cycle_band_took">The band had newer changes; they’re here now.</string>
     <string name="cycle_band_sent">Sent to the band.</string>
-    <string name="cycle_privacy_note">Kept in this app’s private storage, never backed up, logged or exported. Turning tracking off stops sending; what’s already on the band stays there until you change it on the band.</string>
+    <string name="cycle_privacy_note">Kept in this app’s private storage, and in any backup you make in Settings. It’s never logged or uploaded. Turning tracking off stops sending; what’s already on the band stays there until you change it on the band.</string>
     <string name="cycle_clear">Delete all cycle data</string>
     <string name="cycle_clear_q">Delete every logged period and setting from this phone and turn tracking off?</string>
     <string name="cycle_cleared">Cycle data deleted</string>

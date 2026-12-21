@@ -12,8 +12,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
+import android.os.LocaleList
 import android.provider.Settings
 import android.util.Log
 import club.touchtech.openmemeband.MainActivity
@@ -37,6 +39,7 @@ import kotlinx.coroutines.launch
 class BandService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val manager get() = bandManager
+    private var shownLocales = LocaleList.getEmptyLocaleList()
 
     private val systemEvents = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -50,6 +53,7 @@ class BandService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        shownLocales = resources.configuration.locales
         createChannel()
         if (!enterForeground(buildNotification(manager.link.value))) {
             stopSelf()
@@ -94,6 +98,18 @@ class BandService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) manager.setKeepConnected(false)
         return START_STICKY
+    }
+
+    /** A new language: the notification and its channel are written again in it. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (newConfig.locales == shownLocales) return
+        shownLocales = newConfig.locales
+        createChannel()
+        val state = manager.link.value
+        if (state !is LinkState.Idle && state !is LinkState.Failed) {
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(state))
+        }
     }
 
     override fun onDestroy() {

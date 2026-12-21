@@ -188,4 +188,10 @@
     <string name="alerts_rules_list_default">Using default</string>
     <string name="alerts_rules_list_empty">Choose apps first to set per-app rules.</string>
     <string name="alerts_rules_list_search">Search allowed apps</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Answer call</string>
+    <string name="alerts_calendar_no_title">(no title)</string>
+    <string name="alerts_toast_replies_saved">Quick replies saved on the band.</string>
 </resources>

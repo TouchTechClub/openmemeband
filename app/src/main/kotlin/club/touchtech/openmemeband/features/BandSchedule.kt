@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.features
 
 import android.content.Context
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.BandTask
@@ -127,10 +128,10 @@ class BandSchedule(
     /** Null until read on this connection. */
     val tasks: StateFlow<TaskBook?> = _tasks.asStateFlow()
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
 
-    /** Short user-facing notes, e.g. "the band's clock list is full". */
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    /** Short user-facing string resource IDs, e.g. "the band's clock list is full". */
+    val messages: SharedFlow<Int> = _messages.asSharedFlow()
 
     /** A tick sent and not yet seen in the band's list. */
     private class PendingTick(val done: Boolean, val sentAt: Long, val viaEdit: Boolean)
@@ -223,7 +224,7 @@ class BandSchedule(
                 else -> {
                     ticks.remove(id)
                     LogBook.w("Band kept task $id as it was after 17/20 and 17/17")
-                    _messages.tryEmit("The band didn't take that change.")
+                    _messages.tryEmit(R.string.band_schedule_rejected)
                 }
             }
         }
@@ -238,8 +239,8 @@ class BandSchedule(
             is Incoming.WorldClocksChanged -> {
                 when (event.status) {
                     WorldClocks.STATUS_OK -> Unit
-                    WorldClocks.STATUS_FULL -> _messages.tryEmit("The band can't hold more world clocks.")
-                    else -> _messages.tryEmit("The band didn't take that change.")
+                    WorldClocks.STATUS_FULL -> _messages.tryEmit(R.string.band_clocks_full)
+                    else -> _messages.tryEmit(R.string.band_schedule_rejected)
                 }
                 if (event.status != WorldClocks.STATUS_OK) LogBook.w("World clock 17/${event.subtype} status ${event.status}")
                 connection.send(WorldClocks.listRequest(), "world clock list request")
@@ -257,7 +258,7 @@ class BandSchedule(
             is Incoming.TasksChanged -> {
                 if (event.subtype == Tasks.SUB_CREATE && event.newId == null) {
                     LogBook.w("Band refused a new task (error ${event.error})")
-                    _messages.tryEmit("The band didn't take the task.")
+                    _messages.tryEmit(R.string.band_task_rejected)
                 }
                 refreshTasks()
             }

@@ -3,6 +3,7 @@ package club.touchtech.openmemeband.health
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.mifitness.ExportRecord
@@ -63,7 +64,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
             return
         }
         job = scope.launch(Dispatchers.IO) {
-            _state.value = State(running = true, step = "Opening")
+            _state.value = State(running = true, step = context.getString(R.string.import_step_opening))
             val counts = Counts()
             val stats = MiFitnessExport.Stats()
             val zone = ZoneId.systemDefault()
@@ -83,32 +84,47 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                 }
                 store.notifyChanged()
                 LogBook.i("Import: $stats")
+                val res = context.resources
                 val summary = buildList {
-                    if (counts.minutes > 0) add("${counts.minutes} minutes")
-                    if (counts.days > 0) add("${counts.days} daily figures")
-                    if (counts.sleeps > 0) add("${counts.sleeps} sleeps" + if (counts.scores > 0) " (${counts.scores} with scores)" else "")
-                    if (counts.workouts > 0) add("${counts.workouts} workouts")
-                    if (counts.manual > 0) add("${counts.manual} measurements")
-                    if (counts.vo2 > 0) add("${counts.vo2} VO₂ max readings")
+                    if (counts.minutes > 0) add(res.getQuantityString(R.plurals.import_count_minutes, counts.minutes, counts.minutes))
+                    if (counts.days > 0) add(res.getQuantityString(R.plurals.import_count_days, counts.days, counts.days))
+                    if (counts.sleeps > 0) {
+                        add(
+                            if (counts.scores > 0) {
+                                res.getQuantityString(R.plurals.import_count_sleeps_scored, counts.sleeps, counts.sleeps, counts.scores)
+                            } else {
+                                res.getQuantityString(R.plurals.import_count_sleeps, counts.sleeps, counts.sleeps)
+                            },
+                        )
+                    }
+                    if (counts.workouts > 0) add(res.getQuantityString(R.plurals.import_count_workouts, counts.workouts, counts.workouts))
+                    if (counts.manual > 0) add(res.getQuantityString(R.plurals.import_count_manual, counts.manual, counts.manual))
+                    if (counts.vo2 > 0) add(res.getQuantityString(R.plurals.import_count_vo2, counts.vo2, counts.vo2))
                 }
                 val result = when {
-                    counts.tables == 0 -> "No Mi Fitness health tables found in the chosen files"
-                    summary.isEmpty() -> "Nothing to import"
-                    else -> "Imported " + summary.joinToString() +
-                        if (counts.workoutsSkipped > 0) " (${counts.workoutsSkipped} workouts were already here)" else ""
+                    counts.tables == 0 -> context.getString(R.string.import_result_no_tables)
+                    summary.isEmpty() -> context.getString(R.string.import_result_nothing)
+                    counts.workoutsSkipped > 0 -> context.getString(
+                        R.string.import_result_imported_skipped,
+                        summary.joinToString(),
+                        res.getQuantityString(R.plurals.import_count_workouts_skipped, counts.workoutsSkipped, counts.workoutsSkipped),
+                    )
+                    else -> context.getString(R.string.import_result_imported, summary.joinToString())
                 }
-                LogBook.i("Import: $result")
+                LogBook.i("Import: ${counts.tables} tables, ${counts.minutes} min, ${counts.days} days, ${counts.sleeps} sleeps, ${counts.workouts} workouts (${counts.workoutsSkipped} skipped)")
                 _state.value = State(result = result)
                 runCatching { afterImport() }.onFailure { LogBook.w("After-import step failed", it) }
             } catch (e: ZipException) {
                 val wrong = e.type == ZipException.Type.WRONG_PASSWORD || e.type == ZipException.Type.CHECKSUM_MISMATCH
                 LogBook.w("Import: zip error ${e.type}")
                 if (counts.tables > 0) store.notifyChanged()
-                _state.value = State(error = if (wrong) "Wrong password, or the file is damaged" else "Couldn't read the zip (${e.type})")
+                _state.value = State(
+                    error = if (wrong) context.getString(R.string.import_err_wrong_password) else context.getString(R.string.import_err_zip, e.type.name),
+                )
             } catch (e: Exception) {
                 LogBook.w("Import failed", e)
                 if (counts.tables > 0) store.notifyChanged()
-                _state.value = State(error = "Import failed: ${e.javaClass.simpleName}")
+                _state.value = State(error = context.getString(R.string.import_err_failed, e.javaClass.simpleName))
             } finally {
                 password.fill(' ')
             }
@@ -135,7 +151,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
 
     private fun readTable(table: MiFitnessExport.Table, input: InputStream, zone: ZoneId, counts: Counts, stats: MiFitnessExport.Stats) {
         counts.tables++
-        _state.update { it.copy(step = "Reading ${label(table)}") }
+        _state.update { it.copy(step = context.getString(R.string.import_step_reading, label(table))) }
         val now = System.currentTimeMillis() / 1000
         val batch = ArrayList<ExportRecord>(BATCH)
         fun flush() {
@@ -151,11 +167,13 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
         flush()
     }
 
-    private fun label(table: MiFitnessExport.Table) = when (table) {
-        MiFitnessExport.Table.FITNESS_DATA -> "heart rate, steps and sleep"
-        MiFitnessExport.Table.DAILY -> "daily totals"
-        MiFitnessExport.Table.WORKOUTS -> "workouts"
-    }
+    private fun label(table: MiFitnessExport.Table): String = context.getString(
+        when (table) {
+            MiFitnessExport.Table.FITNESS_DATA -> R.string.import_table_fitness
+            MiFitnessExport.Table.DAILY -> R.string.import_table_daily
+            MiFitnessExport.Table.WORKOUTS -> R.string.import_table_workouts
+        },
+    )
 
     private fun offset(zone: ZoneId, t: Long) = zone.rules.getOffset(Instant.ofEpochSecond(t)).totalSeconds
 

@@ -7,6 +7,7 @@ import androidx.annotation.StringRes
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.data.LinkOwner
+import club.touchtech.openmemeband.data.UploadError
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.devices.ScreenSize
 import club.touchtech.openmemeband.protocol.features.BandApp
@@ -55,20 +56,31 @@ enum class OutsideFile { FACE, FACE_WITH_SCRIPT, FACE_MAYBE_SCRIPT, APP }
 // Asks the user whether to install a file from outside the store.
 typealias ConfirmInstall = suspend (file: OutsideFile) -> Boolean
 
+/** What a running [FileJob] is doing. */
+enum class FileStep(@StringRes val labelRes: Int) {
+    DOWNLOADING(R.string.band_step_downloading),
+    SWITCHING_FACE(R.string.band_step_switching_face),
+    DELETING_FACE(R.string.band_step_deleting_face),
+    REMOVING_APP(R.string.band_step_removing_app),
+    READING_FILE(R.string.band_step_reading_file),
+    REMOVING_OLD(R.string.band_step_removing_old),
+    WAITING_CONFIRM(R.string.band_step_waiting_confirm),
+    ASKING_BAND(R.string.band_step_asking_band),
+    STARTING_UPLOAD(R.string.band_step_starting_upload),
+    SENDING(R.string.band_step_sending),
+    INSTALLING(R.string.band_step_installing),
+}
+
 /** Where an install or other face/app action stands, for the card. */
 sealed interface FileJob {
     data object Idle : FileJob
-    data class Working(val step: String, val progress: Float? = null) : FileJob
+    data class Working(val step: FileStep, val progress: Float? = null) : FileJob
     data class Done(val message: String, override val at: Long = SystemClock.elapsedRealtime()) : FileJob, Finished
     data class Failed(val message: String, override val at: Long = SystemClock.elapsedRealtime()) : FileJob, Finished
 
     /** A result; [at] is when it came in (elapsed realtime), so its card's timer runs from then, not from when it's shown. */
     sealed interface Finished {
         val at: Long
-    }
-
-    companion object {
-        const val DOWNLOADING = "Downloading"
     }
 }
 
@@ -146,7 +158,8 @@ class BandFiles(
     /** A face or app upload is under way; icon uploads wait. */
     val busy: Boolean get() = owner.busy
 
-    private class Stop(message: String) : Exception(message)
+    /** Ends the job as failed, with [why] on its card. */
+    private class Stop(val why: UiText) : Exception()
 
     /**
      * A face list read that ended: [faces] is null when the band answered it with an error. [whole]
@@ -419,50 +432,50 @@ class BandFiles(
         if (firstSeen.add(key)) log()
     }
 
-    fun setCurrentFace(face: WatchFace) = job("Switching face") {
+    fun setCurrentFace(face: WatchFace) = job(FileStep.SWITCHING_FACE) {
         val ok = request(Watchfaces.setCurrent(face.id), "set watch face", SHORT_MS) { (it as? Incoming.FaceAnswer)?.takeIf { a -> a.subtype == Watchfaces.SUB_SET } }
         refreshFaces()
-        if (ok?.ok != true) throw Stop("The band didn't switch faces")
-        "Face set"
+        if (ok?.ok != true) throw Stop(UiText(R.string.band_job_face_switch_failed))
+        text(R.string.band_job_face_set)
     }
 
-    fun deleteFace(face: WatchFace) = job("Deleting face") {
-        if (!face.canRemove || face.current) throw Stop("This face can't be deleted")
+    fun deleteFace(face: WatchFace) = job(FileStep.DELETING_FACE) {
+        if (!face.canRemove || face.current) throw Stop(UiText(R.string.band_job_face_cannot_delete))
         val ok = request(Watchfaces.delete(face.id), "delete watch face", SHORT_MS) { (it as? Incoming.FaceAnswer)?.takeIf { a -> a.subtype == Watchfaces.SUB_DELETE } }
         refreshFaces()
-        if (ok?.ok != true) throw Stop("The band didn't delete the face")
+        if (ok?.ok != true) throw Stop(UiText(R.string.band_job_face_delete_failed))
         faceChanged(face.id)
         previews.deleteFace(face.id)
-        "Face deleted"
+        text(R.string.band_job_face_deleted)
     }
 
-    fun uninstallApp(app: BandApp) = job("Removing app") {
-        if (!app.canRemove) throw Stop("This app comes with the band and can't be removed")
-        if (!connection.send(QuickApps.uninstall(app), "uninstall band app")) throw Stop("Not connected")
+    fun uninstallApp(app: BandApp) = job(FileStep.REMOVING_APP) {
+        if (!app.canRemove) throw Stop(UiText(R.string.band_job_app_builtin))
+        if (!connection.send(QuickApps.uninstall(app), "uninstall band app")) throw Stop(UiText(R.string.band_job_not_connected))
         // The band often doesn't answer; give it a moment, then check the list.
         val answered = withTimeoutOrNull(3_000) {
             replies.mapNotNull { (it as? Incoming.AppChanged)?.takeIf { c -> c.subtype == QuickApps.SUB_UNINSTALL } }.first()
         } != null
         val apps = refreshApps()
         when {
-            apps?.any { it.packageName == app.packageName } == true -> throw Stop("The app is still on the band")
+            apps?.any { it.packageName == app.packageName } == true -> throw Stop(UiText(R.string.band_job_app_still_installed))
             // No list (no answer, or an error): only the band's own answer says it's gone.
-            apps == null && !answered -> throw Stop(UNCONFIRMED_REMOVAL)
+            apps == null && !answered -> throw Stop(UiText(R.string.band_job_unconfirmed_removal))
         }
-        "App removed"
+        text(R.string.band_job_app_removed)
     }
 
     /** Installs a face file the user picked; [confirm] asks first (see [confirmFace]). */
-    fun installFace(uri: Uri, confirm: ConfirmInstall? = null) = job("Reading the file") {
+    fun installFace(uri: Uri, confirm: ConfirmInstall? = null) = job(FileStep.READING_FILE) {
         val data = read(uri)
         confirmFace(data, confirm)
         installFaceData(data).message
     }
 
     /** Installs a face file that's already in memory, e.g. one opened from another app. */
-    fun installFace(data: ByteArray) = job("Reading the file") {
-        if (data.isEmpty()) throw Stop("The file is empty")
-        if (data.size > BandFilesFormat.MAX_BYTES) throw Stop("The file is too big")
+    fun installFace(data: ByteArray) = job(FileStep.READING_FILE) {
+        if (data.isEmpty()) throw Stop(UiText(R.string.band_job_file_empty))
+        if (data.size > BandFilesFormat.MAX_BYTES) throw Stop(UiText(R.string.band_job_file_too_big))
         checkScreen(data)
         installFaceData(data).message
     }
@@ -479,18 +492,18 @@ class BandFiles(
     fun installStoreFace(
         bandId: String,
         replaces: Collection<String>,
-        stillFits: () -> String?,
+        stillFits: () -> UiText?,
         onInstalled: (String) -> Unit,
         download: suspend (onProgress: (Float) -> Unit) -> ByteArray,
-    ) = job(FileJob.DOWNLOADING) {
+    ) = job(FileStep.DOWNLOADING) {
         val session = disconnects
         val data = downloaded(download)
         val fileId = BandFilesFormat.face(data)?.id
         if (fileId != bandId) {
             LogBook.w("Store: the file isn't the face the page asked for (${if (fileId == null) "no face ID" else "another face ID"})")
-            throw Stop("The store sent a different face from the one you picked, so it wasn't installed")
+            throw Stop(UiText(R.string.band_job_store_mismatch))
         }
-        if (disconnects != session || !connection.isReady) throw Stop("The band disconnected during the download. Try again.")
+        if (disconnects != session || !connection.isReady) throw Stop(UiText(R.string.band_job_disconnected_download))
         stillFits()?.let { throw Stop(it) }
         // The page names the build; the file itself has to agree with the band.
         checkScreen(data)
@@ -507,7 +520,7 @@ class BandFiles(
         }
         val old = FaceStore.oldVersionsToRemove(replaces, faces)
         if (old.isEmpty()) return@job installed.message
-        working("Removing the old version")
+        working(FileStep.REMOVING_OLD)
         var kept = 0
         for (id in old) {
             val ok = if (disconnects == session) {
@@ -524,7 +537,7 @@ class BandFiles(
         }
         refreshFaces()
         LogBook.i("Store update: removed ${old.size - kept} of ${old.size} old versions")
-        if (kept > 0) "${installed.message}. The old version is still on the band; delete it from the list." else "Face updated: ${installed.name}"
+        if (kept > 0) text(R.string.band_job_face_updated_old_kept, installed.message) else text(R.string.band_job_face_updated, installed.name)
     }
 
     /**
@@ -532,11 +545,11 @@ class BandFiles(
      * job. A face goes past [confirm] first.
      */
     fun installDownload(confirm: ConfirmInstall? = null, appsAllowed: Boolean = true, download: suspend (onProgress: (Float) -> Unit) -> ByteArray) =
-        job(FileJob.DOWNLOADING) { installFaceOrApp(downloaded(download), confirm, appsAllowed) }
+        job(FileStep.DOWNLOADING) { installFaceOrApp(downloaded(download), confirm, appsAllowed) }
 
     /** Installs a face or an app file opened from another app; [confirm] asks first. */
     fun installFile(uri: Uri, confirm: ConfirmInstall? = null, appsAllowed: Boolean = true) =
-        job("Reading the file") { installFaceOrApp(read(uri), confirm, appsAllowed) }
+        job(FileStep.READING_FILE) { installFaceOrApp(read(uri), confirm, appsAllowed) }
 
     /** A face, or a band app unless the band can't take them ([appsAllowed] false), after [confirm]. */
     private suspend fun installFaceOrApp(data: ByteArray, confirm: ConfirmInstall?, appsAllowed: Boolean): String = when {
@@ -545,23 +558,23 @@ class BandFiles(
             installFaceData(data).message
         }
         BandFilesFormat.app(data) != null -> {
-            if (!appsAllowed) throw Stop(text(R.string.band_apps_unavailable_title))
+            if (!appsAllowed) throw Stop(UiText(R.string.band_apps_unavailable_title))
             confirmApp(data, confirm)
             installAppData(data)
         }
-        else -> throw Stop("This isn't a watch face or band app file")
+        else -> throw Stop(UiText(R.string.band_job_unknown_file))
     }
 
     private suspend fun downloaded(download: suspend (onProgress: (Float) -> Unit) -> ByteArray): ByteArray = try {
         val job = currentCoroutineContext().job
         // Through show(), in one step: progress from a download that's being stopped (the band
         // disconnected) can't bring back a card that already ended.
-        download { show(job, FileJob.Working(FileJob.DOWNLOADING, it.coerceIn(0f, 1f))) }
+        download { show(job, FileJob.Working(FileStep.DOWNLOADING, it.coerceIn(0f, 1f))) }
     } catch (e: DownloadException) {
-        throw Stop(e.message ?: "The download failed")
+        throw Stop(e.why)
     } catch (e: java.io.IOException) {
         LogBook.w("Download failed: ${e.message ?: e.javaClass.simpleName}")
-        throw Stop("Couldn't download the file. Check your internet connection and try again.")
+        throw Stop(UiText(R.string.band_job_download_network))
     }
 
     /** [uploaded]: the file went to the band; false when the band already had a face with its ID. */
@@ -595,7 +608,7 @@ class BandFiles(
         val screen = screen() ?: return
         val why = BandFilesFormat.faceScreenMismatch(data, screen) ?: return
         LogBook.w("Face file looks made for another screen: $why")
-        throw Stop(text(R.string.band_face_other_screen))
+        throw Stop(UiText(R.string.band_face_other_screen))
     }
 
     /** The same for a band app, which always runs code on the band. */
@@ -606,7 +619,7 @@ class BandFiles(
     }
 
     private suspend fun ask(confirm: ConfirmInstall, file: OutsideFile) {
-        working("Waiting for your OK")
+        working(FileStep.WAITING_CONFIRM)
         if (!confirm(file)) throw Declined()
     }
 
@@ -617,8 +630,8 @@ class BandFiles(
         var data = input
         val file = BandFilesFormat.face(data)
         LogBook.i("Face file: ${data.size} bytes, format ${file?.format ?: "unknown"}, has id ${file?.id != null}, header ${BandFilesFormat.header(data)}")
-        if (file == null) throw Stop("This isn't a watch face file the band knows")
-        var id = file.id ?: throw Stop("This face file has no face ID (newer format), so it can't be installed yet")
+        if (file == null) throw Stop(UiText(R.string.band_job_face_unknown))
+        var id = file.id ?: throw Stop(UiText(R.string.band_job_face_no_id))
         if (BandFilesFormat.isPlaceholderId(id)) {
             // An all-zero ID would clash with any other face that has one; give this copy its own.
             id = BandFilesFormat.randomId(id.length)
@@ -629,9 +642,9 @@ class BandFiles(
 
         // What the list held before, so a result that doesn't name this face can be checked against a change.
         val before = _faces.value
-        working("Asking the band")
+        working(FileStep.ASKING_BAND)
         val prep = request(Watchfaces.prepare(id, data.size), "watch face install request", SHORT_MS) { facePrepared(it, id) }
-            ?: throw Stop("The band didn't answer")
+            ?: throw Stop(UiText(R.string.band_job_no_answer))
         LogBook.i(
             "Band answered the face install request: status ${prep.status}, can replace ${prep.canReplace}, part size ${prep.partSize ?: "not given"}, " +
                 "id ${if (prep.id == null) "not given" else "matches"}",
@@ -641,7 +654,7 @@ class BandFiles(
                 request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
                 refreshFaces()
                 // Nothing was uploaded, so the face on the band may not be this file: its preview stays.
-                return Installed(id, name, "That face was already on the band; it's now the current one", uploaded = false)
+                return Installed(id, name, text(R.string.band_job_face_already_installed), uploaded = false)
             }
             prep.status != Watchfaces.OK -> throw Stop(faceStatusText(prep.status, prep.canReplace))
         }
@@ -654,35 +667,35 @@ class BandFiles(
         // A 4/5 code is not a 4/4 status: only 2 and 3 have a known meaning. A failure naming this face stands.
         val named = result?.takeIf { it.id == id }
         if (named != null && named.code != Watchfaces.RESULT_INSTALLED && named.code != Watchfaces.RESULT_INSTALLED_CURRENT) {
-            throw Stop(text(R.string.band_face_code, named.code))
+            throw Stop(UiText(R.string.band_face_code, named.code))
         }
         if (named?.code != Watchfaces.RESULT_INSTALLED_CURRENT) request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
         // Only a whole list read after the install can take a result back; an error, a cut or stale
         // list, or a read begun before doesn't count either way.
         when (InstallCheck.face(id, result, before, refreshFaces().conclusive)) {
             InstallCheck.Verdict.INSTALLED -> Unit
-            InstallCheck.Verdict.REFUSED -> throw Stop(text(R.string.band_face_code, result?.code ?: -1))
-            InstallCheck.Verdict.NOT_KEPT -> throw Stop("The band didn't keep the face")
-            InstallCheck.Verdict.OTHER_VERSION, InstallCheck.Verdict.UNCONFIRMED -> throw Stop(UNCONFIRMED)
+            InstallCheck.Verdict.REFUSED -> throw Stop(UiText(R.string.band_face_code, result?.code ?: -1))
+            InstallCheck.Verdict.NOT_KEPT -> throw Stop(UiText(R.string.band_job_face_not_kept))
+            InstallCheck.Verdict.OTHER_VERSION, InstallCheck.Verdict.UNCONFIRMED -> throw Stop(UiText(R.string.band_job_unconfirmed))
         }
         withContext(Dispatchers.IO) { previews.saveFace(id, data) }
-        return Installed(id, name, "Face installed: $name")
+        return Installed(id, name, text(R.string.band_job_face_installed, name))
     }
 
     /** Installs a band app file the user picked; [confirm] asks first (see [confirmApp]). */
-    fun installApp(uri: Uri, confirm: ConfirmInstall? = null) = job("Reading the file") {
+    fun installApp(uri: Uri, confirm: ConfirmInstall? = null) = job(FileStep.READING_FILE) {
         val data = read(uri)
         confirmApp(data, confirm)
         installAppData(data)
     }
 
     private suspend fun installAppData(data: ByteArray): String {
-        val app = BandFilesFormat.app(data) ?: throw Stop("This isn't a band app (.rpk) file")
+        val app = BandFilesFormat.app(data) ?: throw Stop(UiText(R.string.band_job_app_not_rpk))
         LogBook.i("App file: ${data.size} bytes, version code ${app.versionCode}")
 
-        working("Asking the band")
+        working(FileStep.ASKING_BAND)
         val prep = request(QuickApps.prepare(app.packageName, app.versionCode, data.size), "band app install request", SHORT_MS) { it as? Incoming.AppPrepared }
-            ?: throw Stop("The band didn't answer")
+            ?: throw Stop(UiText(R.string.band_job_no_answer))
         LogBook.i("Band answered the app install request: status ${prep.status}, part size ${prep.partSize ?: "not given"}")
         if (prep.status != Watchfaces.OK) throw Stop(appStatusText(prep.status))
         // The list known before the upload (null when none was read), to see a change against.
@@ -703,25 +716,25 @@ class BandFiles(
         when (InstallCheck.app(app.packageName, app.versionCode, code, before, apps)) {
             InstallCheck.Verdict.INSTALLED -> Unit
             InstallCheck.Verdict.REFUSED -> throw Stop(appResultText(code ?: -1))
-            InstallCheck.Verdict.NOT_KEPT -> throw Stop("The band didn't keep the app")
+            InstallCheck.Verdict.NOT_KEPT -> throw Stop(UiText(R.string.band_job_app_not_kept))
             InstallCheck.Verdict.OTHER_VERSION -> {
-                val listed = apps?.firstOrNull { it.packageName == app.packageName }?.versionCode
-                throw Stop("The band still has version $listed of the app, not ${app.versionCode}")
+                val listed = apps?.firstOrNull { it.packageName == app.packageName }?.versionCode ?: 0
+                throw Stop(UiText(R.string.band_job_app_wrong_version, listed, app.versionCode))
             }
-            InstallCheck.Verdict.UNCONFIRMED -> throw Stop(UNCONFIRMED)
+            InstallCheck.Verdict.UNCONFIRMED -> throw Stop(UiText(R.string.band_job_unconfirmed))
         }
         withContext(Dispatchers.IO) { previews.saveAppIcon(app.packageName, data) }
-        return "App installed: ${app.name}"
+        return text(R.string.band_job_app_installed, app.name)
     }
 
     fun clearResult() {
         if (_job.value is FileJob.Done || _job.value is FileJob.Failed) _job.value = FileJob.Idle
     }
 
-    private fun job(first: String, block: suspend () -> String) {
+    private fun job(first: FileStep, block: suspend () -> String) {
         if (busy) return
         if (!connection.isReady) {
-            _job.value = FileJob.Failed("Not connected")
+            _job.value = FileJob.Failed(text(R.string.band_job_not_connected))
             return
         }
         // Registered and shown in one step with the disconnect's check, so a disconnect in between
@@ -733,17 +746,17 @@ class BandFiles(
                 LogBook.i("Install cancelled before sending")
                 FileJob.Idle
             } catch (e: Stop) {
-                FileJob.Failed(e.message ?: "Failed")
+                LogBook.w("Face/app job: ${e.why.english(context)}")
+                FileJob.Failed(e.why.text(context))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
                 LogBook.w("Face/app job failed", e)
-                FileJob.Failed("Failed: ${e.javaClass.simpleName}")
+                FileJob.Failed(text(R.string.band_job_failed_detail, e.javaClass.simpleName))
             } finally {
                 awaitingUploadAnswer = false
             }
             show(currentCoroutineContext()[Job], result)
-            (_job.value as? FileJob.Failed)?.let { LogBook.w("Face/app job: ${it.message}") }
         }
     }
 
@@ -751,7 +764,7 @@ class BandFiles(
     private fun failWorking() = _job.update { if (it is FileJob.Working) FileJob.Failed(text(R.string.band_job_disconnected)) else it }
 
     /** A step of the job under way, unless it has already ended (a disconnect fails and cancels it). */
-    private suspend fun working(step: String, progress: Float? = null) =
+    private suspend fun working(step: FileStep, progress: Float? = null) =
         show(currentCoroutineContext()[Job], FileJob.Working(step, progress))
 
     /**
@@ -770,11 +783,11 @@ class BandFiles(
                 val n = input.read(buf)
                 if (n < 0) break
                 out.write(buf, 0, n)
-                if (out.size() > BandFilesFormat.MAX_BYTES) throw Stop("The file is too big")
+                if (out.size() > BandFilesFormat.MAX_BYTES) throw Stop(UiText(R.string.band_job_file_too_big))
             }
             out.toByteArray()
-        } ?: throw Stop("Couldn't open the file")
-    }.also { if (it.isEmpty()) throw Stop("The file is empty") }
+        } ?: throw Stop(UiText(R.string.band_job_file_open_failed))
+    }.also { if (it.isEmpty()) throw Stop(UiText(R.string.band_job_file_empty)) }
 
     /** Sends [bytes] and waits up to [timeoutMs] for the first reply [pick] accepts. */
     private suspend fun <T> request(bytes: ByteArray, label: String, timeoutMs: Long, pick: (Incoming) -> T?): T? =
@@ -788,7 +801,7 @@ class BandFiles(
         val answer = async(start = CoroutineStart.UNDISPATCHED) { withTimeoutOrNull(timeoutMs) { events.mapNotNull(pick).first() } }
         if (!send()) {
             answer.cancel()
-            throw Stop("Not connected")
+            throw Stop(UiText(R.string.band_job_not_connected))
         }
         answer.await()
     }
@@ -855,7 +868,7 @@ class BandFiles(
             val answer = async(start = CoroutineStart.UNDISPATCHED) { replies.mapNotNull(pick).first() }
             try {
                 upload(type, data, what, preparedPart)
-                working("Installing on the band", 0.99f)
+                working(FileStep.INSTALLING, 0.99f)
                 withTimeoutOrNull(timeoutMs) { answer.await() }
             } finally {
                 answer.cancel()
@@ -906,71 +919,78 @@ class BandFiles(
             delay(200)
             waited += 200
         }
-        working("Starting the upload")
+        working(FileStep.STARTING_UPLOAD)
         bandCancelled = false
         awaitingUploadAnswer = true
         val md5 = DataUpload.md5(data)
         val ack = request(DataUpload.request(type, data), "$what upload request (${data.size} bytes)", SHORT_MS) { (it as? Incoming.UploadAnswer)?.ack }
-            ?: throw Stop("The band didn't answer the upload")
+            ?: throw Stop(UiText(R.string.band_job_upload_no_answer))
         LogBook.i("Band answered the $what upload: errno ${ack.errno}, resume ${ack.resumePosition}, chunk ${ack.chunkSize ?: "not given"}")
-        if (ack.errno != 0) throw Stop("The band refused the upload (error ${ack.errno})")
-        if (ack.md5 != null && !ack.md5.contentEquals(md5)) throw Stop("The band answered a different upload")
-        if (ack.resumePosition > 0) throw Stop("The band wanted to resume an earlier upload; try again in a minute")
+        if (ack.errno != 0) throw Stop(UiText(R.string.band_job_upload_refused, ack.errno))
+        if (ack.md5 != null && !ack.md5.contentEquals(md5)) throw Stop(UiText(R.string.band_job_upload_mismatch))
+        if (ack.resumePosition > 0) throw Stop(UiText(R.string.band_job_upload_resume))
 
         val partSize = DataUpload.partSize(ack.chunkSize, preparedPart)
         if (ack.chunkSize == null) LogBook.i("Upload part size: $partSize (the ack gave none; the install answer gave ${preparedPart ?: "none"})")
         val parts = DataUpload.parts(type, data, 0, partSize)
-        val done = CompletableDeferred<String?>()
+        val done = CompletableDeferred<UploadError?>()
         val job = currentCoroutineContext()[Job]
-        working("Sending", 0f)
+        working(FileStep.SENDING, 0f)
         val started = connection.sendBulkPaced(
             parts,
             what,
             cancelled = { bandCancelled },
             // A disconnect cancels the job: the parts left aren't sent and its result stays.
             active = { job?.isActive != false },
-            onProgress = { sent, total -> show(job, FileJob.Working("Sending", sent.toFloat() / total * 0.98f)) },
+            onProgress = { sent, total -> show(job, FileJob.Working(FileStep.SENDING, sent.toFloat() / total * 0.98f)) },
             onDone = { done.complete(it) },
         )
-        if (!started) throw Stop("Not connected")
-        done.await()?.let { throw Stop("Sending stopped: $it") }
+        if (!started) throw Stop(UiText(R.string.band_job_not_connected))
+        done.await()?.let {
+            val why = when (it) {
+                UploadError.CANCELLED -> R.string.band_job_upload_cancelled
+                UploadError.NO_ACKS -> R.string.band_job_upload_no_acks
+                UploadError.LINK_DOWN, UploadError.STOPPED -> R.string.band_job_disconnected
+            }
+            throw Stop(UiText(why))
+        }
     }
 
     /**
      * What a refusal code from the band means (spec §1.6), for a face. [canReplace] is the band
      * saying it could make room by replacing a face, so storage is the problem.
      */
-    private fun faceStatusText(code: Int, canReplace: Boolean): String = when (code) {
-        Watchfaces.NO_SPACE -> text(if (canReplace) R.string.band_face_no_space_replace else R.string.band_face_no_space)
-        Watchfaces.TOO_MANY -> text(R.string.band_face_too_many)
-        Watchfaces.DOWNGRADE -> text(R.string.band_face_downgrade)
-        Watchfaces.FAILED -> text(R.string.band_face_failed)
-        else -> sharedStatusText(code) ?: if (canReplace) text(R.string.band_face_no_space_replace) else text(R.string.band_face_code, code)
+    private fun faceStatusText(code: Int, canReplace: Boolean): UiText = when (code) {
+        Watchfaces.NO_SPACE -> UiText(if (canReplace) R.string.band_face_no_space_replace else R.string.band_face_no_space)
+        Watchfaces.TOO_MANY -> UiText(R.string.band_face_too_many)
+        Watchfaces.DOWNGRADE -> UiText(R.string.band_face_downgrade)
+        Watchfaces.FAILED -> UiText(R.string.band_face_failed)
+        else -> sharedStatusText(code) ?: if (canReplace) UiText(R.string.band_face_no_space_replace) else UiText(R.string.band_face_code, code)
     }
 
     /** The same codes for a quick app's 20/1 answer. */
-    private fun appStatusText(code: Int): String = when (code) {
-        Watchfaces.NO_SPACE -> text(R.string.band_app_no_space)
-        Watchfaces.DOWNGRADE -> text(R.string.band_app_downgrade)
-        Watchfaces.FAILED -> text(R.string.band_app_failed)
-        else -> sharedStatusText(code) ?: text(R.string.band_app_code, code)
+    private fun appStatusText(code: Int): UiText = when (code) {
+        Watchfaces.NO_SPACE -> UiText(R.string.band_app_no_space)
+        Watchfaces.DOWNGRADE -> UiText(R.string.band_app_downgrade)
+        Watchfaces.FAILED -> UiText(R.string.band_app_failed)
+        else -> sharedStatusText(code) ?: UiText(R.string.band_app_code, code)
     }
 
-    private fun sharedStatusText(code: Int): String? = when (code) {
-        Watchfaces.BUSY -> text(R.string.band_install_busy)
-        Watchfaces.LOW_BATTERY -> text(R.string.band_install_low_battery)
-        Watchfaces.NOT_SUPPORTED -> text(R.string.band_install_not_supported)
-        Watchfaces.NETWORK_ERROR -> text(R.string.band_install_network)
-        Watchfaces.TOO_HOT -> text(R.string.band_install_too_hot)
-        Watchfaces.TOO_COLD -> text(R.string.band_install_too_cold)
+    private fun sharedStatusText(code: Int): UiText? = when (code) {
+        Watchfaces.BUSY -> UiText(R.string.band_install_busy)
+        Watchfaces.LOW_BATTERY -> UiText(R.string.band_install_low_battery)
+        Watchfaces.NOT_SUPPORTED -> UiText(R.string.band_install_not_supported)
+        Watchfaces.NETWORK_ERROR -> UiText(R.string.band_install_network)
+        Watchfaces.TOO_HOT -> UiText(R.string.band_install_too_hot)
+        Watchfaces.TOO_COLD -> UiText(R.string.band_install_too_cold)
         else -> null
     }
 
     /** A quick app's 20/2 result code, when it isn't success. */
-    private fun appResultText(code: Int): String = when (code) {
-        QuickApps.INSTALL_SIGNATURE_FAILED -> text(R.string.band_app_signature_failed)
-        QuickApps.INSTALL_FAILED -> text(R.string.band_app_failed)
-        else -> text(R.string.band_app_result_code, code)
+    private fun appResultText(code: Int): UiText = when (code) {
+        QuickApps.INSTALL_SIGNATURE_FAILED -> UiText(R.string.band_app_signature_failed)
+        QuickApps.INSTALL_FAILED -> UiText(R.string.band_app_failed)
+        else -> UiText(R.string.band_app_result_code, code)
     }
 
     private fun text(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)
@@ -986,10 +1006,6 @@ class BandFiles(
         const val MAX_SILENT = 2
         const val FACE_RESULT_MS = 80_000L
         const val APP_RESULT_MS = 120_000L
-
-        /** No install result and no list to check: the install may or may not have worked. */
-        const val UNCONFIRMED = "The band didn't confirm the install. Check the list again in a moment."
-        const val UNCONFIRMED_REMOVAL = "The band didn't confirm the removal. Check the list again in a moment."
 
         /** [requestFaceList] joined a read already under way, begun before the caller asked. */
         const val JOINED = 0L

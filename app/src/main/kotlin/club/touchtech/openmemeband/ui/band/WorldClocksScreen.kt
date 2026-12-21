@@ -145,10 +145,7 @@ private fun HomeClock(now: ZonedDateTime) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.band_here, zoneCity(zone)), style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = c.onPrimary)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(clock.time, style = BandType.homeTime, color = c.onPrimary)
-                if (clock.amPm != null) Text(" " + clock.amPm, style = Omb.text.figureM, color = c.onPrimary, modifier = Modifier.padding(bottom = 8.dp))
-            }
+            ClockFigure(clock, BandType.homeTime, Omb.text.figureM, c.onPrimary, markerLift = 8.dp)
         }
         Box(
             Modifier.height(28.dp).clip(CircleShape).background(c.onPrimary.copy(alpha = 0.18f)).padding(horizontal = 10.dp),
@@ -183,10 +180,7 @@ private fun ClockRow(code: String, city: City?, now: ZonedDateTime, onRemove: ()
         if (city != null) {
             val t = now.withZoneSameInstant(city.zone)
             val clock = clockText(t.hour, t.minute, is24Hour(), locale())
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(clock.time, style = Omb.text.figureL.copy(fontSize = 30.sp), color = c.text)
-                if (clock.amPm != null) Text(" " + clock.amPm, style = Omb.text.meta, color = c.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
-            }
+            ClockFigure(clock, Omb.text.figureL.copy(fontSize = 30.sp), Omb.text.meta, c.text, markerLift = 4.dp, markerColor = c.textSecondary)
         }
         val remove = stringResource(R.string.wc_remove)
         Box(

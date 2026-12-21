@@ -2,7 +2,7 @@
 <resources>
     <!-- Settings → Data: back up and restore -->
     <string name="backup_title">Back up</string>
-    <string name="backup_sub">Health data, QR codes and settings in one file. It isn’t encrypted, so keep it private.</string>
+    <string name="backup_sub">Health data, cycle data, QR codes and settings in one file. It isn’t encrypted, so keep it private.</string>
     <string name="backup_saving">Saving…</string>
     <plurals name="backup_saved">
         <item quantity="one">Backup saved (%d file)</item>

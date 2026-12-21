@@ -2,13 +2,16 @@ package club.touchtech.openmemeband.ui.features
 
 import android.app.Application
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.features.FeatureState
 import club.touchtech.openmemeband.features.WeatherFeed
 import club.touchtech.openmemeband.features.WeatherPlace
+import club.touchtech.openmemeband.features.WebError
 import club.touchtech.openmemeband.protocol.features.NavCue
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
@@ -25,7 +28,7 @@ sealed interface PlaceSearch {
     data object Idle : PlaceSearch
     data object Searching : PlaceSearch
     data class Results(val places: List<WeatherPlace>) : PlaceSearch
-    data class Error(val message: String) : PlaceSearch
+    data class Error(val reason: WebError) : PlaceSearch
 }
 
 class FeaturesViewModel(application: Application) : AndroidViewModel(application) {
@@ -90,7 +93,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         _search.value = PlaceSearch.Searching
         viewModelScope.launch {
             _search.value = runCatching { WeatherFeed.search(query) }
-                .fold({ PlaceSearch.Results(it) }, { PlaceSearch.Error(it.message ?: it.javaClass.simpleName) })
+                .fold({ PlaceSearch.Results(it) }, { PlaceSearch.Error(WebError.of(it)) })
         }
     }
 
@@ -98,13 +101,15 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         _search.value = PlaceSearch.Idle
     }
 
+    private fun text(@StringRes id: Int, vararg args: Any): String = getApplication<Application>().getString(id, *args)
+
     fun sendWeatherNow() {
         viewModelScope.launch {
             hub.weather.pushFresh(force = true)
             _toast.value = when {
-                hub.weather.lastError.value != null -> "Couldn't get weather: ${hub.weather.lastError.value}"
-                !connection.isReady -> "Weather updated here; not connected to the band."
-                else -> "Weather sent."
+                hub.weather.lastError.value != null -> text(R.string.bandsettings_toast_weather_error, hub.weather.lastError.value?.text(getApplication()).orEmpty())
+                !connection.isReady -> text(R.string.bandsettings_toast_weather_local)
+                else -> text(R.string.bandsettings_toast_weather_sent)
             }
         }
     }
@@ -116,12 +121,12 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         if (now - lastNavPreviewAt < NAV_PREVIEW_DEBOUNCE_MS) return
         lastNavPreviewAt = now
         if (!hub.navigation.previewVibration(cue)) {
-            _toast.value = "Couldn’t vibrate the band."
+            _toast.value = text(R.string.bandsettings_toast_vibrate_failed)
         }
     }
 
     init {
-        viewModelScope.launch { hub.schedule.messages.collect { _toast.value = it } }
+        viewModelScope.launch { hub.schedule.messages.collect { _toast.value = text(it) } }
     }
 
     /** The switch, and "Answer call" added to or removed from the band's quick replies to match. */
@@ -130,13 +135,17 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
         hub.calls.syncAnswerEntry(on, force = true)
     }
 
+    fun isAnswerReply(reply: String): Boolean = hub.calls.isAnswerReply(reply)
+
+    fun smsRepliesFor(replies: List<String>): List<String> = hub.calls.smsRepliesFor(replies)
+
     fun setQuickReplies(replies: List<String>) {
-        _toast.value = if (hub.calls.setQuickReplies(replies)) "Quick replies saved on the band." else "Not connected."
+        _toast.value = text(if (hub.calls.setQuickReplies(replies)) R.string.alerts_toast_replies_saved else R.string.bandsettings_toast_not_connected)
     }
 
     /** [raw] is the band's setting with the user's change patched in. */
     fun writeSetting(kind: SettingKind, raw: ByteArray) {
-        if (!hub.bandSettings.write(kind, raw)) _toast.value = "Not connected."
+        if (!hub.bandSettings.write(kind, raw)) _toast.value = text(R.string.bandsettings_toast_not_connected)
     }
 
     fun retrySetting(kind: SettingKind) = hub.bandSettings.retry(kind)
@@ -144,14 +153,18 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     /** A page showing [kinds] opened: settings the band hasn't answered yet may be asked for now. */
     fun pageOpened(vararg kinds: SettingKind) = hub.bandSettings.askOnOpen(kinds.toList())
 
-    fun matchPhoneLanguage() {
-        val code = hub.matchPhoneLanguage()
-        _toast.value = if (code != null) "Language sent to the band." else "Not connected."
+    fun sendBandLanguage() {
+        val code = hub.sendBandLanguage()
+        _toast.value = text(if (code != null) R.string.bandsettings_toast_language_sent else R.string.bandsettings_toast_not_connected)
     }
+
+    fun setMatchAppLanguageOnBand(on: Boolean) = hub.setMatchAppLanguageOnBand(on)
+
+    fun onAppLanguageChanged() = hub.onAppLanguageChanged()
 
     fun saveProfile(profile: UserProfile) {
         update { it.copy(profile = profile) }
-        _toast.value = if (connection.isReady) "Profile and goals sent to the band." else "Saved; sent when the band connects."
+        _toast.value = text(if (connection.isReady) R.string.settings_toast_profile_sent else R.string.settings_toast_profile_saved)
     }
 
     fun toastShown() {

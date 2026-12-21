@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -257,8 +258,8 @@ private fun GoalRow(goal: DailyGoal, unitSystem: UnitSystem, canRemove: Boolean,
             Icon(painterResource(kind.icon), null, Modifier.size(22.dp), tint = onDisc)
         }
         Column(Modifier.weight(1f)) {
-            Text(stringResource(kind.label), style = Omb.text.cardTitle, color = c.text, maxLines = 1)
-            Text(stringResource(kind.unitLabel(unitSystem)), style = Omb.text.rowSub, color = c.textSecondary, maxLines = 1)
+            Text(stringResource(kind.label), style = Omb.text.cardTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(kind.unitLabel(unitSystem)), style = Omb.text.rowSub, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(Modifier.height(44.dp).clip(CircleShape).background(c.surface), verticalAlignment = Alignment.CenterVertically) {
             val atMin = goal.target <= kind.min

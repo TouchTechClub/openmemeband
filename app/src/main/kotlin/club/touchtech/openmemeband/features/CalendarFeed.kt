@@ -7,6 +7,7 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.CalendarContract
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.CalendarEntry
@@ -138,7 +139,7 @@ class CalendarFeed(
                 val (start, stop) = if (allDay) localMidnight(begin) to localMidnight(end) else begin / 1000 to end / 1000
                 if (stop * 1000 < now) continue
                 out += c.getLong(0) to CalendarEntry(
-                    title = c.getString(1).orEmpty().ifBlank { "(no title)" },
+                    title = c.getString(1).orEmpty().ifBlank { context.getString(R.string.alerts_calendar_no_title) },
                     start = start,
                     end = stop,
                     allDay = allDay,

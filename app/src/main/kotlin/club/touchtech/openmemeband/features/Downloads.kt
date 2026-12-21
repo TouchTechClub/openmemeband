@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.features
 
 import android.content.Context
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.features.BandFilesFormat
 import java.io.File
 import java.io.IOException
@@ -16,8 +17,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** A download that can't be used; [message] is for the install card. */
-class DownloadException(message: String) : Exception(message)
+/** A download that can't be used; [why] is for the install card. */
+class DownloadException(val why: UiText) : Exception()
 
 /**
  * Face and app files downloaded for the band, kept in the app's cache: at most [KEEP] files, none
@@ -59,8 +60,8 @@ object Downloads {
             try {
                 val hash = download(url, part, followRedirects, onProgress)
                 // Checked before the cached copy is replaced, so an empty answer can't overwrite it.
-                if (part.length() == 0L) throw DownloadException("The file is empty")
-                if (sha256 != null && !hash.equals(sha256, ignoreCase = true)) throw DownloadException("The download didn't match its checksum. Try again.")
+                if (part.length() == 0L) throw DownloadException(UiText(R.string.band_job_file_empty))
+                if (sha256 != null && !hash.equals(sha256, ignoreCase = true)) throw DownloadException(UiText(R.string.band_job_download_damaged))
                 // A cancelled download never takes the cached copy's place.
                 ensureActive()
                 if (!part.renameTo(target)) throw IOException("Couldn't save the download")
@@ -86,16 +87,16 @@ object Downloads {
             conn.readTimeout = 30_000
             conn.instanceFollowRedirects = followRedirects
             conn.setRequestProperty("User-Agent", USER_AGENT)
-            if (conn.responseCode != HttpURLConnection.HTTP_OK) throw DownloadException("The server answered HTTP ${conn.responseCode}")
+            if (conn.responseCode != HttpURLConnection.HTTP_OK) throw DownloadException(UiText(R.string.band_job_download_http, conn.responseCode))
             val total = conn.contentLengthLong
-            if (total > BandFilesFormat.MAX_BYTES) throw DownloadException(TOO_BIG)
+            if (total > BandFilesFormat.MAX_BYTES) throw DownloadException(UiText(R.string.band_job_file_too_big))
             var size = 0L
             conn.inputStream.use { input ->
                 to.outputStream().use { out ->
                     sha256(input) { buf, n ->
                         ensureActive()
                         size += n
-                        if (size > BandFilesFormat.MAX_BYTES) throw DownloadException(TOO_BIG)
+                        if (size > BandFilesFormat.MAX_BYTES) throw DownloadException(UiText(R.string.band_job_file_too_big))
                         out.write(buf, 0, n)
                         if (total > 0) onProgress(size.toFloat() / total)
                     }
@@ -130,6 +131,4 @@ object Downloads {
 
     /** A part not written to for this long belongs to no download still running (reads time out after 30 s). */
     private const val STALE_PART_MS = 10L * 60 * 1000
-
-    private const val TOO_BIG = "The file is too big for the band"
 }

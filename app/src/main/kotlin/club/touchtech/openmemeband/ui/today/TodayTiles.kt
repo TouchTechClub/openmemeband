@@ -116,7 +116,7 @@ private fun StepsTile(d: DayData, live: RealtimeStats?, isToday: Boolean, standi
                     TileTitle(R.drawable.ic_directions_walk, stringResource(R.string.h_steps), c.onMintContainer)
                     TileChevron(c.onMintContainer)
                 }
-                Text(steps?.let(::formatInt) ?: "—", style = OmbType.figureXL, color = c.onMintContainer)
+                Text(steps?.let { formatInt(it) } ?: "—", style = OmbType.figureXL, color = c.onMintContainer)
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 d.distanceM?.let { InfoChip(formatDistance(it), R.drawable.ic_straighten, content = c.onMintContainer) }

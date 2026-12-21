@@ -5,6 +5,7 @@ import android.util.Base64
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import androidx.core.content.edit
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.features.StoreInstall
 import java.security.SecureRandom
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,7 +61,7 @@ class CommunityStore(private val context: Context) {
 
     /** Downloads [request]'s face file into the cache, or reuses the cached copy; see [Downloads.fetch]. */
     suspend fun download(request: StoreInstall, onProgress: (Float) -> Unit): ByteArray {
-        if (!_enabled.value) throw DownloadException("The community store is turned off")
+        if (!_enabled.value) throw DownloadException(UiText(R.string.band_job_store_off))
         return Downloads.fetch(context, request.file, Downloads.fileName("store-${request.versionId}", ".face"), request.sha256, followRedirects = false, onProgress)
     }
 

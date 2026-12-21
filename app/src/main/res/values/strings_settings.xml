@@ -252,4 +252,77 @@
     <!-- Developer page -->
     <string name="settings_dev_section_troubleshooting">Troubleshooting</string>
     <string name="settings_dev_section_protocol">Protocol tools</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System default</string>
+    <string name="settings_language_sheet_title">App language</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">Profile and goals sent to the band.</string>
+    <string name="settings_toast_profile_saved">Saved; sent when the band connects.</string>
+    <string name="settings_toast_export_failed">Export failed</string>
+    <string name="settings_toast_reparsing">Re-reading stored files</string>
+
+    <string name="hc_result_unavailable">Health Connect isn’t available</string>
+    <string name="hc_result_no_permissions">No Health Connect permissions</string>
+    <string name="hc_result_nothing">Nothing to export</string>
+    <string name="hc_result_exported">Exported %1$s</string>
+    <string name="hc_result_failed">Failed: %1$s</string>
+    <string name="hc_result_failed_after">Failed after %1$s: %2$s</string>
+    <string name="hc_kind_steps">%1$d steps</string>
+    <string name="hc_kind_distance">%1$d distance</string>
+    <string name="hc_kind_active_kcal">%1$d active kcal</string>
+    <string name="hc_kind_heart_rate">%1$d heart rate</string>
+    <string name="hc_kind_spo2">%1$d SpO₂</string>
+    <string name="hc_kind_resting_hr">%1$d resting HR</string>
+    <string name="hc_kind_sleep">%1$d sleep</string>
+    <string name="hc_kind_workout">%1$d workout</string>
+    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d HRV</string>
+
+    <string name="import_step_opening">Opening</string>
+    <string name="import_step_reading">Reading %1$s</string>
+    <string name="import_table_fitness">heart rate, steps and sleep</string>
+    <string name="import_table_daily">daily totals</string>
+    <string name="import_table_workouts">workouts</string>
+    <string name="import_result_no_tables">No Mi Fitness health tables found in the chosen files</string>
+    <string name="import_result_nothing">Nothing to import</string>
+    <string name="import_result_imported">Imported %1$s</string>
+    <string name="import_result_imported_skipped">Imported %1$s (%2$s)</string>
+    <string name="import_err_wrong_password">Wrong password, or the file is damaged</string>
+    <string name="import_err_zip">Couldn’t read the zip (%1$s)</string>
+    <string name="import_err_failed">Import failed: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="one">%1$d daily figure</item>
+        <item quantity="other">%1$d daily figures</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="one">%1$d sleep</item>
+        <item quantity="other">%1$d sleeps</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="one">%1$d sleep (%2$d with score)</item>
+        <item quantity="other">%1$d sleeps (%2$d with scores)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="one">%1$d workout was already here</item>
+        <item quantity="other">%1$d workouts were already here</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="one">%1$d measurement</item>
+        <item quantity="other">%1$d measurements</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="one">%1$d VO₂ max reading</item>
+        <item quantity="other">%1$d VO₂ max readings</item>
+    </plurals>
 </resources>

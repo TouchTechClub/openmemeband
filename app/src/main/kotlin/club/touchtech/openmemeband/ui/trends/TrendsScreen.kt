@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.trends
 
+import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -78,6 +79,7 @@ import club.touchtech.openmemeband.ui.nav.Metric
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
+import club.touchtech.openmemeband.ui.today.dateRange
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -195,7 +197,6 @@ private fun TrendsPage(
 /** The period's dates and how far back it is, between arrows to the period before and after. */
 @Composable
 private fun PeriodRow(range: TrendRange, end: LocalDate, back: Int, syncLine: String, onShift: (Int) -> Unit) {
-    val locale = uiLocale()
     val today = LocalDate.now()
     val start = end.minusDays(range.days - 1L)
     val periodWhen = when {
@@ -206,7 +207,7 @@ private fun PeriodRow(range: TrendRange, end: LocalDate, back: Int, syncLine: St
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         RoundNav(R.drawable.ic_chevron_left, stringResource(R.string.trends_prev_period), enabled = back < pageCount(range) - 1) { onShift(-1) }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(periodLabel(start, end, today, locale), style = Omb.text.cardTitle.copy(fontSize = 17.sp), color = Omb.colors.text)
+            Text(dateRange(start, end), style = Omb.text.cardTitle.copy(fontSize = 17.sp), color = Omb.colors.text)
             Text(
                 stringResource(R.string.trends_period_sub, periodWhen, syncLine),
                 style = Omb.text.meta,
@@ -216,18 +217,6 @@ private fun PeriodRow(range: TrendRange, end: LocalDate, back: Int, syncLine: St
         }
         RoundNav(R.drawable.ic_chevron_right, stringResource(R.string.trends_next_period), enabled = back > 0) { onShift(1) }
     }
-}
-
-@Composable
-private fun periodLabel(start: LocalDate, end: LocalDate, today: LocalDate, locale: Locale): String {
-    val withYear = start.year != end.year || end.year != today.year
-    val full = DateTimeFormatter.ofPattern(if (withYear) "d MMM yyyy" else "d MMM", locale)
-    val first = when {
-        withYear && start.year != end.year -> full.format(start)
-        start.month == end.month -> DateTimeFormatter.ofPattern("d", locale).format(start)
-        else -> DateTimeFormatter.ofPattern("d MMM", locale).format(start)
-    }
-    return stringResource(R.string.trends_range, first, full.format(end))
 }
 
 @Composable
@@ -477,7 +466,7 @@ private fun AxisLabels(t: Trends, week: Boolean, locale: Locale, style: androidx
             }
         }
     } else {
-        val f = DateTimeFormatter.ofPattern("d MMM", locale)
+        val f = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             listOf(t.days.first(), t.days[t.days.size / 2], t.days.last()).forEach { Text(f.format(it.date), style = style, color = color) }
         }
@@ -502,7 +491,11 @@ private fun TileMeta(text: String, color: Color, end: Boolean = false) {
 }
 
 private fun dayName(d: TrendDay, range: TrendRange, locale: Locale): String =
-    if (range == TrendRange.WEEK) d.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale) else DateTimeFormatter.ofPattern("d MMM", locale).format(d.date)
+    if (range == TrendRange.WEEK) {
+        d.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+    } else {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale).format(d.date)
+    }
 
 @Composable
 private fun StepsTile(t: Trends, goal: Int, modifier: Modifier, onClick: () -> Unit) {

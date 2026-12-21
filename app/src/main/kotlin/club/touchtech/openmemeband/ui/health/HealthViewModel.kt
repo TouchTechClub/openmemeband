@@ -3,6 +3,7 @@ package club.touchtech.openmemeband.ui.health
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.health.CsvExport
@@ -146,7 +147,7 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             runCatching { RouteExport.share(getApplication(), store, workout, format) }.onFailure {
                 LogBook.w("Route export failed", it)
-                _toast.value = "Export failed"
+                _toast.value = getApplication<Application>().getString(R.string.settings_toast_export_failed)
             }
         }
     }
@@ -162,7 +163,7 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             runCatching { CsvExport.share(getApplication(), store) }.onFailure {
                 LogBook.w("CSV export failed", it)
-                _toast.value = "Export failed"
+                _toast.value = getApplication<Application>().getString(R.string.settings_toast_export_failed)
             }
         }
     }
@@ -173,7 +174,7 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
 
     fun reparse() {
         hub.syncer.reparseAll()
-        _toast.value = "Re-reading stored files"
+        _toast.value = getApplication<Application>().getString(R.string.settings_toast_reparsing)
     }
 
     suspend fun counts(): Map<String, Int> = withContext(Dispatchers.IO) { store.counts() }

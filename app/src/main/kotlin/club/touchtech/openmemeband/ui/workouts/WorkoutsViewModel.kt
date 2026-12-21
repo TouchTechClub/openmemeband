@@ -78,7 +78,7 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
         if (!hc.enabled || hc.availability() != HealthConnectExport.Availability.AVAILABLE) return false
         val status = hc.status.value
         val last = status.lastExportMillis ?: return false
-        if (status.lastResult?.startsWith("Failed") == true) return false
+        if (status.lastFailed) return false
         // Each export covers everything up to its own time, so a workout that ended before it is in.
         if (last / 1000 < w.end) return false
         return HealthPermission.getWritePermission(ExerciseSessionRecord::class) in hc.granted()
