@@ -83,7 +83,7 @@ object ReadinessCalc {
 
         val scores = sleepScores ?: run {
             val sleeps = store.sleeps(startOf(first) - 2 * 86_400L, to)
-            val nights = sleeps.filter { !it.nap }.groupBy { dateOf(it.end) }
+            val nights = sleeps.filter { !SleepScores.isNap(it) }.groupBy { dateOf(it.end) }
             days.filter { it in hrv }.associateWith { d ->
                 nights[d]?.maxByOrNull { it.end - it.start }?.let { SleepScores.of(it, store.stages(it.start), sleeps) }
             }

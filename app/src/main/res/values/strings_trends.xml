@@ -60,6 +60,8 @@
     </plurals>
     <string name="trends_chip_join">%1$s · %2$s</string>
     <string name="trends_score_chip">Avg score %1$d</string>
+    <string name="trends_sleep_regularity">Bed %1$s · %2$s (±%3$s)</string>
+    <string name="trends_sleep_schedule">Avg %1$s → %2$s</string>
     <string name="trends_goal_hours">%1$d h</string>
     <string name="trends_steps">Steps</string>
     <string name="trends_steps_meta">%1$s total · %2$s</string>
@@ -178,6 +180,9 @@
     <string name="info_vo2_how">Wrist-based estimates can shift with heat, hills, fatigue or GPS noise. Look at changes over months rather than week-to-week numbers, and remember the age bands are only broad averages.</string>
     <string name="info_band_hrv_what">Your band’s own nightly heart rate variability summary and personal baseline range recorded while you slept.</string>
     <string name="info_band_hrv_how">Values are calculated directly on the band and may differ from OpenMemeBand’s RMSSD estimate. Compare each night against your personal baseline rather than a fixed target — dips are common after poor sleep, stress or a hard workout.</string>
+    <string name="sleep_regularity_info_title">Sleep regularity</string>
+    <string name="info_sleep_regularity_what">Bedtime and wake-up regularity measures how much your sleep times vary around your average over the period, shown as a typical spread (± minutes).</string>
+    <string name="info_sleep_regularity_how">Going to bed and waking up around the same time most days helps keep your body clock steady. A spread of 30 minutes or less is steady, 31 to 60 minutes is moderate, and over an hour is variable. Occasional late nights or travel are normal — look at the overall pattern across weeks.</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">Overnight HRV</string>
@@ -224,9 +229,6 @@
     <string name="sleep_each_night">Each night</string>
     <string name="sleep_goal_label">Goal %1$d h</string>
     <string name="sleep_per_night">Sleep per night</string>
-    <string name="sleep_stage_avgs">Average stages</string>
-    <string name="sleep_avg_bedtime">Avg bedtime</string>
-    <string name="sleep_avg_wake">Avg wake</string>
     <plurals name="sleep_naps_count">
         <item quantity="one">%1$d nap · %2$s</item>
         <item quantity="other">%1$d naps · %2$s</item>
@@ -263,9 +265,6 @@
     <string name="sleep_got_in_bed">In bed</string>
     <string name="sleep_got_out_of_bed">Out of bed</string>
     <string name="sleep_less_than_min">&lt; 1m</string>
-    <string name="sleep_avg_efficiency">Avg efficiency</string>
-    <string name="sleep_avg_in_bed">Avg in bed</string>
-    <string name="sleep_avg_fall_asleep">Avg fall asleep</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">The band didn’t record stages for this sleep.</string>
     <string name="sleep_deep">Deep</string>
@@ -276,4 +275,66 @@
     <string name="sleep_avg_hr">Avg heart rate</string>
     <string name="sleep_avg_spo2">Avg SpO₂</string>
     <string name="sleep_bpm">%1$d bpm</string>
+
+    <!-- Sleep weekly and monthly insights -->
+    <plurals name="sleep_over_nights">
+        <item quantity="one">Over %1$d night</item>
+        <item quantity="other">Over %1$d nights</item>
+    </plurals>
+    <!-- "5 of 6 nights met your goal"; the plural follows the second number -->
+    <plurals name="sleep_nights_met_goal">
+        <item quantity="one">%1$d of %2$d night met your goal</item>
+        <item quantity="other">%1$d of %2$d nights met your goal</item>
+    </plurals>
+    <string name="sleep_avg_score_desc">Average sleep score %1$d</string>
+    <string name="sleep_vs_prev_week_more">%1$s more than last week</string>
+    <string name="sleep_vs_prev_week_less">%1$s less than last week</string>
+    <string name="sleep_vs_prev_week_same">Same as last week</string>
+    <string name="sleep_vs_prev_month_more">%1$s more than last month</string>
+    <string name="sleep_vs_prev_month_less">%1$s less than last month</string>
+    <string name="sleep_vs_prev_month_same">Same as last month</string>
+    <string name="sleep_no_nights_week">No nights over 3 h recorded this week</string>
+    <string name="sleep_no_nights_month">No nights over 3 h recorded this month</string>
+    <string name="sleep_naps_only_body">Short sleeps under 3 hours are counted as naps rather than night sleep.</string>
+    <string name="sleep_tip_with_score">%1$s · Score %2$d</string>
+    <string name="sleep_tip_nap">Nap · %1$s</string>
+    <string name="sleep_row_nap_only">Nap · %1$s → %2$s</string>
+    <!-- Under the nightly bars while a night is picked: a stage and how long it lasted, "Deep 1h 32m" -->
+    <string name="sleep_legend_stage">%1$s %2$s</string>
+    <!-- Bedtimes and wake-ups on a scale from the earliest to the latest, "±22m around 11:03 pm" between them -->
+    <string name="sleep_bedtimes">Bedtimes</string>
+    <string name="sleep_wake_ups">Wake-ups</string>
+    <string name="sleep_earliest">Earliest</string>
+    <string name="sleep_latest">Latest</string>
+    <string name="sleep_average">Average</string>
+    <string name="sleep_around">around %1$s</string>
+    <!-- How regular the bedtimes are -->
+    <string name="sleep_regularity_steady">Steady</string>
+    <string name="sleep_regularity_moderate">Moderate</string>
+    <string name="sleep_regularity_variable">Variable</string>
+    <string name="sleep_spread_value">±%1$s</string>
+    <string name="sleep_regularity_needs_nights">Bedtime regularity shows after %1$d nights</string>
+    <!-- %1$s is a day: "Sun" or "9 Nov" -->
+    <string name="sleep_best_score">Best score · %1$s</string>
+    <!-- Under the best score: the average score against the week or month before -->
+    <plurals name="sleep_score_up_week">
+        <item quantity="one">Average up %1$d point on last week</item>
+        <item quantity="other">Average up %1$d points on last week</item>
+    </plurals>
+    <plurals name="sleep_score_down_week">
+        <item quantity="one">Average down %1$d point on last week</item>
+        <item quantity="other">Average down %1$d points on last week</item>
+    </plurals>
+    <plurals name="sleep_score_up_month">
+        <item quantity="one">Average up %1$d point on last month</item>
+        <item quantity="other">Average up %1$d points on last month</item>
+    </plurals>
+    <plurals name="sleep_score_down_month">
+        <item quantity="one">Average down %1$d point on last month</item>
+        <item quantity="other">Average down %1$d points on last month</item>
+    </plurals>
+    <plurals name="sleep_unscored_note">
+        <item quantity="one">Averages leave out %1$d night without a score</item>
+        <item quantity="other">Averages leave out %1$d nights without a score</item>
+    </plurals>
 </resources>

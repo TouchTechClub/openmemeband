@@ -20,12 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -38,7 +34,6 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.health.HealthStore
-import club.touchtech.openmemeband.health.HrvScale
 import club.touchtech.openmemeband.health.ResolvedSleepDetails
 import club.touchtech.openmemeband.health.SleepDetails
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
@@ -92,12 +87,7 @@ internal fun OvernightVitals(
     val bandLeads = band != null && (band.value != null || app == null)
     val lead = if (bandLeads) band else app
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            stringResource(R.string.sleep_overnight_vitals),
-            style = Omb.text.sheetTitle.copy(fontSize = 20.sp, letterSpacing = (-0.45).sp),
-            color = Omb.colors.text,
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp).semantics { heading() },
-        )
+        VitalsHeading()
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val hasTiles = s.avgHr != null || s.avgSpo2 != null
             if (hasTiles) VitalTiles(s.avgHr, s.avgSpo2, last = lead == null)
@@ -112,6 +102,50 @@ internal fun OvernightVitals(
             }
         }
     }
+}
+
+/** A week's or month's average vitals, in the same group as a night's but without the scale. */
+@Composable
+internal fun PeriodVitals(avgHr: Int?, avgSpo2: Int?, bandHrv: Int?, rmssd: Int?, onInfo: (MetricInfo) -> Unit) {
+    val hasTiles = avgHr != null || avgSpo2 != null
+    val hasHrv = bandHrv != null || rmssd != null
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        VitalsHeading()
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (hasTiles) VitalTiles(avgHr, avgSpo2, last = !hasHrv)
+            if (hasHrv) {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .clip(if (hasTiles) corners(8.dp, 8.dp, 28.dp, 28.dp) else corners(28.dp, 28.dp, 28.dp, 28.dp))
+                        .background(Omb.colors.surfaceContainer)
+                        .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 16.dp),
+                ) {
+                    if (bandHrv != null) {
+                        HrvRow(stringResource(R.string.sleep_band_hrv), null, bandHrv, { onInfo(MetricInfo.BAND_HRV) }, lead = true)
+                        if (rmssd != null) RmssdRow(HrvReading(rmssd, null, null, null)) { onInfo(MetricInfo.HRV) }
+                    } else if (rmssd != null) {
+                        HrvRow(
+                            title = stringResource(R.string.sleep_hrv),
+                            source = stringResource(R.string.sleep_hrv_app_source),
+                            value = rmssd,
+                            onInfo = { onInfo(MetricInfo.HRV) },
+                            lead = true,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VitalsHeading() {
+    Text(
+        stringResource(R.string.sleep_overnight_vitals),
+        style = Omb.text.sheetTitle.copy(fontSize = 20.sp, letterSpacing = (-0.45).sp),
+        color = Omb.colors.text,
+        modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp).semantics { heading() },
+    )
 }
 
 /** Average heart rate and SpO₂ side by side; either one alone takes the whole row. */
@@ -218,19 +252,26 @@ private fun HrvCard(reading: HrvReading, fromBand: Boolean, rmssdRow: HrvReading
 /** The app's RMSSD under the band's own figure: the two are worked out differently, so it stays a side note. */
 @Composable
 private fun RmssdRow(rmssd: HrvReading, onInfo: () -> Unit) {
-    val c = Omb.colors
     val value = rmssd.value ?: return
-    val title = stringResource(R.string.sleep_hrv_rmssd)
-    Box(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 12.dp).height(1.dp).background(c.textSecondary.copy(alpha = 0.2f)))
+    CardDivider()
+    HrvRow(
+        title = stringResource(R.string.sleep_hrv_rmssd),
+        source = rmssd.baseline?.let { stringResource(R.string.sleep_hrv_app_estimate_usual, it.first, it.last) }
+            ?: stringResource(R.string.sleep_hrv_app_estimate),
+        value = value,
+        onInfo = onInfo,
+    )
+}
+
+/** One HRV figure on a line, with where it comes from under its name. */
+@Composable
+private fun HrvRow(title: String, source: String?, value: Int, onInfo: () -> Unit, lead: Boolean = false) {
+    val c = Omb.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (lead) Icon(painterResource(R.drawable.ic_monitor_heart), null, Modifier.size(22.dp), tint = c.primary)
         Column(Modifier.weight(1f)) {
-            Text(title, style = Omb.text.chip, color = c.text)
-            Text(
-                rmssd.baseline?.let { stringResource(R.string.sleep_hrv_app_estimate_usual, it.first, it.last) }
-                    ?: stringResource(R.string.sleep_hrv_app_estimate),
-                style = Omb.text.meta,
-                color = c.textSecondary,
-            )
+            Text(title, style = if (lead) Omb.text.cardTitle else Omb.text.chip, color = c.text)
+            if (source != null) Text(source, style = Omb.text.meta, color = c.textSecondary)
         }
         Text(
             smallUnit(stringResource(R.string.sleep_hrv_value, value), digits(value)),
@@ -272,83 +313,26 @@ private fun HrvScaleBar(reading: HrvReading) {
         else -> c.primary
     }
     Canvas(Modifier.fillMaxWidth().padding(top = 10.dp).height(22.dp)) {
-        fun bar(span: HrvScale.Span, thickness: Float, radius: Float, color: Color) {
-            val w = maxOf(size.width * (span.end - span.start), thickness)
-            val x = (size.width * span.start).coerceAtMost(size.width - w)
-            drawRoundRect(color, Offset(x, (size.height - thickness) / 2), Size(w, thickness), CornerRadius(radius))
-        }
         // Without the night's low and high, a faint line gives the zone something to sit on.
-        if (scale.range == null) bar(HrvScale.Span(0f, 1f), 4.dp.toPx(), 2.dp.toPx(), track)
-        scale.baseline?.let { bar(it, 16.dp.toPx(), 6.dp.toPx(), zone) }
-        scale.range?.let { bar(it, 4.dp.toPx(), 2.dp.toPx(), line) }
-        scale.marker?.let {
-            val w = 5.dp.toPx()
-            val gap = 3.dp.toPx()
-            val x = (size.width * it - w / 2).coerceIn(0f, size.width - w)
-            drawRect(halo, Offset(x - gap, 0f), Size(w + 2 * gap, size.height))
-            drawRoundRect(marker, Offset(x, 0f), Size(w, size.height), CornerRadius(w / 2))
-        }
+        if (scale.range == null) scaleBar(0f, 1f, 4.dp, 2.dp, track)
+        scale.baseline?.let { scaleBar(it.start, it.end, 16.dp, 6.dp, zone) }
+        scale.range?.let { scaleBar(it.start, it.end, 4.dp, 2.dp, line) }
+        scale.marker?.let { scaleMarker(it, marker, halo) }
     }
-    HrvScaleKeys(
+    ScaleKeys(
         buildList {
             if (scale.range != null && reading.range != null) {
-                add(HrvKey(scale.range.start, 0f, digits(reading.range.first), stringResource(R.string.sleep_hrv_night_low)))
+                add(ScaleKey(scale.range.start, 0f, digits(reading.range.first), stringResource(R.string.sleep_hrv_night_low)))
             }
             if (scale.baseline != null && reading.baseline != null) {
                 val span = stringResource(R.string.sleep_hrv_span, reading.baseline.first, reading.baseline.last)
-                add(HrvKey((scale.baseline.start + scale.baseline.end) / 2, 0.5f, span, stringResource(R.string.sleep_hrv_your_usual)))
+                add(ScaleKey((scale.baseline.start + scale.baseline.end) / 2, 0.5f, span, stringResource(R.string.sleep_hrv_your_usual)))
             }
             if (scale.range != null && reading.range != null) {
-                add(HrvKey(scale.range.end, 1f, digits(reading.range.last), stringResource(R.string.sleep_hrv_night_high)))
+                add(ScaleKey(scale.range.end, 1f, digits(reading.range.last), stringResource(R.string.sleep_hrv_night_high)))
             }
         },
     )
-}
-
-/** A label under the scale: [at] is what it names, 0..1, and [anchor] the part of the label that sits there. */
-private class HrvKey(val at: Float, val anchor: Float, val figure: String, val label: String)
-
-/** Each key under what it names, moved only as far as needed to stay on the card and off the others. */
-@Composable
-private fun HrvScaleKeys(keys: List<HrvKey>) {
-    val c = Omb.colors
-    Layout(
-        modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
-        content = {
-            keys.forEach {
-                Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(it.figure, style = Omb.text.figureS.copy(fontSize = 16.sp), color = c.text, maxLines = 1, softWrap = false)
-                    Text(it.label, style = Omb.text.meta, color = c.textSecondary, maxLines = 1, softWrap = false)
-                }
-            }
-        },
-    ) { measurables, constraints ->
-        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-        val width = constraints.maxWidth
-        val gap = 10.dp.roundToPx()
-        val rowHeight = placeables.maxOfOrNull { it.height } ?: 0
-        val fits = placeables.sumOf { it.width } + gap * (placeables.size - 1) <= width
-        val xs = IntArray(placeables.size) { i ->
-            val w = placeables[i].width
-            (keys[i].at * width - w * keys[i].anchor).roundToInt().coerceIn(0, (width - w).coerceAtLeast(0))
-        }
-        if (fits) {
-            for (i in 1 until xs.size) xs[i] = maxOf(xs[i], xs[i - 1] + placeables[i - 1].width + gap)
-            var right = width
-            for (i in xs.indices.reversed()) {
-                xs[i] = minOf(xs[i], right - placeables[i].width)
-                right = xs[i] - gap
-            }
-        }
-        // With very large text they no longer fit side by side, so each gets its own line.
-        layout(width, if (fits) rowHeight else placeables.sumOf { it.height }) {
-            var y = 0
-            placeables.forEachIndexed { i, p ->
-                p.place(xs[i], y)
-                if (!fits) y += p.height
-            }
-        }
-    }
 }
 
 /** [value] as the app's string resources write it, so it can be found again inside one. */

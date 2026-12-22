@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.health
 
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
+import club.touchtech.openmemeband.protocol.activity.SleepDays
 import kotlin.math.roundToInt
 
 /**
@@ -106,7 +107,7 @@ object SleepDetails {
             } else {
                 null
             }
-        val bandHrv = if (sleep.nap) null else resolveBandHrv(sleep)
+        val bandHrv = if (SleepDays.isNap(sleep.nap, asleepMin)) null else resolveBandHrv(sleep)
         return ResolvedSleepDetails(
             efficiencyPct = efficiencyPct,
             fallAsleepSec = fallAsleepSec,
@@ -147,6 +148,16 @@ object SleepDetails {
     /** Minutes in bed but not asleep; null when the time in bed is unknown or no longer than the sleep. */
     fun notAsleepMinutes(inBedSec: Int?, asleepMin: Int): Int? =
         inBedSec?.let { inBedMinutes(it) - asleepMin }?.takeIf { it > 0 && asleepMin > 0 }
+
+    /**
+     * What part of the sleep each of [deep], [light] and [rem] (minutes) makes up, in that order
+     * and adding up to 1. Null when the band didn't stage the night.
+     */
+    fun stageShares(deep: Int?, light: Int?, rem: Int?): List<Float>? {
+        val minutes = listOf(deep, light, rem).map { (it ?: 0).coerceAtLeast(0) }
+        val total = minutes.sum()
+        return if (total > 0) minutes.map { it / total.toFloat() } else null
+    }
 
     /**
      * Places [value], the usual range [baseline] and the night's low to high [range] on one scale.

@@ -23,6 +23,7 @@ enum class MetricInfo(
     VITALITY(R.drawable.ic_bolt, R.string.trends_vitality_info_title, R.string.info_vitality_what, R.string.info_vitality_how),
     RECOVERY(R.drawable.ic_battery_charging, R.string.trends_recovery, R.string.info_recovery_what, R.string.info_recovery_how),
     VO2(R.drawable.ic_monitor_heart, R.string.trends_vo2, R.string.info_vo2_what, R.string.info_vo2_how),
+    SLEEP_REGULARITY(R.drawable.ic_schedule, R.string.sleep_regularity_info_title, R.string.info_sleep_regularity_what, R.string.info_sleep_regularity_how),
 }
 
 @Composable

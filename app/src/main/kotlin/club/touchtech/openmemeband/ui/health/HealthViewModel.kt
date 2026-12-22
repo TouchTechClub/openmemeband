@@ -8,6 +8,7 @@ import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.health.CsvExport
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
+import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import java.time.LocalDate
@@ -96,7 +97,7 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
     val nights: StateFlow<List<SleepNight>?> = store.changes.map {
         val now = System.currentTimeMillis() / 1000
         store.sleeps(now - 30 * 86_400L, now + 86_400).map {
-            SleepNight(it, store.stages(it.start), if (it.nap) null else store.hrvFor(it.start, it.end))
+            SleepNight(it, store.stages(it.start), if (SleepScores.isNap(it)) null else store.hrvFor(it.start, it.end))
         }
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

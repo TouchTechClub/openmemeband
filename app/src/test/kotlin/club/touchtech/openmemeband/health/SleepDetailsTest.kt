@@ -181,6 +181,9 @@ class SleepDetailsTest {
         assertNull(
             SleepDetails.resolve(baseSleep(nap = true, bandHrvAvg = 45, bandHrvBaselineMin = 35, bandHrvBaselineMax = 55), 45).bandHrv,
         )
+        // Nor does a sleep under 3 hours that was stored without the nap flag.
+        assertNull(SleepDetails.resolve(baseSleep(bandHrvAvg = 45), 179).bandHrv)
+        assertEquals(45, SleepDetails.resolve(baseSleep(bandHrvAvg = 45), 180).bandHrv?.value)
     }
 
     @Test
@@ -263,6 +266,14 @@ class SleepDetailsTest {
         assertNull(SleepDetails.notAsleepMinutes(451 * 60, 451))
         assertNull(SleepDetails.notAsleepMinutes(400 * 60, 451))
         assertNull(SleepDetails.notAsleepMinutes(490 * 60, 0))
+    }
+
+    @Test
+    fun `stageShares splits the night by stage and needs stages to split`() {
+        assertEquals(listOf(0.25f, 0.5f, 0.25f), SleepDetails.stageShares(100, 200, 100))
+        assertEquals(listOf(0.5f, 0.5f, 0f), SleepDetails.stageShares(90, 90, null))
+        assertNull(SleepDetails.stageShares(null, null, null))
+        assertNull(SleepDetails.stageShares(0, 0, 0))
     }
 
     @Test
