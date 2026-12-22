@@ -21,7 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -30,11 +32,15 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.health.FitnessStateSnapshot
 import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
+import club.touchtech.openmemeband.protocol.activity.FitnessState
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.Readiness
 import club.touchtech.openmemeband.protocol.activity.Training
@@ -91,14 +97,15 @@ private fun Training.Vo2Rating.label(): Int = when (this) {
 // ------------------------------------------------------------------ Section
 
 /**
- * The Training section: load, form, Vitality, overnight HRV, recovery and VO₂ max side by side,
- * then readiness last. Full-width cards use uniform tile corners (no bento radii); each card
- * offers an info button explaining what the metric is and how to look at it.
+ * The Training section: load, fitness state, form, Vitality, overnight HRV, recovery and VO₂ max
+ * side by side, then readiness last. Full-width cards use uniform tile corners (no bento radii);
+ * each card offers an info button explaining what the metric is and how to look at it.
  */
 internal fun LazyListScope.trainingSection(t: Trends, training: TrainingPage, onInfo: (MetricInfo) -> Unit) {
     if (training.isEmpty) return
     item(key = "training_title") { SectionTitle(stringResource(R.string.trends_training)) }
     training.load?.let { load -> item(key = "training_load") { LoadCard(t, training.loadDays, load) { onInfo(MetricInfo.LOAD) } } }
+    training.fitnessState?.let { fs -> item(key = "training_fitness_state") { FitnessStateCard(fs) { onInfo(MetricInfo.FITNESS_STATE) } } }
     training.fitness?.let { f -> item(key = "training_fitness") { FitnessCard(t, f) { onInfo(MetricInfo.FORM) } } }
     training.vitality?.let { v -> item(key = "training_vitality") { VitalityCard(t, training.vitalityDays, v) { onInfo(MetricInfo.VITALITY) } } }
     training.hrv?.let { h -> item(key = "training_hrv") { HrvCard(t, h) { onInfo(MetricInfo.HRV) } } }
@@ -211,6 +218,132 @@ private fun LoadCard(t: Trends, days: List<Int?>, load: LoadSnapshot, onInfo: ()
             ) { i -> dayTip(t, i, days.getOrNull(i)?.toString()) }
         }
         load.day?.let { Meta(stringResource(R.string.trends_load_day, dayWord(load.date, locale), it), c.textSecondary) }
+    }
+}
+
+@Composable
+private fun FitnessStateCard(snapshot: FitnessStateSnapshot, onInfo: () -> Unit) {
+    val c = Omb.colors
+    val locale = uiLocale()
+    val r = snapshot.result
+    val title = stringResource(R.string.trends_fitness_state_title)
+    Card(c.surfaceContainer) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                TileTitle(R.drawable.ic_sprint, title, iconTint = c.primary, labelColor = c.text)
+                val figure = r.ratio?.let {
+                    stringResource(R.string.trends_fitness_state_ratio, String.format(locale, "%.2f", it))
+                } ?: stringResource(R.string.trends_none)
+                Text(figure, style = tileFigure, color = c.text)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                r.state?.let { state ->
+                    val (label, container, content) = when (state) {
+                        FitnessState.State.DETRAINING -> Triple(R.string.trends_fitness_state_detraining, c.surface, c.text)
+                        FitnessState.State.MAINTAINING -> Triple(R.string.trends_fitness_state_maintaining, c.primaryContainer, c.onPrimaryContainer)
+                        FitnessState.State.PRODUCTIVE -> Triple(R.string.trends_fitness_state_productive, c.mintContainer, c.onMintContainer)
+                        FitnessState.State.OVERREACHING -> Triple(R.string.trends_fitness_state_overreaching, c.sunContainer, c.onSunContainer)
+                    }
+                    LevelChip(stringResource(label), container, content)
+                }
+                InfoButton(stringResource(R.string.info_about, title), c.textSecondary, onInfo)
+            }
+        }
+        val ratio = r.ratio
+        val state = r.state
+        if (ratio != null && state != null) {
+            FitnessStateGauge(ratio, state, locale)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Legend(c.primary, stringResource(R.string.trends_fitness_state_acute, r.acuteLoad))
+            if (r.hasEnoughHistory) {
+                Legend(c.textSecondary, stringResource(R.string.trends_fitness_state_chronic, r.chronicWeeklyAvg.roundToInt()))
+            }
+        }
+        when {
+            state != null -> {
+                val about = when (state) {
+                    FitnessState.State.DETRAINING -> R.string.trends_fitness_state_detraining_about
+                    FitnessState.State.MAINTAINING -> R.string.trends_fitness_state_maintaining_about
+                    FitnessState.State.PRODUCTIVE -> R.string.trends_fitness_state_productive_about
+                    FitnessState.State.OVERREACHING -> R.string.trends_fitness_state_overreaching_about
+                }
+                Meta(stringResource(about), c.textSecondary)
+            }
+            !r.hasEnoughHistory -> {
+                Meta(
+                    pluralStringResource(R.plurals.trends_fitness_state_pending, r.historyDays, r.historyDays, FitnessState.MIN_HISTORY_DAYS),
+                    c.textSecondary,
+                )
+            }
+            else -> {
+                Meta(stringResource(R.string.trends_fitness_state_low_baseline), c.textSecondary)
+            }
+        }
+        Meta(
+            stringResource(if (snapshot.estimated) R.string.trends_fitness_state_note_estimated else R.string.trends_fitness_state_note),
+            c.textSecondary,
+        )
+    }
+}
+
+/** Four-segment pill gauge (detraining, maintaining, productive, overreaching) with a ratio marker. */
+@Composable
+private fun FitnessStateGauge(ratio: Double, active: FitnessState.State, locale: Locale) {
+    val c = Omb.colors
+    val states = FitnessState.State.entries
+    val activeColors = listOf(
+        c.textSecondary.copy(alpha = if (c.isDark) 0.55f else 0.45f),
+        c.primary,
+        if (c.isDark) c.onMintContainer else c.onMintContainer.copy(alpha = 0.72f),
+        if (c.isDark) c.onSunContainer else c.onSunContainer.copy(alpha = 0.75f),
+    )
+    val inactiveColors = listOf(
+        c.textSecondary.copy(alpha = if (c.isDark) 0.18f else 0.15f),
+        c.primary.copy(alpha = 0.22f),
+        c.onMintContainer.copy(alpha = if (c.isDark) 0.22f else 0.16f),
+        c.onSunContainer.copy(alpha = if (c.isDark) 0.22f else 0.18f),
+    )
+    val pos = FitnessState.gaugePosition(ratio)
+    Column(Modifier.fillMaxWidth().clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(20.dp)) {
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val gap = 4.dp.toPx()
+            val segW = (size.width - gap * 3) / 4f
+            val barH = 10.dp.toPx()
+            val barY = (size.height - barH) / 2f
+            val corner = CornerRadius(barH / 2f, barH / 2f)
+            states.forEachIndexed { index, state ->
+                val visual = if (rtl) 3 - index else index
+                val left = visual * (segW + gap)
+                val color = if (state == active) activeColors[index] else inactiveColors[index]
+                drawRoundRect(color = color, topLeft = Offset(left, barY), size = Size(segW, barH), cornerRadius = corner)
+            }
+            val haloR = 7.5.dp.toPx()
+            val dotR = 5.dp.toPx()
+            val rawX = pos * size.width
+            val x = (if (rtl) size.width - rawX else rawX).coerceIn(haloR, size.width - haloR)
+            val cy = size.height / 2f
+            drawCircle(color = c.surfaceContainer, radius = haloR, center = Offset(x, cy))
+            drawCircle(color = c.text, radius = dotR, center = Offset(x, cy))
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.weight(1f))
+            listOf(
+                String.format(locale, "%.1f", FitnessState.DETRAINING_BELOW),
+                String.format(locale, "%.2f", FitnessState.PRODUCTIVE_FROM),
+                String.format(locale, "%.1f", FitnessState.OVERREACHING_ABOVE),
+            ).forEach { mark ->
+                Text(
+                    stringResource(R.string.trends_fitness_state_ratio, mark),
+                    style = Omb.text.meta,
+                    color = c.textSecondary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(2f),
+                )
+            }
+            Spacer(Modifier.weight(1f))
+        }
     }
 }
 

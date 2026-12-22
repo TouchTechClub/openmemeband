@@ -121,6 +121,25 @@
     <!-- "Good for your age" -->
     <string name="trends_vo2_rating">%1$s for your age</string>
     <string name="trends_vo2_measured">Measured %1$s</string>
+    <string name="trends_fitness_state_title">Fitness state</string>
+    <string name="trends_fitness_state_detraining">Detraining</string>
+    <string name="trends_fitness_state_maintaining">Maintaining</string>
+    <string name="trends_fitness_state_productive">Productive</string>
+    <string name="trends_fitness_state_overreaching">Overreaching</string>
+    <string name="trends_fitness_state_ratio">%1$s×</string>
+    <string name="trends_fitness_state_acute">Last 7 days: %1$d</string>
+    <string name="trends_fitness_state_chronic">28-day avg: %1$d/wk</string>
+    <string name="trends_fitness_state_detraining_about">Your 7-day workout load is well below your 28-day average — normal during rest or recovery.</string>
+    <string name="trends_fitness_state_maintaining_about">Your 7-day workout load matches your 28-day average, holding your current level steady.</string>
+    <string name="trends_fitness_state_productive_about">Your 7-day workout load is steadily above your 28-day average — a sustainable range for building fitness.</string>
+    <string name="trends_fitness_state_overreaching_about">Your 7-day workout load is well above your 28-day average — normal during a heavy week, worth balancing with rest if you feel tired.</string>
+    <plurals name="trends_fitness_state_pending">
+        <item quantity="one">%1$d day of load history · state shows after %2$d</item>
+        <item quantity="other">%1$d days of load history · state shows after %2$d</item>
+    </plurals>
+    <string name="trends_fitness_state_low_baseline">Not enough workout load in the last 28 days to show a training state.</string>
+    <string name="trends_fitness_state_note">Compares your last 7 days of workout load against your 28-day weekly average</string>
+    <string name="trends_fitness_state_note_estimated">Estimated from workout heart rate and duration · last 7 days vs 28-day average</string>
     <string name="trends_form_title">Form</string>
     <string name="trends_form_fitness">Fitness %1$d</string>
     <string name="trends_form_fatigue">Fatigue %1$d</string>
@@ -164,6 +183,8 @@
     <string name="info_heading_how">How to look at it</string>
     <string name="info_hrv_what">Overnight HRV (RMSSD, in milliseconds) measures the tiny natural variations in time between heartbeats while you sleep, estimated from your band’s wrist pulse sensor.</string>
     <string name="info_hrv_how">There is no universal “good” number — normal HRV varies widely from person to person (roughly 20 to 100+ ms) and shifts with age. Only compare against your own usual range, and watch multi-day trends rather than one night. A lower night is common after a late meal, poor sleep, travel, alcohol or a hard session, and usually bounces back on its own.</string>
+    <string name="info_fitness_state_what">Fitness state compares your workout load over the last 7 days against your average weekly load over the last 28 days, grouping the ratio into Detraining, Maintaining, Productive or Overreaching.</string>
+    <string name="info_fitness_state_how">Detraining (&lt; 0.8×) is common during rest or taper weeks. Maintaining (0.8–1.05×) holds your current level steady, and Productive (1.05–1.3×) marks a gradual build. Overreaching (&gt; 1.3×) flags a sharper jump in load — fine for a short stretch, worth pairing with extra recovery if you feel worn down.</string>
     <string name="info_form_what">Form compares two rolling averages of your workout load: Fitness (roughly the last 6 weeks) minus Fatigue (roughly the last week).</string>
     <string name="info_form_how">A negative number is not bad — it simply means this week has been busier than your 6-week average, which is normal whenever you ramp up. A positive number means a lighter stretch or rest period. Use it as context alongside how your body actually feels, not as a grade.</string>
     <string name="info_readiness_what">A 0–100 check-in combining your overnight HRV, sleep score, resting heart rate and recent training load, each compared against your own recent baseline.</string>
