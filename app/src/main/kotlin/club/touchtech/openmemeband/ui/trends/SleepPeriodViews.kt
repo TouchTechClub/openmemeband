@@ -533,7 +533,8 @@ private fun StageLegend(night: SleepPeriodDay?, colors: List<Color>, plain: Colo
     val looks = sleepStageLooks().associateBy { it.stage }
     FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        // Closer together with the lengths in, so a picked night keeps to one line and the card its height.
+        horizontalArrangement = Arrangement.spacedBy(if (night == null) 12.dp else 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         STACK.forEachIndexed { i, stage ->
@@ -561,8 +562,8 @@ private fun StageLegend(night: SleepPeriodDay?, colors: List<Color>, plain: Colo
 
 @Composable
 private fun LegendEntry(color: Color, text: AnnotatedString) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        Swatch(color, size = 10.dp)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Swatch(color, size = 8.dp)
         Text(text, style = Omb.text.meta, color = Omb.colors.textSecondary, maxLines = 1, softWrap = false)
     }
 }
