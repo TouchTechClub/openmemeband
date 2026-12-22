@@ -20,14 +20,14 @@ permissions:
   contents: read
 
 # Facekit's checks: typecheck, the generated JSON schema, the npm build (which must still run on
-# Node) and the tests, including the builds of the examples in Chromium. They run on
-# GitHub's runners, which are free for public repos; Blacksmith's minutes are kept for the app builds.
+# Node) and the tests, including the builds of the examples in Chromium. Runners as in ci.yml: our own
+# pushes and same-repo pull requests use Blacksmith, pull requests from forks GitHub's free runners.
 # Bun is downloaded with a pinned checksum, since only GitHub-owned actions are allowed here.
 
 jobs:
   check:
     name: Facekit
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     defaults:
       run:
