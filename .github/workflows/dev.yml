@@ -185,6 +185,8 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "Dev build $version, versionCode $code"
 
+      # Tests run on the release variant, so the app isn't compiled a second time for them. Lint is left
+      # to the branch's pull request.
       - name: Test and build
         env:
           OMB_UPDATE_CHANNEL: nightly # updates back to the nightly once a newer one is out
@@ -192,7 +194,8 @@ jobs:
           OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
           OMB_RELEASE_KEY_PASSWORD: ${{ secrets.APK_RELEASE_KEY_PASSWORD }}
         run: |
-          ./gradlew --no-configuration-cache :protocol:test :app:testDebugUnitTest :app:assembleRelease
+          ./gradlew --no-configuration-cache -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false \
+            :protocol:test :app:testReleaseUnitTest :app:assembleRelease -x :app:lintVitalRelease
           rm -f "$RUNNER_TEMP/release.keystore"
 
       - uses: ./.ci/.github/actions/check-apk
@@ -228,4 +231,5 @@ jobs:
           name: openmemeband-${{ steps.version.outputs.version }}
           path: out/
           if-no-files-found: error
+          compression-level: 0 # APKs and band apps are already compressed
           retention-days: 30

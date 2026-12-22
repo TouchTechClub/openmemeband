@@ -21,38 +21,96 @@ concurrency:
 permissions:
   contents: read
 
-# Runners: our own pushes and same-repo pull requests use Blacksmith (lint on flex scheduling, which
-# can start up to 24 hours later at a lower price). Pull requests from forks and from Dependabot use
-# GitHub's free runners. A fork's pull request runs its own copy of this file, so these labels are
-# only a default: never approve a fork's run when its pull request changes anything in .github/.
+# Runners: only "Test and build" needs a fast machine, so only it uses Blacksmith (paid by the minute,
+# each job rounded up). Everything small runs on GitHub's runners, which are free for public repos.
+# Pushes to main use flex scheduling (cheaper, may start up to 24 hours later): nobody waits for them.
+# Pull requests from forks and from Dependabot are built on GitHub's runners too. A fork's pull request
+# runs its own copy of this file, so these labels are only a default: never approve a fork's run when
+# its pull request changes anything in .github/.
 #
 # Signing keys live in the "signing" environment, which only serves runs on main; only the build job
 # of a scheduled or manual nightly on main uses it. Pushes and pull requests are built with
 # throwaway debug keys, and only the publish job can write.
 #
 # Scheduled runs at 12:23 AM IST (18:53 UTC) and manual workflow_dispatch runs on main cut a release
-# APK (same app as a stable release, release key, versionCode = highest published release + 1) and publish it to the
+# APK (same app as a stable release, release key, versionCode = highest published release + 2) and publish it to the
 # rolling "nightly" pre-release with an update.json (including a changelog) whenever app/code files
-# changed since the last nightly. Pushes to main, pull requests, other branches and docs-only runs
-# lint, test and compile a debug build to check it, but publish nothing, upload no APK or band apps,
-# and never get an alpha version.
+# changed since the last nightly; otherwise they stop after the plan job. Pushes to main, pull
+# requests and other branches lint, test and compile a debug build to check it, but publish nothing,
+# upload no APK or band apps, and never get an alpha version. Pull requests that can't affect the app
+# (docs, Facekit) skip that build.
 #
 # The debug build here only checks that the app compiles and is never handed to anyone. When someone
 # asks for a dev build to test on their phone, they mean dev.yml, not this debug APK and not a local
 # assembleDebug.
 
 jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      band-apps: ${{ steps.plan.outputs.band-apps }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the nightly tag can be any number of commits back
+          fetch-tags: true
+          filter: blob:none # only file names are compared
+          persist-credentials: false
+
+      - name: Decide what to build and whether to publish a nightly
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          FORCE: ${{ inputs.force == true }}
+        run: |
+          changed() { ! git diff --quiet --no-renames "$@"; }
+          build=true
+          band_apps=true
+          publish=false
+          if [ "$EVENT" = "pull_request" ]; then
+            # HEAD is the pull request merged into its base, HEAD^1. Anything not listed here gets built.
+            if ! changed HEAD^1 HEAD -- . ':(exclude)facekit' ':(exclude)docs' ':(exclude,glob)*.md' ':(exclude)LICENSE' \
+              ':(exclude).github/ISSUE_TEMPLATE' ':(exclude,glob).github/*' \
+              ':(exclude).github/workflows/facekit.yml' ':(exclude).github/workflows/dev.yml' ':(exclude).github/workflows/release.yml'; then
+              echo "Nothing here affects the app; skipping its build."
+              build=false
+            fi
+            # The app builds without the band apps, so they are only built when they change.
+            if ! changed HEAD^1 HEAD -- bandapp .github/actions; then
+              band_apps=false
+            fi
+          elif [ "$GITHUB_REF" = "refs/heads/main" ] && [ "$EVENT" != "push" ]; then
+            prev=$(git rev-parse --verify --quiet refs/tags/nightly || true)
+            # Only cut a nightly when app, protocol, band-app or build files actually changed.
+            if [ "$FORCE" = "true" ] || [ -z "$prev" ] ||
+              changed "$prev" HEAD -- app protocol bandapp gradle build.gradle.kts settings.gradle.kts gradle.properties .github/actions/band-apps; then
+              publish=true
+            else
+              echo "No app or build changes since nightly ($prev); skipping nightly publish."
+              build=false
+            fi
+          fi
+          {
+            echo "build=$build"
+            echo "band-apps=$band_apps"
+            echo "publish=$publish"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  # Style and workflow checks that need no Android build. Android lint runs in the build job, which has
+  # already compiled what it reads.
   lint:
     name: Lint
     if: github.event_name != 'schedule'
-    runs-on: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404;scheduling=flex' }}
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - uses: ./.github/actions/setup
 
       - name: Workflow files
         env:
@@ -63,95 +121,70 @@ jobs:
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -color
 
-      - name: Kotlin style and Android lint
-        run: ./gradlew --no-configuration-cache ktlintCheck :app:lintDebug
+      # The same check as `./gradlew ktlintCheck`, without starting Gradle. The version and file patterns
+      # come from build.gradle.kts; a new version needs its checksum here.
+      - name: Kotlin style
+        env:
+          KTLINT_SHA256: a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75
+        run: |
+          version=$(sed -n 's/.*com\.pinterest\.ktlint:ktlint-cli:\([0-9.]*\).*/\1/p' build.gradle.kts)
+          mapfile -t sources < <(sed -n 's/^val ktlintSources = listOf(\(.*\))$/\1/p' build.gradle.kts | grep -o '"[^"]*"' | tr -d '"')
+          if [ -z "$version" ] || [ "${#sources[@]}" -eq 0 ]; then
+            echo "::error::Couldn't read ktlint's version and file patterns from build.gradle.kts"
+            exit 1
+          fi
+          curl -fsSL -o "$RUNNER_TEMP/ktlint" "https://github.com/pinterest/ktlint/releases/download/${version}/ktlint"
+          echo "$KTLINT_SHA256  $RUNNER_TEMP/ktlint" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/ktlint"
+          "$RUNNER_TEMP/ktlint" "${sources[@]}"
 
-      - name: Upload lint reports
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: lint-reports
-          path: app/build/reports/
-
+  # One Gradle run for Android lint, tests and the build, so the app is compiled once.
   build:
     name: Test and build
-    runs-on: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    needs: plan
+    # A skipped job counts as passed for the branch rules, so if the plan itself failed, build.
+    if: ${{ !cancelled() && needs.plan.outputs.build != 'false' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || github.event_name == 'push' && 'blacksmith-4vcpu-ubuntu-2404;scheduling=flex' || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 30
-    environment: ${{ ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main') && 'signing' || '' }}
+    environment: ${{ needs.plan.outputs.publish == 'true' && 'signing' || '' }}
     outputs:
       build: ${{ steps.apk.outputs.build }}
       version: ${{ steps.apk.outputs.version }}
       apk: ${{ steps.apk.outputs.name }}
       message: ${{ steps.apk.outputs.message }}
-      publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # needed for alpha numbering, changelogs, and debug build numbers
-          fetch-tags: true
+          fetch-depth: ${{ needs.plan.outputs.publish == 'true' && '0' || '1' }} # a nightly's number and changelog need history
+          fetch-tags: ${{ needs.plan.outputs.publish == 'true' }}
           persist-credentials: false
 
-      - name: Decide whether to publish nightly
-        id: plan
-        env:
-          SHOULD_NIGHTLY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
-          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force == true }}
-        run: |
-          publish=false
-          if [ "$SHOULD_NIGHTLY" = "true" ]; then
-            prev=$(git rev-parse --verify refs/tags/nightly 2>/dev/null || true)
-            if [ "$FORCE" = "true" ] || [ -z "$prev" ]; then
-              publish=true
-            elif [ "$prev" != "$GITHUB_SHA" ]; then
-              # Only cut a nightly when app, protocol, band-app or build files actually changed.
-              if git diff --quiet "$prev" HEAD -- app protocol bandapp gradle build.gradle.kts settings.gradle.kts gradle.properties .github/actions/band-apps; then
-                echo "No app or build changes since nightly ($prev); skipping nightly publish."
-              else
-                publish=true
-              fi
-            else
-              echo "HEAD already matches nightly ($prev); skipping nightly publish."
-            fi
-          fi
-          echo "publish=$publish" >> "$GITHUB_OUTPUT"
-
       - uses: ./.github/actions/setup
-        if: github.event_name != 'schedule' || steps.plan.outputs.publish == 'true'
         with:
-          node: "true"
+          node: ${{ needs.plan.outputs.band-apps != 'false' }}
 
       # Project keys only when publishing a nightly; other runs use the toolkit's and runner's debug keys.
       - uses: ./.github/actions/band-apps
-        if: github.event_name != 'schedule' || steps.plan.outputs.publish == 'true'
+        if: needs.plan.outputs.band-apps != 'false'
         with:
-          key: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_PRIVATE_PEM || '' }}
-          cert: ${{ steps.plan.outputs.publish == 'true' && secrets.RPK_SIGN_CERT_PEM || '' }}
-          require-key: ${{ steps.plan.outputs.publish }}
+          key: ${{ needs.plan.outputs.publish == 'true' && secrets.RPK_SIGN_PRIVATE_PEM || '' }}
+          cert: ${{ needs.plan.outputs.publish == 'true' && secrets.RPK_SIGN_CERT_PEM || '' }}
+          require-key: ${{ needs.plan.outputs.publish }}
 
       - name: Next version code
         id: next_code
-        if: steps.plan.outputs.publish == 'true'
+        if: needs.plan.outputs.publish == 'true'
         uses: ./.github/actions/next-version-code
         with:
           token: ${{ github.token }}
 
-      # Nightly (scheduled or manual run on main with app changes): release build, release key, updater on. Otherwise: debug build.
-      - name: Build number, version, variant and key
-        if: github.event_name != 'schedule' || steps.plan.outputs.publish == 'true'
+      - name: Nightly version and key
+        if: needs.plan.outputs.publish == 'true'
         env:
-          NIGHTLY: ${{ steps.plan.outputs.publish }}
           NEXT_VERSION_CODE: ${{ steps.next_code.outputs.code }}
-          KEYSTORE_B64: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_KEYSTORE_B64 || '' }}
+          KEYSTORE_B64: ${{ secrets.APK_RELEASE_KEYSTORE_B64 }}
         run: |
-          if [ "$NIGHTLY" = "true" ]; then
-            build="$NEXT_VERSION_CODE"
-          else
-            build=$(git rev-list --count HEAD)
-          fi
           code_ver=$(sed -n 's/.*baseVersionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
-          if [ -z "$code_ver" ]; then
-            code_ver=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
-          fi
           code_ver="${code_ver%%-*}"
           latest_tag=$(git tag --list 'v*' --sort=-v:refname | sed -n '1p')
           latest_ver="${latest_tag#v}"
@@ -164,59 +197,57 @@ jobs:
           if [ -n "$latest_tag" ] && git merge-base --is-ancestor "$latest_tag" HEAD 2>/dev/null; then
             alpha_n=$(git rev-list --count "${latest_tag}..HEAD" -- app protocol bandapp gradle build.gradle.kts settings.gradle.kts gradle.properties .github/actions/band-apps)
           else
-            alpha_n="$build"
+            alpha_n="$NEXT_VERSION_CODE"
           fi
           if [ "${alpha_n:-0}" -lt 1 ]; then
             alpha_n=1
           fi
-          # Only a published nightly is an alpha; a check build is plain "-dev".
-          if [ "$NIGHTLY" = "true" ]; then
-            version="${target_ver}-alpha${alpha_n}"
-          else
-            version="${target_ver}-dev"
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::The release signing key is missing"
+            exit 1
           fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           {
-            echo "OMB_VERSION_CODE=$build"
-            echo "OMB_VERSION_NAME=$version"
+            echo "OMB_VERSION_CODE=$NEXT_VERSION_CODE"
+            echo "OMB_VERSION_NAME=${target_ver}-alpha${alpha_n}"
+            echo "OMB_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore"
+            echo "OMB_UPDATE_CHANNEL=nightly"
           } >> "$GITHUB_ENV"
-          if [ "$NIGHTLY" = "true" ]; then
-            if [ -z "$KEYSTORE_B64" ]; then
-              echo "::error::The release signing key is missing"
-              exit 1
-            fi
-            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            {
-              echo "OMB_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore"
-              echo "OMB_UPDATE_CHANNEL=nightly"
-              echo "VARIANT=release"
-            } >> "$GITHUB_ENV"
-          else
-            echo "VARIANT=debug" >> "$GITHUB_ENV"
-          fi
 
-      - name: Test and build
-        if: github.event_name != 'schedule' || steps.plan.outputs.publish == 'true'
+      # No version is set here: a commit-numbered one would end up in BuildConfig and make every run
+      # recompile the app instead of taking unchanged work from the build cache.
+      - name: Lint, test and build
+        if: needs.plan.outputs.publish != 'true'
+        run: ./gradlew --no-configuration-cache :protocol:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      # Tests run on the release variant, so the app isn't compiled a second time for them. This commit
+      # was already linted when it was pushed to main.
+      - name: Test and build nightly
+        if: needs.plan.outputs.publish == 'true'
         env:
-          OMB_RELEASE_STORE_PASSWORD: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_STORE_PASSWORD || '' }}
+          OMB_RELEASE_STORE_PASSWORD: ${{ secrets.APK_RELEASE_STORE_PASSWORD }}
           OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
-          OMB_RELEASE_KEY_PASSWORD: ${{ steps.plan.outputs.publish == 'true' && secrets.APK_RELEASE_KEY_PASSWORD || '' }}
+          OMB_RELEASE_KEY_PASSWORD: ${{ secrets.APK_RELEASE_KEY_PASSWORD }}
         run: |
-          ./gradlew --no-configuration-cache :protocol:test :app:testDebugUnitTest ":app:assemble${VARIANT^}"
+          ./gradlew --no-configuration-cache -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false \
+            :protocol:test :app:testReleaseUnitTest :app:assembleRelease -x :app:lintVitalRelease
           rm -f "$RUNNER_TEMP/release.keystore"
 
       - uses: ./.github/actions/check-apk
-        if: steps.plan.outputs.publish == 'true'
+        if: needs.plan.outputs.publish == 'true'
         with:
           apk: app/build/outputs/apk/release/app-release.apk
 
       - name: Name the APK and write update.json
         id: apk
-        if: steps.plan.outputs.publish == 'true'
+        if: needs.plan.outputs.publish == 'true'
         run: |
-          apk="app/build/outputs/apk/${VARIANT}/app-${VARIANT}.apk"
+          apk=app/build/outputs/apk/release/app-release.apk
           full="${OMB_VERSION_NAME}"
           name="openmemeband-${full}.apk"
-          cp "$apk" "$name"
+          mkdir -p out
+          cp "$apk" "out/$name"
+          cp rpk-out/*.rpk out/
           # Changelog: recent app-affecting commits since the latest stable tag (or last 10 commits).
           base=$(git tag --list 'v*' --sort=-v:refname | sed -n '1p')
           changelog=""
@@ -228,10 +259,10 @@ jobs:
           fi
           jq -n --arg name "$full" --argjson code "$OMB_VERSION_CODE" \
             --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/nightly/${name}" \
-            --arg sha "$(sha256sum "$name" | cut -d' ' -f1)" --argjson size "$(stat -c %s "$name")" \
+            --arg sha "$(sha256sum "out/$name" | cut -d' ' -f1)" --argjson size "$(stat -c %s "out/$name")" \
             --arg changelog "$changelog" \
-            '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size, changelog: $changelog}' > update.json
-          cat update.json
+            '{versionCode: $code, versionName: $name, url: $url, sha256: $sha, size: $size, changelog: $changelog}' > out/update.json
+          cat out/update.json
           subject=$(git log -1 --pretty=format:'%s')
           {
             echo "build=$OMB_VERSION_CODE"
@@ -241,26 +272,18 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.plan.outputs.publish == 'true'
+        if: needs.plan.outputs.publish == 'true'
         with:
-          name: band-apps
-          path: rpk-out/*.rpk
+          name: nightly
+          path: out/
           if-no-files-found: error
+          compression-level: 0 # APKs and band apps are already compressed
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.plan.outputs.publish == 'true'
-        with:
-          name: ${{ steps.apk.outputs.name }}
-          path: |
-            ${{ steps.apk.outputs.name }}
-            update.json
-          if-no-files-found: error
-
-      - name: Upload test reports
+      - name: Upload lint and test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-reports
+          name: reports
           path: |
             protocol/build/reports/
             app/build/reports/
@@ -269,17 +292,17 @@ jobs:
   # and update.json last (so the updater never points at a missing APK), then older files go.
   publish:
     name: Publish nightly
-    needs: build
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    needs: [plan, build]
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: nightly
           path: out
-          merge-multiple: true
 
       - name: Publish nightly pre-release
         env:

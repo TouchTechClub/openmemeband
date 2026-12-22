@@ -31,32 +31,47 @@ runs:
           echo "::error::The RPK signing key or certificate is missing"
           exit 1
         fi
-        mkdir -p rpk-out
+        mkdir -p rpk-out app/build/generated/bandapps/bandapps
+        build() {
+          cd "$1"
+          npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
+          if [ -n "$RPK_KEY" ]; then
+            mkdir -p sign/release
+            printf '%s\n' "$RPK_KEY" > sign/release/private.pem
+            printf '%s\n' "$RPK_CERT" > sign/release/certificate.pem
+            npx aiot release
+            rm -rf sign
+          else
+            npx aiot build
+          fi
+          app=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./src/manifest.json').versionName")
+          rpk="$(ls dist/*.rpk | head -n 1)"
+          cp "$rpk" "$GITHUB_WORKSPACE/rpk-out/${app}-${version}-${SHA::7}.rpk"
+          # Navigate and QR codes ship inside the APK too (the app offers to install them); generated, never committed.
+          if [ "$app" = "omb-nav" ] || [ "$app" = "omb-qr" ]; then
+            cp "$rpk" "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps/$app.rpk"
+          fi
+        }
+        # All at once, each with its own log.
+        declare -A pids
         for dir in bandapp/*/; do
           [ -f "$dir/package.json" ] || continue
-          (
-            cd "$dir"
-            npm ci --ignore-scripts
-            if [ -n "$RPK_KEY" ]; then
-              mkdir -p sign/release
-              printf '%s\n' "$RPK_KEY" > sign/release/private.pem
-              printf '%s\n' "$RPK_CERT" > sign/release/certificate.pem
-              npx aiot release
-              rm -rf sign
-            else
-              npx aiot build
-            fi
-            app=$(node -p "require('./package.json').name")
-            version=$(node -p "require('./src/manifest.json').versionName")
-            rpk="$(ls dist/*.rpk | head -n 1)"
-            cp "$rpk" "$GITHUB_WORKSPACE/rpk-out/${app}-${version}-${SHA::7}.rpk"
-            # Navigate and QR codes ship inside the APK too (the app offers to install them); generated, never committed.
-            if [ "$app" = "omb-nav" ] || [ "$app" = "omb-qr" ]; then
-              mkdir -p "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps"
-              cp "$rpk" "$GITHUB_WORKSPACE/app/build/generated/bandapps/bandapps/$app.rpk"
-            fi
-          )
+          name=$(basename "$dir")
+          (build "$dir") > "$RUNNER_TEMP/bandapp-$name.log" 2>&1 &
+          pids[$name]=$!
         done
+        failed=""
+        for name in "${!pids[@]}"; do
+          wait "${pids[$name]}" || failed="$failed $name"
+          echo "::group::$name"
+          cat "$RUNNER_TEMP/bandapp-$name.log"
+          echo "::endgroup::"
+        done
+        if [ -n "$failed" ]; then
+          echo "::error::These band apps failed to build:$failed"
+          exit 1
+        fi
         ls rpk-out
         test -f app/build/generated/bandapps/bandapps/omb-nav.rpk
         test -f app/build/generated/bandapps/bandapps/omb-qr.rpk
