@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">ลดลง</string>
+    <string name="lists_more">เพิ่มขึ้น</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">SOS ฉุกเฉิน</string>
+    <string name="sos_row_sub">รายชื่อที่สายรัดข้อมือจะโทรหาเมื่อคุณต้องการความช่วยเหลือ</string>
+    <string name="sos_capacity">%1$d จาก %2$d</string>
+    <string name="sos_switch">SOS ฉุกเฉิน</string>
+    <string name="sos_switch_sub">กดปุ่มบนสายรัดข้อมือ 3 ครั้งเพื่อโทรหารายชื่อฉุกเฉิน สายรัดข้อมือต้องเชื่อมต่อกับโทรศัพท์นี้อยู่</string>
+    <string name="sos_contacts">รายชื่อฉุกเฉิน</string>
+    <string name="sos_no_contacts">ยังไม่มีรายชื่อฉุกเฉิน เพิ่มได้สูงสุด 3 คนที่ต้องการให้สายรัดข้อมือโทรหา</string>
+    <string name="sos_first">โทรหาก่อน · %s</string>
+    <string name="sos_remove">ลบ</string>
+    <string name="sos_remove_q">ลบ %s ออกจากรายชื่อฉุกเฉินไหม?</string>
+    <string name="sos_pick">จากรายชื่อ</string>
+    <string name="sos_type">พิมพ์เบอร์โทร</string>
+    <string name="sos_type_title">เพิ่มรายชื่อ</string>
+    <string name="sos_name">ชื่อ</string>
+    <string name="sos_number">เบอร์โทรศัพท์</string>
+    <string name="sos_add">เพิ่ม</string>
+    <string name="sos_order_note">สายรัดข้อมือจะโทรตามลำดับนี้ การเปลี่ยนแปลงจะบันทึกไปยังสายรัดข้อมือทันที</string>
+    <string name="sos_on_band">การตั้งค่าอื่นบนสายรัดข้อมือ</string>
+    <string name="sos_fall">ตรวจจับการล้ม</string>
+    <string name="sos_text_location">ส่งข้อความตำแหน่งของฉัน</string>
+    <string name="sos_text_location_on">เปิดอยู่ แต่ OpenMemeBand ไม่ได้ส่งข้อความ</string>
+    <string name="sos_services">โทรแจ้งเหตุฉุกเฉิน</string>
+    <string name="sos_value_on">เปิด</string>
+    <string name="sos_value_off">ปิด</string>
+    <string name="sos_on_band_note">แสดงตามที่สายรัดข้อมือรายงาน OpenMemeBand จะไม่เปลี่ยนแปลงค่าเหล่านี้</string>
+    <string name="sos_on_saved">เปิด SOS ฉุกเฉินแล้ว</string>
+    <string name="sos_off_saved">ปิด SOS ฉุกเฉินแล้ว</string>
+    <string name="sos_contact_saved">บันทึกรายชื่อฉุกเฉินไปยังสายรัดข้อมือแล้ว</string>
+    <string name="sos_contact_removed">ลบรายชื่อแล้ว</string>
+    <string name="sos_no_number">รายชื่อนี้ไม่มีเบอร์โทรศัพท์</string>
+    <string name="sos_already">เบอร์นี้อยู่ในรายชื่อฉุกเฉินแล้ว</string>
+    <string name="sos_full">สายรัดข้อมือเพิ่มรายชื่อฉุกเฉินได้สูงสุด %d รายชื่อ</string>
+    <string name="sos_add_first">เพิ่มรายชื่อฉุกเฉินก่อน</string>
+    <string name="sos_refused">สายรัดข้อมือไม่รับการเปลี่ยนแปลง (รหัส %d)</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">ติดตามรอบเดือน</string>
+    <string name="cycle_row_off">ปิด</string>
+    <string name="cycle_row_on">เปิด · ส่งไปยังแอปรอบเดือนบนสายรัดข้อมือ</string>
+    <string name="cycle_switch">ติดตามรอบเดือน</string>
+    <string name="cycle_switch_sub">บันทึกรอบเดือนที่นี่และดูบนสายรัดข้อมือ</string>
+    <string name="cycle_off_note">ปิดอยู่โดยค่าเริ่มต้น เมื่อเปิดใช้ สิ่งที่คุณบันทึกจะอยู่บนโทรศัพท์นี้และส่งไปยังสายรัดข้อมือเท่านั้น ไม่มีการส่งข้อมูลขณะปิดอยู่</string>
+    <string name="cycle_today">วันนี้</string>
+    <string name="cycle_nothing">ยังไม่ได้บันทึก</string>
+    <string name="cycle_nothing_sub">บันทึกวันที่ประจำเดือนเริ่มมา</string>
+    <string name="cycle_today_period">มีประจำเดือน · วันที่ %d</string>
+    <string name="cycle_today_ovulation">วันตกไข่ (ประมาณการ)</string>
+    <string name="cycle_today_fertile">ช่วงเจริญพันธุ์ (ประมาณการ)</string>
+    <string name="cycle_today_day">วันที่ %d ของรอบเดือน</string>
+    <plurals name="cycle_next_in">
+        <item quantity="other">รอบเดือนถัดไปในอีก %1$d วัน · %2$s</item>
+    </plurals>
+    <string name="cycle_started">เริ่มมีประจำเดือน</string>
+    <string name="cycle_ended">ประจำเดือนหมดแล้ว</string>
+    <string name="cycle_estimates">การคาดการณ์</string>
+    <string name="cycle_next_period">รอบเดือนถัดไป</string>
+    <string name="cycle_fertile">ช่วงเจริญพันธุ์</string>
+    <string name="cycle_ovulation">วันตกไข่</string>
+    <string name="cycle_lengths">รอบเดือนและระยะมีประจำเดือน</string>
+    <string name="cycle_lengths_value">รอบ %1$d วัน · มีประจำเดือน %2$d วัน</string>
+    <string name="cycle_estimate_note">ประมาณการจากการตั้งค่าของคุณ และจากรอบเดือนล่าสุดเมื่อบันทึกเพียงพอ การคาดการณ์อาจคลาดเคลื่อนและไม่สามารถใช้คุมกำเนิดได้</string>
+    <string name="cycle_history">ประวัติ</string>
+    <string name="cycle_ongoing">กำลังมี · วันที่ %d</string>
+    <plurals name="cycle_days">
+        <item quantity="other">%d วัน</item>
+    </plurals>
+    <string name="cycle_delete">ลบ</string>
+    <string name="cycle_delete_q">ลบรายการประจำเดือนนี้ไหม?</string>
+    <string name="cycle_period_deleted">ลบรายการประจำเดือนแล้ว</string>
+    <string name="cycle_overlaps">วันที่นี้ซ้อนทับกับช่วงประจำเดือนที่คุณบันทึกไว้แล้ว</string>
+    <string name="cycle_settings">การตั้งค่า</string>
+    <string name="cycle_period_length">ระยะเวลามีประจำเดือน</string>
+    <string name="cycle_cycle_length">ความยาวรอบเดือน</string>
+    <string name="cycle_predictions">การคาดการณ์</string>
+    <string name="cycle_predictions_sub">แสดงรอบเดือนถัดไป ช่วงเจริญพันธุ์ และวันตกไข่</string>
+    <string name="cycle_band_reminders">การแจ้งเตือนบนสายรัดข้อมือ</string>
+    <string name="cycle_band_reminders_sub">3 วันก่อนรอบเดือน และ 1 วันก่อนวันตกไข่และช่วงเจริญพันธุ์</string>
+    <string name="cycle_band_later">จะส่งไปยังสายรัดข้อมือเมื่อเชื่อมต่อ</string>
+    <string name="cycle_band_reading">กำลังอ่านประวัติจากสายรัดข้อมือ…</string>
+    <string name="cycle_band_took">สายรัดข้อมือมีข้อมูลที่ใหม่กว่า นำเข้ามาที่นี่แล้ว</string>
+    <string name="cycle_band_sent">ส่งไปยังสายรัดข้อมือแล้ว</string>
+    <string name="cycle_privacy_note">เก็บไว้ในพื้นที่ส่วนตัวของแอปนี้ และในไฟล์สำรองที่คุณสร้างจากการตั้งค่า ไม่ถูกเก็บในไฟล์บันทึกและไม่ถูกอัปโหลด การปิดติดตามจะหยุดส่งข้อมูล ส่วนข้อมูลที่อยู่บนสายรัดข้อมือแล้วจะยังคงอยู่จนกว่าคุณจะแก้ไขบนสายรัดข้อมือ</string>
+    <string name="cycle_clear">ลบข้อมูลรอบเดือนทั้งหมด</string>
+    <string name="cycle_clear_q">ลบรายการประจำเดือนและการตั้งค่าทั้งหมดออกจากโทรศัพท์นี้ แล้วปิดการติดตามไหม?</string>
+    <string name="cycle_cleared">ลบข้อมูลรอบเดือนแล้ว</string>
+</resources>

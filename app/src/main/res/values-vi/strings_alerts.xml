@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Thông báo &amp; cuộc gọi</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Gửi thông báo sang vòng đeo</string>
+    <string name="alerts_access_ok">Đã cho phép quyền truy cập thông báo</string>
+    <string name="alerts_access_missing">Cần quyền truy cập thông báo · chạm để bật</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="other">%1$d ứng dụng</item>
+    </plurals>
+    <string name="alerts_no_apps">Chưa chọn ứng dụng nào</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">Khi nào rung báo</string>
+    <string name="alerts_screen_off">Chỉ khi màn hình tắt</string>
+    <string name="alerts_screen_off_sub">Bỏ qua khi bạn đang dùng điện thoại</string>
+    <string name="alerts_clear_phone">Xóa trên điện thoại luôn</string>
+    <string name="alerts_clear_phone_sub">Bỏ qua trên vòng đeo sẽ xóa luôn ở đây</string>
+    <string name="alerts_quiet">Giờ yên tĩnh</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · ứng dụng ưu tiên vẫn báo</string>
+    <string name="alerts_quiet_off_sub">Ứng dụng ưu tiên vẫn báo</string>
+    <string name="alerts_follow_dnd">Theo chế độ Không làm phiền</string>
+    <string name="alerts_follow_dnd_sub">Ứng dụng ưu tiên vẫn báo</string>
+    <string name="alerts_light_up">Sáng màn hình khi có thông báo</string>
+    <string name="alerts_light_up_sub">Màn hình vòng đeo bật sáng khi có thông báo đến</string>
+    <string name="alerts_from">Từ</string>
+    <string name="alerts_until">Đến</string>
+    <string name="alerts_app_rules">Quy tắc ứng dụng</string>
+    <string name="alerts_calls">Cuộc gọi</string>
+    <string name="alerts_calls_on">Hiển thị cuộc gọi đến</string>
+    <string name="alerts_calls_on_sub">Hiện người gọi trên vòng đeo, kèm từ chối và tắt tiếng</string>
+    <string name="alerts_calls_no_log">Nếu không có quyền nhật ký cuộc gọi, vòng đeo sẽ hiện “?” thay vì tên người gọi.</string>
+    <string name="alerts_calls_skip_in_use">Bỏ qua cuộc gọi khi đang dùng điện thoại</string>
+    <string name="alerts_calls_skip_in_use_sub">Vẫn báo khi màn hình tắt hoặc bị khóa</string>
+    <string name="alerts_answer">Nghe máy từ vòng đeo</string>
+    <string name="alerts_answer_sub">Dùng tai nghe nếu đang kết nối</string>
+    <string name="alerts_quick_replies">Trả lời nhanh bằng SMS</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="other">%1$d mẫu trả lời</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · “Nghe máy” ở đầu danh sách</string>
+    <string name="alerts_replies_not_read">Đọc từ vòng đeo sau khi kết nối</string>
+    <string name="alerts_replies_unsupported">Vòng đeo này không hỗ trợ</string>
+    <string name="alerts_phone">Điện thoại</string>
+    <string name="alerts_find_phone">Tìm điện thoại</string>
+    <string name="alerts_find_phone_sub">Đổ chuông ngay cả khi im lặng</string>
+    <string name="alerts_find_phone_hint">Cho phép thông báo để hiện nút “Đã thấy” khi điện thoại đang đổ chuông.</string>
+    <string name="alerts_mute">Tắt chuông điện thoại từ vòng đeo</string>
+    <string name="alerts_mute_dnd_ok">Đã cho phép quyền Không làm phiền</string>
+    <string name="alerts_mute_dnd_missing">Không có quyền Không làm phiền, tắt tiếng sẽ chuyển sang rung</string>
+    <string name="alerts_mute_hint">Cho phép quyền Không làm phiền để tắt chuông hoàn toàn.</string>
+    <string name="alerts_calendar_contacts">Lịch &amp; danh bạ</string>
+    <string name="alerts_calendar">Lịch trên vòng đeo</string>
+    <string name="alerts_calendar_sub">Hai tuần tới, kèm nhắc nhở</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="other">%1$d sự kiện trong hai tuần tới</item>
+    </plurals>
+    <string name="alerts_favourites">Liên hệ yêu thích</string>
+    <string name="alerts_favourites_off">Tắt</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="other">Đã gửi %1$d liên hệ gắn sao</item>
+    </plurals>
+    <string name="alerts_favourites_none">Không có liên hệ gắn sao nào có số điện thoại</string>
+    <string name="alerts_allow">Cho phép</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">Chọn ứng dụng</string>
+    <string name="alerts_picker_chosen">Đã chọn %1$d</string>
+    <string name="alerts_picker_done">Xong</string>
+    <string name="alerts_picker_close">Đóng</string>
+    <string name="alerts_picker_search">Tìm ứng dụng</string>
+    <string name="alerts_picker_selected">Đã chọn</string>
+    <string name="alerts_picker_recent">Vừa thông báo gần đây</string>
+    <string name="alerts_picker_all">Tất cả ứng dụng</string>
+    <string name="alerts_picker_none">Không có ứng dụng nào khớp.</string>
+    <string name="alerts_picker_rules">Quy tắc cho %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">Quy tắc cho %1$s</string>
+    <string name="alerts_rules_in_short">Tóm tắt</string>
+    <string name="alerts_rules_none">Không có quy tắc: mọi thông báo từ ứng dụng này đều gửi sang vòng đeo</string>
+    <string name="alerts_rules_only">Chỉ gửi nếu có chứa</string>
+    <string name="alerts_rules_never">Không gửi nếu có chứa</string>
+    <string name="alerts_rules_add_word">Thêm từ, phân tách bằng dấu phẩy</string>
+    <string name="alerts_rules_remove_word">Xóa %1$s</string>
+    <string name="alerts_rules_priority">Ưu tiên</string>
+    <string name="alerts_rules_priority_sub">Vượt qua giờ yên tĩnh, Không làm phiền và chế độ bỏ qua khi màn hình bật</string>
+    <string name="alerts_rules_title_only">Chỉ hiện tiêu đề</string>
+    <string name="alerts_rules_title_only_sub">Hiện người gửi, ẩn nội dung tin nhắn</string>
+    <string name="alerts_rules_cooldown">Rung tối đa một lần mỗi</string>
+    <string name="alerts_rules_repeat">Rung lại khi chưa đọc</string>
+    <string name="alerts_rules_every">Mỗi</string>
+    <string name="alerts_rules_up_to">Tối đa</string>
+    <string name="alerts_rules_minutes">%1$d phút</string>
+    <string name="alerts_rules_seconds">%1$d giây</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="other">%1$d lần</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Giảm</string>
+    <string name="alerts_rules_increase">Tăng</string>
+    <string name="alerts_rules_clear">Xóa mọi quy tắc</string>
+    <string name="alerts_rules_s_repeat">lặp %1$d× mỗi %2$d phút</string>
+    <string name="alerts_rules_s_only">chỉ khi có %1$d từ</string>
+    <string name="alerts_rules_s_never">chặn khi có %1$d từ</string>
+    <string name="alerts_rules_s_cooldown">tối đa mỗi %1$s</string>
+    <string name="alerts_rules_s_title_only">chỉ tiêu đề</string>
+    <string name="alerts_rules_s_priority">ưu tiên</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Chọn một mẫu trên vòng đeo khi có cuộc gọi: người gọi sẽ nhận được tin nhắn SMS và cuộc gọi kết thúc.</string>
+    <string name="alerts_qr_reply_n">Mẫu trả lời %1$d</string>
+    <string name="alerts_qr_save">Lưu vào vòng đeo</string>
+    <string name="alerts_qr_answer_row">Nghe cuộc gọi thay vì nhắn tin. Tắt trong mục Nghe máy từ vòng đeo.</string>
+    <string name="alerts_qr_sms_needed">Cho phép gửi SMS để dùng tính năng trả lời nhanh trên vòng đeo.</string>
+    <string name="alerts_qr_connect_sub">Các mẫu trả lời được lưu trên vòng đeo</string>
+    <string name="alerts_qr_reading_sub">Thường chỉ mất một giây</string>
+    <string name="alerts_qr_unsupported_sub">Vòng đeo của bạn không hỗ trợ trả lời nhanh</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Gửi liên hệ gắn sao</string>
+    <string name="alerts_fav_switch_sub">Tối đa 10 người thành liên hệ yêu thích trên vòng đeo</string>
+    <string name="alerts_fav_open_contacts">Mở Danh bạ</string>
+    <string name="alerts_fav_star_hint">Gắn sao một liên hệ trong ứng dụng Danh bạ và vòng đeo sẽ tự cập nhật.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Mở cài đặt</string>
+    <string name="alerts_perms_calls_title">Cuộc gọi trên vòng đeo</string>
+    <string name="alerts_perms_calls_body">Cần quyền Điện thoại để biết ai đang gọi. Danh bạ để hiện tên, SMS để gửi trả lời nhanh. Android sẽ hỏi lần lượt từng quyền.</string>
+    <string name="alerts_perms_replies_title">Trả lời ngay từ cổ tay</string>
+    <string name="alerts_perms_replies_body">Quyền SMS dùng để gửi mẫu trả lời bạn chọn trên vòng đeo. Quyền Điện thoại để lấy số người gọi cần trả lời.</string>
+    <string name="alerts_perm_app_info">Thông tin ứng dụng</string>
+    <string name="alerts_perm_na_eyebrow">Cần cho thông báo</string>
+    <string name="alerts_perm_na_title">Cho phép quyền truy cập thông báo</string>
+    <string name="alerts_perm_na_body">Cho phép ứng dụng đọc thông báo từ các ứng dụng bạn chọn và chuyển sang vòng đeo.</string>
+    <string name="alerts_perm_na_why1">Chỉ gửi từ các ứng dụng bạn chọn</string>
+    <string name="alerts_perm_na_why2">Cũng đọc chỉ đường từ Google Maps</string>
+    <string name="alerts_perm_na_privacy">Nội dung tin nhắn không bao giờ ghi vào nhật ký</string>
+    <string name="alerts_perm_na_restricted">Nút gạt bị mờ? Mở Thông tin ứng dụng, chạm ⋮ và chọn Cho phép cài đặt bị hạn chế.</string>
+    <string name="alerts_perm_pn_eyebrow">Cần cho Tìm điện thoại</string>
+    <string name="alerts_perm_pn_title">Cho phép thông báo</string>
+    <string name="alerts_perm_pn_body">Hiển thị nút Đã thấy khi vòng đeo làm điện thoại đổ chuông, cùng trạng thái kết nối.</string>
+    <string name="alerts_perm_pn_why1">Tắt chuông chỉ với một chạm</string>
+    <string name="alerts_perm_pn_why2">Trạng thái kết nối tùy chọn</string>
+    <string name="alerts_perm_pn_privacy">Bạn có thể ẩn thông báo kết nối</string>
+    <string name="alerts_perm_calls_eyebrow">Cần cho cuộc gọi</string>
+    <string name="alerts_perm_calls_privacy">Lịch sử cuộc gọi chỉ lưu trên điện thoại</string>
+    <string name="alerts_perm_sms_eyebrow">Cần cho trả lời nhanh</string>
+    <string name="alerts_perm_contacts_eyebrow">Cho liên hệ yêu thích</string>
+    <string name="alerts_perm_contacts_title">Cho phép Danh bạ</string>
+    <string name="alerts_perm_contacts_body">Các liên hệ gắn sao có số điện thoại sẽ trở thành mục yêu thích trên vòng đeo.</string>
+    <string name="alerts_perm_contacts_why1">Tối đa 10 liên hệ yêu thích</string>
+    <string name="alerts_perm_contacts_why2">Tự cập nhật khi bạn gắn sao</string>
+    <string name="alerts_perm_contacts_privacy">Chỉ gửi các liên hệ được gắn sao</string>
+    <string name="alerts_perm_cal_eyebrow">Cho lịch trên vòng đeo</string>
+    <string name="alerts_perm_cal_title">Cho phép Lịch</string>
+    <string name="alerts_perm_cal_body">Các sự kiện trong hai tuần tới cùng lời nhắc sẽ được gửi sang vòng đeo.</string>
+    <string name="alerts_perm_cal_why1">Nhắc nhở sự kiện ngay trên cổ tay</string>
+    <string name="alerts_perm_cal_why2">Tự động cập nhật</string>
+    <string name="alerts_perm_cal_privacy">Không tải dữ liệu lên đâu cả</string>
+    <string name="alerts_perm_dnd_eyebrow">Để tắt tiếng từ vòng đeo</string>
+    <string name="alerts_perm_dnd_title">Cho phép quyền Không làm phiền</string>
+    <string name="alerts_perm_dnd_body">Giúp nút tắt tiếng trên vòng đeo thực sự tắt chuông điện thoại. Nếu không có, điện thoại chỉ chuyển sang rung.</string>
+    <string name="alerts_perm_dnd_why1">Im lặng hoàn toàn, không rung</string>
+    <string name="alerts_perm_dnd_why2">Hoạt động cùng giờ yên tĩnh</string>
+    <string name="alerts_perm_dnd_privacy">Không thay đổi quy tắc Không làm phiền của bạn</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Kết nối để thay đổi mục này</string>
+    <string name="alerts_state_connect_sub">Cài đặt này lưu trên vòng đeo</string>
+    <string name="alerts_state_reading">Đang đọc từ vòng đeo…</string>
+    <string name="alerts_state_reading_sub">Thường chỉ mất một giây</string>
+    <string name="alerts_state_not_offered">Vòng đeo này không hỗ trợ</string>
+    <string name="alerts_state_no_answer">Vòng đeo không phản hồi</string>
+    <string name="alerts_state_no_answer_sub">Đang bận hoặc ngoài phạm vi</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">Quy tắc theo ứng dụng</string>
+    <string name="alerts_rules_row_default">%1$s · tất cả dùng mặc định</string>
+    <string name="alerts_rules_row_custom">%1$s · %2$d tùy chỉnh</string>
+    <string name="alerts_rules_list_custom">Quy tắc tùy chỉnh</string>
+    <string name="alerts_rules_list_default">Đang dùng mặc định</string>
+    <string name="alerts_rules_list_empty">Hãy chọn ứng dụng trước để đặt quy tắc riêng.</string>
+    <string name="alerts_rules_list_search">Tìm ứng dụng đã cho phép</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <string name="alerts_answer_call_reply">Nghe máy</string>
+    <string name="alerts_calendar_no_title">(không có tiêu đề)</string>
+    <string name="alerts_toast_replies_saved">Đã lưu mẫu trả lời nhanh vào vòng đeo.</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">สำรวจหน้าปัด</string>
+    <string name="store_row_sub">หน้าปัดฟรีจากผู้ใช้คนอื่น แตะครั้งเดียวเพื่อติดตั้ง</string>
+    <string name="store_row_off">แตะเพื่อเปิดใช้งานและเริ่มเลือกดู</string>
+    <string name="store_open_with_label">ติดตั้งบนสายรัดข้อมือ</string>
+
+    <string name="store_optin_eyebrow">สำรวจหน้าปัด</string>
+    <string name="store_optin_title">เลือกดูหน้าปัดที่ผู้อื่นสร้างไว้</string>
+    <string name="store_optin_body">การเปิดใช้ตัวเลือกนี้จะเปิดเว็บไซต์ร้านค้า store.omb.touchtech.club ภายในแอป</string>
+    <string name="store_optin_reason_previews">ดูตัวอย่างทุกหน้าปัดและโทนสีก่อนติดตั้ง</string>
+    <string name="store_optin_reason_install">ติดตั้งได้ด้วยการแตะครั้งเดียว ตรวจสอบไฟล์ทุกครั้งก่อนส่งไปยังสายรัดข้อมือ</string>
+    <string name="store_optin_reason_update">พบเวอร์ชันใหม่ของหน้าปัดที่คุณติดตั้งไว้ได้ทันที</string>
+    <string name="store_optin_privacy">ร้านค้าจะเห็นหน้าปัดนาฬิกาที่อยู่บนสายรัดข้อมือและรหัสสุ่มของโทรศัพท์นี้ เพื่อใช้นับยอดติดตั้งและถูกใจ ไม่มีการส่งบัญชี ชื่อ หรือข้อมูลสุขภาพ ปิดได้ทุกเมื่อในการตั้งค่า</string>
+    <string name="store_optin_allow">เปิดใช้งาน</string>
+    <string name="store_optin_later">ไว้ทีหลัง</string>
+
+    <string name="store_loading">กำลังเปิดร้านค้า…</string>
+    <string name="store_failed_title">ไม่สามารถเข้าถึงร้านค้าได้</string>
+    <string name="store_failed_sub">ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="store_retry">ลองอีกครั้ง</string>
+    <string name="store_install_invalid">ไม่สามารถติดตั้งหน้าปัดนี้ได้</string>
+    <string name="store_not_connected">เชื่อมต่อสายรัดข้อมือเพื่อติดตั้งหน้าปัด</string>
+    <string name="store_no_build">ยังไม่มีหน้าปัดจากร้านค้าสำหรับอุปกรณ์นี้</string>
+    <string name="store_wrong_build">หน้าปัดนี้ไม่ได้ทำมาสำหรับ %1$s ของคุณ</string>
+    <string name="store_old_version_kept">เวอร์ชันเก่ายังอยู่บนสายรัดข้อมือ ลบออกได้ในหน้าปัดและแอปหากไม่ต้องการใช้แล้ว</string>
+    <string name="store_busy">สายรัดข้อมือกำลังรับส่งไฟล์อื่นอยู่ ลองอีกครั้งเมื่อเสร็จแล้ว</string>
+
+    <string name="store_settings_section">หน้าปัด</string>
+    <string name="store_settings_title">สำรวจหน้าปัด</string>
+    <string name="store_settings_sub">เลือกดูและติดตั้งหน้าปัดจากร้านค้า OpenMemeBand</string>
+</resources>

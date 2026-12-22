@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">ทดสอบแล้ว</string>
+    <string name="device_tier_community">ทดสอบโดยชุมชน</string>
+    <string name="device_tier_unknown">ยังไม่ผ่านการทดสอบ</string>
+    <string name="device_note_community_title">ทดสอบโดยชุมชน</string>
+    <string name="device_note_community_body">ทีมงานยังไม่ได้ตรวจสอบ บางฟีเจอร์อาจขาดหายไป หากเปิด Issue บน GitHub พร้อมแนบบันทึกจาก การตั้งค่า → การวินิจฉัยและนักพัฒนา → แชร์บันทึก จะช่วยได้มาก</string>
+    <string name="device_note_unknown_title">ยังไม่ได้ทดสอบกับอุปกรณ์นี้</string>
+    <string name="device_note_unknown_body">คุณยังสามารถตั้งค่าได้ แต่บางฟีเจอร์อาจขาดหายไป หากเปิด Issue บน GitHub พร้อมแนบบันทึกจาก การตั้งค่า → การวินิจฉัยและนักพัฒนา → แชร์บันทึก จะช่วยได้มาก</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">ยังไม่รองรับ</string>
+    <string name="device_unsupported">ไม่รองรับ</string>
+    <string name="device_unsupported_ble_short">เชื่อมต่อผ่าน Bluetooth LE เท่านั้น</string>
+    <string name="device_unsupported_wear_os_short">นาฬิกา Wear OS ใช้ระบบที่ต่างออกไป</string>
+    <string name="device_unsupported_local_pairing_short">จับคู่โดยไม่ใช้บัญชี Xiaomi</string>
+    <string name="setup_unsupported_device_title">ไม่สามารถใช้อุปกรณ์นี้ได้</string>
+    <string name="setup_unsupported_ble_title">รองรับเฉพาะ Bluetooth LE</string>
+    <string name="setup_unsupported_ble_body">อุปกรณ์นี้เชื่อมต่อผ่าน Bluetooth LE เท่านั้น ส่วน OpenMemeBand เชื่อมต่อผ่าน Bluetooth แบบคลาสสิก จึงยังไม่สามารถใช้งานได้ในตอนนี้</string>
+    <string name="setup_unsupported_wear_os_title">นาฬิกา Wear OS</string>
+    <string name="setup_unsupported_wear_os_body">นาฬิกา Wear OS จับคู่และเชื่อมต่อด้วยวิธีที่ต่างออกไป จึงไม่สามารถใช้ร่วมกับ OpenMemeBand ได้</string>
+    <string name="setup_unsupported_local_pairing_title">จับคู่โดยไม่ใช้บัญชี Xiaomi</string>
+    <string name="setup_unsupported_local_pairing_body">นาฬิกาเรือนนี้จับคู่กับโทรศัพท์โดยตรงด้วยรหัสโดยไม่ใช้บัญชี Xiaomi ซึ่ง OpenMemeBand ยังไม่รองรับการจับคู่แบบนี้ จึงยังไม่สามารถใช้งานได้ในตอนนี้</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">สายรัดข้อมือนี้ตอบกลับด้วยโปรโตคอลการเชื่อมต่อเวอร์ชัน %1$d แต่ OpenMemeBand ต้องใช้เวอร์ชัน 2 ขึ้นไป จึงยังไม่สามารถใช้อุปกรณ์นี้ได้</string>
+    <string name="band_err_unsupported_no_version">สายรัดข้อมือนี้ไม่ได้แจ้งว่าใช้โปรโตคอลการเชื่อมต่อเวอร์ชันใด OpenMemeBand ต้องใช้เวอร์ชัน 2 ขึ้นไป จึงยังไม่สามารถใช้อุปกรณ์นี้ได้</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">ไม่รองรับแอปบนสายรัดข้อมือสำหรับอุปกรณ์นี้</string>
+    <string name="band_apps_unavailable_body">การติดตั้งแอปบนสายรัดข้อมือไม่รองรับหรือมักล้มเหลวบนอุปกรณ์นี้ แอปจึงไม่แสดงตัวเลือกนี้ที่นี่</string>
+</resources>

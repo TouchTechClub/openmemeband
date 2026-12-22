@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">Đang đồng bộ…</string>
+    <string name="workouts_synced_now">Vừa đồng bộ xong</string>
+    <string name="workouts_synced_min">Đã đồng bộ %1$d phút trước</string>
+    <string name="workouts_synced_hours">Đã đồng bộ %1$d giờ trước</string>
+    <string name="workouts_synced_on">Đã đồng bộ %1$s</string>
+    <string name="workouts_filter_all">Tất cả loại</string>
+    <string name="workouts_filter_title">Loại bài tập</string>
+    <string name="workouts_cat_outdoor">Ngoài trời</string>
+    <string name="workouts_cat_indoor">Cardio trong nhà</string>
+    <string name="workouts_cat_strength">Sức mạnh</string>
+    <string name="workouts_cat_ball">Thể thao dùng bóng</string>
+    <string name="workouts_cat_water">Dưới nước</string>
+    <string name="workouts_cat_mind_body">Khiêu vũ &amp; thân tâm</string>
+    <string name="workouts_cat_winter">Mùa đông</string>
+    <string name="workouts_cat_other">Khác</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">TRỰC TIẾP</string>
+    <string name="workouts_live_on_band">%1$s trên vòng đeo</string>
+    <string name="workouts_live_workout">Tập luyện</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">vị trí đã gửi</string>
+    <string name="workouts_live_waiting">Đang chờ tín hiệu GPS</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">thời gian</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mi</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">bpm TB</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mi</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">TB %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mi</string>
+    <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">Hôm nay</string>
+    <string name="workouts_yesterday">Hôm qua</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">tối đa %1$d</string>
+    <string name="workouts_route_phone">Lộ trình ghi bằng điện thoại này</string>
+    <string name="workouts_route_band">Lộ trình ghi bằng vòng đeo</string>
+    <string name="workouts_details">Xem chi tiết</string>
+    <string name="workouts_expand">Hiện buổi tập này</string>
+    <string name="workouts_collapse">Ẩn chi tiết</string>
+    <string name="workouts_share_as">Chia sẻ dạng %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">Thời gian</string>
+    <string name="workouts_calories">Calo</string>
+    <string name="workouts_avg_pace">Nhịp độ TB</string>
+    <string name="workouts_avg_hr">Nhịp tim TB</string>
+    <string name="workouts_gps_phone">GPS từ điện thoại này</string>
+    <string name="workouts_gps_band">GPS từ vòng đeo</string>
+    <string name="workouts_hr_avg_max">TB %1$d · tối đa %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">Theo %% nhịp tim tối đa (%1$d bpm)</string>
+    <string name="workouts_zones_by_band">Theo cách tính của vòng đeo</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Nhẹ</string>
+    <string name="workouts_zone_intensive">Cường độ cao</string>
+    <string name="workouts_zone_aerobic">Hiếu khí</string>
+    <string name="workouts_zone_anaerobic">Kỵ khí</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Dễ</string>
+    <string name="workouts_zone_marathon">Marathon</string>
+    <string name="workouts_zone_threshold">Ngưỡng</string>
+    <string name="workouts_zone_interval">Biến tốc</string>
+    <string name="workouts_zone_1">Vùng 1</string>
+    <string name="workouts_zone_2">Vùng 2</string>
+    <string name="workouts_zone_3">Vùng 3</string>
+    <string name="workouts_zone_4">Vùng 4</string>
+    <string name="workouts_zone_5">Vùng 5</string>
+    <string name="workouts_zone_warm_up">Khởi động</string>
+    <string name="workouts_zone_aerobic_basic">Hiếu khí (cơ bản)</string>
+    <string name="workouts_zone_aerobic_advanced">Hiếu khí (nâng cao)</string>
+    <string name="workouts_zone_lactate">Ngưỡng lactate</string>
+    <string name="workouts_splits">Từng chặng</string>
+    <string name="workouts_fastest_km">Km nhanh nhất %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Dặm nhanh nhất %1$d · %2$s</string>
+    <string name="workouts_stride">Sải chân</string>
+    <string name="workouts_saved_hc">Đã lưu vào Health Connect</string>
+    <string name="workouts_not_found">Buổi tập này không còn được lưu trên điện thoại.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">Chỉ hoạt động trong lúc tập</string>
+    <string name="workouts_notif_sub">GPS tập luyện</string>
+    <string name="workouts_notif_open">Mở</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">Hiệu quả hiếu khí</string>
+    <string name="workouts_anaerobic">Hiệu quả kỵ khí</string>
+    <string name="workouts_recovery">Phục hồi</string>
+    <string name="workouts_vitality">Sinh lực</string>
+    <!-- A value and its level: "3.2 · Improving" -->
+    <string name="workouts_value_hours">%1$d giờ</string>
+    <plurals name="workouts_value_points">
+        <item quantity="other">+%1$d điểm</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">Không tác dụng</string>
+    <string name="workouts_te_minor">Nhẹ</string>
+    <string name="workouts_te_maintaining">Duy trì</string>
+    <string name="workouts_te_improving">Cải thiện</string>
+    <string name="workouts_te_highly_improving">Cải thiện mạnh</string>
+    <string name="workouts_te_overreaching">Quá tải</string>
+</resources>

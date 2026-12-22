@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">कम</string>
+    <string name="lists_more">अधिक</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">आपातकालीन SOS</string>
+    <string name="sos_row_sub">मदद की ज़रूरत होने पर बैंड किसे कॉल करे</string>
+    <string name="sos_capacity">%2$d में से %1$d</string>
+    <string name="sos_switch">आपातकालीन SOS</string>
+    <string name="sos_switch_sub">अपने आपातकालीन कॉन्टैक्ट्स को कॉल करने के लिए बैंड का बटन तीन बार दबाएं। बैंड का इस फ़ोन से कनेक्ट होना ज़रूरी है।</string>
+    <string name="sos_contacts">आपातकालीन कॉन्टैक्ट्स</string>
+    <string name="sos_no_contacts">अभी कोई आपातकालीन कॉन्टैक्ट नहीं है। बैंड जिन्हें कॉल करे, ऐसे अधिकतम तीन लोग जोड़ें।</string>
+    <string name="sos_first">सबसे पहले कॉल · %s</string>
+    <string name="sos_remove">हटाएं</string>
+    <string name="sos_remove_q">क्या %s को अपने आपातकालीन कॉन्टैक्ट्स से हटाएं?</string>
+    <string name="sos_pick">कॉन्टैक्ट्स से चुनें</string>
+    <string name="sos_type">नंबर लिखें</string>
+    <string name="sos_type_title">कॉन्टैक्ट जोड़ें</string>
+    <string name="sos_name">नाम</string>
+    <string name="sos_number">फ़ोन नंबर</string>
+    <string name="sos_add">जोड़ें</string>
+    <string name="sos_order_note">बैंड उन्हें इसी क्रम में कॉल करता है। बदलाव तुरंत बैंड पर सहेज दिए जाते हैं।</string>
+    <string name="sos_on_band">बैंड पर भी उपलब्ध</string>
+    <string name="sos_fall">गिरने की पहचान</string>
+    <string name="sos_text_location">मेरी लोकेशन मैसेज करें</string>
+    <string name="sos_text_location_on">चालू है, लेकिन OpenMemeBand मैसेज नहीं भेजता</string>
+    <string name="sos_services">आपातकालीन सेवाओं को कॉल करें</string>
+    <string name="sos_value_on">चालू</string>
+    <string name="sos_value_off">बंद</string>
+    <string name="sos_on_band_note">जैसा बैंड से मिला है, वैसा ही दिखाया गया है। OpenMemeBand इन्हें नहीं बदलता।</string>
+    <string name="sos_on_saved">आपातकालीन SOS चालू</string>
+    <string name="sos_off_saved">आपातकालीन SOS बंद</string>
+    <string name="sos_contact_saved">आपातकालीन कॉन्टैक्ट्स बैंड पर सहेजे गए</string>
+    <string name="sos_contact_removed">कॉन्टैक्ट हटाया गया</string>
+    <string name="sos_no_number">इस कॉन्टैक्ट में कोई फ़ोन नंबर नहीं है।</string>
+    <string name="sos_already">यह नंबर पहले से ही आपातकालीन कॉन्टैक्ट है।</string>
+    <string name="sos_full">बैंड में अधिकतम %d आपातकालीन कॉन्टैक्ट्स रखे जा सकते हैं।</string>
+    <string name="sos_add_first">पहले एक आपातकालीन कॉन्टैक्ट जोड़ें।</string>
+    <string name="sos_refused">बैंड ने बदलाव स्वीकार नहीं किया (कोड %d)।</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">पीरियड ट्रैकिंग</string>
+    <string name="cycle_row_off">बंद</string>
+    <string name="cycle_row_on">चालू · बैंड के Cycles ऐप पर भेजा गया</string>
+    <string name="cycle_switch">पीरियड ट्रैकिंग</string>
+    <string name="cycle_switch_sub">अपने पीरियड्स यहां लॉग करें और बैंड पर देखें</string>
+    <string name="cycle_off_note">यह डिफ़ॉल्ट रूप से बंद है। चालू होने पर, लॉग की गई जानकारी इसी फ़ोन पर रहती है और केवल आपके बैंड पर भेजी जाती है। बंद रहने पर कुछ नहीं भेजा जाता।</string>
+    <string name="cycle_today">आज</string>
+    <string name="cycle_nothing">अभी कुछ लॉग नहीं किया गया</string>
+    <string name="cycle_nothing_sub">अपना पीरियड शुरू होने का दिन लॉग करें।</string>
+    <string name="cycle_today_period">पीरियड · दिन %d</string>
+    <string name="cycle_today_ovulation">ओव्यूलेशन का दिन (अनुमान)</string>
+    <string name="cycle_today_fertile">फर्टाइल अवधि (अनुमान)</string>
+    <string name="cycle_today_day">आपके मासिक चक्र का दिन %d</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">%1$d दिन में अगला पीरियड · %2$s</item>
+        <item quantity="other">%1$d दिनों में अगला पीरियड · %2$s</item>
+    </plurals>
+    <string name="cycle_started">पीरियड शुरू हुआ</string>
+    <string name="cycle_ended">पीरियड खत्म हुआ</string>
+    <string name="cycle_estimates">अनुमान</string>
+    <string name="cycle_next_period">अगला पीरियड</string>
+    <string name="cycle_fertile">फर्टाइल अवधि</string>
+    <string name="cycle_ovulation">ओव्यूलेशन</string>
+    <string name="cycle_lengths">मासिक चक्र और पीरियड</string>
+    <string name="cycle_lengths_value">%1$d दिन का मासिक चक्र · %2$d दिन का पीरियड</string>
+    <string name="cycle_estimate_note">पहले आपकी सेटिंग्स के आधार पर, और पर्याप्त रिकॉर्ड होने पर आपके पिछले कुछ मासिक चक्रों के आधार पर अनुमान लगाया जाता है। अनुमान गलत हो सकते हैं और ये गर्भनिरोधक का तरीका नहीं हैं।</string>
+    <string name="cycle_history">इतिहास</string>
+    <string name="cycle_ongoing">जारी · दिन %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d दिन</item>
+        <item quantity="other">%d दिन</item>
+    </plurals>
+    <string name="cycle_delete">हटाएं</string>
+    <string name="cycle_delete_q">यह पीरियड हटाएं?</string>
+    <string name="cycle_period_deleted">पीरियड हटाया गया</string>
+    <string name="cycle_overlaps">यह तारीख पहले से लॉग किए गए पीरियड के अंदर आती है।</string>
+    <string name="cycle_settings">सेटिंग्स</string>
+    <string name="cycle_period_length">पीरियड की अवधि</string>
+    <string name="cycle_cycle_length">मासिक चक्र की अवधि</string>
+    <string name="cycle_predictions">पूर्वानुमान</string>
+    <string name="cycle_predictions_sub">अगला पीरियड, फर्टाइल अवधि और ओव्यूलेशन दिखाएं</string>
+    <string name="cycle_band_reminders">बैंड रिमाइंडर</string>
+    <string name="cycle_band_reminders_sub">पीरियड से 3 दिन पहले, ओव्यूलेशन और फर्टाइल अवधि से 1 दिन पहले</string>
+    <string name="cycle_band_later">कनेक्ट होने पर बैंड को भेजा जाएगा।</string>
+    <string name="cycle_band_reading">बैंड का इतिहास पढ़ा जा रहा है…</string>
+    <string name="cycle_band_took">बैंड पर नए बदलाव थे; अब वे यहां आ गए हैं।</string>
+    <string name="cycle_band_sent">बैंड पर भेजा गया।</string>
+    <string name="cycle_privacy_note">इस ऐप के निजी स्टोरेज में रहता है, और सेटिंग्स में आपके बनाए बैकअप में भी। इसे कभी लॉग या अपलोड नहीं किया जाता। ट्रैकिंग बंद करने से भेजना रुक जाता है; बैंड पर पहले से मौजूद डेटा वहीं रहता है जब तक आप उसे बैंड पर न बदलें।</string>
+    <string name="cycle_clear">सारा मासिक चक्र डेटा हटाएं</string>
+    <string name="cycle_clear_q">इस फ़ोन से सभी लॉग किए गए पीरियड और सेटिंग्स हटाकर ट्रैकिंग बंद करें?</string>
+    <string name="cycle_cleared">मासिक चक्र का डेटा हटाया गया</string>
+</resources>

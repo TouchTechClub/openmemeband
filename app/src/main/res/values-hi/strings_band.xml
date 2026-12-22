@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Band tab -->
+    <string name="band_settings">सेटिंग्स</string>
+    <string name="band_your_band">आपका बैंड</string>
+    <string name="band_connected">कनेक्ट है</string>
+    <string name="band_not_connected_chip">कनेक्ट नहीं है</string>
+    <string name="band_charging">चार्ज हो रहा है</string>
+    <string name="band_firmware">फ़र्मवेयर %1$s</string>
+    <string name="band_why">क्यों?</string>
+    <string name="band_worn_wrist">कलाई पर पहना हुआ</string>
+    <string name="band_worn_clip">क्लिप पर लगा हुआ</string>
+    <string name="band_worn_necklace">नेकलेस की तरह पहना हुआ</string>
+    <string name="band_worn_other">अन्य तरीके से पहना हुआ</string>
+    <string name="band_ringing_title">आपका बैंड इस फ़ोन को ढूंढ रहा है</string>
+    <string name="band_ringing_sub">साइलेंट मोड में भी फ़ोन की घंटी बज रही है।</string>
+    <string name="band_find_stop">वाइब्रेशन रोकें</string>
+    <string name="band_not_connected">कनेक्ट नहीं है।</string>
+    <string name="band_alarms">अलार्म</string>
+    <string name="band_off">बंद</string>
+    <string name="band_no_alarms_on">कोई अलार्म चालू नहीं</string>
+    <string name="band_reading">पढ़ा जा रहा है…</string>
+    <string name="band_connect_to_read">देखने के लिए कनेक्ट करें</string>
+    <string name="band_erase_row">बैंड मिटाएं और अनपेयर करें</string>
+    <string name="band_erase_row_sub">फ़ैक्टरी रीसेट। दोबारा पेयर करने के लिए Mi Fitness की ज़रूरत होगी।</string>
+    <string name="band_connect_to_erase">मिटाने के लिए कनेक्ट करें</string>
+    <string name="band_erase_title">क्या बैंड मिटाएं और अनपेयर करें?</string>
+    <string name="band_erase_body">यह फ़ैक्टरी रीसेट है। बैंड उस पर मौजूद सब कुछ मिटा देता है: जो डेटा अभी सिंक नहीं हुआ, वॉच फ़ेस, ऐप, अलार्म, टास्क और सेटिंग्स। यह अनपेयर भी हो जाता है, जिससे इस ऐप की कुंजी काम करना बंद कर देती है और बैंड डिस्कनेक्ट हो जाता है।\n\nइसे फिर से इस्तेमाल करने के लिए Mi Fitness में पेयर करें, फिर इस ऐप को नई कुंजी दें। इसे वापस नहीं किया जा सकता।</string>
+    <string name="band_erase_type">पुष्टि करने के लिए %1$s टाइप करें</string>
+    <string name="band_erase_word">मिटाएं</string>
+    <string name="band_erase_button">बैंड मिटाएं</string>
+    <string name="band_erase_done">मिटाने का निर्देश भेजा गया। Android की ब्लूटूथ सेटिंग्स से बैंड को हटाएं (Forget करें), फिर Mi Fitness में दोबारा पेयर करें।</string>
+    <string name="band_face_unnamed">फ़ेस 0x%1$s</string>
+    <string name="band_section_daily">फ़ोन और रोज़मर्रा</string>
+    <string name="band_section_customise">बैंड कस्टमाइज़ करें</string>
+    <string name="band_row_alerts">अलर्ट और कॉल</string>
+    <string name="band_row_faces">फ़ेस और ऐप</string>
+    <string name="band_row_display">डिस्प्ले और लॉक</string>
+    <string name="band_row_weather">मौसम और म्यूज़िक</string>
+    <string name="band_quiet_range">शांत %1$s–%2$s</string>
+    <string name="band_none_set">कोई सेट नहीं</string>
+    <string name="band_next_at">अगला %1$s</string>
+    <string name="band_none_yet">अभी कोई नहीं</string>
+    <string name="band_display_sub">कलाई उठाकर जगाएं, स्क्रीन लॉक</string>
+    <string name="band_raise_on">कलाई उठाकर जगाना चालू</string>
+    <string name="band_raise_range">कलाई उठाकर जगाना %1$s–%2$s</string>
+    <string name="band_raise_off">कलाई उठाकर जगाना बंद</string>
+    <string name="band_weather_off">मौसम बंद</string>
+    <string name="band_weather_on">मौसम चालू</string>
+    <string name="band_music_on">म्यूज़िक चालू</string>
+    <string name="band_music_off">म्यूज़िक बंद</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="one">%d&#160;अलार्म&#160;चालू</item>
+        <item quantity="other">%d&#160;अलार्म&#160;चालू</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="one">%d फ़ेस</item>
+        <item quantity="other">%d फ़ेस</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="one">%d ऐप</item>
+        <item quantity="other">%d ऐप</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="one">%d बाकी</item>
+        <item quantity="other">%d बाकी</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="one">%d कोशिश</item>
+        <item quantity="other">%d कोशिशें</item>
+    </plurals>
+
+    <!-- Connection errors sheet -->
+    <string name="band_err_timeout">बैंड ने जवाब देना बंद कर दिया</string>
+    <string name="band_err_unsupported">यह बैंड सपोर्टेड नहीं है</string>
+    <string name="band_err_rejected">बैंड ने मना कर दिया</string>
+    <string name="band_err_protocol">कुछ अनपेक्षित जवाब आया</string>
+    <string name="band_err_disconnected">कनेक्शन टूट गया</string>
+    <string name="band_err_bluetooth_off">ब्लूटूथ बंद है</string>
+    <string name="band_err_no_permission">आस-पास के डिवाइस की अनुमति नहीं है</string>
+    <string name="band_err_cant_reach_sub">बैंड रेंज से बाहर है, बंद है, या किसी दूसरे ऐप में व्यस्त है।</string>
+    <string name="band_err_timeout_sub">यह बीच में ही शांत हो गया। आमतौर पर फिर कोशिश करने से ठीक हो जाता है।</string>
+    <string name="band_err_wrong_key_sub">ऑथ कुंजी अब इस बैंड से मेल नहीं खाती।</string>
+    <string name="band_err_not_bound_sub">बैंड Mi Fitness से रीसेट या अनपेयर हो गया था।</string>
+    <string name="band_err_unsupported_sub">बैंड पुराने कनेक्शन प्रोटोकॉल का इस्तेमाल करता है, इसलिए यह डिवाइस अभी इस्तेमाल नहीं हो सकता।</string>
+    <string name="band_err_rejected_sub">बैंड ने लॉग इन से मना कर दिया।</string>
+    <string name="band_err_protocol_sub">बैंड ने कुछ ऐसा भेजा जिसे ऐप नहीं समझ सका।</string>
+    <string name="band_err_disconnected_sub">बैंड पहुंच से बाहर चला गया। यह अपने आप फिर से कनेक्ट हो जाता है।</string>
+    <string name="band_err_bluetooth_off_sub">बैंड तक पहुंचने के लिए ब्लूटूथ चालू करें।</string>
+    <string name="band_err_no_permission_sub">बैंड से बात करने के लिए ऐप को आस-पास के डिवाइस की अनुमति चाहिए।</string>
+    <string name="band_err_cant_reach_note">हो सकता है कोई दूसरा ऐप बैंड से जुड़ा हो। दूसरा ऐप, जैसे Mi Fitness, बंद करें और फिर कोशिश करें।</string>
+    <string name="band_err_other">विफल होने के अन्य कारण</string>
+    <string name="band_err_all">विफल होने के कारण</string>
+    <string name="band_last_tried">आख़िरी कोशिश %1$s</string>
+    <string name="band_how_to">कैसे करें</string>
+    <string name="band_allow">अनुमति दें</string>
+    <string name="band_details">विवरण</string>
+
+    <!-- Shared list pieces -->
+    <string name="band_capacity">बैंड पर %2$d में से %1$d</string>
+    <string name="band_full">बैंड भर गया है (सीमा: %1$d)।</string>
+    <string name="band_retry">फिर कोशिश करें</string>
+    <string name="band_save_to_band">बैंड पर सहेजें</string>
+    <string name="band_save_no_answer">सहेजा नहीं जा सका। बैंड ने जवाब नहीं दिया।</string>
+    <string name="band_delete_no_answer">हटाया नहीं जा सका। बैंड ने जवाब नहीं दिया।</string>
+    <string name="band_restore_no_answer">वापस नहीं लाया जा सका। बैंड ने जवाब नहीं दिया।</string>
+    <string name="band_undo">पूर्ववत करें</string>
+    <string name="band_repeat">दोहराव</string>
+    <string name="band_clear">साफ़ करें</string>
+    <string name="band_state_connect">इसे देखने के लिए कनेक्ट करें</string>
+    <string name="band_state_connect_sub">यह बैंड पर सहेजा रहता है, इसलिए कनेक्ट होने पर ऐप इसे पढ़ता है।</string>
+    <string name="band_state_loading">बैंड से पढ़ा जा रहा है…</string>
+    <string name="band_state_loading_sub">इसमें थोड़ा समय लगता है।</string>
+    <string name="band_state_no_answer">बैंड ने जवाब नहीं दिया</string>
+    <string name="band_state_no_answer_sub">हो सकता है यह व्यस्त हो। फिर कोशिश करें।</string>
+    <string name="band_today">आज</string>
+    <string name="band_tomorrow">कल</string>
+    <string name="band_every_day">हर दिन</string>
+    <string name="band_mon_fri">सोम–शुक्र</string>
+
+    <!-- Alarms -->
+    <string name="band_new_alarm">नया अलार्म</string>
+    <string name="band_alarm_saved">अलार्म बैंड पर सहेजा गया</string>
+    <string name="band_alarm_deleted">अलार्म हटाया गया</string>
+    <string name="band_alarm_restored">अलार्म वापस लाया गया</string>
+    <string name="band_once">एक बार</string>
+    <string name="band_once_on">एक बार · %1$s</string>
+    <string name="band_custom">कस्टम</string>
+    <string name="band_smart_sub">हल्की नींद में 30 मिनट पहले तक जगाता है</string>
+    <string name="band_alarm_other_note">यह अलार्म किसी दूसरे ऐप में सेट किया गया था। जब तक आप नया दोहराव नहीं चुनते, सहेजने पर पुराना बना रहेगा।</string>
+    <string name="band_delete_alarm_q">क्या %1$s का अलार्म हटाएं?</string>
+
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">टास्क</string>
+    <string name="band_tasks_none">बैंड पर अभी कोई टास्क नहीं है।</string>
+    <string name="band_tasks_done">पूर्ण</string>
+    <string name="band_tasks_all_done">सभी पूर्ण</string>
+    <string name="band_task_new">नया टास्क</string>
+    <string name="band_task_edit">टास्क संपादित करें</string>
+    <string name="band_task_field">क्या करना है</string>
+    <string name="band_task_untitled">बिना शीर्षक</string>
+    <string name="band_task_remind">मुझे याद दिलाएं</string>
+    <string name="band_task_remind_sub">बैंड इस समय वाइब्रेट होगा</string>
+    <string name="band_task_tick">पूर्ण</string>
+    <string name="band_task_state_done">टिक किया हुआ</string>
+    <string name="band_task_state_open">टिक नहीं किया</string>
+    <string name="band_task_checklist">%d उप-आइटम</string>
+    <string name="band_task_checklist_note">इसके उप-आइटम बैंड पर जैसे हैं वैसे ही बने रहेंगे।</string>
+    <string name="band_next_up">अगला</string>
+    <string name="band_task_saved">टास्क बैंड पर सहेजा गया</string>
+    <string name="band_task_deleted">टास्क हटाया गया</string>
+    <string name="band_task_restored">टास्क वापस लाया गया</string>
+    <string name="band_task_other_note">इस टास्क का दोहराव किसी दूसरे ऐप में सेट किया गया था। जब तक आप नया नहीं चुनते, सहेजने पर वही बना रहेगा।</string>
+    <string name="band_delete_task_q">क्या “%1$s” हटाएं?</string>
+    <string name="band_starts">शुरू होता है</string>
+    <string name="band_at">समय</string>
+    <string name="band_weekly">साप्ताहिक</string>
+    <string name="band_monthly_on_day">हर महीने %1$d तारीख को</string>
+    <string name="band_monthly_on_day_cap">हर महीने %1$d तारीख को</string>
+    <string name="band_yearly">वार्षिक</string>
+    <string name="band_dupes_sub">एक जैसा टेक्स्ट, समय और दोहराव। हर एक की एक कॉपी बची रहेगी।</string>
+    <string name="band_dupes_remove">हटाएं</string>
+    <string name="band_dupes_removing">हटाया जा रहा है…</string>
+    <string name="band_dupes_explain">टास्क तब कॉपी माने जाते हैं जब उनका टेक्स्ट, समय, दोहराव और पूर्ण स्थिति मेल खाती हो। दोहराए जाने वाले टास्क के लिए शुरू होने की तारीख मायने नहीं रखती: जो कॉपी पहले शुरू होती है वह रहती है, और वह उन सभी दिनों में पहले से बजती है जब बाकी कॉपियां बजतीं।</string>
+    <string name="band_dupes_group">%1$d कॉपी → 1</string>
+    <string name="band_dupes_more">और %1$d अधिक</string>
+    <string name="band_dupes_partial">%2$d में से %1$d डुप्लिकेट हटाए गए। बाकी अभी भी बैंड पर हैं।</string>
+    <string name="band_dupes_failed">डुप्लिकेट हटाए नहीं जा सके। बैंड ने जवाब नहीं दिया।</string>
+    <plurals name="band_dupes_title">
+        <item quantity="one">%d डुप्लिकेट टास्क</item>
+        <item quantity="other">%d डुप्लिकेट टास्क</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="one">क्या बैंड से %d डुप्लिकेट हटाएं?</item>
+        <item quantity="other">क्या बैंड से %d डुप्लिकेट हटाएं?</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="one">%d हटाएं</item>
+        <item quantity="other">%d हटाएं</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="one">%d डुप्लिकेट हटाया गया</item>
+        <item quantity="other">%d डुप्लिकेट हटाए गए</item>
+    </plurals>
+
+    <!-- World clocks -->
+    <string name="band_here">यहां · %1$s</string>
+    <string name="band_ahead">%1$s आगे</string>
+    <string name="band_behind">%1$s पीछे</string>
+    <string name="band_same_time">समान समय</string>
+    <string name="band_city_added">शहर बैंड में जोड़ा गया</string>
+    <string name="band_city_removed">%1$s हटाया गया</string>
+    <string name="band_city_restored">शहर वापस लाया गया</string>
+    <string name="band_add_city_title">शहर जोड़ें</string>
+    <string name="band_search_city">शहर खोजें</string>
+    <string name="band_no_city">इससे कोई शहर मेल नहीं खाता।</string>
+    <string name="band_add_named">%1$s जोड़ें</string>
+
+    <!-- Faces and apps -->
+    <string name="band_on_band">बैंड पर %1$d</string>
+    <string name="band_current_face">मौजूदा फ़ेस</string>
+    <string name="band_face_no_name">बैंड पर कोई नाम नहीं</string>
+    <string name="band_built_in">बिल्ट-इन</string>
+    <string name="band_in_use">इस्तेमाल में</string>
+    <string name="band_styles_note">कुछ फ़ेस में रंगों के स्टाइल होते हैं। बैंड पर ही इनमें से चुनें।</string>
+    <string name="band_preview_of">%1$s का प्रीव्यू</string>
+    <string name="band_apps_title">बैंड ऐप</string>
+    <string name="band_install_face">फ़ेस (.bin)</string>
+    <string name="band_install_app">ऐप (.rpk)</string>
+    <string name="fa_more">अधिक विकल्प</string>
+    <string name="fa_install_link">लिंक से इंस्टॉल करें</string>
+    <string name="fa_install_link_body">वेब पर मौजूद वॉच फ़ेस या बैंड ऐप (.rpk) फ़ाइल। ऐप इसे डाउनलोड करके बैंड पर इंस्टॉल करता है।</string>
+    <string name="fa_install_link_field">लिंक</string>
+    <string name="fa_install_link_bad">https:// लिंक इस्तेमाल करें</string>
+    <string name="fa_install_link_go">डाउनलोड और इंस्टॉल करें</string>
+    <string name="fa_untrusted_title">क्या यह फ़ेस इंस्टॉल करें?</string>
+    <string name="fa_untrusted_body">केवल भरोसेमंद लोगों के बनाए फ़ेस इंस्टॉल करें। खराब फ़ेस की वजह से बैंड बार-बार रीस्टार्ट हो सकता है जब तक आप उसे रीसेट न करें।</string>
+    <string name="fa_untrusted_app_title">क्या यह ऐप इंस्टॉल करें?</string>
+    <string name="fa_untrusted_app_body">ऐप आपके बैंड पर चलते हैं और उसकी फ़ाइलें पढ़ व बदल सकते हैं। केवल भरोसेमंद लोगों के ऐप इंस्टॉल करें।</string>
+    <string name="fa_untrusted_install">इंस्टॉल करें</string>
+    <string name="fa_untrusted_script_title">यह फ़ेस स्क्रिप्ट चलाता है</string>
+    <string name="fa_untrusted_script_body">स्क्रिप्ट से फ़ेस ज़्यादा काम कर सकता है, जैसे गेम और लाइव एनिमेशन। किसी भी फ़ेस की तरह, इसे तभी इंस्टॉल करें जब इसके बनाने वाले पर भरोसा हो।</string>
+    <string name="fa_untrusted_maybe_script_title">हो सकता है यह फ़ेस स्क्रिप्ट चलाए</string>
+    <string name="fa_untrusted_maybe_script_body">ऐप इस फ़ेस को इतना नहीं पढ़ सका कि बता सके यह स्क्रिप्ट चलाता है या नहीं। इसे तभी इंस्टॉल करें जब इसके बनाने वाले पर भरोसा हो।</string>
+    <string name="fa_all_faces">सभी %1$d</string>
+    <string name="fa_all_faces_desc">सभी %1$d फ़ेस देखें</string>
+    <string name="fa_shelf_discover">एक्सप्लोर करें</string>
+    <string name="fa_shelf_discover_sub">मुफ़्त फ़ेस</string>
+    <string name="fa_shelf_discover_off">ब्राउज़ करने के लिए चालू करें</string>
+    <string name="fa_shelf_design">डिज़ाइन करें</string>
+    <string name="fa_shelf_design_sub">AI के साथ</string>
+    <string name="fa_face_on_band">आपके बैंड पर</string>
+    <string name="fa_use_face">यह फ़ेस इस्तेमाल करें</string>
+    <string name="fa_search_faces">फ़ेस खोजें</string>
+    <string name="fa_filter_all">सभी %1$d</string>
+    <string name="fa_filter_removable">हटाने योग्य %1$d</string>
+    <string name="fa_filter_built_in">बिल्ट-इन %1$d</string>
+    <string name="fa_no_match">कोई फ़ेस मेल नहीं खाया।</string>
+    <string name="fa_view_grid">ग्रिड में दिखाएं</string>
+    <string name="fa_view_list">लिस्ट में दिखाएं</string>
+    <string name="fa_app_settings">सेटिंग्स</string>
+    <string name="fa_app_codes">आपके कोड</string>
+    <string name="fa_app_update_to">%1$s पर अपडेट करें</string>
+    <string name="fa_update_available">%1$s, अपडेट उपलब्ध</string>
+    <string name="fa_ai_title">अपना खुद का फ़ेस डिज़ाइन करें</string>
+    <string name="fa_ai_sub">इसका विवरण दें और AI असिस्टेंट इसे बना देगा</string>
+    <string name="fa_ai_body">एक AI एजेंट आपके विचार से इसे बनाता है और पहले आपको प्रीव्यू दिखाता है।</string>
+    <string name="fa_ai_copy">प्रॉम्प्ट कॉपी करें</string>
+    <string name="fa_ai_copied">कॉपी हो गया</string>
+    <string name="fa_ai_agents">किसी एजेंट को भेजें</string>
+    <string name="fa_ai_coding">या किसी भी कोडिंग एजेंट में पेस्ट करें</string>
+    <string name="fa_ai_more">अधिक</string>
+    <string name="fa_ai_share_title">प्रॉम्प्ट किसे भेजें</string>
+    <string name="fa_ai_close">बंद करें</string>
+    <string name="band_battery_note" formatted="false">बड़ी फ़ाइलों के लिए बैंड की बैटरी लगभग 20% से ऊपर होनी चाहिए।</string>
+    <string name="band_storage_free">बैंड पर %2$s में से %1$s खाली</string>
+    <string name="band_room_title">बैंड भर गया हो सकता है</string>
+    <string name="band_room_sizes">यह फ़ाइल %1$s की है और बैंड पर %2$s खाली है।</string>
+    <string name="band_install_anyway">फिर भी इंस्टॉल करें</string>
+    <string name="band_installing">इंस्टॉल हो रहा है</string>
+    <string name="band_installing_named">%1$s इंस्टॉल हो रहा है</string>
+    <string name="band_install_done">इंस्टॉल हो गया</string>
+    <string name="band_install_failed">इंस्टॉल नहीं हो सका</string>
+    <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">सुझाया गया</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">आपके बैंड पर Google Maps के टर्न-बाय-टर्न दिशा-निर्देश</string>
+    <string name="band_nav_app_settings">Google Maps से दिशा-निर्देश · सेटिंग्स</string>
+    <string name="band_nav_app_update">अपडेट उपलब्ध: %1$s</string>
+    <string name="band_install">इंस्टॉल करें</string>
+    <string name="band_update">अपडेट करें</string>
+
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">बैंड व्यस्त है। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="band_job_disconnected">पूरा होने से पहले बैंड डिस्कनेक्ट हो गया। वापस आने पर लिस्ट जांचें।</string>
+    <string name="band_install_low_battery">बैंड की बैटरी बहुत कम है। इसे चार्ज करें और फिर कोशिश करें।</string>
+    <string name="band_install_not_supported">बैंड इसे सपोर्ट नहीं करता।</string>
+    <string name="band_install_network">बैंड ने नेटवर्क त्रुटि बताई। फिर कोशिश करें।</string>
+    <string name="band_install_too_hot">अभी इंस्टॉल करने के लिए बैंड बहुत गर्म है। इसे ठंडा होने दें और फिर कोशिश करें।</string>
+    <string name="band_install_too_cold">अभी इंस्टॉल करने के लिए बैंड बहुत ठंडा है। इसे थोड़ा गर्म होने दें और फिर कोशिश करें।</string>
+    <string name="band_face_no_space">बैंड पर पर्याप्त जगह नहीं है। कुछ फ़ेस हटाएं और फिर कोशिश करें।</string>
+    <string name="band_face_no_space_replace">बैंड पर पर्याप्त जगह नहीं है, लेकिन एक फ़ेस हटाने से काम बन सकता है। एक फ़ेस हटाएं और फिर कोशिश करें।</string>
+    <string name="band_face_too_many">बैंड में और फ़ेस नहीं रखे जा सकते। पहले एक हटाएं।</string>
+    <string name="band_face_downgrade">बैंड पर पहले से इस फ़ेस का नया वर्ज़न मौजूद है।</string>
+    <string name="band_face_other_screen">यह फ़ेस किसी दूसरी स्क्रीन के लिए बना है, इसलिए इसे इंस्टॉल नहीं किया गया।</string>
+    <string name="band_face_failed">बैंड फ़ेस इंस्टॉल नहीं कर सका।</string>
+    <string name="band_face_code">बैंड फ़ेस इंस्टॉल नहीं कर सका (कोड %1$d)।</string>
+    <string name="band_app_no_space">बैंड पर पर्याप्त जगह नहीं है। कोई ऐप या कुछ फ़ेस हटाएं और फिर कोशिश करें।</string>
+    <string name="band_app_downgrade">बैंड पर पहले से इस ऐप का नया वर्ज़न मौजूद है।</string>
+    <string name="band_app_failed">बैंड ऐप इंस्टॉल नहीं कर सका।</string>
+    <string name="band_app_code">बैंड ने मना कर दिया (कोड %1$d)। हो सकता है यह व्यस्त हो या जगह खत्म हो गई हो।</string>
+    <string name="band_app_signature_failed">बैंड ने ऐप का सिग्नेचर अस्वीकार कर दिया। अगर यह ऐप अलग सिग्नेचर (किसी अन्य स्रोत) के साथ पहले से बैंड पर है, तो पहले उसे हटाएं। वरना फ़ाइल खराब या अनसाइंड हो सकती है।</string>
+    <string name="band_app_result_code">बैंड ऐप इंस्टॉल नहीं कर सका (कोड %1$d)।</string>
+
+    <!-- Notifications -->
+    <string name="band_notif_sub">बैंड कनेक्शन</string>
+    <string name="band_notif_connected_charging">कनेक्ट है · बैटरी %1$d%% (चार्ज हो रहा है)</string>
+    <string name="band_notif_in_reach">%1$s पहुंच में है</string>
+    <string name="band_notif_hide">इसे छिपाएं</string>
+    <string name="band_find_phone_silent">फ़ोन साइलेंट होने पर भी घंटी बज रही है</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">बैंड ने वह बदलाव स्वीकार नहीं किया।</string>
+    <string name="band_clocks_full">बैंड में और वर्ल्ड क्लॉक नहीं जोड़े जा सकते।</string>
+    <string name="band_task_rejected">बैंड ने यह टास्क स्वीकार नहीं किया।</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">डाउनलोड हो रहा है</string>
+    <string name="band_step_switching_face">फ़ेस बदला जा रहा है</string>
+    <string name="band_step_deleting_face">फ़ेस हटाया जा रहा है</string>
+    <string name="band_step_removing_app">ऐप हटाया जा रहा है</string>
+    <string name="band_step_reading_file">फ़ाइल पढ़ी जा रही है</string>
+    <string name="band_step_removing_old">पुराना वर्ज़न हटाया जा रहा है</string>
+    <string name="band_step_waiting_confirm">आपकी पुष्टि की प्रतीक्षा</string>
+    <string name="band_step_asking_band">बैंड से पूछा जा रहा है</string>
+    <string name="band_step_starting_upload">अपलोड शुरू हो रहा है</string>
+    <string name="band_step_sending">भेजा जा रहा है</string>
+    <string name="band_step_installing">बैंड पर इंस्टॉल हो रहा है</string>
+    <string name="band_job_face_set">फ़ेस सेट हो गया</string>
+    <string name="band_job_face_switch_failed">बैंड ने फ़ेस नहीं बदला</string>
+    <string name="band_job_face_cannot_delete">यह फ़ेस हटाया नहीं जा सकता</string>
+    <string name="band_job_face_delete_failed">बैंड ने फ़ेस नहीं हटाया</string>
+    <string name="band_job_face_deleted">फ़ेस हटाया गया</string>
+    <string name="band_job_app_builtin">यह ऐप बैंड के साथ आता है और हटाया नहीं जा सकता</string>
+    <string name="band_job_app_still_installed">ऐप अभी भी बैंड पर है</string>
+    <string name="band_job_app_removed">ऐप हटाया गया</string>
+    <string name="band_job_file_empty">फ़ाइल खाली है</string>
+    <string name="band_job_file_too_big">फ़ाइल बहुत बड़ी है</string>
+    <string name="band_job_file_open_failed">फ़ाइल खोली नहीं जा सकी</string>
+    <string name="band_job_store_mismatch">स्टोर ने आपके चुने हुए फ़ेस से अलग फ़ेस भेजा, इसलिए इसे इंस्टॉल नहीं किया गया</string>
+    <string name="band_job_disconnected_download">डाउनलोड के दौरान बैंड डिस्कनेक्ट हो गया। फिर कोशिश करें।</string>
+    <string name="band_job_unknown_file">यह वॉच फ़ेस या बैंड ऐप फ़ाइल नहीं है</string>
+    <string name="band_job_download_damaged">डाउनलोड की गई फ़ाइल खराब है। फिर से कोशिश करें।</string>
+    <string name="band_job_download_http">सर्वर ने गड़बड़ी बताई (HTTP %1$d)</string>
+    <string name="band_job_store_off">कम्युनिटी स्टोर बंद है</string>
+    <string name="band_job_download_network">फ़ाइल डाउनलोड नहीं हो सकी। अपना इंटरनेट कनेक्शन जांचें और फिर कोशिश करें।</string>
+    <string name="band_job_face_unknown">यह ऐसी वॉच फ़ेस फ़ाइल नहीं है जिसे बैंड पहचानता हो</string>
+    <string name="band_job_face_no_id">इस फ़ेस फ़ाइल में कोई फ़ेस ID नहीं है (नया फ़ॉर्मेट), इसलिए इसे अभी इंस्टॉल नहीं किया जा सकता</string>
+    <string name="band_job_no_answer">बैंड ने जवाब नहीं दिया</string>
+    <string name="band_job_face_already_installed">वह फ़ेस पहले से बैंड पर था; अब वह मौजूदा फ़ेस है</string>
+    <string name="band_job_face_not_kept">बैंड ने यह फ़ेस नहीं रखा</string>
+    <string name="band_job_face_installed">फ़ेस इंस्टॉल हो गया: %1$s</string>
+    <string name="band_job_face_updated">फ़ेस अपडेट हो गया: %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s। पुराना वर्ज़न अभी भी बैंड पर है; उसे लिस्ट से हटा दें।</string>
+    <string name="band_job_app_not_rpk">यह बैंड ऐप (.rpk) फ़ाइल नहीं है</string>
+    <string name="band_job_app_not_kept">बैंड ने यह ऐप नहीं रखा</string>
+    <string name="band_job_app_wrong_version">बैंड पर अभी भी ऐप का वर्ज़न %1$d है, %2$d नहीं</string>
+    <string name="band_job_app_installed">ऐप इंस्टॉल हो गया: %1$s</string>
+    <string name="band_job_not_connected">कनेक्ट नहीं है</string>
+    <string name="band_job_failed_detail">विफल रहा: %1$s</string>
+    <string name="band_job_upload_no_answer">बैंड ने अपलोड का जवाब नहीं दिया</string>
+    <string name="band_job_upload_refused">बैंड ने अपलोड से मना कर दिया (त्रुटि %1$d)</string>
+    <string name="band_job_upload_mismatch">बैंड ने किसी दूसरे अपलोड का जवाब दिया</string>
+    <string name="band_job_upload_resume">बैंड पिछला अपलोड जारी रखना चाहता था; एक मिनट में फिर कोशिश करें</string>
+    <string name="band_job_upload_cancelled">बैंड ने अपलोड रद्द कर दिया</string>
+    <string name="band_job_upload_no_acks">अपलोड के दौरान बैंड ने जवाब देना बंद कर दिया</string>
+    <string name="band_job_unconfirmed">बैंड ने इंस्टॉल की पुष्टि नहीं की। थोड़ी देर में लिस्ट फिर जांचें।</string>
+    <string name="band_job_unconfirmed_removal">बैंड ने हटाने की पुष्टि नहीं की। थोड़ी देर में लिस्ट फिर जांचें।</string>
+</resources>

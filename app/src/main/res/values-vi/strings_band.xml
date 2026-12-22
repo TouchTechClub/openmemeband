@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Band tab -->
+    <string name="band_settings">Cài đặt</string>
+    <string name="band_your_band">Vòng đeo của bạn</string>
+    <string name="band_connected">Đã kết nối</string>
+    <string name="band_not_connected_chip">Chưa kết nối</string>
+    <string name="band_charging">Đang sạc</string>
+    <string name="band_firmware">Firmware %1$s</string>
+    <string name="band_why">Tại sao?</string>
+    <string name="band_worn_wrist">Đeo ở cổ tay</string>
+    <string name="band_worn_clip">Đeo dạng kẹp</string>
+    <string name="band_worn_necklace">Đeo dạng dây chuyền</string>
+    <string name="band_worn_other">Đeo theo cách khác</string>
+    <string name="band_ringing_title">Vòng đeo đang tìm điện thoại này</string>
+    <string name="band_ringing_sub">Điện thoại đang đổ chuông, ngay cả khi im lặng.</string>
+    <string name="band_find_stop">Dừng rung</string>
+    <string name="band_not_connected">Chưa kết nối.</string>
+    <string name="band_alarms">Báo thức</string>
+    <string name="band_off">Tắt</string>
+    <string name="band_no_alarms_on">Không có báo thức bật</string>
+    <string name="band_reading">Đang đọc…</string>
+    <string name="band_connect_to_read">Kết nối để xem</string>
+    <string name="band_erase_row">Xóa và hủy ghép nối vòng đeo</string>
+    <string name="band_erase_row_sub">Đặt lại gốc. Bạn sẽ cần Mi Fitness để ghép nối lại.</string>
+    <string name="band_connect_to_erase">Kết nối để xóa</string>
+    <string name="band_erase_title">Xóa và hủy ghép nối vòng đeo?</string>
+    <string name="band_erase_body">Thao tác này sẽ đặt lại cài đặt gốc. Vòng đeo sẽ xóa mọi thứ trên đó: dữ liệu chưa đồng bộ, mặt đồng hồ, ứng dụng, báo thức, việc cần làm và cài đặt. Vòng đeo cũng bị hủy ghép nối, khiến khóa của ứng dụng này ngừng hoạt động và ngắt kết nối.\n\nĐể dùng lại, hãy ghép nối trong Mi Fitness rồi nhập khóa mới vào ứng dụng này. Không thể hoàn tác.</string>
+    <string name="band_erase_type">Nhập %1$s để xác nhận</string>
+    <string name="band_erase_word">XÓA</string>
+    <string name="band_erase_button">Xóa vòng đeo</string>
+    <string name="band_erase_done">Đã gửi lệnh xóa. Hãy quên vòng đeo trong cài đặt Bluetooth của Android, rồi ghép nối lại trong Mi Fitness.</string>
+    <string name="band_face_unnamed">Mặt đồng hồ 0x%1$s</string>
+    <string name="band_section_daily">Điện thoại &amp; hằng ngày</string>
+    <string name="band_section_customise">Tùy chỉnh vòng đeo</string>
+    <string name="band_row_alerts">Thông báo &amp; cuộc gọi</string>
+    <string name="band_row_faces">Mặt đồng hồ &amp; ứng dụng</string>
+    <string name="band_row_display">Màn hình &amp; khóa</string>
+    <string name="band_row_weather">Thời tiết &amp; nhạc</string>
+    <string name="band_quiet_range">im lặng %1$s–%2$s</string>
+    <string name="band_none_set">Chưa đặt</string>
+    <string name="band_next_at">tiếp theo %1$s</string>
+    <string name="band_none_yet">Chưa có</string>
+    <string name="band_display_sub">Nâng cổ tay bật màn hình, khóa màn hình</string>
+    <string name="band_raise_on">Bật nâng cổ tay sáng màn hình</string>
+    <string name="band_raise_range">Nâng cổ tay sáng màn hình %1$s–%2$s</string>
+    <string name="band_raise_off">Tắt nâng cổ tay sáng màn hình</string>
+    <string name="band_weather_off">Thời tiết đang tắt</string>
+    <string name="band_weather_on">Thời tiết đang bật</string>
+    <string name="band_music_on">điều khiển nhạc đang bật</string>
+    <string name="band_music_off">điều khiển nhạc đang tắt</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="other">%d&#160;báo&#160;thức&#160;bật</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="other">%d mặt đồng hồ</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="other">%d ứng dụng</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="other">%d chưa xong</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="other">%d lần thử</item>
+    </plurals>
+
+    <!-- Connection errors sheet -->
+    <string name="band_err_timeout">Vòng đeo ngừng phản hồi</string>
+    <string name="band_err_unsupported">Vòng đeo này chưa được hỗ trợ</string>
+    <string name="band_err_rejected">Vòng đeo đã từ chối</string>
+    <string name="band_err_protocol">Nhận được phản hồi bất thường</string>
+    <string name="band_err_disconnected">Kết nối bị ngắt</string>
+    <string name="band_err_bluetooth_off">Bluetooth đang tắt</string>
+    <string name="band_err_no_permission">Quyền Thiết bị lân cận chưa được cấp</string>
+    <string name="band_err_cant_reach_sub">Vòng đeo ngoài tầm kết nối, đã tắt hoặc đang bận với ứng dụng khác.</string>
+    <string name="band_err_timeout_sub">Vòng đeo ngừng phản hồi giữa chừng. Thường chỉ cần thử lại là được.</string>
+    <string name="band_err_wrong_key_sub">Khóa xác thực không còn khớp với vòng đeo này nữa.</string>
+    <string name="band_err_not_bound_sub">Vòng đeo đã bị đặt lại hoặc hủy ghép nối khỏi Mi Fitness.</string>
+    <string name="band_err_unsupported_sub">Vòng đeo dùng giao thức kết nối cũ nên thiết bị này chưa thể sử dụng.</string>
+    <string name="band_err_rejected_sub">Vòng đeo đã từ chối đăng nhập.</string>
+    <string name="band_err_protocol_sub">Vòng đeo gửi dữ liệu mà ứng dụng không hiểu.</string>
+    <string name="band_err_disconnected_sub">Vòng đeo đã ra ngoài tầm kết nối và sẽ tự kết nối lại.</string>
+    <string name="band_err_bluetooth_off_sub">Bật Bluetooth để kết nối với vòng đeo.</string>
+    <string name="band_err_no_permission_sub">Ứng dụng cần quyền Thiết bị lân cận để giao tiếp với vòng đeo.</string>
+    <string name="band_err_cant_reach_note">Có thể ứng dụng khác đang giữ kết nối với vòng đeo. Hãy đóng ứng dụng đó (như Mi Fitness) rồi thử lại.</string>
+    <string name="band_err_other">Các nguyên nhân lỗi khác</string>
+    <string name="band_err_all">Các nguyên nhân có thể gây lỗi</string>
+    <string name="band_last_tried">Thử gần nhất %1$s</string>
+    <string name="band_how_to">Cách xử lý</string>
+    <string name="band_allow">Cho phép</string>
+    <string name="band_details">Chi tiết</string>
+
+    <!-- Shared list pieces -->
+    <string name="band_capacity">%1$d / %2$d trên vòng đeo</string>
+    <string name="band_full">Vòng đeo đã đầy (giới hạn: %1$d).</string>
+    <string name="band_retry">Thử lại</string>
+    <string name="band_save_to_band">Lưu lên vòng đeo</string>
+    <string name="band_save_no_answer">Không thể lưu. Vòng đeo không phản hồi.</string>
+    <string name="band_delete_no_answer">Không thể xóa. Vòng đeo không phản hồi.</string>
+    <string name="band_restore_no_answer">Không thể khôi phục. Vòng đeo không phản hồi.</string>
+    <string name="band_undo">Hoàn tác</string>
+    <string name="band_repeat">Lặp lại</string>
+    <string name="band_clear">Xóa</string>
+    <string name="band_state_connect">Kết nối để xem mục này</string>
+    <string name="band_state_connect_sub">Dữ liệu nằm trên vòng đeo nên ứng dụng sẽ đọc khi đã kết nối.</string>
+    <string name="band_state_loading">Đang đọc từ vòng đeo…</string>
+    <string name="band_state_loading_sub">Việc này chỉ mất một lát.</string>
+    <string name="band_state_no_answer">Vòng đeo không phản hồi</string>
+    <string name="band_state_no_answer_sub">Có thể vòng đeo đang bận. Hãy thử lại.</string>
+    <string name="band_today">Hôm nay</string>
+    <string name="band_tomorrow">Ngày mai</string>
+    <string name="band_every_day">Hằng ngày</string>
+    <string name="band_mon_fri">T2–T6</string>
+
+    <!-- Alarms -->
+    <string name="band_new_alarm">Báo thức mới</string>
+    <string name="band_alarm_saved">Đã lưu báo thức lên vòng đeo</string>
+    <string name="band_alarm_deleted">Đã xóa báo thức</string>
+    <string name="band_alarm_restored">Đã khôi phục báo thức</string>
+    <string name="band_once">Một lần</string>
+    <string name="band_once_on">Một lần · %1$s</string>
+    <string name="band_custom">Tùy chỉnh</string>
+    <string name="band_smart_sub">Đánh thức bạn sớm tối đa 30 phút trong lúc ngủ nông</string>
+    <string name="band_alarm_other_note">Báo thức này được đặt ở ứng dụng khác. Khi lưu sẽ giữ nguyên lịch lặp lại trừ khi bạn chọn lịch mới.</string>
+    <string name="band_delete_alarm_q">Xóa báo thức lúc %1$s?</string>
+
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">Việc cần làm</string>
+    <string name="band_tasks_none">Chưa có việc cần làm nào trên vòng đeo.</string>
+    <string name="band_tasks_done">Đã xong</string>
+    <string name="band_tasks_all_done">Đã xong hết</string>
+    <string name="band_task_new">Việc mới</string>
+    <string name="band_task_edit">Sửa việc cần làm</string>
+    <string name="band_task_field">Nội dung cần làm</string>
+    <string name="band_task_untitled">Không có tiêu đề</string>
+    <string name="band_task_remind">Nhắc tôi</string>
+    <string name="band_task_remind_sub">Vòng đeo sẽ rung vào giờ này</string>
+    <string name="band_task_tick">Đã xong</string>
+    <string name="band_task_state_done">Đã đánh dấu</string>
+    <string name="band_task_state_open">Chưa đánh dấu</string>
+    <string name="band_task_checklist">%d mục con</string>
+    <string name="band_task_checklist_note">Các mục con vẫn được giữ nguyên trên vòng đeo.</string>
+    <string name="band_next_up">Sắp tới</string>
+    <string name="band_task_saved">Đã lưu việc cần làm lên vòng đeo</string>
+    <string name="band_task_deleted">Đã xóa việc cần làm</string>
+    <string name="band_task_restored">Đã khôi phục việc cần làm</string>
+    <string name="band_task_other_note">Lịch lặp của việc này được đặt ở ứng dụng khác. Khi lưu sẽ giữ nguyên trừ khi bạn chọn lịch mới.</string>
+    <string name="band_delete_task_q">Xóa “%1$s”?</string>
+    <string name="band_starts">Bắt đầu</string>
+    <string name="band_at">Lúc</string>
+    <string name="band_weekly">Hàng tuần</string>
+    <string name="band_monthly_on_day">hàng tháng vào ngày %1$d</string>
+    <string name="band_monthly_on_day_cap">Hàng tháng vào ngày %1$d</string>
+    <string name="band_yearly">Hàng năm</string>
+    <string name="band_dupes_sub">Cùng nội dung, giờ và lịch lặp. Giữ lại một bản cho mỗi nhóm.</string>
+    <string name="band_dupes_remove">Xóa bỏ</string>
+    <string name="band_dupes_removing">Đang xóa…</string>
+    <string name="band_dupes_explain">Các việc được xem là trùng lặp khi có cùng nội dung, thời gian, lịch lặp và trạng thái hoàn thành. Với việc lặp lại, ngày bắt đầu không quan trọng: bản bắt đầu sớm nhất sẽ được giữ lại vì nó đã nhắc vào mọi ngày giống các bản khác.</string>
+    <string name="band_dupes_group">%1$d bản → 1</string>
+    <string name="band_dupes_more">và %1$d mục nữa</string>
+    <string name="band_dupes_partial">Đã xóa %1$d / %2$d mục trùng lặp. Các mục còn lại vẫn ở trên vòng đeo.</string>
+    <string name="band_dupes_failed">Không thể xóa các mục trùng lặp. Vòng đeo không phản hồi.</string>
+    <plurals name="band_dupes_title">
+        <item quantity="other">%d việc bị trùng lặp</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="other">Xóa %d mục trùng lặp khỏi vòng đeo?</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="other">Xóa %d</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="other">Đã xóa %d mục trùng lặp</item>
+    </plurals>
+
+    <!-- World clocks -->
+    <string name="band_here">Tại đây · %1$s</string>
+    <string name="band_ahead">nhanh hơn %1$s</string>
+    <string name="band_behind">chậm hơn %1$s</string>
+    <string name="band_same_time">cùng múi giờ</string>
+    <string name="band_city_added">Đã thêm thành phố vào vòng đeo</string>
+    <string name="band_city_removed">Đã xóa %1$s</string>
+    <string name="band_city_restored">Đã khôi phục thành phố</string>
+    <string name="band_add_city_title">Thêm thành phố</string>
+    <string name="band_search_city">Tìm thành phố</string>
+    <string name="band_no_city">Không có thành phố nào khớp.</string>
+    <string name="band_add_named">Thêm %1$s</string>
+
+    <!-- Faces and apps -->
+    <string name="band_on_band">%1$d trên vòng đeo</string>
+    <string name="band_current_face">Mặt đồng hồ hiện tại</string>
+    <string name="band_face_no_name">Không có tên trên vòng đeo</string>
+    <string name="band_built_in">Mặc định</string>
+    <string name="band_in_use">Đang dùng</string>
+    <string name="band_styles_note">Một số mặt đồng hồ có kiểu màu sắc khác nhau. Hãy chọn trực tiếp trên vòng đeo.</string>
+    <string name="band_preview_of">Xem trước %1$s</string>
+    <string name="band_apps_title">Ứng dụng trên vòng đeo</string>
+    <string name="band_install_face">Mặt đồng hồ (.bin)</string>
+    <string name="band_install_app">Ứng dụng (.rpk)</string>
+    <string name="fa_more">Tùy chọn khác</string>
+    <string name="fa_install_link">Cài đặt từ liên kết</string>
+    <string name="fa_install_link_body">Tệp mặt đồng hồ hoặc ứng dụng vòng đeo (.rpk) trên web. Ứng dụng sẽ tải xuống rồi cài lên vòng đeo.</string>
+    <string name="fa_install_link_field">Liên kết</string>
+    <string name="fa_install_link_bad">Hãy dùng liên kết https://</string>
+    <string name="fa_install_link_go">Tải xuống và cài đặt</string>
+    <string name="fa_untrusted_title">Cài mặt đồng hồ này?</string>
+    <string name="fa_untrusted_body">Chỉ cài mặt đồng hồ từ người bạn tin tưởng. Mặt đồng hồ bị lỗi có thể khiến vòng đeo khởi động lại liên tục cho đến khi bạn đặt lại.</string>
+    <string name="fa_untrusted_app_title">Cài ứng dụng này?</string>
+    <string name="fa_untrusted_app_body">Ứng dụng chạy trên vòng đeo và có thể đọc hoặc thay đổi tệp của vòng đeo. Chỉ cài ứng dụng từ người bạn tin tưởng.</string>
+    <string name="fa_untrusted_install">Cài đặt</string>
+    <string name="fa_untrusted_script_title">Mặt đồng hồ này có chạy tập lệnh</string>
+    <string name="fa_untrusted_script_body">Tập lệnh giúp mặt đồng hồ làm được nhiều hơn, như trò chơi và hiệu ứng động. Giống mọi mặt đồng hồ khác, chỉ cài nếu bạn tin tưởng tác giả.</string>
+    <string name="fa_untrusted_maybe_script_title">Mặt đồng hồ này có thể chạy tập lệnh</string>
+    <string name="fa_untrusted_maybe_script_body">Ứng dụng không thể đọc đủ thông tin để xác định mặt đồng hồ này có chạy tập lệnh hay không. Chỉ cài nếu bạn tin tưởng tác giả.</string>
+    <string name="fa_all_faces">Tất cả %1$d</string>
+    <string name="fa_all_faces_desc">Xem tất cả %1$d mặt đồng hồ</string>
+    <string name="fa_shelf_discover">Khám phá</string>
+    <string name="fa_shelf_discover_sub">Mặt đồng hồ miễn phí</string>
+    <string name="fa_shelf_discover_off">Bật để duyệt</string>
+    <string name="fa_shelf_design">Thiết kế</string>
+    <string name="fa_shelf_design_sub">Bằng AI</string>
+    <string name="fa_face_on_band">Trên vòng đeo của bạn</string>
+    <string name="fa_use_face">Dùng mặt đồng hồ này</string>
+    <string name="fa_search_faces">Tìm mặt đồng hồ</string>
+    <string name="fa_filter_all">Tất cả %1$d</string>
+    <string name="fa_filter_removable">Có thể xóa %1$d</string>
+    <string name="fa_filter_built_in">Mặc định %1$d</string>
+    <string name="fa_no_match">Không có mặt đồng hồ nào khớp.</string>
+    <string name="fa_view_grid">Xem dạng lưới</string>
+    <string name="fa_view_list">Xem dạng danh sách</string>
+    <string name="fa_app_settings">Cài đặt</string>
+    <string name="fa_app_codes">Mã của bạn</string>
+    <string name="fa_app_update_to">Cập nhật lên %1$s</string>
+    <string name="fa_update_available">%1$s, có bản cập nhật</string>
+    <string name="fa_ai_title">Tự thiết kế mặt đồng hồ</string>
+    <string name="fa_ai_sub">Mô tả ý tưởng để trợ lý AI tạo giúp bạn</string>
+    <string name="fa_ai_body">Trợ lý AI sẽ tạo mặt đồng hồ từ ý tưởng của bạn và cho bạn xem trước.</string>
+    <string name="fa_ai_copy">Sao chép câu lệnh</string>
+    <string name="fa_ai_copied">Đã sao chép</string>
+    <string name="fa_ai_agents">Gửi tới trợ lý AI</string>
+    <string name="fa_ai_coding">Hoặc dán vào bất kỳ trợ lý lập trình nào</string>
+    <string name="fa_ai_more">Thêm</string>
+    <string name="fa_ai_share_title">Gửi câu lệnh đến</string>
+    <string name="fa_ai_close">Đóng</string>
+    <string name="band_battery_note" formatted="false">Các tệp lớn yêu cầu pin vòng đeo trên khoảng 20%.</string>
+    <string name="band_storage_free">Còn trống %1$s / %2$s trên vòng đeo</string>
+    <string name="band_room_title">Vòng đeo có thể đã đầy</string>
+    <string name="band_room_sizes">Tệp này nặng %1$s và vòng đeo còn trống %2$s.</string>
+    <string name="band_install_anyway">Vẫn cài đặt</string>
+    <string name="band_installing">Đang cài đặt</string>
+    <string name="band_installing_named">Đang cài đặt %1$s</string>
+    <string name="band_install_done">Đã cài đặt</string>
+    <string name="band_install_failed">Không thể cài đặt</string>
+    <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">Đề xuất</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">Chỉ đường từng chặng từ Google Maps trên vòng đeo</string>
+    <string name="band_nav_app_settings">Chỉ đường từ Google Maps · Cài đặt</string>
+    <string name="band_nav_app_update">Có bản cập nhật: %1$s</string>
+    <string name="band_install">Cài đặt</string>
+    <string name="band_update">Cập nhật</string>
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">Vòng đeo đang bận. Hãy thử lại sau giây lát.</string>
+    <string name="band_job_disconnected">Vòng đeo đã ngắt kết nối trước khi hoàn tất. Hãy kiểm tra lại danh sách khi kết nối lại.</string>
+    <string name="band_install_low_battery">Pin vòng đeo quá yếu. Hãy sạc thêm rồi thử lại.</string>
+    <string name="band_install_not_supported">Vòng đeo không hỗ trợ mục này.</string>
+    <string name="band_install_network">Vòng đeo báo lỗi mạng. Hãy thử lại.</string>
+    <string name="band_install_too_hot">Vòng đeo đang quá nóng để cài đặt lúc này. Hãy để nguội rồi thử lại.</string>
+    <string name="band_install_too_cold">Vòng đeo đang quá lạnh để cài đặt lúc này. Hãy để ấm lên rồi thử lại.</string>
+    <string name="band_face_no_space">Không đủ dung lượng trên vòng đeo. Hãy xóa bớt mặt đồng hồ rồi thử lại.</string>
+    <string name="band_face_no_space_replace">Không đủ dung lượng trên vòng đeo, nhưng xóa một mặt đồng hồ có thể sẽ đủ. Hãy xóa bớt một mặt rồi thử lại.</string>
+    <string name="band_face_too_many">Vòng đeo không thể chứa thêm mặt đồng hồ. Hãy xóa bớt một mặt trước.</string>
+    <string name="band_face_downgrade">Vòng đeo đã có phiên bản mới hơn của mặt đồng hồ này.</string>
+    <string name="band_face_other_screen">Mặt đồng hồ này dành cho màn hình khác nên không được cài đặt.</string>
+    <string name="band_face_failed">Vòng đeo không thể cài mặt đồng hồ này.</string>
+    <string name="band_face_code">Vòng đeo không thể cài mặt đồng hồ (mã %1$d).</string>
+    <string name="band_app_no_space">Không đủ dung lượng trên vòng đeo. Hãy gỡ một ứng dụng hoặc xóa bớt mặt đồng hồ rồi thử lại.</string>
+    <string name="band_app_downgrade">Vòng đeo đã có phiên bản mới hơn của ứng dụng này.</string>
+    <string name="band_app_failed">Vòng đeo không thể cài ứng dụng này.</string>
+    <string name="band_app_code">Vòng đeo đã từ chối (mã %1$d). Có thể vòng đeo đang bận hoặc hết dung lượng.</string>
+    <string name="band_app_signature_failed">Vòng đeo đã từ chối chữ ký của ứng dụng. Nếu ứng dụng này đã có trên vòng đeo với chữ ký khác (từ nguồn khác), hãy gỡ nó trước. Nếu không, tệp có thể đã bị hỏng hoặc chưa được ký.</string>
+    <string name="band_app_result_code">Vòng đeo không thể cài ứng dụng (mã %1$d).</string>
+
+    <!-- Notifications -->
+    <string name="band_notif_sub">kết nối vòng đeo</string>
+    <string name="band_notif_connected_charging">Đã kết nối · pin %1$d%% (đang sạc)</string>
+    <string name="band_notif_in_reach">%1$s đang ở trong tầm kết nối</string>
+    <string name="band_notif_hide">Ẩn thông báo này</string>
+    <string name="band_find_phone_silent">Đang đổ chuông dù điện thoại đang ở chế độ im lặng</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">Vòng đeo không chấp nhận thay đổi đó.</string>
+    <string name="band_clocks_full">Vòng đeo không thể lưu thêm đồng hồ thế giới.</string>
+    <string name="band_task_rejected">Vòng đeo không chấp nhận việc cần làm này.</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">Đang tải xuống</string>
+    <string name="band_step_switching_face">Đang đổi mặt đồng hồ</string>
+    <string name="band_step_deleting_face">Đang xóa mặt đồng hồ</string>
+    <string name="band_step_removing_app">Đang gỡ ứng dụng</string>
+    <string name="band_step_reading_file">Đang đọc tệp</string>
+    <string name="band_step_removing_old">Đang gỡ phiên bản cũ</string>
+    <string name="band_step_waiting_confirm">Đang chờ bạn xác nhận</string>
+    <string name="band_step_asking_band">Đang gửi yêu cầu tới vòng đeo</string>
+    <string name="band_step_starting_upload">Đang bắt đầu tải lên</string>
+    <string name="band_step_sending">Đang gửi</string>
+    <string name="band_step_installing">Đang cài trên vòng đeo</string>
+    <string name="band_job_face_set">Đã đặt mặt đồng hồ</string>
+    <string name="band_job_face_switch_failed">Vòng đeo không đổi được mặt đồng hồ</string>
+    <string name="band_job_face_cannot_delete">Không thể xóa mặt đồng hồ này</string>
+    <string name="band_job_face_delete_failed">Vòng đeo không xóa được mặt đồng hồ</string>
+    <string name="band_job_face_deleted">Đã xóa mặt đồng hồ</string>
+    <string name="band_job_app_builtin">Ứng dụng này đi kèm sẵn với vòng đeo và không thể gỡ</string>
+    <string name="band_job_app_still_installed">Ứng dụng vẫn còn trên vòng đeo</string>
+    <string name="band_job_app_removed">Đã gỡ ứng dụng</string>
+    <string name="band_job_file_empty">Tệp trống</string>
+    <string name="band_job_file_too_big">Tệp quá lớn</string>
+    <string name="band_job_file_open_failed">Không thể mở tệp</string>
+    <string name="band_job_store_mismatch">Cửa hàng gửi mặt đồng hồ khác với mẫu bạn chọn nên đã hủy cài đặt</string>
+    <string name="band_job_disconnected_download">Vòng đeo ngắt kết nối khi đang tải xuống. Hãy thử lại.</string>
+    <string name="band_job_unknown_file">Đây không phải tệp mặt đồng hồ hay ứng dụng vòng đeo</string>
+    <string name="band_job_download_damaged">Tệp tải xuống bị hỏng. Hãy thử lại.</string>
+    <string name="band_job_download_http">Máy chủ trả về lỗi (HTTP %1$d)</string>
+    <string name="band_job_store_off">Cửa hàng cộng đồng đang tắt</string>
+    <string name="band_job_download_network">Không thể tải tệp xuống. Hãy kiểm tra kết nối mạng rồi thử lại.</string>
+    <string name="band_job_face_unknown">Đây không phải tệp mặt đồng hồ mà vòng đeo hỗ trợ</string>
+    <string name="band_job_face_no_id">Tệp mặt đồng hồ này không có ID mặt (định dạng mới hơn) nên hiện chưa thể cài đặt</string>
+    <string name="band_job_no_answer">Vòng đeo không phản hồi</string>
+    <string name="band_job_face_already_installed">Mặt đồng hồ đó đã có sẵn trên vòng đeo và đã được chọn làm mặt hiện tại</string>
+    <string name="band_job_face_not_kept">Vòng đeo không lưu lại mặt đồng hồ</string>
+    <string name="band_job_face_installed">Đã cài mặt đồng hồ: %1$s</string>
+    <string name="band_job_face_updated">Đã cập nhật mặt đồng hồ: %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s. Phiên bản cũ vẫn còn trên vòng đeo; hãy xóa nó trong danh sách.</string>
+    <string name="band_job_app_not_rpk">Đây không phải tệp ứng dụng vòng đeo (.rpk)</string>
+    <string name="band_job_app_not_kept">Vòng đeo không lưu lại ứng dụng</string>
+    <string name="band_job_app_wrong_version">Vòng đeo vẫn đang giữ phiên bản %1$d của ứng dụng thay vì %2$d</string>
+    <string name="band_job_app_installed">Đã cài ứng dụng: %1$s</string>
+    <string name="band_job_not_connected">Chưa kết nối</string>
+    <string name="band_job_failed_detail">Thất bại: %1$s</string>
+    <string name="band_job_upload_no_answer">Vòng đeo không phản hồi quá trình truyền tệp</string>
+    <string name="band_job_upload_refused">Vòng đeo từ chối truyền tệp (lỗi %1$d)</string>
+    <string name="band_job_upload_mismatch">Vòng đeo phản hồi một lần truyền tệp khác</string>
+    <string name="band_job_upload_resume">Vòng đeo yêu cầu tiếp tục lần truyền tệp trước đó; hãy thử lại sau một phút</string>
+    <string name="band_job_upload_cancelled">Vòng đeo đã hủy quá trình truyền tệp</string>
+    <string name="band_job_upload_no_acks">Vòng đeo ngừng phản hồi khi đang truyền tệp</string>
+    <string name="band_job_unconfirmed">Vòng đeo chưa xác nhận cài đặt. Hãy kiểm tra lại danh sách sau giây lát.</string>
+    <string name="band_job_unconfirmed_removal">Vòng đeo chưa xác nhận việc gỡ bỏ. Hãy kiểm tra lại danh sách sau giây lát.</string>
+</resources>

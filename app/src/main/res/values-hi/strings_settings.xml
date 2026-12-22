@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_footer">OpenMemeBand %1$s · ओपन सोर्स</string>
+    <string name="settings_off">बंद</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">थीम</string>
+    <string name="settings_theme_light">लाइट</string>
+    <string name="settings_theme_dark">डार्क</string>
+    <string name="settings_theme_system">सिस्टम</string>
+
+    <!-- Units -->
+    <string name="settings_units">इकाइयां</string>
+    <string name="settings_units_metric">मेट्रिक</string>
+    <string name="settings_units_imperial">इंपीरियल</string>
+    <string name="settings_units_metric_sub">किमी, सेमी, किग्रा, %1$s</string>
+    <string name="settings_units_imperial_sub">मील, फ़ीट/इंच, पाउंड, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">लक्ष्य और प्रोफ़ाइल</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">रोज़ाना लक्ष्य</string>
+    <string name="settings_goals_none">कोई सेट नहीं</string>
+    <string name="settings_goal_calories">कैलोरी %1$d</string>
+    <string name="settings_goal_sleep">नींद %1$d घंटे</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="one">%1$d वर्कआउट</item>
+        <item quantity="other">%1$d वर्कआउट</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s कदम</string>
+    <string name="settings_goal_standing">%1$d घंटे खड़े रहना</string>
+    <string name="settings_goal_distance">%1$s किमी</string>
+    <string name="settings_goal_distance_mi">%1$s मील</string>
+    <string name="settings_profile">प्रोफ़ाइल</string>
+    <string name="settings_profile_summary">%1$s · %2$s · फ़ोन और बैंड पर रहती है</string>
+    <string name="settings_profile_none">सेट नहीं · फ़ोन और बैंड पर रहती है</string>
+    <string name="settings_profile_you">आप</string>
+    <string name="settings_profile_where">फ़ोन और बैंड पर</string>
+    <string name="settings_profile_height">कद</string>
+    <string name="settings_profile_weight">वज़न</string>
+    <string name="settings_profile_sex">लिंग</string>
+    <string name="settings_cm">%1$d सेमी</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s किग्रा</string>
+    <string name="settings_lb">%1$s पाउंड</string>
+    <string name="settings_profile_band_goals">बैंड पर लक्ष्य</string>
+    <string name="settings_goal_alert_title">लक्ष्य पूरा हुआ</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">इसे देखने के लिए कनेक्ट करें</string>
+    <string name="settings_note_connecting">कनेक्ट हो रहा है…</string>
+    <string name="settings_note_no_answer">बैंड ने जवाब नहीं दिया</string>
+    <string name="settings_state_connect">इसे बदलने के लिए कनेक्ट करें</string>
+    <string name="settings_state_connect_sub">ये सेटिंग्स बैंड से पढ़ी जाती हैं</string>
+    <string name="settings_state_connecting_sub">बैंड का जवाब आने पर सेटिंग्स दिखेंगी</string>
+    <string name="settings_state_no_answer">बैंड ने जवाब नहीं दिया</string>
+    <string name="settings_state_no_answer_sub">हो सकता है यह फ़ोन से बदलाव की अनुमति न दे</string>
+    <string name="settings_state_not_offered_sub">बैंड की अपनी सेटिंग्स में दिखता है कि इसमें क्या उपलब्ध है</string>
+    <string name="settings_hr_every">हर %1$d मिनट</string>
+    <string name="settings_hr_smart_summary">स्मार्ट अंतराल</string>
+    <string name="settings_hr_summary_alert">%1$s · %2$d bpm से ऊपर अलर्ट</string>
+    <string name="settings_hr_alerts">अलर्ट</string>
+    <string name="settings_sleep_advanced_short">उन्नत</string>
+    <string name="settings_sleep_standard_short">मानक</string>
+    <string name="settings_sleep_breathing_on">सांस की गुणवत्ता चालू</string>
+    <string name="settings_sleep_breathing_off">सांस की गुणवत्ता बंद</string>
+    <string name="settings_spo2_summary_alert">%1$s · %2$d%% से नीचे अलर्ट</string>
+    <string name="settings_spo2_when">कब मापें</string>
+    <string name="settings_stress_summary">पूरे दिन</string>
+    <string name="settings_stress_summary_relax">पूरे दिन · आराम के रिमाइंडर चालू</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">इस फ़ोन पर Health Connect नहीं है</string>
+    <string name="settings_hc_last">आख़िरी एक्सपोर्ट %1$s</string>
+    <string name="settings_hc_never">अभी कुछ एक्सपोर्ट नहीं हुआ</string>
+    <string name="settings_hc_kinds">प्रकार चुनें</string>
+    <string name="settings_hc_kinds_sub">%2$d में से %1$d प्रकार की अनुमति</string>
+    <string name="settings_gps_off">बंद</string>
+    <string name="settings_gps_always">हर समय लोकेशन की अनुमति है</string>
+    <string name="settings_gps_in_use">इस्तेमाल के समय अनुमति · हर समय अनुमति देने के लिए टैप करें</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d फ़ाइलें · %2$d नींद · %3$d वर्कआउट</string>
+    <string name="settings_csv_sub">रोज़ाना कुल, मिनट, नींद, रूट</string>
+    <string name="settings_import_sub">अपना पुराना इतिहास एक बार लाएं</string>
+    <string name="settings_import_running">इम्पोर्ट हो रहा है…</string>
+    <string name="settings_import_lead">अपना पुराना इतिहास एक बार लाएं</string>
+    <string name="settings_import_privacy">एक्सपोर्ट का पासवर्ड केवल इसी इम्पोर्ट के लिए इस्तेमाल होता है। इसे सहेजा या लॉग नहीं किया जाता।</string>
+    <string name="settings_data_files">फ़ाइलें</string>
+    <string name="settings_data_minutes">मिनट</string>
+    <string name="settings_data_sleeps">नींद</string>
+    <string name="settings_data_workouts">वर्कआउट</string>
+    <string name="settings_data_files_title">बैंड की फ़ाइलें</string>
+    <string name="settings_data_files_body">ऐप अपडेट के बाद उन्हें फिर से पढ़ें, या फ़ॉर्मेट समझने में मदद के लिए शेयर करें।</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">बैंड और ऑथ कुंजी</string>
+    <string name="settings_band_key">%1$s · कुंजी …%2$s</string>
+    <string name="settings_band_no_key">%1$s · अभी कोई कुंजी नहीं</string>
+    <string name="settings_band_none">अभी कोई बैंड सेट अप नहीं है</string>
+    <string name="settings_companion_sub">बैंड पास आने पर फिर से कनेक्ट होता है</string>
+    <string name="settings_hide_notification">कनेक्शन नोटिफ़िकेशन छिपाएं</string>
+    <string name="settings_hide_notification_sub">ऐप कनेक्ट बना रहता है</string>
+    <string name="settings_share_logs_sub">कोई मैसेज, नाम या हेल्थ मान नहीं</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">अप्रबंधित मैसेज जांचें</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="one">%1$d अप्रबंधित मैसेज</item>
+        <item quantity="other">%1$d अप्रबंधित मैसेज</item>
+    </plurals>
+    <string name="settings_inspector_send">बैंड से पूछें</string>
+    <string name="settings_inspector_received">प्राप्त (%1$d)</string>
+    <string name="settings_probe_display">डिस्प्ले प्रोब</string>
+    <string name="settings_probe_display_sub">बैंड से एक-एक करके ऑलवेज़-ऑन डिस्प्ले, कलाई उठाकर जगाने और स्लीप मोड के बारे में फिर से पूछता है, और लॉग में केवल उसके जवाब कोड लिखता है। बैंड पर कुछ नहीं बदलता।</string>
+    <string name="settings_probe_display_run">प्रोब चलाएं</string>
+    <string name="settings_probe_display_started">चल रहा है। लगभग 40 सेकंड में लॉग शेयर करें।</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">सेटिंग्स खोलें</string>
+    <string name="settings_perm_location_eyebrow">वर्कआउट GPS के लिए</string>
+    <string name="settings_perm_location_title">हर समय लोकेशन की अनुमति दें</string>
+    <string name="settings_perm_location_body">स्क्रीन बंद होने पर भी बैंड पर आउटडोर वर्कआउट के साथ आपके फ़ोन का GPS शेयर करता है।</string>
+    <string name="settings_perm_location_why1">सटीक दूरी और पेस</string>
+    <string name="settings_perm_location_why2">रूट इसी फ़ोन पर रिकॉर्ड होता है</string>
+    <string name="settings_perm_location_privacy">केवल बैंड वर्कआउट के दौरान इस्तेमाल होता है</string>
+    <string name="settings_perm_hc_eyebrow">एक्सपोर्ट के लिए</string>
+    <string name="settings_perm_hc_title">Health Connect की अनुमति दें</string>
+    <string name="settings_perm_hc_body">हर सिंक के बाद कदम, नींद, हार्ट रेट और वर्कआउट Health Connect में लिखता है।</string>
+    <string name="settings_perm_hc_why1">अपना डेटा दूसरे ऐप्स में इस्तेमाल करें</string>
+    <string name="settings_perm_hc_why2">केवल लिखता है, कुछ वापस नहीं पढ़ता</string>
+    <string name="settings_perm_hc_privacy">आप चुनते हैं कि किन प्रकारों की अनुमति देनी है</string>
+    <string name="settings_perm_hc_allow">प्रकार चुनें</string>
+    <string name="settings_perm_companion_eyebrow">ऑटोमैटिक रीकनेक्ट के लिए</string>
+    <string name="settings_perm_companion_title">बैंड पास आने पर ऐप जगाएं</string>
+    <string name="settings_perm_companion_body">बैंड पास आने पर Android ऐप शुरू कर देता है, ताकि यह बिना आपके प्रयास के फिर से कनेक्ट हो जाए।</string>
+    <string name="settings_perm_companion_why1">फ़ोन रीस्टार्ट होने के बाद फिर से कनेक्ट होता है</string>
+    <string name="settings_perm_companion_why2">स्कैनिंग की तुलना में कम बैटरी</string>
+    <string name="settings_perm_companion_privacy">Android की कम्पेनियन डिवाइस सुविधा का इस्तेमाल करता है</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">कॉल और मैसेज अलर्ट</string>
+    <string name="settings_perms_title">पहले कुछ अनुमतियां</string>
+    <string name="settings_perms_body">चुनें कि किसकी अनुमति देनी है। Android इसी क्रम में हर एक के लिए अपना प्रॉम्प्ट दिखाता है।</string>
+    <string name="settings_perms_privacy">कॉल और मैसेज केवल आपके बैंड पर जाते हैं, और कहीं नहीं</string>
+    <string name="settings_perms_progress">%2$d में से %1$d की अनुमति</string>
+    <string name="settings_perms_in_app">ऐप में पूछा जाता है</string>
+    <string name="settings_perms_in_system">सिस्टम सेटिंग्स में चालू किया जाता है</string>
+    <string name="settings_perms_needed">ज़रूरी</string>
+    <string name="settings_perms_allowed">अनुमति है</string>
+    <string name="settings_perms_blocked">ब्लॉक है, Android नहीं पूछेगा</string>
+    <string name="settings_perms_app_info">ऐप जानकारी</string>
+    <string name="settings_perms_open">खोलें</string>
+    <string name="settings_perms_allow_n">चुने गए %1$d की अनुमति दें</string>
+    <string name="settings_perms_done">हो गया</string>
+    <string name="settings_perms_notifications">नोटिफ़िकेशन</string>
+    <string name="settings_perms_notifications_why">सिंक स्थिति और मेरा फ़ोन ढूंढें</string>
+    <string name="settings_perms_phone">फ़ोन</string>
+    <string name="settings_perms_phone_why">देखें कौन कॉल कर रहा है, म्यूट करें या काटें</string>
+    <string name="settings_perms_contacts">कॉन्टैक्ट</string>
+    <string name="settings_perms_contacts_why">नंबर के बजाय नाम</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">कॉल न उठा पाने पर बैंड से SMS भेजें</string>
+    <string name="settings_perms_access">नोटिफ़िकेशन एक्सेस</string>
+    <string name="settings_perms_access_why">चैट और ऐप अलर्ट बैंड पर दिखाएं</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">चरण %2$d में से %1$d</string>
+    <string name="settings_setup_key_placeholder">कुंजी पेस्ट या टाइप करें</string>
+    <string name="settings_setup_saved_key">सहेजी गई कुंजी के आख़िरी अक्षर %1$s हैं</string>
+    <string name="settings_setup_save">कुंजी सहेजें और कनेक्ट करें</string>
+    <string name="settings_setup_footer">सहेजने के बाद केवल आख़िरी 4 अक्षर दिखाए जाते हैं।</string>
+    <string name="settings_setup_saved">कुंजी सहेजी गई। कनेक्ट हो रहा है…</string>
+    <string name="settings_setup_skip">अभी छोड़ें</string>
+    <string name="settings_setup_conn_connected">कनेक्ट है</string>
+    <string name="settings_setup_conn_nearby">आस-पास के डिवाइस की अनुमति ज़रूरी</string>
+    <string name="settings_setup_conn_nearby_sub">अपने बैंड से बात करने के लिए ब्लूटूथ एक्सेस की अनुमति दें</string>
+    <string name="settings_setup_conn_bt_off">ब्लूटूथ बंद है</string>
+    <string name="settings_setup_conn_retry">फिर कोशिश करें</string>
+    <string name="settings_setup_conn_idle">अभी कनेक्ट नहीं है</string>
+    <string name="settings_setup_conn_idle_sub">अपनी कुंजी जांचने के लिए कनेक्ट करें पर टैप करें</string>
+    <string name="settings_setup_hc_sub">कदम, नींद, हार्ट रेट और वर्कआउट एक्सपोर्ट करें</string>
+    <string name="settings_setup_hc_done">एक्सपोर्ट चालू · %2$d में से %1$d प्रकार की अनुमति</string>
+    <string name="settings_setup_alerts_title">कॉल और मैसेज अलर्ट</string>
+    <string name="settings_setup_alerts_sub">नोटिफ़िकेशन और इनकमिंग कॉल अपने बैंड पर देखें</string>
+    <string name="settings_setup_alerts_done">%2$d में से %1$d अनुमतियां दी गईं</string>
+    <string name="settings_setup_companion_done">सक्रिय · पास आने पर फिर से कनेक्ट होता है</string>
+    <string name="settings_setup_profile_sub">कद, वज़न और बैंड के रोज़ाना लक्ष्य</string>
+    <string name="settings_setup_open_app">OpenMemeBand खोलें</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">हेल्थ और ट्रैकिंग</string>
+    <string name="settings_section_band_data">बैंड और डेटा</string>
+    <string name="settings_section_app">ऐप</string>
+    <string name="settings_band_health_title">बैंड हेल्थ ट्रैकिंग</string>
+    <string name="settings_band_health_sub">हार्ट रेट, नींद, ब्लड ऑक्सीजन, तनाव और रिमाइंडर</string>
+    <string name="settings_hc_status_on">चालू · %1$s</string>
+    <string name="settings_hc_status_on_partial">चालू · %1$d/%2$d प्रकार · %3$s</string>
+    <string name="settings_hc_status_exporting">एक्सपोर्ट हो रहा है…</string>
+    <string name="settings_hc_status_off">बंद · केवल लिखना</string>
+    <string name="settings_hc_status_setup">बंद · सेट अप करने के लिए टैप करें</string>
+    <string name="settings_connection_hub_title">बैंड और कनेक्शन</string>
+    <string name="settings_data_hub_title">डेटा और बैकअप</string>
+    <string name="settings_data_hub_sub_fallback">सिंक किया डेटा, CSV, बैकअप और इम्पोर्ट</string>
+    <string name="settings_developer_hub_title">डायग्नोस्टिक्स और डेवलपर</string>
+    <string name="settings_developer_hub_sub">लॉग शेयर करें · बैंड मैसेज इंस्पेक्टर</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="one">लॉग शेयर करें · %1$d अप्रबंधित मैसेज</item>
+        <item quantity="other">लॉग शेयर करें · %1$d अप्रबंधित मैसेज</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">सेंसर और निगरानी</string>
+    <string name="settings_health_section_reminders">रिमाइंडर और शेड्यूल</string>
+    <string name="settings_health_band_footnote">ये सेटिंग्स आपके बैंड पर रहती हैं और कनेक्ट होने पर सिंक होती हैं।</string>
+    <string name="settings_vitality_title">वाइटैलिटी रिमाइंडर</string>
+    <string name="settings_vitality_sub">बैंड बताता है कि आपका वाइटैलिटी स्कोर कैसा चल रहा है।</string>
+    <string name="settings_vitality_seven_day">7-दिन का स्कोर</string>
+    <string name="settings_vitality_seven_day_sub">जब आपका 7-दिन का स्कोर नए स्तर पर पहुंचे</string>
+    <string name="settings_vitality_daily">दैनिक सीमा</string>
+    <string name="settings_vitality_daily_sub">जब आज के अंक एक दिन की अधिकतम सीमा तक पहुंच जाएं</string>
+    <string name="settings_vitality_both">7-दिन का स्कोर और दैनिक सीमा</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">ऑटोमैटिक एक्सपोर्ट</string>
+    <string name="settings_hc_section_permissions">अनुमतियां</string>
+    <string name="settings_hc_section_export">मैनुअल एक्सपोर्ट</string>
+    <string name="settings_hc_open_sub">अनुमतियां प्रबंधित करें या एक्सपोर्ट किए गए रिकॉर्ड देखें</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">इस फ़ोन पर</string>
+    <string name="settings_data_section_backup">बैकअप और रीस्टोर</string>
+    <string name="settings_data_section_transfer">इम्पोर्ट और एक्सपोर्ट</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">बैंड और कुंजी</string>
+    <string name="settings_conn_section_background">बैकग्राउंड कनेक्शन</string>
+    <string name="settings_conn_footnote">OpenMemeBand हल्का बैकग्राउंड लिंक बनाए रखता है ताकि अलर्ट, मौसम और सिंक चलते रहें।</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">इंस्टॉल किया गया वर्ज़न</string>
+    <string name="settings_upd_section_channel">रिलीज़ चैनल</string>
+    <string name="settings_upd_section_auto">ऑटोमैटिक जांच</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">समस्या निवारण</string>
+    <string name="settings_dev_section_protocol">प्रोटोकॉल टूल्स</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">भाषा</string>
+    <string name="settings_language_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="settings_language_sheet_title">ऐप की भाषा</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">प्रोफ़ाइल और लक्ष्य बैंड पर भेजे गए।</string>
+    <string name="settings_toast_profile_saved">सहेजा गया; बैंड कनेक्ट होने पर भेजा जाएगा।</string>
+    <string name="settings_toast_export_failed">एक्सपोर्ट विफल रहा</string>
+    <string name="settings_toast_reparsing">सहेजी गई फ़ाइलें फिर से पढ़ी जा रही हैं</string>
+
+    <string name="hc_result_unavailable">Health Connect उपलब्ध नहीं है</string>
+    <string name="hc_result_no_permissions">Health Connect की कोई अनुमति नहीं</string>
+    <string name="hc_result_nothing">एक्सपोर्ट करने के लिए कुछ नहीं</string>
+    <string name="hc_result_exported">%1$s एक्सपोर्ट किया गया</string>
+    <string name="hc_result_failed">विफल रहा: %1$s</string>
+    <string name="hc_result_failed_after">%1$s के बाद विफल रहा: %2$s</string>
+    <string name="hc_kind_steps">%1$d कदम</string>
+    <string name="hc_kind_distance">%1$d दूरी</string>
+    <string name="hc_kind_active_kcal">%1$d सक्रिय kcal</string>
+    <string name="hc_kind_heart_rate">%1$d हार्ट रेट</string>
+    <string name="hc_kind_spo2">%1$d SpO₂</string>
+    <string name="hc_kind_resting_hr">%1$d आराम हार्ट रेट</string>
+    <string name="hc_kind_sleep">%1$d नींद</string>
+    <string name="hc_kind_workout">%1$d वर्कआउट</string>
+    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d HRV</string>
+
+    <string name="import_step_opening">खुल रहा है</string>
+    <string name="import_step_reading">%1$s पढ़ा जा रहा है</string>
+    <string name="import_table_fitness">हार्ट रेट, कदम और नींद</string>
+    <string name="import_table_daily">रोज़ाना कुल</string>
+    <string name="import_table_workouts">वर्कआउट</string>
+    <string name="import_result_no_tables">चुनी गई फ़ाइलों में कोई Mi Fitness हेल्थ टेबल नहीं मिली</string>
+    <string name="import_result_nothing">इम्पोर्ट करने के लिए कुछ नहीं</string>
+    <string name="import_result_imported">%1$s इम्पोर्ट किया गया</string>
+    <string name="import_result_imported_skipped">%1$s इम्पोर्ट किया गया (%2$s)</string>
+    <string name="import_err_wrong_password">गलत पासवर्ड, या फ़ाइल खराब है</string>
+    <string name="import_err_zip">ZIP पढ़ा नहीं जा सका (%1$s)</string>
+    <string name="import_err_failed">इम्पोर्ट विफल रहा: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="one">%1$d मिनट</item>
+        <item quantity="other">%1$d मिनट</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="one">%1$d दैनिक आंकड़ा</item>
+        <item quantity="other">%1$d दैनिक आंकड़े</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="one">%1$d नींद</item>
+        <item quantity="other">%1$d नींद</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="one">%1$d नींद (%2$d स्कोर सहित)</item>
+        <item quantity="other">%1$d नींद (%2$d स्कोर सहित)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="one">%1$d वर्कआउट</item>
+        <item quantity="other">%1$d वर्कआउट</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="one">%1$d वर्कआउट पहले से यहां था</item>
+        <item quantity="other">%1$d वर्कआउट पहले से यहां थे</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="one">%1$d माप</item>
+        <item quantity="other">%1$d माप</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="one">%1$d VO₂ max रीडिंग</item>
+        <item quantity="other">%1$d VO₂ max रीडिंग</item>
+    </plurals>
+</resources>

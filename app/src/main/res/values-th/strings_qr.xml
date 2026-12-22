@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">QR โค้ด</string>
+    <plurals name="qrc_row_count">
+        <item quantity="other">%1$d โค้ด</item>
+    </plurals>
+    <string name="qrc_app_desc">แสดงตั๋ว โค้ดชำระเงิน และ Wi-Fi จากข้อมือของคุณ</string>
+    <string name="qrc_app_open">โค้ดของคุณ · จัดการ</string>
+
+    <string name="qrc_install_title">เพิ่ม QR โค้ดไว้บนสายรัดข้อมือ</string>
+    <string name="qrc_install_body">สายรัดข้อมือจะเก็บสำเนาโค้ดของคุณไว้ เพื่อให้แสดงได้แม้ไม่ได้พกโทรศัพท์</string>
+    <string name="qrc_install_missing">รุ่นนี้ไม่ได้แนบแอปบนสายรัดข้อมือมาด้วย ติดตั้งได้จากหน้าปัดและแอป</string>
+
+    <string name="qrc_empty_title">ยังไม่มีโค้ด</string>
+    <string name="qrc_empty_body">เพิ่มตั๋วหรือโค้ดชำระเงินจากภาพหน้าจอ หรือพิมพ์ลิงก์และข้อความเอง</string>
+    <string name="qrc_synced_note">การเปลี่ยนแปลงจะซิงค์ไปยังสายรัดข้อมือเมื่อคุณเปิดแอป QR codes บนสายรัดข้อมือครั้งถัดไป</string>
+
+    <string name="qrc_add">เพิ่มโค้ด</string>
+
+    <string name="qrc_reading">กำลังค้นหาโค้ด…</string>
+    <string name="qrc_none_found">ไม่พบโค้ดในภาพนั้น ลองใช้ภาพที่คมชัดหรือใกล้กว่านี้</string>
+    <string name="qrc_unsupported">ไม่สามารถแสดงโค้ดประเภทนี้บนสายรัดข้อมือได้</string>
+    <string name="qrc_too_big">ข้อมูลในโค้ดนี้มากเกินกว่าจะสแกนจากหน้าจอขนาดเล็กของสายรัดข้อมือได้</string>
+    <string name="qrc_invalid">ไม่สามารถสร้างเป็นโค้ดประเภทนี้ได้</string>
+    <string name="qrc_full">สายรัดข้อมือเก็บได้สูงสุด %1$d โค้ด ลบออกก่อนหนึ่งรายการ</string>
+    <string name="qrc_saved">บันทึกแล้ว โค้ดจะส่งไปยังสายรัดข้อมือเมื่อคุณเปิดแอป QR codes บนสายรัดข้อมือครั้งถัดไป</string>
+    <string name="qrc_deleted">ลบโค้ดแล้ว</string>
+
+    <string name="qrc_found_title">พบโค้ด</string>
+    <string name="qrc_new_title">โค้ดใหม่</string>
+    <string name="qrc_edit_title">แก้ไขโค้ด</string>
+    <string name="qrc_scan_picture">สแกนจากรูปภาพหรือภาพหน้าจอ</string>
+    <string name="qrc_or_make">หรือสร้างเอง</string>
+    <string name="qrc_field_address">ที่อยู่เว็บ</string>
+    <string name="qrc_address_hint">example.com/page</string>
+    <string name="qrc_address_bad">ที่อยู่เว็บต้องไม่มีช่องว่าง</string>
+    <string name="qrc_protocol">โปรโตคอล</string>
+    <string name="qrc_password_hint">เว้นว่างไว้สำหรับเครือข่ายที่ไม่มีรหัสผ่าน</string>
+    <string name="qrc_field_number">หมายเลขบนบัตร</string>
+    <string name="qrc_number_hint">เลข 13 หลักจะสร้างเป็นบาร์โค้ดร้านค้า (EAN-13) นอกนั้นเป็น Code 128</string>
+    <string name="qrc_field_name">ชื่อบนสายรัดข้อมือ</string>
+    <string name="qrc_field_text">ข้อความ</string>
+    <string name="qrc_field_ssid">ชื่อเครือข่าย</string>
+    <string name="qrc_field_password">รหัสผ่าน</string>
+    <string name="qrc_preview_show">แสดงตัวอย่าง</string>
+    <string name="qrc_preview_hide">ซ่อนตัวอย่าง</string>
+    <string name="qrc_save">บันทึก</string>
+    <string name="qrc_show_on_band">แสดงบนสายรัดข้อมือ</string>
+    <string name="qrc_shown">กำลังเปิดบนสายรัดข้อมือ</string>
+    <string name="qrc_delete_q">ลบ “%1$s” ไหม? โค้ดจะถูกลบออกจากสายรัดข้อมือด้วย</string>
+    <string name="qrc_preview">ตัวอย่างโค้ด</string>
+    <string name="qrc_small_warning">ขนาดเล็กบนหน้าจอสายรัดข้อมือ: ยื่นให้ใกล้เครื่องสแกน</string>
+
+    <string name="qrc_type_link">ลิงก์เว็บ</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">ชำระเงิน UPI</string>
+    <string name="qrc_type_contact">รายชื่อติดต่อ</string>
+    <string name="qrc_type_email">อีเมล</string>
+    <string name="qrc_type_phone">โทรศัพท์</string>
+    <string name="qrc_type_text">ข้อความ</string>
+    <string name="qrc_type_barcode">บาร์โค้ด</string>
+
+    <string name="qrc_on_band">บนสายรัดข้อมือ</string>
+    <string name="qrc_version">เวอร์ชัน</string>
+    <string name="qrc_update">อัปเดตเป็น %1$s</string>
+    <string name="qrc_update_sub">แอปนี้มาพร้อม QR โค้ดเวอร์ชันที่ใหม่กว่า</string>
+    <string name="qrc_remove">ลบออกจากสายรัดข้อมือ</string>
+    <string name="qrc_remove_sub">โค้ดของคุณยังอยู่ที่นี่ สามารถติดตั้งใหม่ได้</string>
+    <string name="qrc_remove_q">ลบ QR โค้ดออกจากสายรัดข้อมือไหม? โค้ดของคุณจะยังอยู่บนโทรศัพท์</string>
+
+    <string name="qrc_share_label">เพิ่มไปยัง QR โค้ดบนสายรัดข้อมือ</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">Teruji</string>
+    <string name="device_tier_community">Teruji komunitas</string>
+    <string name="device_tier_unknown">Belum teruji</string>
+    <string name="device_note_community_title">Diuji oleh komunitas</string>
+    <string name="device_note_community_body">Belum diperiksa oleh tim, sehingga sebagian fitur mungkin tidak tersedia. Laporan masalah di GitHub beserta log dari Setelan → Diagnostik &amp; pengembang → Bagikan log sangat membantu.</string>
+    <string name="device_note_unknown_title">Belum diuji pada perangkat ini</string>
+    <string name="device_note_unknown_body">Anda tetap dapat menyiapkannya. Sebagian fitur mungkin tidak tersedia. Laporan masalah di GitHub beserta log dari Setelan → Diagnostik &amp; pengembang → Bagikan log sangat membantu.</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">Belum didukung</string>
+    <string name="device_unsupported">Tidak didukung</string>
+    <string name="device_unsupported_ble_short">Hanya terhubung melalui Bluetooth LE</string>
+    <string name="device_unsupported_wear_os_short">Jam Wear OS menggunakan sistem berbeda</string>
+    <string name="device_unsupported_local_pairing_short">Disandingkan tanpa akun Xiaomi</string>
+    <string name="setup_unsupported_device_title">Perangkat ini tidak dapat digunakan</string>
+    <string name="setup_unsupported_ble_title">Hanya Bluetooth LE</string>
+    <string name="setup_unsupported_ble_body">Perangkat ini hanya terhubung melalui Bluetooth LE. OpenMemeBand terhubung melalui Bluetooth klasik, sehingga perangkat ini belum dapat digunakan.</string>
+    <string name="setup_unsupported_wear_os_title">Jam Wear OS</string>
+    <string name="setup_unsupported_wear_os_body">Jam Wear OS menyandingkan dan terhubung dengan cara berbeda, sehingga OpenMemeBand tidak dapat digunakan dengannya.</string>
+    <string name="setup_unsupported_local_pairing_title">Disandingkan tanpa akun Xiaomi</string>
+    <string name="setup_unsupported_local_pairing_body">Jam ini langsung disandingkan dengan ponsel menggunakan kode, tanpa akun Xiaomi. OpenMemeBand belum dapat menyandingkan dengan cara tersebut, sehingga belum dapat digunakan dengan jam ini untuk saat ini.</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">Gelang ini merespons dengan protokol koneksi versi %1$d. OpenMemeBand memerlukan versi 2 atau lebih baru, sehingga perangkat ini belum dapat digunakan.</string>
+    <string name="band_err_unsupported_no_version">Gelang ini tidak menyebutkan protokol koneksi yang digunakannya. OpenMemeBand memerlukan versi 2 atau lebih baru, sehingga perangkat ini belum dapat digunakan.</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">Aplikasi gelang tidak tersedia di perangkat ini</string>
+    <string name="band_apps_unavailable_body">Pemasangan aplikasi gelang diketahui gagal pada perangkat ini, atau gelang menyatakan tidak menerimanya, sehingga aplikasi tidak menawarkannya di sini.</string>
+</resources>

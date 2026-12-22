@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">QR कोड</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d कोड</item>
+        <item quantity="other">%1$d कोड</item>
+    </plurals>
+    <string name="qrc_app_desc">अपनी कलाई पर टिकट, पेमेंट कोड और Wi-Fi दिखाएं</string>
+    <string name="qrc_app_open">आपके कोड · मैनेज करें</string>
+
+    <string name="qrc_install_title">अपने बैंड पर QR कोड रखें</string>
+    <string name="qrc_install_body">बैंड आपके कोड की एक कॉपी रखता है, ताकि फ़ोन पास न होने पर भी वे दिख सकें।</string>
+    <string name="qrc_install_missing">इस बिल्ड में यह बैंड ऐप शामिल नहीं है। इसे फ़ेस और ऐप से इंस्टॉल करें।</string>
+
+    <string name="qrc_empty_title">अभी कोई कोड नहीं है</string>
+    <string name="qrc_empty_body">स्क्रीनशॉट से टिकट या पेमेंट कोड जोड़ें, या कोई लिंक या टेक्स्ट लिखें।</string>
+    <string name="qrc_synced_note">अगली बार जब आप बैंड पर QR codes ऐप खोलेंगे, तो बदलाव वहां पहुंच जाएंगे।</string>
+
+    <string name="qrc_add">कोड जोड़ें</string>
+
+    <string name="qrc_reading">कोड ढूंढा जा रहा है…</string>
+    <string name="qrc_none_found">इस तस्वीर में कोई कोड नहीं मिला। ज़्यादा साफ़ या पास से ली गई तस्वीर आज़माएं।</string>
+    <string name="qrc_unsupported">इस तरह का कोड बैंड पर नहीं दिखाया जा सकता।</string>
+    <string name="qrc_too_big">इस कोड में बहुत ज़्यादा डेटा है, जो बैंड की छोटी स्क्रीन से स्कैन नहीं हो पाएगा।</string>
+    <string name="qrc_invalid">इससे इस तरह का कोड नहीं बनाया जा सकता।</string>
+    <string name="qrc_full">बैंड में %1$d कोड की जगह है। पहले कोई एक हटाएं।</string>
+    <string name="qrc_saved">सहेजा गया। अगली बार बैंड पर QR codes ऐप खोलने पर यह वहां दिख जाएगा।</string>
+    <string name="qrc_deleted">कोड हटाया गया</string>
+
+    <string name="qrc_found_title">कोड मिला</string>
+    <string name="qrc_new_title">नया कोड</string>
+    <string name="qrc_edit_title">कोड बदलें</string>
+    <string name="qrc_scan_picture">फ़ोटो या स्क्रीनशॉट स्कैन करें</string>
+    <string name="qrc_or_make">या खुद बनाएं</string>
+    <string name="qrc_field_address">वेब पता</string>
+    <string name="qrc_address_hint">example.com/page</string>
+    <string name="qrc_address_bad">वेब पते में स्पेस नहीं होता।</string>
+    <string name="qrc_protocol">प्रोटोकॉल</string>
+    <string name="qrc_password_hint">ओपन नेटवर्क के लिए खाली छोड़ें</string>
+    <string name="qrc_field_number">कार्ड पर लिखा नंबर</string>
+    <string name="qrc_number_hint">13 अंकों से शॉप बारकोड (EAN-13) बनता है; बाकी सब से Code 128।</string>
+    <string name="qrc_field_name">बैंड पर नाम</string>
+    <string name="qrc_field_text">टेक्स्ट</string>
+    <string name="qrc_field_ssid">नेटवर्क का नाम</string>
+    <string name="qrc_field_password">पासवर्ड</string>
+    <string name="qrc_preview_show">प्रीव्यू दिखाएं</string>
+    <string name="qrc_preview_hide">प्रीव्यू छिपाएं</string>
+    <string name="qrc_save">सहेजें</string>
+    <string name="qrc_show_on_band">बैंड पर दिखाएं</string>
+    <string name="qrc_shown">बैंड पर खोला जा रहा है</string>
+    <string name="qrc_delete_q">“%1$s” हटाएं? यह बैंड से भी हट जाएगा।</string>
+    <string name="qrc_preview">कोड का प्रीव्यू</string>
+    <string name="qrc_small_warning">बैंड की स्क्रीन पर छोटा दिखेगा: इसे स्कैनर के पास रखें।</string>
+
+    <string name="qrc_type_link">वेब लिंक</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">UPI पेमेंट</string>
+    <string name="qrc_type_contact">कॉन्टैक्ट</string>
+    <string name="qrc_type_email">ईमेल</string>
+    <string name="qrc_type_phone">फ़ोन</string>
+    <string name="qrc_type_text">टेक्स्ट</string>
+    <string name="qrc_type_barcode">बारकोड</string>
+
+    <string name="qrc_on_band">बैंड पर</string>
+    <string name="qrc_version">वर्ज़न</string>
+    <string name="qrc_update">%1$s पर अपडेट करें</string>
+    <string name="qrc_update_sub">इस ऐप के साथ QR कोड का नया वर्ज़न आया है</string>
+    <string name="qrc_remove">बैंड से हटाएं</string>
+    <string name="qrc_remove_sub">आपके कोड यहीं रहेंगे; आप इसे फिर से इंस्टॉल कर सकते हैं</string>
+    <string name="qrc_remove_q">बैंड से QR कोड हटाएं? आपके कोड फ़ोन पर सुरक्षित रहेंगे।</string>
+
+    <string name="qrc_share_label">बैंड के QR कोड में जोड़ें</string>
+</resources>

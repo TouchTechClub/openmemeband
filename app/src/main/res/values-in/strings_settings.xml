@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">Setelan</string>
+    <string name="settings_footer">OpenMemeBand %1$s · sumber terbuka</string>
+    <string name="settings_off">Mati</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_light">Terang</string>
+    <string name="settings_theme_dark">Gelap</string>
+    <string name="settings_theme_system">Sistem</string>
+
+    <!-- Units -->
+    <string name="settings_units">Satuan</string>
+    <string name="settings_units_metric">Metrik</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">Target &amp; profil</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">Target harian</string>
+    <string name="settings_goals_none">Belum diatur</string>
+    <string name="settings_goal_calories">kalori %1$d</string>
+    <string name="settings_goal_sleep">tidur %1$d jam</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="other">%1$d olahraga</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s langkah</string>
+    <string name="settings_goal_standing">%1$d jam berdiri</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
+    <string name="settings_profile">Profil</string>
+    <string name="settings_profile_summary">%1$s · %2$s · tersimpan di ponsel dan gelang</string>
+    <string name="settings_profile_none">Belum diatur · tersimpan di ponsel dan gelang</string>
+    <string name="settings_profile_you">Anda</string>
+    <string name="settings_profile_where">Di ponsel dan gelang</string>
+    <string name="settings_profile_height">Tinggi badan</string>
+    <string name="settings_profile_weight">Berat badan</string>
+    <string name="settings_profile_sex">Jenis kelamin</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">Target di gelang</string>
+    <string name="settings_goal_alert_title">Target tercapai</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">Hubungkan untuk melihat ini</string>
+    <string name="settings_note_connecting">Menghubungkan…</string>
+    <string name="settings_note_no_answer">Gelang tidak merespons</string>
+    <string name="settings_state_connect">Hubungkan untuk mengubah ini</string>
+    <string name="settings_state_connect_sub">Setelan ini dibaca dari gelang</string>
+    <string name="settings_state_connecting_sub">Setelan tampil setelah gelang merespons</string>
+    <string name="settings_state_no_answer">Gelang tidak merespons</string>
+    <string name="settings_state_no_answer_sub">Gelang mungkin tidak mengizinkan ponsel mengubah ini</string>
+    <string name="settings_state_not_offered_sub">Setelan di gelang menampilkan fitur yang tersedia</string>
+    <string name="settings_hr_every">Setiap %1$d mnt</string>
+    <string name="settings_hr_smart_summary">Interval pintar</string>
+    <string name="settings_hr_summary_alert">%1$s · peringatan di atas %2$d bpm</string>
+    <string name="settings_hr_alerts">Peringatan</string>
+    <string name="settings_sleep_advanced_short">Lanjutan</string>
+    <string name="settings_sleep_standard_short">Standar</string>
+    <string name="settings_sleep_breathing_on">kualitas pernapasan aktif</string>
+    <string name="settings_sleep_breathing_off">kualitas pernapasan mati</string>
+    <string name="settings_spo2_summary_alert">%1$s · peringatan di bawah %2$d%%</string>
+    <string name="settings_spo2_when">Kapan mengukur</string>
+    <string name="settings_stress_summary">Sepanjang hari</string>
+    <string name="settings_stress_summary_relax">Sepanjang hari · pengingat relaksasi aktif</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">Health Connect tidak ada di ponsel ini</string>
+    <string name="settings_hc_last">Ekspor terakhir %1$s</string>
+    <string name="settings_hc_never">Belum ada yang diekspor</string>
+    <string name="settings_hc_kinds">Pilih jenis</string>
+    <string name="settings_hc_kinds_sub">%1$d dari %2$d jenis diizinkan</string>
+    <string name="settings_gps_off">Mati</string>
+    <string name="settings_gps_always">Lokasi diizinkan sepanjang waktu</string>
+    <string name="settings_gps_in_use">Diizinkan saat digunakan · ketuk untuk mengizinkan sepanjang waktu</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d file · %2$d tidur · %3$d olahraga</string>
+    <string name="settings_csv_sub">Total harian, menit, tidur, rute</string>
+    <string name="settings_import_sub">Bawa masuk riwayat lama Anda sekali</string>
+    <string name="settings_import_running">Mengimpor…</string>
+    <string name="settings_import_lead">Bawa masuk riwayat lama Anda sekali</string>
+    <string name="settings_import_privacy">Kata sandi ekspor hanya digunakan untuk impor ini. Tidak disimpan atau dicatat di log.</string>
+    <string name="settings_data_files">file</string>
+    <string name="settings_data_minutes">menit</string>
+    <string name="settings_data_sleeps">tidur</string>
+    <string name="settings_data_workouts">olahraga</string>
+    <string name="settings_data_files_title">File gelang</string>
+    <string name="settings_data_files_body">Baca ulang setelah pembaruan aplikasi, atau bagikan untuk membantu mempelajari formatnya.</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">Gelang dan kunci autentikasi</string>
+    <string name="settings_band_key">%1$s · kunci …%2$s</string>
+    <string name="settings_band_no_key">%1$s · belum ada kunci</string>
+    <string name="settings_band_none">Belum ada gelang yang disiapkan</string>
+    <string name="settings_companion_sub">Menyambung ulang saat gelang di dekatnya</string>
+    <string name="settings_hide_notification">Sembunyikan notifikasi koneksi</string>
+    <string name="settings_hide_notification_sub">Aplikasi tetap terhubung</string>
+    <string name="settings_share_logs_sub">Tanpa pesan, nama, atau nilai kesehatan</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">Periksa pesan yang tidak tertangani</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="other">%1$d pesan tidak tertangani</item>
+    </plurals>
+    <string name="settings_inspector_send">Tanya gelang</string>
+    <string name="settings_inspector_received">Diterima (%1$d)</string>
+    <string name="settings_probe_display">Uji layar</string>
+    <string name="settings_probe_display_sub">Meminta ulang gelang untuk layar selalu aktif, angkat untuk membangunkan, dan mode tidur satu per satu, lalu hanya menulis kode jawabannya ke log. Tidak mengubah apa pun di gelang.</string>
+    <string name="settings_probe_display_run">Jalankan uji</string>
+    <string name="settings_probe_display_started">Berjalan. Bagikan log dalam sekitar 40 detik.</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">Buka setelan</string>
+    <string name="settings_perm_location_eyebrow">Untuk GPS olahraga</string>
+    <string name="settings_perm_location_title">Izinkan lokasi sepanjang waktu</string>
+    <string name="settings_perm_location_body">Berbagi GPS ponsel Anda untuk olahraga luar ruang di gelang, bahkan saat layar mati.</string>
+    <string name="settings_perm_location_why1">Jarak dan laju yang akurat</string>
+    <string name="settings_perm_location_why2">Rute direkam di ponsel ini</string>
+    <string name="settings_perm_location_privacy">Hanya digunakan saat olahraga di gelang</string>
+    <string name="settings_perm_hc_eyebrow">Untuk ekspor</string>
+    <string name="settings_perm_hc_title">Izinkan Health Connect</string>
+    <string name="settings_perm_hc_body">Menulis langkah, tidur, detak jantung, dan olahraga ke Health Connect setelah setiap sinkronisasi.</string>
+    <string name="settings_perm_hc_why1">Gunakan data Anda di aplikasi lain</string>
+    <string name="settings_perm_hc_why2">Hanya tulis, tidak ada data yang dibaca balik</string>
+    <string name="settings_perm_hc_privacy">Anda memilih jenis data yang diizinkan</string>
+    <string name="settings_perm_hc_allow">Pilih jenis</string>
+    <string name="settings_perm_companion_eyebrow">Untuk sambung ulang otomatis</string>
+    <string name="settings_perm_companion_title">Bangunkan aplikasi dekat gelang</string>
+    <string name="settings_perm_companion_body">Android menjalankan aplikasi saat gelang Anda mendekat, sehingga tersambung ulang tanpa perlu Anda buka.</string>
+    <string name="settings_perm_companion_why1">Menyambung ulang setelah ponsel dimulai ulang</string>
+    <string name="settings_perm_companion_why2">Lebih hemat baterai daripada pemindaian</string>
+    <string name="settings_perm_companion_privacy">Menggunakan fitur perangkat pendamping Android</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">Peringatan panggilan dan pesan</string>
+    <string name="settings_perms_title">Beberapa izin terlebih dahulu</string>
+    <string name="settings_perms_body">Pilih yang ingin diizinkan. Android menampilkan dialognya sendiri untuk tiap izin, sesuai urutan ini.</string>
+    <string name="settings_perms_privacy">Panggilan dan pesan hanya dikirim ke gelang Anda, tidak ke tempat lain</string>
+    <string name="settings_perms_progress">%1$d dari %2$d diizinkan</string>
+    <string name="settings_perms_in_app">Diminta di aplikasi</string>
+    <string name="settings_perms_in_system">Diaktifkan di setelan sistem</string>
+    <string name="settings_perms_needed">Diperlukan</string>
+    <string name="settings_perms_allowed">Diizinkan</string>
+    <string name="settings_perms_blocked">Diblokir, Android tidak akan meminta</string>
+    <string name="settings_perms_app_info">Info aplikasi</string>
+    <string name="settings_perms_open">Buka</string>
+    <string name="settings_perms_allow_n">Izinkan %1$d yang dipilih</string>
+    <string name="settings_perms_done">Selesai</string>
+    <string name="settings_perms_notifications">Notifikasi</string>
+    <string name="settings_perms_notifications_why">Status sinkronisasi dan temukan ponsel saya</string>
+    <string name="settings_perms_phone">Telepon</string>
+    <string name="settings_perms_phone_why">Lihat penelepon, bisukan, atau tolak</string>
+    <string name="settings_perms_contacts">Kontak</string>
+    <string name="settings_perms_contacts_why">Nama alih-alih nomor</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">Balas pesan dari gelang saat tidak sempat menjawab</string>
+    <string name="settings_perms_access">Akses notifikasi</string>
+    <string name="settings_perms_access_why">Cerminkan obrolan dan peringatan aplikasi</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">Langkah %1$d dari %2$d</string>
+    <string name="settings_setup_key_placeholder">Tempel atau ketik kuncinya</string>
+    <string name="settings_setup_saved_key">Kunci tersimpan berakhiran %1$s</string>
+    <string name="settings_setup_save">Simpan kunci dan hubungkan</string>
+    <string name="settings_setup_footer">Setelah disimpan, hanya 4 karakter terakhir yang ditampilkan.</string>
+    <string name="settings_setup_saved">Kunci tersimpan. Menghubungkan…</string>
+    <string name="settings_setup_skip">Lewati untuk sekarang</string>
+    <string name="settings_setup_conn_connected">Terhubung</string>
+    <string name="settings_setup_conn_nearby">Perlu izin Perangkat di sekitar</string>
+    <string name="settings_setup_conn_nearby_sub">Izinkan akses Bluetooth untuk berkomunikasi dengan gelang</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth mati</string>
+    <string name="settings_setup_conn_retry">Coba lagi</string>
+    <string name="settings_setup_conn_idle">Belum terhubung</string>
+    <string name="settings_setup_conn_idle_sub">Ketuk Hubungkan untuk memverifikasi kunci Anda</string>
+    <string name="settings_setup_hc_sub">Ekspor langkah, tidur, detak jantung, dan olahraga</string>
+    <string name="settings_setup_hc_done">Mengekspor · %1$d dari %2$d jenis diizinkan</string>
+    <string name="settings_setup_alerts_title">Peringatan panggilan &amp; pesan</string>
+    <string name="settings_setup_alerts_sub">Cerminkan notifikasi dan panggilan masuk di gelang Anda</string>
+    <string name="settings_setup_alerts_done">%1$d dari %2$d izin diberikan</string>
+    <string name="settings_setup_companion_done">Aktif · menyambung ulang saat di dekatnya</string>
+    <string name="settings_setup_profile_sub">Tinggi, berat, dan target harian gelang</string>
+    <string name="settings_setup_open_app">Buka OpenMemeBand</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">Kesehatan &amp; pelacakan</string>
+    <string name="settings_section_band_data">Gelang &amp; data</string>
+    <string name="settings_section_app">Aplikasi</string>
+    <string name="settings_band_health_title">Pelacakan kesehatan gelang</string>
+    <string name="settings_band_health_sub">Detak jantung, tidur, oksigen darah, stres &amp; pengingat</string>
+    <string name="settings_hc_status_on">Aktif · %1$s</string>
+    <string name="settings_hc_status_on_partial">Aktif · %1$d/%2$d jenis · %3$s</string>
+    <string name="settings_hc_status_exporting">Mengekspor…</string>
+    <string name="settings_hc_status_off">Mati · hanya tulis</string>
+    <string name="settings_hc_status_setup">Mati · ketuk untuk menyiapkan</string>
+    <string name="settings_connection_hub_title">Gelang &amp; koneksi</string>
+    <string name="settings_data_hub_title">Data &amp; cadangan</string>
+    <string name="settings_data_hub_sub_fallback">Data tersinkronisasi, CSV, cadangan &amp; impor</string>
+    <string name="settings_developer_hub_title">Diagnostik &amp; pengembang</string>
+    <string name="settings_developer_hub_sub">Bagikan log · inspektor pesan gelang</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="other">Bagikan log · %1$d pesan tidak tertangani</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">Sensor &amp; pemantauan</string>
+    <string name="settings_health_section_reminders">Pengingat &amp; jadwal</string>
+    <string name="settings_health_band_footnote">Setelan ini tersimpan di gelang dan disinkronkan saat terhubung.</string>
+    <string name="settings_vitality_title">Pengingat vitalitas</string>
+    <string name="settings_vitality_sub">Gelang memberi tahu perkembangan skor Vitalitas Anda.</string>
+    <string name="settings_vitality_seven_day">Skor 7 hari</string>
+    <string name="settings_vitality_seven_day_sub">Saat skor 7 hari Anda mencapai tingkat baru</string>
+    <string name="settings_vitality_daily">Batas harian</string>
+    <string name="settings_vitality_daily_sub">Saat poin hari ini mencapai batas maksimum harian</string>
+    <string name="settings_vitality_both">Skor 7 hari dan batas harian</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">Ekspor otomatis</string>
+    <string name="settings_hc_section_permissions">Izin</string>
+    <string name="settings_hc_section_export">Ekspor manual</string>
+    <string name="settings_hc_open_sub">Kelola izin atau lihat data yang diekspor</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">Di ponsel ini</string>
+    <string name="settings_data_section_backup">Cadangkan &amp; pulihkan</string>
+    <string name="settings_data_section_transfer">Impor &amp; ekspor</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">Gelang &amp; kunci</string>
+    <string name="settings_conn_section_background">Koneksi latar belakang</string>
+    <string name="settings_conn_footnote">OpenMemeBand menjaga tautan latar belakang yang ringan agar peringatan, cuaca, dan sinkronisasi tetap berjalan.</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">Versi terpasang</string>
+    <string name="settings_upd_section_channel">Saluran rilis</string>
+    <string name="settings_upd_section_auto">Pemeriksaan otomatis</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">Pemecahan masalah</string>
+    <string name="settings_dev_section_protocol">Alat protokol</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_language_system">Default sistem</string>
+    <string name="settings_language_sheet_title">Bahasa aplikasi</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">Profil dan target dikirim ke gelang.</string>
+    <string name="settings_toast_profile_saved">Tersimpan; dikirim saat gelang terhubung.</string>
+    <string name="settings_toast_export_failed">Ekspor gagal</string>
+    <string name="settings_toast_reparsing">Membaca ulang file tersimpan</string>
+
+    <string name="hc_result_unavailable">Health Connect tidak tersedia</string>
+    <string name="hc_result_no_permissions">Tidak ada izin Health Connect</string>
+    <string name="hc_result_nothing">Tidak ada yang diekspor</string>
+    <string name="hc_result_exported">%1$s telah diekspor</string>
+    <string name="hc_result_failed">Gagal: %1$s</string>
+    <string name="hc_result_failed_after">Gagal setelah %1$s: %2$s</string>
+    <string name="hc_kind_steps">%1$d langkah</string>
+    <string name="hc_kind_distance">%1$d jarak</string>
+    <string name="hc_kind_active_kcal">%1$d kkal aktif</string>
+    <string name="hc_kind_heart_rate">%1$d detak jantung</string>
+    <string name="hc_kind_spo2">%1$d SpO₂</string>
+    <string name="hc_kind_resting_hr">%1$d detak istirahat</string>
+    <string name="hc_kind_sleep">%1$d tidur</string>
+    <string name="hc_kind_workout">%1$d olahraga</string>
+    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d HRV</string>
+
+    <string name="import_step_opening">Membuka</string>
+    <string name="import_step_reading">Membaca %1$s</string>
+    <string name="import_table_fitness">detak jantung, langkah, dan tidur</string>
+    <string name="import_table_daily">total harian</string>
+    <string name="import_table_workouts">olahraga</string>
+    <string name="import_result_no_tables">Tidak ada tabel kesehatan Mi Fitness di file yang dipilih</string>
+    <string name="import_result_nothing">Tidak ada yang diimpor</string>
+    <string name="import_result_imported">%1$s telah diimpor</string>
+    <string name="import_result_imported_skipped">%1$s telah diimpor (%2$s)</string>
+    <string name="import_err_wrong_password">Kata sandi salah, atau file rusak</string>
+    <string name="import_err_zip">Tidak dapat membaca file ZIP (%1$s)</string>
+    <string name="import_err_failed">Impor gagal: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="other">%1$d angka harian</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="other">%1$d tidur</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="other">%1$d tidur (%2$d dengan skor)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="other">%1$d olahraga</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="other">%1$d olahraga sudah ada di sini</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="other">%1$d pengukuran</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="other">%1$d data VO₂ max</item>
+    </plurals>
+</resources>

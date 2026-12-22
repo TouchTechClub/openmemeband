@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Jelajahi tampilan jam</string>
+    <string name="store_row_sub">Tampilan jam gratis buatan pemilik gelang lain, pasang sekali ketuk</string>
+    <string name="store_row_off">Ketuk untuk mengaktifkan dan mulai menjelajah</string>
+    <string name="store_open_with_label">Pasang di gelang</string>
+
+    <string name="store_optin_eyebrow">Jelajahi tampilan jam</string>
+    <string name="store_optin_title">Jelajahi tampilan jam buatan orang lain</string>
+    <string name="store_optin_body">Mengaktifkan ini akan membuka situs toko, store.omb.touchtech.club, di dalam aplikasi.</string>
+    <string name="store_optin_reason_previews">Lihat setiap tampilan jam dan gaya warnanya sebelum memasang</string>
+    <string name="store_optin_reason_install">Pasang sekali ketuk. Setiap file diperiksa sebelum dikirim ke gelang</string>
+    <string name="store_optin_reason_update">Temukan versi baru dari tampilan jam yang sudah dipasang</string>
+    <string name="store_optin_privacy">Toko melihat tampilan jam yang ada di gelang Anda dan ID acak untuk ponsel ini guna menghitung pemasangan dan suka. Tidak ada akun, nama, atau data kesehatan yang dikirim. Nonaktifkan kapan saja di Setelan.</string>
+    <string name="store_optin_allow">Aktifkan</string>
+    <string name="store_optin_later">Nanti saja</string>
+
+    <string name="store_loading">Membuka toko…</string>
+    <string name="store_failed_title">Tidak dapat menjangkau toko</string>
+    <string name="store_failed_sub">Periksa koneksi internet Anda lalu coba lagi.</string>
+    <string name="store_retry">Coba lagi</string>
+    <string name="store_install_invalid">Tampilan jam ini tidak dapat dipasang</string>
+    <string name="store_not_connected">Hubungkan gelang Anda untuk memasang tampilan jam</string>
+    <string name="store_no_build">Tampilan jam dari toko belum tersedia untuk perangkat ini</string>
+    <string name="store_wrong_build">Tampilan jam ini tidak dibuat untuk %1$s Anda</string>
+    <string name="store_old_version_kept">Versi lama masih ada di gelang Anda. Hapus dari Tampilan jam &amp; aplikasi jika tidak diperlukan.</string>
+    <string name="store_busy">Gelang sedang sibuk dengan file lain. Coba lagi setelah selesai.</string>
+
+    <string name="store_settings_section">Tampilan jam</string>
+    <string name="store_settings_title">Jelajahi tampilan jam</string>
+    <string name="store_settings_sub">Jelajahi dan pasang tampilan jam dari toko OpenMemeBand</string>
+</resources>

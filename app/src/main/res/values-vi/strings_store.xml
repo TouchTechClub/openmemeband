@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Khám phá mặt đồng hồ</string>
+    <string name="store_row_sub">Mặt đồng hồ miễn phí từ cộng đồng, chạm một lần để cài</string>
+    <string name="store_row_off">Chạm để bật và bắt đầu duyệt</string>
+    <string name="store_open_with_label">Cài lên vòng đeo</string>
+
+    <string name="store_optin_eyebrow">Khám phá mặt đồng hồ</string>
+    <string name="store_optin_title">Duyệt mặt đồng hồ do cộng đồng tạo</string>
+    <string name="store_optin_body">Khi bật, ứng dụng sẽ mở trang web cửa hàng store.omb.touchtech.club ngay bên trong ứng dụng.</string>
+    <string name="store_optin_reason_previews">Xem trước mọi mặt đồng hồ và kiểu màu trước khi cài</string>
+    <string name="store_optin_reason_install">Cài đặt chỉ với một chạm. Mọi tệp đều được kiểm tra trước khi gửi sang vòng đeo</string>
+    <string name="store_optin_reason_update">Nhận biết phiên bản mới của các mặt đồng hồ bạn đã cài</string>
+    <string name="store_optin_privacy">Cửa hàng thấy danh sách mặt đồng hồ đang có trên vòng đeo và một mã ID ngẫu nhiên của điện thoại này để đếm lượt cài và lượt thích. Không gửi tài khoản, tên hay dữ liệu sức khỏe. Bạn có thể tắt bất kỳ lúc nào trong Cài đặt.</string>
+    <string name="store_optin_allow">Bật</string>
+    <string name="store_optin_later">Để sau</string>
+
+    <string name="store_loading">Đang mở cửa hàng…</string>
+    <string name="store_failed_title">Không thể kết nối cửa hàng</string>
+    <string name="store_failed_sub">Hãy kiểm tra kết nối mạng rồi thử lại.</string>
+    <string name="store_retry">Thử lại</string>
+    <string name="store_install_invalid">Không thể cài mặt đồng hồ này</string>
+    <string name="store_not_connected">Kết nối vòng đeo để cài mặt đồng hồ</string>
+    <string name="store_no_build">Cửa hàng chưa có mặt đồng hồ cho thiết bị này</string>
+    <string name="store_wrong_build">Mặt đồng hồ này không dành cho %1$s của bạn</string>
+    <string name="store_old_version_kept">Phiên bản cũ vẫn còn trên vòng đeo. Hãy xóa nó trong Mặt đồng hồ &amp; ứng dụng nếu bạn không cần dùng nữa.</string>
+    <string name="store_busy">Vòng đeo đang bận xử lý tệp khác. Hãy thử lại khi hoàn tất.</string>
+
+    <string name="store_settings_section">Mặt đồng hồ</string>
+    <string name="store_settings_title">Khám phá mặt đồng hồ</string>
+    <string name="store_settings_sub">Duyệt và cài mặt đồng hồ từ cửa hàng OpenMemeBand</string>
+</resources>

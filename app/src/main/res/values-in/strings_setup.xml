@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">Tutup</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">Gelang Anda, di ponsel Anda.</string>
+    <string name="setup_start_body">Tanpa akun, tanpa cloud. Data kesehatan, peringatan, dan kunci tidak pernah keluar dari perangkat ini.</string>
+    <string name="setup_start_pairing">Menggunakan penyandingan Mi Fitness yang ada — kami tidak pernah melepas penyandingan gelang Anda.</string>
+    <string name="setup_start_find">Temukan gelang tersanding</string>
+    <string name="setup_start_find_caption">Meminta izin Perangkat di sekitar dari Android.</string>
+    <string name="setup_start_restore">Pulihkan cadangan</string>
+    <string name="setup_start_restoring">Membaca cadangan…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">Yang mana gelang Anda?</string>
+    <string name="setup_band_sub">Disandingkan dengan ponsel ini</string>
+    <string name="setup_band_refresh">Muat ulang perangkat tersanding</string>
+    <string name="setup_band_others">Perangkat Bluetooth lain (%1$d)</string>
+    <string name="setup_band_others_show">Tampilkan perangkat Bluetooth lain</string>
+    <string name="setup_band_others_hide">Sembunyikan perangkat Bluetooth lain</string>
+    <string name="setup_band_current">Digunakan</string>
+    <string name="setup_band_switch_title">Beralih ke %1$s?</string>
+    <string name="setup_band_switch_body">Kunci tersimpan untuk %1$s akan dihapus.</string>
+    <string name="setup_band_switch_confirm">Beralih</string>
+    <string name="setup_band_not_listed">&lt;b>Tidak ada di daftar?&lt;/b> Sandingkan gelang di Mi Fitness terlebih dahulu, lalu ketuk muat ulang di atas.</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">Bawa kunci Anda</string>
+    <string name="setup_key_body">Hanya Mi Fitness yang memiliki kuncinya. Kami akan mencarinya di file log Anda di ponsel ini.</string>
+    <string name="setup_key_step1">Di Mi Fitness, buka &lt;b>Profil → Tentang&lt;/b>.</string>
+    <string name="setup_key_step2">Ketuk &lt;b>logo Mi Fitness&lt;/b> sepuluh kali untuk memunculkan &lt;b>Bagikan log&lt;/b>.</string>
+    <string name="setup_key_step3">Ketuk &lt;b>Bagikan log&lt;/b> dan simpan file ZIP ke ponsel Anda.</string>
+    <string name="setup_key_step4">&lt;b>Tutup Mi Fitness.&lt;/b> Hanya satu aplikasi yang dapat terhubung sekaligus.</string>
+    <string name="setup_key_pick">Pilih log Mi Fitness (.zip)</string>
+    <string name="setup_key_paste_instead">Tempel kunci saja</string>
+    <string name="setup_key_saved">&lt;b>Kunci tersimpan.&lt;/b> Berakhiran %1$s. Hubungkan dengan kunci ini, atau impor yang baru.</string>
+    <string name="setup_key_connect_saved">Hubungkan dengan kunci tersimpan</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">Tempel kunci autentikasi</string>
+    <string name="setup_paste_body">32 karakter heksadesimal (0–9, a–f) untuk %1$s.</string>
+    <string name="setup_paste_valid">Valid · 32 karakter</string>
+    <string name="setup_paste_clipboard">Tempel dari papan klip</string>
+    <string name="setup_paste_close_app">Tutup Mi Fitness sebelum menghubungkan.</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">Menghubungkan</string>
+    <string name="setup_connecting_title">Menghubungkan…</string>
+    <string name="setup_connecting_note">Memeriksa kunci Anda dengan gelang. Biarkan Mi Fitness tertutup dan dekatkan gelang.</string>
+    <string name="setup_connected_title">Siap digunakan</string>
+    <string name="setup_connected_battery">Baterai %1$d%%</string>
+    <string name="setup_connected_key">Kunci berakhiran %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>Perangkat teruji komunitas.&lt;/b> Untuk membantu memperluas dukungan, buka laporan masalah di GitHub dan lampirkan log dari Setelan → Diagnostik &amp;amp; pengembang → Bagikan log.</string>
+    <string name="setup_connected_note_unknown">&lt;b>Perangkat belum teruji.&lt;/b> Untuk membantu memperluas dukungan, buka laporan masalah di GitHub dan lampirkan log dari Setelan → Diagnostik &amp;amp; pengembang → Bagikan log.</string>
+    <string name="setup_connected_caption">Tersambung ulang otomatis mulai sekarang.</string>
+    <string name="setup_idle_pill">Tidak terhubung</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">Edit kunci autentikasi</string>
+    <string name="setup_pick_band">Pilih gelang lain</string>
+    <string name="setup_cant_reach_pill">Tidak dapat menjangkau gelang</string>
+    <string name="setup_cant_reach_title">Gelang Anda tidak merespons</string>
+    <string name="setup_cant_reach_body">Biasanya aplikasi lain masih terhubung ke gelang lewat Bluetooth.</string>
+    <string name="setup_cant_reach_fix1_title">Tutup Mi Fitness sepenuhnya</string>
+    <string name="setup_cant_reach_fix1_body">Paksa berhenti atau hapus pemasangannya. Hanya satu aplikasi yang dapat berkomunikasi dengan gelang sekaligus.</string>
+    <string name="setup_cant_reach_fix2_title">Jaga gelang tetap dekat &amp; menyala</string>
+    <string name="setup_cant_reach_fix2_body">Ketuk layar gelang dan biarkan Bluetooth aktif, lalu coba lagi di bawah.</string>
+    <string name="setup_wrong_key_pill">Kunci tidak cocok</string>
+    <string name="setup_wrong_key_title">Gelang menolak kunci</string>
+    <string name="setup_wrong_key_body">Kunci di file tersebut milik gelang lain, atau sudah kedaluwarsa.</string>
+    <string name="setup_wrong_key_fix1_title">Ekspor log terbaru</string>
+    <string name="setup_wrong_key_fix1_body">Bagikan log dari Mi Fitness lagi lalu pilih file ZIP baru.</string>
+    <string name="setup_wrong_key_fix2_title">Periksa gelangnya</string>
+    <string name="setup_wrong_key_fix2_body">Pastikan Anda memilih gelang yang sesuai dengan kunci ini.</string>
+    <string name="setup_wrong_key_pick">Pilih ZIP lain</string>
+    <string name="setup_wrong_key_paste">Tempel kunci</string>
+    <string name="setup_not_bound_title">Gelang Anda belum disandingkan</string>
+    <string name="setup_not_bound_fix1_body">Gelang telah direset atau dilepas penyandingannya, sehingga kunci lama tidak lagi berlaku. Menyandingkan ulang akan menghasilkan kunci baru.</string>
+    <string name="setup_bt_off_title">Aktifkan Bluetooth</string>
+    <string name="setup_bt_off_body">Pemeriksaan berlanjut otomatis setelah Bluetooth aktif. Kunci Anda sudah tersimpan.</string>
+    <string name="setup_bt_off_fix1_title">Aktifkan Bluetooth</string>
+    <string name="setup_bt_off_fix1_body">Gunakan tombol di bawah, atau setelan cepat ponsel Anda.</string>
+    <string name="setup_bt_off_fix2_title">Dekatkan gelang</string>
+    <string name="setup_bt_off_fix2_body">Tetap dekat dengan gelang hingga terhubung.</string>
+    <string name="setup_nearby_fix_title">Izinkan Perangkat di sekitar</string>
+    <string name="setup_nearby_fix_body">Android hanya meminta sekali. Jika sebelumnya menolak, izinkan melalui setelan aplikasi.</string>
+    <string name="setup_unsupported_pill">Belum didukung</string>
+    <string name="setup_unsupported_version">Merespons dengan protokol versi %1$d</string>
+    <string name="setup_unsupported_no_version">Tidak ada versi protokol yang diberikan</string>
+    <string name="setup_unsupported_older">Protokol koneksi lama</string>
+    <string name="setup_unsupported_known">Teruji di %1$s; teruji komunitas di %2$s.</string>
+</resources>

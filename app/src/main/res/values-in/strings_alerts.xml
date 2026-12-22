@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Peringatan &amp; panggilan</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Kirim notifikasi ke gelang</string>
+    <string name="alerts_access_ok">Akses notifikasi diizinkan</string>
+    <string name="alerts_access_missing">Perlu akses notifikasi · ketuk untuk mengizinkan</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="other">%1$d aplikasi</item>
+    </plurals>
+    <string name="alerts_no_apps">Belum ada aplikasi</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">Kapan bergetar</string>
+    <string name="alerts_screen_off">Hanya saat layar mati</string>
+    <string name="alerts_screen_off_sub">Lewati saat Anda menggunakan ponsel</string>
+    <string name="alerts_clear_phone">Hapus di ponsel juga</string>
+    <string name="alerts_clear_phone_sub">Menutup di gelang akan menghapusnya di sini</string>
+    <string name="alerts_quiet">Jam tenang</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · aplikasi prioritas tetap masuk</string>
+    <string name="alerts_quiet_off_sub">Aplikasi prioritas tetap masuk</string>
+    <string name="alerts_follow_dnd">Ikuti Jangan Ganggu</string>
+    <string name="alerts_follow_dnd_sub">Aplikasi prioritas tetap masuk</string>
+    <string name="alerts_light_up">Nyalakan layar untuk notifikasi</string>
+    <string name="alerts_light_up_sub">Layar gelang menyala saat notifikasi masuk</string>
+    <string name="alerts_from">Dari</string>
+    <string name="alerts_until">Sampai</string>
+    <string name="alerts_app_rules">Aturan aplikasi</string>
+    <string name="alerts_calls">Panggilan</string>
+    <string name="alerts_calls_on">Tampilkan panggilan masuk</string>
+    <string name="alerts_calls_on_sub">Penelepon tampil di gelang, dengan tolak dan bisukan</string>
+    <string name="alerts_calls_no_log">Tanpa akses log panggilan, gelang menampilkan “?” sebagai ganti penelepon.</string>
+    <string name="alerts_calls_skip_in_use">Lewati panggilan saat memakai ponsel</string>
+    <string name="alerts_calls_skip_in_use_sub">Tetap memberi peringatan saat layar mati atau terkunci</string>
+    <string name="alerts_answer">Jawab dari gelang</string>
+    <string name="alerts_answer_sub">Menggunakan earbud jika terhubung</string>
+    <string name="alerts_quick_replies">Balasan SMS cepat</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="other">%1$d balasan</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · “Jawab panggilan” di urutan pertama</string>
+    <string name="alerts_replies_not_read">Dibaca dari gelang setelah terhubung</string>
+    <string name="alerts_replies_unsupported">Tidak didukung oleh gelang ini</string>
+    <string name="alerts_phone">Ponsel</string>
+    <string name="alerts_find_phone">Temukan ponsel saya</string>
+    <string name="alerts_find_phone_sub">Berdering meski dalam mode senyap</string>
+    <string name="alerts_find_phone_hint">Izinkan notifikasi untuk menampilkan tombol “Sudah ketemu” saat berdering.</string>
+    <string name="alerts_mute">Bisukan ponsel dari gelang</string>
+    <string name="alerts_mute_dnd_ok">Akses Jangan Ganggu diizinkan</string>
+    <string name="alerts_mute_dnd_missing">Tanpa akses Jangan Ganggu, bisukan mengubah ke mode getar</string>
+    <string name="alerts_mute_hint">Izinkan akses Jangan Ganggu agar bisukan benar-benar menyenyapkan dering.</string>
+    <string name="alerts_calendar_contacts">Kalender &amp; kontak</string>
+    <string name="alerts_calendar">Kalender di gelang</string>
+    <string name="alerts_calendar_sub">Dua minggu ke depan, beserta pengingat</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="other">%1$d acara dalam dua minggu ke depan</item>
+    </plurals>
+    <string name="alerts_favourites">Kontak favorit</string>
+    <string name="alerts_favourites_off">Mati</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="other">%1$d kontak berbintang terkirim</item>
+    </plurals>
+    <string name="alerts_favourites_none">Tidak ada kontak berbintang yang bernomor</string>
+    <string name="alerts_allow">Izinkan</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">Pilih aplikasi</string>
+    <string name="alerts_picker_chosen">%1$d dipilih</string>
+    <string name="alerts_picker_done">Selesai</string>
+    <string name="alerts_picker_close">Tutup</string>
+    <string name="alerts_picker_search">Cari aplikasi</string>
+    <string name="alerts_picker_selected">Dipilih</string>
+    <string name="alerts_picker_recent">Baru saja mengirim notifikasi</string>
+    <string name="alerts_picker_all">Semua aplikasi</string>
+    <string name="alerts_picker_none">Tidak ada aplikasi yang cocok.</string>
+    <string name="alerts_picker_rules">Aturan untuk %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">Aturan %1$s</string>
+    <string name="alerts_rules_in_short">Ringkasan</string>
+    <string name="alerts_rules_none">Tanpa aturan: semua dari aplikasi ini dikirim ke gelang</string>
+    <string name="alerts_rules_only">Hanya kirim jika mengandung</string>
+    <string name="alerts_rules_never">Jangan pernah kirim jika mengandung</string>
+    <string name="alerts_rules_add_word">Tambah kata, pisahkan dengan koma</string>
+    <string name="alerts_rules_remove_word">Hapus %1$s</string>
+    <string name="alerts_rules_priority">Prioritas</string>
+    <string name="alerts_rules_priority_sub">Melewati jam tenang, Jangan Ganggu, dan jeda saat layar menyala</string>
+    <string name="alerts_rules_title_only">Hanya judul</string>
+    <string name="alerts_rules_title_only_sub">Menampilkan pengirim, bukan isi pesan</string>
+    <string name="alerts_rules_cooldown">Bergetar paling sering setiap</string>
+    <string name="alerts_rules_repeat">Bergetar lagi jika belum dibaca</string>
+    <string name="alerts_rules_every">Setiap</string>
+    <string name="alerts_rules_up_to">Hingga</string>
+    <string name="alerts_rules_minutes">%1$d mnt</string>
+    <string name="alerts_rules_seconds">%1$d dtk</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="other">%1$d kali</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Kurangi</string>
+    <string name="alerts_rules_increase">Tambah</string>
+    <string name="alerts_rules_clear">Hapus semua aturan</string>
+    <string name="alerts_rules_s_repeat">ulangi %1$d× setiap %2$d mnt</string>
+    <string name="alerts_rules_s_only">hanya jika %1$d kata</string>
+    <string name="alerts_rules_s_never">jangan jika %1$d kata</string>
+    <string name="alerts_rules_s_cooldown">paling sering tiap %1$s</string>
+    <string name="alerts_rules_s_title_only">hanya judul</string>
+    <string name="alerts_rules_s_priority">prioritas</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Pilih salah satu di gelang saat ada panggilan: penelepon menerima SMS dan panggilan berakhir.</string>
+    <string name="alerts_qr_reply_n">Balasan %1$d</string>
+    <string name="alerts_qr_save">Simpan ke gelang</string>
+    <string name="alerts_qr_answer_row">Menjawab panggilan alih-alih mengirim SMS. Matikan di bagian Jawab dari gelang.</string>
+    <string name="alerts_qr_sms_needed">Izinkan pengiriman SMS untuk menampilkan balasan cepat di gelang.</string>
+    <string name="alerts_qr_connect_sub">Balasan tersimpan di gelang</string>
+    <string name="alerts_qr_reading_sub">Biasanya butuh sedetik</string>
+    <string name="alerts_qr_unsupported_sub">Gelang Anda tidak mendukung balasan cepat</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Kirim kontak berbintang</string>
+    <string name="alerts_fav_switch_sub">Hingga 10 kontak menjadi favorit di gelang</string>
+    <string name="alerts_fav_open_contacts">Buka Kontak</string>
+    <string name="alerts_fav_star_hint">Beri bintang di aplikasi Kontak dan gelang akan diperbarui otomatis.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Buka setelan</string>
+    <string name="alerts_perms_calls_title">Panggilan di gelang Anda</string>
+    <string name="alerts_perms_calls_body">Telepon diperlukan untuk melihat siapa yang menelepon. Kontak menampilkan nama, SMS mengirim balasan cepat. Android akan meminta izinnya satu per satu.</string>
+    <string name="alerts_perms_replies_title">Balas dari pergelangan tangan</string>
+    <string name="alerts_perms_replies_body">SMS mengirim balasan yang Anda pilih di gelang. Telepon memberikan nomor penelepon untuk dibalas.</string>
+    <string name="alerts_perm_app_info">Info aplikasi</string>
+    <string name="alerts_perm_na_eyebrow">Diperlukan untuk peringatan</string>
+    <string name="alerts_perm_na_title">Izinkan akses notifikasi</string>
+    <string name="alerts_perm_na_body">Memungkinkan aplikasi membaca notifikasi dari aplikasi pilihan Anda dan meneruskannya ke gelang.</string>
+    <string name="alerts_perm_na_why1">Hanya aplikasi yang Anda pilih yang dikirim</string>
+    <string name="alerts_perm_na_why2">Juga membaca petunjuk arah Google Maps</string>
+    <string name="alerts_perm_na_privacy">Isi pesan tidak pernah masuk ke log</string>
+    <string name="alerts_perm_na_restricted">Tombol tidak aktif? Buka Info aplikasi, ketuk ⋮ lalu pilih Izinkan setelan terbatas.</string>
+    <string name="alerts_perm_pn_eyebrow">Diperlukan untuk Temukan ponsel</string>
+    <string name="alerts_perm_pn_title">Izinkan notifikasi</string>
+    <string name="alerts_perm_pn_body">Menampilkan tombol Sudah ketemu saat gelang membunyikan ponsel, serta status koneksi.</string>
+    <string name="alerts_perm_pn_why1">Hentikan dering sekali ketuk</string>
+    <string name="alerts_perm_pn_why2">Status koneksi opsional</string>
+    <string name="alerts_perm_pn_privacy">Anda dapat menyembunyikan notifikasi koneksi</string>
+    <string name="alerts_perm_calls_eyebrow">Diperlukan untuk panggilan</string>
+    <string name="alerts_perm_calls_privacy">Riwayat panggilan tetap di ponsel Anda</string>
+    <string name="alerts_perm_sms_eyebrow">Diperlukan untuk balasan cepat</string>
+    <string name="alerts_perm_contacts_eyebrow">Untuk favorit</string>
+    <string name="alerts_perm_contacts_title">Izinkan kontak</string>
+    <string name="alerts_perm_contacts_body">Kontak berbintang yang memiliki nomor menjadi favorit di gelang.</string>
+    <string name="alerts_perm_contacts_why1">Hingga 10 kontak favorit</string>
+    <string name="alerts_perm_contacts_why2">Diperbarui saat Anda memberi bintang</string>
+    <string name="alerts_perm_contacts_privacy">Hanya kontak berbintang yang dikirim</string>
+    <string name="alerts_perm_cal_eyebrow">Untuk kalender di gelang</string>
+    <string name="alerts_perm_cal_title">Izinkan kalender</string>
+    <string name="alerts_perm_cal_body">Acara dua minggu ke depan beserta pengingatnya dikirim ke gelang.</string>
+    <string name="alerts_perm_cal_why1">Pengingat acara di pergelangan tangan</string>
+    <string name="alerts_perm_cal_why2">Diperbarui otomatis</string>
+    <string name="alerts_perm_cal_privacy">Tidak ada yang diunggah ke mana pun</string>
+    <string name="alerts_perm_dnd_eyebrow">Untuk bisukan dari gelang</string>
+    <string name="alerts_perm_dnd_title">Izinkan akses Jangan Ganggu</string>
+    <string name="alerts_perm_dnd_body">Memungkinkan fitur bisukan di gelang menyenyapkan dering. Tanpa izin ini, bisukan mengubah ponsel ke mode getar.</string>
+    <string name="alerts_perm_dnd_why1">Benar-benar senyap, bukan getar</string>
+    <string name="alerts_perm_dnd_why2">Bekerja bersama jam tenang</string>
+    <string name="alerts_perm_dnd_privacy">Aturan Jangan Ganggu Anda tidak diubah</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Hubungkan untuk mengubah ini</string>
+    <string name="alerts_state_connect_sub">Setelan ini tersimpan di gelang</string>
+    <string name="alerts_state_reading">Membaca dari gelang…</string>
+    <string name="alerts_state_reading_sub">Biasanya butuh sedetik</string>
+    <string name="alerts_state_not_offered">Tidak ditawarkan oleh gelang ini</string>
+    <string name="alerts_state_no_answer">Gelang tidak merespons</string>
+    <string name="alerts_state_no_answer_sub">Sibuk atau di luar jangkauan</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">Aturan per aplikasi</string>
+    <string name="alerts_rules_row_default">%1$s · semua pakai bawaan</string>
+    <string name="alerts_rules_row_custom">%1$s · %2$d khusus</string>
+    <string name="alerts_rules_list_custom">Aturan khusus</string>
+    <string name="alerts_rules_list_default">Memakai bawaan</string>
+    <string name="alerts_rules_list_empty">Pilih aplikasi terlebih dahulu untuk mengatur aturan per aplikasi.</string>
+    <string name="alerts_rules_list_search">Cari aplikasi yang diizinkan</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Jawab panggilan</string>
+    <string name="alerts_calendar_no_title">(tanpa judul)</string>
+    <string name="alerts_toast_replies_saved">Balasan cepat tersimpan di gelang.</string>
+</resources>

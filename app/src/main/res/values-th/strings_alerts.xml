@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">การแจ้งเตือนและการโทร</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">ส่งการแจ้งเตือนไปยังสายรัดข้อมือ</string>
+    <string name="alerts_access_ok">อนุญาตการเข้าถึงการแจ้งเตือนแล้ว</string>
+    <string name="alerts_access_missing">ต้องอนุญาตการเข้าถึงการแจ้งเตือน · แตะเพื่ออนุญาต</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="other">%1$d แอป</item>
+    </plurals>
+    <string name="alerts_no_apps">ยังไม่ได้เลือกแอป</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">เมื่อใดที่จะสั่นเตือน</string>
+    <string name="alerts_screen_off">เฉพาะเมื่อปิดหน้าจอ</string>
+    <string name="alerts_screen_off_sub">ข้ามขณะที่คุณกำลังใช้โทรศัพท์</string>
+    <string name="alerts_clear_phone">ล้างบนโทรศัพท์ด้วย</string>
+    <string name="alerts_clear_phone_sub">การปัดทิ้งบนสายรัดข้อมือจะล้างที่นี่ด้วย</string>
+    <string name="alerts_quiet">ชั่วโมงเงียบ</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · แอปสำคัญยังคงแจ้งเตือนได้</string>
+    <string name="alerts_quiet_off_sub">แอปสำคัญยังคงแจ้งเตือนได้</string>
+    <string name="alerts_follow_dnd">ตามโหมดห้ามรบกวน</string>
+    <string name="alerts_follow_dnd_sub">แอปสำคัญยังคงแจ้งเตือนได้</string>
+    <string name="alerts_light_up">เปิดจอเมื่อมีการแจ้งเตือน</string>
+    <string name="alerts_light_up_sub">หน้าจอสายรัดข้อมือจะสว่างขึ้นเมื่อมีการแจ้งเตือนเข้า</string>
+    <string name="alerts_from">ตั้งแต่</string>
+    <string name="alerts_until">ถึง</string>
+    <string name="alerts_app_rules">กฎของแอป</string>
+    <string name="alerts_calls">การโทร</string>
+    <string name="alerts_calls_on">แสดงสายเรียกเข้า</string>
+    <string name="alerts_calls_on_sub">แสดงผู้โทรบนสายรัดข้อมือ พร้อมปุ่มปฏิเสธสายและปิดเสียง</string>
+    <string name="alerts_calls_no_log">หากไม่ได้อนุญาตประวัติการโทร สายรัดข้อมือจะแสดง “?” แทนชื่อผู้โทร</string>
+    <string name="alerts_calls_skip_in_use">ข้ามสายเรียกเข้าขณะใช้โทรศัพท์</string>
+    <string name="alerts_calls_skip_in_use_sub">ยังคงแจ้งเตือนเมื่อหน้าจอปิดหรือล็อกอยู่</string>
+    <string name="alerts_answer">รับสายจากสายรัดข้อมือ</string>
+    <string name="alerts_answer_sub">ใช้หูฟังหากเชื่อมต่ออยู่</string>
+    <string name="alerts_quick_replies">ตอบกลับ SMS ด่วน</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="other">%1$d ข้อความ</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · “รับสาย” เป็นตัวเลือกแรก</string>
+    <string name="alerts_replies_not_read">จะอ่านจากสายรัดข้อมือเมื่อเชื่อมต่อแล้ว</string>
+    <string name="alerts_replies_unsupported">สายรัดข้อมือนี้ไม่รองรับ</string>
+    <string name="alerts_phone">โทรศัพท์</string>
+    <string name="alerts_find_phone">ค้นหาโทรศัพท์</string>
+    <string name="alerts_find_phone_sub">ส่งเสียงดังแม้ปิดเสียงอยู่</string>
+    <string name="alerts_find_phone_hint">อนุญาตการแจ้งเตือนเพื่อแสดงปุ่ม “พบแล้ว” ขณะเครื่องกำลังดัง</string>
+    <string name="alerts_mute">ปิดเสียงโทรศัพท์จากสายรัดข้อมือ</string>
+    <string name="alerts_mute_dnd_ok">อนุญาตสิทธิ์ห้ามรบกวนแล้ว</string>
+    <string name="alerts_mute_dnd_missing">หากไม่มีสิทธิ์ห้ามรบกวน การปิดเสียงจะเปลี่ยนเป็นโหมดสั่นแทน</string>
+    <string name="alerts_mute_hint">อนุญาตสิทธิ์ห้ามรบกวนเพื่อให้ปิดเสียงเรียกเข้าได้จริง</string>
+    <string name="alerts_calendar_contacts">ปฏิทินและรายชื่อ</string>
+    <string name="alerts_calendar">ปฏิทินบนสายรัดข้อมือ</string>
+    <string name="alerts_calendar_sub">2 สัปดาห์ข้างหน้า พร้อมการเตือนความจำ</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="other">%1$d กิจกรรมในอีก 2 สัปดาห์ข้างหน้า</item>
+    </plurals>
+    <string name="alerts_favourites">รายชื่อโปรด</string>
+    <string name="alerts_favourites_off">ปิด</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="other">ส่งรายชื่อติดดาวแล้ว %1$d รายชื่อ</item>
+    </plurals>
+    <string name="alerts_favourites_none">ไม่มีรายชื่อติดดาวที่มีเบอร์โทรศัพท์</string>
+    <string name="alerts_allow">อนุญาต</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">เลือกแอป</string>
+    <string name="alerts_picker_chosen">เลือกแล้ว %1$d</string>
+    <string name="alerts_picker_done">เสร็จสิ้น</string>
+    <string name="alerts_picker_close">ปิด</string>
+    <string name="alerts_picker_search">ค้นหาแอป</string>
+    <string name="alerts_picker_selected">ที่เลือกไว้</string>
+    <string name="alerts_picker_recent">แจ้งเตือนล่าสุด</string>
+    <string name="alerts_picker_all">แอปทั้งหมด</string>
+    <string name="alerts_picker_none">ไม่พบแอปที่ตรงกัน</string>
+    <string name="alerts_picker_rules">กฎสำหรับ %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">กฎของ %1$s</string>
+    <string name="alerts_rules_in_short">โดยสรุป</string>
+    <string name="alerts_rules_none">ไม่มีกฎ: การแจ้งเตือนทั้งหมดจากแอปนี้จะส่งไปยังสายรัดข้อมือ</string>
+    <string name="alerts_rules_only">ส่งเฉพาะเมื่อมีคำว่า</string>
+    <string name="alerts_rules_never">ไม่ส่งหากมีคำว่า</string>
+    <string name="alerts_rules_add_word">เพิ่มคำ คั่นด้วยจุลภาค</string>
+    <string name="alerts_rules_remove_word">ลบ %1$s</string>
+    <string name="alerts_rules_priority">สำคัญ</string>
+    <string name="alerts_rules_priority_sub">แจ้งเตือนทะลุชั่วโมงเงียบ โหมดห้ามรบกวน และขณะเปิดหน้าจอ</string>
+    <string name="alerts_rules_title_only">เฉพาะหัวข้อ</string>
+    <string name="alerts_rules_title_only_sub">แสดงเฉพาะชื่อผู้ส่ง ไม่แสดงเนื้อหาข้อความ</string>
+    <string name="alerts_rules_cooldown">สั่นไม่เกินหนึ่งครั้งทุกๆ</string>
+    <string name="alerts_rules_repeat">สั่นซ้ำขณะที่ยังไม่อ่าน</string>
+    <string name="alerts_rules_every">ทุกๆ</string>
+    <string name="alerts_rules_up_to">สูงสุด</string>
+    <string name="alerts_rules_minutes">%1$d นาที</string>
+    <string name="alerts_rules_seconds">%1$d วิ.</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="other">%1$d ครั้ง</item>
+    </plurals>
+    <string name="alerts_rules_decrease">ลดลง</string>
+    <string name="alerts_rules_increase">เพิ่มขึ้น</string>
+    <string name="alerts_rules_clear">ล้างกฎทั้งหมด</string>
+    <string name="alerts_rules_s_repeat">ซ้ำ %1$d× ทุก %2$d นาที</string>
+    <string name="alerts_rules_s_only">เฉพาะเมื่อมี %1$d คำ</string>
+    <string name="alerts_rules_s_never">ไม่ส่งหากมี %1$d คำ</string>
+    <string name="alerts_rules_s_cooldown">ไม่เกินทุก %1$s</string>
+    <string name="alerts_rules_s_title_only">เฉพาะหัวข้อ</string>
+    <string name="alerts_rules_s_priority">สำคัญ</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">เลือกหนึ่งข้อความบนสายรัดข้อมือขณะมีสายเข้า ผู้โทรจะได้รับเป็น SMS และสายจะถูกวาง</string>
+    <string name="alerts_qr_reply_n">ข้อความที่ %1$d</string>
+    <string name="alerts_qr_save">บันทึกไปยังสายรัดข้อมือ</string>
+    <string name="alerts_qr_answer_row">ใช้รับสายแทนการส่งข้อความ ปิดได้ที่เมนูรับสายจากสายรัดข้อมือ</string>
+    <string name="alerts_qr_sms_needed">อนุญาตการส่ง SMS เพื่อใช้ตอบกลับด่วนบนสายรัดข้อมือ</string>
+    <string name="alerts_qr_connect_sub">ข้อความตอบกลับเก็บไว้บนสายรัดข้อมือ</string>
+    <string name="alerts_qr_reading_sub">ใช้เวลาเพียงครู่เดียว</string>
+    <string name="alerts_qr_unsupported_sub">สายรัดข้อมือของคุณไม่รองรับการตอบกลับด่วน</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">ส่งรายชื่อที่ติดดาว</string>
+    <string name="alerts_fav_switch_sub">สูงสุด 10 รายชื่อจะเป็นรายชื่อโปรดบนสายรัดข้อมือ</string>
+    <string name="alerts_fav_open_contacts">เปิดรายชื่อ</string>
+    <string name="alerts_fav_star_hint">ติดดาวให้ใครสักคนในแอปรายชื่อ แล้วสายรัดข้อมือจะอัปเดตให้อัตโนมัติ</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">เปิดการตั้งค่า</string>
+    <string name="alerts_perms_calls_title">การโทรบนสายรัดข้อมือ</string>
+    <string name="alerts_perms_calls_body">ต้องใช้สิทธิ์โทรศัพท์เพื่อดูผู้โทร สิทธิ์รายชื่อเพื่อแสดงชื่อ และสิทธิ์ SMS เพื่อส่งข้อความตอบกลับด่วน Android จะขอทีละสิทธิ์</string>
+    <string name="alerts_perms_replies_title">ตอบกลับจากข้อมือ</string>
+    <string name="alerts_perms_replies_body">สิทธิ์ SMS ใช้ส่งข้อความที่คุณเลือกบนสายรัดข้อมือ และสิทธิ์โทรศัพท์ใช้ดึงเบอร์ผู้โทรเพื่อตอบกลับ</string>
+    <string name="alerts_perm_app_info">ข้อมูลแอป</string>
+    <string name="alerts_perm_na_eyebrow">จำเป็นสำหรับการแจ้งเตือน</string>
+    <string name="alerts_perm_na_title">อนุญาตการเข้าถึงการแจ้งเตือน</string>
+    <string name="alerts_perm_na_body">ช่วยให้แอปอ่านการแจ้งเตือนจากแอปที่คุณเลือกและส่งต่อไปยังสายรัดข้อมือ</string>
+    <string name="alerts_perm_na_why1">ส่งเฉพาะแอปที่คุณเลือกเท่านั้น</string>
+    <string name="alerts_perm_na_why2">ใช้อ่านเส้นทางนำทางจาก Google Maps ด้วย</string>
+    <string name="alerts_perm_na_privacy">เนื้อหาข้อความจะไม่ถูกเก็บในไฟล์บันทึก</string>
+    <string name="alerts_perm_na_restricted">สวิตช์เป็นสีเทาใช่ไหม? เปิดข้อมูลแอป แตะ ⋮ แล้วเลือก “อนุญาตการตั้งค่าที่จำกัด”</string>
+    <string name="alerts_perm_pn_eyebrow">จำเป็นสำหรับค้นหาโทรศัพท์</string>
+    <string name="alerts_perm_pn_title">อนุญาตการแจ้งเตือน</string>
+    <string name="alerts_perm_pn_body">แสดงปุ่ม “พบแล้ว” ขณะสายรัดข้อมือสั่งให้โทรศัพท์ดัง รวมถึงแสดงสถานะการเชื่อมต่อ</string>
+    <string name="alerts_perm_pn_why1">หยุดเสียงเรียกเข้าได้ด้วยการแตะครั้งเดียว</string>
+    <string name="alerts_perm_pn_why2">ตัวเลือกแสดงสถานะการเชื่อมต่อ</string>
+    <string name="alerts_perm_pn_privacy">คุณสามารถซ่อนการแจ้งเตือนสถานะการเชื่อมต่อได้</string>
+    <string name="alerts_perm_calls_eyebrow">จำเป็นสำหรับการโทร</string>
+    <string name="alerts_perm_calls_privacy">ประวัติการโทรจะอยู่บนโทรศัพท์ของคุณเท่านั้น</string>
+    <string name="alerts_perm_sms_eyebrow">จำเป็นสำหรับตอบกลับด่วน</string>
+    <string name="alerts_perm_contacts_eyebrow">สำหรับรายชื่อโปรด</string>
+    <string name="alerts_perm_contacts_title">อนุญาตรายชื่อ</string>
+    <string name="alerts_perm_contacts_body">รายชื่อที่ติดดาวและมีเบอร์โทรจะถูกส่งเป็นรายชื่อโปรดบนสายรัดข้อมือ</string>
+    <string name="alerts_perm_contacts_why1">รายชื่อโปรดสูงสุด 10 รายชื่อ</string>
+    <string name="alerts_perm_contacts_why2">อัปเดตเมื่อคุณติดดาวรายชื่อ</string>
+    <string name="alerts_perm_contacts_privacy">ส่งเฉพาะรายชื่อที่ติดดาวเท่านั้น</string>
+    <string name="alerts_perm_cal_eyebrow">สำหรับปฏิทินบนสายรัดข้อมือ</string>
+    <string name="alerts_perm_cal_title">อนุญาตปฏิทิน</string>
+    <string name="alerts_perm_cal_body">กิจกรรมในอีก 2 สัปดาห์ข้างหน้าและการเตือนความจำจะถูกส่งไปยังสายรัดข้อมือ</string>
+    <string name="alerts_perm_cal_why1">แจ้งเตือนกิจกรรมบนข้อมือ</string>
+    <string name="alerts_perm_cal_why2">อัปเดตอัตโนมัติ</string>
+    <string name="alerts_perm_cal_privacy">ไม่มีการอัปโหลดข้อมูลไปที่ใด</string>
+    <string name="alerts_perm_dnd_eyebrow">สำหรับปิดเสียงจากสายรัดข้อมือ</string>
+    <string name="alerts_perm_dnd_title">อนุญาตสิทธิ์ห้ามรบกวน</string>
+    <string name="alerts_perm_dnd_body">ช่วยให้การปิดเสียงจากสายรัดข้อมือเงียบเสียงเรียกเข้าได้จริง หากไม่อนุญาต จะเปลี่ยนเป็นโหมดสั่นแทน</string>
+    <string name="alerts_perm_dnd_why1">เงียบเสียงจริง ไม่ใช่แค่สั่น</string>
+    <string name="alerts_perm_dnd_why2">ทำงานร่วมกับชั่วโมงเงียบได้</string>
+    <string name="alerts_perm_dnd_privacy">จะไม่เปลี่ยนแปลงกฎห้ามรบกวนของคุณ</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">เชื่อมต่อเพื่อเปลี่ยนการตั้งค่านี้</string>
+    <string name="alerts_state_connect_sub">การตั้งค่านี้อยู่บนสายรัดข้อมือ</string>
+    <string name="alerts_state_reading">กำลังอ่านจากสายรัดข้อมือ…</string>
+    <string name="alerts_state_reading_sub">ใช้เวลาเพียงครู่เดียว</string>
+    <string name="alerts_state_not_offered">สายรัดข้อมือนี้ไม่รองรับ</string>
+    <string name="alerts_state_no_answer">สายรัดข้อมือไม่ตอบสนอง</string>
+    <string name="alerts_state_no_answer_sub">ไม่ว่างหรืออยู่นอกระยะ</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">กฎรายแอป</string>
+    <string name="alerts_rules_row_default">%1$s · ทั้งหมดใช้ค่าเริ่มต้น</string>
+    <string name="alerts_rules_row_custom">%1$s · กำหนดเอง %2$d</string>
+    <string name="alerts_rules_list_custom">กฎที่กำหนดเอง</string>
+    <string name="alerts_rules_list_default">ใช้ค่าเริ่มต้น</string>
+    <string name="alerts_rules_list_empty">เลือกแอปก่อนเพื่อตั้งกฎรายแอป</string>
+    <string name="alerts_rules_list_search">ค้นหาแอปที่อนุญาต</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">รับสาย</string>
+    <string name="alerts_calendar_no_title">(ไม่มีชื่อ)</string>
+    <string name="alerts_toast_replies_saved">บันทึกข้อความตอบกลับด่วนลงสายรัดข้อมือแล้ว</string>
+</resources>

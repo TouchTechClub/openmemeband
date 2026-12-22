@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">กำลังซิงค์…</string>
+    <string name="workouts_synced_now">ซิงค์เมื่อสักครู่</string>
+    <string name="workouts_synced_min">ซิงค์เมื่อ %1$d นาทีที่แล้ว</string>
+    <string name="workouts_synced_hours">ซิงค์เมื่อ %1$d ชม. ที่แล้ว</string>
+    <string name="workouts_synced_on">ซิงค์เมื่อ %1$s</string>
+    <string name="workouts_filter_all">ทุกประเภท</string>
+    <string name="workouts_filter_title">ประเภทการออกกำลังกาย</string>
+    <string name="workouts_cat_outdoor">กลางแจ้ง</string>
+    <string name="workouts_cat_indoor">คาร์ดิโอในร่ม</string>
+    <string name="workouts_cat_strength">ฝึกกล้ามเนื้อ</string>
+    <string name="workouts_cat_ball">กีฬาประเภทลูกบอล</string>
+    <string name="workouts_cat_water">ทางน้ำ</string>
+    <string name="workouts_cat_mind_body">เต้นและกาย-ใจ</string>
+    <string name="workouts_cat_winter">ฤดูหนาว</string>
+    <string name="workouts_cat_other">อื่นๆ</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">สด</string>
+    <string name="workouts_live_on_band">%1$s บนสายรัดข้อมือ</string>
+    <string name="workouts_live_workout">ออกกำลังกาย</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">ส่งตำแหน่งแล้ว</string>
+    <string name="workouts_live_waiting">กำลังรอสัญญาณ GPS</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">เวลา</string>
+    <string name="workouts_unit_km">กม.</string>
+    <string name="workouts_unit_mi">ไมล์</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">เฉลี่ย bpm</string>
+    <string name="workouts_value_km">%1$s กม.</string>
+    <string name="workouts_value_mi">%1$s ไมล์</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">เฉลี่ย %1$d</string>
+    <string name="workouts_value_pace">%1$s /กม.</string>
+    <string name="workouts_value_pace_mi">%1$s /ไมล์</string>
+    <string name="workouts_value_spm">%1$d ก้าว/นาที</string>
+    <string name="workouts_value_m">%1$s ม.</string>
+    <string name="workouts_value_ft">%1$s ฟุต</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">วันนี้</string>
+    <string name="workouts_yesterday">เมื่อวาน</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">สูงสุด %1$d</string>
+    <string name="workouts_route_phone">บันทึกเส้นทางด้วยโทรศัพท์นี้</string>
+    <string name="workouts_route_band">บันทึกเส้นทางด้วยสายรัดข้อมือ</string>
+    <string name="workouts_details">รายละเอียดทั้งหมด</string>
+    <string name="workouts_expand">แสดงการออกกำลังกายนี้</string>
+    <string name="workouts_collapse">ซ่อนรายละเอียด</string>
+    <string name="workouts_share_as">แชร์เป็น %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">เวลา</string>
+    <string name="workouts_calories">แคลอรี</string>
+    <string name="workouts_avg_pace">เพซเฉลี่ย</string>
+    <string name="workouts_avg_hr">หัวใจเฉลี่ย</string>
+    <string name="workouts_gps_phone">GPS จากโทรศัพท์นี้</string>
+    <string name="workouts_gps_band">GPS จากสายรัดข้อมือ</string>
+    <string name="workouts_hr_avg_max">เฉลี่ย %1$d · สูงสุด %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">ตาม %% ของอัตราการเต้นหัวใจสูงสุด (%1$d bpm)</string>
+    <string name="workouts_zones_by_band">ตามที่สายรัดข้อมือนับ</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">เบา</string>
+    <string name="workouts_zone_intensive">เข้มข้น</string>
+    <string name="workouts_zone_aerobic">แอโรบิก</string>
+    <string name="workouts_zone_anaerobic">แอนแอโรบิก</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">สบายๆ</string>
+    <string name="workouts_zone_marathon">มาราธอน</string>
+    <string name="workouts_zone_threshold">เทรชโฮลด์</string>
+    <string name="workouts_zone_interval">อินเทอร์วัล</string>
+    <string name="workouts_zone_1">โซน 1</string>
+    <string name="workouts_zone_2">โซน 2</string>
+    <string name="workouts_zone_3">โซน 3</string>
+    <string name="workouts_zone_4">โซน 4</string>
+    <string name="workouts_zone_5">โซน 5</string>
+    <string name="workouts_zone_warm_up">อบอุ่นร่างกาย</string>
+    <string name="workouts_zone_aerobic_basic">แอโรบิก (พื้นฐาน)</string>
+    <string name="workouts_zone_aerobic_advanced">แอโรบิก (ขั้นสูง)</string>
+    <string name="workouts_zone_lactate">ขีดจำกัดกรดแลกติก</string>
+    <string name="workouts_splits">เวลาแต่ละช่วง</string>
+    <string name="workouts_fastest_km">กม. ที่เร็วที่สุด กม. %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">ไมล์ที่เร็วที่สุด ไมล์ %1$d · %2$s</string>
+    <string name="workouts_stride">ระยะก้าว</string>
+    <string name="workouts_saved_hc">บันทึกไปยัง Health Connect แล้ว</string>
+    <string name="workouts_not_found">ไม่พบข้อมูลการออกกำลังกายนี้บนโทรศัพท์แล้ว</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">เฉพาะขณะออกกำลังกายเท่านั้น</string>
+    <string name="workouts_notif_sub">GPS การออกกำลังกาย</string>
+    <string name="workouts_notif_open">เปิด</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">ผลแอโรบิก</string>
+    <string name="workouts_anaerobic">ผลแอนแอโรบิก</string>
+    <string name="workouts_recovery">การฟื้นตัว</string>
+    <string name="workouts_vitality">ความมีชีวิตชีวา</string>
+    <string name="workouts_value_hours">%1$d ชม.</string>
+    <plurals name="workouts_value_points">
+        <item quantity="other">+%1$d คะแนน</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">ไม่มีผล</string>
+    <string name="workouts_te_minor">เล็กน้อย</string>
+    <string name="workouts_te_maintaining">คงระดับ</string>
+    <string name="workouts_te_improving">พัฒนาขึ้น</string>
+    <string name="workouts_te_highly_improving">พัฒนาอย่างมาก</string>
+    <string name="workouts_te_overreaching">หนักเกินกำลัง</string>
+</resources>

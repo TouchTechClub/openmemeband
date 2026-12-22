@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">सिंक हो रहा है…</string>
+    <string name="today_last_synced">आख़िरी सिंक %1$s</string>
+    <string name="today_last_synced_on">आख़िरी सिंक %1$s, %2$s</string>
+    <string name="today_synced_now">अभी सिंक हुआ</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="one">%d मिनट पहले सिंक हुआ</item>
+        <item quantity="other">%d मिनट पहले सिंक हुआ</item>
+    </plurals>
+    <string name="today_synced_at">%1$s पर सिंक हुआ</string>
+    <string name="today_band_button">बैंड</string>
+    <string name="today_band_button_battery">बैंड, %1$d%% बैटरी</string>
+    <string name="today_edit_goals">लक्ष्य बदलें</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">OpenMemeBand पसंद आ रहा है?</string>
+    <string name="star_nudge_sub">GitHub पर एक स्टार दूसरों को इसे ढूंढने में मदद करता है।</string>
+    <string name="star_nudge_action">स्टार दें</string>
+    <string name="star_nudge_close">फिर न दिखाएं</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">कैलोरी</string>
+    <string name="today_goal_sleep">नींद</string>
+    <string name="today_goal_workout">वर्कआउट</string>
+    <string name="today_goal_steps">कदम</string>
+    <string name="today_goal_standing">खड़े रहना</string>
+    <string name="today_goal_distance">दूरी</string>
+    <string name="today_unit_calories">सक्रिय kcal</string>
+    <string name="today_unit_sleep">नींद के घंटे</string>
+    <string name="today_unit_workout">सत्र</string>
+    <string name="today_unit_steps">रोज़ाना कदम</string>
+    <string name="today_unit_standing">कुछ देर खड़े रहने वाले घंटे</string>
+    <string name="today_unit_distance">किलोमीटर</string>
+    <string name="today_unit_distance_mi">मील</string>
+    <string name="today_of_kcal">%1$s kcal में से</string>
+    <string name="today_of_hours">%1$d घंटे में से</string>
+    <plurals name="today_of_sessions">
+        <item quantity="one">%d सत्र में से</item>
+        <item quantity="other">%d सत्रों में से</item>
+    </plurals>
+    <string name="today_of_steps">%1$s कदमों में से</string>
+    <string name="today_of_km">%1$s किमी में से</string>
+    <string name="today_of_mi">%1$s मील में से</string>
+    <string name="today_headline_no_goals">इस कार्ड को भरने के लिए अधिकतम तीन रोज़ाना लक्ष्य चुनें।</string>
+    <string name="today_headline_nothing_yet">आज अभी तक कुछ नहीं गिना गया। आपका बैंड इसे भर देगा।</string>
+    <string name="today_headline_no_data">इस दिन कुछ भी रिकॉर्ड नहीं हुआ।</string>
+    <string name="today_headline_all_met">सभी लक्ष्य पूरे हुए। बढ़िया काम।</string>
+    <string name="today_headline_past">%2$d में से %1$d लक्ष्य पूरे हुए।</string>
+    <string name="today_done_calories">कैलोरी बर्न हो गई।</string>
+    <string name="today_done_sleep">पर्याप्त नींद पूरी हुई।</string>
+    <string name="today_done_workout">वर्कआउट पूरा हुआ।</string>
+    <string name="today_done_steps">कदम पूरे हुए।</string>
+    <string name="today_done_standing">पर्याप्त खड़े रहे।</string>
+    <string name="today_done_distance">दूरी पूरी हुई।</string>
+    <string name="today_left_calories">%1$s kcal बर्न करनी बाकी हैं।</string>
+    <string name="today_left_sleep">नींद %1$s कम है।</string>
+    <string name="today_left_workout_none">अभी तक कोई वर्कआउट नहीं।</string>
+    <plurals name="today_left_workouts">
+        <item quantity="one">%d और वर्कआउट बाकी है।</item>
+        <item quantity="other">%d और वर्कआउट बाकी हैं।</item>
+    </plurals>
+    <string name="today_left_steps">%1$s कदम और बाकी हैं।</string>
+    <plurals name="today_left_standing">
+        <item quantity="one">%d और घंटा खड़े रहना बाकी है।</item>
+        <item quantity="other">%d और घंटे खड़े रहना बाकी है।</item>
+    </plurals>
+    <string name="today_left_distance">%1$s किमी और बाकी।</string>
+    <string name="today_left_distance_mi">%1$s मील और बाकी।</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">दिल</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">आख़िरी रीडिंग %1$s</string>
+    <string name="today_heart_meta">आराम %1$d · %2$d–%3$d</string>
+    <string name="today_resting">आराम %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">कोई रीडिंग नहीं</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">शांत</string>
+    <string name="today_stress_normal">सामान्य</string>
+    <string name="today_stress_medium">मध्यम</string>
+    <string name="today_stress_high">उच्च</string>
+    <string name="today_km">%1$s किमी</string>
+    <string name="today_mi">%1$s मील</string>
+    <string name="today_stood">%2$d में से %1$d घंटे खड़े रहे</string>
+    <string name="today_no_sleep">कोई नींद रिकॉर्ड नहीं</string>
+    <string name="today_sleep_meta">स्कोर %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">न्यूनतम %1$d%%, %2$s पर</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">रोज़ाना लक्ष्य</string>
+    <string name="today_goals_sub">अधिकतम तीन चुनें। ये लक्ष्य कार्ड और हर दिन के नीचे के बिंदुओं को भरते हैं।</string>
+    <string name="today_goals_add">लक्ष्य जोड़ें</string>
+    <string name="today_goals_swap">इसके बजाय इसे रखें</string>
+    <string name="today_goals_send">बैंड पर लक्ष्य भेजें</string>
+    <string name="today_goals_send_sub">कदम, कैलोरी और खड़े रहने के लक्ष्य</string>
+    <string name="today_goals_send_no_profile">पहले सेटिंग्स में अपनी प्रोफ़ाइल सेट अप करें</string>
+    <string name="today_goals_buzz">लक्ष्य पूरा होने पर वाइब्रेट करें</string>
+    <string name="today_goals_buzz_sub">लक्ष्य पूरा करने पर बैंड वाइब्रेट होता है</string>
+    <string name="today_goals_buzz_connect">इसे बदलने के लिए अपना बैंड कनेक्ट करें</string>
+    <string name="today_goals_buzz_reading">बैंड से पढ़ा जा रहा है…</string>
+    <string name="today_goals_save">लक्ष्य सहेजें</string>
+    <string name="today_goals_saved">लक्ष्य सहेजे गए</string>
+    <string name="today_goals_sent">लक्ष्य सहेजे गए और बैंड पर भेजे गए</string>
+    <string name="today_goals_send_later">लक्ष्य सहेजे गए। कनेक्ट होने पर ये बैंड पर जाएंगे।</string>
+    <string name="today_goals_reorder">क्रम बदलने के लिए ड्रैग करें</string>
+    <string name="today_goals_remove">%1$s हटाएं</string>
+    <string name="today_goals_less">कम</string>
+    <string name="today_goals_more">ज़्यादा</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">पिछला दिन</string>
+    <string name="today_next_day">अगला दिन</string>
+    <string name="today_blood_oxygen">ब्लड ऑक्सीजन</string>
+    <string name="today_calories">कैलोरी</string>
+    <string name="today_sub_steps_live">लाइव अपडेट</string>
+    <string name="today_sub_heart_live">बैंड से लाइव</string>
+    <string name="today_sub_stress">पूरे दिन मापा गया</string>
+    <string name="today_sub_calories">सक्रिय बर्न</string>
+    <string name="today_goal_reached">लक्ष्य पूरा हुआ</string>
+    <string name="today_steps_to_go">%1$s बाकी · लगभग %2$d मिनट पैदल चलना</string>
+    <string name="today_steps_short">लक्ष्य से %1$s कम</string>
+    <string name="today_by_hour">हर घंटे</string>
+    <string name="today_peak_at">अधिकतम %1$s, %2$s पर</string>
+    <string name="today_peak_hour">अधिकतम %1$s</string>
+    <string name="today_active_calories">सक्रिय कैलोरी</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%2$d में से %1$d घंटे</string>
+    <string name="today_vitality_score">वाइटैलिटी स्कोर</string>
+    <string name="today_this_week">इस सप्ताह</string>
+    <string name="today_goal_met_days">%2$d में से %1$d दिन लक्ष्य पूरा</string>
+    <string name="today_bpm_now">bpm अभी</string>
+    <string name="today_bpm_at">bpm, %1$s पर</string>
+    <string name="today_live">लाइव</string>
+    <string name="today_through_day">पूरे दिन में</string>
+    <string name="today_max_at">अधिकतम %1$d, %2$s पर</string>
+    <string name="today_resting_label">आराम %1$d</string>
+    <string name="today_nothing_recorded">कुछ रिकॉर्ड नहीं हुआ</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">मापन और अलर्ट</string>
+    <string name="today_settings_generic">बैंड पर मापन और अलर्ट</string>
+    <string name="today_hr_off">बंद</string>
+    <string name="today_hr_smart">स्मार्ट मापन</string>
+    <plurals name="today_hr_every">
+        <item quantity="one">हर %d मिनट</item>
+        <item quantity="other">हर %d मिनट</item>
+    </plurals>
+    <string name="today_alert_both">%1$d से ऊपर या %2$d से नीचे अलर्ट</string>
+    <string name="today_alert_above">%1$d से ऊपर अलर्ट</string>
+    <string name="today_alert_below">%1$d से नीचे अलर्ट</string>
+    <string name="today_alert_below_percent">%1$d%% से नीचे अलर्ट</string>
+    <string name="today_alerts_off">कोई अलर्ट नहीं</string>
+    <string name="today_stress_relaxed_cap">शांत</string>
+    <string name="today_stress_normal_cap">सामान्य</string>
+    <string name="today_stress_medium_cap">मध्यम</string>
+    <string name="today_stress_high_cap">उच्च</string>
+    <string name="today_stress_latest">नवीनतम</string>
+    <string name="today_stress_highest">अधिकतम</string>
+    <string name="today_stress_levels">हर तनाव स्तर में बिताया समय</string>
+    <string name="today_stress_spot">बैंड पर तनाव जांच</string>
+    <string name="today_stress_settings">तनाव मापन</string>
+    <string name="today_all_day">पूरे दिन</string>
+    <string name="today_on_demand">केवल जांच करने पर</string>
+    <string name="today_relax_on">आराम के रिमाइंडर चालू</string>
+    <string name="today_relax_off">आराम के रिमाइंडर बंद</string>
+    <string name="today_average_today">आज का औसत</string>
+    <string name="today_time_asleep">%1$s, सोते समय</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">नींद %1$s–%2$s</string>
+    <string name="today_below_percent">%1$d%% से नीचे</string>
+    <string name="today_during_sleep">नींद के दौरान</string>
+    <string name="today_during_sleep_sub">औसत %1$d%% · %2$d मिनट %3$d%% से नीचे</string>
+    <string name="today_spo2_spot">बैंड पर SpO₂ जांच</string>
+    <string name="today_spo2_settings">ब्लड ऑक्सीजन मापन</string>
+    <string name="today_kcal_left">लक्ष्य तक पहुंचने में %1$s बाकी</string>
+    <string name="today_kcal_short">लक्ष्य से %1$s कम</string>
+    <string name="today_total_burned">कुल बर्न</string>
+    <string name="today_resting_estimated">आराम के समय, अनुमानित</string>
+    <string name="today_calories_by_hour">हर घंटे सक्रिय कैलोरी</string>
+    <string name="today_sources">यह कहां से आया</string>
+    <string name="today_everyday_movement">रोज़मर्रा की हलचल</string>
+    <string name="today_everyday_movement_sub">चलना, सीढ़ियां, खड़े रहना</string>
+    <string name="today_calorie_goal">कैलोरी लक्ष्य · %1$s सक्रिय kcal</string>
+    <string name="today_calorie_goal_sub">इसे रोज़ाना लक्ष्य में बदलें</string>
+
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">दिन</string>
+    <string name="today_period_week">सप्ताह</string>
+    <string name="today_period_month">महीना</string>
+    <string name="today_prev_week">पिछला सप्ताह</string>
+    <string name="today_next_week">अगला सप्ताह</string>
+    <string name="today_prev_month">पिछला महीना</string>
+    <string name="today_next_month">अगला महीना</string>
+    <string name="today_this_month">इस महीने</string>
+    <string name="today_no_data_week">इस सप्ताह के लिए कुछ नहीं</string>
+    <string name="today_no_data_month">इस महीने के लिए कुछ नहीं</string>
+    <string name="today_each_day">हर दिन</string>
+    <string name="today_day_by_day">दिन-प्रतिदिन</string>
+    <string name="today_avg_a_day">प्रतिदिन औसत</string>
+    <string name="today_goal_met">लक्ष्य पूरा</string>
+    <string name="today_days_of">%2$d में से %1$d दिन</string>
+    <string name="today_goal_value">लक्ष्य %1$s</string>
+    <string name="today_goal_kcal">लक्ष्य %1$s kcal</string>
+    <string name="today_best_day">सर्वश्रेष्ठ दिन · %1$s</string>
+    <string name="today_steps_lower">कदम</string>
+    <string name="today_steps_per_day">प्रतिदिन कदम</string>
+    <string name="today_bpm_resting_avg">bpm आराम के समय, औसतन</string>
+    <string name="today_bpm_avg">bpm औसतन</string>
+    <string name="today_hr_per_day">प्रतिदिन हार्ट रेट</string>
+    <string name="today_hr_day_sub">आराम %1$s · औसत %2$s</string>
+    <string name="today_calmest_day">सबसे शांत दिन</string>
+    <string name="today_stress_per_day">प्रतिदिन तनाव</string>
+    <string name="today_spo2_per_day">प्रतिदिन ब्लड ऑक्सीजन</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">न्यूनतम %1$d%%</string>
+    <string name="today_kcal_active">सक्रिय kcal</string>
+    <string name="today_kcal_per_day">प्रतिदिन सक्रिय कैलोरी</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">रेडीनेस</string>
+    <string name="readiness_ready">उच्च</string>
+    <string name="readiness_steady">सामान्य</string>
+    <string name="readiness_take_it_easy">कम</string>
+    <string name="readiness_reason_hrv">रात भर की HRV आपके सामान्य स्तर से कम थी</string>
+    <string name="readiness_reason_sleep">नींद का स्कोर सामान्य से कम था</string>
+    <string name="readiness_reason_resting_hr">आराम का हार्ट रेट थोड़ा ज़्यादा था</string>
+    <string name="readiness_reason_load">हाल का ट्रेनिंग लोड ज़्यादा रहा है</string>
+    <string name="readiness_reason_none">मान आपकी हाल की बेसलाइन के करीब हैं</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · सामान्य %2$d</string>
+    <string name="readiness_chip_sleep">नींद स्कोर %1$d</string>
+    <string name="readiness_chip_resting_hr">आराम HR %1$d · सामान्य %2$d</string>
+    <string name="readiness_chip_form">फ़ॉर्म: %1$s</string>
+    <string name="readiness_chip_recovery">रिकवरी %1$d घंटे बाकी</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="one">रेडीनेस %2$d रातों के HRV के बाद शुरू होता है (अब तक %1$d)</item>
+        <item quantity="other">रेडीनेस %2$d रातों के HRV के बाद शुरू होता है (अब तक %1$d)</item>
+    </plurals>
+    <string name="readiness_no_hrv">इस सुबह के लिए रात भर की कोई HRV नहीं है, इसलिए कोई स्कोर नहीं।</string>
+</resources>
