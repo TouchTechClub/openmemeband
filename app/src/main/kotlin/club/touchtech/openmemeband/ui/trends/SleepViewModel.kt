@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
+import club.touchtech.openmemeband.health.ResolvedSleepDetails
+import club.touchtech.openmemeband.health.SleepDetails
 import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.SleepDays
@@ -42,6 +44,11 @@ data class LoadedSleepDay(
      * settings change, e.g. after a reset). False when it simply had too few clean beats.
      */
     val noBeats: Boolean = false,
+    /** Validated sleep efficiency, latency, time in bed, bed times and band HRV (all-day v5/v6). */
+    val details: ResolvedSleepDetails = ResolvedSleepDetails(),
+    /** Personal 30-day baseline for app-computed RMSSD HRV, when enough prior nights exist. */
+    val rmssdBaseline: NightlyHrv.Baseline? = null,
+    val rmssdPosition: NightlyHrv.Position? = null,
 )
 
 /** One day inside a Sleep Week or Month period view. */
@@ -59,6 +66,10 @@ data class SleepPeriodDay(
     val avgHr: Int?,
     val avgSpo2: Int?,
     val hrv: Int?,
+    val efficiencyPct: Int? = null,
+    val fallAsleepSec: Int? = null,
+    val inBedSec: Int? = null,
+    val bandHrv: Int? = null,
 )
 
 /** A week or month of sleep data for [SleepScreen]. */
@@ -123,9 +134,23 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
         val mainNight = SleepNight(day.main, mainStages, mainHrv)
         val score = SleepScores.of(store, day.main, mainStages)
         val extras = day.extras.map { s -> SleepNight(s, store.stages(s.start), null) }
-        val noBeats = !day.main.nap && mainHrv == null && mainStages.isNotEmpty() &&
-            asleepMinutes(day.main) >= MIN_HRV_MINUTES && lacksBeats(day.main)
-        LoadedSleepDay(day.date, mainNight, score, extras, noBeats).also {
+        val asleep = asleepMinutes(day.main)
+        val details = SleepDetails.resolve(day.main, asleep)
+        val rmssdBaseline = if (mainHrv != null) {
+            val since = day.date.minusDays(HRV_BASELINE_DAYS + 1).atStartOfDay(zone).toEpochSecond()
+            val beforeStart = day.date.atStartOfDay(zone).toEpochSecond()
+            val byDay = store.hrv(since, beforeStart).associate {
+                Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() to it.rmssd
+            }
+            val prior = byDay.filterKeys { it >= day.date.minusDays(HRV_BASELINE_DAYS) && it < day.date }.values.toList()
+            NightlyHrv.baseline(prior)
+        } else {
+            null
+        }
+        val rmssdPosition = if (mainHrv != null && rmssdBaseline != null) NightlyHrv.position(mainHrv, rmssdBaseline) else null
+        val noBeats = !day.main.nap && mainHrv == null && details.bandHrv?.value == null && mainStages.isNotEmpty() &&
+            asleep >= MIN_HRV_MINUTES && lacksBeats(day.main)
+        LoadedSleepDay(day.date, mainNight, score, extras, noBeats, details, rmssdBaseline, rmssdPosition).also {
             // Kept only if nothing was synced while it was being read; otherwise it may already be old.
             synchronized(dayCache) { if (version == dayCacheVersion && version == store.changes.value) dayCache[day] = it }
         }
@@ -198,12 +223,14 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
             val light = main?.let { stageMin(it, stages, SleepStage.LIGHT) }
             val rem = main?.let { stageMin(it, stages, SleepStage.REM) }
             val awake = main?.let { stageMin(it, stages, SleepStage.AWAKE) }
+            val asleep = main?.let(::asleepMinutes)
+            val details = if (main != null && asleep != null) SleepDetails.resolve(main, asleep) else null
             SleepPeriodDay(
                 date = date,
                 future = false,
                 main = main,
                 extras = day?.extras.orEmpty(),
-                asleepMin = main?.let(::asleepMinutes),
+                asleepMin = asleep,
                 deepMin = deep,
                 lightMin = light,
                 remMin = rem,
@@ -212,6 +239,10 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
                 avgHr = main?.avgHr,
                 avgSpo2 = main?.avgSpo2,
                 hrv = hrvByDay[date],
+                efficiencyPct = details?.efficiencyPct,
+                fallAsleepSec = details?.fallAsleepSec,
+                inBedSec = details?.inBedSec,
+                bandHrv = details?.bandHrv?.value,
             )
         }
         return SleepPeriodData(period, first, days)
@@ -232,6 +263,7 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val CACHE = 24
+        private const val HRV_BASELINE_DAYS = 30L
 
         /** An hour asleep: the least that can give a nightly HRV (NightlyHrv.MIN_WINDOWS 5-minute windows). */
         private const val MIN_HRV_MINUTES = (NightlyHrv.MIN_WINDOWS * NightlyHrv.WINDOW_S / 60).toInt()

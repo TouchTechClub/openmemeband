@@ -183,7 +183,7 @@ Fixed part. The **Bit** column is the field's validity bit (§1.3). A field take
 
 OpenMemeBand uses the bed–wake window only when both bits are set. Without stage packets the window becomes the sleep; with them, the header fields go to the sleep that overlaps the window most, and to none when no sleep overlaps it. When the window is invalid they go to the longest sleep.
 
-The v5 sizes (17 bytes after the quality byte) are **Confirmed on a Band 10**; the meaning of each v5 field is not yet confirmed against a real file. OpenMemeBand reads all these fields but does not store or show them yet.
+The v5 sizes (17 bytes after the quality byte) are **Confirmed on a Band 10**; the meaning of each v5 field is not yet confirmed against a real file. OpenMemeBand stores and displays efficiency, time to fall asleep, time in bed, in/out-of-bed times, and the v6 HRV summary (with personal baseline) in the Sleep view.
 
 Next come flag fields that **have validity bits but no bytes**: HR series present, SpO₂ series present, HRV series present (only from **v6**) and snore series present (only from **v3**). For each flag that is set, one series follows, in the order HR, SpO₂, HRV, snore:
 

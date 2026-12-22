@@ -71,7 +71,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         db.execSQL("CREATE TABLE manual (ts INTEGER, kind INTEGER, value INTEGER, value2 INTEGER, PRIMARY KEY (ts, kind))")
         db.execSQL(
             "CREATE TABLE sleep (start INTEGER PRIMARY KEY, end_ts INTEGER, tz INTEGER, deep_min INTEGER, light_min INTEGER, " +
-                "rem_min INTEGER, awake_min INTEGER, score INTEGER, avg_hr INTEGER, avg_spo2 INTEGER, is_nap INTEGER, file TEXT, source INTEGER)",
+                "rem_min INTEGER, awake_min INTEGER, score INTEGER, avg_hr INTEGER, avg_spo2 INTEGER, is_nap INTEGER, file TEXT, source INTEGER, $SLEEP_V6)",
         )
         db.execSQL("CREATE TABLE sleep_stages (session INTEGER, start INTEGER, end_ts INTEGER, stage INTEGER, PRIMARY KEY (session, start))")
         db.execSQL(
@@ -118,6 +118,10 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                     "(SELECT COALESCE(SUM(CASE WHEN active_kcal > 1 THEN active_kcal - 1 ELSE 0 END), 0) " +
                     "FROM minutes WHERE ts >= summaries.ts AND ts < summaries.ts + 86400) * 2)",
             )
+        }
+        if (oldVersion < 6) {
+            // All-day sleep v5 details (efficiency, latency, time in bed, bed times) and v6 band HRV; ActivitySyncer backfills them from raw files.
+            SLEEP_V6.split(", ").forEach { db.execSQL("ALTER TABLE sleep ADD COLUMN $it") }
         }
     }
 
@@ -718,6 +722,17 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         val nap: Boolean,
         /** File subtype it came from: 3 night beats 2 nap beats 8 all-day. */
         val source: Int = 3,
+        val efficiencyPct: Int? = null,
+        val fallAsleepSec: Int? = null,
+        val inBedSec: Int? = null,
+        val bedTime: Long? = null,
+        val outOfBedTime: Long? = null,
+        val bandHrvAvg: Int? = null,
+        val bandHrvMedian: Int? = null,
+        val bandHrvMin: Int? = null,
+        val bandHrvMax: Int? = null,
+        val bandHrvBaselineMin: Int? = null,
+        val bandHrvBaselineMax: Int? = null,
     )
 
     data class Stage(val start: Long, val end: Long, val stage: SleepStage)
@@ -729,11 +744,32 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
      */
     fun putSleep(s: Sleep, stages: List<Stage>, file: String) = tx { db ->
         if (s.end <= s.start) return@tx
-        val overlapping = db.rawQuery(
-            "SELECT start, source, is_nap FROM sleep WHERE start < ? AND end_ts > ?",
+        val overlappingRows = db.rawQuery(
+            "SELECT $SLEEP_COLUMNS FROM sleep WHERE start < ? AND end_ts > ?",
             arrayOf(s.end.toString(), s.start.toString()),
-        ).use { c -> c.map { SleepReplacement.Stored(it.getLong(0), it.getInt(1), it.getInt(2) == 1) } }
-        val replaced = SleepReplacement.replaced(s.start, s.end, s.source, s.nap, overlapping) ?: return@tx
+        ).use { c -> c.map(::readSleep) }
+        val overlapping = overlappingRows.map { SleepReplacement.Stored(it.start, it.source, it.nap) }
+        val replaced = SleepReplacement.replaced(s.start, s.end, s.source, s.nap, overlapping)
+        if (replaced == null) {
+            // A stronger sleep (e.g. a night file) already covers this window: still copy over any
+            // v5/v6 details from an all-day file into the stored main sleep's empty detail columns.
+            if (!s.nap && SleepDetails.hasAnyDetails(s)) {
+                val target = overlappingRows.filter { !it.nap }
+                    .maxByOrNull { minOf(it.end, s.end) - maxOf(it.start, s.start) }
+                if (target != null) {
+                    val merged = SleepDetails.mergeDetails(target, s)
+                    if (merged != target) db.update("sleep", sleepDetailValues(merged), "start = ?", arrayOf(target.start.toString()))
+                }
+            }
+            return@tx
+        }
+        val stored = if (!s.nap && !SleepDetails.hasAnyDetails(s)) {
+            val donor = overlappingRows.filter { !it.nap && SleepDetails.hasAnyDetails(it) }
+                .maxByOrNull { minOf(it.end, s.end) - maxOf(it.start, s.start) }
+            if (donor != null) SleepDetails.mergeDetails(s, donor) else s
+        } else {
+            s
+        }
         replaced.forEach { old ->
             db.delete("sleep", "start = ?", arrayOf(old.toString()))
             db.delete("sleep_stages", "session = ?", arrayOf(old.toString()))
@@ -742,19 +778,20 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             "sleep",
             null,
             ContentValues().apply {
-                put("start", s.start)
-                put("end_ts", s.end)
-                put("tz", s.tz)
-                putOrNull("deep_min", s.deepMin)
-                putOrNull("light_min", s.lightMin)
-                putOrNull("rem_min", s.remMin)
-                putOrNull("awake_min", s.awakeMin)
-                putOrNull("score", s.score)
-                putOrNull("avg_hr", s.avgHr)
-                putOrNull("avg_spo2", s.avgSpo2)
-                put("is_nap", if (s.nap) 1 else 0)
+                put("start", stored.start)
+                put("end_ts", stored.end)
+                put("tz", stored.tz)
+                putOrNull("deep_min", stored.deepMin)
+                putOrNull("light_min", stored.lightMin)
+                putOrNull("rem_min", stored.remMin)
+                putOrNull("awake_min", stored.awakeMin)
+                putOrNull("score", stored.score)
+                putOrNull("avg_hr", stored.avgHr)
+                putOrNull("avg_spo2", stored.avgSpo2)
+                put("is_nap", if (stored.nap) 1 else 0)
                 put("file", file)
-                put("source", s.source)
+                put("source", stored.source)
+                putAll(sleepDetailValues(stored))
             },
         )
         stages.forEach { st ->
@@ -762,7 +799,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 "sleep_stages",
                 null,
                 ContentValues().apply {
-                    put("session", s.start)
+                    put("session", stored.start)
                     put("start", st.start)
                     put("end_ts", st.end)
                     put("stage", st.stage.ordinal)
@@ -772,15 +809,81 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
-    fun sleeps(from: Long, to: Long): List<Sleep> = readableDatabase.rawQuery(
-        "SELECT start, end_ts, tz, deep_min, light_min, rem_min, awake_min, score, avg_hr, avg_spo2, is_nap, source FROM sleep " +
-            "WHERE end_ts > ? AND start < ? ORDER BY start DESC",
-        arrayOf(from.toString(), to.toString()),
-    ).use { c ->
-        c.map {
-            Sleep(it.getLong(0), it.getLong(1), it.getInt(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8), it.int(9), it.getInt(10) == 1, it.getInt(11))
-        }
+    private fun sleepDetailValues(s: Sleep) = ContentValues().apply {
+        putOrNull("efficiency_pct", s.efficiencyPct)
+        putOrNull("fall_asleep_sec", s.fallAsleepSec)
+        putOrNull("in_bed_sec", s.inBedSec)
+        putOrNull("bed_time", s.bedTime)
+        putOrNull("out_of_bed_time", s.outOfBedTime)
+        putOrNull("band_hrv_avg", s.bandHrvAvg)
+        putOrNull("band_hrv_median", s.bandHrvMedian)
+        putOrNull("band_hrv_min", s.bandHrvMin)
+        putOrNull("band_hrv_max", s.bandHrvMax)
+        putOrNull("band_hrv_baseline_min", s.bandHrvBaselineMin)
+        putOrNull("band_hrv_baseline_max", s.bandHrvBaselineMax)
     }
+
+    /** Fills the schema-6 sleep detail columns on a stored sleep from a raw all-day file. Returns whether a row changed. */
+    fun backfillSleepDetails(s: Sleep): Boolean {
+        if (!SleepDetails.hasAnyDetails(s)) return false
+        var updated = false
+        tx { db ->
+            val exact = db.rawQuery("SELECT $SLEEP_COLUMNS FROM sleep WHERE start = ?", arrayOf(s.start.toString()))
+                .use { c -> c.map(::readSleep).firstOrNull() }
+            if (exact != null) {
+                val merged = SleepDetails.mergeDetails(exact, s)
+                if (merged != exact) {
+                    db.update("sleep", sleepDetailValues(merged), "start = ?", arrayOf(exact.start.toString()))
+                    updated = true
+                }
+            } else if (!s.nap) {
+                val target = db.rawQuery(
+                    "SELECT $SLEEP_COLUMNS FROM sleep WHERE start < ? AND end_ts > ? AND is_nap = 0",
+                    arrayOf(s.end.toString(), s.start.toString()),
+                ).use { c -> c.map(::readSleep) }
+                    .maxByOrNull { minOf(it.end, s.end) - maxOf(it.start, s.start) }
+                if (target != null) {
+                    val merged = SleepDetails.mergeDetails(target, s)
+                    if (merged != target) {
+                        db.update("sleep", sleepDetailValues(merged), "start = ?", arrayOf(target.start.toString()))
+                        updated = true
+                    }
+                }
+            }
+        }
+        return updated
+    }
+
+    fun sleeps(from: Long, to: Long): List<Sleep> = readableDatabase.rawQuery(
+        "SELECT $SLEEP_COLUMNS FROM sleep WHERE end_ts > ? AND start < ? ORDER BY start DESC",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c -> c.map(::readSleep) }
+
+    private fun readSleep(c: Cursor) = Sleep(
+        start = c.getLong(0),
+        end = c.getLong(1),
+        tz = c.getInt(2),
+        deepMin = c.int(3),
+        lightMin = c.int(4),
+        remMin = c.int(5),
+        awakeMin = c.int(6),
+        score = c.int(7),
+        avgHr = c.int(8),
+        avgSpo2 = c.int(9),
+        nap = c.getInt(10) == 1,
+        source = c.getInt(11),
+        efficiencyPct = c.int(12),
+        fallAsleepSec = c.int(13),
+        inBedSec = c.int(14),
+        bedTime = c.long(15),
+        outOfBedTime = c.long(16),
+        bandHrvAvg = c.int(17),
+        bandHrvMedian = c.int(18),
+        bandHrvMin = c.int(19),
+        bandHrvMax = c.int(20),
+        bandHrvBaselineMin = c.int(21),
+        bandHrvBaselineMax = c.int(22),
+    )
 
     fun stages(session: Long): List<Stage> = readableDatabase.rawQuery(
         "SELECT start, end_ts, stage FROM sleep_stages WHERE session = ? ORDER BY start",
@@ -1018,13 +1121,21 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     }
 
     companion object {
-        private const val VERSION = 5
+        private const val VERSION = 6
 
         /** The database schema this build reads; a backup from a newer one can't be restored. */
         const val SCHEMA_VERSION = VERSION
+        private const val SLEEP_COLUMNS = "start, end_ts, tz, deep_min, light_min, rem_min, awake_min, score, avg_hr, avg_spo2, " +
+            "is_nap, source, efficiency_pct, fall_asleep_sec, in_bed_sec, bed_time, out_of_bed_time, band_hrv_avg, " +
+            "band_hrv_median, band_hrv_min, band_hrv_max, band_hrv_baseline_min, band_hrv_baseline_max"
         private const val WORKOUT_COLUMNS = "start, end_ts, tz, sport, file_subtype, duration_s, distance_m, kcal, avg_hr, max_hr, " +
             "min_hr, steps, avg_pace_s, avg_cadence, ascent_m, descent_m, load, effect, phone_gps, vo2_max, vo2_max_level, " +
             "recovery_hours, anaerobic_effect, aerobic_level, anaerobic_level, load_level, vitality_gain"
+
+        /** Columns added in schema 6: all-day sleep v5 timing/efficiency details and v6 band HRV summary. */
+        private const val SLEEP_V6 = "efficiency_pct INTEGER, fall_asleep_sec INTEGER, in_bed_sec INTEGER, " +
+            "bed_time INTEGER, out_of_bed_time INTEGER, band_hrv_avg INTEGER, band_hrv_median INTEGER, " +
+            "band_hrv_min INTEGER, band_hrv_max INTEGER, band_hrv_baseline_min INTEGER, band_hrv_baseline_max INTEGER"
 
         /** Columns added in schema 2 (spec-hrv-vo2-load.md §8.1). */
         private const val SUMMARY_V2 = "recovery_hours INTEGER, updated_at INTEGER, load_level INTEGER, vitality_low INTEGER, " +
@@ -1058,7 +1169,11 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
 private fun ContentValues.putOrNull(key: String, value: Int?) = if (value == null) putNull(key) else put(key, value)
 
+private fun ContentValues.putOrNull(key: String, value: Long?) = if (value == null) putNull(key) else put(key, value)
+
 private fun Cursor.int(i: Int): Int? = if (isNull(i)) null else getInt(i)
+
+private fun Cursor.long(i: Int): Long? = if (isNull(i)) null else getLong(i)
 
 private fun Cursor.dbl(i: Int): Double? = if (isNull(i)) null else getDouble(i)
 

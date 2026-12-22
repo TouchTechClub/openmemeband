@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.health.SleepDetails
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.ListRow
@@ -146,6 +147,12 @@ internal fun LazyListScope.sleepPeriod(
     val avgHr = data.average { it.avgHr }
     val avgSpo2 = data.average { it.avgSpo2 }
     val avgHrv = data.average { it.hrv }
+    val avgBandHrv = data.average { it.bandHrv }
+    val shownHrv = avgHrv ?: avgBandHrv
+    val shownHrvIsBand = avgHrv == null && avgBandHrv != null
+    val avgEfficiency = data.average { it.efficiencyPct }
+    val avgFallAsleepSec = data.average { it.fallAsleepSec }
+    val avgInBedMin = data.average { it.inBedSec }?.let { SleepDetails.inBedMinutes(it) }
 
     if (avgBed != null && avgWake != null) {
         item(key = "schedule") {
@@ -156,7 +163,26 @@ internal fun LazyListScope.sleepPeriod(
         }
     }
 
-    if (avgHr != null || avgSpo2 != null || avgHrv != null || totalNaps > 0) {
+    if (avgEfficiency != null || avgFallAsleepSec != null || avgInBedMin != null) {
+        item(key = "details") {
+            val stats = listOfNotNull(
+                avgEfficiency?.let { Triple(R.drawable.ic_check_circle, stringResource(R.string.sleep_avg_efficiency), stringResource(R.string.trends_percent, it)) },
+                avgFallAsleepSec?.let { Triple(R.drawable.ic_schedule, stringResource(R.string.sleep_avg_fall_asleep), formatFallAsleep(it)) },
+                avgInBedMin?.let { Triple(R.drawable.ic_bedtime, stringResource(R.string.sleep_avg_in_bed), hm(it)) },
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                stats.chunked(2).forEach { pair ->
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        pair.forEachIndexed { idx, (icon, label, value) ->
+                            StatCard(icon, label, value, end = idx == 1, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (avgHr != null || avgSpo2 != null || shownHrv != null || totalNaps > 0) {
         item(key = "vitals") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (avgHr != null || avgSpo2 != null) {
@@ -177,13 +203,13 @@ internal fun LazyListScope.sleepPeriod(
                         )
                     }
                 }
-                if (avgHrv != null || totalNaps > 0) {
+                if (shownHrv != null || totalNaps > 0) {
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (avgHrv != null) {
+                        if (shownHrv != null) {
                             StatCard(
                                 R.drawable.ic_monitor_heart,
-                                stringResource(R.string.sleep_hrv),
-                                stringResource(R.string.sleep_hrv_value, avgHrv),
+                                stringResource(if (shownHrvIsBand) R.string.sleep_band_hrv else R.string.sleep_hrv),
+                                stringResource(R.string.sleep_hrv_value, shownHrv),
                                 end = false,
                                 Modifier.weight(1f).fillMaxHeight(),
                             )
@@ -193,7 +219,7 @@ internal fun LazyListScope.sleepPeriod(
                                 R.drawable.ic_bedtime,
                                 stringResource(R.string.sleep_naps),
                                 pluralStringResource(R.plurals.sleep_naps_count, totalNaps, totalNaps, hm(totalNapMin)),
-                                end = avgHrv != null,
+                                end = shownHrv != null,
                                 Modifier.weight(1f).fillMaxHeight(),
                             )
                         }

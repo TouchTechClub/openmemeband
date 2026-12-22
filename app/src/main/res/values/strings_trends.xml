@@ -176,9 +176,18 @@
     <string name="info_recovery_how">It is only a rough estimate based on workout heart rate. You don’t have to stay completely still until it hits zero — easy movement, stretching or light sessions are usually fine.</string>
     <string name="info_vo2_what">Your band’s estimate of aerobic capacity (maximum oxygen uptake), updated from outdoor runs and brisk walks with heart rate and pace.</string>
     <string name="info_vo2_how">Wrist-based estimates can shift with heat, hills, fatigue or GPS noise. Look at changes over months rather than week-to-week numbers, and remember the age bands are only broad averages.</string>
+    <string name="info_band_hrv_what">Your band’s own nightly heart rate variability summary and personal baseline range recorded while you slept.</string>
+    <string name="info_band_hrv_how">Values are calculated directly on the band and may differ from OpenMemeBand’s RMSSD estimate. Compare each night against your personal baseline rather than a fixed target — dips are common after poor sleep, stress or a hard workout.</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">Overnight HRV</string>
+    <string name="sleep_hrv_rmssd">Overnight HRV (RMSSD)</string>
+    <!-- Sleep screen: band-reported nightly HRV summary and personal baseline (newer bands) -->
+    <string name="sleep_band_hrv">Band HRV</string>
+    <string name="sleep_band_hrv_baseline">Personal baseline %1$d–%2$d ms</string>
+    <string name="sleep_band_hrv_range">Night range %1$d–%2$d ms</string>
+    <string name="sleep_band_hrv_baseline_only">%1$d–%2$d ms</string>
+    <string name="sleep_band_hrv_bar_desc">Nightly HRV %1$d ms compared with personal baseline %2$d to %3$d ms</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">No HRV for this night</string>
     <string name="sleep_no_beats_sub">The band recorded no beat data. Check Sleep tracking.</string>
@@ -229,6 +238,17 @@
     <string name="sleep_score_desc">Sleep score %1$d</string>
     <string name="sleep_asleep">Asleep</string>
     <string name="sleep_in_bed">In bed %1$s → %2$s · %3$s</string>
+    <string name="sleep_window">%1$s → %2$s</string>
+    <string name="sleep_details_title">Sleep details</string>
+    <string name="sleep_efficiency">Sleep efficiency</string>
+    <string name="sleep_fall_asleep">Time to fall asleep</string>
+    <string name="sleep_time_in_bed">Time in bed</string>
+    <string name="sleep_got_in_bed">In bed</string>
+    <string name="sleep_got_out_of_bed">Out of bed</string>
+    <string name="sleep_less_than_min">&lt; 1m</string>
+    <string name="sleep_avg_efficiency">Avg efficiency</string>
+    <string name="sleep_avg_in_bed">Avg in bed</string>
+    <string name="sleep_avg_fall_asleep">Avg fall asleep</string>
     <string name="sleep_stages_title">Stages through the night</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">The band didn’t record stages for this sleep.</string>
