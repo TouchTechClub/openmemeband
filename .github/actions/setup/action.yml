@@ -21,6 +21,16 @@ runs:
         distribution: temurin
         java-version: 17
 
+    # gradle.properties suits a laptop; the runners have 16 GB, and lint, dexing and compiling run at once.
+    # This file wins over the project's. The build and Kotlin daemons get a heap each.
+    - shell: bash
+      run: |
+        mkdir -p ~/.gradle
+        {
+          echo "org.gradle.jvmargs=-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+          echo "kotlin.daemon.jvmargs=-Xmx3g -XX:+UseParallelGC"
+        } >> ~/.gradle/gradle.properties
+
     # v6 asks us to accept Gradle's terms of use for its caching component; v5 doesn't.
     - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       with:

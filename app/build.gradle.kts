@@ -87,6 +87,11 @@ android {
     }
 }
 
+androidComponents {
+    // There are no instrumented tests; without this, Android lint still analyses an empty test variant.
+    beforeVariants { it.androidTest.enable = false }
+}
+
 dependencies {
     implementation(project(":protocol"))
 
