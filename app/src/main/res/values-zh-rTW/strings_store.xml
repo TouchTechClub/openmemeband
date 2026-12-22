@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">探索錶面</string>
+    <string name="store_row_sub">由其他手環使用者創作的免費錶面，一鍵安裝</string>
+    <string name="store_row_off">點擊開啟即可開始瀏覽</string>
+    <string name="store_open_with_label">安裝至手環</string>
+
+    <string name="store_optin_eyebrow">探索錶面</string>
+    <string name="store_optin_title">瀏覽其他人創作的錶面</string>
+    <string name="store_optin_body">開啟後，會在應用程式內載入商店網站 store.omb.touchtech.club。</string>
+    <string name="store_optin_reason_previews">安裝前即可預覽每個錶面與配色樣式</string>
+    <string name="store_optin_reason_install">一鍵安裝，每個檔案傳送至手環前皆會經過檢查</string>
+    <string name="store_optin_reason_update">即時發現已安裝錶面的新版本</string>
+    <string name="store_optin_privacy">商店會看到你手環上已安裝的錶面以及此手機的隨機 ID，僅用於統計安裝數與按讚數。不會傳送帳號、姓名或健康資料。你隨時可在「設定」中關閉。</string>
+    <string name="store_optin_allow">開啟</string>
+    <string name="store_optin_later">稍後再說</string>
+
+    <string name="store_loading">正在開啟商店…</string>
+    <string name="store_failed_title">無法連線至商店</string>
+    <string name="store_failed_sub">請檢查網路連線後再試一次。</string>
+    <string name="store_retry">再試一次</string>
+    <string name="store_install_invalid">無法安裝此錶面</string>
+    <string name="store_not_connected">請先連線手環再安裝錶面</string>
+    <string name="store_no_build">商店目前尚未提供適用於此裝置的錶面</string>
+    <string name="store_wrong_build">此錶面不適用於你的 %1$s</string>
+    <string name="store_old_version_kept">舊版本仍留在手環上，若不需要可到「錶面與應用程式」中刪除。</string>
+    <string name="store_busy">手環正在處理其他檔案，請稍後再試。</string>
+
+    <string name="store_settings_section">錶面</string>
+    <string name="store_settings_title">探索錶面</string>
+    <string name="store_settings_sub">從 OpenMemeBand 商店瀏覽並安裝錶面</string>
+</resources>

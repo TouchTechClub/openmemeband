@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">发现表盘</string>
+    <string name="store_row_sub">由其他手环用户制作的免费表盘，一键安装</string>
+    <string name="store_row_off">点击开启并开始浏览</string>
+    <string name="store_open_with_label">安装到手环</string>
+
+    <string name="store_optin_eyebrow">发现表盘</string>
+    <string name="store_optin_title">浏览社区制作的表盘</string>
+    <string name="store_optin_body">开启后将在应用内打开商店网站 store.omb.touchtech.club。</string>
+    <string name="store_optin_reason_previews">安装前可预览每个表盘及其配色样式</string>
+    <string name="store_optin_reason_install">一键安装，每个文件在传输至手环前都会经过校验</string>
+    <string name="store_optin_reason_update">及时发现已安装表盘的新版本</string>
+    <string name="store_optin_privacy">商店仅接收手环上已安装的表盘列表与本机随机 ID，用于统计安装量与点赞数；绝不发送账号、姓名或健康数据。你可随时在“设置”中关闭。</string>
+    <string name="store_optin_allow">开启</string>
+    <string name="store_optin_later">暂不</string>
+
+    <string name="store_loading">正在打开商店…</string>
+    <string name="store_failed_title">无法连接商店</string>
+    <string name="store_failed_sub">请检查网络连接后重试。</string>
+    <string name="store_retry">重试</string>
+    <string name="store_install_invalid">无法安装此表盘</string>
+    <string name="store_not_connected">请连接手环以安装表盘</string>
+    <string name="store_no_build">商店暂未适配此设备的表盘</string>
+    <string name="store_wrong_build">此表盘不适用于你的 %1$s</string>
+    <string name="store_old_version_kept">旧版本仍在手环上，如不需要可在“表盘与应用”中删除。</string>
+    <string name="store_busy">手环正在处理另一个文件，请完成后再试。</string>
+
+    <string name="store_settings_section">表盘</string>
+    <string name="store_settings_title">发现表盘</string>
+    <string name="store_settings_sub">在 OpenMemeBand 商店中浏览并安装表盘</string>
+</resources>

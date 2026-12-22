@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">上一段期間</string>
+    <string name="trends_next_period">下一段期間</string>
+    <string name="trends_last_7_days">過去 7 天</string>
+    <string name="trends_last_30_days">過去 30 天</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="other">%1$d 週前</item>
+    </plurals>
+    <string name="trends_days_back">%1$d 天前</string>
+    <string name="trends_synced_lower">同步於 %1$s</string>
+    <string name="trends_synced">同步於 %1$s</string>
+    <string name="trends_syncing_lower">同步中…</string>
+    <string name="trends_syncing">同步中…</string>
+    <string name="trends_never_synced_lower">尚未同步</string>
+    <string name="trends_never_synced">尚未同步</string>
+    <string name="trends_empty_title">這段期間尚無同步資料</string>
+    <string name="trends_empty_body">步數、睡眠、心率、壓力與 SpO₂ 會在手環同步時傳送過來。配戴並連線手環後，這裡就會陸續填入每日紀錄。</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">卡路里</string>
+    <string name="trends_goal_sleep">睡眠</string>
+    <string name="trends_goal_workout">運動</string>
+    <string name="trends_goal_steps">步數</string>
+    <string name="trends_goal_standing">站立</string>
+    <string name="trends_goal_distance">距離</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">卡路里</string>
+    <string name="trends_goal_in_sleep">睡眠</string>
+    <string name="trends_goal_in_workout">運動</string>
+    <string name="trends_goal_in_steps">步數</string>
+    <string name="trends_goal_in_standing">站立</string>
+    <string name="trends_goal_in_distance">距離</string>
+    <string name="trends_join_two">%1$s與%2$s</string>
+    <string name="trends_join_three">%1$s、%2$s與%3$s</string>
+    <string name="trends_on_track">%1$s進度良好。</string>
+    <string name="trends_all_on_track">所有目標皆進度良好。</string>
+    <string name="trends_short_nights">多數夜晚的%1$s未達標。</string>
+    <string name="trends_short_days">多數天數的%1$s未達標。</string>
+    <string name="trends_mixed_week">本週各項目標達成情況不一。</string>
+    <string name="trends_mixed_month">本月各項目標達成情況不一。</string>
+    <string name="trends_no_goal_data">手環同步後，這裡會陸續顯示你的目標進度。</string>
+    <string name="trends_goal_row_desc">%1$s：%3$d 天中有 %2$d 天達標</string>
+    <string name="trends_goal_row_unknown_desc">%1$s：尚無紀錄</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">睡眠 · 每晚平均</string>
+    <string name="trends_deep_chip">深眠 %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="other">%1$d 晚</item>
+    </plurals>
+    <string name="trends_score_chip">平均評分 %1$d</string>
+    <string name="trends_goal_hours">%1$d 小時</string>
+    <string name="trends_steps">步數</string>
+    <string name="trends_steps_meta">共 %1$s · %2$s</string>
+    <string name="trends_steps_total">共 %1$s</string>
+    <string name="trends_km">%1$s 公里</string>
+    <string name="trends_mi">%1$s 英里</string>
+    <string name="trends_goal_met_days">已達標 %1$d/%2$d 天</string>
+    <string name="trends_resting_hr">靜息心率</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">%2$s最低 %1$d</string>
+    <string name="trends_below_last_week">比上週低 %1$d</string>
+    <string name="trends_above_last_week">比上週高 %1$d</string>
+    <string name="trends_same_last_week">與上週相同</string>
+    <string name="trends_below_last_month">比前 30 天低 %1$d</string>
+    <string name="trends_above_last_month">比前 30 天高 %1$d</string>
+    <string name="trends_same_last_month">與前 30 天相同</string>
+    <string name="trends_stress">壓力</string>
+    <string name="trends_highest_on">最高點於 %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">整週平穩</string>
+    <string name="trends_steady_month">整月平穩</string>
+    <string name="trends_spo2_range">介於 %1$d%% 與 %2$d%% 之間</string>
+    <string name="trends_no_data">尚無資料</string>
+
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">訓練</string>
+    <string name="trends_today">今天</string>
+    <string name="trends_today_lower">今天</string>
+    <string name="trends_load_title">訓練負荷 · 7 天</string>
+    <string name="trends_load_info_title">訓練負荷</string>
+    <string name="trends_load_low">偏低</string>
+    <string name="trends_load_optimal">理想</string>
+    <string name="trends_load_high">偏高</string>
+    <string name="trends_load_very_high">過高</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s：負荷 %2$d</string>
+    <string name="trends_vitality_title">活力指數 · 7 天總分</string>
+    <string name="trends_vitality_info_title">活力指數</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="other">%1$s：+%2$d 分</item>
+    </plurals>
+    <string name="trends_vitality_split">低強度 %1$d · 中強度 %2$d · 高強度 %3$d</string>
+    <string name="trends_recovery">恢復時間</string>
+    <string name="trends_hours">%1$d 小時</string>
+    <string name="trends_as_of">截至 %1$s</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">截至 %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/min</string>
+    <string name="trends_vo2_poor">偏低</string>
+    <string name="trends_vo2_fair">尚可</string>
+    <string name="trends_vo2_good">良好</string>
+    <string name="trends_vo2_excellent">優秀</string>
+    <string name="trends_vo2_superior">卓越</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">與同齡者相比：%1$s</string>
+    <string name="trends_vo2_measured">量測於 %1$s</string>
+    <string name="trends_form_title">體能狀態</string>
+    <string name="trends_form_fitness">體能 %1$d</string>
+    <string name="trends_form_fatigue">疲勞 %1$d</string>
+    <string name="trends_form_very_fresh">精力充沛</string>
+    <string name="trends_form_fresh">已充分休息</string>
+    <string name="trends_form_neutral">穩定</string>
+    <string name="trends_form_building">負荷提升</string>
+    <string name="trends_form_overreaching">高強度累積</string>
+    <string name="trends_form_very_fresh_about">近期訓練負荷遠低於你的 6 週平均值。</string>
+    <string name="trends_form_fresh_about">近期訓練負荷低於你的 6 週平均值。</string>
+    <string name="trends_form_neutral_about">近期訓練負荷與你的 6 週平均值相當。</string>
+    <string name="trends_form_building_about">近期訓練負荷高於你的 6 週平均值。</string>
+    <string name="trends_form_overreaching_about">近期訓練負荷大幅高於你的 6 週平均值——在大訓練週屬於正常現象，若感到疲倦建議適度安排休息。</string>
+    <plurals name="trends_form_pending">
+        <item quantity="other">已累積 %1$d 天紀錄 · 滿 %2$d 天後趨於穩定</item>
+    </plurals>
+    <string name="trends_form_note">6 週平均與 1 週平均訓練負荷之間的差值</string>
+    <string name="trends_readiness_week">7 天平均 %1$d</string>
+    <string name="trends_readiness_note">綜合 HRV、睡眠、靜息心率與近期負荷與你個人基準值的比較</string>
+    <string name="trends_hrv_title">夜間 HRV</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">正常</string>
+    <string name="trends_hrv_below">低於平常</string>
+    <string name="trends_hrv_above">高於平常</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">%1$s晚間</string>
+    <string name="trends_hrv_week">7 天平均 %1$d ms</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">你的常態範圍 %1$d–%2$d ms</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="other">目前已記錄 %1$d 晚 · 滿 %2$d 晚後顯示常態範圍</item>
+    </plurals>
+    <string name="trends_hrv_note">依睡眠期間手腕脈搏推算的個人趨勢</string>
+
+    <!-- Metric info dialogs -->
+    <string name="info_about">關於%1$s</string>
+    <string name="info_heading_what">這是什麼</string>
+    <string name="info_heading_how">如何解讀</string>
+    <string name="info_hrv_what">夜間 HRV（RMSSD，單位為毫秒）透過手環的手腕脈搏感測器，估算你在睡眠期間每次心跳間隔的細微自然變化。</string>
+    <string name="info_hrv_how">HRV 沒有放諸四海皆準的「好數值」——每個人的正常範圍差異很大（約 20 至 100+ ms），且會隨年齡改變。請只與自己的常態範圍比較，並觀察多日趨勢而非單一夜晚。吃宵夜、沒睡好、旅行、飲酒或劇烈運動後，數值暫時偏低很常見，通常會自行回升。</string>
+    <string name="info_form_what">體能狀態比較兩組訓練負荷的滾動平均值：體能（約過去 6 週）減去疲勞（約過去 1 週）。</string>
+    <string name="info_form_how">負值並不代表不好，只是表示本週訓練量比你 6 週平均更密集，這在拉高訓練量時很正常。正值則表示處於較輕鬆或休息階段。請將它與身體實際感受搭配參考，而非當作評分。</string>
+    <string name="info_readiness_what">一項 0–100 的綜合參考值，結合你的夜間 HRV、睡眠評分、靜息心率與近期訓練負荷，並逐一與你的近期基準值比對。</string>
+    <string name="info_readiness_how">請將它視為概略參考而非絕對規則。手腕感測器難免有雜訊，單一早晨分數偏低並不代表必須停止活動——永遠以身體實際感受為優先。</string>
+    <string name="info_load_what">手環依據你所記錄運動的心率與時長，計算出的 7 天滾動總訓練負荷。</string>
+    <string name="info_load_how">手環會將總負荷與你近幾週的水準相比並標註等級。越高不見得越好——穩定的負荷搭配恢復日，通常比追求劇烈衝刺更能長久維持。</string>
+    <string name="info_vitality_what">手環依據低、中、高強度活動累積計算的 7 天滾動活力分數，每週目標為 100 分。</string>
+    <string name="info_vitality_how">分數不只來自正式運動，日常步行與家務也會計入。這是溫和的每週活動節奏參考，不需要每天都追求拿滿分。</string>
+    <string name="info_recovery_what">手環根據近期運動推估，身體回到基準狀態還需要多少小時。</string>
+    <string name="info_recovery_how">這只是依運動心率做出的概略估計，不需要等到歸零才能活動——輕鬆散步、伸展或低強度運動通常都沒有問題。</string>
+    <string name="info_vo2_what">手環依據戶外跑步與快走的心率及配速，推估你的有氧能力（最大攝氧量）。</string>
+    <string name="info_vo2_how">手腕推估值容易受氣溫、坡度、疲勞或 GPS 誤差影響。建議以「月」為單位觀察變化，而非緊盯每週波動；年齡分級也僅是大範圍平均值。</string>
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">夜間 HRV</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">這晚沒有 HRV 資料</string>
+    <string name="sleep_no_beats_sub">手環未記錄心跳間隔資料，請檢查「睡眠追蹤」設定。</string>
+    <string name="sleep_no_beats_action">設定</string>
+    <string name="sleep_no_beats_close">隱藏</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$d 小時 %2$02d 分</string>
+    <string name="trends_dur_m">%1$d 分</string>
+    <string name="trends_span_hmin">%1$d 小時 %2$d 分鐘</string>
+    <string name="trends_span_min">%1$d 分鐘</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">睡眠</string>
+    <string name="sleep_last_night">昨晚</string>
+    <string name="sleep_night_of">%1$s晚間 → %2$s</string>
+    <string name="sleep_night_of_dated">%1$s晚間 → %2$s · %3$s</string>
+    <string name="sleep_naps">小睡與其他睡眠</string>
+    <string name="sleep_nap">小睡</string>
+    <string name="sleep_extra">額外睡眠</string>
+    <string name="sleep_nap_on">小睡 · %1$s</string>
+    <string name="sleep_nap_hr">平均 %1$d bpm</string>
+    <string name="sleep_total_with_naps">含小睡總計：%1$s</string>
+    <string name="sleep_avg_per_night">每晚平均</string>
+    <string name="sleep_avg_score">平均評分</string>
+    <string name="sleep_each_night">每晚分佈</string>
+    <string name="sleep_goal_label">目標 %1$d 小時</string>
+    <string name="sleep_per_night">每晚睡眠</string>
+    <string name="sleep_stage_avgs">平均睡眠階段</string>
+    <string name="sleep_avg_bedtime">平均入睡</string>
+    <string name="sleep_avg_wake">平均起床</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="other">%1$d 次小睡 · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">逐晚明細</string>
+    <string name="sleep_row_score">評分 %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="other">+%d 次小睡</item>
+    </plurals>
+    <string name="sleep_no_data_week">本週尚無睡眠紀錄</string>
+    <string name="sleep_no_data_month">本月尚無睡眠紀錄</string>
+    <string name="sleep_short_of_goal">距離 %2$d 小時目標少 %1$s</string>
+    <string name="sleep_over_goal">超過 %2$d 小時目標 %1$s</string>
+    <string name="sleep_met_goal">剛好達成 %1$d 小時目標</string>
+    <string name="sleep_score">分</string>
+    <string name="sleep_score_desc">睡眠評分 %1$d</string>
+    <string name="sleep_asleep">睡眠時間</string>
+    <string name="sleep_in_bed">臥床 %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">整晚睡眠階段</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">手環未記錄這段睡眠的階段資訊。</string>
+    <string name="sleep_deep">深眠</string>
+    <string name="sleep_light">淺眠</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">清醒</string>
+    <string name="sleep_pct_night">佔整晚 %1$d%%</string>
+    <string name="sleep_avg_hr">平均心率</string>
+    <string name="sleep_avg_spo2">平均 SpO₂</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+</resources>

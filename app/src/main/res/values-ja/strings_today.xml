@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">同期中…</string>
+    <string name="today_last_synced">最終同期: %1$s</string>
+    <string name="today_last_synced_on">最終同期: %1$s %2$s</string>
+    <string name="today_synced_now">たった今同期</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="other">%d分前に同期</item>
+    </plurals>
+    <string name="today_synced_at">%1$s に同期</string>
+    <string name="today_band_button">バンド</string>
+    <string name="today_band_button_battery">バンド、バッテリー %1$d%%</string>
+    <string name="today_edit_goals">目標を編集</string>
+    <string name="today_reading_at">%1$s %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">OpenMemeBand は気に入りましたか？</string>
+    <string name="star_nudge_sub">GitHub でスターを付けると、他の人も見つけやすくなります。</string>
+    <string name="star_nudge_action">スターを付ける</string>
+    <string name="star_nudge_close">今後表示しない</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">カロリー</string>
+    <string name="today_goal_sleep">睡眠</string>
+    <string name="today_goal_workout">ワークアウト</string>
+    <string name="today_goal_steps">歩数</string>
+    <string name="today_goal_standing">スタンド</string>
+    <string name="today_goal_distance">距離</string>
+    <string name="today_unit_calories">アクティブ kcal</string>
+    <string name="today_unit_sleep">睡眠時間</string>
+    <string name="today_unit_workout">回数</string>
+    <string name="today_unit_steps">1日の歩数</string>
+    <string name="today_unit_standing">スタンドした時間</string>
+    <string name="today_unit_distance">キロメートル</string>
+    <string name="today_unit_distance_mi">マイル</string>
+    <string name="today_of_kcal">/ %1$s kcal</string>
+    <string name="today_of_hours">/ %1$d時間</string>
+    <plurals name="today_of_sessions">
+        <item quantity="other">/ %d回</item>
+    </plurals>
+    <string name="today_of_steps">/ %1$s歩</string>
+    <string name="today_of_km">/ %1$s km</string>
+    <string name="today_of_mi">/ %1$s mi</string>
+    <string name="today_headline_no_goals">1日の目標を最大3つ選ぶとここに表示されます。</string>
+    <string name="today_headline_nothing_yet">今日の記録はまだありません。バンドと同期すると表示されます。</string>
+    <string name="today_headline_no_data">この日の記録はありません。</string>
+    <string name="today_headline_all_met">すべての目標を達成しました。お疲れさまです。</string>
+    <string name="today_headline_past">%2$d個中%1$d個の目標を達成しました。</string>
+    <string name="today_done_calories">カロリー目標を達成しました。</string>
+    <string name="today_done_sleep">十分に睡眠できました。</string>
+    <string name="today_done_workout">ワークアウトを達成しました。</string>
+    <string name="today_done_steps">歩数目標を達成しました。</string>
+    <string name="today_done_standing">スタンド目標を達成しました。</string>
+    <string name="today_done_distance">距離目標を達成しました。</string>
+    <string name="today_left_calories">あと %1$s kcal です。</string>
+    <string name="today_left_sleep">睡眠目標まであと %1$s です。</string>
+    <string name="today_left_workout_none">今日はまだワークアウトがありません。</string>
+    <plurals name="today_left_workouts">
+        <item quantity="other">ワークアウトはあと%d回です。</item>
+    </plurals>
+    <string name="today_left_steps">あと %1$s歩です。</string>
+    <plurals name="today_left_standing">
+        <item quantity="other">スタンドはあと%d時間です。</item>
+    </plurals>
+    <string name="today_left_distance">あと %1$s km です。</string>
+    <string name="today_left_distance_mi">あと %1$s mi です。</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">心拍数</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">最新 %1$s</string>
+    <string name="today_heart_meta">安静時 %1$d · %2$d–%3$d</string>
+    <string name="today_resting">安静時 %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">データなし</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">リラックス</string>
+    <string name="today_stress_normal">通常</string>
+    <string name="today_stress_medium">中</string>
+    <string name="today_stress_high">高</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
+    <string name="today_stood">スタンド %1$d / %2$d時間</string>
+    <string name="today_no_sleep">睡眠記録なし</string>
+    <string name="today_sleep_meta">スコア %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">最低 %1$d%%（%2$s）</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">1日の目標</string>
+    <string name="today_goals_sub">最大3つ選べます。目標カードと日付の下のドットに反映されます。</string>
+    <string name="today_goals_add">目標を追加</string>
+    <string name="today_goals_swap">これに入れ替える</string>
+    <string name="today_goals_send">目標をバンドに送信</string>
+    <string name="today_goals_send_sub">歩数・カロリー・スタンドの目標</string>
+    <string name="today_goals_send_no_profile">先に「設定」でプロフィールを設定してください</string>
+    <string name="today_goals_buzz">目標達成時に振動</string>
+    <string name="today_goals_buzz_sub">目標を達成するとバンドが振動します</string>
+    <string name="today_goals_buzz_connect">変更するにはバンドを接続してください</string>
+    <string name="today_goals_buzz_reading">バンドから読み込み中…</string>
+    <string name="today_goals_save">目標を保存</string>
+    <string name="today_goals_saved">目標を保存しました</string>
+    <string name="today_goals_sent">目標を保存してバンドに送信しました</string>
+    <string name="today_goals_send_later">目標を保存しました。バンド接続時に送信されます。</string>
+    <string name="today_goals_reorder">ドラッグして並べ替え</string>
+    <string name="today_goals_remove">%1$s を削除</string>
+    <string name="today_goals_less">減らす</string>
+    <string name="today_goals_more">増やす</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">前日</string>
+    <string name="today_next_day">翌日</string>
+    <string name="today_blood_oxygen">血中酸素</string>
+    <string name="today_calories">カロリー</string>
+    <string name="today_sub_steps_live">リアルタイム更新</string>
+    <string name="today_sub_heart_live">バンドからリアルタイム取得</string>
+    <string name="today_sub_stress">終日測定</string>
+    <string name="today_sub_calories">アクティブ消費</string>
+    <string name="today_goal_reached">目標達成</string>
+    <string name="today_steps_to_go">あと %1$s · 徒歩で約%2$d分</string>
+    <string name="today_steps_short">目標まで %1$s 不足</string>
+    <string name="today_by_hour">時間別</string>
+    <string name="today_peak_at">ピーク %1$s（%2$s）</string>
+    <string name="today_peak_hour">ピーク %1$s</string>
+    <string name="today_active_calories">アクティブカロリー</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d / %2$d時間</string>
+    <string name="today_vitality_score">バイタリティスコア</string>
+    <string name="today_this_week">今週</string>
+    <string name="today_goal_met_days">%2$d日中%1$d日で目標達成</string>
+    <string name="today_bpm_now">現在の bpm</string>
+    <string name="today_bpm_at">%1$s 時点の bpm</string>
+    <string name="today_live">LIVE</string>
+    <string name="today_through_day">1日の推移</string>
+    <string name="today_max_at">最大 %1$d（%2$s）</string>
+    <string name="today_resting_label">安静時 %1$d</string>
+    <string name="today_nothing_recorded">記録なし</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">測定とアラート</string>
+    <string name="today_settings_generic">バンドでの測定とアラート</string>
+    <string name="today_hr_off">オフ</string>
+    <string name="today_hr_smart">スマート測定</string>
+    <plurals name="today_hr_every">
+        <item quantity="other">%d分ごと</item>
+    </plurals>
+    <string name="today_alert_both">%1$d超または%2$d未満で通知</string>
+    <string name="today_alert_above">%1$d超で通知</string>
+    <string name="today_alert_below">%1$d未満で通知</string>
+    <string name="today_alert_below_percent">%1$d%%未満で通知</string>
+    <string name="today_alerts_off">アラートオフ</string>
+    <string name="today_stress_relaxed_cap">リラックス</string>
+    <string name="today_stress_normal_cap">通常</string>
+    <string name="today_stress_medium_cap">中</string>
+    <string name="today_stress_high_cap">高</string>
+    <string name="today_stress_latest">最新</string>
+    <string name="today_stress_highest">最高</string>
+    <string name="today_stress_levels">ストレスレベル別の時間</string>
+    <string name="today_stress_spot">バンドでのストレス測定</string>
+    <string name="today_stress_settings">ストレス測定</string>
+    <string name="today_all_day">終日</string>
+    <string name="today_on_demand">手動測定のみ</string>
+    <string name="today_relax_on">リラックスリマインダー オン</string>
+    <string name="today_relax_off">リラックスリマインダー オフ</string>
+    <string name="today_average_today">今日の平均</string>
+    <string name="today_time_asleep">%1$s（睡眠中）</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">睡眠 %1$s–%2$s</string>
+    <string name="today_below_percent">%1$d%%未満</string>
+    <string name="today_during_sleep">睡眠中</string>
+    <string name="today_during_sleep_sub">平均 %1$d%% · %3$d%%未満 %2$d分</string>
+    <string name="today_spo2_spot">バンドでの SpO₂ 測定</string>
+    <string name="today_spo2_settings">血中酸素測定</string>
+    <string name="today_kcal_left">目標まであと %1$s</string>
+    <string name="today_kcal_short">目標まで %1$s 不足</string>
+    <string name="today_total_burned">総消費カロリー</string>
+    <string name="today_resting_estimated">安静時（推定）</string>
+    <string name="today_calories_by_hour">時間別アクティブカロリー</string>
+    <string name="today_sources">内訳</string>
+    <string name="today_everyday_movement">日常の活動</string>
+    <string name="today_everyday_movement_sub">歩行、階段、スタンド</string>
+    <string name="today_calorie_goal">カロリー目標 · %1$s アクティブ kcal</string>
+    <string name="today_calorie_goal_sub">「1日の目標」で変更できます</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">日</string>
+    <string name="today_period_week">週</string>
+    <string name="today_period_month">月</string>
+    <string name="today_prev_week">前の週</string>
+    <string name="today_next_week">次の週</string>
+    <string name="today_prev_month">前の月</string>
+    <string name="today_next_month">次の月</string>
+    <string name="today_this_month">今月</string>
+    <string name="today_no_data_week">この週のデータはありません</string>
+    <string name="today_no_data_month">この月のデータはありません</string>
+    <string name="today_each_day">日別</string>
+    <string name="today_day_by_day">日ごとの記録</string>
+    <string name="today_avg_a_day">1日平均</string>
+    <string name="today_goal_met">目標達成</string>
+    <string name="today_days_of">%2$d日中%1$d日</string>
+    <string name="today_goal_value">目標 %1$s</string>
+    <string name="today_goal_kcal">目標 %1$s kcal</string>
+    <string name="today_best_day">ベスト · %1$s</string>
+    <string name="today_steps_lower">歩</string>
+    <string name="today_steps_per_day">1日あたりの歩数</string>
+    <string name="today_bpm_resting_avg">平均安静時 bpm</string>
+    <string name="today_bpm_avg">平均 bpm</string>
+    <string name="today_hr_per_day">日別心拍数</string>
+    <string name="today_hr_day_sub">安静時 %1$s · 平均 %2$s</string>
+    <string name="today_calmest_day">最も穏やかな日</string>
+    <string name="today_stress_per_day">日別ストレス</string>
+    <string name="today_spo2_per_day">日別血中酸素</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">最低 %1$d%%</string>
+    <string name="today_kcal_active">アクティブ kcal</string>
+    <string name="today_kcal_per_day">日別アクティブカロリー</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">レディネス</string>
+    <string name="readiness_ready">高い</string>
+    <string name="readiness_steady">標準</string>
+    <string name="readiness_take_it_easy">やや低め</string>
+    <string name="readiness_reason_hrv">夜間 HRV がいつもより低めでした</string>
+    <string name="readiness_reason_sleep">睡眠スコアがいつもより低めでした</string>
+    <string name="readiness_reason_resting_hr">安静時心拍数がやや高めでした</string>
+    <string name="readiness_reason_load">最近のトレーニング負荷が高めです</string>
+    <string name="readiness_reason_none">各指標は最近の基準値に近い状態です</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · 通常 %2$d</string>
+    <string name="readiness_chip_sleep">睡眠スコア %1$d</string>
+    <string name="readiness_chip_resting_hr">安静時心拍 %1$d · 通常 %2$d</string>
+    <string name="readiness_chip_form">コンディション: %1$s</string>
+    <string name="readiness_chip_recovery">リカバリー残り %1$d時間</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="other">HRV を%2$d夜記録するとレディネスが表示されます（現在%1$d夜）</item>
+    </plurals>
+    <string name="readiness_no_hrv">今朝の夜間 HRV がないため、スコアはありません。</string>
+</resources>

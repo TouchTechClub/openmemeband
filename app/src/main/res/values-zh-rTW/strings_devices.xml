@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">已測試</string>
+    <string name="device_tier_community">社群已測試</string>
+    <string name="device_tier_unknown">未測試</string>
+    <string name="device_note_community_title">由社群測試</string>
+    <string name="device_note_community_body">此裝置尚未經開發團隊驗證，部分功能可能無法使用。歡迎到 GitHub 回報問題，並附上從「設定 → 診斷與開發人員 → 分享紀錄檔」匯出的紀錄。</string>
+    <string name="device_note_unknown_title">尚未在此裝置上測試</string>
+    <string name="device_note_unknown_body">你仍可進行設定，但部分功能可能無法使用。歡迎到 GitHub 回報問題，並附上從「設定 → 診斷與開發人員 → 分享紀錄檔」匯出的紀錄。</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">尚未支援</string>
+    <string name="device_unsupported">不支援</string>
+    <string name="device_unsupported_ble_short">僅支援低功耗藍牙（BLE）連線</string>
+    <string name="device_unsupported_wear_os_short">Wear OS 手錶使用不同系統</string>
+    <string name="device_unsupported_local_pairing_short">不需小米帳號即可配對</string>
+    <string name="setup_unsupported_device_title">無法使用此裝置</string>
+    <string name="setup_unsupported_ble_title">僅支援低功耗藍牙（BLE）</string>
+    <string name="setup_unsupported_ble_body">此裝置僅透過低功耗藍牙（BLE）連線。OpenMemeBand 使用傳統藍牙連線，因此目前尚無法使用。</string>
+    <string name="setup_unsupported_wear_os_title">Wear OS 手錶</string>
+    <string name="setup_unsupported_wear_os_body">Wear OS 手錶採用不同的配對與連線機制，因此 OpenMemeBand 無法與其搭配使用。</string>
+    <string name="setup_unsupported_local_pairing_title">無需小米帳號配對</string>
+    <string name="setup_unsupported_local_pairing_body">此手錶不透過小米帳號，而是以配對碼直接與手機配對。OpenMemeBand 目前尚未支援此配對方式，暫時無法搭配使用。</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">此手環回傳的連線協定版本為 %1$d。OpenMemeBand 需要版本 2 以上，因此目前尚無法使用此裝置。</string>
+    <string name="band_err_unsupported_no_version">此手環未回報所使用的連線協定版本。OpenMemeBand 需要版本 2 以上，因此目前尚無法使用此裝置。</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">此裝置不支援手環應用程式</string>
+    <string name="band_apps_unavailable_body">已知在此裝置上安裝手環應用程式會失敗，或手環回報不支援安裝，因此這裡不提供相關功能。</string>
+</resources>

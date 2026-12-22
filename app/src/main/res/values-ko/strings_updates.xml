@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">업데이트</string>
+    <string name="upd_channel">채널</string>
+    <string name="upd_channel_stable">안정판</string>
+    <string name="upd_channel_nightly">나이틀리</string>
+    <string name="upd_waiting_for_stable">나이틀리 빌드를 사용 중입니다. 다음 정식 릴리스 시 안정판으로 전환됩니다.</string>
+    <string name="upd_checking">업데이트 확인 중…</string>
+    <string name="upd_up_to_date">최신 버전입니다</string>
+    <string name="upd_not_checked">아직 확인하지 않음</string>
+    <string name="upd_no_release">이 채널에 아직 릴리스가 없습니다</string>
+    <string name="upd_available">%1$s 업데이트 가능</string>
+    <string name="upd_downloading">%1$s 다운로드 중… %2$d%%</string>
+    <string name="upd_downloading_unknown">%1$s 다운로드 중…</string>
+    <string name="upd_ready">%1$s 설치 준비 완료</string>
+    <string name="upd_installing">%1$s 설치 중…</string>
+    <string name="upd_err_check">업데이트를 확인할 수 없습니다</string>
+    <string name="upd_err_download">다운로드가 완료되지 않았습니다</string>
+    <string name="upd_err_bad_file">다운로드한 파일 검증에 실패했습니다</string>
+    <string name="upd_err_install">업데이트를 설치할 수 없습니다</string>
+    <string name="upd_check">확인</string>
+    <string name="upd_update">업데이트</string>
+    <string name="upd_install">설치</string>
+    <string name="upd_retry">다시 시도</string>
+    <string name="upd_auto_title">자동으로 확인</string>
+    <string name="upd_auto_sub">앱이 열려 있는 동안 하루 한 번 GitHub에서 최신 버전을 확인합니다. 사용자나 밴드 정보는 전송되지 않습니다.</string>
+    <string name="upd_note_stable">안정판은 정식 릴리스만 받습니다.</string>
+    <string name="upd_note_nightly">나이틀리는 변경 사항이 반영될 때 매일 새 빌드를 받습니다. 오류가 있을 수 있습니다.</string>
+    <string name="upd_note_switch">채널을 바꿔도 데이터와 설정은 유지됩니다. Android는 앱 데이터를 지우지 않고 이전 버전으로 되돌릴 수 없으므로, 나이틀리에서 안정판으로 돌아갈 때는 다음 정식 릴리스를 기다려야 합니다.</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">업데이트 가능</string>
+    <string name="upd_dialog_ready">설치 준비 완료</string>
+    <string name="upd_card_close">다음 버전까지 숨기기</string>
+    <string name="upd_whats_new">새로운 기능</string>
+    <string name="upd_no_changelog">오류 수정 및 개선 사항.</string>
+    <string name="upd_download_install">다운로드 및 설치</string>
+    <string name="upd_later">나중에</string>
+    <string name="upd_close">닫기</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">업데이트에 필요</string>
+    <string name="upd_perm_title">업데이트 설치 허용</string>
+    <string name="upd_perm_body">앱이 자체 업데이트를 설치하려면 Android에서 한 번 권한을 허용해야 합니다. 매 업데이트마다 여전히 직접 확인합니다.</string>
+    <string name="upd_perm_why1">프로젝트의 GitHub 릴리스에서 새 버전 다운로드</string>
+    <string name="upd_perm_why2">다운로드 완료 시 Android 설치 창 열기</string>
+    <string name="upd_perm_privacy">Android는 이 앱과 동일한 키로 서명된 업데이트만 설치합니다.</string>
+    <string name="upd_perm_allow">설정 열기</string>
+</resources>

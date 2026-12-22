@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">이전 기간</string>
+    <string name="trends_next_period">다음 기간</string>
+    <string name="trends_last_7_days">최근 7일</string>
+    <string name="trends_last_30_days">최근 30일</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="other">%1$d주 전</item>
+    </plurals>
+    <string name="trends_days_back">%1$d일 전</string>
+    <string name="trends_synced_lower">%1$s 동기화</string>
+    <string name="trends_synced">%1$s 동기화</string>
+    <string name="trends_syncing_lower">동기화 중…</string>
+    <string name="trends_syncing">동기화 중…</string>
+    <string name="trends_never_synced_lower">아직 동기화 안 됨</string>
+    <string name="trends_never_synced">아직 동기화 안 됨</string>
+    <string name="trends_empty_title">이 기간에 동기화된 데이터 없음</string>
+    <string name="trends_empty_body">걸음 수, 수면, 심박수, 스트레스, SpO₂는 밴드가 동기화될 때 가져옵니다. 밴드를 착용하고 연결하면 기록이 여기에 채워집니다.</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">칼로리</string>
+    <string name="trends_goal_sleep">수면</string>
+    <string name="trends_goal_workout">운동</string>
+    <string name="trends_goal_steps">걸음 수</string>
+    <string name="trends_goal_standing">서 있기</string>
+    <string name="trends_goal_distance">거리</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">칼로리</string>
+    <string name="trends_goal_in_sleep">수면</string>
+    <string name="trends_goal_in_workout">운동</string>
+    <string name="trends_goal_in_steps">걸음 수</string>
+    <string name="trends_goal_in_standing">서 있기</string>
+    <string name="trends_goal_in_distance">거리</string>
+    <string name="trends_join_two">%1$s, %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s, %3$s</string>
+    <string name="trends_on_track">%1$s 목표 순항 중.</string>
+    <string name="trends_all_on_track">모든 목표가 순항 중입니다.</string>
+    <string name="trends_short_nights">대부분의 밤에 %1$s 목표에 못 미쳤습니다.</string>
+    <string name="trends_short_days">대부분의 날에 %1$s 목표에 못 미쳤습니다.</string>
+    <string name="trends_mixed_week">목표 달성이 고르지 않은 한 주였습니다.</string>
+    <string name="trends_mixed_month">목표 달성이 고르지 않은 한 달이었습니다.</string>
+    <string name="trends_no_goal_data">밴드가 동기화되면 목표 현황이 채워집니다.</string>
+    <string name="trends_goal_row_desc">%1$s: %3$d일 중 %2$d일 달성</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: 아직 측정되지 않음</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">수면 · 1일 평균</string>
+    <string name="trends_deep_chip">깊은 수면 %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="other">%1$d일치</item>
+    </plurals>
+    <string name="trends_score_chip">평균 점수 %1$d</string>
+    <string name="trends_goal_hours">%1$d시간</string>
+    <string name="trends_steps">걸음 수</string>
+    <string name="trends_steps_meta">총 %1$s · %2$s</string>
+    <string name="trends_steps_total">총 %1$s</string>
+    <string name="trends_km">%1$s km</string>
+    <string name="trends_mi">%1$s mi</string>
+    <string name="trends_goal_met_days">목표 달성 %1$d/%2$d일</string>
+    <string name="trends_resting_hr">안정 시 심박수</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">최저 %1$d (%2$s)</string>
+    <string name="trends_below_last_week">지난주보다 %1$d 낮음</string>
+    <string name="trends_above_last_week">지난주보다 %1$d 높음</string>
+    <string name="trends_same_last_week">지난주와 같음</string>
+    <string name="trends_below_last_month">이전 30일보다 %1$d 낮음</string>
+    <string name="trends_above_last_month">이전 30일보다 %1$d 높음</string>
+    <string name="trends_same_last_month">이전 30일과 같음</string>
+    <string name="trends_stress">스트레스</string>
+    <string name="trends_highest_on">최고: %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">일주일 내내 안정적</string>
+    <string name="trends_steady_month">한 달 내내 안정적</string>
+    <string name="trends_spo2_range">%1$d%% – %2$d%% 범위</string>
+    <string name="trends_no_data">아직 데이터 없음</string>
+
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">트레이닝</string>
+    <string name="trends_today">오늘</string>
+    <string name="trends_today_lower">오늘</string>
+    <string name="trends_load_title">훈련 부하 · 7일</string>
+    <string name="trends_load_info_title">훈련 부하</string>
+    <string name="trends_load_low">낮음</string>
+    <string name="trends_load_optimal">적정</string>
+    <string name="trends_load_high">높음</string>
+    <string name="trends_load_very_high">매우 높음</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s: 부하 %2$d</string>
+    <string name="trends_vitality_title">활력 · 7일 점수</string>
+    <string name="trends_vitality_info_title">활력</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="other">%1$s: +%2$d점</item>
+    </plurals>
+    <string name="trends_vitality_split">저강도 %1$d · 중강도 %2$d · 고강도 %3$d</string>
+    <string name="trends_recovery">회복</string>
+    <string name="trends_hours">%1$d시간</string>
+    <string name="trends_as_of">%1$s 기준</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">%1$s %2$s 기준</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/min</string>
+    <string name="trends_vo2_poor">낮음</string>
+    <string name="trends_vo2_fair">보통</string>
+    <string name="trends_vo2_good">좋음</string>
+    <string name="trends_vo2_excellent">우수</string>
+    <string name="trends_vo2_superior">최상</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">연령대 대비 %1$s</string>
+    <string name="trends_vo2_measured">%1$s 측정</string>
+    <string name="trends_form_title">폼</string>
+    <string name="trends_form_fitness">체력 %1$d</string>
+    <string name="trends_form_fatigue">피로도 %1$d</string>
+    <string name="trends_form_very_fresh">충분한 휴식</string>
+    <string name="trends_form_fresh">여유로움</string>
+    <string name="trends_form_neutral">안정적</string>
+    <string name="trends_form_building">부하 상승</string>
+    <string name="trends_form_overreaching">고부하 구간</string>
+    <string name="trends_form_very_fresh_about">최근 부하가 6주 평균보다 훨씬 낮습니다.</string>
+    <string name="trends_form_fresh_about">최근 부하가 6주 평균보다 가볍습니다.</string>
+    <string name="trends_form_neutral_about">최근 부하가 6주 평균과 비슷합니다.</string>
+    <string name="trends_form_building_about">최근 부하가 6주 평균보다 높습니다.</string>
+    <string name="trends_form_overreaching_about">최근 부하가 6주 평균보다 크게 높습니다. 강도 높은 주간에는 자연스러운 현상이며, 피로가 느껴지면 휴식으로 균형을 맞추세요.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="other">%1$d일 기록됨 · %2$d일 후 안정화</item>
+    </plurals>
+    <string name="trends_form_note">6주 평균 부하와 1주 평균 부하의 차이</string>
+    <string name="trends_readiness_week">7일 평균 %1$d</string>
+    <string name="trends_readiness_note">HRV, 수면, 안정 시 심박수, 최근 부하를 개인 기준선과 비교한 요약</string>
+    <string name="trends_hrv_title">야간 HRV</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">평소 수준</string>
+    <string name="trends_hrv_below">평소보다 낮음</string>
+    <string name="trends_hrv_above">평소보다 높음</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">%1$s 밤</string>
+    <string name="trends_hrv_week">7일 평균 %1$d ms</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">평소 범위 %1$d–%2$d ms</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="other">지금까지 %1$d일치 · %2$d일치 기록 후 평소 범위 표시</item>
+    </plurals>
+    <string name="trends_hrv_note">수면 중 손목 맥박으로 계산한 개인 추세</string>
+
+    <!-- Metric info dialogs -->
+    <string name="info_about">%1$s 안내</string>
+    <string name="info_heading_what">설명</string>
+    <string name="info_heading_how">해석 방법</string>
+    <string name="info_hrv_what">야간 HRV(RMSSD, 밀리초 단위)는 밴드의 손목 맥박 센서로 추정하며, 수면 중 심장 박동 간격의 미세하고 자연스러운 변화를 측정합니다.</string>
+    <string name="info_hrv_how">모든 사람에게 공통으로 “좋은” 수치는 없습니다. 정상 HRV는 개인차가 매우 크며(약 20~100 ms 이상) 나이에 따라 변합니다. 항상 본인만의 평소 범위와 비교하고, 하루치보다 며칠간의 추세를 살펴보세요. 야식, 수면 부족, 여행, 음주, 고강도 운동 다음 날에는 수치가 일시적으로 낮아질 수 있으며 보통 저절로 회복됩니다.</string>
+    <string name="info_form_what">폼은 두 가지 이동 평균 훈련 부하를 비교한 값입니다: 체력(최근 약 6주)에서 피로도(최근 약 1주)를 뺀 수치입니다.</string>
+    <string name="info_form_how">음수라고 나쁜 것은 아니며, 이번 주 운동량이 6주 평균보다 많다는 뜻으로 훈련을 늘릴 때 자연스럽게 나타납니다. 양수는 활동량이 적거나 휴식기임을 뜻합니다. 절대적인 점수가 아니라 실제 몸 상태와 함께 참고하는 지표로 활용하세요.</string>
+    <string name="info_readiness_what">야간 HRV, 수면 점수, 안정 시 심박수, 최근 훈련 부하를 각각의 최근 개인 기준선과 비교해 0–100점으로 요약한 지표입니다.</string>
+    <string name="info_readiness_how">엄격한 기준이 아니라 가벼운 참고 지표로 보세요. 손목 센서는 오차가 생길 수 있으므로 하루 점수가 낮다고 운동을 쉴 필요는 없으며, 계산된 점수보다 실제 몸 상태를 우선하세요.</string>
+    <string name="info_load_what">기록된 운동의 심박수와 시간을 바탕으로 밴드가 추정한 최근 7일 누적 훈련 부하입니다.</string>
+    <string name="info_load_how">밴드는 최근 몇 주간의 기록과 비교해 수준을 표시합니다. 무조건 높다고 좋은 것은 아니며, 급격한 증가보다 회복일을 포함한 꾸준한 부하가 지속 가능하고 효과적입니다.</string>
+    <string name="info_vitality_what">저강도, 중강도, 고강도 활동으로 얻은 최근 7일 누적 활동 점수이며 주간 목표는 100점입니다.</string>
+    <string name="info_vitality_how">운동뿐 아니라 일상적인 걷기나 집안일에서도 점수가 쌓입니다. 매일 최대치를 채워야 하는 목표가 아니라 주간 활동 리듬을 살피는 가벼운 가이드입니다.</string>
+    <string name="info_recovery_what">최근 운동 이후 몸이 평소 상태로 돌아오기까지 걸리는 시간을 밴드가 추정한 값입니다.</string>
+    <string name="info_recovery_how">운동 중 심박수를 기반으로 한 대략적인 추정치입니다. 0이 될 때까지 완전히 쉬어야 하는 것은 아니며, 가벼운 움직임이나 스트레칭, 저강도 운동은 보통 무리가 없습니다.</string>
+    <string name="info_vo2_what">심박수와 페이스가 기록된 야외 달리기 및 빠른 걷기에서 업데이트되는 유산소 능력(최대 산소 섭취량) 추정치입니다.</string>
+    <string name="info_vo2_how">손목 기반 추정치는 더위, 오르막, 피로, GPS 오차에 따라 달라질 수 있습니다. 주 단위가 아닌 몇 달 단위의 변화를 살펴보시고, 연령대 기준은 대략적인 평균으로만 참고하세요.</string>
+
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">야간 HRV</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">이 날의 HRV 기록 없음</string>
+    <string name="sleep_no_beats_sub">밴드에 박동 간격 데이터가 기록되지 않았습니다. 수면 추적 설정을 확인하세요.</string>
+    <string name="sleep_no_beats_action">설정</string>
+    <string name="sleep_no_beats_close">숨기기</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$d시간 %2$02d분</string>
+    <string name="trends_dur_m">%1$d분</string>
+    <string name="trends_span_hmin">%1$d시간 %2$d분</string>
+    <string name="trends_span_min">%1$d분</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">수면</string>
+    <string name="sleep_last_night">어젯밤</string>
+    <string name="sleep_night_of">%1$s 밤 → %2$s</string>
+    <string name="sleep_night_of_dated">%1$s 밤 → %2$s · %3$s</string>
+    <string name="sleep_naps">낮잠 및 기타 수면</string>
+    <string name="sleep_nap">낮잠</string>
+    <string name="sleep_extra">추가 수면</string>
+    <string name="sleep_nap_on">낮잠 · %1$s</string>
+    <string name="sleep_nap_hr">평균 %1$d bpm</string>
+    <string name="sleep_total_with_naps">낮잠 포함 총 수면: %1$s</string>
+    <string name="sleep_avg_per_night">1일 평균</string>
+    <string name="sleep_avg_score">평균 점수</string>
+    <string name="sleep_each_night">날짜별</string>
+    <string name="sleep_goal_label">목표 %1$d시간</string>
+    <string name="sleep_per_night">일별 수면</string>
+    <string name="sleep_stage_avgs">평균 수면 단계</string>
+    <string name="sleep_avg_bedtime">평균 취침</string>
+    <string name="sleep_avg_wake">평균 기상</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="other">낮잠 %1$d회 · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">날짜별 기록</string>
+    <string name="sleep_row_score">점수 %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="other">+낮잠 %d회</item>
+    </plurals>
+    <string name="sleep_no_data_week">이번 주 수면 기록 없음</string>
+    <string name="sleep_no_data_month">이번 달 수면 기록 없음</string>
+    <string name="sleep_short_of_goal">목표 %2$d시간보다 %1$s 부족</string>
+    <string name="sleep_over_goal">목표 %2$d시간보다 %1$s 초과</string>
+    <string name="sleep_met_goal">목표 %1$d시간 달성</string>
+    <string name="sleep_score">점수</string>
+    <string name="sleep_score_desc">수면 점수 %1$d</string>
+    <string name="sleep_asleep">수면 시간</string>
+    <string name="sleep_in_bed">취침 %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">밤사이 수면 단계</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">밴드에 이 수면의 단계 정보가 기록되지 않았습니다.</string>
+    <string name="sleep_deep">깊은 수면</string>
+    <string name="sleep_light">얕은 수면</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">깸</string>
+    <string name="sleep_pct_night">전체 수면의 %1$d%%</string>
+    <string name="sleep_avg_hr">평균 심박수</string>
+    <string name="sleep_avg_spo2">평균 SpO₂</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+</resources>

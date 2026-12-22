@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">通知與來電</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">將通知傳送到手環</string>
+    <string name="alerts_access_ok">已允許通知存取權</string>
+    <string name="alerts_access_missing">需要通知存取權 · 點擊允許</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="other">%1$d 個應用程式</item>
+    </plurals>
+    <string name="alerts_no_apps">尚未選擇應用程式</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">震動時機</string>
+    <string name="alerts_screen_off">僅在螢幕關閉時提醒</string>
+    <string name="alerts_screen_off_sub">使用手機時略過手環通知</string>
+    <string name="alerts_clear_phone">一併清除手機通知</string>
+    <string name="alerts_clear_phone_sub">在手環上關閉通知時，同步清除手機上的通知</string>
+    <string name="alerts_quiet">靜音時段</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · 優先應用程式仍會提醒</string>
+    <string name="alerts_quiet_off_sub">優先應用程式仍會提醒</string>
+    <string name="alerts_follow_dnd">跟隨勿擾模式</string>
+    <string name="alerts_follow_dnd_sub">優先應用程式仍會提醒</string>
+    <string name="alerts_light_up">收到通知時亮起螢幕</string>
+    <string name="alerts_light_up_sub">有通知進來時自動點亮手環螢幕</string>
+    <string name="alerts_from">開始</string>
+    <string name="alerts_until">結束</string>
+    <string name="alerts_app_rules">應用程式規則</string>
+    <string name="alerts_calls">來電</string>
+    <string name="alerts_calls_on">顯示來電</string>
+    <string name="alerts_calls_on_sub">在手環上顯示來電者，支援拒接與靜音</string>
+    <string name="alerts_calls_no_log">若未允許通話紀錄權限，手環會以「?」取代來電者顯示。</string>
+    <string name="alerts_calls_skip_in_use">使用手機時略過來電提醒</string>
+    <string name="alerts_calls_skip_in_use_sub">螢幕關閉或鎖定時仍會提醒</string>
+    <string name="alerts_answer">從手環接聽來電</string>
+    <string name="alerts_answer_sub">若已連線耳機將使用耳機通話</string>
+    <string name="alerts_quick_replies">簡訊快速回覆</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="other">%1$d 則回覆</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · 第一則為「接聽來電」</string>
+    <string name="alerts_replies_not_read">連線手環後即會從手環讀取</string>
+    <string name="alerts_replies_unsupported">此手環不支援此功能</string>
+    <string name="alerts_phone">手機</string>
+    <string name="alerts_find_phone">尋找我的手機</string>
+    <string name="alerts_find_phone_sub">即使靜音也會響鈴</string>
+    <string name="alerts_find_phone_hint">允許通知權限，即可在響鈴時顯示「找到了」按鈕。</string>
+    <string name="alerts_mute">從手環將手機靜音</string>
+    <string name="alerts_mute_dnd_ok">已允許勿擾模式存取權</string>
+    <string name="alerts_mute_dnd_missing">未允許勿擾模式存取權時，靜音會改為震動模式</string>
+    <string name="alerts_mute_hint">允許勿擾模式存取權，讓靜音功能真正關閉鈴聲。</string>
+    <string name="alerts_calendar_contacts">日曆與聯絡人</string>
+    <string name="alerts_calendar">手環日曆</string>
+    <string name="alerts_calendar_sub">未來兩週的行程與提醒</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="other">未來兩週有 %1$d 個行程</item>
+    </plurals>
+    <string name="alerts_favourites">常用聯絡人</string>
+    <string name="alerts_favourites_off">關閉</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="other">已傳送 %1$d 位星號聯絡人</item>
+    </plurals>
+    <string name="alerts_favourites_none">沒有含電話號碼的星號聯絡人</string>
+    <string name="alerts_allow">允許</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">選擇應用程式</string>
+    <string name="alerts_picker_chosen">已選 %1$d 個</string>
+    <string name="alerts_picker_done">完成</string>
+    <string name="alerts_picker_close">關閉</string>
+    <string name="alerts_picker_search">搜尋應用程式</string>
+    <string name="alerts_picker_selected">已選取</string>
+    <string name="alerts_picker_recent">近期有通知</string>
+    <string name="alerts_picker_all">所有應用程式</string>
+    <string name="alerts_picker_none">找不到符合的應用程式。</string>
+    <string name="alerts_picker_rules">%1$s 的規則</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">%1$s 規則</string>
+    <string name="alerts_rules_in_short">摘要</string>
+    <string name="alerts_rules_none">無規則：此應用程式的所有通知都會傳送到手環</string>
+    <string name="alerts_rules_only">僅在包含以下字詞時傳送</string>
+    <string name="alerts_rules_never">包含以下字詞時絕不傳送</string>
+    <string name="alerts_rules_add_word">新增字詞，以逗號分隔</string>
+    <string name="alerts_rules_remove_word">移除 %1$s</string>
+    <string name="alerts_rules_priority">優先通知</string>
+    <string name="alerts_rules_priority_sub">不受靜音時段、勿擾模式與螢幕開啟時略過的限制</string>
+    <string name="alerts_rules_title_only">僅顯示標題</string>
+    <string name="alerts_rules_title_only_sub">只顯示寄件人或標題，不顯示訊息內容</string>
+    <string name="alerts_rules_cooldown">震動最短間隔</string>
+    <string name="alerts_rules_repeat">未讀時重複震動</string>
+    <string name="alerts_rules_every">每隔</string>
+    <string name="alerts_rules_up_to">最多</string>
+    <string name="alerts_rules_minutes">%1$d 分鐘</string>
+    <string name="alerts_rules_seconds">%1$d 秒</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="other">%1$d 次</item>
+    </plurals>
+    <string name="alerts_rules_decrease">減少</string>
+    <string name="alerts_rules_increase">增加</string>
+    <string name="alerts_rules_clear">清除所有規則</string>
+    <string name="alerts_rules_s_repeat">每 %2$d 分鐘重複 %1$d 次</string>
+    <string name="alerts_rules_s_only">僅含 %1$d 個關鍵字</string>
+    <string name="alerts_rules_s_never">排除 %1$d 個關鍵字</string>
+    <string name="alerts_rules_s_cooldown">最多每 %1$s 一次</string>
+    <string name="alerts_rules_s_title_only">僅顯示標題</string>
+    <string name="alerts_rules_s_priority">優先</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">來電時在手環上點選一則：系統會以簡訊回覆對方並掛斷電話。</string>
+    <string name="alerts_qr_reply_n">回覆 %1$d</string>
+    <string name="alerts_qr_save">儲存至手環</string>
+    <string name="alerts_qr_answer_row">會接聽來電而非傳送簡訊。可在「從手環接聽來電」中關閉。</string>
+    <string name="alerts_qr_sms_needed">請允許傳送簡訊權限，以在手環上提供快速回覆。</string>
+    <string name="alerts_qr_connect_sub">快速回覆儲存於手環上</string>
+    <string name="alerts_qr_reading_sub">通常只需一秒</string>
+    <string name="alerts_qr_unsupported_sub">你的手環不支援快速回覆</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">傳送星號聯絡人</string>
+    <string name="alerts_fav_switch_sub">最多 10 位會同步成為手環的常用聯絡人</string>
+    <string name="alerts_fav_open_contacts">開啟聯絡人</string>
+    <string name="alerts_fav_star_hint">在「聯絡人」應用程式中將聯絡人加上星號，手環就會自動更新。</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">開啟設定</string>
+    <string name="alerts_perms_calls_title">在手環上管理來電</string>
+    <string name="alerts_perms_calls_body">「電話」權限用於顯示來電者；「聯絡人」用於顯示姓名；「簡訊」用於傳送快速回覆。Android 會依序詢問各項權限。</string>
+    <string name="alerts_perms_replies_title">從手腕快速回覆</string>
+    <string name="alerts_perms_replies_body">「簡訊」權限用於傳送你在手環上選擇的回覆；「電話」權限用於取得來電號碼。</string>
+    <string name="alerts_perm_app_info">應用程式資訊</string>
+    <string name="alerts_perm_na_eyebrow">通知功能所需</string>
+    <string name="alerts_perm_na_title">允許通知存取權</string>
+    <string name="alerts_perm_na_body">讓本應用程式讀取你所選應用程式的通知，並轉傳至手環。</string>
+    <string name="alerts_perm_na_why1">只會傳送你選擇的應用程式</string>
+    <string name="alerts_perm_na_why2">同時用於讀取 Google Maps 導航指引</string>
+    <string name="alerts_perm_na_privacy">訊息內容絕不會寫入紀錄檔</string>
+    <string name="alerts_perm_na_restricted">開關呈現灰色嗎？請開啟「應用程式資訊」，點擊 ⋮ 並選擇「允許受限制的設定」。</string>
+    <string name="alerts_perm_pn_eyebrow">尋找手機所需</string>
+    <string name="alerts_perm_pn_title">允許通知權限</string>
+    <string name="alerts_perm_pn_body">在手環讓手機響鈴時顯示「找到了」按鈕，並顯示連線狀態。</string>
+    <string name="alerts_perm_pn_why1">一鍵停止響鈴</string>
+    <string name="alerts_perm_pn_why2">可選顯示連線狀態</string>
+    <string name="alerts_perm_pn_privacy">你可以隨時隱藏連線狀態通知</string>
+    <string name="alerts_perm_calls_eyebrow">來電功能所需</string>
+    <string name="alerts_perm_calls_privacy">通話紀錄只會保留在你的手機上</string>
+    <string name="alerts_perm_sms_eyebrow">快速回覆所需</string>
+    <string name="alerts_perm_contacts_eyebrow">常用聯絡人所需</string>
+    <string name="alerts_perm_contacts_title">允許聯絡人權限</string>
+    <string name="alerts_perm_contacts_body">你加上星號且含電話號碼的聯絡人，會同步成為手環的常用聯絡人。</string>
+    <string name="alerts_perm_contacts_why1">最多支援 10 位常用聯絡人</string>
+    <string name="alerts_perm_contacts_why2">新增星號聯絡人時自動更新</string>
+    <string name="alerts_perm_contacts_privacy">只會傳送星號聯絡人</string>
+    <string name="alerts_perm_cal_eyebrow">手環日曆所需</string>
+    <string name="alerts_perm_cal_title">允許日曆權限</string>
+    <string name="alerts_perm_cal_body">未來兩週的行程與提醒會同步至手環。</string>
+    <string name="alerts_perm_cal_why1">在手腕上接收行程提醒</string>
+    <string name="alerts_perm_cal_why2">自動保持更新</string>
+    <string name="alerts_perm_cal_privacy">不會上傳任何資料</string>
+    <string name="alerts_perm_dnd_eyebrow">從手環靜音所需</string>
+    <string name="alerts_perm_dnd_title">允許勿擾模式存取權</string>
+    <string name="alerts_perm_dnd_body">讓手環的靜音按鈕能真正關閉手機鈴聲；若未允許，靜音只會切換為震動模式。</string>
+    <string name="alerts_perm_dnd_why1">真正靜音，而非僅震動</string>
+    <string name="alerts_perm_dnd_why2">與靜音時段搭配運作</string>
+    <string name="alerts_perm_dnd_privacy">不會變更你原有的勿擾模式規則</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">請先連線以變更設定</string>
+    <string name="alerts_state_connect_sub">此設定儲存在手環上</string>
+    <string name="alerts_state_reading">正在從手環讀取…</string>
+    <string name="alerts_state_reading_sub">通常只需一秒</string>
+    <string name="alerts_state_not_offered">此手環不支援此功能</string>
+    <string name="alerts_state_no_answer">手環沒有回應</string>
+    <string name="alerts_state_no_answer_sub">可能正在忙碌或超出連線範圍</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">個別應用程式規則</string>
+    <string name="alerts_rules_row_default">%1$s · 全部使用預設值</string>
+    <string name="alerts_rules_row_custom">%1$s · %2$d 項自訂</string>
+    <string name="alerts_rules_list_custom">自訂規則</string>
+    <string name="alerts_rules_list_default">使用預設值</string>
+    <string name="alerts_rules_list_empty">請先選擇應用程式，再設定個別規則。</string>
+    <string name="alerts_rules_list_search">搜尋已允許的應用程式</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">接聽來電</string>
+    <string name="alerts_calendar_no_title">（無標題）</string>
+    <string name="alerts_toast_replies_saved">已將快速回覆儲存至手環。</string>
+</resources>

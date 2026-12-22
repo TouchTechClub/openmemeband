@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s：</string>
+    <string name="setup_close">關閉</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">你的手環，只在你的手機。</string>
+    <string name="setup_start_body">無需帳號、不傳雲端。健康資料、通知與金鑰絕不離開這支手機。</string>
+    <string name="setup_start_pairing">沿用你現有的 Mi Fitness 配對，不會取消配對手環。</string>
+    <string name="setup_start_find">尋找已配對的手環</string>
+    <string name="setup_start_find_caption">Android 會請求「鄰近裝置」權限。</string>
+    <string name="setup_start_restore">還原備份</string>
+    <string name="setup_start_restoring">正在讀取備份…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">哪一個是你的手環？</string>
+    <string name="setup_band_sub">已與此手機配對</string>
+    <string name="setup_band_refresh">重新整理已配對裝置</string>
+    <string name="setup_band_others">其他藍牙裝置（%1$d）</string>
+    <string name="setup_band_others_show">顯示其他藍牙裝置</string>
+    <string name="setup_band_others_hide">隱藏其他藍牙裝置</string>
+    <string name="setup_band_current">使用中</string>
+    <string name="setup_band_switch_title">要切換為 %1$s 嗎？</string>
+    <string name="setup_band_switch_body">%1$s 目前已儲存的金鑰將會移除。</string>
+    <string name="setup_band_switch_confirm">切換</string>
+    <string name="setup_band_not_listed">&lt;b>不在清單中？&lt;/b>請先在 Mi Fitness 中配對手環，再點擊上方的重新整理。</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">匯入驗證金鑰</string>
+    <string name="setup_key_body">只有 Mi Fitness 持有金鑰，我們會從這支手機上的紀錄檔中擷取它。</string>
+    <string name="setup_key_step1">在 Mi Fitness 中前往&lt;b>個人檔案 → 關於&lt;/b>。</string>
+    <string name="setup_key_step2">連續點擊 &lt;b>Mi Fitness 標誌&lt;/b> 10 次，以顯示&lt;b>分享紀錄檔&lt;/b>。</string>
+    <string name="setup_key_step3">點擊&lt;b>分享紀錄檔&lt;/b>，並將 ZIP 檔儲存到手機上。</string>
+    <string name="setup_key_step4">&lt;b>關閉 Mi Fitness。&lt;/b>同一時間只能有一個應用程式與手環連線。</string>
+    <string name="setup_key_pick">選擇 Mi Fitness 紀錄檔（.zip）</string>
+    <string name="setup_key_paste_instead">改為手動貼上金鑰</string>
+    <string name="setup_key_saved">&lt;b>金鑰已儲存。&lt;/b>末四碼為 %1$s。你可以直接連線，或匯入新金鑰。</string>
+    <string name="setup_key_connect_saved">使用已儲存的金鑰連線</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">貼上驗證金鑰</string>
+    <string name="setup_paste_body">適用於 %1$s 的 32 位十六進位字元（0–9、a–f）。</string>
+    <string name="setup_paste_valid">格式正確 · 32 個字元</string>
+    <string name="setup_paste_clipboard">從剪貼簿貼上</string>
+    <string name="setup_paste_close_app">連線前請先關閉 Mi Fitness。</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">連線中</string>
+    <string name="setup_connecting_title">連線中…</string>
+    <string name="setup_connecting_note">正在與手環驗證金鑰。請保持 Mi Fitness 關閉並讓手環靠近手機。</string>
+    <string name="setup_connected_title">準備就緒</string>
+    <string name="setup_connected_battery">電量 %1$d%%</string>
+    <string name="setup_connected_key">金鑰末四碼 %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>社群已測試裝置。&lt;/b>若想協助擴充支援，歡迎在 GitHub 建立 Issue 並附上「設定 → 診斷與開發人員 → 分享紀錄檔」中的紀錄。</string>
+    <string name="setup_connected_note_unknown">&lt;b>未測試裝置。&lt;/b>若想協助擴充支援，歡迎在 GitHub 建立 Issue 並附上「設定 → 診斷與開發人員 → 分享紀錄檔」中的紀錄。</string>
+    <string name="setup_connected_caption">之後都會自動重新連線。</string>
+    <string name="setup_idle_pill">未連線</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">編輯驗證金鑰</string>
+    <string name="setup_pick_band">選擇其他手環</string>
+    <string name="setup_cant_reach_pill">無法連線至手環</string>
+    <string name="setup_cant_reach_title">手環沒有回應</string>
+    <string name="setup_cant_reach_body">通常是因為有其他應用程式仍佔用著藍牙連線。</string>
+    <string name="setup_cant_reach_fix1_title">徹底關閉 Mi Fitness</string>
+    <string name="setup_cant_reach_fix1_body">請強制停止或解除安裝該應用程式，同一時間只能有一個應用程式與手環通訊。</string>
+    <string name="setup_cant_reach_fix2_title">保持手環靠近並喚醒螢幕</string>
+    <string name="setup_cant_reach_fix2_body">輕觸手環螢幕、確認藍牙已開啟，再點擊下方重試。</string>
+    <string name="setup_wrong_key_pill">金鑰不符</string>
+    <string name="setup_wrong_key_title">手環拒絕了這組金鑰</string>
+    <string name="setup_wrong_key_body">該檔案中的金鑰屬於另一支手環，或已過期失效。</string>
+    <string name="setup_wrong_key_fix1_title">重新匯出最新紀錄檔</string>
+    <string name="setup_wrong_key_fix1_body">再次從 Mi Fitness 分享紀錄檔，並選擇新的 ZIP 檔。</string>
+    <string name="setup_wrong_key_fix2_title">確認所選手環</string>
+    <string name="setup_wrong_key_fix2_body">請確認你選擇的是產生這組金鑰的手環。</string>
+    <string name="setup_wrong_key_pick">選擇其他 ZIP 檔</string>
+    <string name="setup_wrong_key_paste">貼上金鑰</string>
+    <string name="setup_not_bound_title">手環尚未配對</string>
+    <string name="setup_not_bound_fix1_body">手環已重設或取消配對，因此舊金鑰已無法使用。重新配對後會產生新金鑰。</string>
+    <string name="setup_bt_off_title">開啟藍牙</string>
+    <string name="setup_bt_off_body">重新開啟藍牙後就會自動繼續檢查，你的金鑰已經儲存。</string>
+    <string name="setup_bt_off_fix1_title">開啟藍牙</string>
+    <string name="setup_bt_off_fix1_body">點擊下方按鈕，或從手機快速設定開啟。</string>
+    <string name="setup_bt_off_fix2_title">讓手環保持靠近</string>
+    <string name="setup_bt_off_fix2_body">連線完成前請留在手環附近。</string>
+    <string name="setup_nearby_fix_title">允許「鄰近裝置」權限</string>
+    <string name="setup_nearby_fix_body">Android 只會詢問一次。若先前拒絕過，請到應用程式設定中開啟。</string>
+    <string name="setup_unsupported_pill">尚未支援</string>
+    <string name="setup_unsupported_version">回傳協定版本 %1$d</string>
+    <string name="setup_unsupported_no_version">未回報協定版本</string>
+    <string name="setup_unsupported_older">舊版連線協定</string>
+    <string name="setup_unsupported_known">已於 %1$s 測試；社群已於 %2$s 測試。</string>
+</resources>

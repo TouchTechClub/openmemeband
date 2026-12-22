@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">フェイスを探す</string>
+    <string name="store_row_sub">ユーザー作成の無料ウォッチフェイスをワンタップでインストール</string>
+    <string name="store_row_off">タップして有効にし、閲覧を開始</string>
+    <string name="store_open_with_label">バンドにインストール</string>
+
+    <string name="store_optin_eyebrow">フェイスを探す</string>
+    <string name="store_optin_title">他のユーザーが作成したフェイスを見る</string>
+    <string name="store_optin_body">オンにすると、ストアのウェブサイト（store.omb.touchtech.club）がアプリ内で開きます。</string>
+    <string name="store_optin_reason_previews">インストール前に各フェイスとカラースタイルをプレビューできます</string>
+    <string name="store_optin_reason_install">ワンタップでインストール。送信前にすべてのファイルを検証します</string>
+    <string name="store_optin_reason_update">インストール済みフェイスの新バージョンを確認できます</string>
+    <string name="store_optin_privacy">ストアには、バンド上のウォッチフェイス一覧と、インストール数・いいね数の集計に使うこの端末のランダムIDのみが送信されます。アカウント・名前・ヘルスデータは送信されません。設定からいつでもオフにできます。</string>
+    <string name="store_optin_allow">オンにする</string>
+    <string name="store_optin_later">今はしない</string>
+
+    <string name="store_loading">ストアを開いています…</string>
+    <string name="store_failed_title">ストアに接続できませんでした</string>
+    <string name="store_failed_sub">インターネット接続を確認して、もう一度お試しください。</string>
+    <string name="store_retry">再試行</string>
+    <string name="store_install_invalid">このフェイスはインストールできません</string>
+    <string name="store_not_connected">フェイスをインストールするにはバンドを接続してください</string>
+    <string name="store_no_build">このデバイス向けのストアフェイスはまだありません</string>
+    <string name="store_wrong_build">このフェイスはお使いの %1$s には対応していません</string>
+    <string name="store_old_version_kept">古いバージョンがバンドに残っています。不要な場合は「フェイスとアプリ」から削除してください。</string>
+    <string name="store_busy">バンドで別のファイルを処理中です。完了してからもう一度お試しください。</string>
+
+    <string name="store_settings_section">ウォッチフェイス</string>
+    <string name="store_settings_title">フェイスを探す</string>
+    <string name="store_settings_sub">OpenMemeBand ストアからウォッチフェイスを探してインストール</string>
+</resources>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">QRコード</string>
+    <plurals name="qrc_row_count">
+        <item quantity="other">%1$d件</item>
+    </plurals>
+    <string name="qrc_app_desc">チケット、決済コード、Wi-Fi を手首から表示</string>
+    <string name="qrc_app_open">保存したコード · 管理</string>
+
+    <string name="qrc_install_title">バンドで QRコードを表示</string>
+    <string name="qrc_install_body">コードはバンドにも保存されるため、スマホが手元になくても表示できます。</string>
+    <string name="qrc_install_missing">このビルドにはバンドアプリが含まれていません。「フェイスとアプリ」からインストールしてください。</string>
+
+    <string name="qrc_empty_title">コードはまだありません</string>
+    <string name="qrc_empty_body">スクリーンショットからチケットや決済コードを追加するか、リンクやテキストを入力してください。</string>
+    <string name="qrc_synced_note">変更は、次回バンドで QR codes アプリを開いたときに反映されます。</string>
+
+    <string name="qrc_add">コードを追加</string>
+
+    <string name="qrc_reading">コードを検出しています…</string>
+    <string name="qrc_none_found">画像からコードが見つかりませんでした。より鮮明な画像や拡大した画像をお試しください。</string>
+    <string name="qrc_unsupported">この種類のコードはバンドに表示できません。</string>
+    <string name="qrc_too_big">情報量が多すぎるため、バンドの小さな画面では読み取れません。</string>
+    <string name="qrc_invalid">この内容では指定のコードを作成できません。</string>
+    <string name="qrc_full">バンドに保存できるのは%1$d件までです。先に1件削除してください。</string>
+    <string name="qrc_saved">保存しました。次回バンドで QR codes アプリを開いたときに反映されます。</string>
+    <string name="qrc_deleted">コードを削除しました</string>
+
+    <string name="qrc_found_title">コードを検出</string>
+    <string name="qrc_new_title">新しいコード</string>
+    <string name="qrc_edit_title">コードを編集</string>
+    <string name="qrc_scan_picture">写真やスクリーンショットを読み取る</string>
+    <string name="qrc_or_make">または作成する</string>
+    <string name="qrc_field_address">Web アドレス</string>
+    <string name="qrc_address_hint">example.com/page</string>
+    <string name="qrc_address_bad">Web アドレスにスペースは含められません。</string>
+    <string name="qrc_protocol">プロトコル</string>
+    <string name="qrc_password_hint">オープンネットワークの場合は空欄</string>
+    <string name="qrc_field_number">カードの番号</string>
+    <string name="qrc_number_hint">13桁は店舗用バーコード（EAN-13）、それ以外は Code 128 になります。</string>
+    <string name="qrc_field_name">バンドでの表示名</string>
+    <string name="qrc_field_text">テキスト</string>
+    <string name="qrc_field_ssid">ネットワーク名</string>
+    <string name="qrc_field_password">パスワード</string>
+    <string name="qrc_preview_show">プレビューを表示</string>
+    <string name="qrc_preview_hide">プレビューを隠す</string>
+    <string name="qrc_save">保存</string>
+    <string name="qrc_show_on_band">バンドに表示</string>
+    <string name="qrc_shown">バンドで開いています</string>
+    <string name="qrc_delete_q">「%1$s」を削除しますか？バンドからも削除されます。</string>
+    <string name="qrc_preview">コードのプレビュー</string>
+    <string name="qrc_small_warning">バンドの画面では小さく表示されます。スキャナーに近づけて読み取ってください。</string>
+
+    <string name="qrc_type_link">Web リンク</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">UPI 決済</string>
+    <string name="qrc_type_contact">連絡先</string>
+    <string name="qrc_type_email">メール</string>
+    <string name="qrc_type_phone">電話</string>
+    <string name="qrc_type_text">テキスト</string>
+    <string name="qrc_type_barcode">バーコード</string>
+
+    <string name="qrc_on_band">バンド上</string>
+    <string name="qrc_version">バージョン</string>
+    <string name="qrc_update">%1$s に更新</string>
+    <string name="qrc_update_sub">このアプリには新しい QRコードアプリが含まれています</string>
+    <string name="qrc_remove">バンドから削除</string>
+    <string name="qrc_remove_sub">コードはスマホに残るため、再インストールできます</string>
+    <string name="qrc_remove_q">バンドから QRコードアプリを削除しますか？コードはスマホに残ります。</string>
+
+    <string name="qrc_share_label">バンドの QRコードに追加</string>
+</resources>

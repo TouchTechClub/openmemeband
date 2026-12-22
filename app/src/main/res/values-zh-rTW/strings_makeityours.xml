@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">打造專屬體驗</string>
+    <string name="miy_optional">選用</string>
+    <string name="miy_dismiss">關閉</string>
+    <string name="miy_sub">立即開啟你需要的功能，或稍後在「設定」中調整。</string>
+    <string name="miy_hc_sub">匯出步數、睡眠、心率與運動紀錄</string>
+    <string name="miy_hc_done">匯出中 · 已允許 %1$d/%2$d 類資料</string>
+    <string name="miy_alerts_title">來電與訊息通知</string>
+    <string name="miy_alerts_sub">在手環上同步顯示通知與來電</string>
+    <string name="miy_alerts_some">已允許 %1$d/%2$d 項權限</string>
+    <string name="miy_companion_done">已啟用 · 靠近時自動重新連線</string>
+    <string name="miy_profile_title">個人資料與目標</string>
+    <string name="miy_profile_sub">身高、體重與手環每日目標</string>
+    <string name="miy_done">完成</string>
+</resources>

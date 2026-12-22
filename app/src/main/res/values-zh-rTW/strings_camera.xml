@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">遙控拍照</string>
+    <string name="camera_remote_sub">透過手環上的「相機」應用程式操控手機快門拍照</string>
+    <string name="camera_remote_offline">請先連線手環以變更此設定</string>
+    <string name="camera_remote_reading">正在檢查手環…</string>
+    <string name="camera_remote_saving">正在儲存至手環…</string>
+    <string name="camera_remote_open">開啟手機相機</string>
+    <string name="camera_remote_open_sub">接著按下手環上的快門按鈕</string>
+</resources>

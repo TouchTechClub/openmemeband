@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">设置</string>
+    <string name="settings_footer">OpenMemeBand %1$s · 开源软件</string>
+    <string name="settings_off">关闭</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_theme_system">跟随系统</string>
+
+    <!-- Units -->
+    <string name="settings_units">单位</string>
+    <string name="settings_units_metric">公制</string>
+    <string name="settings_units_imperial">英制</string>
+    <string name="settings_units_metric_sub">km、cm、kg、%1$s</string>
+    <string name="settings_units_imperial_sub">mi、ft/in、lb、%1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">目标与个人资料</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">每日目标</string>
+    <string name="settings_goals_none">未设置</string>
+    <string name="settings_goal_calories">热量 %1$d</string>
+    <string name="settings_goal_sleep">睡眠 %1$d 小时</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="other">%1$d 次运动</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s 步</string>
+    <string name="settings_goal_standing">站立 %1$d 小时</string>
+    <string name="settings_goal_distance">%1$s 公里</string>
+    <string name="settings_goal_distance_mi">%1$s 英里</string>
+    <string name="settings_profile">个人资料</string>
+    <string name="settings_profile_summary">%1$s · %2$s · 仅存于手机与手环</string>
+    <string name="settings_profile_none">未设置 · 仅存于手机与手环</string>
+    <string name="settings_profile_you">个人信息</string>
+    <string name="settings_profile_where">存于手机与手环</string>
+    <string name="settings_profile_height">身高</string>
+    <string name="settings_profile_weight">体重</string>
+    <string name="settings_profile_sex">性别</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">手环上的目标</string>
+    <string name="settings_goal_alert_title">目标达成提醒</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">连接后查看</string>
+    <string name="settings_note_connecting">正在连接…</string>
+    <string name="settings_note_no_answer">手环无响应</string>
+    <string name="settings_state_connect">连接手环以修改</string>
+    <string name="settings_state_connect_sub">这些设置从手环读取</string>
+    <string name="settings_state_connecting_sub">手环响应后将显示设置</string>
+    <string name="settings_state_no_answer">手环无响应</string>
+    <string name="settings_state_no_answer_sub">手环可能不允许手机端修改此项</string>
+    <string name="settings_state_not_offered_sub">请在手环自身的“设置”中查看支持的项目</string>
+    <string name="settings_hr_every">每 %1$d 分钟</string>
+    <string name="settings_hr_smart_summary">智能监测</string>
+    <string name="settings_hr_summary_alert">%1$s · 高于 %2$d bpm 提醒</string>
+    <string name="settings_hr_alerts">预警</string>
+    <string name="settings_sleep_advanced_short">高精度</string>
+    <string name="settings_sleep_standard_short">标准</string>
+    <string name="settings_sleep_breathing_on">呼吸质量已开启</string>
+    <string name="settings_sleep_breathing_off">呼吸质量已关闭</string>
+    <string name="settings_spo2_summary_alert">%1$s · 低于 %2$d%% 提醒</string>
+    <string name="settings_spo2_when">监测时机</string>
+    <string name="settings_stress_summary">全天</string>
+    <string name="settings_stress_summary_relax">全天 · 放松提醒已开启</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">此手机未安装 Health Connect</string>
+    <string name="settings_hc_last">上次导出 %1$s</string>
+    <string name="settings_hc_never">尚未导出任何数据</string>
+    <string name="settings_hc_kinds">选择数据类型</string>
+    <string name="settings_hc_kinds_sub">已授权 %1$d/%2$d 项</string>
+    <string name="settings_gps_off">关闭</string>
+    <string name="settings_gps_always">已始终允许位置权限</string>
+    <string name="settings_gps_in_use">仅使用时允许 · 点击设为始终允许</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d 个文件 · %2$d 条睡眠 · %3$d 条运动</string>
+    <string name="settings_csv_sub">每日汇总、每分钟记录、睡眠、轨迹</string>
+    <string name="settings_import_sub">一次性导入过往历史数据</string>
+    <string name="settings_import_running">正在导入…</string>
+    <string name="settings_import_lead">一次性导入过往历史数据</string>
+    <string name="settings_import_privacy">导出密码仅用于本次导入，不会被保存或写入日志。</string>
+    <string name="settings_data_files">个文件</string>
+    <string name="settings_data_minutes">分钟记录</string>
+    <string name="settings_data_sleeps">条睡眠</string>
+    <string name="settings_data_workouts">条运动</string>
+    <string name="settings_data_files_title">手环原始文件</string>
+    <string name="settings_data_files_body">应用更新后可重新解析，或分享以协助分析数据格式。</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">手环与认证密钥</string>
+    <string name="settings_band_key">%1$s · 密钥 …%2$s</string>
+    <string name="settings_band_no_key">%1$s · 尚未设置密钥</string>
+    <string name="settings_band_none">尚未设置手环</string>
+    <string name="settings_companion_sub">手环靠近时自动重连</string>
+    <string name="settings_hide_notification">隐藏连接状态通知</string>
+    <string name="settings_hide_notification_sub">应用仍会在后台保持连接</string>
+    <string name="settings_share_logs_sub">不包含消息正文、姓名或健康数值</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">查看未处理的手环消息</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="other">%1$d 条未处理消息</item>
+    </plurals>
+    <string name="settings_inspector_send">向手环查询</string>
+    <string name="settings_inspector_received">已收到（%1$d）</string>
+    <string name="settings_probe_display">显示设置探测</string>
+    <string name="settings_probe_display_sub">逐一向手环重新查询息屏显示、抬腕亮屏与睡眠模式，仅将返回码写入日志，不修改手环设置。</string>
+    <string name="settings_probe_display_run">运行探测</string>
+    <string name="settings_probe_display_started">正在运行，约 40 秒后可分享日志。</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">打开设置</string>
+    <string name="settings_perm_location_eyebrow">运动 GPS 所需</string>
+    <string name="settings_perm_location_title">始终允许位置权限</string>
+    <string name="settings_perm_location_body">在手环户外运动时共享手机 GPS，即使息屏也能持续记录。</string>
+    <string name="settings_perm_location_why1">准确记录距离与配速</string>
+    <string name="settings_perm_location_why2">在本机记录运动轨迹</string>
+    <string name="settings_perm_location_privacy">仅在手环运动期间使用</string>
+    <string name="settings_perm_hc_eyebrow">数据导出所需</string>
+    <string name="settings_perm_hc_title">允许访问 Health Connect</string>
+    <string name="settings_perm_hc_body">每次同步后将步数、睡眠、心率与运动记录写入 Health Connect。</string>
+    <string name="settings_perm_hc_why1">在其他应用中使用你的数据</string>
+    <string name="settings_perm_hc_why2">仅写入，不读取其他数据</string>
+    <string name="settings_perm_hc_privacy">由你决定授权哪些数据类型</string>
+    <string name="settings_perm_hc_allow">选择数据类型</string>
+    <string name="settings_perm_companion_eyebrow">用于自动重连</string>
+    <string name="settings_perm_companion_title">靠近手环时唤醒应用</string>
+    <string name="settings_perm_companion_body">手环靠近时由 Android 自动启动本应用，无需手动重连。</string>
+    <string name="settings_perm_companion_why1">手机重启后自动重连</string>
+    <string name="settings_perm_companion_why2">比持续蓝牙扫描更省电</string>
+    <string name="settings_perm_companion_privacy">使用 Android 配套设备功能</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">来电与消息提醒</string>
+    <string name="settings_perms_title">先授予几项权限</string>
+    <string name="settings_perms_body">勾选要允许的权限，Android 将按此顺序依次弹出授权提示。</string>
+    <string name="settings_perms_privacy">来电与消息仅发送到你的手环，绝不外传</string>
+    <string name="settings_perms_progress">已允许 %1$d/%2$d</string>
+    <string name="settings_perms_in_app">在应用内请求</string>
+    <string name="settings_perms_in_system">需在系统设置中开启</string>
+    <string name="settings_perms_needed">必需</string>
+    <string name="settings_perms_allowed">已允许</string>
+    <string name="settings_perms_blocked">已拒绝，系统不再提示</string>
+    <string name="settings_perms_app_info">应用信息</string>
+    <string name="settings_perms_open">打开</string>
+    <string name="settings_perms_allow_n">允许所选的 %1$d 项</string>
+    <string name="settings_perms_done">完成</string>
+    <string name="settings_perms_notifications">通知</string>
+    <string name="settings_perms_notifications_why">同步状态与查找手机</string>
+    <string name="settings_perms_phone">电话</string>
+    <string name="settings_perms_phone_why">查看来电人，支持静音或拒接</string>
+    <string name="settings_perms_contacts">通讯录</string>
+    <string name="settings_perms_contacts_why">显示联系人姓名而非号码</string>
+    <string name="settings_perms_sms">短信</string>
+    <string name="settings_perms_sms_why">不便接听时从手环回复短信</string>
+    <string name="settings_perms_access">通知使用权</string>
+    <string name="settings_perms_access_why">同步聊天与应用通知</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">第 %1$d/%2$d 步</string>
+    <string name="settings_setup_key_placeholder">粘贴或输入密钥</string>
+    <string name="settings_setup_saved_key">已保存尾号为 %1$s 的密钥</string>
+    <string name="settings_setup_save">保存密钥并连接</string>
+    <string name="settings_setup_footer">保存后仅显示后 4 位字符。</string>
+    <string name="settings_setup_saved">密钥已保存，正在连接…</string>
+    <string name="settings_setup_skip">暂时跳过</string>
+    <string name="settings_setup_conn_connected">已连接</string>
+    <string name="settings_setup_conn_nearby">需要“附近设备”权限</string>
+    <string name="settings_setup_conn_nearby_sub">请允许蓝牙权限以与手环通信</string>
+    <string name="settings_setup_conn_bt_off">蓝牙已关闭</string>
+    <string name="settings_setup_conn_retry">重试</string>
+    <string name="settings_setup_conn_idle">尚未连接</string>
+    <string name="settings_setup_conn_idle_sub">点击“连接”以验证密钥</string>
+    <string name="settings_setup_hc_sub">导出步数、睡眠、心率与运动数据</string>
+    <string name="settings_setup_hc_done">导出中 · 已授权 %1$d/%2$d 项</string>
+    <string name="settings_setup_alerts_title">来电与消息提醒</string>
+    <string name="settings_setup_alerts_sub">在手环上同步手机通知和来电</string>
+    <string name="settings_setup_alerts_done">已授权 %1$d/%2$d 项权限</string>
+    <string name="settings_setup_companion_done">已启用 · 靠近手环时自动重连</string>
+    <string name="settings_setup_profile_sub">身高、体重及手环每日目标</string>
+    <string name="settings_setup_open_app">打开 OpenMemeBand</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">健康与监测</string>
+    <string name="settings_section_band_data">手环与数据</string>
+    <string name="settings_section_app">应用</string>
+    <string name="settings_band_health_title">手环健康监测</string>
+    <string name="settings_band_health_sub">心率、睡眠、血氧、压力与提醒</string>
+    <string name="settings_hc_status_on">已开启 · %1$s</string>
+    <string name="settings_hc_status_on_partial">已开启 · %1$d/%2$d 项 · %3$s</string>
+    <string name="settings_hc_status_exporting">正在导出…</string>
+    <string name="settings_hc_status_off">关闭 · 仅写入</string>
+    <string name="settings_hc_status_setup">关闭 · 点击设置</string>
+    <string name="settings_connection_hub_title">手环与连接</string>
+    <string name="settings_data_hub_title">数据与备份</string>
+    <string name="settings_data_hub_sub_fallback">已同步数据、CSV、备份与导入</string>
+    <string name="settings_developer_hub_title">诊断与开发者</string>
+    <string name="settings_developer_hub_sub">分享日志 · 手环消息检查器</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="other">分享日志 · %1$d 条未处理消息</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">传感器与监测</string>
+    <string name="settings_health_section_reminders">提醒与定时</string>
+    <string name="settings_health_band_footnote">这些设置保存在手环上，并在连接时同步。</string>
+    <string name="settings_vitality_title">活力指标提醒</string>
+    <string name="settings_vitality_sub">手环会在活力指标达成进度时提醒你。</string>
+    <string name="settings_vitality_seven_day">7 天评分</string>
+    <string name="settings_vitality_seven_day_sub">7 天活力指标达到新等级时提醒</string>
+    <string name="settings_vitality_daily">每日上限</string>
+    <string name="settings_vitality_daily_sub">今日活力得分达到单日上限时提醒</string>
+    <string name="settings_vitality_both">7 天评分与每日上限</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">自动导出</string>
+    <string name="settings_hc_section_permissions">权限</string>
+    <string name="settings_hc_section_export">手动导出</string>
+    <string name="settings_hc_open_sub">管理权限或查看已导出的记录</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">本机存储</string>
+    <string name="settings_data_section_backup">备份与恢复</string>
+    <string name="settings_data_section_transfer">导入与导出</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">手环与密钥</string>
+    <string name="settings_conn_section_background">后台连接</string>
+    <string name="settings_conn_footnote">OpenMemeBand 会在后台保持轻量连接，以确保通知、天气与数据同步正常工作。</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">当前版本</string>
+    <string name="settings_upd_section_channel">更新渠道</string>
+    <string name="settings_upd_section_auto">自动检查</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">故障排查</string>
+    <string name="settings_dev_section_protocol">协议工具</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">语言</string>
+    <string name="settings_language_system">跟随系统</string>
+    <string name="settings_language_sheet_title">应用语言</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">个人资料与目标已同步到手环。</string>
+    <string name="settings_toast_profile_saved">已保存，将在手环连接后同步。</string>
+    <string name="settings_toast_export_failed">导出失败</string>
+    <string name="settings_toast_reparsing">正在重新解析本地文件</string>
+
+    <string name="hc_result_unavailable">Health Connect 不可用</string>
+    <string name="hc_result_no_permissions">无 Health Connect 权限</string>
+    <string name="hc_result_nothing">没有可导出的数据</string>
+    <string name="hc_result_exported">已导出 %1$s</string>
+    <string name="hc_result_failed">失败：%1$s</string>
+    <string name="hc_result_failed_after">导出 %1$s 后失败：%2$s</string>
+    <string name="hc_kind_steps">%1$d 条步数</string>
+    <string name="hc_kind_distance">%1$d 条距离</string>
+    <string name="hc_kind_active_kcal">%1$d 条活动热量</string>
+    <string name="hc_kind_heart_rate">%1$d 条心率</string>
+    <string name="hc_kind_spo2">%1$d 条 SpO₂</string>
+    <string name="hc_kind_resting_hr">%1$d 条静息心率</string>
+    <string name="hc_kind_sleep">%1$d 条睡眠</string>
+    <string name="hc_kind_workout">%1$d 条运动</string>
+    <string name="hc_kind_vo2max">%1$d 条 VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d 条 HRV</string>
+
+    <string name="import_step_opening">正在打开</string>
+    <string name="import_step_reading">正在读取 %1$s</string>
+    <string name="import_table_fitness">心率、步数与睡眠</string>
+    <string name="import_table_daily">每日汇总</string>
+    <string name="import_table_workouts">运动记录</string>
+    <string name="import_result_no_tables">所选文件中未找到 Mi Fitness 健康数据表</string>
+    <string name="import_result_nothing">没有可导入的数据</string>
+    <string name="import_result_imported">已导入 %1$s</string>
+    <string name="import_result_imported_skipped">已导入 %1$s（%2$s）</string>
+    <string name="import_err_wrong_password">密码错误或文件已损坏</string>
+    <string name="import_err_zip">无法读取 ZIP 文件（%1$s）</string>
+    <string name="import_err_failed">导入失败：%1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="other">%1$d 分钟数据</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="other">%1$d 天汇总</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="other">%1$d 条睡眠</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="other">%1$d 条睡眠（%2$d 条含评分）</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="other">%1$d 条运动</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="other">%1$d 条运动已存在</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="other">%1$d 条测量记录</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="other">%1$d 条 VO₂ max 记录</item>
+    </plurals>
+</resources>

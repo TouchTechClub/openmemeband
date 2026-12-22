@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">알림 및 전화</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">밴드로 알림 보내기</string>
+    <string name="alerts_access_ok">알림 접근 허용됨</string>
+    <string name="alerts_access_missing">알림 접근 필요 · 탭하여 허용</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="other">앱 %1$d개</item>
+    </plurals>
+    <string name="alerts_no_apps">선택한 앱 없음</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">진동 조건</string>
+    <string name="alerts_screen_off">화면이 꺼져 있을 때만</string>
+    <string name="alerts_screen_off_sub">휴대전화를 사용 중일 때는 건너뜀</string>
+    <string name="alerts_clear_phone">휴대전화 알림도 함께 지우기</string>
+    <string name="alerts_clear_phone_sub">밴드에서 닫으면 휴대전화에서도 지워짐</string>
+    <string name="alerts_quiet">조용한 시간</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · 우선 알림 앱은 계속 수신</string>
+    <string name="alerts_quiet_off_sub">우선 알림 앱은 계속 수신</string>
+    <string name="alerts_follow_dnd">방해 금지 모드 따르기</string>
+    <string name="alerts_follow_dnd_sub">우선 알림 앱은 계속 수신</string>
+    <string name="alerts_light_up">알림 수신 시 화면 켜기</string>
+    <string name="alerts_light_up_sub">알림이 오면 밴드 화면이 켜짐</string>
+    <string name="alerts_from">시작</string>
+    <string name="alerts_until">종료</string>
+    <string name="alerts_app_rules">앱 규칙</string>
+    <string name="alerts_calls">전화</string>
+    <string name="alerts_calls_on">수신 전화 표시</string>
+    <string name="alerts_calls_on_sub">밴드에 발신자 표시, 거절 및 무음 지원</string>
+    <string name="alerts_calls_no_log">통화 기록 권한이 없으면 밴드에 발신자 대신 “?”가 표시됩니다.</string>
+    <string name="alerts_calls_skip_in_use">휴대전화 사용 중 전화 건너뛰기</string>
+    <string name="alerts_calls_skip_in_use_sub">화면이 꺼졌거나 잠겨 있을 때는 알림</string>
+    <string name="alerts_answer">밴드에서 전화 받기</string>
+    <string name="alerts_answer_sub">이어버드가 연결되어 있으면 이어버드 사용</string>
+    <string name="alerts_quick_replies">빠른 문자 답장</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="other">답장 %1$d개</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · “전화 받기” 우선</string>
+    <string name="alerts_replies_not_read">밴드가 연결되면 읽어옵니다</string>
+    <string name="alerts_replies_unsupported">이 밴드에서 지원하지 않음</string>
+    <string name="alerts_phone">휴대전화</string>
+    <string name="alerts_find_phone">내 휴대전화 찾기</string>
+    <string name="alerts_find_phone_sub">무음 모드에서도 벨소리 울림</string>
+    <string name="alerts_find_phone_hint">알림을 허용하면 벨이 울릴 때 “찾았어요” 버튼이 표시됩니다.</string>
+    <string name="alerts_mute">밴드에서 휴대전화 무음</string>
+    <string name="alerts_mute_dnd_ok">방해 금지 접근 허용됨</string>
+    <string name="alerts_mute_dnd_missing">방해 금지 접근이 없으면 무음 대신 진동으로 전환</string>
+    <string name="alerts_mute_hint">무음 시 벨소리가 완전히 꺼지도록 방해 금지 접근을 허용하세요.</string>
+    <string name="alerts_calendar_contacts">캘린더 및 연락처</string>
+    <string name="alerts_calendar">밴드 캘린더</string>
+    <string name="alerts_calendar_sub">향후 2주간의 일정 및 미리 알림</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="other">향후 2주간 일정 %1$d개</item>
+    </plurals>
+    <string name="alerts_favourites">즐겨찾는 연락처</string>
+    <string name="alerts_favourites_off">끔</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="other">별표 표시한 연락처 %1$d명 전송됨</item>
+    </plurals>
+    <string name="alerts_favourites_none">전화번호가 있는 별표 연락처 없음</string>
+    <string name="alerts_allow">허용</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">앱 선택</string>
+    <string name="alerts_picker_chosen">%1$d개 선택됨</string>
+    <string name="alerts_picker_done">완료</string>
+    <string name="alerts_picker_close">닫기</string>
+    <string name="alerts_picker_search">앱 검색</string>
+    <string name="alerts_picker_selected">선택됨</string>
+    <string name="alerts_picker_recent">최근 알림 앱</string>
+    <string name="alerts_picker_all">모든 앱</string>
+    <string name="alerts_picker_none">일치하는 앱이 없습니다.</string>
+    <string name="alerts_picker_rules">%1$s 규칙</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">%1$s 규칙</string>
+    <string name="alerts_rules_in_short">요약</string>
+    <string name="alerts_rules_none">규칙 없음: 이 앱의 모든 알림을 밴드로 보냅니다</string>
+    <string name="alerts_rules_only">다음 단어가 포함된 경우에만 보내기</string>
+    <string name="alerts_rules_never">다음 단어가 포함된 경우 보내지 않기</string>
+    <string name="alerts_rules_add_word">단어 추가 (쉼표로 구분)</string>
+    <string name="alerts_rules_remove_word">%1$s 제거</string>
+    <string name="alerts_rules_priority">우선 알림</string>
+    <string name="alerts_rules_priority_sub">조용한 시간, 방해 금지 모드, 화면 켜짐 건너뛰기 무시</string>
+    <string name="alerts_rules_title_only">제목만 표시</string>
+    <string name="alerts_rules_title_only_sub">메시지 내용은 숨기고 보낸 사람만 표시</string>
+    <string name="alerts_rules_cooldown">진동 최소 간격</string>
+    <string name="alerts_rules_repeat">읽지 않은 동안 다시 진동</string>
+    <string name="alerts_rules_every">간격</string>
+    <string name="alerts_rules_up_to">최대</string>
+    <string name="alerts_rules_minutes">%1$d분</string>
+    <string name="alerts_rules_seconds">%1$d초</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="other">%1$d회</item>
+    </plurals>
+    <string name="alerts_rules_decrease">줄이기</string>
+    <string name="alerts_rules_increase">늘리기</string>
+    <string name="alerts_rules_clear">모든 규칙 지우기</string>
+    <string name="alerts_rules_s_repeat">%2$d분마다 %1$d회 반복</string>
+    <string name="alerts_rules_s_only">단어 %1$d개 포함 시만</string>
+    <string name="alerts_rules_s_never">단어 %1$d개 제외</string>
+    <string name="alerts_rules_s_cooldown">최소 %1$s 간격</string>
+    <string name="alerts_rules_s_title_only">제목만</string>
+    <string name="alerts_rules_s_priority">우선 알림</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">전화 수신 중 밴드에서 하나를 선택하면 발신자에게 문자를 보내고 통화를 종료합니다.</string>
+    <string name="alerts_qr_reply_n">답장 %1$d</string>
+    <string name="alerts_qr_save">밴드에 저장</string>
+    <string name="alerts_qr_answer_row">문자를 보내는 대신 전화를 받습니다. “밴드에서 전화 받기”에서 끌 수 있습니다.</string>
+    <string name="alerts_qr_sms_needed">밴드에서 빠른 답장을 사용하려면 SMS 전송 권한을 허용하세요.</string>
+    <string name="alerts_qr_connect_sub">답장 문구는 밴드에 저장됩니다</string>
+    <string name="alerts_qr_reading_sub">잠시만 기다려 주세요</string>
+    <string name="alerts_qr_unsupported_sub">이 밴드는 빠른 답장을 지원하지 않습니다</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">별표 연락처 보내기</string>
+    <string name="alerts_fav_switch_sub">최대 10명이 밴드 즐겨찾기에 등록됩니다</string>
+    <string name="alerts_fav_open_contacts">연락처 열기</string>
+    <string name="alerts_fav_star_hint">연락처 앱에서 별표를 표시하면 밴드에 자동으로 업데이트됩니다.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">설정 열기</string>
+    <string name="alerts_perms_calls_title">밴드에 전화 표시</string>
+    <string name="alerts_perms_calls_body">발신자를 확인하려면 전화 권한이 필요합니다. 연락처는 이름을 표시하고, SMS는 빠른 답장을 보냅니다. Android가 각 권한을 차례로 요청합니다.</string>
+    <string name="alerts_perms_replies_title">손목에서 답장하기</string>
+    <string name="alerts_perms_replies_body">SMS 권한은 밴드에서 선택한 답장을 보내고, 전화 권한은 답장할 발신자 번호를 확인합니다.</string>
+    <string name="alerts_perm_app_info">앱 정보</string>
+    <string name="alerts_perm_na_eyebrow">알림에 필요</string>
+    <string name="alerts_perm_na_title">알림 접근 허용</string>
+    <string name="alerts_perm_na_body">선택한 앱의 알림을 읽어 밴드로 전달할 수 있게 합니다.</string>
+    <string name="alerts_perm_na_why1">선택한 앱의 알림만 전송됩니다</string>
+    <string name="alerts_perm_na_why2">Google Maps 길 안내도 읽어옵니다</string>
+    <string name="alerts_perm_na_privacy">메시지 내용은 로그에 절대 기록되지 않습니다</string>
+    <string name="alerts_perm_na_restricted">스위치가 비활성화되어 있나요? 앱 정보를 열고 ⋮를 탭한 뒤 제한된 설정 허용을 선택하세요.</string>
+    <string name="alerts_perm_pn_eyebrow">휴대전화 찾기에 필요</string>
+    <string name="alerts_perm_pn_title">알림 허용</string>
+    <string name="alerts_perm_pn_body">밴드가 휴대전화 벨을 울릴 때 “찾았어요” 버튼과 연결 상태를 표시합니다.</string>
+    <string name="alerts_perm_pn_why1">탭 한 번으로 벨소리 중지</string>
+    <string name="alerts_perm_pn_why2">선택적 연결 상태 표시</string>
+    <string name="alerts_perm_pn_privacy">연결 알림은 숨길 수 있습니다</string>
+    <string name="alerts_perm_calls_eyebrow">전화에 필요</string>
+    <string name="alerts_perm_calls_privacy">통화 기록은 휴대전화에만 남습니다</string>
+    <string name="alerts_perm_sms_eyebrow">빠른 답장에 필요</string>
+    <string name="alerts_perm_contacts_eyebrow">즐겨찾기에 필요</string>
+    <string name="alerts_perm_contacts_title">연락처 허용</string>
+    <string name="alerts_perm_contacts_body">전화번호가 있는 별표 표시 연락처가 밴드 즐겨찾기에 등록됩니다.</string>
+    <string name="alerts_perm_contacts_why1">최대 10명까지 즐겨찾기</string>
+    <string name="alerts_perm_contacts_why2">별표 표시 시 자동 업데이트</string>
+    <string name="alerts_perm_contacts_privacy">별표 표시한 연락처만 전송됩니다</string>
+    <string name="alerts_perm_cal_eyebrow">밴드 캘린더에 필요</string>
+    <string name="alerts_perm_cal_title">캘린더 허용</string>
+    <string name="alerts_perm_cal_body">향후 2주간의 일정과 미리 알림이 밴드로 전송됩니다.</string>
+    <string name="alerts_perm_cal_why1">손목에서 일정 미리 알림 확인</string>
+    <string name="alerts_perm_cal_why2">자동으로 업데이트됨</string>
+    <string name="alerts_perm_cal_privacy">어디에도 업로드되지 않습니다</string>
+    <string name="alerts_perm_dnd_eyebrow">밴드에서 무음 설정에 필요</string>
+    <string name="alerts_perm_dnd_title">방해 금지 접근 허용</string>
+    <string name="alerts_perm_dnd_body">밴드에서 무음을 누르면 휴대전화 벨소리를 끌 수 있습니다. 허용하지 않으면 진동 모드로 전환됩니다.</string>
+    <string name="alerts_perm_dnd_why1">진동이 아닌 완전 무음</string>
+    <string name="alerts_perm_dnd_why2">조용한 시간과 함께 작동</string>
+    <string name="alerts_perm_dnd_privacy">기존 방해 금지 규칙은 변경되지 않습니다</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">변경하려면 연결하세요</string>
+    <string name="alerts_state_connect_sub">이 설정은 밴드에 저장됩니다</string>
+    <string name="alerts_state_reading">밴드에서 읽는 중…</string>
+    <string name="alerts_state_reading_sub">잠시만 기다려 주세요</string>
+    <string name="alerts_state_not_offered">이 밴드에서 지원하지 않음</string>
+    <string name="alerts_state_no_answer">밴드가 응답하지 않음</string>
+    <string name="alerts_state_no_answer_sub">사용 중이거나 범위를 벗어났습니다</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">앱별 규칙</string>
+    <string name="alerts_rules_row_default">%1$s · 모두 기본값 사용</string>
+    <string name="alerts_rules_row_custom">%1$s · 맞춤 %2$d개</string>
+    <string name="alerts_rules_list_custom">맞춤 규칙</string>
+    <string name="alerts_rules_list_default">기본값 사용</string>
+    <string name="alerts_rules_list_empty">앱별 규칙을 설정하려면 먼저 앱을 선택하세요.</string>
+    <string name="alerts_rules_list_search">허용된 앱 검색</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">전화 받기</string>
+    <string name="alerts_calendar_no_title">(제목 없음)</string>
+    <string name="alerts_toast_replies_saved">빠른 답장이 밴드에 저장되었습니다.</string>
+</resources>

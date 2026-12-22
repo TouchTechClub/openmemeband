@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">뒤로</string>
+    <string name="tab_today">오늘</string>
+    <string name="tab_trends">추세</string>
+    <string name="tab_workouts">운동</string>
+    <string name="stored_on_band">밴드에 저장됨</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">밴드 미설정</string>
+    <string name="bn_not_set_up_sub">밴드를 선택하고 인증 키를 추가하세요</string>
+    <string name="bn_set_up">설정</string>
+    <string name="bn_stopped">연결 중지됨</string>
+    <string name="bn_stopped_sub">다시 연결하면 데이터가 동기화됩니다</string>
+    <string name="bn_connecting">연결 중…</string>
+    <string name="bn_connecting_sub">블루투스 연결을 여는 중</string>
+    <string name="bn_logging_in">로그인 중…</string>
+    <string name="bn_logging_in_sub">밴드와 인증 키 확인 중</string>
+    <string name="bn_retrying_in">%1$d초 후 재시도</string>
+    <string name="bn_reconnecting">다시 연결 중…</string>
+    <string name="bn_bluetooth_off">블루투스 꺼짐</string>
+    <string name="bn_bluetooth_off_sub">밴드에 연결하려면 블루투스를 켜세요</string>
+    <string name="bn_turn_on">켜기</string>
+    <string name="bn_allow_nearby">근처 기기 허용</string>
+    <string name="bn_allow_nearby_sub">밴드를 찾고 통신하는 데 필요합니다</string>
+    <string name="bn_wrong_key">잘못된 인증 키</string>
+    <string name="bn_wrong_key_sub">밴드가 이 키를 거부했습니다</string>
+    <string name="bn_fix_key">키 수정</string>
+    <string name="bn_cant_reach">밴드에 연결할 수 없음</string>
+    <string name="bn_cant_reach_sub">다른 앱이 밴드를 사용 중일 수 있습니다</string>
+    <string name="bn_not_bound">계정에 페어링되지 않은 밴드</string>
+    <string name="bn_failed">로그인할 수 없음</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">다른 앱이 밴드를 사용 중일 수 있음</string>
+    <string name="why_timeout">밴드가 응답을 멈춤</string>
+    <string name="why_wrong_key">밴드가 이 키를 거부함</string>
+    <string name="why_not_bound">먼저 Mi Fitness에서 페어링하세요</string>
+    <string name="why_unsupported">구버전 프로토콜, 아직 미지원</string>
+    <string name="why_rejected">밴드가 로그인을 거부함</string>
+    <string name="why_protocol">밴드가 예상치 못한 응답을 보냄</string>
+    <string name="why_disconnected">연결이 끊어짐</string>
+    <string name="why_bluetooth_off">블루투스가 꺼져 있음</string>
+    <string name="why_no_permission">근처 기기 권한이 꺼져 있음</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">나중에</string>
+    <string name="perm_nearby_eyebrow">연결에 필요</string>
+    <string name="perm_nearby_title">근처 기기 허용</string>
+    <string name="perm_nearby_body">블루투스로 밴드를 찾고 백그라운드에서 연결을 유지합니다.</string>
+    <string name="perm_nearby_why1">걸음 수, 수면, 심박수 동기화</string>
+    <string name="perm_nearby_why2">밴드로 알림 및 설정 전송</string>
+    <string name="perm_nearby_privacy">이 권한으로 위치 정보는 사용하지 않습니다</string>
+    <string name="snackbar_dismiss">닫기</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">動作確認済み</string>
+    <string name="device_tier_community">コミュニティ確認済み</string>
+    <string name="device_tier_unknown">未検証</string>
+    <string name="device_note_community_title">コミュニティによる動作確認済み</string>
+    <string name="device_note_community_body">開発チームでは未確認のため、一部機能が使えない場合があります。「設定 → 診断と開発者 → ログを共有」のログを添えて GitHub に Issue を投稿していただけると助かります。</string>
+    <string name="device_note_unknown_title">このデバイスでは未検証です</string>
+    <string name="device_note_unknown_body">セットアップは可能ですが、一部機能が使えない場合があります。「設定 → 診断と開発者 → ログを共有」のログを添えて GitHub に Issue を投稿していただけると助かります。</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">未対応</string>
+    <string name="device_unsupported">非対応</string>
+    <string name="device_unsupported_ble_short">BLE 接続のみ対応</string>
+    <string name="device_unsupported_wear_os_short">Wear OS ウォッチは別の仕組みです</string>
+    <string name="device_unsupported_local_pairing_short">Xiaomi アカウントなしでペアリング</string>
+    <string name="setup_unsupported_device_title">このデバイスは使用できません</string>
+    <string name="setup_unsupported_ble_title">BLE のみ対応</string>
+    <string name="setup_unsupported_ble_body">このデバイスは Bluetooth LE（BLE）のみで接続します。OpenMemeBand はクラシック Bluetooth で接続するため、まだ使用できません。</string>
+    <string name="setup_unsupported_wear_os_title">Wear OS ウォッチ</string>
+    <string name="setup_unsupported_wear_os_body">Wear OS ウォッチはペアリングと接続の仕組みが異なるため、OpenMemeBand では使用できません。</string>
+    <string name="setup_unsupported_local_pairing_title">Xiaomi アカウントなしでペアリング</string>
+    <string name="setup_unsupported_local_pairing_body">このウォッチは Xiaomi アカウントを使わず、コードで直接スマホとペアリングします。OpenMemeBand はこの方式にまだ対応していないため、現在は使用できません。</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">このバンドは接続プロトコル バージョン %1$d を返しました。OpenMemeBand にはバージョン 2 以降が必要なため、まだ使用できません。</string>
+    <string name="band_err_unsupported_no_version">このバンドは接続プロトコルのバージョンを返しませんでした。OpenMemeBand にはバージョン 2 以降が必要なため、まだ使用できません。</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">このデバイスではバンドアプリを利用できません</string>
+    <string name="band_apps_unavailable_body">このデバイスではバンドアプリのインストールに失敗するか、バンド側が非対応を返したため、ここでは表示していません。</string>
+</resources>

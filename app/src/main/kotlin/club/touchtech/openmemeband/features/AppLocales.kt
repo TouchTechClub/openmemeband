@@ -26,10 +26,14 @@ object AppLocales {
         AppLanguage("es", "Español"),
         AppLanguage("fr", "Français"),
         AppLanguage("it", "Italiano"),
+        AppLanguage("ja", "日本語"),
+        AppLanguage("ko", "한국어"),
         AppLanguage("pl", "Polski"),
         AppLanguage("pt-BR", "Português (Brasil)"),
         AppLanguage("ru", "Русский"),
         AppLanguage("uk", "Українська"),
+        AppLanguage("zh-CN", "简体中文"),
+        AppLanguage("zh-TW", "繁體中文"),
     )
 
     /** Android 13 (API 33) introduced system per-app language preferences via [LocaleManager]. */

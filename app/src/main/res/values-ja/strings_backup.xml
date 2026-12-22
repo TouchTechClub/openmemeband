@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">バックアップ</string>
+    <string name="backup_sub">ヘルスデータ、周期データ、QRコード、設定を1つのファイルに保存します。暗号化されないため、安全に保管してください。</string>
+    <string name="backup_saving">保存中…</string>
+    <plurals name="backup_saved">
+        <item quantity="other">バックアップを保存しました（%dファイル）</item>
+    </plurals>
+    <string name="backup_failed">バックアップを保存できませんでした</string>
+
+    <string name="restore_title">復元</string>
+    <string name="restore_sub">このアプリのデータをバックアップで置き換えます</string>
+    <string name="restore_reading">バックアップを読み込んでいます…</string>
+    <string name="restore_not_a_backup">このファイルは OpenMemeBand のバックアップではありません</string>
+    <string name="restore_too_new">このバックアップは新しいバージョンで作成されています。アプリを更新してから復元してください。</string>
+    <string name="restore_confirm_title">このバックアップを復元しますか？</string>
+    <string name="restore_confirm_from">作成日時: %1$s（バージョン %2$s）</string>
+    <string name="restore_confirm_body">このアプリのヘルスデータ、QRコード、周期データ、設定を置き換えてアプリを再起動します。バンドの設定は含まれないため、復元後に認証キーで再設定してください。</string>
+    <string name="restore_confirm_button">復元して再起動</string>
+</resources>

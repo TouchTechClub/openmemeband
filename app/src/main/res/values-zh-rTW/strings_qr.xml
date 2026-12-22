@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">QR 碼</string>
+    <plurals name="qrc_row_count">
+        <item quantity="other">%1$d 組條碼</item>
+    </plurals>
+    <string name="qrc_app_desc">在手腕上出示票券、付款條碼與 Wi-Fi</string>
+    <string name="qrc_app_open">你的條碼 · 管理</string>
+
+    <string name="qrc_install_title">將 QR 碼放進手環</string>
+    <string name="qrc_install_body">手環會保留條碼副本，即使手機不在身邊也能出示。</string>
+    <string name="qrc_install_missing">此版本未內建該手環應用程式，請前往「錶面與應用程式」安裝。</string>
+
+    <string name="qrc_empty_title">尚未新增條碼</string>
+    <string name="qrc_empty_body">從螢幕截圖新增票券或付款條碼，或手動輸入網址與文字。</string>
+    <string name="qrc_synced_note">下次在手環上開啟 QR codes 應用程式時，變更就會同步過去。</string>
+
+    <string name="qrc_add">新增條碼</string>
+
+    <string name="qrc_reading">正在辨識條碼…</string>
+    <string name="qrc_none_found">圖片中找不到條碼，請改用更清晰或更近距離的圖片。</string>
+    <string name="qrc_unsupported">手環無法顯示這種類型的條碼。</string>
+    <string name="qrc_too_big">條碼內容過長，在手環小螢幕上將難以掃描。</string>
+    <string name="qrc_invalid">無法將此內容製成這種類型的條碼。</string>
+    <string name="qrc_full">手環最多可存 %1$d 組，請先刪除一組。</string>
+    <string name="qrc_saved">已儲存，下次在手環上開啟 QR codes 應用程式時即會同步。</string>
+    <string name="qrc_deleted">已刪除條碼</string>
+
+    <string name="qrc_found_title">已找到條碼</string>
+    <string name="qrc_new_title">新增條碼</string>
+    <string name="qrc_edit_title">編輯條碼</string>
+    <string name="qrc_scan_picture">掃描相片或截圖</string>
+    <string name="qrc_or_make">或手動建立</string>
+    <string name="qrc_field_address">網址</string>
+    <string name="qrc_address_hint">example.com/page</string>
+    <string name="qrc_address_bad">網址不能包含空格。</string>
+    <string name="qrc_protocol">通訊協定</string>
+    <string name="qrc_password_hint">開放網路請留空</string>
+    <string name="qrc_field_number">卡片號碼</string>
+    <string name="qrc_number_hint">13 位數字會建立商品條碼（EAN-13）；其餘則建立 Code 128 條碼。</string>
+    <string name="qrc_field_name">手環顯示名稱</string>
+    <string name="qrc_field_text">文字</string>
+    <string name="qrc_field_ssid">網路名稱</string>
+    <string name="qrc_field_password">密碼</string>
+    <string name="qrc_preview_show">顯示預覽</string>
+    <string name="qrc_preview_hide">隱藏預覽</string>
+    <string name="qrc_save">儲存</string>
+    <string name="qrc_show_on_band">在手環上顯示</string>
+    <string name="qrc_shown">正在手環上開啟</string>
+    <string name="qrc_delete_q">確定要刪除「%1$s」嗎？手環上的副本也會一併移除。</string>
+    <string name="qrc_preview">條碼預覽</string>
+    <string name="qrc_small_warning">手環螢幕上會較小，掃描時請靠近掃描器。</string>
+
+    <string name="qrc_type_link">網頁連結</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">UPI 付款</string>
+    <string name="qrc_type_contact">聯絡人</string>
+    <string name="qrc_type_email">電子郵件</string>
+    <string name="qrc_type_phone">電話</string>
+    <string name="qrc_type_text">文字</string>
+    <string name="qrc_type_barcode">一維條碼</string>
+
+    <string name="qrc_on_band">手環上的應用程式</string>
+    <string name="qrc_version">版本</string>
+    <string name="qrc_update">更新至 %1$s</string>
+    <string name="qrc_update_sub">本應用程式內含較新版的「QR 碼」</string>
+    <string name="qrc_remove">從手環移除</string>
+    <string name="qrc_remove_sub">你的條碼會保留在手機上，隨時可重新安裝</string>
+    <string name="qrc_remove_q">要從手環移除「QR 碼」嗎？你的條碼仍會保留在手機上。</string>
+
+    <string name="qrc_share_label">新增至手環 QR 碼</string>
+</resources>

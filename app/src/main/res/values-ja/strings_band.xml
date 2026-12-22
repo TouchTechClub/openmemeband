@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Band tab -->
+    <string name="band_settings">設定</string>
+    <string name="band_your_band">お使いのバンド</string>
+    <string name="band_connected">接続済み</string>
+    <string name="band_not_connected_chip">未接続</string>
+    <string name="band_charging">充電中</string>
+    <string name="band_firmware">ファームウェア %1$s</string>
+    <string name="band_why">詳細</string>
+    <string name="band_worn_wrist">手首に装着</string>
+    <string name="band_worn_clip">クリップで装着</string>
+    <string name="band_worn_necklace">ネックレスとして装着</string>
+    <string name="band_worn_other">その他の装着方法</string>
+    <string name="band_ringing_title">バンドがスマホを探しています</string>
+    <string name="band_ringing_sub">マナーモード中でも鳴動しています。</string>
+    <string name="band_find_stop">振動を止める</string>
+    <string name="band_not_connected">未接続です。</string>
+    <string name="band_alarms">アラーム</string>
+    <string name="band_off">オフ</string>
+    <string name="band_no_alarms_on">オンのアラームなし</string>
+    <string name="band_reading">読み込み中…</string>
+    <string name="band_connect_to_read">接続して表示</string>
+    <string name="band_erase_row">バンドを消去してペアリング解除</string>
+    <string name="band_erase_row_sub">工場出荷状態にリセットします。再ペアリングには Mi Fitness が必要です。</string>
+    <string name="band_connect_to_erase">接続して消去</string>
+    <string name="band_erase_title">バンドを消去してペアリング解除しますか？</string>
+    <string name="band_erase_body">工場出荷状態にリセットされます。未同期のデータ、ウォッチフェイス、アプリ、アラーム、タスク、設定などバンド内のすべてが削除されます。ペアリングも解除されるため、このアプリの認証キーは使えなくなり、バンドは切断されます。\n\n再び使うには Mi Fitness でペアリングし直し、新しい認証キーをこのアプリに設定してください。この操作は元に戻せません。</string>
+    <string name="band_erase_type">確認のため「%1$s」と入力してください</string>
+    <string name="band_erase_word">消去</string>
+    <string name="band_erase_button">バンドを消去</string>
+    <string name="band_erase_done">消去コマンドを送信しました。Android の Bluetooth 設定からバンドの登録を削除し、Mi Fitness で再ペアリングしてください。</string>
+    <string name="band_face_unnamed">フェイス 0x%1$s</string>
+    <string name="band_section_daily">スマホと日常</string>
+    <string name="band_section_customise">バンドのカスタマイズ</string>
+    <string name="band_row_alerts">通知と通話</string>
+    <string name="band_row_faces">フェイスとアプリ</string>
+    <string name="band_row_display">画面とロック</string>
+    <string name="band_row_weather">天気と音楽</string>
+    <string name="band_quiet_range">サイレント %1$s–%2$s</string>
+    <string name="band_none_set">未設定</string>
+    <string name="band_next_at">次: %1$s</string>
+    <string name="band_none_yet">まだありません</string>
+    <string name="band_display_sub">手首を上げて画面オン、画面ロック</string>
+    <string name="band_raise_on">手首を上げて画面オン: オン</string>
+    <string name="band_raise_range">手首を上げて画面オン %1$s–%2$s</string>
+    <string name="band_raise_off">手首を上げて画面オン: オフ</string>
+    <string name="band_weather_off">天気オフ</string>
+    <string name="band_weather_on">天気オン</string>
+    <string name="band_music_on">音楽オン</string>
+    <string name="band_music_off">音楽オフ</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="other">アラーム%d件オン</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="other">フェイス%d件</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="other">アプリ%d件</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="other">未完了%d件</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="other">%d回試行</item>
+    </plurals>
+
+    <!-- Connection errors sheet -->
+    <string name="band_err_timeout">バンドからの応答が途切れました</string>
+    <string name="band_err_unsupported">このバンドは非対応です</string>
+    <string name="band_err_rejected">バンドに拒否されました</string>
+    <string name="band_err_protocol">予期しない応答がありました</string>
+    <string name="band_err_disconnected">接続が切れました</string>
+    <string name="band_err_bluetooth_off">Bluetooth がオフです</string>
+    <string name="band_err_no_permission">付近のデバイスが許可されていません</string>
+    <string name="band_err_cant_reach_sub">バンドが範囲外か電源オフ、または他のアプリが使用中です。</string>
+    <string name="band_err_timeout_sub">途中で応答が止まりました。通常は再試行で解消します。</string>
+    <string name="band_err_wrong_key_sub">認証キーがこのバンドと一致しなくなっています。</string>
+    <string name="band_err_not_bound_sub">バンドが初期化されたか、Mi Fitness からペアリング解除されました。</string>
+    <string name="band_err_unsupported_sub">古い接続プロトコルを使用しているため、このデバイスはまだ使用できません。</string>
+    <string name="band_err_rejected_sub">バンドがログインを拒否しました。</string>
+    <string name="band_err_protocol_sub">アプリが解釈できないデータをバンドが送信しました。</string>
+    <string name="band_err_disconnected_sub">バンドが範囲外に出ました。近づくと自動で再接続します。</string>
+    <string name="band_err_bluetooth_off_sub">バンドに接続するには Bluetooth をオンにしてください。</string>
+    <string name="band_err_no_permission_sub">バンドと通信するには「付近のデバイス」権限が必要です。</string>
+    <string name="band_err_cant_reach_note">他のアプリがバンドに接続したままの可能性があります。Mi Fitness などのアプリを終了してから再試行してください。</string>
+    <string name="band_err_other">その他の失敗原因</string>
+    <string name="band_err_all">失敗の原因一覧</string>
+    <string name="band_last_tried">最終試行: %1$s</string>
+    <string name="band_how_to">対処方法</string>
+    <string name="band_allow">許可</string>
+    <string name="band_details">詳細</string>
+
+    <!-- Shared list pieces -->
+    <string name="band_capacity">バンドに %1$d / %2$d件</string>
+    <string name="band_full">バンドがいっぱいです（上限: %1$d件）。</string>
+    <string name="band_retry">再試行</string>
+    <string name="band_save_to_band">バンドに保存</string>
+    <string name="band_save_no_answer">保存できませんでした。バンドから応答がありません。</string>
+    <string name="band_delete_no_answer">削除できませんでした。バンドから応答がありません。</string>
+    <string name="band_restore_no_answer">元に戻せませんでした。バンドから応答がありません。</string>
+    <string name="band_undo">元に戻す</string>
+    <string name="band_repeat">繰り返し</string>
+    <string name="band_clear">クリア</string>
+    <string name="band_state_connect">接続して表示</string>
+    <string name="band_state_connect_sub">バンドに保存されているため、接続時に読み込みます。</string>
+    <string name="band_state_loading">バンドから読み込み中…</string>
+    <string name="band_state_loading_sub">少しお待ちください。</string>
+    <string name="band_state_no_answer">バンドから応答がありませんでした</string>
+    <string name="band_state_no_answer_sub">処理中の可能性があります。もう一度お試しください。</string>
+    <string name="band_today">今日</string>
+    <string name="band_tomorrow">明日</string>
+    <string name="band_every_day">毎日</string>
+    <string name="band_mon_fri">月〜金</string>
+
+    <!-- Alarms -->
+    <string name="band_new_alarm">新しいアラーム</string>
+    <string name="band_alarm_saved">アラームをバンドに保存しました</string>
+    <string name="band_alarm_deleted">アラームを削除しました</string>
+    <string name="band_alarm_restored">アラームを元に戻しました</string>
+    <string name="band_once">1回のみ</string>
+    <string name="band_once_on">1回のみ · %1$s</string>
+    <string name="band_custom">カスタム</string>
+    <string name="band_smart_sub">浅い眠りのタイミングで最大30分早く起こします</string>
+    <string name="band_alarm_other_note">別のアプリで設定されたアラームです。新しく選び直さない限り、元の繰り返し設定が保持されます。</string>
+    <string name="band_delete_alarm_q">%1$s のアラームを削除しますか？</string>
+
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">タスク</string>
+    <string name="band_tasks_none">バンドにタスクはまだありません。</string>
+    <string name="band_tasks_done">完了</string>
+    <string name="band_tasks_all_done">すべて完了</string>
+    <string name="band_task_new">新しいタスク</string>
+    <string name="band_task_edit">タスクを編集</string>
+    <string name="band_task_field">やること</string>
+    <string name="band_task_untitled">無題</string>
+    <string name="band_task_remind">リマインダー</string>
+    <string name="band_task_remind_sub">この時刻にバンドが振動します</string>
+    <string name="band_task_tick">完了</string>
+    <string name="band_task_state_done">チェック済み</string>
+    <string name="band_task_state_open">未チェック</string>
+    <string name="band_task_checklist">サブ項目 %d件</string>
+    <string name="band_task_checklist_note">サブ項目はバンド上にそのまま残ります。</string>
+    <string name="band_next_up">次の予定</string>
+    <string name="band_task_saved">タスクをバンドに保存しました</string>
+    <string name="band_task_deleted">タスクを削除しました</string>
+    <string name="band_task_restored">タスクを元に戻しました</string>
+    <string name="band_task_other_note">このタスクの繰り返しは別のアプリで設定されました。新しく選び直さない限り、元の設定が保持されます。</string>
+    <string name="band_delete_task_q">「%1$s」を削除しますか？</string>
+    <string name="band_starts">開始日</string>
+    <string name="band_at">時刻</string>
+    <string name="band_weekly">毎週</string>
+    <string name="band_monthly_on_day">毎月%1$d日</string>
+    <string name="band_monthly_on_day_cap">毎月%1$d日</string>
+    <string name="band_yearly">毎年</string>
+    <string name="band_dupes_sub">内容・時刻・繰り返しが同じ項目です。各1件だけ残します。</string>
+    <string name="band_dupes_remove">削除</string>
+    <string name="band_dupes_removing">削除中…</string>
+    <string name="band_dupes_explain">内容、時刻、繰り返し、完了状態が一致するタスクを重複とみなします。繰り返しタスクは開始日が異なっていても重複となり、最も早く始まる1件だけを残します（他の重複が鳴る日もカバーされます）。</string>
+    <string name="band_dupes_group">%1$d件 → 1件</string>
+    <string name="band_dupes_more">他 %1$d件</string>
+    <string name="band_dupes_partial">%2$d件中%1$d件の重複を削除しました。残りはまだバンドにあります。</string>
+    <string name="band_dupes_failed">重複を削除できませんでした。バンドから応答がありません。</string>
+    <plurals name="band_dupes_title">
+        <item quantity="other">重複タスク %d件</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="other">バンドから重複%d件を削除しますか？</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="other">%d件削除</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="other">重複%d件を削除しました</item>
+    </plurals>
+
+    <!-- World clocks -->
+    <string name="band_here">現在地 · %1$s</string>
+    <string name="band_ahead">%1$s 進み</string>
+    <string name="band_behind">%1$s 遅れ</string>
+    <string name="band_same_time">時差なし</string>
+    <string name="band_city_added">都市をバンドに追加しました</string>
+    <string name="band_city_removed">%1$s を削除しました</string>
+    <string name="band_city_restored">都市を元に戻しました</string>
+    <string name="band_add_city_title">都市を追加</string>
+    <string name="band_search_city">都市を検索</string>
+    <string name="band_no_city">該当する都市はありません。</string>
+    <string name="band_add_named">%1$s を追加</string>
+
+    <!-- Faces and apps -->
+    <string name="band_on_band">バンドに %1$d件</string>
+    <string name="band_current_face">現在のフェイス</string>
+    <string name="band_face_no_name">バンド上に名前なし</string>
+    <string name="band_built_in">内蔵</string>
+    <string name="band_in_use">使用中</string>
+    <string name="band_styles_note">一部のフェイスにはカラースタイルがあります。バンド本体で選択できます。</string>
+    <string name="band_preview_of">%1$s のプレビュー</string>
+    <string name="band_apps_title">バンドアプリ</string>
+    <string name="band_install_face">フェイス（.bin）</string>
+    <string name="band_install_app">アプリ（.rpk）</string>
+    <string name="fa_more">その他のオプション</string>
+    <string name="fa_install_link">リンクからインストール</string>
+    <string name="fa_install_link_body">Web 上のウォッチフェイスまたはバンドアプリ（.rpk）ファイルをダウンロードしてバンドにインストールします。</string>
+    <string name="fa_install_link_field">リンク</string>
+    <string name="fa_install_link_bad">https:// リンクを入力してください</string>
+    <string name="fa_install_link_go">ダウンロードしてインストール</string>
+    <string name="fa_untrusted_title">このフェイスをインストールしますか？</string>
+    <string name="fa_untrusted_body">信頼できる作成元のフェイスのみインストールしてください。不具合のあるフェイスは、初期化しないと止まらない再起動ループを引き起こすことがあります。</string>
+    <string name="fa_untrusted_app_title">このアプリをインストールしますか？</string>
+    <string name="fa_untrusted_app_body">アプリはバンド上で動作し、バンド内のファイルを読み書きできます。信頼できる作成元のアプリのみインストールしてください。</string>
+    <string name="fa_untrusted_install">インストール</string>
+    <string name="fa_untrusted_script_title">このフェイスにはスクリプトが含まれます</string>
+    <string name="fa_untrusted_script_body">スクリプトを使うと、ゲームやリアルタイムアニメーションなど高度な動作が可能になります。通常のフェイスと同様、作成元を信頼できる場合のみインストールしてください。</string>
+    <string name="fa_untrusted_maybe_script_title">このフェイスにはスクリプトが含まれる可能性があります</string>
+    <string name="fa_untrusted_maybe_script_body">スクリプトの有無を十分に確認できませんでした。作成元を信頼できる場合のみインストールしてください。</string>
+    <string name="fa_all_faces">すべて %1$d</string>
+    <string name="fa_all_faces_desc">すべてのフェイス %1$d件を見る</string>
+    <string name="fa_shelf_discover">探す</string>
+    <string name="fa_shelf_discover_sub">無料フェイス</string>
+    <string name="fa_shelf_discover_off">オンにして閲覧</string>
+    <string name="fa_shelf_design">デザイン</string>
+    <string name="fa_shelf_design_sub">AI で作成</string>
+    <string name="fa_face_on_band">バンドに保存済み</string>
+    <string name="fa_use_face">このフェイスを使用</string>
+    <string name="fa_search_faces">フェイスを検索</string>
+    <string name="fa_filter_all">すべて %1$d</string>
+    <string name="fa_filter_removable">削除可能 %1$d</string>
+    <string name="fa_filter_built_in">内蔵 %1$d</string>
+    <string name="fa_no_match">該当するフェイスはありません。</string>
+    <string name="fa_view_grid">グリッド表示</string>
+    <string name="fa_view_list">リスト表示</string>
+    <string name="fa_app_settings">設定</string>
+    <string name="fa_app_codes">保存したコード</string>
+    <string name="fa_app_update_to">%1$s に更新</string>
+    <string name="fa_update_available">%1$s、アップデートあり</string>
+    <string name="fa_ai_title">自分だけのフェイスをデザイン</string>
+    <string name="fa_ai_sub">イメージを伝えると AI アシスタントが作成します</string>
+    <string name="fa_ai_body">アイデアをもとに AI エージェントがウォッチフェイスを作成し、まずプレビューを表示します。</string>
+    <string name="fa_ai_copy">プロンプトをコピー</string>
+    <string name="fa_ai_copied">コピーしました</string>
+    <string name="fa_ai_agents">エージェントに送信</string>
+    <string name="fa_ai_coding">または任意のコーディングエージェントに貼り付け</string>
+    <string name="fa_ai_more">その他</string>
+    <string name="fa_ai_share_title">プロンプトの送信先</string>
+    <string name="fa_ai_close">閉じる</string>
+    <string name="band_battery_note" formatted="false">大きいファイルの送信にはバンドのバッテリー残量が約20%以上必要です。</string>
+    <string name="band_storage_free">バンドの空き容量: %1$s / %2$s</string>
+    <string name="band_room_title">バンドの容量が不足している可能性があります</string>
+    <string name="band_room_sizes">このファイルは %1$s、バンドの空き容量は %2$s です。</string>
+    <string name="band_install_anyway">このままインストール</string>
+    <string name="band_installing">インストール中</string>
+    <string name="band_installing_named">%1$s をインストール中</string>
+    <string name="band_install_done">インストール完了</string>
+    <string name="band_install_failed">インストールできませんでした</string>
+    <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">おすすめ</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">Google Maps のターンバイターン経路案内をバンドに表示</string>
+    <string name="band_nav_app_settings">Google Maps の経路案内 · 設定</string>
+    <string name="band_nav_app_update">アップデートあり: %1$s</string>
+    <string name="band_install">インストール</string>
+    <string name="band_update">更新</string>
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">バンドが処理中です。しばらくしてからもう一度お試しください。</string>
+    <string name="band_job_disconnected">完了前にバンドが切断されました。再接続後に一覧を確認してください。</string>
+    <string name="band_install_low_battery">バンドのバッテリー残量が少なすぎます。充電してからもう一度お試しください。</string>
+    <string name="band_install_not_supported">バンドはこの操作に対応していません。</string>
+    <string name="band_install_network">バンドからネットワークエラーが返されました。もう一度お試しください。</string>
+    <string name="band_install_too_hot">バンドの温度が高すぎるためインストールできません。冷めてからもう一度お試しください。</string>
+    <string name="band_install_too_cold">バンドの温度が低すぎるためインストールできません。温まってからもう一度お試しください。</string>
+    <string name="band_face_no_space">バンドの空き容量が不足しています。不要なフェイスを削除してからもう一度お試しください。</string>
+    <string name="band_face_no_space_replace">バンドの空き容量が不足していますが、フェイスを1つ削除すれば足りる見込みです。1つ削除してからもう一度お試しください。</string>
+    <string name="band_face_too_many">バンドにこれ以上フェイスを保存できません。先に1つ削除してください。</string>
+    <string name="band_face_downgrade">このフェイスの新しいバージョンがすでにバンドにあります。</string>
+    <string name="band_face_other_screen">別の画面サイズ向けに作られたフェイスのためインストールしませんでした。</string>
+    <string name="band_face_failed">バンドにフェイスをインストールできませんでした。</string>
+    <string name="band_face_code">バンドにフェイスをインストールできませんでした（コード %1$d）。</string>
+    <string name="band_app_no_space">バンドの空き容量が不足しています。アプリやフェイスを削除してからもう一度お試しください。</string>
+    <string name="band_app_downgrade">このアプリの新しいバージョンがすでにバンドにあります。</string>
+    <string name="band_app_failed">バンドにアプリをインストールできませんでした。</string>
+    <string name="band_app_code">バンドに拒否されました（コード %1$d）。処理中か容量不足の可能性があります。</string>
+    <string name="band_app_signature_failed">バンドがアプリの署名を拒否しました。別の提供元の同じアプリがすでにバンドにある場合は、先に削除してください。そうでない場合、ファイルが破損しているか未署名の可能性があります。</string>
+    <string name="band_app_result_code">バンドにアプリをインストールできませんでした（コード %1$d）。</string>
+
+    <!-- Notifications -->
+    <string name="band_notif_sub">バンド接続</string>
+    <string name="band_notif_connected_charging">接続済み · バッテリー %1$d%%（充電中）</string>
+    <string name="band_notif_in_reach">%1$s が近くにあります</string>
+    <string name="band_notif_hide">非表示</string>
+    <string name="band_find_phone_silent">マナーモード中でも鳴動中</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">バンドが変更を受け付けませんでした。</string>
+    <string name="band_clocks_full">バンドにこれ以上世界時計を追加できません。</string>
+    <string name="band_task_rejected">バンドがタスクを受け付けませんでした。</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">ダウンロード中</string>
+    <string name="band_step_switching_face">フェイスを切り替え中</string>
+    <string name="band_step_deleting_face">フェイスを削除中</string>
+    <string name="band_step_removing_app">アプリを削除中</string>
+    <string name="band_step_reading_file">ファイルを読み込み中</string>
+    <string name="band_step_removing_old">古いバージョンを削除中</string>
+    <string name="band_step_waiting_confirm">確認待ち</string>
+    <string name="band_step_asking_band">バンドに確認中</string>
+    <string name="band_step_starting_upload">送信を開始中</string>
+    <string name="band_step_sending">送信中</string>
+    <string name="band_step_installing">バンドにインストール中</string>
+    <string name="band_job_face_set">フェイスを設定しました</string>
+    <string name="band_job_face_switch_failed">バンドがフェイスを切り替えませんでした</string>
+    <string name="band_job_face_cannot_delete">このフェイスは削除できません</string>
+    <string name="band_job_face_delete_failed">バンドがフェイスを削除しませんでした</string>
+    <string name="band_job_face_deleted">フェイスを削除しました</string>
+    <string name="band_job_app_builtin">このアプリはバンド内蔵のため削除できません</string>
+    <string name="band_job_app_still_installed">アプリはまだバンドに残っています</string>
+    <string name="band_job_app_removed">アプリを削除しました</string>
+    <string name="band_job_file_empty">ファイルが空です</string>
+    <string name="band_job_file_too_big">ファイルが大きすぎます</string>
+    <string name="band_job_file_open_failed">ファイルを開けませんでした</string>
+    <string name="band_job_store_mismatch">選んだものとは別のフェイスがストアから届いたため、インストールを中止しました</string>
+    <string name="band_job_disconnected_download">ダウンロード中にバンドが切断されました。もう一度お試しください。</string>
+    <string name="band_job_unknown_file">ウォッチフェイスまたはバンドアプリのファイルではありません</string>
+    <string name="band_job_download_damaged">ダウンロードしたファイルが壊れています。もう一度お試しください。</string>
+    <string name="band_job_download_http">サーバーがエラーを返しました（HTTP %1$d）</string>
+    <string name="band_job_store_off">コミュニティストアはオフになっています</string>
+    <string name="band_job_download_network">ファイルをダウンロードできませんでした。インターネット接続を確認してもう一度お試しください。</string>
+    <string name="band_job_face_unknown">バンドが認識できないウォッチフェイスファイルです</string>
+    <string name="band_job_face_no_id">このフェイスファイルにはフェイス ID が含まれていない（新しい形式の）ため、まだインストールできません</string>
+    <string name="band_job_no_answer">バンドから応答がありませんでした</string>
+    <string name="band_job_face_already_installed">そのフェイスはすでにバンドにあったため、現在のフェイスに設定しました</string>
+    <string name="band_job_face_not_kept">バンドにフェイスが保存されませんでした</string>
+    <string name="band_job_face_installed">フェイスをインストールしました: %1$s</string>
+    <string name="band_job_face_updated">フェイスを更新しました: %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s。古いバージョンがバンドに残っているため、一覧から削除してください。</string>
+    <string name="band_job_app_not_rpk">バンドアプリ（.rpk）ファイルではありません</string>
+    <string name="band_job_app_not_kept">バンドにアプリが保存されませんでした</string>
+    <string name="band_job_app_wrong_version">バンド上のアプリはまだバージョン %2$d ではなく %1$d のままです</string>
+    <string name="band_job_app_installed">アプリをインストールしました: %1$s</string>
+    <string name="band_job_not_connected">未接続</string>
+    <string name="band_job_failed_detail">失敗: %1$s</string>
+    <string name="band_job_upload_no_answer">送信に対してバンドから応答がありませんでした</string>
+    <string name="band_job_upload_refused">バンドが送信を拒否しました（エラー %1$d）</string>
+    <string name="band_job_upload_mismatch">バンドが別の送信に対して応答しました</string>
+    <string name="band_job_upload_resume">バンドが以前の送信の再開を要求しました。1分ほどしてからもう一度お試しください</string>
+    <string name="band_job_upload_cancelled">バンドが送信をキャンセルしました</string>
+    <string name="band_job_upload_no_acks">送信中にバンドが応答しなくなりました</string>
+    <string name="band_job_unconfirmed">バンドからインストールの完了確認が届きませんでした。しばらくしてから一覧を確認してください。</string>
+    <string name="band_job_unconfirmed_removal">バンドから削除の完了確認が届きませんでした。しばらくしてから一覧を確認してください。</string>
+</resources>

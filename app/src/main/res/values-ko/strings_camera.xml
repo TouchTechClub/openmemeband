@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">카메라 리모컨</string>
+    <string name="camera_remote_sub">밴드의 카메라 앱으로 휴대전화 카메라의 사진을 촬영합니다</string>
+    <string name="camera_remote_offline">변경하려면 밴드를 연결하세요</string>
+    <string name="camera_remote_reading">밴드 확인 중…</string>
+    <string name="camera_remote_saving">밴드에 저장 중…</string>
+    <string name="camera_remote_open">휴대전화 카메라 열기</string>
+    <string name="camera_remote_open_sub">그런 다음 밴드의 셔터를 누르세요</string>
+</resources>
