@@ -1,22 +1,23 @@
 # Privacy policy
 
-Last updated: 16 December 2026
+Last updated: 22 December 2026
 
 OpenMemeBand is an open-source Android app for the Xiaomi Smart Band 10. This policy covers the app. It is short because the app collects very little: no accounts, no ads, and no analytics or tracking today. Everything below can be checked in the source code in this repository.
 
 ## In short
 
 - Your health data, notifications, contacts and settings stay on your phone and your band.
-- Only two things go online today: weather from Open-Meteo, and the update check on GitHub. A third, the community face store, only if you turn it on.
+- Only two things go online today: weather from Open-Meteo, and the update check on GitHub. Two more only if you turn them on: Strava, for your workouts, and the community face store.
 - A later version will be able to send anonymous crash reports, error logs and usage statistics to help fix bugs. It will ask you first, and nothing is sent unless you say yes.
 - We don't sell or share data, and we don't show ads.
 
 ## What stays on your phone
 
-The app keeps these in its private storage on your phone. They aren't uploaded anywhere.
+The app keeps these in its private storage on your phone. They aren't uploaded anywhere, apart from workouts if you connect Strava (see below).
 
 - **Band and health data**: activity, heart rate, blood oxygen, stress, sleep, workouts and their GPS routes, and the readiness and training figures the app works out from them.
 - **Your band's auth key**, sealed by the phone's Keystore. It is never logged, backed up or shared.
+- **Your Strava sign-in**, if you connect it: your API app's client secret and the access tokens, sealed the same way and never logged or backed up.
 - **Settings and lists**: alarms, tasks, world clocks, QR codes, cycle tracking, alert rules, watch faces and their previews.
 - **The app's log**: what the app did and any crash, kept so you can share it when reporting a problem. It never contains message contents, your auth key or your location.
 
@@ -36,6 +37,7 @@ Android's own cloud backup is turned off for the app. The app's backup feature w
 
 - **Weather**, from [Open-Meteo](https://open-meteo.com/en/terms#privacy): the app sends the coordinates of your weather place, rounded to about 1 km, and the text you type when searching for a city. Air quality comes from the same service.
 - **Update check**, from GitHub: once a day while the app is open, it downloads the latest release's details and, when you update, the APK. GitHub sees your IP address, as with any download ([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)). You can turn the check off in Settings → Updates.
+- **Strava**, only if you connect it: workouts that end after you connect are uploaded to your Strava account after each sync (you can turn that off), and any workout you send from its page. Each upload holds the workout's sport, times, distance, calories, heart rate, pace, cadence and, for outdoor workouts, the GPS route. The app signs in with a Strava API app you create yourself, sends straight to Strava, and reads back only your name and whether the upload worked. Disconnecting asks Strava to end the app's access; workouts already on Strava stay there until you delete them. [Strava's privacy policy](https://www.strava.com/legal/privacy) applies to what it receives.
 - **Community face store**, only if you turn it on (off by default): the app shows the store website at store.omb.touchtech.club. It sends:
   - a random ID the app made just for the store, so the store can count one install and one like per phone. It isn't linked to you, your phone or your band, and the store keeps only a keyed hash of it;
   - the IDs of the watch faces on your band, to show which store faces you have and which have updates. The store doesn't keep them.

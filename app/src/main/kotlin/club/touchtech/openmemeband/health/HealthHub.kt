@@ -14,10 +14,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** Health data: file sync, the local store, Health Connect export, live stats and phone GPS for workouts. */
+/** Health data: file sync, the local store, Health Connect and Strava export, live stats and phone GPS for workouts. */
 class HealthHub(context: Context, private val connection: BandConnection, private val scope: CoroutineScope) {
     val store = HealthStore.get(context)
     val healthConnect = HealthConnectExport(context, store)
+    val strava = StravaSync(context, store)
     private var lastExportMillis = 0L
     val syncer = ActivitySyncer(context, connection, scope, store) { stored ->
         // Syncs run every minute while a screen watches; Health Connect (a day of overlap each time) needn't.
@@ -26,6 +27,8 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
             lastExportMillis = now
             healthConnect.export()
         }
+        // On its own: a slow upload mustn't hold up the next sync.
+        if (stored > 0) scope.launch { runCatching { strava.uploadNew() }.onFailure { LogBook.w("Strava auto-upload failed", it) } }
     }
     val gps = PhoneGps(context, connection, scope, store) { syncer.sync(background = true) }
     val importer = MiFitnessImport(context, store, scope)
@@ -101,11 +104,19 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
         }
     }
 
+    /** Strava's sign-in redirect; the exchange outlives the activity that received it. */
+    fun finishStrava(uri: android.net.Uri) {
+        if (strava.isCallback(uri)) scope.launch { strava.finishAuthorization(uri) }
+    }
+
     /** Opening the health screens syncs, at most every 5 minutes. */
     fun syncIfStale() = syncer.sync(background = false, minGapMillis = SCREEN_SYNC_GAP_MS)
 
     fun report(): List<String> = syncer.report() + gps.report() +
-        listOf("Health Connect: ${if (healthConnect.enabled) "on" else "off"}, last ${healthConnect.status.value.lastResult ?: "never"}")
+        listOf(
+            "Health Connect: ${if (healthConnect.enabled) "on" else "off"}, last ${healthConnect.status.value.lastResult ?: "never"}",
+            strava.status.value.let { "Strava: ${if (it.connected) "connected" else "off"}, auto ${it.autoUpload}, ${it.uploaded.size} sent, last ${it.lastResult ?: "never"}" },
+        )
 
     fun log(line: String) = LogBook.i(line)
 

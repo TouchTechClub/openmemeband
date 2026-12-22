@@ -78,6 +78,7 @@ fun SettingsScreen(
     PushedScreen(stringResource(R.string.settings_title), onBack = { navigator.back() }) {
         settingsSection(R.string.settings_section_health) {
             row { HealthConnectHubRow(health) }
+            row { StravaHubRow(health) }
             row {
                 SettingsNavRow(
                     stringResource(R.string.settings_band_health_title),

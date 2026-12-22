@@ -27,6 +27,7 @@ enum class SettingsPage {
     STRESS,
     PROFILE,
     HEALTH_CONNECT,
+    STRAVA,
     SYNCED_DATA,
     IMPORT_MI_FITNESS,
     INSPECTOR,

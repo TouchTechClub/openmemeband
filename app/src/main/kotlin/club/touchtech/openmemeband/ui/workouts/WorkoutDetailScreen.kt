@@ -1,5 +1,7 @@
 package club.touchtech.openmemeband.ui.workouts
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -43,10 +46,13 @@ import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.health.StravaSync
 import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
+import club.touchtech.openmemeband.ui.components.PillButton
+import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.health.HealthViewModel
@@ -80,6 +86,7 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
     }
     val sport = Sports.of(w)
     val extras = loaded?.extras
+    val strava by health.strava.collectAsStateWithLifecycle()
     PushedScreen(
         title = sport.name,
         subtitle = stringResource(R.string.workouts_detail_when, dayName(w.start), timeOfDay(w.start), timeOfDay(w.end)),
@@ -94,7 +101,11 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
         if (splits.isNotEmpty()) item(key = "splits") { SplitsCard(splits) }
         item(key = "training") { TrainingCard(w) }
         item(key = "stats") { MoreStats(w) }
-        if (extras != null) item(key = "export") { ExportCard(w, hasRoute = route.size > 1, saved = extras.savedToHealthConnect, onShare = health::shareRoute) }
+        if (extras != null) {
+            item(key = "export") {
+                ExportCard(w, hasRoute = route.size > 1, saved = extras.savedToHealthConnect, strava = strava, onStrava = health::uploadToStrava, onShare = health::shareRoute)
+            }
+        }
     }
 }
 
@@ -349,8 +360,17 @@ private fun MoreStats(w: HealthStore.Workout) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ExportCard(w: HealthStore.Workout, hasRoute: Boolean, saved: Boolean, onShare: (Long, RouteExport.Format) -> Unit) {
+private fun ExportCard(
+    w: HealthStore.Workout,
+    hasRoute: Boolean,
+    saved: Boolean,
+    strava: StravaSync.Status,
+    onStrava: (Long) -> Unit,
+    onShare: (Long, RouteExport.Format) -> Unit,
+) {
     val c = Omb.colors
+    val context = LocalContext.current
+    val stravaId = strava.uploaded[w.start]
     val shape = RoundedCornerShape(24.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).border(BorderStroke(1.dp, c.textSecondary.copy(alpha = 0.3f)), shape).padding(16.dp),
@@ -361,6 +381,32 @@ private fun ExportCard(w: HealthStore.Workout, hasRoute: Boolean, saved: Boolean
                 Icon(painterResource(R.drawable.ic_check_circle), null, Modifier.size(18.dp), tint = c.onMintContainer)
                 Text(stringResource(R.string.workouts_saved_hc), style = Omb.text.chip.copy(fontWeight = Omb.text.meta.fontWeight), color = c.text)
             }
+        }
+        if (stravaId != null) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(R.drawable.ic_check_circle), null, Modifier.size(18.dp), tint = c.onMintContainer)
+                Text(
+                    stringResource(R.string.workouts_on_strava),
+                    style = Omb.text.chip.copy(fontWeight = Omb.text.meta.fontWeight),
+                    color = c.text,
+                    modifier = Modifier.weight(1f),
+                )
+                if (stravaId > 0) {
+                    PillButton(stringResource(R.string.workouts_view_strava), {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(StravaSync.activityUrl(stravaId))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    }, style = PillStyle.TEXT)
+                }
+            }
+        } else if (strava.connected) {
+            PillButton(
+                if (strava.busy) stringResource(R.string.workouts_sending_strava) else stringResource(R.string.workouts_send_strava),
+                { onStrava(w.start) },
+                style = PillStyle.TONAL,
+                enabled = !strava.busy,
+                icon = R.drawable.ic_cloud,
+            )
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ShareButtons(w.start, hasRoute, c.primary, onShare, horizontalPadding = 14.dp)

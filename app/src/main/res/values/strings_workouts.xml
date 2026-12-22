@@ -99,6 +99,10 @@
     <string name="workouts_fastest_mi">Fastest mi %1$d · %2$s</string>
     <string name="workouts_stride">Stride</string>
     <string name="workouts_saved_hc">Saved to Health Connect</string>
+    <string name="workouts_on_strava">On Strava</string>
+    <string name="workouts_view_strava">View</string>
+    <string name="workouts_send_strava">Send to Strava</string>
+    <string name="workouts_sending_strava">Sending to Strava…</string>
     <string name="workouts_not_found">This workout is no longer stored on the phone.</string>
 
     <!-- Workout GPS notification -->

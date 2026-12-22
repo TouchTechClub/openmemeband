@@ -155,6 +155,23 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Strava sends the user back here after sign-in (StravaSync.REDIRECT). No UI of its own. -->
+        <activity
+            android:name=".ui.health.StravaAuthActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${stravaScheme}" android:host="localhost" android:path="/strava" />
+            </intent-filter>
+        </activity>
+
         <!-- Health Connect asks apps to explain what they do with health data. -->
         <activity
             android:name=".ui.health.HealthPrivacyActivity"

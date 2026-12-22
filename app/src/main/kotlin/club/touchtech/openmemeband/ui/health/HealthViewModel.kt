@@ -151,6 +151,27 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    // ---------------------------------------------------------------- Strava
+
+    val strava = hub.strava.status
+
+    fun saveStravaApp(clientId: String, secret: String) = hub.strava.saveApp(clientId, secret)
+
+    fun forgetStravaApp() = hub.strava.forgetApp()
+
+    /** Strava's consent page, or null before an API app is saved. */
+    fun stravaAuthorizeIntent(): android.content.Intent? = hub.strava.authorizeIntent()
+
+    fun setStravaAutoUpload(on: Boolean) = hub.strava.setAutoUpload(on)
+
+    fun disconnectStrava() {
+        viewModelScope.launch { _toast.value = hub.strava.disconnect() }
+    }
+
+    fun uploadToStrava(workoutStart: Long) {
+        viewModelScope.launch { _toast.value = hub.strava.describe(hub.strava.upload(workoutStart)) }
+    }
+
     val importState = hub.importer.state
 
     /** Imports a Mi Fitness export; then sends recent data to Health Connect if that is on. */

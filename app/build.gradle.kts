@@ -23,6 +23,10 @@ android {
         // the updater's starting channel; empty (local and pull-request builds) turns the updater off.
         val channel = System.getenv("OMB_UPDATE_CHANNEL").orEmpty().filter { it in 'a'..'z' }
         buildConfigField("String", "UPDATE_CHANNEL", "\"$channel\"")
+        // The link Strava sends the user back to after sign-in (see StravaSync). Debug builds get
+        // their own, so a debug build next to the release app doesn't catch its sign-in.
+        manifestPlaceholders["stravaScheme"] = "openmemeband"
+        buildConfigField("String", "STRAVA_SCHEME", "\"openmemeband\"")
     }
 
     signingConfigs {
@@ -53,6 +57,8 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            manifestPlaceholders["stravaScheme"] = "openmemeband-debug"
+            buildConfigField("String", "STRAVA_SCHEME", "\"openmemeband-debug\"")
         }
         release {
             isMinifyEnabled = false

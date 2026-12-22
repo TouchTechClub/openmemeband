@@ -176,7 +176,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">How OpenMemeBand uses health data</string>
-    <string name="hc_privacy_body">OpenMemeBand copies the data your Xiaomi Smart Band records (steps, distance, calories, heart rate, blood oxygen, sleep and workouts, including workout routes, plus the overnight heart rate variability the app works out from your sleep) from the band to this phone, and, only if you turn it on, writes it into Health Connect so other apps you choose can use it.\n\nIt only writes to Health Connect; it never reads other apps\' health data. Nothing is uploaded to any server: the data stays in this app and in Health Connect on this phone. You can stop sharing at any time in Health Connect, and delete the app\'s copy from its Setup tab.</string>
+    <string name="hc_privacy_body">OpenMemeBand copies the data your Xiaomi Smart Band records (steps, distance, calories, heart rate, blood oxygen, sleep and workouts, including workout routes, plus the overnight heart rate variability the app works out from your sleep) from the band to this phone, and, only if you turn it on, writes it into Health Connect so other apps you choose can use it.\n\nIt only writes to Health Connect; it never reads other apps\' health data. Nothing is uploaded to any server unless you connect Strava, which then receives only your workouts. Everything else stays in this app and in Health Connect on this phone. You can stop sharing at any time in Health Connect, and delete the app\'s copy from its Setup tab.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Today</string>
     <string name="h_yesterday">Yesterday</string>
@@ -236,7 +236,7 @@
     <string name="h_gps_title">Phone GPS for workouts</string>
     <string name="h_gps_need_location">Needs location permission.</string>
     <string name="h_data_title">Synced data</string>
-    <string name="h_data_body">Everything synced stays on this phone. The band\'s original files are kept so a newer version of the app can read them again.</string>
+    <string name="h_data_body">Everything synced stays on this phone, apart from workouts you send to Strava. The band\'s original files are kept so a newer version of the app can read them again.</string>
     <string name="h_data_reparse">Re-read files</string>
     <string name="h_data_share">Share files</string>
     <string name="notif_workout_gps">Sharing location with your band\'s workout</string>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings → Strava (workout upload through the user's own Strava API app). -->
+<resources>
+    <string name="strava_title">Strava</string>
+
+    <!-- Settings list row -->
+    <string name="strava_status_setup">Send workouts to Strava</string>
+    <string name="strava_status_signed_out">Set up; not connected</string>
+    <string name="strava_status_auto">New workouts upload automatically · %1$s</string>
+    <string name="strava_status_manual">Connected; send workouts from their page</string>
+    <string name="strava_status_busy">Talking to Strava…</string>
+
+    <!-- API app setup -->
+    <string name="strava_setup_title">Your Strava API app</string>
+    <string name="strava_setup_step1">1. On Strava\'s API settings page, create an app. Any name and website will do. For "Authorization Callback Domain", enter %1$s.</string>
+    <string name="strava_open_api_settings">Open Strava API settings</string>
+    <string name="strava_setup_step2">2. Copy its Client ID and Client Secret here.</string>
+    <string name="strava_client_id">Client ID</string>
+    <string name="strava_client_secret">Client Secret</string>
+    <string name="strava_save_app">Save</string>
+    <string name="strava_why_own_app">Why your own app: Strava only lets an app connect its owner until Strava has reviewed it, and an open-source app can\'t hide a shared secret. Your own free API app avoids both. The secret is sealed on this phone and left out of backups.</string>
+
+    <!-- Connect -->
+    <string name="strava_connect_title">Connect your account</string>
+    <string name="strava_connect_body">API app %1$s is saved. Connect opens Strava, where you allow OpenMemeBand to upload your activities.</string>
+    <string name="strava_connect">Connect to Strava</string>
+    <string name="strava_change_app">Change API app</string>
+    <string name="strava_forget_app">Remove API app</string>
+
+    <!-- Connected -->
+    <string name="strava_section_account">Account</string>
+    <string name="strava_connected_as">Connected as %1$s</string>
+    <string name="strava_connected">Connected</string>
+    <plurals name="strava_sent_count">
+        <item quantity="one">%1$d workout on Strava · open Strava</item>
+        <item quantity="other">%1$d workouts on Strava · open Strava</item>
+    </plurals>
+    <string name="strava_auto">Upload new workouts</string>
+    <string name="strava_auto_sub">After each sync, workouts that ended since you connected go to Strava</string>
+    <string name="strava_older_note">Older workouts aren\'t sent automatically. Send one from its page in Workouts.</string>
+    <string name="strava_disconnect">Disconnect</string>
+    <string name="strava_privacy">Only workouts go to Strava, as FIT files: sport, time, distance, calories, heart rate and the route. Nothing else leaves the phone. Strava\'s own privacy settings decide who sees them.</string>
+</resources>

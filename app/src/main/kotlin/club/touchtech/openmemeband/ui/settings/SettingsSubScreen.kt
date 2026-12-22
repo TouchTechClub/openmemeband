@@ -18,6 +18,7 @@ fun SettingsSubScreen(page: SettingsPage) {
         SettingsPage.STRESS -> StressPage()
         SettingsPage.PROFILE -> ProfilePage()
         SettingsPage.HEALTH_CONNECT -> HealthConnectPage()
+        SettingsPage.STRAVA -> StravaPage()
         SettingsPage.SYNCED_DATA -> SyncedDataPage()
         SettingsPage.IMPORT_MI_FITNESS -> ImportMiFitnessPage()
         SettingsPage.INSPECTOR -> InspectorPage()
