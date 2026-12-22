@@ -240,8 +240,7 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 **Fitness state (7-day vs 28-day load).** OpenMemeBand also computes a rolling training state (`FitnessState`) from the same daily load series using the acute:chronic workload ratio (Gabbett 2016):
 
 - **Acute load** = sum of daily load over the last **7** days; **chronic weekly average** = sum of daily load over the last **28** days divided by 4.
-- **States**, from `acute ÷ chronic weekly average`: below **0.80** detraining, **0.80–1.05** maintaining, **1.05–1.30** productive, above **1.30** overreaching. No state is shown before 28 days of load history or when the 28-day total is below 28 load points.
-- **Fallback for bands without load.** On bands that report neither daily summary slot 21 nor workout field 110, OpenMemeBand estimates per-workout load on the phone from workout duration and average heart rate (Banister 1991 TRIMP, or duration in minutes without heart rate) without mixing scales with band-reported load.
+- **States**, from `acute ÷ chronic weekly average`: below **0.80** detraining, **0.80–1.05** maintaining, **1.05–1.30** productive, above **1.30** overreaching. No state is shown before 28 days of load history or when the 28-day total is below 28 load points, and the card stays hidden when no native band load is present.
 
 **Not computed:**
 
@@ -268,7 +267,6 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 - Plews D. J., Laursen P. B., Stanley J., Kilding A. E., Buchheit M. (2013). Training adaptation and heart rate variability in elite endurance athletes: opening the door to effective monitoring. *Sports Medicine* 43(9):773–781.
 - Schäfer A., Vagedes J. (2013). How accurate is pulse rate variability as an estimate of heart rate variability? *International Journal of Cardiology* 166(1):15–29.
 - Banister E. W., Calvert T. W., Savage M. V., Bach T. (1975). A systems model of training for athletic performance. *Australian Journal of Sports Medicine* 7(3):57–61.
-- Banister E. W. (1991). Modeling elite athletic performance. In MacDougall J. D., Wenger H. A., Green H. J. (eds.), *Physiological Testing of the High-Performance Athlete*, 403–424.
 - Morton R. H., Fitz-Clarke J. R., Banister E. W. (1990). Modeling human performance in running. *Journal of Applied Physiology* 69(3):1171–1177.
 - Gabbett T. J. (2016). The training—injury prevention paradox: should athletes be training smarter *and* harder? *British Journal of Sports Medicine* 50(5):273–280.
 - American College of Sports Medicine. *ACSM's Guidelines for Exercise Testing and Prescription* (cardiorespiratory fitness norms from the Cooper Institute).

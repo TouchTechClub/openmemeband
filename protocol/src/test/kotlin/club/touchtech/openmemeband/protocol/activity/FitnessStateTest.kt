@@ -134,26 +134,4 @@ class FitnessStateTest {
         close(1.00, FitnessState.gaugePosition(FitnessState.GAUGE_MAX_RATIO).toDouble(), 1e-5)
         assertEquals(1f, FitnessState.gaugePosition(3.5))
     }
-
-    @Test
-    fun estimateWorkoutLoadScalesMonotonicallyWithHrAndDuration() {
-        assertEquals(0, FitnessState.estimateWorkoutLoad(durationSeconds = 45, avgHr = 150))
-        assertEquals(0, FitnessState.estimateWorkoutLoad(durationSeconds = 0, avgHr = 150))
-
-        // Without heart rate, falls back to duration in minutes.
-        assertEquals(30, FitnessState.estimateWorkoutLoad(durationSeconds = 1800, avgHr = null))
-
-        // Higher average HR over the same duration produces higher TRIMP load.
-        val veryEasy = FitnessState.estimateWorkoutLoad(durationSeconds = 1800, avgHr = 55, restingHr = 60, maxHr = 190)
-        val easy = FitnessState.estimateWorkoutLoad(durationSeconds = 1800, avgHr = 115, restingHr = 60, maxHr = 190)
-        val moderate = FitnessState.estimateWorkoutLoad(durationSeconds = 1800, avgHr = 145, restingHr = 60, maxHr = 190)
-        val hard = FitnessState.estimateWorkoutLoad(durationSeconds = 1800, avgHr = 175, restingHr = 60, maxHr = 190)
-        assertTrue(veryEasy in 1 until easy, "expected 1 <= $veryEasy < $easy")
-        assertTrue(easy < moderate, "expected $easy < $moderate")
-        assertTrue(moderate < hard, "expected $moderate < $hard")
-
-        // Longer duration at the same HR produces higher load.
-        val longer = FitnessState.estimateWorkoutLoad(durationSeconds = 3600, avgHr = 145, restingHr = 60, maxHr = 190)
-        assertTrue(longer > moderate)
-    }
 }

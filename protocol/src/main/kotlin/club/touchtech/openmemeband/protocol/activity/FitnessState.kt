@@ -1,8 +1,5 @@
 package club.touchtech.openmemeband.protocol.activity
 
-import kotlin.math.exp
-import kotlin.math.roundToInt
-
 /**
  * Training state from daily workout load, comparing the last [ACUTE_DAYS] (7) days against the
  * last [CHRONIC_DAYS] (28) days via the acute:chronic workload ratio (Gabbett 2016, Br J Sports
@@ -37,9 +34,6 @@ public object FitnessState {
 
     /** Upper ratio mapped to the far end of the visual gauge. */
     public const val GAUGE_MAX_RATIO: Double = 1.80
-
-    private const val DEFAULT_MAX_HR: Int = 190
-    private const val DEFAULT_RESTING_HR: Int = 60
 
     public enum class State {
         DETRAINING,
@@ -113,31 +107,5 @@ public object FitnessState {
             else -> 0.75 + 0.25 * ((ratio - OVERREACHING_ABOVE) / (GAUGE_MAX_RATIO - OVERREACHING_ABOVE)).coerceAtMost(1.0)
         }
         return pos.toFloat().coerceIn(0f, 1f)
-    }
-
-    /**
-     * Estimates a single workout's load when a band does not report one. Uses Banister's TRIMP
-     * (Banister 1991) when average heart rate is available, or duration in minutes otherwise.
-     * Returns 0 for workouts shorter than one minute.
-     */
-    public fun estimateWorkoutLoad(
-        durationSeconds: Int,
-        avgHr: Int? = null,
-        restingHr: Int? = null,
-        maxHr: Int? = null,
-        female: Boolean = false,
-    ): Int {
-        if (durationSeconds < 60) return 0
-        val minutes = durationSeconds / 60.0
-        val hr = avgHr?.takeIf { it in 40..240 }
-        if (hr != null) {
-            val max = (maxHr?.takeIf { it in 100..230 } ?: DEFAULT_MAX_HR).toDouble()
-            val rest = (restingHr?.takeIf { it in 35..110 && it < max - 30 } ?: DEFAULT_RESTING_HR).toDouble()
-            val hrr = ((hr - rest) / (max - rest)).coerceIn(0.05, 1.0)
-            val a = if (female) 0.86 else 0.64
-            val b = if (female) 1.67 else 1.92
-            return (minutes * hrr * a * exp(b * hrr)).roundToInt().coerceAtLeast(1)
-        }
-        return minutes.roundToInt().coerceAtLeast(1)
     }
 }

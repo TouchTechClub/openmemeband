@@ -181,8 +181,7 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         // first night's predecessor (sleep score regularity).
         val sleeps = store.sleeps(from - 2 * 86_400L, to)
         val nights = sleeps.filter { !it.nap }.groupBy(::endDay)
-        val allWorkouts = store.workouts(limit = 5_000)
-        val perDayWorkouts = allWorkouts
+        val perDayWorkouts = store.workouts(limit = 5_000)
             .filter { it.start in from until to }
             .groupingBy { Instant.ofEpochSecond(it.start).atZone(zone).toLocalDate() }
             .eachCount()
@@ -212,20 +211,13 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         val previous = (1..range.days).mapNotNull { summary(first.minusDays(it.toLong()))?.restingHr }
         val loads = ReadinessCalc.dailyLoads(store, zone)
         val readiness = ReadinessCalc.days(store, days, zone, loads, sleepScores = days.zip(scores).toMap())
-        val profile = hub.state.value.profile
-        val avgRestingHr = trendDays.mapNotNull { it.restingHr }.takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() }
-        val workoutInputs = allWorkouts.map { FitnessStateCalc.WorkoutInput(it.start, it.end, it.durationS, it.avgHr) }
-        val fitnessState = FitnessStateCalc.evaluate(
-            days = days,
-            bandLoads = loads,
-            workouts = workoutInputs,
-            zone = zone,
-            restingHr = avgRestingHr,
-            maxHr = profile?.maxHeartRate,
-            female = profile?.sex == 2,
-        )
         val training = training(days, summaries, to, zone)
-            .copy(hrv = hrv(days, to, zone), fitnessState = fitnessState, fitness = fitness(days, loads), readiness = readinessSnapshot(readiness))
+            .copy(
+                hrv = hrv(days, to, zone),
+                fitnessState = FitnessStateCalc.evaluate(days, loads),
+                fitness = fitness(days, loads),
+                readiness = readinessSnapshot(readiness),
+            )
         return TrendPage(
             trends = Trends(range, end, trendDays),
             workouts = days.map { perDayWorkouts[it] ?: 0 },

@@ -139,7 +139,6 @@
     </plurals>
     <string name="trends_fitness_state_low_baseline">Not enough workout load in the last 28 days to show a training state.</string>
     <string name="trends_fitness_state_note">Compares your last 7 days of workout load against your 28-day weekly average</string>
-    <string name="trends_fitness_state_note_estimated">Estimated from workout heart rate and duration · last 7 days vs 28-day average</string>
     <string name="trends_form_title">Form</string>
     <string name="trends_form_fitness">Fitness %1$d</string>
     <string name="trends_form_fatigue">Fatigue %1$d</string>
