@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,12 +29,14 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.AbsoluteRoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -42,41 +46,45 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.GoalKind
-import club.touchtech.openmemeband.health.BandHrvSummary
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.ResolvedSleepDetails
 import club.touchtech.openmemeband.health.SleepDetails
-import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.SleepDays
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.ui.components.ChartScrub
-import club.touchtech.openmemeband.ui.components.InfoButton
 import club.touchtech.openmemeband.ui.components.NudgeCard
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbTopBar
@@ -195,25 +203,13 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                 val extras = loaded?.extras ?: day.extras.map { SleepNight(it, emptyList(), null) }
                 val details = loaded?.details ?: remember(day.main) { SleepDetails.resolve(day.main, day.main.asleepMin) }
                 SleepPage(rememberLazyListState()) {
-                    item(key = "hero") { SleepHero(mainNight, loaded?.score, extras, goalHours, details) }
-                    item(key = "stages") { StageTimeline(mainNight) }
+                    item(key = "hero") { SleepHero(mainNight, loaded?.score, extras, goalHours) }
+                    item(key = "stages") { NightCard(mainNight, details) }
                     item(key = "stageTiles") { StageTiles(mainNight) }
-                    if (details.hasTimingOrEfficiency) {
-                        item(key = "sleepDetails") { SleepDetailsCard(details) }
-                    }
                     val s = mainNight.session
-                    if (s.avgHr != null || s.avgSpo2 != null) item(key = "vitals") { Vitals(s) }
-                    details.bandHrv?.let { bandHrv ->
-                        item(key = "bandHrv") { BandHrvCard(bandHrv) { infoDialog = MetricInfo.BAND_HRV } }
-                    }
-                    mainNight.hrv?.let { hrv ->
-                        item(key = "hrv") {
-                            HrvStat(
-                                rmssd = hrv,
-                                baseline = loaded?.rmssdBaseline,
-                                position = loaded?.rmssdPosition,
-                                secondary = details.bandHrv != null,
-                            ) { infoDialog = MetricInfo.HRV }
+                    if (hasOvernightVitals(s, details, mainNight.hrv)) {
+                        item(key = "vitals") {
+                            OvernightVitals(s, details, mainNight.hrv, loaded?.rmssdBaseline, loaded?.rmssdPosition) { infoDialog = it }
                         }
                     }
                     if (loaded?.noBeats == true && noBeatsHiddenThrough.let { it == null || s.end > it }) {
@@ -444,52 +440,119 @@ private fun sleepDaySubtitle(s: HealthStore.Sleep, isLatest: Boolean): String {
 
 // ------------------------------------------------------------------ Hero
 
-/** Time asleep (deep + light + REM) as the headline; time in bed, the goal and the score with it. */
+/** Time asleep (deep + light + REM) as the headline over a night scene; the goal and the score with it. */
 @Composable
-private fun SleepHero(n: SleepNight, score: NightScore?, extras: List<SleepNight>, goalHours: Int, details: ResolvedSleepDetails) {
+private fun SleepHero(n: SleepNight, score: NightScore?, extras: List<SleepNight>, goalHours: Int) {
     val c = Omb.colors
     val on = c.onPrimaryContainer
     val s = n.session
     val asleep = s.asleepMin
     val extrasMin = extras.sumOf { it.session.asleepMin }
-    Row(
-        Modifier.fillMaxWidth().clip(OmbShapes.hero).background(c.primaryContainer).padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.sleep_asleep), style = Omb.text.chip, color = on)
-            Text(hm(asleep), style = Omb.text.figureHero.copy(lineHeight = 50.sp, letterSpacing = (-2.4).sp), color = on)
-            Text(
-                if (details.hasDedicatedBedWindow) {
-                    stringResource(R.string.sleep_window, clock(s.start), clock(s.end))
-                } else {
-                    stringResource(R.string.sleep_in_bed, clock(s.start), clock(s.end), hm(((s.end - s.start) / 60).toInt()))
-                },
-                style = Omb.text.button.copy(fontWeight = FontWeight.Bold),
-                color = on,
-            )
-            if (!s.nap) {
-                val goal = goalHours * 60
+    Box(Modifier.fillMaxWidth().clip(OmbShapes.hero).background(c.primaryContainer)) {
+        NightScene(Modifier.matchParentSize())
+        Row(
+            // The room at the bottom keeps the text clear of the hills.
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 30.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(painterResource(R.drawable.ic_bedtime), null, Modifier.size(17.dp), tint = on)
+                    Text(stringResource(R.string.sleep_time_asleep), style = Omb.text.chip, color = on)
+                }
+                Text(hm(asleep), style = Omb.text.figureHero.copy(lineHeight = 50.sp, letterSpacing = (-2.4).sp), color = on)
                 Text(
-                    when {
-                        asleep < goal -> stringResource(R.string.sleep_short_of_goal, span(goal - asleep), goalHours)
-                        asleep > goal -> stringResource(R.string.sleep_over_goal, span(asleep - goal), goalHours)
-                        else -> stringResource(R.string.sleep_met_goal, goalHours)
-                    },
-                    style = Omb.text.rowSub,
+                    stringResource(R.string.sleep_window, clock(s.start), clock(s.end)),
+                    style = Omb.text.button.copy(fontWeight = FontWeight.Bold),
                     color = on,
                 )
+                if (!s.nap) {
+                    val goal = goalHours * 60
+                    Text(
+                        when {
+                            asleep < goal -> stringResource(R.string.sleep_short_of_goal, span(goal - asleep), goalHours)
+                            asleep > goal -> stringResource(R.string.sleep_over_goal, span(asleep - goal), goalHours)
+                            else -> stringResource(R.string.sleep_met_goal, goalHours)
+                        },
+                        style = Omb.text.rowSub,
+                        color = on,
+                    )
+                }
+                if (extrasMin > 0) {
+                    Text(
+                        stringResource(R.string.sleep_total_with_naps, hm(asleep + extrasMin)),
+                        style = Omb.text.meta,
+                        color = on.copy(alpha = 0.85f),
+                    )
+                }
             }
-            if (extrasMin > 0) {
-                Text(
-                    stringResource(R.string.sleep_total_with_naps, hm(asleep + extrasMin)),
-                    style = Omb.text.meta,
-                    color = on.copy(alpha = 0.85f),
-                )
-            }
+            if (score != null) ScoreCookie(score)
         }
-        if (score != null) ScoreCookie(score)
+    }
+}
+
+private const val SCENE_WIDTH = 354f
+private const val SCENE_HEIGHT = 174f
+private const val FAR_HILL = "M0 150Q62 167 124 157T207 139Q250 130 286 138T354 119V174H0Z"
+private const val NEAR_HILL = "M0 160Q45 154 107 164T235 157T354 138V174H0Z"
+private const val PINE = "M0 0L-5 14L-2 13L-8 23L-4 22L-10 32H10L4 22L8 23L2 13L5 14Z"
+private const val SPARK = "M0 -6Q0.8 -0.9 5 0Q0.8 0.8 0 6Q-0.8 0.8 -5 0Q-1 -1 0 -6Z"
+
+/** A shape or dot in the night scene: where it sits in scene units, and its scale (or radius). */
+private class SceneItem(val x: Float, val y: Float, val scale: Float)
+
+private val SPARKS = listOf(SceneItem(207f, 40f, 1f), SceneItem(323f, 22f, 0.78f), SceneItem(200f, 107f, 0.7f))
+private val DOTS = listOf(
+    SceneItem(173f, 22f, 1.4f),
+    SceneItem(232f, 21f, 1.5f),
+    SceneItem(342f, 51f, 1.3f),
+    SceneItem(220f, 79f, 1.4f),
+    SceneItem(272f, 13f, 1.2f),
+)
+private val PINES = listOf(
+    SceneItem(220f, 134f, 0.75f),
+    SceneItem(230f, 137f, 0.61f),
+    SceneItem(344f, 110f, 1.08f),
+    SceneItem(329f, 123f, 0.68f),
+    SceneItem(316f, 136f, 0.39f),
+)
+
+/**
+ * Stars, hills and pines behind the hero. Only the hills stretch with the card's width: heights are
+ * in dp, with the hills on the bottom edge and the stars hung from the top, so a taller card
+ * (larger text, a naps line) just gets more sky.
+ */
+@Composable
+private fun NightScene(modifier: Modifier) {
+    val c = Omb.colors
+    val far = if (c.isDark) c.onPrimary else c.inversePrimary
+    val near = (if (c.isDark) c.surface else c.primary).copy(alpha = 0.67f).compositeOver(far)
+    val star = (if (c.isDark) c.onPrimaryContainer else c.primary).copy(alpha = 0.9f)
+    val (farHill, nearHill, pine, spark) = remember {
+        listOf(FAR_HILL, NEAR_HILL, PINE, SPARK).map { PathParser().parsePathString(it).toPath() }
+    }
+    Canvas(modifier) {
+        val unit = 1.dp.toPx()
+        val stretch = size.width / SCENE_WIDTH
+        val ground = size.height - SCENE_HEIGHT * unit
+        fun draw(path: Path, item: SceneItem, top: Float, color: Color) = withTransform({
+            translate(item.x * stretch, top + item.y * unit)
+            scale(item.scale * unit, item.scale * unit, Offset.Zero)
+        }) { drawPath(path, color) }
+        // The low side of the hills belongs under the text, which starts on the right in RTL.
+        scale(if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, 1f) {
+            SPARKS.forEach { draw(spark, it, 0f, star) }
+            DOTS.forEach { drawCircle(star, it.scale * unit, Offset(it.x * stretch, it.y * unit)) }
+            withTransform({
+                translate(0f, ground)
+                scale(stretch, unit, Offset.Zero)
+            }) {
+                drawPath(farHill, far)
+                drawPath(nearHill, near)
+            }
+            PINES.forEach { draw(pine, it, ground, near) }
+        }
     }
 }
 
@@ -540,8 +603,108 @@ private fun lane(stage: SleepStage): Int = when (stage) {
     SleepStage.DEEP -> 3
 }
 
+/**
+ * The night on one time line, from getting into bed to getting out when the band knows those times
+ * and from falling asleep to waking up when it doesn't, with the time it took to fall asleep
+ * flagged on it and sleep efficiency underneath.
+ */
 @Composable
-private fun StageTimeline(n: SleepNight) {
+private fun NightCard(n: SleepNight, details: ResolvedSleepDetails) {
+    val c = Omb.colors
+    val s = n.session
+    // A bed time inside the sleep itself can't frame it, so the sleep's own end is used there.
+    val bed = details.bedTime?.takeIf { it <= s.start }
+    val out = details.outOfBedTime?.takeIf { it >= s.end }
+    val hasChart = n.stages.isNotEmpty() && s.end > s.start
+    Column(Modifier.fillMaxWidth().chartCard(OmbShapes.tile).clip(OmbShapes.tile).background(c.surfaceContainer).padding(18.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                stringResource(
+                    when {
+                        s.nap -> R.string.sleep_nap
+                        details.hasDedicatedBedWindow -> R.string.sleep_your_night_in_bed
+                        else -> R.string.sleep_your_night
+                    },
+                ),
+                style = Omb.text.tileLabel,
+                color = c.text,
+                modifier = Modifier.weight(1f).alignByBaseline(),
+            )
+            val total = when {
+                details.inBedSec != null -> R.string.sleep_total_in_bed to hm(SleepDetails.inBedMinutes(details.inBedSec))
+                !details.hasDedicatedBedWindow && s.end > s.start -> R.string.sleep_total to hm(((s.end - s.start) / 60).toInt())
+                else -> null
+            }
+            total?.let { (text, time) ->
+                Text(
+                    emphasised(
+                        stringResource(text, time),
+                        time,
+                        Omb.text.figureM.toSpanStyle().copy(fontSize = 22.sp, color = c.text),
+                    ),
+                    style = Omb.text.meta,
+                    color = c.textSecondary,
+                    modifier = Modifier.alignByBaseline(),
+                )
+            }
+        }
+        if (hasChart) {
+            StageChart(n, bed ?: s.start, out ?: s.end, details.fallAsleepSec, Modifier.padding(top = 12.dp))
+        } else {
+            Text(
+                stringResource(R.string.sleep_no_stages),
+                style = Omb.text.rowSub,
+                color = c.textSecondary,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+        }
+        if (hasChart || bed != null || out != null) {
+            TimeAxis(
+                start = bed ?: s.start,
+                end = out ?: s.end,
+                startLabel = stringResource(if (bed != null) R.string.sleep_got_in_bed else R.string.sleep_fell_asleep),
+                endLabel = stringResource(if (out != null) R.string.sleep_got_out_of_bed else R.string.sleep_woke_up),
+                modifier = Modifier.fillMaxWidth().padding(start = if (hasChart) 44.dp else 0.dp, top = 8.dp),
+            )
+        }
+        NightFootnotes(
+            listOfNotNull(
+                details.efficiencyPct?.let { R.string.sleep_efficiency_line to stringResource(R.string.trends_percent, it) },
+                SleepDetails.notAsleepMinutes(details.inBedSec, s.asleepMin)?.let { R.string.sleep_not_asleep to hm(it) },
+                // Flagged on the chart when there is one.
+                details.fallAsleepSec?.takeIf { !hasChart }?.let { R.string.sleep_to_fall_asleep to formatFallAsleep(it) },
+            ),
+        )
+    }
+}
+
+/** The small line under the night: "92% sleep efficiency" and "39m not asleep" at either end. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NightFootnotes(notes: List<Pair<Int, String>>) {
+    if (notes.isEmpty()) return
+    val c = Omb.colors
+    FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        notes.forEach { (text, figure) ->
+            Text(
+                emphasised(stringResource(text, figure), figure, SpanStyle(color = c.text, fontWeight = FontWeight.ExtraBold)),
+                style = Omb.text.rowSub,
+                color = c.textSecondary,
+            )
+        }
+    }
+}
+
+/** [full] with the [part] that was put into it in its own [style], wherever a language places it. */
+private fun emphasised(full: String, part: String, style: SpanStyle): AnnotatedString = buildAnnotatedString {
+    append(full)
+    val at = full.indexOf(part)
+    if (at >= 0) addStyle(style, at, at + part.length)
+}
+
+/** The stages in their lanes between [from] and [to], the time awake in bed at either end marked. */
+@Composable
+private fun StageChart(n: SleepNight, from: Long, to: Long, fallAsleepSec: Int?, modifier: Modifier) {
     val c = Omb.colors
     val looks = sleepStageLooks().associateBy { it.stage }
     fun colorOf(stage: SleepStage) = when (stage) {
@@ -550,29 +713,52 @@ private fun StageTimeline(n: SleepNight) {
         else -> looks.getValue(stage).color
     }
     val s = n.session
-    Column(
-        Modifier.fillMaxWidth().chartCard(OmbShapes.tile).clip(OmbShapes.tile).background(c.surfaceContainer).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(stringResource(R.string.sleep_stages_title), style = Omb.text.tileLabel, color = c.text)
-        if (n.stages.isEmpty() || s.end <= s.start) {
-            Text(stringResource(R.string.sleep_no_stages), style = Omb.text.rowSub, color = c.textSecondary)
-            return@Column
-        }
-        val laneLabels = listOf(R.string.sleep_awake, R.string.sleep_rem, R.string.sleep_light, R.string.sleep_deep).map { stringResource(it) }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Column(Modifier.width(40.dp)) {
-                laneLabels.forEach {
-                    Box(Modifier.height(26.dp), contentAlignment = Alignment.CenterStart) {
-                        Text(it, style = Omb.text.meta, color = c.textSecondary, maxLines = 1, softWrap = false)
-                    }
+    val laneLabels = listOf(R.string.sleep_awake, R.string.sleep_rem, R.string.sleep_light, R.string.sleep_deep).map { stringResource(it) }
+    Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.width(40.dp)) {
+            laneLabels.forEach {
+                Box(Modifier.height(26.dp), contentAlignment = Alignment.CenterStart) {
+                    Text(it, style = Omb.text.meta, color = c.textSecondary, maxLines = 1, softWrap = false)
                 }
             }
-            val grid = c.textSecondary.copy(alpha = 0.15f)
-            val span = (s.end - s.start).toFloat()
+        }
+        val grid = c.textSecondary.copy(alpha = 0.15f)
+        val awakeInBed = c.sunContainer
+        val span = (to - from).toFloat()
 
-            // Where a stage sits across the night, 0..1.
-            fun at(time: Long) = ((time - s.start) / span).coerceIn(0f, 1f)
+        // Where a time sits across the chart, 0..1.
+        fun at(time: Long) = ((time - from) / span).coerceIn(0f, 1f)
+        // The picked stage's bubble takes the flag's place while it is up.
+        var picking by remember { mutableStateOf(false) }
+        Box(Modifier.weight(1f)) {
+            Canvas(Modifier.matchParentSize()) {
+                val least = 4.dp.toPx()
+                val corner = CornerRadius(4.dp.toPx())
+                if (fallAsleepSec != null) {
+                    val top = 13.dp.toPx()
+                    drawRoundRect(awakeInBed, Offset(0f, top), Size(maxOf(size.width * at(s.start), least), size.height - top), corner)
+                }
+                if (to > s.end) {
+                    val w = maxOf(size.width * (1f - at(s.end)), least)
+                    val h = 104.dp.toPx()
+                    drawRoundRect(awakeInBed, Offset(size.width - w, size.height - h), Size(w, h), corner)
+                }
+            }
+            if (fallAsleepSec != null) {
+                val time = formatFallAsleep(fallAsleepSec)
+                Text(
+                    emphasised(stringResource(R.string.sleep_to_fall_asleep, time), time, Omb.text.figureS.toSpanStyle().copy(fontSize = 15.sp)),
+                    style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold),
+                    color = c.onSunContainer,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .align(AbsoluteAlignment.TopLeft)
+                        .alpha(if (picking) 0f else 1f)
+                        .clip(AbsoluteRoundedCornerShape(topLeft = 13.dp, topRight = 13.dp, bottomRight = 13.dp, bottomLeft = 0.dp))
+                        .background(awakeInBed)
+                        .padding(start = 10.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                )
+            }
             ChartScrub(
                 slots = n.stages.size,
                 tip = { i ->
@@ -592,16 +778,17 @@ private fun StageTimeline(n: SleepNight) {
                         )
                     }
                 },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.padding(top = if (fallAsleepSec != null) 34.dp else 0.dp),
                 center = { i -> n.stages.getOrNull(i)?.let { (at(it.start) + at(it.end)) / 2 } ?: 0f },
                 // The stage under the finger; between two, the nearer one.
                 slotAt = { f ->
-                    val time = s.start + (f * span).toLong()
+                    val time = from + (f * span).toLong()
                     n.stages.indexOfFirst { time >= it.start && time < it.end }.takeIf { it >= 0 }
                         ?: n.stages.indices.minByOrNull { minOf(abs(n.stages[it].start - time), abs(n.stages[it].end - time)) }
                         ?: 0
                 },
             ) { picked ->
+                SideEffect { picking = picked != null }
                 Canvas(Modifier.fillMaxWidth().height(104.dp)) {
                     val unit = size.height / 104f
                     for (i in 0 until 4) drawRect(grid, Offset(0f, (12 + 26 * i) * unit), Size(size.width, unit))
@@ -615,50 +802,60 @@ private fun StageTimeline(n: SleepNight) {
                 }
             }
         }
-        TimeAxis(s.start, s.end, Modifier.fillMaxWidth().padding(start = 44.dp))
     }
 }
 
-/** Start and end, and whole hours between (every 2 h on long nights), at their true positions. */
+/** Start and end with what they are, and whole hours between (every 2 h on long nights) where they fit. */
 @Composable
-private fun TimeAxis(start: Long, end: Long, modifier: Modifier) {
+private fun TimeAxis(start: Long, end: Long, startLabel: String, endLabel: String, modifier: Modifier) {
     val ticks = remember(start, end) {
-        val out = mutableListOf(start)
-        val hours = (end - start) / 3600f
-        if (hours >= 1.5f) {
-            val step = if (hours >= 4f) 2 else 1
-            var t = zoned(start).truncatedTo(ChronoUnit.HOURS).plusHours(1)
-            while (t.toEpochSecond() < end) {
-                val sec = t.toEpochSecond()
-                if (t.hour % step == 0 && sec - start >= 40 * 60 && end - sec >= 40 * 60) out += sec
-                t = t.plusHours(1)
+        buildList {
+            val hours = (end - start) / 3600f
+            if (hours >= 1.5f) {
+                val step = if (hours >= 4f) 2 else 1
+                var t = zoned(start).truncatedTo(ChronoUnit.HOURS).plusHours(1)
+                while (t.toEpochSecond() < end) {
+                    if (t.hour % step == 0) add(t.toEpochSecond())
+                    t = t.plusHours(1)
+                }
             }
         }
-        out += end
-        out
     }
-    val color = Omb.colors.textSecondary
+    val c = Omb.colors
     Layout(
         modifier = modifier,
-        content = { ticks.forEach { Text(clock(it), style = Omb.text.meta, color = color, maxLines = 1, softWrap = false) } },
+        content = {
+            listOf(Triple(start, startLabel, Alignment.Start), Triple(end, endLabel, Alignment.End)).forEach { (time, label, side) ->
+                Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = side) {
+                    Text(clock(time), style = Omb.text.figureS, color = c.text, maxLines = 1, softWrap = false)
+                    Text(label, style = Omb.text.meta, color = c.textSecondary, maxLines = 1, softWrap = false)
+                }
+            }
+            ticks.forEach { Text(clock(it), style = Omb.text.meta, color = c.textSecondary, maxLines = 1, softWrap = false) }
+        },
     ) { measurables, constraints ->
         val width = constraints.maxWidth
         val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-        val height = placeables.maxOfOrNull { it.height } ?: 0
+        val (first, last) = placeables
         val gap = 8.dp.roundToPx()
-        // Start and end always show; middle ticks only where they don't collide.
-        val xs = ticks.indices.map { i ->
-            val f = (ticks[i] - start).toFloat() / (end - start).coerceAtLeast(1)
-            (f * width - placeables[i].width / 2f).toInt().coerceIn(0, (width - placeables[i].width).coerceAtLeast(0))
+        val endX = (width - last.width).coerceAtLeast(0)
+        // With very large text the end drops below the start instead of running into it.
+        val stacked = first.width + gap > endX
+        val shown = mutableListOf<Pair<Int, Int>>()
+        var edge = first.width
+        ticks.forEachIndexed { i, tick ->
+            val w = placeables[i + 2].width
+            val x = ((tick - start).toFloat() / (end - start) * width - w / 2f).toInt()
+            if (x >= edge + gap && x + w + gap <= endX) {
+                shown += i + 2 to x
+                edge = x + w
+            }
         }
-        val endLeft = xs.last()
-        val shownIdx = mutableListOf(0)
-        for (i in 1 until ticks.lastIndex) {
-            val prev = shownIdx.last()
-            if (xs[i] >= xs[prev] + placeables[prev].width + gap && xs[i] + placeables[i].width + gap <= endLeft) shownIdx += i
+        layout(width, if (stacked) first.height + last.height else maxOf(first.height, last.height)) {
+            first.place(0, 0)
+            last.place(endX, if (stacked) first.height else 0)
+            if (!stacked) shown.forEach { (i, x) -> placeables[i].place(x, 3.dp.roundToPx()) }
         }
-        if (ticks.size > 1) shownIdx += ticks.lastIndex
-        layout(width, height) { shownIdx.forEach { placeables[it].place(xs[it], 0) } }
     }
 }
 
@@ -720,307 +917,10 @@ private fun StageTile(look: StageLook, minutes: Int, pct: Int, fill: Float, shap
     }
 }
 
-// ------------------------------------------------------------------ Sleep details
-
+/** "14m", or "< 1m" for anything under a minute. */
 @Composable
 internal fun formatFallAsleep(seconds: Int): String = when {
     seconds <= 0 -> hm(0)
     seconds < 60 -> stringResource(R.string.sleep_less_than_min)
     else -> hm(Math.round(seconds / 60f))
-}
-
-/** Sleep efficiency, time to fall asleep, time in bed and in/out-of-bed times from all-day sleep v5+. */
-@Composable
-private fun SleepDetailsCard(details: ResolvedSleepDetails) {
-    val c = Omb.colors
-    val hasBedTimes = details.bedTime != null || details.outOfBedTime != null
-    val topStats = listOfNotNull(
-        details.efficiencyPct?.let {
-            Triple(R.drawable.ic_check_circle, stringResource(R.string.sleep_efficiency), stringResource(R.string.trends_percent, it))
-        },
-        details.fallAsleepSec?.let {
-            Triple(R.drawable.ic_schedule, stringResource(R.string.sleep_fall_asleep), formatFallAsleep(it))
-        },
-        if (!hasBedTimes) {
-            details.inBedSec?.let {
-                Triple(R.drawable.ic_bedtime, stringResource(R.string.sleep_time_in_bed), hm(SleepDetails.inBedMinutes(it)))
-            }
-        } else {
-            null
-        },
-    )
-    Column(
-        Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.surfaceContainer).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(stringResource(R.string.sleep_details_title), style = Omb.text.tileLabel, color = c.text)
-        topStats.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEachIndexed { idx, (icon, label, value) ->
-                    SleepDetailTile(icon, label, value, end = idx == 1, modifier = Modifier.weight(1f).fillMaxHeight())
-                }
-            }
-        }
-        if (hasBedTimes) {
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface).padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                details.inBedSec?.let { inBed ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Icon(painterResource(R.drawable.ic_bedtime), null, Modifier.size(16.dp), tint = c.primary)
-                            Text(stringResource(R.string.sleep_time_in_bed), style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.textSecondary)
-                        }
-                        Text(
-                            hm(SleepDetails.inBedMinutes(inBed)),
-                            style = Omb.text.figureM.copy(fontSize = 20.sp, lineHeight = 22.sp, letterSpacing = (-0.4).sp),
-                            color = c.text,
-                        )
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    details.bedTime?.let { bed ->
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(stringResource(R.string.sleep_got_in_bed), style = Omb.text.meta, color = c.textSecondary)
-                            Text(clock(bed), style = Omb.text.figureS, color = c.text)
-                        }
-                    }
-                    details.outOfBedTime?.let { out ->
-                        Column(
-                            horizontalAlignment = if (details.bedTime != null) Alignment.End else Alignment.Start,
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Text(
-                                stringResource(R.string.sleep_got_out_of_bed),
-                                style = Omb.text.meta,
-                                color = c.textSecondary,
-                                textAlign = if (details.bedTime != null) TextAlign.End else TextAlign.Start,
-                            )
-                            Text(clock(out), style = Omb.text.figureS, color = c.text)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SleepDetailTile(icon: Int, label: String, value: String, end: Boolean, modifier: Modifier) {
-    val c = Omb.colors
-    Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(c.surface).padding(14.dp),
-        horizontalAlignment = if (end) Alignment.End else Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (!end) Icon(painterResource(icon), null, Modifier.size(16.dp), tint = c.primary)
-            Text(
-                label,
-                style = Omb.text.meta,
-                color = c.textSecondary,
-                maxLines = 2,
-                textAlign = if (end) TextAlign.End else TextAlign.Start,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            if (end) Icon(painterResource(icon), null, Modifier.size(16.dp), tint = c.primary)
-        }
-        Text(value, style = Omb.text.figureM.copy(fontSize = 22.sp, lineHeight = 24.sp, letterSpacing = (-0.4).sp), color = c.text, maxLines = 1)
-    }
-}
-
-// ------------------------------------------------------------------ Vitals
-
-@Composable
-private fun Vitals(s: HealthStore.Sleep) {
-    val c = Omb.colors
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        VitalTile(
-            icon = R.drawable.ic_favorite,
-            value = s.avgHr?.let { stringResource(R.string.sleep_bpm, it) } ?: stringResource(R.string.trends_none),
-            label = stringResource(R.string.sleep_avg_hr),
-            container = c.roseContainer,
-            content = c.onRoseContainer,
-            end = false,
-            modifier = Modifier.weight(1f),
-        )
-        VitalTile(
-            icon = R.drawable.ic_water_drop,
-            value = s.avgSpo2?.let { stringResource(R.string.trends_percent, it) } ?: stringResource(R.string.trends_none),
-            label = stringResource(R.string.sleep_avg_spo2),
-            container = c.mintContainer,
-            content = c.onMintContainer,
-            end = true,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-/** The band's own nightly HRV summary and personal baseline (newer bands sending all-day sleep v6). */
-@Composable
-private fun BandHrvCard(hrv: BandHrvSummary, onInfo: () -> Unit) {
-    val c = Omb.colors
-    val on = c.onPrimaryContainer
-    val title = stringResource(R.string.sleep_band_hrv)
-    Column(
-        Modifier.fillMaxWidth().clip(OmbShapes.group).background(c.primaryContainer).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(painterResource(R.drawable.ic_monitor_heart), null, Modifier.padding(top = 2.dp).size(22.dp), tint = on)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val headline = when {
-                    hrv.value != null -> stringResource(R.string.sleep_hrv_value, hrv.value)
-                    hrv.baselineMin != null && hrv.baselineMax != null ->
-                        stringResource(R.string.sleep_band_hrv_baseline_only, hrv.baselineMin, hrv.baselineMax)
-                    else -> stringResource(R.string.trends_none)
-                }
-                Text(headline, style = Omb.text.figureM.copy(fontSize = 22.sp, lineHeight = 24.sp, letterSpacing = 0.sp), color = on)
-                Text(title, style = Omb.text.meta, color = on)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                hrv.position?.let { HrvPositionChip(it, onPrimaryCard = true) }
-                InfoButton(stringResource(R.string.info_about, title), on, onInfo)
-            }
-        }
-        if (hrv.value != null && hrv.baselineMin != null && hrv.baselineMax != null && hrv.position != null) {
-            BaselineRangeBar(hrv.value, hrv.baselineMin, hrv.baselineMax, hrv.position, onPrimaryCard = true)
-        }
-        val metaLines = buildList {
-            if (hrv.baselineMin != null && hrv.baselineMax != null) {
-                add(stringResource(R.string.sleep_band_hrv_baseline, hrv.baselineMin, hrv.baselineMax))
-            }
-            if (hrv.min != null && hrv.max != null) {
-                add(stringResource(R.string.sleep_band_hrv_range, hrv.min, hrv.max))
-            }
-        }
-        if (metaLines.isNotEmpty()) {
-            Text(metaLines.joinToString(" · "), style = Omb.text.meta, color = on.copy(alpha = 0.85f))
-        }
-    }
-}
-
-/** The night's overnight HRV (RMSSD), worked out from the band's beat-to-beat intervals. */
-@Composable
-private fun HrvStat(
-    rmssd: Double,
-    baseline: NightlyHrv.Baseline?,
-    position: NightlyHrv.Position?,
-    secondary: Boolean,
-    onInfo: () -> Unit,
-) {
-    val c = Omb.colors
-    val container = if (secondary) c.surfaceContainer else c.primaryContainer
-    val content = if (secondary) c.text else c.onPrimaryContainer
-    val metaColor = if (secondary) c.textSecondary else c.onPrimaryContainer.copy(alpha = 0.85f)
-    val label = stringResource(if (secondary) R.string.sleep_hrv_rmssd else R.string.sleep_hrv)
-    val rounded = Math.round(rmssd).toInt()
-    Column(
-        Modifier.fillMaxWidth().clip(OmbShapes.group).background(container).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(painterResource(R.drawable.ic_monitor_heart), null, Modifier.size(22.dp), tint = if (secondary) c.primary else content)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.sleep_hrv_value, rounded),
-                    style = Omb.text.figureM.copy(fontSize = 22.sp, lineHeight = 24.sp, letterSpacing = 0.sp),
-                    color = content,
-                )
-                Text(label, style = Omb.text.meta, color = metaColor)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                position?.let { HrvPositionChip(it, onPrimaryCard = !secondary) }
-                InfoButton(stringResource(R.string.info_about, label), if (secondary) c.textSecondary else content, onInfo)
-            }
-        }
-        if (baseline != null && position != null) {
-            val lo = Math.round(baseline.low).toInt()
-            val hi = Math.round(baseline.high).toInt()
-            BaselineRangeBar(rounded, lo, hi, position, onPrimaryCard = !secondary)
-            Text(stringResource(R.string.trends_hrv_range, lo, hi), style = Omb.text.meta, color = metaColor)
-        }
-    }
-}
-
-@Composable
-private fun HrvPositionChip(position: NightlyHrv.Position, onPrimaryCard: Boolean) {
-    val c = Omb.colors
-    val (label, container, content) = when (position) {
-        NightlyHrv.Position.WITHIN -> Triple(
-            R.string.trends_hrv_within,
-            if (onPrimaryCard) {
-                if (c.isDark) c.surface.copy(alpha = 0.45f) else c.surface
-            } else {
-                c.primaryContainer
-            },
-            c.onPrimaryContainer,
-        )
-        NightlyHrv.Position.BELOW -> Triple(R.string.trends_hrv_below, c.sunContainer, c.onSunContainer)
-        NightlyHrv.Position.ABOVE -> Triple(R.string.trends_hrv_above, c.mintContainer, c.onMintContainer)
-    }
-    Box(Modifier.height(28.dp).clip(CircleShape).background(container).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-        Text(stringResource(label), style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold), color = content, maxLines = 1)
-    }
-}
-
-/** Shows tonight's HRV dot positioned against the highlighted personal baseline range. */
-@Composable
-private fun BaselineRangeBar(
-    value: Int,
-    baselineMin: Int,
-    baselineMax: Int,
-    position: NightlyHrv.Position,
-    onPrimaryCard: Boolean,
-) {
-    val bar = remember(value, baselineMin, baselineMax) { SleepDetails.baselineBarPositions(value, baselineMin, baselineMax) } ?: return
-    val c = Omb.colors
-    val track = if (onPrimaryCard) c.onPrimaryContainer.copy(alpha = 0.16f) else c.textSecondary.copy(alpha = 0.16f)
-    val band = c.primary.copy(alpha = if (onPrimaryCard && c.isDark) 0.55f else 0.40f)
-    val marker = when (position) {
-        NightlyHrv.Position.WITHIN -> c.primary
-        NightlyHrv.Position.BELOW -> c.onSunContainer
-        NightlyHrv.Position.ABOVE -> c.onMintContainer
-    }
-    val halo = if (onPrimaryCard) c.primaryContainer else c.surfaceContainer
-    val description = stringResource(R.string.sleep_band_hrv_bar_desc, value, baselineMin, baselineMax)
-    Canvas(Modifier.fillMaxWidth().height(18.dp).semantics { contentDescription = description }) {
-        val trackH = 8.dp.toPx()
-        val trackTop = (size.height - trackH) / 2f
-        val radius = CornerRadius(trackH / 2f)
-        drawRoundRect(track, Offset(0f, trackTop), Size(size.width, trackH), radius)
-        val rawLeft = size.width * bar.bandStart
-        val minBandW = 8.dp.toPx()
-        val bandW = maxOf(size.width * (bar.bandEnd - bar.bandStart), minBandW).coerceAtMost(size.width)
-        val bandLeft = rawLeft.coerceIn(0f, (size.width - bandW).coerceAtLeast(0f))
-        drawRoundRect(band, Offset(bandLeft, trackTop), Size(bandW, trackH), radius)
-        val outerR = 7.dp.toPx()
-        val innerR = 5.dp.toPx()
-        val cx = (size.width * bar.marker).coerceIn(outerR, (size.width - outerR).coerceAtLeast(outerR))
-        val cy = size.height / 2f
-        drawCircle(halo, radius = outerR, center = Offset(cx, cy))
-        drawCircle(marker, radius = innerR, center = Offset(cx, cy))
-    }
-}
-
-@Composable
-private fun VitalTile(icon: Int, value: String, label: String, container: Color, content: Color, end: Boolean, modifier: Modifier) {
-    Row(
-        modifier.fillMaxHeight().clip(OmbShapes.group).background(container).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp, if (end) Alignment.End else Alignment.Start),
-    ) {
-        val iconView = @Composable { Icon(painterResource(icon), null, Modifier.size(22.dp), tint = content) }
-        if (!end) iconView()
-        Column(horizontalAlignment = if (end) Alignment.End else Alignment.Start) {
-            Text(value, style = Omb.text.figureM.copy(fontSize = 22.sp, lineHeight = 24.sp, letterSpacing = 0.sp), color = content)
-            Text(label, style = Omb.text.meta, color = content)
-        }
-        if (end) iconView()
-    }
 }

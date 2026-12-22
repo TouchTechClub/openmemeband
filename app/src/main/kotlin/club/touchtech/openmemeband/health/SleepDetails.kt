@@ -21,8 +21,10 @@ data class BandHrvSummary(
     val isEmpty: Boolean get() = value == null && !hasBaseline
 }
 
-/** Normalized 0..1 positions for drawing a value against a personal baseline range bar. */
-data class BaselineBar(val bandStart: Float, val bandEnd: Float, val marker: Float)
+/** Where a night's HRV, the usual range and the night's low to high sit on one scale, each 0..1. */
+data class HrvScale(val marker: Float?, val baseline: Span?, val range: Span?) {
+    data class Span(val start: Float, val end: Float)
+}
 
 /** Validated sleep timing/efficiency details and band HRV for one stored sleep session. */
 data class ResolvedSleepDetails(
@@ -33,9 +35,6 @@ data class ResolvedSleepDetails(
     val outOfBedTime: Long? = null,
     val bandHrv: BandHrvSummary? = null,
 ) {
-    val hasTimingOrEfficiency: Boolean
-        get() = efficiencyPct != null || fallAsleepSec != null || inBedSec != null || bedTime != null || outOfBedTime != null
-
     /** True when the band provided separate time-in-bed or in/out-of-bed times distinct from sleep start/end. */
     val hasDedicatedBedWindow: Boolean
         get() = inBedSec != null || bedTime != null || outOfBedTime != null
@@ -145,20 +144,32 @@ object SleepDetails {
     /** Rounds a positive time-in-bed duration in seconds to whole minutes (at least 1 minute). */
     fun inBedMinutes(seconds: Int): Int = (seconds / 60.0).roundToInt().coerceAtLeast(1)
 
+    /** Minutes in bed but not asleep; null when the time in bed is unknown or no longer than the sleep. */
+    fun notAsleepMinutes(inBedSec: Int?, asleepMin: Int): Int? =
+        inBedSec?.let { inBedMinutes(it) - asleepMin }?.takeIf { it > 0 && asleepMin > 0 }
+
     /**
-     * Normalized 0..1 positions for a personal baseline bar, with padding so both the baseline band
-     * and out-of-range markers sit clearly inside the track. Null when bounds are invalid.
+     * Places [value], the usual range [baseline] and the night's low to high [range] on one scale.
+     *
+     * With a [range] the scale runs exactly as far as the figures do. Without one it gets room at
+     * both ends, so the usual range and a value outside it still read as part of something larger.
+     * Null when there is nothing to compare the value with.
      */
-    fun baselineBarPositions(value: Int, baselineMin: Int, baselineMax: Int): BaselineBar? {
-        if (baselineMin <= 0 || baselineMax < baselineMin || value <= 0) return null
-        val span = (baselineMax - baselineMin).coerceAtLeast(10)
-        val pad = maxOf(span * 0.6f, 8f)
-        val lo = minOf(baselineMin.toFloat(), value.toFloat()) - pad
-        val hi = maxOf(baselineMax.toFloat(), value.toFloat()) + pad
-        val range = (hi - lo).coerceAtLeast(1f)
-        val start = ((baselineMin - lo) / range).coerceIn(0f, 1f)
-        val end = ((baselineMax - lo) / range).coerceIn(start, 1f)
-        val marker = ((value - lo) / range).coerceIn(0f, 1f)
-        return BaselineBar(start, end, marker)
+    fun hrvScale(value: Int?, baseline: IntRange?, range: IntRange?): HrvScale? {
+        val base = baseline?.takeIf { it.first > 0 && !it.isEmpty() }
+        val night = range?.takeIf { it.first > 0 && !it.isEmpty() }
+        val shown = value?.takeIf { it > 0 }
+        if (base == null && night == null) return null
+        val all = listOfNotNull(shown, base?.first, base?.last, night?.first, night?.last)
+        val span = all.max() - all.min()
+        val pad = if (night != null && span > 0) 0f else maxOf(span * 0.6f, 8f)
+        val lo = all.min() - pad
+        val width = span + 2 * pad
+        fun at(v: Int) = ((v - lo) / width).coerceIn(0f, 1f)
+        return HrvScale(
+            marker = shown?.let(::at),
+            baseline = base?.let { HrvScale.Span(at(it.first), at(it.last)) },
+            range = night?.let { HrvScale.Span(at(it.first), at(it.last)) },
+        )
     }
 }

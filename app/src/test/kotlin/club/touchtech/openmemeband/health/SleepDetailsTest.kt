@@ -55,7 +55,6 @@ class SleepDetailsTest {
     @Test
     fun `older bands without v5 or v6 fields resolve cleanly to empty details`() {
         val d = SleepDetails.resolve(baseSleep(source = 3), asleepMin = 435)
-        assertFalse(d.hasTimingOrEfficiency)
         assertFalse(d.hasDedicatedBedWindow)
         assertNull(d.efficiencyPct)
         assertNull(d.fallAsleepSec)
@@ -81,7 +80,6 @@ class SleepDetailsTest {
             bandHrvBaselineMax = 55,
         )
         val d = SleepDetails.resolve(s, asleepMin = 435)
-        assertTrue(d.hasTimingOrEfficiency)
         assertTrue(d.hasDedicatedBedWindow)
         assertEquals(91, d.efficiencyPct)
         assertEquals(720, d.fallAsleepSec)
@@ -107,7 +105,6 @@ class SleepDetailsTest {
         val d = SleepDetails.resolve(s, asleepMin = 420)
         assertEquals(8 * 3600, d.inBedSec)
         assertEquals(88, d.efficiencyPct)
-        assertTrue(d.hasTimingOrEfficiency)
         assertTrue(d.hasDedicatedBedWindow)
     }
 
@@ -134,7 +131,6 @@ class SleepDetailsTest {
         assertNull(farOff.outOfBedTime)
         assertNull(farOff.inBedSec)
         assertEquals(0, farOff.fallAsleepSec)
-        assertTrue(farOff.hasTimingOrEfficiency)
         assertFalse(farOff.hasDedicatedBedWindow)
 
         val swapped = SleepDetails.resolve(
@@ -215,25 +211,58 @@ class SleepDetailsTest {
     }
 
     @Test
-    fun `baselineBarPositions keeps band and marker ordered and inside unit range`() {
-        val within = assertNotNull(SleepDetails.baselineBarPositions(45, 35, 55))
-        assertTrue(within.bandStart > 0f && within.bandEnd < 1f)
-        assertTrue(within.marker in within.bandStart..within.bandEnd)
+    fun `hrvScale without a night range leaves room around the usual range and the value`() {
+        val within = assertNotNull(SleepDetails.hrvScale(45, 35..55, null))
+        val base = assertNotNull(within.baseline)
+        assertTrue(base.start > 0f && base.end < 1f)
+        assertTrue(assertNotNull(within.marker) in base.start..base.end)
+        assertNull(within.range)
 
-        val below = assertNotNull(SleepDetails.baselineBarPositions(20, 35, 55))
-        assertTrue(below.marker < below.bandStart)
-        assertTrue(below.marker > 0f)
+        val below = assertNotNull(SleepDetails.hrvScale(20, 35..55, null))
+        assertTrue(below.marker!! > 0f && below.marker!! < below.baseline!!.start)
 
-        val above = assertNotNull(SleepDetails.baselineBarPositions(80, 35, 55))
-        assertTrue(above.marker > above.bandEnd)
-        assertTrue(above.marker < 1f)
+        val above = assertNotNull(SleepDetails.hrvScale(80, 35..55, null))
+        assertTrue(above.marker!! < 1f && above.marker!! > above.baseline!!.end)
 
-        val point = assertNotNull(SleepDetails.baselineBarPositions(45, 45, 45))
-        assertEquals(point.bandStart, point.bandEnd, 1e-6f)
-        assertEquals(point.bandStart, point.marker, 1e-6f)
+        // A usual range of a single value, matched exactly, still has a scale around it.
+        val point = assertNotNull(SleepDetails.hrvScale(45, 45..45, null))
+        assertEquals(0.5f, point.marker!!, 1e-6f)
+        assertEquals(point.baseline!!.start, point.baseline!!.end, 1e-6f)
+    }
 
-        assertNull(SleepDetails.baselineBarPositions(0, 35, 55))
-        assertNull(SleepDetails.baselineBarPositions(45, 60, 40))
+    @Test
+    fun `hrvScale with a night range runs exactly from its low to its high`() {
+        val scale = assertNotNull(SleepDetails.hrvScale(48, 38..56, 28..78))
+        assertEquals(HrvScale.Span(0f, 1f), scale.range)
+        assertEquals(0.4f, scale.marker!!, 1e-6f)
+        assertEquals(0.2f, scale.baseline!!.start, 1e-6f)
+        assertEquals(0.56f, scale.baseline!!.end, 1e-6f)
+
+        // A usual range beyond the night's own stretches the scale instead of being cut off.
+        val wide = assertNotNull(SleepDetails.hrvScale(30, 40..60, 20..50))
+        assertEquals(1f, wide.baseline!!.end, 1e-6f)
+        assertEquals(0.75f, wide.range!!.end, 1e-6f)
+
+        val flat = assertNotNull(SleepDetails.hrvScale(40, null, 40..40))
+        assertEquals(0.5f, flat.marker!!, 1e-6f)
+    }
+
+    @Test
+    fun `hrvScale needs something to compare with and ignores bad bounds`() {
+        assertNull(SleepDetails.hrvScale(45, null, null))
+        assertNull(SleepDetails.hrvScale(45, 60..40, 0..50))
+        val noValue = assertNotNull(SleepDetails.hrvScale(null, 35..55, null))
+        assertNull(noValue.marker)
+        assertNotNull(noValue.baseline)
+    }
+
+    @Test
+    fun `notAsleepMinutes is the rest of the time in bed, and never negative or made up`() {
+        assertEquals(39, SleepDetails.notAsleepMinutes(490 * 60, 451))
+        assertNull(SleepDetails.notAsleepMinutes(null, 451))
+        assertNull(SleepDetails.notAsleepMinutes(451 * 60, 451))
+        assertNull(SleepDetails.notAsleepMinutes(400 * 60, 451))
+        assertNull(SleepDetails.notAsleepMinutes(490 * 60, 0))
     }
 
     @Test
