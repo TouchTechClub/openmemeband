@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bileklik sekmesi -->
+    <string name="band_settings">Ayarlar</string>
+    <string name="band_your_band">Bilekliğiniz</string>
+    <string name="band_connected">Bağlı</string>
+    <string name="band_not_connected_chip">Bağlı değil</string>
+    <string name="band_charging">Şarj oluyor</string>
+    <string name="band_firmware">Yazılım %1$s</string>
+    <string name="band_why">Neden?</string>
+    <string name="band_worn_wrist">Bilekte takılı</string>
+    <string name="band_worn_clip">Klipsle takılı</string>
+    <string name="band_worn_necklace">Kolye olarak takılı</string>
+    <string name="band_worn_other">Başka şekilde takılı</string>
+    <string name="band_ringing_title">Bilekliğiniz bu telefonu arıyor</string>
+    <string name="band_ringing_sub">Telefon sessizde olsa bile çalıyor.</string>
+    <string name="band_find_stop">Titreşimi durdur</string>
+    <string name="band_not_connected">Bağlı değil.</string>
+    <string name="band_alarms">Alarmlar</string>
+    <string name="band_off">Kapalı</string>
+    <string name="band_no_alarms_on">Açık alarm yok</string>
+    <string name="band_reading">Okunuyor…</string>
+    <string name="band_connect_to_read">Görmek için bağlanın</string>
+    <string name="band_erase_row">Bilekliği sil ve eşleştirmeyi kaldır</string>
+    <string name="band_erase_row_sub">Fabrika ayarlarına sıfırlama. Yeniden eşleştirmek için Mi Fitness gerekir.</string>
+    <string name="band_connect_to_erase">Silmek için bağlanın</string>
+    <string name="band_erase_title">Bileklik silinip eşleştirme kaldırılsın mı?</string>
+    <string name="band_erase_body">Bu işlem fabrika ayarlarına sıfırlamadır. Bileklik üzerindeki her şeyi siler: henüz eşitlenmemiş veriler, saat yüzleri, uygulamalar, alarmlar, görevler ve ayarlar. Eşleştirme de kaldırılır; böylece bu uygulamanın anahtarı çalışmayı durdurur ve bileklik bağlantısı kesilir.\n\nTekrar kullanmak için Mi Fitness’te eşleştirin, ardından yeni anahtarı bu uygulamaya verin. Bu işlem geri alınamaz.</string>
+    <string name="band_erase_type">Onaylamak için %1$s yazın</string>
+    <string name="band_erase_word">SİL</string>
+    <string name="band_erase_button">Bilekliği sil</string>
+    <string name="band_erase_done">Silme komutu gönderildi. Android Bluetooth ayarlarından bilekliği unutun, ardından Mi Fitness’te yeniden eşleştirin.</string>
+    <string name="band_face_unnamed">Saat yüzü 0x%1$s</string>
+    <string name="band_section_daily">Telefon ve günlük</string>
+    <string name="band_section_customise">Bilekliği özelleştir</string>
+    <string name="band_row_alerts">Uyarılar ve aramalar</string>
+    <string name="band_row_faces">Saat yüzleri ve uygulamalar</string>
+    <string name="band_row_display">Ekran ve kilit</string>
+    <string name="band_row_weather">Hava durumu ve müzik</string>
+    <string name="band_quiet_range">sessiz %1$s–%2$s</string>
+    <string name="band_none_set">Ayarlanmadı</string>
+    <string name="band_next_at">sıradaki %1$s</string>
+    <string name="band_none_yet">Henüz yok</string>
+    <string name="band_display_sub">Kaldırınca uyandır, ekran kilidi</string>
+    <string name="band_raise_on">Kaldırınca uyandır açık</string>
+    <string name="band_raise_range">Kaldırınca uyandır %1$s–%2$s</string>
+    <string name="band_raise_off">Kaldırınca uyandır kapalı</string>
+    <string name="band_weather_off">Hava durumu kapalı</string>
+    <string name="band_weather_on">Hava durumu açık</string>
+    <string name="band_music_on">müzik açık</string>
+    <string name="band_music_off">müzik kapalı</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="one">%d&#160;alarm&#160;açık</item>
+        <item quantity="other">%d&#160;alarm&#160;açık</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="one">%d saat yüzü</item>
+        <item quantity="other">%d saat yüzü</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="one">%d uygulama</item>
+        <item quantity="other">%d uygulama</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="one">%d açık</item>
+        <item quantity="other">%d açık</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="one">%d deneme</item>
+        <item quantity="other">%d deneme</item>
+    </plurals>
+
+    <!-- Bağlantı hataları sayfası -->
+    <string name="band_err_timeout">Bileklik yanıt vermeyi kesti</string>
+    <string name="band_err_unsupported">Bu bileklik desteklenmiyor</string>
+    <string name="band_err_rejected">Bileklik reddetti</string>
+    <string name="band_err_protocol">Beklenmeyen bir yanıt geldi</string>
+    <string name="band_err_disconnected">Bağlantı koptu</string>
+    <string name="band_err_bluetooth_off">Bluetooth kapalı</string>
+    <string name="band_err_no_permission">Yakındaki cihazlara izin verilmedi</string>
+    <string name="band_err_cant_reach_sub">Bileklik kapsama alanı dışında, kapalı veya başka bir uygulamayla meşgul.</string>
+    <string name="band_err_timeout_sub">İşlem ortasında sessizleşti. Genellikle tekrar deneyince düzelir.</string>
+    <string name="band_err_wrong_key_sub">Doğrulama anahtarı artık bu bileklikle eşleşmiyor.</string>
+    <string name="band_err_not_bound_sub">Bileklik sıfırlanmış veya Mi Fitness’ten eşleştirmesi kaldırılmış.</string>
+    <string name="band_err_unsupported_sub">Bileklik eski bir bağlantı protokolü kullandığından bu cihaz henüz kullanılamaz.</string>
+    <string name="band_err_rejected_sub">Bileklik giriş yapmayı reddetti.</string>
+    <string name="band_err_protocol_sub">Bileklik uygulamanın anlamadığı bir veri gönderdi.</string>
+    <string name="band_err_disconnected_sub">Bileklik kapsama alanı dışına çıktı. Kendiliğinden yeniden bağlanır.</string>
+    <string name="band_err_bluetooth_off_sub">Bilekliğe ulaşmak için Bluetooth’u açın.</string>
+    <string name="band_err_no_permission_sub">Uygulamanın bileklikle konuşması için Yakındaki cihazlar izni gerekiyor.</string>
+    <string name="band_err_cant_reach_note">Başka bir uygulama bilekliği tutuyor olabilir. Mi Fitness gibi diğer uygulamayı kapatıp tekrar deneyin.</string>
+    <string name="band_err_other">Başarısız olmasının diğer nedenleri</string>
+    <string name="band_err_all">Başarısız olma nedenleri</string>
+    <string name="band_last_tried">Son deneme %1$s</string>
+    <string name="band_how_to">Nasıl yapılır</string>
+    <string name="band_allow">İzin ver</string>
+    <string name="band_details">Ayrıntılar</string>
+
+    <!-- Ortak liste öğeleri -->
+    <string name="band_capacity">Bileklikte %1$d / %2$d</string>
+    <string name="band_full">Bileklik dolu (sınır: %1$d).</string>
+    <string name="band_retry">Tekrar dene</string>
+    <string name="band_save_to_band">Bilekliğe kaydet</string>
+    <string name="band_save_no_answer">Kaydedilemedi. Bileklik yanıt vermedi.</string>
+    <string name="band_delete_no_answer">Silinemedi. Bileklik yanıt vermedi.</string>
+    <string name="band_restore_no_answer">Geri konulamadı. Bileklik yanıt vermedi.</string>
+    <string name="band_undo">Geri al</string>
+    <string name="band_repeat">Tekrarla</string>
+    <string name="band_clear">Temizle</string>
+    <string name="band_state_connect">Görmek için bağlanın</string>
+    <string name="band_state_connect_sub">Bileklikte saklandığı için uygulama bağlandığında okur.</string>
+    <string name="band_state_loading">Bileklikten okunuyor…</string>
+    <string name="band_state_loading_sub">Biraz sürebilir.</string>
+    <string name="band_state_no_answer">Bileklik yanıt vermedi</string>
+    <string name="band_state_no_answer_sub">Meşgul olabilir. Tekrar deneyin.</string>
+    <string name="band_today">Bugün</string>
+    <string name="band_tomorrow">Yarın</string>
+    <string name="band_every_day">Her gün</string>
+    <string name="band_mon_fri">Pzt–Cum</string>
+
+    <!-- Alarmlar -->
+    <string name="band_new_alarm">Yeni alarm</string>
+    <string name="band_alarm_saved">Alarm bilekliğe kaydedildi</string>
+    <string name="band_alarm_deleted">Alarm silindi</string>
+    <string name="band_alarm_restored">Alarm geri konuldu</string>
+    <string name="band_once">Bir kez</string>
+    <string name="band_once_on">Bir kez · %1$s</string>
+    <string name="band_custom">Özel</string>
+    <string name="band_smart_sub">Hafif uykudayken 30 dakikaya kadar erken uyandırır</string>
+    <string name="band_alarm_other_note">Bu alarm başka bir uygulamada ayarlandı. Yeni bir tekrar seçmezseniz kaydetmek mevcut tekrarı korur.</string>
+    <string name="band_delete_alarm_q">%1$s alarmı silinsin mi?</string>
+
+    <!-- Görevler: bilekliğin kendi hatırlatıcı ve yapılacaklar listesi -->
+    <string name="band_tasks_title">Görevler</string>
+    <string name="band_tasks_none">Bileklikte henüz görev yok.</string>
+    <string name="band_tasks_done">Tamamlandı</string>
+    <string name="band_tasks_all_done">Tümü tamamlandı</string>
+    <string name="band_task_new">Yeni görev</string>
+    <string name="band_task_edit">Görevi düzenle</string>
+    <string name="band_task_field">Ne yapılacak</string>
+    <string name="band_task_untitled">Başlıksız</string>
+    <string name="band_task_remind">Hatırlat</string>
+    <string name="band_task_remind_sub">Bileklik bu saatte titreşir</string>
+    <string name="band_task_tick">Tamamlandı</string>
+    <string name="band_task_state_done">İşaretli</string>
+    <string name="band_task_state_open">İşaretli değil</string>
+    <string name="band_task_checklist">%d alt öğe</string>
+    <string name="band_task_checklist_note">Alt öğeleri bileklikte olduğu gibi kalır.</string>
+    <string name="band_next_up">Sıradaki</string>
+    <string name="band_task_saved">Görev bilekliğe kaydedildi</string>
+    <string name="band_task_deleted">Görev silindi</string>
+    <string name="band_task_restored">Görev geri konuldu</string>
+    <string name="band_task_other_note">Bu görevin tekrarı başka bir uygulamada ayarlandı. Yeni bir tekrar seçmezseniz kaydetmek mevcut tekrarı korur.</string>
+    <string name="band_delete_task_q">“%1$s” silinsin mi?</string>
+    <string name="band_starts">Başlangıç</string>
+    <string name="band_at">Saat</string>
+    <string name="band_weekly">Haftalık</string>
+    <string name="band_monthly_on_day">her ayın %1$d. günü</string>
+    <string name="band_monthly_on_day_cap">Her ayın %1$d. günü</string>
+    <string name="band_yearly">Yıllık</string>
+    <string name="band_dupes_sub">Aynı metin, saat ve tekrar. Her birinden bir tane kalır.</string>
+    <string name="band_dupes_remove">Kaldır</string>
+    <string name="band_dupes_removing">Kaldırılıyor…</string>
+    <string name="band_dupes_explain">Metni, saati, tekrarı ve tamamlanma durumu eşleşen görevler kopya sayılır. Tekrarlananlarda başlangıç tarihi önemli değildir: ilk başlayan kopya kalır ve diğerlerinin çalacağı her gün zaten çalar.</string>
+    <string name="band_dupes_group">%1$d kopya → 1</string>
+    <string name="band_dupes_more">ve %1$d tane daha</string>
+    <string name="band_dupes_partial">%2$d kopyadan %1$d tanesi kaldırıldı. Kalanlar hâlâ bileklikte.</string>
+    <string name="band_dupes_failed">Kopyalar kaldırılamadı. Bileklik yanıt vermedi.</string>
+    <plurals name="band_dupes_title">
+        <item quantity="one">%d kopya görev</item>
+        <item quantity="other">%d kopya görev</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="one">%d kopya bileklikten kaldırılsın mı?</item>
+        <item quantity="other">%d kopya bileklikten kaldırılsın mı?</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="one">%d öğeyi kaldır</item>
+        <item quantity="other">%d öğeyi kaldır</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="one">%d kopya kaldırıldı</item>
+        <item quantity="other">%d kopya kaldırıldı</item>
+    </plurals>
+
+    <!-- Dünya saatleri -->
+    <string name="band_here">Burada · %1$s</string>
+    <string name="band_ahead">%1$s ileri</string>
+    <string name="band_behind">%1$s geri</string>
+    <string name="band_same_time">aynı saat</string>
+    <string name="band_city_added">Şehir bilekliğe eklendi</string>
+    <string name="band_city_removed">%1$s kaldırıldı</string>
+    <string name="band_city_restored">Şehir geri konuldu</string>
+    <string name="band_add_city_title">Şehir ekle</string>
+    <string name="band_search_city">Şehir ara</string>
+    <string name="band_no_city">Bununla eşleşen şehir yok.</string>
+    <string name="band_add_named">%1$s ekle</string>
+
+    <!-- Saat yüzleri ve uygulamalar -->
+    <string name="band_on_band">Bileklikte %1$d</string>
+    <string name="band_current_face">Mevcut saat yüzü</string>
+    <string name="band_face_no_name">Bileklikte adı yok</string>
+    <string name="band_built_in">Yerleşik</string>
+    <string name="band_in_use">Kullanımda</string>
+    <string name="band_styles_note">Bazı saat yüzleri renk stilleri içerir. Seçimi doğrudan bileklikten yapın.</string>
+    <string name="band_preview_of">%1$s önizlemesi</string>
+    <string name="band_apps_title">Bileklik uygulamaları</string>
+    <string name="band_install_face">Saat yüzü (.bin)</string>
+    <string name="band_install_app">Uygulama (.rpk)</string>
+    <string name="fa_more">Diğer seçenekler</string>
+    <string name="fa_install_link">Bağlantıdan kur</string>
+    <string name="fa_install_link_body">Web’deki bir saat yüzü veya bileklik uygulaması (.rpk) dosyası. Uygulama bunu indirir, ardından bilekliğe kurar.</string>
+    <string name="fa_install_link_field">Bağlantı</string>
+    <string name="fa_install_link_bad">Bir https:// bağlantısı kullanın</string>
+    <string name="fa_install_link_go">İndir ve kur</string>
+    <string name="fa_untrusted_title">Bu saat yüzü kurulsun mu?</string>
+    <string name="fa_untrusted_body">Yalnızca güvendiğiniz kişilerin saat yüzlerini kurun. Hatalı bir saat yüzü, siz sıfırlayana kadar bilekliğinizin sürekli yeniden başlamasına yol açabilir.</string>
+    <string name="fa_untrusted_app_title">Bu uygulama kurulsun mu?</string>
+    <string name="fa_untrusted_app_body">Uygulamalar bilekliğinizde çalışır, dosyalarını okuyabilir ve değiştirebilir. Yalnızca güvendiğiniz kişilerin uygulamalarını kurun.</string>
+    <string name="fa_untrusted_install">Kur</string>
+    <string name="fa_untrusted_script_title">Bu saat yüzü betik çalıştırır</string>
+    <string name="fa_untrusted_script_body">Betikler bir saat yüzünün oyunlar ve canlı animasyonlar gibi daha fazla şey yapmasını sağlar. Her saat yüzünde olduğu gibi yalnızca yapımcısına güveniyorsanız kurun.</string>
+    <string name="fa_untrusted_maybe_script_title">Bu saat yüzü betik çalıştırıyor olabilir</string>
+    <string name="fa_untrusted_maybe_script_body">Uygulama bu saat yüzünü betik çalıştırıp çalıştırmadığını anlayacak kadar okuyamadı. Yalnızca yapımcısına güveniyorsanız kurun.</string>
+    <string name="fa_all_faces">Tümü %1$d</string>
+    <string name="fa_all_faces_desc">%1$d saat yüzünün tümünü gör</string>
+    <string name="fa_shelf_discover">Keşfet</string>
+    <string name="fa_shelf_discover_sub">Ücretsiz saat yüzleri</string>
+    <string name="fa_shelf_discover_off">Gezinmek için açın</string>
+    <string name="fa_shelf_design">Tasarla</string>
+    <string name="fa_shelf_design_sub">Yapay zekâyla</string>
+    <string name="fa_face_on_band">Bilekliğinizde</string>
+    <string name="fa_use_face">Bu saat yüzünü kullan</string>
+    <string name="fa_search_faces">Saat yüzü ara</string>
+    <string name="fa_filter_all">Tümü %1$d</string>
+    <string name="fa_filter_removable">Kaldırılabilir %1$d</string>
+    <string name="fa_filter_built_in">Yerleşik %1$d</string>
+    <string name="fa_no_match">Eşleşen saat yüzü yok.</string>
+    <string name="fa_view_grid">Izgara olarak göster</string>
+    <string name="fa_view_list">Liste olarak göster</string>
+    <string name="fa_app_settings">Ayarlar</string>
+    <string name="fa_app_codes">Kodlarınız</string>
+    <string name="fa_app_update_to">%1$s sürümüne güncelle</string>
+    <string name="fa_update_available">%1$s, güncelleme mevcut</string>
+    <string name="fa_ai_title">Kendi saat yüzünüzü tasarlayın</string>
+    <string name="fa_ai_sub">Tarif edin, bir yapay zekâ asistanı oluştursun</string>
+    <string name="fa_ai_body">Bir yapay zekâ ajanı fikrinizden saat yüzünü oluşturur ve önce size önizlemeler gösterir.</string>
+    <string name="fa_ai_copy">İstemi kopyala</string>
+    <string name="fa_ai_copied">Kopyalandı</string>
+    <string name="fa_ai_agents">Bir ajana gönder</string>
+    <string name="fa_ai_coding">Veya herhangi bir kodlama ajanına yapıştırın</string>
+    <string name="fa_ai_more">Daha fazla</string>
+    <string name="fa_ai_share_title">İstemi şuna gönder</string>
+    <string name="fa_ai_close">Kapat</string>
+    <string name="band_battery_note" formatted="false">Büyük dosyalar için bilekliğin pilinin yaklaşık %20 üzerinde olması gerekir.</string>
+    <string name="band_storage_free">Bileklikte %2$s alanın %1$s kadarı boş</string>
+    <string name="band_room_title">Bileklik dolu olabilir</string>
+    <string name="band_room_sizes">Bu dosya %1$s boyutunda ve bileklikte %2$s boş alan var.</string>
+    <string name="band_install_anyway">Yine de kur</string>
+    <string name="band_installing">Kuruluyor</string>
+    <string name="band_installing_named">%1$s kuruluyor</string>
+    <string name="band_install_done">Kuruldu</string>
+    <string name="band_install_failed">Kurulamadı</string>
+    <string name="band_step_percent">%1$s · %%%2$d</string>
+    <string name="band_suggested">Önerilen</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">Bilekliğinizde Google Maps adım adım yol tarifi</string>
+    <string name="band_nav_app_settings">Google Maps yol tarifleri · Ayarlar</string>
+    <string name="band_nav_app_update">Güncelleme mevcut: %1$s</string>
+    <string name="band_install">Kur</string>
+    <string name="band_update">Güncelle</string>
+
+    <!-- Bilekliğin saat yüzü veya uygulama kurulumunu reddetme nedenleri -->
+    <string name="band_install_busy">Bileklik meşgul. Biraz sonra tekrar deneyin.</string>
+    <string name="band_job_disconnected">İşlem bitmeden bilekliğin bağlantısı kesildi. Yeniden bağlandığında listeyi kontrol edin.</string>
+    <string name="band_install_low_battery">Bilekliğin pili çok düşük. Şarj edip tekrar deneyin.</string>
+    <string name="band_install_not_supported">Bileklik bunu desteklemiyor.</string>
+    <string name="band_install_network">Bileklik bir ağ hatası bildirdi. Tekrar deneyin.</string>
+    <string name="band_install_too_hot">Bileklik şu anda kurulum için fazla sıcak. Soğumasını bekleyip tekrar deneyin.</string>
+    <string name="band_install_too_cold">Bileklik şu anda kurulum için fazla soğuk. Isınmasını bekleyip tekrar deneyin.</string>
+    <string name="band_face_no_space">Bileklikte yeterli alan yok. Bazı saat yüzlerini silip tekrar deneyin.</string>
+    <string name="band_face_no_space_replace">Bileklikte yeterli alan yok, ancak bir saat yüzü silmek yeterli olacaktır. Bir saat yüzü silip tekrar deneyin.</string>
+    <string name="band_face_too_many">Bileklik daha fazla saat yüzü tutamıyor. Önce birini silin.</string>
+    <string name="band_face_downgrade">Bileklikte bu saat yüzünün daha yeni bir sürümü zaten var.</string>
+    <string name="band_face_other_screen">Bu saat yüzü farklı bir ekran için yapıldığından kurulmadı.</string>
+    <string name="band_face_failed">Bileklik saat yüzünü kuramadı.</string>
+    <string name="band_face_code">Bileklik saat yüzünü kuramadı (kod %1$d).</string>
+    <string name="band_app_no_space">Bileklikte yeterli alan yok. Bir uygulamayı veya bazı saat yüzlerini kaldırıp tekrar deneyin.</string>
+    <string name="band_app_downgrade">Bileklikte bu uygulamanın daha yeni bir sürümü zaten var.</string>
+    <string name="band_app_failed">Bileklik uygulamayı kuramadı.</string>
+    <string name="band_app_code">Bileklik reddetti (kod %1$d). Meşgul veya alanı dolmuş olabilir.</string>
+    <string name="band_app_signature_failed">Bileklik uygulamanın imzasını reddetti. Bu uygulama bileklikte farklı bir imzayla (başka bir kaynaktan) zaten kuruluysa önce onu kaldırın. Aksi halde dosya bozuk veya imzasız olabilir.</string>
+    <string name="band_app_result_code">Bileklik uygulamayı kuramadı (kod %1$d).</string>
+
+    <!-- Bildirimler -->
+    <string name="band_notif_sub">bileklik bağlantısı</string>
+    <string name="band_notif_connected_charging">Bağlı · pil %%%1$d (şarj oluyor)</string>
+    <string name="band_notif_in_reach">%1$s kapsama alanında</string>
+    <string name="band_notif_hide">Bunu gizle</string>
+    <string name="band_find_phone_silent">Telefon sessizde olmasına rağmen çalıyor</string>
+
+    <!-- Program ve dünya saati geri bildirimi -->
+    <string name="band_schedule_rejected">Bileklik bu değişikliği kabul etmedi.</string>
+    <string name="band_clocks_full">Bileklik daha fazla dünya saati tutamıyor.</string>
+    <string name="band_task_rejected">Bileklik görevi kabul etmedi.</string>
+
+    <!-- Saat yüzü ve uygulama aktarım ilerlemesi ve hataları -->
+    <string name="band_step_downloading">İndiriliyor</string>
+    <string name="band_step_switching_face">Saat yüzü değiştiriliyor</string>
+    <string name="band_step_deleting_face">Saat yüzü siliniyor</string>
+    <string name="band_step_removing_app">Uygulama kaldırılıyor</string>
+    <string name="band_step_reading_file">Dosya okunuyor</string>
+    <string name="band_step_removing_old">Eski sürüm kaldırılıyor</string>
+    <string name="band_step_waiting_confirm">Onayınız bekleniyor</string>
+    <string name="band_step_asking_band">Bilekliğe soruluyor</string>
+    <string name="band_step_starting_upload">Yükleme başlatılıyor</string>
+    <string name="band_step_sending">Gönderiliyor</string>
+    <string name="band_step_installing">Bilekliğe kuruluyor</string>
+    <string name="band_job_face_set">Saat yüzü ayarlandı</string>
+    <string name="band_job_face_switch_failed">Bileklik saat yüzünü değiştirmedi</string>
+    <string name="band_job_face_cannot_delete">Bu saat yüzü silinemez</string>
+    <string name="band_job_face_delete_failed">Bileklik saat yüzünü silmedi</string>
+    <string name="band_job_face_deleted">Saat yüzü silindi</string>
+    <string name="band_job_app_builtin">Bu uygulama bileklikle birlikte gelir ve kaldırılamaz</string>
+    <string name="band_job_app_still_installed">Uygulama hâlâ bileklikte</string>
+    <string name="band_job_app_removed">Uygulama kaldırıldı</string>
+    <string name="band_job_file_empty">Dosya boş</string>
+    <string name="band_job_file_too_big">Dosya çok büyük</string>
+    <string name="band_job_file_open_failed">Dosya açılamadı</string>
+    <string name="band_job_store_mismatch">Mağaza seçtiğinizden farklı bir saat yüzü gönderdiği için kurulmadı</string>
+    <string name="band_job_disconnected_download">İndirme sırasında bilekliğin bağlantısı kesildi. Tekrar deneyin.</string>
+    <string name="band_job_unknown_file">Bu bir saat yüzü veya bileklik uygulaması dosyası değil</string>
+    <string name="band_job_download_damaged">İndirilen dosya bozuk. Tekrar deneyin.</string>
+    <string name="band_job_download_http">Sunucu bir hatayla yanıt verdi (HTTP %1$d)</string>
+    <string name="band_job_store_off">Topluluk mağazası kapalı</string>
+    <string name="band_job_download_network">Dosya indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="band_job_face_unknown">Bu, bilekliğin tanıdığı bir saat yüzü dosyası değil</string>
+    <string name="band_job_face_no_id">Bu saat yüzü dosyasında saat yüzü kimliği yok (daha yeni biçim), bu yüzden henüz kurulamaz</string>
+    <string name="band_job_no_answer">Bileklik yanıt vermedi</string>
+    <string name="band_job_face_already_installed">Bu saat yüzü zaten bileklikteydi; artık etkin olan o</string>
+    <string name="band_job_face_not_kept">Bileklik saat yüzünü saklamadı</string>
+    <string name="band_job_face_installed">Saat yüzü kuruldu: %1$s</string>
+    <string name="band_job_face_updated">Saat yüzü güncellendi: %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s. Eski sürüm hâlâ bileklikte; listeden silin.</string>
+    <string name="band_job_app_not_rpk">Bu bir bileklik uygulaması (.rpk) dosyası değil</string>
+    <string name="band_job_app_not_kept">Bileklik uygulamayı saklamadı</string>
+    <string name="band_job_app_wrong_version">Bileklikte hâlâ uygulamanın %2$d yerine %1$d sürümü var</string>
+    <string name="band_job_app_installed">Uygulama kuruldu: %1$s</string>
+    <string name="band_job_not_connected">Bağlı değil</string>
+    <string name="band_job_failed_detail">Başarısız: %1$s</string>
+    <string name="band_job_upload_no_answer">Bileklik yüklemeye yanıt vermedi</string>
+    <string name="band_job_upload_refused">Bileklik yüklemeyi reddetti (hata %1$d)</string>
+    <string name="band_job_upload_mismatch">Bileklik farklı bir yüklemeye yanıt verdi</string>
+    <string name="band_job_upload_resume">Bileklik önceki bir yüklemeyi sürdürmek istedi; bir dakika sonra tekrar deneyin</string>
+    <string name="band_job_upload_cancelled">Bileklik yüklemeyi iptal etti</string>
+    <string name="band_job_upload_no_acks">Bileklik yükleme sırasında yanıt vermeyi bıraktı</string>
+    <string name="band_job_unconfirmed">Bileklik kurulumu onaylamadı. Biraz sonra listeyi tekrar kontrol edin.</string>
+    <string name="band_job_unconfirmed_removal">Bileklik kaldırmayı onaylamadı. Biraz sonra listeyi tekrar kontrol edin.</string>
+</resources>

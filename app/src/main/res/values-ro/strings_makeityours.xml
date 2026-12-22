@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Personalizează</string>
+    <string name="miy_optional">Opțional</string>
+    <string name="miy_dismiss">Închide</string>
+    <string name="miy_sub">Activează ce dorești, acum sau mai târziu din Setări.</string>
+    <string name="miy_hc_sub">Exportă pași, somn, ritm cardiac și antrenamente</string>
+    <string name="miy_hc_done">Se exportă · %1$d din %2$d tipuri permise</string>
+    <string name="miy_alerts_title">Alerte apeluri și mesaje</string>
+    <string name="miy_alerts_sub">Afișează notificările și apelurile primite pe brățară</string>
+    <string name="miy_alerts_some">%1$d din %2$d permisiuni acordate</string>
+    <string name="miy_companion_done">Activ · se reconectează în apropiere</string>
+    <string name="miy_profile_title">Profil și obiective</string>
+    <string name="miy_profile_sub">Înălțime, greutate și obiective zilnice pe brățară</string>
+    <string name="miy_done">Gata</string>
+</resources>

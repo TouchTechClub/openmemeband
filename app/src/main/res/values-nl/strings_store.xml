@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Wijzerplaten ontdekken</string>
+    <string name="store_row_sub">Gratis wijzerplaten gemaakt door andere bandgebruikers, met één tik te installeren</string>
+    <string name="store_row_off">Tik om aan te zetten en te bladeren</string>
+    <string name="store_open_with_label">Installeren op band</string>
+
+    <string name="store_optin_eyebrow">Wijzerplaten ontdekken</string>
+    <string name="store_optin_title">Blader door wijzerplaten van anderen</string>
+    <string name="store_optin_body">Als je dit aanzet, wordt de winkelwebsite, store.omb.touchtech.club, in de app geopend.</string>
+    <string name="store_optin_reason_previews">Bekijk elke wijzerplaat en de kleurstijlen voordat je installeert</string>
+    <string name="store_optin_reason_install">Installeer met één tik. Elk bestand wordt gecontroleerd voordat het naar de band gaat</string>
+    <string name="store_optin_reason_update">Zie nieuwe versies van wijzerplaten die je hebt geïnstalleerd</string>
+    <string name="store_optin_privacy">De winkel ziet welke wijzerplaten op je band staan en een willekeurige ID voor deze telefoon, om installaties en likes te tellen. Er worden geen account, naam of gezondheidsgegevens verstuurd. Je kunt dit op elk moment uitzetten in Instellingen.</string>
+    <string name="store_optin_allow">Aanzetten</string>
+    <string name="store_optin_later">Niet nu</string>
+
+    <string name="store_loading">Winkel openen…</string>
+    <string name="store_failed_title">Kon de winkel niet bereiken</string>
+    <string name="store_failed_sub">Controleer je internetverbinding en probeer het opnieuw.</string>
+    <string name="store_retry">Opnieuw proberen</string>
+    <string name="store_install_invalid">Deze wijzerplaat kan niet worden geïnstalleerd</string>
+    <string name="store_not_connected">Verbind je band om wijzerplaten te installeren</string>
+    <string name="store_no_build">Winkelwijzerplaten zijn nog niet beschikbaar voor dit apparaat</string>
+    <string name="store_wrong_build">Deze wijzerplaat is niet gemaakt voor je %1$s</string>
+    <string name="store_old_version_kept">De oudere versie staat nog op je band. Verwijder die bij Wijzerplaten &amp; apps als je hem niet nodig hebt.</string>
+    <string name="store_busy">De band is bezig met een ander bestand. Probeer het opnieuw zodra dat klaar is.</string>
+
+    <string name="store_settings_section">Wijzerplaten</string>
+    <string name="store_settings_title">Wijzerplaten ontdekken</string>
+    <string name="store_settings_sub">Blader door wijzerplaten in de OpenMemeBand-winkel en installeer ze</string>
+</resources>

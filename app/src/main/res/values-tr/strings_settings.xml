@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ayarlar, alt sayfaları ve Kurulum metinleri. -->
+<resources>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_footer">OpenMemeBand %1$s · açık kaynak</string>
+    <string name="settings_off">Kapalı</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Tema -->
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_light">Açık</string>
+    <string name="settings_theme_dark">Koyu</string>
+    <string name="settings_theme_system">Sistem</string>
+
+    <!-- Birimler -->
+    <string name="settings_units">Birimler</string>
+    <string name="settings_units_metric">Metrik</string>
+    <string name="settings_units_imperial">İngiliz</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mil, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Bölümler -->
+    <string name="settings_section_goals">Hedefler ve profil</string>
+
+    <!-- Hedefler ve profil -->
+    <string name="settings_daily_goals">Günlük hedefler</string>
+    <string name="settings_goals_none">Ayarlanmadı</string>
+    <string name="settings_goal_calories">kalori %1$d</string>
+    <string name="settings_goal_sleep">uyku %1$d sa</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="one">%1$d antrenman</item>
+        <item quantity="other">%1$d antrenman</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s adım</string>
+    <string name="settings_goal_standing">%1$d sa ayakta</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mil</string>
+    <string name="settings_profile">Profil</string>
+    <string name="settings_profile_summary">%1$s · %2$s · telefonda ve bileklikte kalır</string>
+    <string name="settings_profile_none">Ayarlanmadı · telefonda ve bileklikte kalır</string>
+    <string name="settings_profile_you">Siz</string>
+    <string name="settings_profile_where">Telefonda ve bileklikte</string>
+    <string name="settings_profile_height">Boy</string>
+    <string name="settings_profile_weight">Kilo</string>
+    <string name="settings_profile_sex">Cinsiyet</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">Bileklikteki hedefler</string>
+    <string name="settings_goal_alert_title">Hedefe ulaşıldı</string>
+
+    <!-- Bileklik sağlık ayarları -->
+    <string name="settings_note_connect">Görmek için bağlanın</string>
+    <string name="settings_note_connecting">Bağlanıyor…</string>
+    <string name="settings_note_no_answer">Bileklik yanıt vermedi</string>
+    <string name="settings_state_connect">Değiştirmek için bağlanın</string>
+    <string name="settings_state_connect_sub">Bu ayarlar bileklikten okunur</string>
+    <string name="settings_state_connecting_sub">Bileklik yanıt verince ayarlar görünür</string>
+    <string name="settings_state_no_answer">Bileklik yanıt vermedi</string>
+    <string name="settings_state_no_answer_sub">Telefonun bunu değiştirmesine izin vermiyor olabilir</string>
+    <string name="settings_state_not_offered_sub">Bilekliğin kendi Ayarlar menüsü neleri sunduğunu gösterir</string>
+    <string name="settings_hr_every">Her %1$d dk</string>
+    <string name="settings_hr_smart_summary">Akıllı aralık</string>
+    <string name="settings_hr_summary_alert">%1$s · %2$d bpm üzerinde uyar</string>
+    <string name="settings_hr_alerts">Uyarılar</string>
+    <string name="settings_sleep_advanced_short">Gelişmiş</string>
+    <string name="settings_sleep_standard_short">Standart</string>
+    <string name="settings_sleep_breathing_on">solunum kalitesi açık</string>
+    <string name="settings_sleep_breathing_off">solunum kalitesi kapalı</string>
+    <string name="settings_spo2_summary_alert">%1$s · %%%2$d altında uyar</string>
+    <string name="settings_spo2_when">Ne zaman ölçülsün</string>
+    <string name="settings_stress_summary">Tüm gün</string>
+    <string name="settings_stress_summary_relax">Tüm gün · rahatlama hatırlatıcıları açık</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">Health Connect bu telefonda yok</string>
+    <string name="settings_hc_last">Son dışa aktarım %1$s</string>
+    <string name="settings_hc_never">Henüz hiçbir şey dışa aktarılmadı</string>
+    <string name="settings_hc_kinds">Türleri seç</string>
+    <string name="settings_hc_kinds_sub">%2$d türden %1$d tanesine izin verildi</string>
+    <string name="settings_gps_off">Kapalı</string>
+    <string name="settings_gps_always">Konuma her zaman izin veriliyor</string>
+    <string name="settings_gps_in_use">Kullanım sırasında izinli · her zaman izin vermek için dokunun</string>
+
+    <!-- Verileriniz -->
+    <string name="settings_data_summary">%1$d dosya · %2$d uyku · %3$d antrenman</string>
+    <string name="settings_csv_sub">Günlük toplamlar, dakikalar, uyku, rotalar</string>
+    <string name="settings_import_sub">Eski geçmişinizi tek seferde getirin</string>
+    <string name="settings_import_running">İçe aktarılıyor…</string>
+    <string name="settings_import_lead">Eski geçmişinizi tek seferde getirin</string>
+    <string name="settings_import_privacy">Dışa aktarım parolası yalnızca bu içe aktarım için kullanılır. Kaydedilmez ve günlüğe yazılmaz.</string>
+    <string name="settings_data_files">dosya</string>
+    <string name="settings_data_minutes">dakika</string>
+    <string name="settings_data_sleeps">uyku</string>
+    <string name="settings_data_workouts">antrenman</string>
+    <string name="settings_data_files_title">Bilekliğin dosyaları</string>
+    <string name="settings_data_files_body">Uygulama güncellemesinden sonra tekrar okuyun veya biçimi çözmeye yardımcı olmak için paylaşın.</string>
+
+    <!-- Bağlantı -->
+    <string name="settings_band_and_key">Bileklik ve doğrulama anahtarı</string>
+    <string name="settings_band_key">%1$s · anahtar …%2$s</string>
+    <string name="settings_band_no_key">%1$s · henüz anahtar yok</string>
+    <string name="settings_band_none">Henüz bileklik kurulmadı</string>
+    <string name="settings_companion_sub">Bileklik yakındayken yeniden bağlanır</string>
+    <string name="settings_hide_notification">Bağlantı bildirimini gizle</string>
+    <string name="settings_hide_notification_sub">Uygulama bağlı kalmaya devam eder</string>
+    <string name="settings_share_logs_sub">Mesaj, ad veya sağlık değeri içermez</string>
+
+    <!-- Geliştirici -->
+    <string name="settings_inspector_sub">İşlenmemiş mesajları incele</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="one">%1$d işlenmemiş mesaj</item>
+        <item quantity="other">%1$d işlenmemiş mesaj</item>
+    </plurals>
+    <string name="settings_inspector_send">Bilekliğe sor</string>
+    <string name="settings_inspector_received">Alınan (%1$d)</string>
+    <string name="settings_probe_display">Ekran yoklaması</string>
+    <string name="settings_probe_display_sub">Bileklikten her zaman açık ekran, kaldırınca uyandır ve uyku modunu tek tek tekrar ister ve günlüğe yalnızca yanıt kodlarını yazar. Bileklikte hiçbir şeyi değiştirmez.</string>
+    <string name="settings_probe_display_run">Yoklamayı çalıştır</string>
+    <string name="settings_probe_display_started">Çalışıyor. Yaklaşık 40 saniye içinde günlüğü paylaşın.</string>
+
+    <!-- İzin sayfaları -->
+    <string name="settings_perm_open_settings">Ayarları aç</string>
+    <string name="settings_perm_location_eyebrow">Antrenman GPS’i için</string>
+    <string name="settings_perm_location_title">Konuma her zaman izin ver</string>
+    <string name="settings_perm_location_body">Ekran kapalıyken bile telefonunuzun GPS’ini bileklikteki açık hava antrenmanlarıyla paylaşır.</string>
+    <string name="settings_perm_location_why1">Doğru mesafe ve tempo</string>
+    <string name="settings_perm_location_why2">Rota bu telefonda kaydedilir</string>
+    <string name="settings_perm_location_privacy">Yalnızca bileklik antrenmanı sırasında kullanılır</string>
+    <string name="settings_perm_hc_eyebrow">Dışa aktarım için</string>
+    <string name="settings_perm_hc_title">Health Connect’e izin ver</string>
+    <string name="settings_perm_hc_body">Her eşitlemeden sonra adım, uyku, nabız ve antrenmanları Health Connect’e yazar.</string>
+    <string name="settings_perm_hc_why1">Verilerinizi diğer uygulamalarda kullanın</string>
+    <string name="settings_perm_hc_why2">Yalnızca yazma, hiçbir şey geri okunmaz</string>
+    <string name="settings_perm_hc_privacy">Hangi türlere izin verileceğini siz seçersiniz</string>
+    <string name="settings_perm_hc_allow">Türleri seç</string>
+    <string name="settings_perm_companion_eyebrow">Otomatik yeniden bağlanma için</string>
+    <string name="settings_perm_companion_title">Bilekliğiniz yakındayken uygulamayı uyandır</string>
+    <string name="settings_perm_companion_body">Bilekliğiniz yaklaştığında Android uygulamayı başlatır, böylece siz uğraşmadan yeniden bağlanır.</string>
+    <string name="settings_perm_companion_why1">Telefon yeniden başlatıldıktan sonra bağlanır</string>
+    <string name="settings_perm_companion_why2">Taramadan daha az pil harcar</string>
+    <string name="settings_perm_companion_privacy">Android’in eşlikçi cihaz özelliğini kullanır</string>
+
+    <!-- İlk çalıştırma izinleri (çoklu izin sayfası) -->
+    <string name="settings_perms_eyebrow">Arama ve mesaj uyarıları</string>
+    <string name="settings_perms_title">Önce birkaç izin</string>
+    <string name="settings_perms_body">İzin verilecekleri seçin. Android her biri için bu sırayla kendi istemini gösterir.</string>
+    <string name="settings_perms_privacy">Aramalar ve mesajlar yalnızca bilekliğinize gider, başka hiçbir yere değil</string>
+    <string name="settings_perms_progress">%2$d izinden %1$d tanesi verildi</string>
+    <string name="settings_perms_in_app">Uygulama içinde sorulur</string>
+    <string name="settings_perms_in_system">Sistem ayarlarında açılır</string>
+    <string name="settings_perms_needed">Gerekli</string>
+    <string name="settings_perms_allowed">İzin verildi</string>
+    <string name="settings_perms_blocked">Engellendi, Android sormayacak</string>
+    <string name="settings_perms_app_info">Uygulama bilgileri</string>
+    <string name="settings_perms_open">Aç</string>
+    <string name="settings_perms_allow_n">Seçili %1$d izni ver</string>
+    <string name="settings_perms_done">Bitti</string>
+    <string name="settings_perms_notifications">Bildirimler</string>
+    <string name="settings_perms_notifications_why">Eşitleme durumu ve telefonumu bul</string>
+    <string name="settings_perms_phone">Telefon</string>
+    <string name="settings_perms_phone_why">Kimin aradığını görün, sessize alın veya reddedin</string>
+    <string name="settings_perms_contacts">Kişiler</string>
+    <string name="settings_perms_contacts_why">Numaralar yerine adlar</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">Yanıtlayamadığınızda bileklikten mesajla dönün</string>
+    <string name="settings_perms_access">Bildirim erişimi</string>
+    <string name="settings_perms_access_why">Sohbetleri ve uygulama uyarılarını yansıtın</string>
+
+    <!-- Kurulum -->
+    <string name="settings_setup_step">Adım %1$d / %2$d</string>
+    <string name="settings_setup_key_placeholder">Anahtarı yapıştırın veya yazın</string>
+    <string name="settings_setup_saved_key">Kayıtlı anahtar %1$s ile bitiyor</string>
+    <string name="settings_setup_save">Anahtarı kaydet ve bağlan</string>
+    <string name="settings_setup_footer">Kaydettikten sonra yalnızca son 4 karakter gösterilir.</string>
+    <string name="settings_setup_saved">Anahtar kaydedildi. Bağlanıyor…</string>
+    <string name="settings_setup_skip">Şimdilik atla</string>
+    <string name="settings_setup_conn_connected">Bağlı</string>
+    <string name="settings_setup_conn_nearby">Yakındaki cihazlar gerekiyor</string>
+    <string name="settings_setup_conn_nearby_sub">Bilekliğinizle iletişim kurmak için Bluetooth erişimine izin verin</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth kapalı</string>
+    <string name="settings_setup_conn_retry">Tekrar dene</string>
+    <string name="settings_setup_conn_idle">Henüz bağlı değil</string>
+    <string name="settings_setup_conn_idle_sub">Anahtarınızı doğrulamak için Bağlan’a dokunun</string>
+    <string name="settings_setup_hc_sub">Adım, uyku, nabız ve antrenmanları dışa aktar</string>
+    <string name="settings_setup_hc_done">Dışa aktarılıyor · %2$d türden %1$d tanesine izin verildi</string>
+    <string name="settings_setup_alerts_title">Arama ve mesaj uyarıları</string>
+    <string name="settings_setup_alerts_sub">Bildirimleri ve gelen aramaları bilekliğinizde gösterin</string>
+    <string name="settings_setup_alerts_done">%2$d izinden %1$d tanesi verildi</string>
+    <string name="settings_setup_companion_done">Etkin · yakındayken yeniden bağlanır</string>
+    <string name="settings_setup_profile_sub">Boy, kilo ve günlük bileklik hedefleri</string>
+    <string name="settings_setup_open_app">OpenMemeBand’i aç</string>
+
+    <!-- Ayarlar merkezi -->
+    <string name="settings_section_health">Sağlık ve takip</string>
+    <string name="settings_section_band_data">Bileklik ve veriler</string>
+    <string name="settings_section_app">Uygulama</string>
+    <string name="settings_band_health_title">Bileklik sağlık takibi</string>
+    <string name="settings_band_health_sub">Nabız, uyku, kan oksijeni, stres ve hatırlatıcılar</string>
+    <string name="settings_hc_status_on">Açık · %1$s</string>
+    <string name="settings_hc_status_on_partial">Açık · %1$d/%2$d tür · %3$s</string>
+    <string name="settings_hc_status_exporting">Dışa aktarılıyor…</string>
+    <string name="settings_hc_status_off">Kapalı · yalnızca yazma</string>
+    <string name="settings_hc_status_setup">Kapalı · kurmak için dokunun</string>
+    <string name="settings_connection_hub_title">Bileklik ve bağlantı</string>
+    <string name="settings_data_hub_title">Veriler ve yedekler</string>
+    <string name="settings_data_hub_sub_fallback">Eşitlenmiş veriler, CSV, yedekler ve içe aktarım</string>
+    <string name="settings_developer_hub_title">Tanılama ve geliştirici</string>
+    <string name="settings_developer_hub_sub">Günlükleri paylaş · bileklik mesaj inceleyici</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="one">Günlükleri paylaş · %1$d işlenmemiş mesaj</item>
+        <item quantity="other">Günlükleri paylaş · %1$d işlenmemiş mesaj</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Sağlık takibi sayfası -->
+    <string name="settings_health_section_monitoring">Sensörler ve izleme</string>
+    <string name="settings_health_section_reminders">Hatırlatıcılar ve programlar</string>
+    <string name="settings_health_band_footnote">Bu ayarlar bilekliğinizde saklanır ve bağlıyken eşitlenir.</string>
+    <string name="settings_vitality_title">Zindelik hatırlatıcıları</string>
+    <string name="settings_vitality_sub">Bileklik Zindelik puanınızın nasıl gittiğini size bildirir.</string>
+    <string name="settings_vitality_seven_day">7 günlük puan</string>
+    <string name="settings_vitality_seven_day_sub">7 günlük puanınız yeni bir seviyeye ulaştığında</string>
+    <string name="settings_vitality_daily">Günlük sınır</string>
+    <string name="settings_vitality_daily_sub">Bugünün puanları bir günde eklenebilecek en üst sınıra ulaştığında</string>
+    <string name="settings_vitality_both">7 günlük puan ve günlük sınır</string>
+
+    <!-- Health Connect sayfası -->
+    <string name="settings_hc_section_sync">Otomatik dışa aktarım</string>
+    <string name="settings_hc_section_permissions">İzinler</string>
+    <string name="settings_hc_section_export">Elle dışa aktarım</string>
+    <string name="settings_hc_open_sub">İzinleri yönetin veya dışa aktarılan kayıtları görüntüleyin</string>
+
+    <!-- Veriler ve yedekler sayfası -->
+    <string name="settings_data_section_phone">Bu telefonda</string>
+    <string name="settings_data_section_backup">Yedekle ve geri yükle</string>
+    <string name="settings_data_section_transfer">İçe ve dışa aktar</string>
+
+    <!-- Bağlantı sayfası -->
+    <string name="settings_conn_section_pairing">Bileklik ve anahtar</string>
+    <string name="settings_conn_section_background">Arka plan bağlantısı</string>
+    <string name="settings_conn_footnote">OpenMemeBand, uyarıların, hava durumunun ve eşitlemenin çalışması için hafif bir arka plan bağlantısı tutar.</string>
+
+    <!-- Güncellemeler sayfası -->
+    <string name="settings_upd_section_version">Kurulu sürüm</string>
+    <string name="settings_upd_section_channel">Yayın kanalı</string>
+    <string name="settings_upd_section_auto">Otomatik kontroller</string>
+
+    <!-- Geliştirici sayfası -->
+    <string name="settings_dev_section_troubleshooting">Sorun giderme</string>
+    <string name="settings_dev_section_protocol">Protokol araçları</string>
+
+    <!-- Uygulama dili seçici (Android 13+) -->
+    <string name="settings_language">Dil</string>
+    <string name="settings_language_system">Sistem varsayılanı</string>
+    <string name="settings_language_sheet_title">Uygulama dili</string>
+
+    <!-- Profil, eşitleme, Health Connect ve içe aktarım durumu -->
+    <string name="settings_toast_profile_sent">Profil ve hedefler bilekliğe gönderildi.</string>
+    <string name="settings_toast_profile_saved">Kaydedildi; bileklik bağlandığında gönderilecek.</string>
+    <string name="settings_toast_export_failed">Dışa aktarım başarısız oldu</string>
+    <string name="settings_toast_reparsing">Kayıtlı dosyalar yeniden okunuyor</string>
+
+    <string name="hc_result_unavailable">Health Connect kullanılamıyor</string>
+    <string name="hc_result_no_permissions">Health Connect izni yok</string>
+    <string name="hc_result_nothing">Dışa aktarılacak veri yok</string>
+    <string name="hc_result_exported">Dışa aktarıldı: %1$s</string>
+    <string name="hc_result_failed">Başarısız: %1$s</string>
+    <string name="hc_result_failed_after">%1$s sonrasında başarısız: %2$s</string>
+    <string name="hc_kind_steps">%1$d adım</string>
+    <string name="hc_kind_distance">%1$d mesafe</string>
+    <string name="hc_kind_active_kcal">%1$d aktif kcal</string>
+    <string name="hc_kind_heart_rate">%1$d nabız</string>
+    <string name="hc_kind_spo2">%1$d SpO₂</string>
+    <string name="hc_kind_resting_hr">%1$d dinlenme nabzı</string>
+    <string name="hc_kind_sleep">%1$d uyku</string>
+    <string name="hc_kind_workout">%1$d antrenman</string>
+    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d HRV</string>
+
+    <string name="import_step_opening">Açılıyor</string>
+    <string name="import_step_reading">Okunuyor: %1$s</string>
+    <string name="import_table_fitness">nabız, adım ve uyku</string>
+    <string name="import_table_daily">günlük toplamlar</string>
+    <string name="import_table_workouts">antrenmanlar</string>
+    <string name="import_result_no_tables">Seçilen dosyalarda Mi Fitness sağlık tablosu bulunamadı</string>
+    <string name="import_result_nothing">İçe aktarılacak veri yok</string>
+    <string name="import_result_imported">İçe aktarıldı: %1$s</string>
+    <string name="import_result_imported_skipped">İçe aktarıldı: %1$s (%2$s)</string>
+    <string name="import_err_wrong_password">Yanlış parola veya dosya bozuk</string>
+    <string name="import_err_zip">Zip dosyası okunamadı (%1$s)</string>
+    <string name="import_err_failed">İçe aktarım başarısız: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="one">%1$d dakika</item>
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="one">%1$d günlük değer</item>
+        <item quantity="other">%1$d günlük değer</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="one">%1$d uyku</item>
+        <item quantity="other">%1$d uyku</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="one">%1$d uyku (%2$d puanlı)</item>
+        <item quantity="other">%1$d uyku (%2$d puanlı)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="one">%1$d antrenman</item>
+        <item quantity="other">%1$d antrenman</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="one">%1$d antrenman zaten buradaydı</item>
+        <item quantity="other">%1$d antrenman zaten buradaydı</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="one">%1$d ölçüm</item>
+        <item quantity="other">%1$d ölçüm</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="one">%1$d VO₂ max ölçümü</item>
+        <item quantity="other">%1$d VO₂ max ölçümü</item>
+    </plurals>
+</resources>

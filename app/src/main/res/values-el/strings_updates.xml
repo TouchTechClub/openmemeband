@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">Ενημερώσεις</string>
+    <string name="upd_channel">Κανάλι</string>
+    <string name="upd_channel_stable">Σταθερό</string>
+    <string name="upd_channel_nightly">Νυχτερινές εκδόσεις</string>
+    <string name="upd_waiting_for_stable">Χρησιμοποιείτε νυχτερινή έκδοση. Θα μεταβείτε στο Σταθερό κανάλι με την επόμενη κυκλοφορία.</string>
+    <string name="upd_checking">Έλεγχος για ενημερώσεις…</string>
+    <string name="upd_up_to_date">Ενημερωμένο</string>
+    <string name="upd_not_checked">Δεν έγινε έλεγχος ακόμα</string>
+    <string name="upd_no_release">Δεν υπάρχει ακόμα έκδοση σε αυτό το κανάλι</string>
+    <string name="upd_available">Η έκδοση %1$s είναι διαθέσιμη</string>
+    <string name="upd_downloading">Λήψη %1$s… %2$d%%</string>
+    <string name="upd_downloading_unknown">Λήψη %1$s…</string>
+    <string name="upd_ready">Η έκδοση %1$s είναι έτοιμη για εγκατάσταση</string>
+    <string name="upd_installing">Εγκατάσταση %1$s…</string>
+    <string name="upd_err_check">Αδυναμία ελέγχου για ενημερώσεις</string>
+    <string name="upd_err_download">Η λήψη δεν ολοκληρώθηκε</string>
+    <string name="upd_err_bad_file">Το αρχείο λήψης δεν πέρασε τους ελέγχους</string>
+    <string name="upd_err_install">Αποτυχία εγκατάστασης της ενημέρωσης</string>
+    <string name="upd_check">Έλεγχος</string>
+    <string name="upd_update">Ενημέρωση</string>
+    <string name="upd_install">Εγκατάσταση</string>
+    <string name="upd_retry">Δοκιμάστε ξανά</string>
+    <string name="upd_auto_title">Αυτόματος έλεγχος</string>
+    <string name="upd_auto_sub">Μία φορά την ημέρα όσο η εφαρμογή είναι ανοιχτή, ελέγχει στο GitHub για την τελευταία έκδοση. Δεν αποστέλλεται τίποτα για εσάς ή το βραχιόλι σας.</string>
+    <string name="upd_note_stable">Το Σταθερό κανάλι λαμβάνει κάθε επίσημη κυκλοφορία.</string>
+    <string name="upd_note_nightly">Οι Νυχτερινές εκδόσεις λαμβάνουν ημερήσια έκδοση όταν προστίθενται νέες αλλαγές. Μπορεί να έχουν σφάλματα.</string>
+    <string name="upd_note_switch">Τα δεδομένα και οι ρυθμίσεις σας διατηρούνται κατά την αλλαγή. Η επιστροφή από Νυχτερινές εκδόσεις στο Σταθερό κανάλι περιμένει την επόμενη κυκλοφορία, επειδή το Android δεν μπορεί να επιστρέψει σε παλαιότερη έκδοση χωρίς διαγραφή των δεδομένων της εφαρμογής.</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">Διαθέσιμη ενημέρωση</string>
+    <string name="upd_dialog_ready">Έτοιμη για εγκατάσταση</string>
+    <string name="upd_card_close">Απόκρυψη μέχρι την επόμενη έκδοση</string>
+    <string name="upd_whats_new">Τι νέο υπάρχει</string>
+    <string name="upd_no_changelog">Διορθώσεις σφαλμάτων και βελτιώσεις.</string>
+    <string name="upd_download_install">Λήψη &amp; εγκατάσταση</string>
+    <string name="upd_later">Αργότερα</string>
+    <string name="upd_close">Κλείσιμο</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">Απαιτείται για ενημέρωση</string>
+    <string name="upd_perm_title">Επιτρέψτε την εγκατάσταση ενημερώσεων</string>
+    <string name="upd_perm_body">Το Android ρωτά μία φορά πριν μια εφαρμογή μπορέσει να εγκαταστήσει τις δικές της ενημερώσεις. Εξακολουθείτε να επιβεβαιώνετε κάθε ενημέρωση.</string>
+    <string name="upd_perm_why1">Λήψη νέων εκδόσεων από τις κυκλοφορίες του έργου στο GitHub</string>
+    <string name="upd_perm_why2">Άνοιγμα του παραθύρου εγκατάστασης του Android μόλις ολοκληρωθεί η λήψη</string>
+    <string name="upd_perm_privacy">Το Android εγκαθιστά μόνο ενημερώσεις υπογεγραμμένες με το ίδιο κλειδί με αυτή την εφαρμογή.</string>
+    <string name="upd_perm_allow">Άνοιγμα ρυθμίσεων</string>
+</resources>

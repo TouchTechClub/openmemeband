@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">Συγχρονισμός…</string>
+    <string name="workouts_synced_now">Συγχρονίστηκε μόλις τώρα</string>
+    <string name="workouts_synced_min">Συγχρονίστηκε πριν %1$d λεπ.</string>
+    <string name="workouts_synced_hours">Συγχρονίστηκε πριν %1$d ώ.</string>
+    <string name="workouts_synced_on">Συγχρονίστηκε %1$s</string>
+    <string name="workouts_filter_all">Όλοι οι τύποι</string>
+    <string name="workouts_filter_title">Τύπος προπόνησης</string>
+    <string name="workouts_cat_outdoor">Υπαίθριες</string>
+    <string name="workouts_cat_indoor">Αερόβια εσωτερικού χώρου</string>
+    <string name="workouts_cat_strength">Ενδυνάμωση</string>
+    <string name="workouts_cat_ball">Αθλήματα με μπάλα</string>
+    <string name="workouts_cat_water">Νερού</string>
+    <string name="workouts_cat_mind_body">Χορός και νους-σώμα</string>
+    <string name="workouts_cat_winter">Χειμερινά</string>
+    <string name="workouts_cat_other">Άλλα</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">ΖΩΝΤΑΝΑ</string>
+    <string name="workouts_live_on_band">%1$s στο βραχιόλι</string>
+    <string name="workouts_live_workout">Προπόνηση</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">τοποθεσίες στάλθηκαν</string>
+    <string name="workouts_live_waiting">Αναμονή σήματος GPS</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">χρόνος</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mi</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">μ.ό. bpm</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mi</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">μ.ό. %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mi</string>
+    <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">Σήμερα</string>
+    <string name="workouts_yesterday">Χθες</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">μέγ. %1$d</string>
+    <string name="workouts_route_phone">Διαδρομή από αυτό το τηλέφωνο</string>
+    <string name="workouts_route_band">Διαδρομή από το βραχιόλι</string>
+    <string name="workouts_details">Όλες οι λεπτομέρειες</string>
+    <string name="workouts_expand">Προβολή αυτής της προπόνησης</string>
+    <string name="workouts_collapse">Απόκρυψη λεπτομερειών</string>
+    <string name="workouts_share_as">Κοινοποίηση ως %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">Χρόνος</string>
+    <string name="workouts_calories">Θερμίδες</string>
+    <string name="workouts_avg_pace">Μέσος ρυθμός</string>
+    <string name="workouts_avg_hr">Μέσος καρδιακός ρυθμός</string>
+    <string name="workouts_gps_phone">GPS από αυτό το τηλέφωνο</string>
+    <string name="workouts_gps_band">GPS από το βραχιόλι</string>
+    <string name="workouts_hr_avg_max">μ.ό. %1$d · μέγ. %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">Κατά %% μέγιστου καρδιακού ρυθμού (%1$d bpm)</string>
+    <string name="workouts_zones_by_band">Όπως τις μέτρησε το βραχιόλι</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Ελαφριά</string>
+    <string name="workouts_zone_intensive">Έντονη</string>
+    <string name="workouts_zone_aerobic">Αερόβια</string>
+    <string name="workouts_zone_anaerobic">Αναερόβια</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Εύκολη</string>
+    <string name="workouts_zone_marathon">Μαραθώνιος</string>
+    <string name="workouts_zone_threshold">Κατώφλι</string>
+    <string name="workouts_zone_interval">Διαλειμματική</string>
+    <string name="workouts_zone_1">Ζώνη 1</string>
+    <string name="workouts_zone_2">Ζώνη 2</string>
+    <string name="workouts_zone_3">Ζώνη 3</string>
+    <string name="workouts_zone_4">Ζώνη 4</string>
+    <string name="workouts_zone_5">Ζώνη 5</string>
+    <string name="workouts_zone_warm_up">Προθέρμανση</string>
+    <string name="workouts_zone_aerobic_basic">Αερόβια (βασική)</string>
+    <string name="workouts_zone_aerobic_advanced">Αερόβια (προχωρημένη)</string>
+    <string name="workouts_zone_lactate">Γαλακτικό κατώφλι</string>
+    <string name="workouts_splits">Τμήματα</string>
+    <string name="workouts_fastest_km">Ταχύτερο km %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Ταχύτερο mi %1$d · %2$s</string>
+    <string name="workouts_stride">Διασκελισμός</string>
+    <string name="workouts_saved_hc">Αποθηκεύτηκε στο Health Connect</string>
+    <string name="workouts_not_found">Αυτή η προπόνηση δεν είναι πλέον αποθηκευμένη στο τηλέφωνο.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">Μόνο όσο διαρκεί η προπόνηση</string>
+    <string name="workouts_notif_sub">GPS προπόνησης</string>
+    <string name="workouts_notif_open">Άνοιγμα</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">Αερόβια επίδραση</string>
+    <string name="workouts_anaerobic">Αναερόβια επίδραση</string>
+    <string name="workouts_recovery">Αποκατάσταση</string>
+    <string name="workouts_vitality">Ζωτικότητα</string>
+    <string name="workouts_value_hours">%1$d ώ.</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d πόντος</item>
+        <item quantity="other">+%1$d πόντοι</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">Καμία επίδραση</string>
+    <string name="workouts_te_minor">Μικρή</string>
+    <string name="workouts_te_maintaining">Διατήρηση</string>
+    <string name="workouts_te_improving">Βελτίωση</string>
+    <string name="workouts_te_highly_improving">Μεγάλη βελτίωση</string>
+    <string name="workouts_te_overreaching">Υπερφόρτωση</string>
+</resources>

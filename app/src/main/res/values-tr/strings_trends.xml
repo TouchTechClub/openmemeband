@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eğilimler sekmesi ve Uyku ekranı metinleri. -->
+<resources>
+    <!-- Eğilimler: üst bilgi ve dönem -->
+    <string name="trends_prev_period">Önceki dönem</string>
+    <string name="trends_next_period">Sonraki dönem</string>
+    <string name="trends_last_7_days">Son 7 gün</string>
+    <string name="trends_last_30_days">Son 30 gün</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="one">%1$d hafta önce</item>
+        <item quantity="other">%1$d hafta önce</item>
+    </plurals>
+    <string name="trends_days_back">%1$d gün önce</string>
+    <string name="trends_synced_lower">eşitlendi: %1$s</string>
+    <string name="trends_synced">Eşitlendi: %1$s</string>
+    <string name="trends_syncing_lower">eşitleniyor…</string>
+    <string name="trends_syncing">Eşitleniyor…</string>
+    <string name="trends_never_synced_lower">henüz eşitlenmedi</string>
+    <string name="trends_never_synced">Henüz eşitlenmedi</string>
+    <string name="trends_empty_title">Bu günler için eşitlenmiş veri yok</string>
+    <string name="trends_empty_body">Adım, uyku, nabız, stres ve SpO₂ verileri bileklik eşitlendiğinde gelir. Bilekliği takın, bağlanın ve günler burada dolsun.</string>
+
+    <!-- Eğilimler: hedefler kartı -->
+    <string name="trends_goal_calories">Kalori</string>
+    <string name="trends_goal_sleep">Uyku</string>
+    <string name="trends_goal_workout">Antrenman</string>
+    <string name="trends_goal_steps">Adım</string>
+    <string name="trends_goal_standing">Ayakta</string>
+    <string name="trends_goal_distance">Mesafe</string>
+    <string name="trends_goal_in_calories">kalori</string>
+    <string name="trends_goal_in_sleep">uyku</string>
+    <string name="trends_goal_in_workout">antrenman</string>
+    <string name="trends_goal_in_steps">adım</string>
+    <string name="trends_goal_in_standing">ayakta durma</string>
+    <string name="trends_goal_in_distance">mesafe</string>
+    <string name="trends_join_two">%1$s ve %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s ve %3$s</string>
+    <string name="trends_on_track">%1$s yolunda.</string>
+    <string name="trends_all_on_track">Tüm hedefler yolunda.</string>
+    <string name="trends_short_nights">Çoğu gece %1$s hedefin altında.</string>
+    <string name="trends_short_days">Çoğu gün %1$s hedefin altında.</string>
+    <string name="trends_mixed_week">Hedefleriniz için karışık bir hafta.</string>
+    <string name="trends_mixed_month">Hedefleriniz için karışık bir ay.</string>
+    <string name="trends_no_goal_data">Bileklik eşitlendikçe hedefleriniz dolar.</string>
+    <string name="trends_goal_row_desc">%1$s: %3$d günden %2$d günde tutturuldu</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: henüz ölçülmedi</string>
+
+    <!-- Eğilimler: kartlar -->
+    <string name="trends_sleep_avg">Uyku · gecelik ort.</string>
+    <string name="trends_deep_chip">Derin %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="one">%1$d gece</item>
+        <item quantity="other">%1$d gece</item>
+    </plurals>
+    <string name="trends_score_chip">Ort. puan %1$d</string>
+    <string name="trends_goal_hours">%1$d sa</string>
+    <string name="trends_steps">Adım</string>
+    <string name="trends_steps_meta">Toplam %1$s · %2$s</string>
+    <string name="trends_steps_total">Toplam %1$s</string>
+    <string name="trends_km">%1$s km</string>
+    <string name="trends_mi">%1$s mil</string>
+    <string name="trends_goal_met_days">Hedef %1$d/%2$d gün tuttu</string>
+    <string name="trends_resting_hr">Dinlenme nabzı</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">%2$s günü en düşük %1$d</string>
+    <string name="trends_below_last_week">Geçen haftadan %1$d düşük</string>
+    <string name="trends_above_last_week">Geçen haftadan %1$d yüksek</string>
+    <string name="trends_same_last_week">Geçen haftayla aynı</string>
+    <string name="trends_below_last_month">Önceki 30 günden %1$d düşük</string>
+    <string name="trends_above_last_month">Önceki 30 günden %1$d yüksek</string>
+    <string name="trends_same_last_month">Önceki 30 günle aynı</string>
+    <string name="trends_stress">Stres</string>
+    <string name="trends_highest_on">En yüksek: %1$s</string>
+    <string name="trends_percent">%%%1$d</string>
+    <string name="trends_steady_week">Hafta boyu sabit</string>
+    <string name="trends_steady_month">Ay boyu sabit</string>
+    <string name="trends_spo2_range">%%%1$d ile %%%2$d arasında</string>
+    <string name="trends_no_data">Henüz veri yok</string>
+
+    <!-- Eğilimler: antrenman bölümü (bilekliğin hesapladığı değerler) -->
+    <string name="trends_training">Antrenman</string>
+    <string name="trends_today">Bugün</string>
+    <string name="trends_today_lower">bugün</string>
+    <string name="trends_load_title">Antrenman yükü · 7 gün</string>
+    <string name="trends_load_info_title">Antrenman yükü</string>
+    <string name="trends_load_low">Düşük</string>
+    <string name="trends_load_optimal">İdeal</string>
+    <string name="trends_load_high">Yüksek</string>
+    <string name="trends_load_very_high">Çok yüksek</string>
+    <string name="trends_load_day">%1$s: yük %2$d</string>
+    <string name="trends_vitality_title">Zindelik · 7 günlük puan</string>
+    <string name="trends_vitality_info_title">Zindelik</string>
+    <plurals name="trends_vitality_day">
+        <item quantity="one">%1$s: +%2$d puan</item>
+        <item quantity="other">%1$s: +%2$d puan</item>
+    </plurals>
+    <string name="trends_vitality_split">Düşük %1$d · orta %2$d · yüksek yoğunluk %3$d</string>
+    <string name="trends_recovery">Toparlanma</string>
+    <string name="trends_hours">%1$d sa</string>
+    <string name="trends_as_of">%1$s itibarıyla</string>
+    <string name="trends_as_of_day">%1$s %2$s itibarıyla</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/dk</string>
+    <string name="trends_vo2_poor">Düşük</string>
+    <string name="trends_vo2_fair">Orta</string>
+    <string name="trends_vo2_good">İyi</string>
+    <string name="trends_vo2_excellent">Mükemmel</string>
+    <string name="trends_vo2_superior">Üstün</string>
+    <string name="trends_vo2_rating">Yaşınız için %1$s</string>
+    <string name="trends_vo2_measured">Ölçüm: %1$s</string>
+    <string name="trends_form_title">Form</string>
+    <string name="trends_form_fitness">Kondisyon %1$d</string>
+    <string name="trends_form_fatigue">Yorgunluk %1$d</string>
+    <string name="trends_form_very_fresh">Çok dinç</string>
+    <string name="trends_form_fresh">Dinç</string>
+    <string name="trends_form_neutral">Dengeli</string>
+    <string name="trends_form_building">Yüksek yük</string>
+    <string name="trends_form_overreaching">Yoğun dönem</string>
+    <string name="trends_form_very_fresh_about">Son yükünüz 6 haftalık ortalamanızın oldukça altında.</string>
+    <string name="trends_form_fresh_about">Son yükünüz 6 haftalık ortalamanızdan daha hafif.</string>
+    <string name="trends_form_neutral_about">Son yükünüz 6 haftalık ortalamanızla uyumlu.</string>
+    <string name="trends_form_building_about">Son yükünüz 6 haftalık ortalamanızdan daha yüksek.</string>
+    <string name="trends_form_overreaching_about">Son yükünüz 6 haftalık ortalamanızın oldukça üzerinde — yoğun bir haftada normaldir, yorgun hissediyorsanız dinlenmeyle dengelemek iyi olur.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="one">%1$d günlük geçmiş · %2$d günden sonra oturur</item>
+        <item quantity="other">%1$d günlük geçmiş · %2$d günden sonra oturur</item>
+    </plurals>
+    <string name="trends_form_note">6 haftalık ve 1 haftalık yük ortalamalarınız arasındaki fark</string>
+    <string name="trends_readiness_week">7 günlük ortalama %1$d</string>
+    <string name="trends_readiness_note">HRV, uyku, dinlenme nabzı ve son yükün kendi temel seviyenize göre özeti</string>
+    <string name="trends_hrv_title">Gece HRV</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">Normal</string>
+    <string name="trends_hrv_below">Her zamankinden düşük</string>
+    <string name="trends_hrv_above">Her zamankinden yüksek</string>
+    <string name="trends_hrv_night">%1$s gecesi</string>
+    <string name="trends_hrv_week">7 günlük ortalama %1$d ms</string>
+    <string name="trends_hrv_range">Normal aralığınız %1$d–%2$d ms</string>
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="one">Şimdilik %1$d gece · normal aralığınız %2$d geceden sonra görünür</item>
+        <item quantity="other">Şimdilik %1$d gece · normal aralığınız %2$d geceden sonra görünür</item>
+    </plurals>
+    <string name="trends_hrv_note">Uyurken bilek nabzından elde edilen kişisel eğilim</string>
+
+    <!-- Ölçüm bilgi pencereleri -->
+    <string name="info_about">%1$s hakkında</string>
+    <string name="info_heading_what">Nedir?</string>
+    <string name="info_heading_how">Nasıl yorumlanır?</string>
+    <string name="info_hrv_what">Gece HRV (RMSSD, milisaniye cinsinden), uyurken kalp atışları arasındaki sürenin doğal küçük değişimlerini bilekliğinizin nabız sensöründen tahmin eder.</string>
+    <string name="info_hrv_how">Evrensel bir “iyi” sayı yoktur — normal HRV kişiden kişiye büyük farklılık gösterir (yaklaşık 20 ile 100+ ms arası) ve yaşla değişir. Yalnızca kendi normal aralığınızla karşılaştırın ve tek bir gece yerine çok günlük eğilimlere bakın. Geç bir öğün, kötü uyku, seyahat, alkol veya zorlu bir antrenmandan sonra düşük bir gece normaldir ve genellikle kendiliğinden toparlanır.</string>
+    <string name="info_form_what">Form, antrenman yükünüzün iki hareketli ortalamasını karşılaştırır: Kondisyon (yaklaşık son 6 hafta) eksi Yorgunluk (yaklaşık son 1 hafta).</string>
+    <string name="info_form_how">Negatif bir sayı kötü değildir — yalnızca bu haftanın 6 haftalık ortalamanızdan daha yoğun geçtiğini gösterir ki tempoyu artırdığınızda bu normaldir. Pozitif bir sayı daha hafif bir dönem veya dinlenme anlamına gelir. Bir not gibi değil, vücudunuzun gerçekte nasıl hissettiğinin yanında bir bağlam olarak kullanın.</string>
+    <string name="info_readiness_what">Gece HRV, uyku puanı, dinlenme nabzı ve son antrenman yükünüzü kendi son temel seviyenizle karşılaştırarak birleştiren 0–100 arası bir genel bakıştır.</string>
+    <string name="info_readiness_how">Bir kuraldan ziyade kaba bir özet olarak değerlendirin. Bilek sensörleri gürültülü olabilir ve tek bir düşük sabah aktiviteyi atlamanız gerektiği anlamına gelmez — hesaplanan bir puandan çok nasıl hissettiğinize güvenin.</string>
+    <string name="info_load_what">Kaydedilen antrenmanlarınızdaki nabız ve süreye göre tahmin edilen, bilekliğinizin 7 günlük hareketli antrenman yükü toplamıdır.</string>
+    <string name="info_load_how">Bileklik bu toplamı son haftalarınıza göre etiketler. Daha yüksek olması otomatik olarak daha iyi değildir — toparlanma günleriyle dengeli bir yük, büyük sıçramaların peşinden koşmaktan genellikle daha sürdürülebilirdir.</string>
+    <string name="info_vitality_what">Haftalık 100 hedefiyle düşük, orta ve yüksek yoğunluklu hareketlerden kazanılan, bilekliğinizin 7 günlük hareketli aktivite puanıdır.</string>
+    <string name="info_vitality_how">Puanlar antrenmanların yanı sıra günlük hareketlerden de gelir; bu yüzden normal yürüyüşler ve ev işleri de sayılır. Her gün tavan yaptırmanız gereken bir hedef değil, nazik bir haftalık ritim rehberidir.</string>
+    <string name="info_recovery_what">Son antrenmanlardan sonra vücudunuzun temel seviyesine dönmesi için bilekliğinizin tahmin ettiği saat sayısıdır.</string>
+    <string name="info_recovery_how">Yalnızca antrenman nabzına dayanan kaba bir tahmindir. Sıfırlanana kadar tamamen hareketsiz kalmanız gerekmez — hafif hareket, esneme veya kolay antrenmanlar genellikle uygundur.</string>
+    <string name="info_vo2_what">Nabız ve tempoyla yapılan açık hava koşuları ve tempolu yürüyüşlerden güncellenen, bilekliğinizin aerobik kapasite (maksimum oksijen alımı) tahminidir.</string>
+    <string name="info_vo2_how">Bilekten yapılan tahminler sıcaklık, yokuş, yorgunluk veya GPS gürültüsüyle değişebilir. Haftadan haftaya sayılar yerine aylar içindeki değişime bakın ve yaş aralıklarının yalnızca genel ortalamalar olduğunu unutmayın.</string>
+
+    <!-- Uyku ekranı: ms cinsinden gece HRV -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">Gece HRV</string>
+    <string name="sleep_no_beats_title">Bu gece için HRV yok</string>
+    <string name="sleep_no_beats_sub">Bileklik atım verisi kaydetmedi. Uyku takibi ayarını kontrol edin.</string>
+    <string name="sleep_no_beats_action">Ayarlar</string>
+    <string name="sleep_no_beats_close">Gizle</string>
+
+    <!-- Süreler -->
+    <string name="trends_dur_hm">%1$dsa %2$02ddk</string>
+    <string name="trends_dur_m">%1$ddk</string>
+    <string name="trends_span_hmin">%1$d sa %2$d dk</string>
+    <string name="trends_span_min">%1$d dk</string>
+
+    <!-- Uyku ekranı -->
+    <string name="sleep_title">Uyku</string>
+    <string name="sleep_last_night">Dün gece</string>
+    <string name="sleep_night_of">%1$s gecesi → %2$s</string>
+    <string name="sleep_night_of_dated">%1$s gecesi → %2$s · %3$s</string>
+    <string name="sleep_naps">Şekerlemeler ve diğer uykular</string>
+    <string name="sleep_nap">Şekerleme</string>
+    <string name="sleep_extra">Ek uyku</string>
+    <string name="sleep_nap_on">Şekerleme · %1$s</string>
+    <string name="sleep_nap_hr">Ort. %1$d bpm</string>
+    <string name="sleep_total_with_naps">Şekerlemelerle toplam: %1$s</string>
+    <string name="sleep_avg_per_night">Gecelik ortalama</string>
+    <string name="sleep_avg_score">Ort. puan</string>
+    <string name="sleep_each_night">Her gece</string>
+    <string name="sleep_goal_label">Hedef %1$d sa</string>
+    <string name="sleep_per_night">Gecelik uyku</string>
+    <string name="sleep_stage_avgs">Ortalama evreler</string>
+    <string name="sleep_avg_bedtime">Ort. yatış</string>
+    <string name="sleep_avg_wake">Ort. uyanış</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="one">%1$d şekerleme · %2$s</item>
+        <item quantity="other">%1$d şekerleme · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">Gece gece</string>
+    <string name="sleep_row_score">Puan %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="one">+%d şekerleme</item>
+        <item quantity="other">+%d şekerleme</item>
+    </plurals>
+    <string name="sleep_no_data_week">Bu hafta uyku kaydı yok</string>
+    <string name="sleep_no_data_month">Bu ay uyku kaydı yok</string>
+    <string name="sleep_short_of_goal">%2$d sa hedefinizden %1$s eksik</string>
+    <string name="sleep_over_goal">%2$d sa hedefinizden %1$s fazla</string>
+    <string name="sleep_met_goal">Tam %1$d sa hedefinizde</string>
+    <string name="sleep_score">puan</string>
+    <string name="sleep_score_desc">Uyku puanı %1$d</string>
+    <string name="sleep_asleep">Uykuda</string>
+    <string name="sleep_in_bed">Yatakta %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">Gece boyunca evreler</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">Bileklik bu uyku için evre kaydetmedi.</string>
+    <string name="sleep_deep">Derin</string>
+    <string name="sleep_light">Hafif</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">Uyanık</string>
+    <string name="sleep_pct_night">Gecenin %%%1$d kadarı</string>
+    <string name="sleep_avg_hr">Ort. nabız</string>
+    <string name="sleep_avg_spo2">Ort. SpO₂</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+</resources>

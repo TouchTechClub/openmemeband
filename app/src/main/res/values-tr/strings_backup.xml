@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ayarlar → Veriler: yedekle ve geri yükle -->
+    <string name="backup_title">Yedekle</string>
+    <string name="backup_sub">Sağlık verileri, döngü verileri, QR kodları ve ayarlar tek dosyada. Şifrelenmez, bu yüzden gizli tutun.</string>
+    <string name="backup_saving">Kaydediliyor…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Yedek kaydedildi (%d dosya)</item>
+        <item quantity="other">Yedek kaydedildi (%d dosya)</item>
+    </plurals>
+    <string name="backup_failed">Yedek kaydedilemedi</string>
+
+    <string name="restore_title">Geri yükle</string>
+    <string name="restore_sub">Bu uygulamanın verilerini bir yedekle değiştir</string>
+    <string name="restore_reading">Yedek okunuyor…</string>
+    <string name="restore_not_a_backup">Bu dosya bir OpenMemeBand yedeği değil</string>
+    <string name="restore_too_new">Bu yedek daha yeni bir sürümden alınmış. Uygulamayı güncelleyip tekrar geri yükleyin.</string>
+    <string name="restore_confirm_title">Bu yedek geri yüklensin mi?</string>
+    <string name="restore_confirm_from">%1$s tarihinde %2$s sürümüyle oluşturuldu.</string>
+    <string name="restore_confirm_body">Bu uygulamadaki sağlık verilerinin, QR kodlarının, döngü verilerinin ve ayarların üzerine yazar, ardından uygulama yeniden başlar. Bileklik yedekte yer almaz: sonrasında doğrulama anahtarıyla yeniden kurun.</string>
+    <string name="restore_confirm_button">Geri yükle ve yeniden başlat</string>
+</resources>

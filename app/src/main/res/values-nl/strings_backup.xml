@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Back-up maken</string>
+    <string name="backup_sub">Gezondheidsgegevens, cyclusgegevens, QR-codes en instellingen in één bestand. Het is niet versleuteld, dus bewaar het veilig.</string>
+    <string name="backup_saving">Opslaan…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Back-up opgeslagen (%d bestand)</item>
+        <item quantity="other">Back-up opgeslagen (%d bestanden)</item>
+    </plurals>
+    <string name="backup_failed">Kon de back-up niet opslaan</string>
+
+    <string name="restore_title">Herstellen</string>
+    <string name="restore_sub">Gegevens van deze app vervangen door een back-up</string>
+    <string name="restore_reading">Back-up lezen…</string>
+    <string name="restore_not_a_backup">Dat bestand is geen OpenMemeBand-back-up</string>
+    <string name="restore_too_new">Deze back-up komt uit een nieuwere versie. Werk de app bij en herstel daarna opnieuw.</string>
+    <string name="restore_confirm_title">Deze back-up herstellen?</string>
+    <string name="restore_confirm_from">Gemaakt op %1$s met versie %2$s.</string>
+    <string name="restore_confirm_body">Dit vervangt de gezondheidsgegevens, QR-codes, cyclusgegevens en instellingen in deze app, waarna de app opnieuw start. De band zit niet in een back-up: stel die daarna opnieuw in met de auth-sleutel.</string>
+    <string name="restore_confirm_button">Herstellen en opnieuw starten</string>
+</resources>

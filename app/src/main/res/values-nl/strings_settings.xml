@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_footer">OpenMemeBand %1$s · open source</string>
+    <string name="settings_off">Uit</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">Thema</string>
+    <string name="settings_theme_light">Licht</string>
+    <string name="settings_theme_dark">Donker</string>
+    <string name="settings_theme_system">Systeem</string>
+
+    <!-- Units -->
+    <string name="settings_units">Eenheden</string>
+    <string name="settings_units_metric">Metrisch</string>
+    <string name="settings_units_imperial">Imperiaal</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">Doelen &amp; profiel</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">Dagelijkse doelen</string>
+    <string name="settings_goals_none">Niets ingesteld</string>
+    <string name="settings_goal_calories">calorieën %1$d</string>
+    <string name="settings_goal_sleep">slaap %1$d u</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="one">%1$d training</item>
+        <item quantity="other">%1$d trainingen</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s stappen</string>
+    <string name="settings_goal_standing">%1$d u staan</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
+    <string name="settings_profile">Profiel</string>
+    <string name="settings_profile_summary">%1$s · %2$s · blijft op telefoon en band</string>
+    <string name="settings_profile_none">Niet ingesteld · blijft op telefoon en band</string>
+    <string name="settings_profile_you">Jij</string>
+    <string name="settings_profile_where">Op telefoon en band</string>
+    <string name="settings_profile_height">Lengte</string>
+    <string name="settings_profile_weight">Gewicht</string>
+    <string name="settings_profile_sex">Geslacht</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">Doelen op de band</string>
+    <string name="settings_goal_alert_title">Doel behaald</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">Verbind om dit te zien</string>
+    <string name="settings_note_connecting">Verbinden…</string>
+    <string name="settings_note_no_answer">De band antwoordde niet</string>
+    <string name="settings_state_connect">Verbind om dit te wijzigen</string>
+    <string name="settings_state_connect_sub">Deze instellingen worden van de band gelezen</string>
+    <string name="settings_state_connecting_sub">Instellingen verschijnen zodra de band antwoordt</string>
+    <string name="settings_state_no_answer">De band antwoordde niet</string>
+    <string name="settings_state_no_answer_sub">Mogelijk staat de band niet toe dat de telefoon dit wijzigt</string>
+    <string name="settings_state_not_offered_sub">De eigen Instellingen van de band tonen wat beschikbaar is</string>
+    <string name="settings_hr_every">Elke %1$d min</string>
+    <string name="settings_hr_smart_summary">Slim interval</string>
+    <string name="settings_hr_summary_alert">%1$s · melding boven %2$d bpm</string>
+    <string name="settings_hr_alerts">Meldingen</string>
+    <string name="settings_sleep_advanced_short">Geavanceerd</string>
+    <string name="settings_sleep_standard_short">Standaard</string>
+    <string name="settings_sleep_breathing_on">ademhalingskwaliteit aan</string>
+    <string name="settings_sleep_breathing_off">ademhalingskwaliteit uit</string>
+    <string name="settings_spo2_summary_alert">%1$s · melding onder %2$d%%</string>
+    <string name="settings_spo2_when">Wanneer meten</string>
+    <string name="settings_stress_summary">Hele dag</string>
+    <string name="settings_stress_summary_relax">Hele dag · ontspanningsherinneringen aan</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">Health Connect staat niet op deze telefoon</string>
+    <string name="settings_hc_last">Laatste export %1$s</string>
+    <string name="settings_hc_never">Nog niets geëxporteerd</string>
+    <string name="settings_hc_kinds">Typen kiezen</string>
+    <string name="settings_hc_kinds_sub">%1$d van %2$d typen toegestaan</string>
+    <string name="settings_gps_off">Uit</string>
+    <string name="settings_gps_always">Locatie altijd toegestaan</string>
+    <string name="settings_gps_in_use">Toegestaan tijdens gebruik · tik om altijd toe te staan</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d bestanden · %2$d slaapsessies · %3$d trainingen</string>
+    <string name="settings_csv_sub">Dagtotalen, minuten, slaap, routes</string>
+    <string name="settings_import_sub">Haal je oude geschiedenis eenmalig op</string>
+    <string name="settings_import_running">Importeren…</string>
+    <string name="settings_import_lead">Haal je oude geschiedenis eenmalig op</string>
+    <string name="settings_import_privacy">Het wachtwoord van de export wordt alleen voor deze import gebruikt. Het wordt niet opgeslagen of gelogd.</string>
+    <string name="settings_data_files">bestanden</string>
+    <string name="settings_data_minutes">minuten</string>
+    <string name="settings_data_sleeps">slaapsessies</string>
+    <string name="settings_data_workouts">trainingen</string>
+    <string name="settings_data_files_title">De bestanden van de band</string>
+    <string name="settings_data_files_body">Lees ze opnieuw na een app-update, of deel ze om te helpen het formaat te ontcijferen.</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">Band en auth-sleutel</string>
+    <string name="settings_band_key">%1$s · sleutel …%2$s</string>
+    <string name="settings_band_no_key">%1$s · nog geen sleutel</string>
+    <string name="settings_band_none">Nog geen band ingesteld</string>
+    <string name="settings_companion_sub">Verbindt opnieuw als de band dichtbij is</string>
+    <string name="settings_hide_notification">Verbindingsmelding verbergen</string>
+    <string name="settings_hide_notification_sub">De app blijft verbonden</string>
+    <string name="settings_share_logs_sub">Geen berichten, namen of gezondheidswaarden</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">Onverwerkte berichten bekijken</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="one">%1$d onverwerkt bericht</item>
+        <item quantity="other">%1$d onverwerkte berichten</item>
+    </plurals>
+    <string name="settings_inspector_send">Band vragen</string>
+    <string name="settings_inspector_received">Ontvangen (%1$d)</string>
+    <string name="settings_probe_display">Schermtest</string>
+    <string name="settings_probe_display_sub">Vraagt de band opnieuw om always-on display, optillen om te activeren en slaapstand, één voor één, en schrijft alleen de antwoordcodes naar het logboek. Wijzigt niets op de band.</string>
+    <string name="settings_probe_display_run">Test starten</string>
+    <string name="settings_probe_display_started">Bezig. Deel het logboek over ongeveer 40 seconden.</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">Instellingen openen</string>
+    <string name="settings_perm_location_eyebrow">Voor trainings-GPS</string>
+    <string name="settings_perm_location_title">Locatie altijd toestaan</string>
+    <string name="settings_perm_location_body">Deelt de GPS van je telefoon met buitentrainingen op de band, ook als het scherm uitstaat.</string>
+    <string name="settings_perm_location_why1">Nauwkeurige afstand en tempo</string>
+    <string name="settings_perm_location_why2">Route opgeslagen op deze telefoon</string>
+    <string name="settings_perm_location_privacy">Alleen gebruikt tijdens een training op de band</string>
+    <string name="settings_perm_hc_eyebrow">Voor export</string>
+    <string name="settings_perm_hc_title">Health Connect toestaan</string>
+    <string name="settings_perm_hc_body">Schrijft stappen, slaap, hartslag en trainingen naar Health Connect na elke synchronisatie.</string>
+    <string name="settings_perm_hc_why1">Gebruik je gegevens in andere apps</string>
+    <string name="settings_perm_hc_why2">Alleen schrijven, er wordt niets teruggelezen</string>
+    <string name="settings_perm_hc_privacy">Jij kiest welke typen je toestaat</string>
+    <string name="settings_perm_hc_allow">Typen kiezen</string>
+    <string name="settings_perm_companion_eyebrow">Voor automatisch opnieuw verbinden</string>
+    <string name="settings_perm_companion_title">App activeren bij je band</string>
+    <string name="settings_perm_companion_body">Android start de app zodra je band dichtbij komt, zodat deze vanzelf opnieuw verbindt.</string>
+    <string name="settings_perm_companion_why1">Verbindt opnieuw na een herstart van de telefoon</string>
+    <string name="settings_perm_companion_why2">Minder batterijverbruik dan scannen</string>
+    <string name="settings_perm_companion_privacy">Gebruikt de begeleidend-apparaatfunctie van Android</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">Oproep- en berichtmeldingen</string>
+    <string name="settings_perms_title">Eerst een paar machtigingen</string>
+    <string name="settings_perms_body">Kies wat je wilt toestaan. Android toont voor elk onderdeel een eigen verzoek, in deze volgorde.</string>
+    <string name="settings_perms_privacy">Oproepen en berichten gaan alleen naar je band, nergens anders heen</string>
+    <string name="settings_perms_progress">%1$d van %2$d toegestaan</string>
+    <string name="settings_perms_in_app">Gevraagd in de app</string>
+    <string name="settings_perms_in_system">Aangezet in systeeminstellingen</string>
+    <string name="settings_perms_needed">Nodig</string>
+    <string name="settings_perms_allowed">Toegestaan</string>
+    <string name="settings_perms_blocked">Geblokkeerd, Android vraagt niet opnieuw</string>
+    <string name="settings_perms_app_info">App-info</string>
+    <string name="settings_perms_open">Openen</string>
+    <string name="settings_perms_allow_n">%1$d geselecteerde toestaan</string>
+    <string name="settings_perms_done">Klaar</string>
+    <string name="settings_perms_notifications">Meldingen</string>
+    <string name="settings_perms_notifications_why">Synchronisatiestatus en telefoon zoeken</string>
+    <string name="settings_perms_phone">Telefoon</string>
+    <string name="settings_perms_phone_why">Zien wie er belt, dempen of weigeren</string>
+    <string name="settings_perms_contacts">Contacten</string>
+    <string name="settings_perms_contacts_why">Namen in plaats van nummers</string>
+    <string name="settings_perms_sms">Sms</string>
+    <string name="settings_perms_sms_why">Terug-sms’en vanaf de band als je niet kunt opnemen</string>
+    <string name="settings_perms_access">Meldingstoegang</string>
+    <string name="settings_perms_access_why">Chats en appmeldingen spiegelen</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">Stap %1$d van %2$d</string>
+    <string name="settings_setup_key_placeholder">Plak of typ de sleutel</string>
+    <string name="settings_setup_saved_key">Opgeslagen sleutel eindigt op %1$s</string>
+    <string name="settings_setup_save">Sleutel opslaan en verbinden</string>
+    <string name="settings_setup_footer">Na het opslaan worden alleen de laatste 4 tekens getoond.</string>
+    <string name="settings_setup_saved">Sleutel opgeslagen. Verbinden…</string>
+    <string name="settings_setup_skip">Nu overslaan</string>
+    <string name="settings_setup_conn_connected">Verbonden</string>
+    <string name="settings_setup_conn_nearby">Apparaten in de buurt nodig</string>
+    <string name="settings_setup_conn_nearby_sub">Sta Bluetooth-toegang toe om met je band te praten</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth staat uit</string>
+    <string name="settings_setup_conn_retry">Opnieuw proberen</string>
+    <string name="settings_setup_conn_idle">Nog niet verbonden</string>
+    <string name="settings_setup_conn_idle_sub">Tik op Verbinden om je sleutel te controleren</string>
+    <string name="settings_setup_hc_sub">Stappen, slaap, hartslag en trainingen exporteren</string>
+    <string name="settings_setup_hc_done">Exporteren aan · %1$d van %2$d typen toegestaan</string>
+    <string name="settings_setup_alerts_title">Oproep- &amp; berichtmeldingen</string>
+    <string name="settings_setup_alerts_sub">Meldingen en inkomende oproepen spiegelen op je band</string>
+    <string name="settings_setup_alerts_done">%1$d van %2$d machtigingen toegestaan</string>
+    <string name="settings_setup_companion_done">Actief · verbindt opnieuw in de buurt</string>
+    <string name="settings_setup_profile_sub">Lengte, gewicht en dagelijkse banddoelen</string>
+    <string name="settings_setup_open_app">OpenMemeBand openen</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">Gezondheid &amp; metingen</string>
+    <string name="settings_section_band_data">Band &amp; gegevens</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_band_health_title">Gezondheidsmeting op band</string>
+    <string name="settings_band_health_sub">Hartslag, slaap, bloedzuurstof, stress &amp; herinneringen</string>
+    <string name="settings_hc_status_on">Aan · %1$s</string>
+    <string name="settings_hc_status_on_partial">Aan · %1$d/%2$d typen · %3$s</string>
+    <string name="settings_hc_status_exporting">Exporteren…</string>
+    <string name="settings_hc_status_off">Uit · alleen schrijven</string>
+    <string name="settings_hc_status_setup">Uit · tik om in te stellen</string>
+    <string name="settings_connection_hub_title">Band &amp; verbinding</string>
+    <string name="settings_data_hub_title">Gegevens &amp; back-ups</string>
+    <string name="settings_data_hub_sub_fallback">Gesynchroniseerde gegevens, CSV, back-ups &amp; import</string>
+    <string name="settings_developer_hub_title">Diagnostiek &amp; ontwikkelaar</string>
+    <string name="settings_developer_hub_sub">Logboeken delen · bandberichten bekijken</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="one">Logboeken delen · %1$d onverwerkt bericht</item>
+        <item quantity="other">Logboeken delen · %1$d onverwerkte berichten</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">Sensoren &amp; metingen</string>
+    <string name="settings_health_section_reminders">Herinneringen &amp; schema’s</string>
+    <string name="settings_health_band_footnote">Deze instellingen staan op je band en worden gesynchroniseerd zolang hij verbonden is.</string>
+    <string name="settings_vitality_title">Vitaliteitsherinneringen</string>
+    <string name="settings_vitality_sub">De band laat weten hoe je vitaliteitsscore ervoor staat.</string>
+    <string name="settings_vitality_seven_day">7-daagse score</string>
+    <string name="settings_vitality_seven_day_sub">Wanneer je 7-daagse score een nieuw niveau bereikt</string>
+    <string name="settings_vitality_daily">Daglimiet</string>
+    <string name="settings_vitality_daily_sub">Wanneer de punten van vandaag het dagmaximum bereiken</string>
+    <string name="settings_vitality_both">7-daagse score en daglimiet</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">Automatisch exporteren</string>
+    <string name="settings_hc_section_permissions">Machtigingen</string>
+    <string name="settings_hc_section_export">Handmatig exporteren</string>
+    <string name="settings_hc_open_sub">Machtigingen beheren of geëxporteerde gegevens bekijken</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">Op deze telefoon</string>
+    <string name="settings_data_section_backup">Back-up &amp; herstel</string>
+    <string name="settings_data_section_transfer">Importeren &amp; exporteren</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">Band &amp; sleutel</string>
+    <string name="settings_conn_section_background">Achtergrondverbinding</string>
+    <string name="settings_conn_footnote">OpenMemeBand houdt een lichte achtergrondverbinding open zodat meldingen, weer en synchronisatie blijven werken.</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">Geïnstalleerde versie</string>
+    <string name="settings_upd_section_channel">Releasekanaal</string>
+    <string name="settings_upd_section_auto">Automatische controles</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">Probleemoplossing</string>
+    <string name="settings_dev_section_protocol">Protocolhulpmiddelen</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">Taal</string>
+    <string name="settings_language_system">Systeemstandaard</string>
+    <string name="settings_language_sheet_title">App-taal</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">Profiel en doelen naar de band gestuurd.</string>
+    <string name="settings_toast_profile_saved">Opgeslagen; wordt gestuurd zodra de band verbindt.</string>
+    <string name="settings_toast_export_failed">Exporteren mislukt</string>
+    <string name="settings_toast_reparsing">Opgeslagen bestanden opnieuw lezen</string>
+
+    <string name="hc_result_unavailable">Health Connect is niet beschikbaar</string>
+    <string name="hc_result_no_permissions">Geen machtigingen voor Health Connect</string>
+    <string name="hc_result_nothing">Niets om te exporteren</string>
+    <string name="hc_result_exported">%1$s geëxporteerd</string>
+    <string name="hc_result_failed">Mislukt: %1$s</string>
+    <string name="hc_result_failed_after">Mislukt na %1$s: %2$s</string>
+    <string name="hc_kind_steps">%1$d stappen</string>
+    <string name="hc_kind_distance">%1$d afstand</string>
+    <string name="hc_kind_active_kcal">%1$d actieve kcal</string>
+    <string name="hc_kind_heart_rate">%1$d hartslag</string>
+    <string name="hc_kind_spo2">%1$d SpO₂</string>
+    <string name="hc_kind_resting_hr">%1$d rusthartslag</string>
+    <string name="hc_kind_sleep">%1$d slaap</string>
+    <string name="hc_kind_workout">%1$d training</string>
+    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d HRV</string>
+
+    <string name="import_step_opening">Openen</string>
+    <string name="import_step_reading">%1$s lezen</string>
+    <string name="import_table_fitness">hartslag, stappen en slaap</string>
+    <string name="import_table_daily">dagtotalen</string>
+    <string name="import_table_workouts">trainingen</string>
+    <string name="import_result_no_tables">Geen gezondheidsgegevens uit Mi Fitness gevonden in de gekozen bestanden</string>
+    <string name="import_result_nothing">Niets om te importeren</string>
+    <string name="import_result_imported">%1$s geïmporteerd</string>
+    <string name="import_result_imported_skipped">%1$s geïmporteerd (%2$s)</string>
+    <string name="import_err_wrong_password">Verkeerd wachtwoord, of het bestand is beschadigd</string>
+    <string name="import_err_zip">Kon het zip-bestand niet lezen (%1$s)</string>
+    <string name="import_err_failed">Importeren mislukt: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="one">%1$d minuut</item>
+        <item quantity="other">%1$d minuten</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="one">%1$d dagcijfer</item>
+        <item quantity="other">%1$d dagcijfers</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="one">%1$d slaapsessie</item>
+        <item quantity="other">%1$d slaapsessies</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="one">%1$d slaapsessie (%2$d met score)</item>
+        <item quantity="other">%1$d slaapsessies (%2$d met score)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="one">%1$d training</item>
+        <item quantity="other">%1$d trainingen</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="one">%1$d training stond er al in</item>
+        <item quantity="other">%1$d trainingen stonden er al in</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="one">%1$d meting</item>
+        <item quantity="other">%1$d metingen</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="one">%1$d VO₂ max-meting</item>
+        <item quantity="other">%1$d VO₂ max-metingen</item>
+    </plurals>
+</resources>

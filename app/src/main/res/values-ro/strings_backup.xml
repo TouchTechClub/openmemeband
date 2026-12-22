@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Copie de rezervă</string>
+    <string name="backup_sub">Date de sănătate, date despre ciclu, coduri QR și setări într-un singur fișier. Nu este criptat, deci păstrează-l privat.</string>
+    <string name="backup_saving">Se salvează…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Copie salvată (%d fișier)</item>
+        <item quantity="few">Copie salvată (%d fișiere)</item>
+        <item quantity="other">Copie salvată (%d de fișiere)</item>
+    </plurals>
+    <string name="backup_failed">Nu s-a putut salva copia de rezervă</string>
+
+    <string name="restore_title">Restaurare</string>
+    <string name="restore_sub">Înlocuiește datele acestei aplicații cu o copie de rezervă</string>
+    <string name="restore_reading">Se citește copia de rezervă…</string>
+    <string name="restore_not_a_backup">Acest fișier nu este o copie de rezervă OpenMemeBand</string>
+    <string name="restore_too_new">Această copie este dintr-o versiune mai nouă. Actualizează aplicația, apoi restaureaz-o.</string>
+    <string name="restore_confirm_title">Restaurezi această copie de rezervă?</string>
+    <string name="restore_confirm_from">Creată pe %1$s cu versiunea %2$s.</string>
+    <string name="restore_confirm_body">Înlocuiește datele de sănătate, codurile QR, datele de ciclu și setările din această aplicație, apoi aplicația repornește. Brățara nu este inclusă în copie: configureaz-o din nou după aceea cu cheia de autentificare.</string>
+    <string name="restore_confirm_button">Restaurează și repornește</string>
+</resources>

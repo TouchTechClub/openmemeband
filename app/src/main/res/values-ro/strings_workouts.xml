@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">Se sincronizează…</string>
+    <string name="workouts_synced_now">Sincronizat chiar acum</string>
+    <string name="workouts_synced_min">Sincronizat acum %1$d min</string>
+    <string name="workouts_synced_hours">Sincronizat acum %1$d h</string>
+    <string name="workouts_synced_on">Sincronizat %1$s</string>
+    <string name="workouts_filter_all">Toate tipurile</string>
+    <string name="workouts_filter_title">Tip de antrenament</string>
+    <string name="workouts_cat_outdoor">În aer liber</string>
+    <string name="workouts_cat_indoor">Cardio interior</string>
+    <string name="workouts_cat_strength">Forță</string>
+    <string name="workouts_cat_ball">Sporturi cu mingea</string>
+    <string name="workouts_cat_water">Apă</string>
+    <string name="workouts_cat_mind_body">Dans și minte-corp</string>
+    <string name="workouts_cat_winter">Iarnă</string>
+    <string name="workouts_cat_other">Altele</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">LIVE</string>
+    <string name="workouts_live_on_band">%1$s pe brățară</string>
+    <string name="workouts_live_workout">Antrenament</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">locații trimise</string>
+    <string name="workouts_live_waiting">Se așteaptă semnalul GPS</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">timp</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mi</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">bpm mediu</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mi</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">medie %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mi</string>
+    <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">Azi</string>
+    <string name="workouts_yesterday">Ieri</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">max %1$d</string>
+    <string name="workouts_route_phone">Traseu înregistrat de acest telefon</string>
+    <string name="workouts_route_band">Traseu înregistrat de brățară</string>
+    <string name="workouts_details">Toate detaliile</string>
+    <string name="workouts_expand">Arată acest antrenament</string>
+    <string name="workouts_collapse">Ascunde detaliile</string>
+    <string name="workouts_share_as">Trimite ca %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">Timp</string>
+    <string name="workouts_calories">Calorii</string>
+    <string name="workouts_avg_pace">Ritm mediu</string>
+    <string name="workouts_avg_hr">Ritm cardiac mediu</string>
+    <string name="workouts_gps_phone">GPS de la acest telefon</string>
+    <string name="workouts_gps_band">GPS de la brățară</string>
+    <string name="workouts_hr_avg_max">medie %1$d · max %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">După %% din ritmul cardiac maxim (%1$d bpm)</string>
+    <string name="workouts_zones_by_band">Așa cum le-a calculat brățara</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Ușor</string>
+    <string name="workouts_zone_intensive">Intensiv</string>
+    <string name="workouts_zone_aerobic">Aerob</string>
+    <string name="workouts_zone_anaerobic">Anaerob</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Lejer</string>
+    <string name="workouts_zone_marathon">Maraton</string>
+    <string name="workouts_zone_threshold">Prag</string>
+    <string name="workouts_zone_interval">Interval</string>
+    <string name="workouts_zone_1">Zona 1</string>
+    <string name="workouts_zone_2">Zona 2</string>
+    <string name="workouts_zone_3">Zona 3</string>
+    <string name="workouts_zone_4">Zona 4</string>
+    <string name="workouts_zone_5">Zona 5</string>
+    <string name="workouts_zone_warm_up">Încălzire</string>
+    <string name="workouts_zone_aerobic_basic">Aerob (bază)</string>
+    <string name="workouts_zone_aerobic_advanced">Aerob (avansat)</string>
+    <string name="workouts_zone_lactate">Prag de lactat</string>
+    <string name="workouts_splits">Timpi parțiali</string>
+    <string name="workouts_fastest_km">Cel mai rapid km %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Cea mai rapidă milă %1$d · %2$s</string>
+    <string name="workouts_stride">Lungimea pasului</string>
+    <string name="workouts_saved_hc">Salvat în Health Connect</string>
+    <string name="workouts_not_found">Acest antrenament nu mai este salvat pe telefon.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">Doar cât durează antrenamentul</string>
+    <string name="workouts_notif_sub">GPS antrenament</string>
+    <string name="workouts_notif_open">Deschide</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">Efect aerob</string>
+    <string name="workouts_anaerobic">Efect anaerob</string>
+    <string name="workouts_recovery">Recuperare</string>
+    <string name="workouts_vitality">Vitalitate</string>
+    <string name="workouts_value_hours">%1$d h</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d punct</item>
+        <item quantity="few">+%1$d puncte</item>
+        <item quantity="other">+%1$d de puncte</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">Fără efect</string>
+    <string name="workouts_te_minor">Minor</string>
+    <string name="workouts_te_maintaining">Menținere</string>
+    <string name="workouts_te_improving">Îmbunătățire</string>
+    <string name="workouts_te_highly_improving">Îmbunătățire puternică</string>
+    <string name="workouts_te_overreaching">Suprasolicitare</string>
+</resources>

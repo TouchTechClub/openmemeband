@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Λιγότερο</string>
+    <string name="lists_more">Περισσότερο</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">SOS έκτακτης ανάγκης</string>
+    <string name="sos_row_sub">Ποιον καλεί το βραχιόλι όταν χρειάζεστε βοήθεια</string>
+    <string name="sos_capacity">%1$d από %2$d</string>
+    <string name="sos_switch">SOS έκτακτης ανάγκης</string>
+    <string name="sos_switch_sub">Πατήστε το κουμπί του βραχιολιού τρεις φορές για να καλέσετε τις επαφές έκτακτης ανάγκης. Το βραχιόλι πρέπει να είναι συνδεδεμένο με αυτό το τηλέφωνο.</string>
+    <string name="sos_contacts">Επαφές έκτακτης ανάγκης</string>
+    <string name="sos_no_contacts">Δεν υπάρχουν επαφές έκτακτης ανάγκης ακόμα. Προσθέστε έως τρία άτομα που θα καλεί το βραχιόλι.</string>
+    <string name="sos_first">Καλείται πρώτα · %s</string>
+    <string name="sos_remove">Αφαίρεση</string>
+    <string name="sos_remove_q">Αφαίρεση του/της %s από τις επαφές έκτακτης ανάγκης;</string>
+    <string name="sos_pick">Από επαφές</string>
+    <string name="sos_type">Πληκτρολόγηση αριθμού</string>
+    <string name="sos_type_title">Προσθήκη επαφής</string>
+    <string name="sos_name">Όνομα</string>
+    <string name="sos_number">Αριθμός τηλεφώνου</string>
+    <string name="sos_add">Προσθήκη</string>
+    <string name="sos_order_note">Το βραχιόλι τις καλεί με αυτή τη σειρά. Οι αλλαγές αποθηκεύονται αμέσως στο βραχιόλι.</string>
+    <string name="sos_on_band">Επίσης στο βραχιόλι</string>
+    <string name="sos_fall">Ανίχνευση πτώσης</string>
+    <string name="sos_text_location">Αποστολή τοποθεσίας με SMS</string>
+    <string name="sos_text_location_on">Ενεργό, αλλά το OpenMemeBand δεν στέλνει SMS</string>
+    <string name="sos_services">Κλήση υπηρεσιών έκτακτης ανάγκης</string>
+    <string name="sos_value_on">Ενεργό</string>
+    <string name="sos_value_off">Ανενεργό</string>
+    <string name="sos_on_band_note">Εμφανίζονται όπως τα αναφέρει το βραχιόλι. Το OpenMemeBand τα αφήνει ως έχουν.</string>
+    <string name="sos_on_saved">Το SOS έκτακτης ανάγκης ενεργοποιήθηκε</string>
+    <string name="sos_off_saved">Το SOS έκτακτης ανάγκης απενεργοποιήθηκε</string>
+    <string name="sos_contact_saved">Οι επαφές έκτακτης ανάγκης αποθηκεύτηκαν στο βραχιόλι</string>
+    <string name="sos_contact_removed">Η επαφή αφαιρέθηκε</string>
+    <string name="sos_no_number">Αυτή η επαφή δεν έχει αριθμό τηλεφώνου.</string>
+    <string name="sos_already">Αυτός ο αριθμός είναι ήδη επαφή έκτακτης ανάγκης.</string>
+    <string name="sos_full">Το βραχιόλι δέχεται έως %d επαφές έκτακτης ανάγκης.</string>
+    <string name="sos_add_first">Προσθέστε πρώτα μια επαφή έκτακτης ανάγκης.</string>
+    <string name="sos_refused">Το βραχιόλι δεν δέχτηκε την αλλαγή (κωδικός %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Παρακολούθηση κύκλου</string>
+    <string name="cycle_row_off">Ανενεργό</string>
+    <string name="cycle_row_on">Ενεργό · στέλνεται στην εφαρμογή Κύκλοι του βραχιολιού</string>
+    <string name="cycle_switch">Παρακολούθηση κύκλου</string>
+    <string name="cycle_switch_sub">Καταγράψτε τις περιόδους σας εδώ και δείτε τες στο βραχιόλι</string>
+    <string name="cycle_off_note">Ανενεργό από προεπιλογή. Όταν είναι ενεργό, όσα καταγράφετε μένουν σε αυτό το τηλέφωνο και στέλνονται μόνο στο βραχιόλι σας. Δεν στέλνεται τίποτα όσο είναι ανενεργό.</string>
+    <string name="cycle_today">Σήμερα</string>
+    <string name="cycle_nothing">Δεν έχει καταγραφεί τίποτα ακόμα</string>
+    <string name="cycle_nothing_sub">Καταγράψτε την ημέρα που ξεκίνησε η περίοδός σας.</string>
+    <string name="cycle_today_period">Περίοδος · ημέρα %d</string>
+    <string name="cycle_today_ovulation">Ημέρα ωορρηξίας (εκτίμηση)</string>
+    <string name="cycle_today_fertile">Γόνιμη περίοδος (εκτίμηση)</string>
+    <string name="cycle_today_day">Ημέρα %d του κύκλου σας</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Επόμενη περίοδος σε %1$d ημέρα · %2$s</item>
+        <item quantity="other">Επόμενη περίοδος σε %1$d ημέρες · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Ξεκίνησε η περίοδος</string>
+    <string name="cycle_ended">Τέλειωσε η περίοδος</string>
+    <string name="cycle_estimates">Εκτιμήσεις</string>
+    <string name="cycle_next_period">Επόμενη περίοδος</string>
+    <string name="cycle_fertile">Γόνιμη περίοδος</string>
+    <string name="cycle_ovulation">Ωορρηξία</string>
+    <string name="cycle_lengths">Κύκλος και περίοδος</string>
+    <string name="cycle_lengths_value">Κύκλος %1$d ημερών · περίοδος %2$d ημερών</string>
+    <string name="cycle_estimate_note">Υπολογίζεται από τις ρυθμίσεις σας και έπειτα από τους τελευταίους κύκλους σας μόλις καταγράψετε αρκετούς. Οι εκτιμήσεις μπορεί να είναι ανακριβείς και δεν αποτελούν αντισύλληψη.</string>
+    <string name="cycle_history">Ιστορικό</string>
+    <string name="cycle_ongoing">Σε εξέλιξη · ημέρα %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d ημέρα</item>
+        <item quantity="other">%d ημέρες</item>
+    </plurals>
+    <string name="cycle_delete">Διαγραφή</string>
+    <string name="cycle_delete_q">Διαγραφή αυτής της περιόδου;</string>
+    <string name="cycle_period_deleted">Η περίοδος διαγράφηκε</string>
+    <string name="cycle_overlaps">Αυτή η ημερομηνία εμπίπτει σε περίοδο που έχετε ήδη καταγράψει.</string>
+    <string name="cycle_settings">Ρυθμίσεις</string>
+    <string name="cycle_period_length">Διάρκεια περιόδου</string>
+    <string name="cycle_cycle_length">Διάρκεια κύκλου</string>
+    <string name="cycle_predictions">Προβλέψεις</string>
+    <string name="cycle_predictions_sub">Εμφάνιση επόμενης περιόδου, γόνιμης περιόδου και ωορρηξίας</string>
+    <string name="cycle_band_reminders">Υπενθυμίσεις στο βραχιόλι</string>
+    <string name="cycle_band_reminders_sub">3 ημέρες πριν την περίοδο, 1 ημέρα πριν την ωορρηξία και τη γόνιμη περίοδο</string>
+    <string name="cycle_band_later">Θα σταλεί στο βραχιόλι όταν συνδεθεί.</string>
+    <string name="cycle_band_reading">Ανάγνωση ιστορικού βραχιολιού…</string>
+    <string name="cycle_band_took">Το βραχιόλι είχε νεότερες αλλαγές· τώρα βρίσκονται εδώ.</string>
+    <string name="cycle_band_sent">Στάλθηκε στο βραχιόλι.</string>
+    <string name="cycle_privacy_note">Διατηρείται στον ιδιωτικό χώρο αυτής της εφαρμογής και στα αντίγραφα ασφαλείας που δημιουργείτε από τις Ρυθμίσεις. Δεν καταγράφεται και δεν μεταφορτώνεται ποτέ. Η απενεργοποίηση σταματά την αποστολή· όσα βρίσκονται ήδη στο βραχιόλι μένουν εκεί μέχρι να τα αλλάξετε στο βραχιόλι.</string>
+    <string name="cycle_clear">Διαγραφή όλων των δεδομένων κύκλου</string>
+    <string name="cycle_clear_q">Διαγραφή κάθε καταγεγραμμένης περιόδου και ρύθμισης από αυτό το τηλέφωνο και απενεργοποίηση της παρακολούθησης;</string>
+    <string name="cycle_cleared">Τα δεδομένα κύκλου διαγράφηκαν</string>
+</resources>

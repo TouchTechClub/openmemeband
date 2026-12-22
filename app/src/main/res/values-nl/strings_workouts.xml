@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">Synchroniseren…</string>
+    <string name="workouts_synced_now">Zojuist gesynchroniseerd</string>
+    <string name="workouts_synced_min">%1$d min geleden gesynchroniseerd</string>
+    <string name="workouts_synced_hours">%1$d u geleden gesynchroniseerd</string>
+    <string name="workouts_synced_on">Gesynchroniseerd %1$s</string>
+    <string name="workouts_filter_all">Alle typen</string>
+    <string name="workouts_filter_title">Type training</string>
+    <string name="workouts_cat_outdoor">Buiten</string>
+    <string name="workouts_cat_indoor">Indoor cardio</string>
+    <string name="workouts_cat_strength">Kracht</string>
+    <string name="workouts_cat_ball">Balsporten</string>
+    <string name="workouts_cat_water">Water</string>
+    <string name="workouts_cat_mind_body">Dans en mind-body</string>
+    <string name="workouts_cat_winter">Winter</string>
+    <string name="workouts_cat_other">Overig</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">LIVE</string>
+    <string name="workouts_live_on_band">%1$s op band</string>
+    <string name="workouts_live_workout">Training</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">locaties verstuurd</string>
+    <string name="workouts_live_waiting">Wachten op GPS-signaal</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">tijd</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mi</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">gem. bpm</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mi</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">gem. %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mi</string>
+    <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">Vandaag</string>
+    <string name="workouts_yesterday">Gisteren</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">max %1$d</string>
+    <string name="workouts_route_phone">Route vastgelegd door deze telefoon</string>
+    <string name="workouts_route_band">Route vastgelegd door de band</string>
+    <string name="workouts_details">Alle details</string>
+    <string name="workouts_expand">Deze training tonen</string>
+    <string name="workouts_collapse">Details verbergen</string>
+    <string name="workouts_share_as">Delen als %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">Tijd</string>
+    <string name="workouts_calories">Calorieën</string>
+    <string name="workouts_avg_pace">Gem. tempo</string>
+    <string name="workouts_avg_hr">Gem. hartslag</string>
+    <string name="workouts_gps_phone">GPS van deze telefoon</string>
+    <string name="workouts_gps_band">GPS van de band</string>
+    <string name="workouts_hr_avg_max">gem. %1$d · max %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">Op %% van max. hartslag (%1$d bpm)</string>
+    <string name="workouts_zones_by_band">Zoals de band ze telde</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Licht</string>
+    <string name="workouts_zone_intensive">Intensief</string>
+    <string name="workouts_zone_aerobic">Aeroob</string>
+    <string name="workouts_zone_anaerobic">Anaeroob</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Rustig</string>
+    <string name="workouts_zone_marathon">Marathon</string>
+    <string name="workouts_zone_threshold">Drempel</string>
+    <string name="workouts_zone_interval">Interval</string>
+    <string name="workouts_zone_1">Zone 1</string>
+    <string name="workouts_zone_2">Zone 2</string>
+    <string name="workouts_zone_3">Zone 3</string>
+    <string name="workouts_zone_4">Zone 4</string>
+    <string name="workouts_zone_5">Zone 5</string>
+    <string name="workouts_zone_warm_up">Warming-up</string>
+    <string name="workouts_zone_aerobic_basic">Aeroob (basis)</string>
+    <string name="workouts_zone_aerobic_advanced">Aeroob (gevorderd)</string>
+    <string name="workouts_zone_lactate">Lactaatdrempel</string>
+    <string name="workouts_splits">Tussentijden</string>
+    <string name="workouts_fastest_km">Snelste km %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Snelste mi %1$d · %2$s</string>
+    <string name="workouts_stride">Paslengte</string>
+    <string name="workouts_saved_hc">Opgeslagen in Health Connect</string>
+    <string name="workouts_not_found">Deze training staat niet meer op de telefoon.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">Alleen terwijl de training loopt</string>
+    <string name="workouts_notif_sub">trainings-GPS</string>
+    <string name="workouts_notif_open">Openen</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">Aeroob effect</string>
+    <string name="workouts_anaerobic">Anaeroob effect</string>
+    <string name="workouts_recovery">Herstel</string>
+    <string name="workouts_vitality">Vitaliteit</string>
+    <string name="workouts_value_hours">%1$d u</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d punt</item>
+        <item quantity="other">+%1$d punten</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">Geen effect</string>
+    <string name="workouts_te_minor">Licht</string>
+    <string name="workouts_te_maintaining">Onderhoudend</string>
+    <string name="workouts_te_improving">Verbeterend</string>
+    <string name="workouts_te_highly_improving">Sterk verbeterend</string>
+    <string name="workouts_te_overreaching">Overbelasting</string>
+</resources>

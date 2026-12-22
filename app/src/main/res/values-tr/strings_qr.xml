@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR kodları: QR kodları bileklik uygulamasının telefon tarafı (bandapp/qr). -->
+    <string name="qrc_title">QR kodları</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d kod</item>
+        <item quantity="other">%1$d kod</item>
+    </plurals>
+    <string name="qrc_app_desc">Biletleri, ödeme kodlarını ve Wi-Fi ağlarını bileğinizde gösterin</string>
+    <string name="qrc_app_open">Kodlarınız · Yönet</string>
+
+    <string name="qrc_install_title">Bilekliğinize QR kodları ekleyin</string>
+    <string name="qrc_install_body">Bileklik kodlarınızın bir kopyasını saklar, böylece telefonunuz yanınızda değilken bile görünürler.</string>
+    <string name="qrc_install_missing">Bu sürümde bileklik uygulaması yok. Saat yüzleri ve uygulamalar bölümünden kurun.</string>
+
+    <string name="qrc_empty_title">Henüz kod yok</string>
+    <string name="qrc_empty_body">Ekran görüntüsünden bir bilet ya da ödeme kodu ekleyin veya bir bağlantı ya da metin yazın.</string>
+    <string name="qrc_synced_note">Değişiklikler bileklikte QR codes uygulamasını bir sonraki açışınızda aktarılır.</string>
+
+    <string name="qrc_add">Kod ekle</string>
+
+    <string name="qrc_reading">Kod aranıyor…</string>
+    <string name="qrc_none_found">Bu görselde kod bulunamadı. Daha net veya yakından çekilmiş bir görsel deneyin.</string>
+    <string name="qrc_unsupported">Bu tür kod bileklikte gösterilemez.</string>
+    <string name="qrc_too_big">Bu kodda bilekliğin küçük ekranından okutulamayacak kadar çok veri var.</string>
+    <string name="qrc_invalid">Bu veri bu tür bir koda dönüştürülemez.</string>
+    <string name="qrc_full">Bileklik en fazla %1$d kod alabilir. Önce birini silin.</string>
+    <string name="qrc_saved">Kaydedildi. Bileklikte QR codes uygulamasını bir sonraki açışınızda aktarılır.</string>
+    <string name="qrc_deleted">Kod silindi</string>
+
+    <string name="qrc_found_title">Kod bulundu</string>
+    <string name="qrc_new_title">Yeni kod</string>
+    <string name="qrc_edit_title">Kodu düzenle</string>
+    <string name="qrc_scan_picture">Fotoğraf veya ekran görüntüsü tara</string>
+    <string name="qrc_or_make">Veya yeni oluştur</string>
+    <string name="qrc_field_address">Web adresi</string>
+    <string name="qrc_address_hint">ornek.com/sayfa</string>
+    <string name="qrc_address_bad">Web adresinde boşluk olamaz.</string>
+    <string name="qrc_protocol">Protokol</string>
+    <string name="qrc_password_hint">Açık ağ için boş bırakın</string>
+    <string name="qrc_field_number">Kart üzerindeki numara</string>
+    <string name="qrc_number_hint">13 hane mağaza barkodu (EAN-13), diğerleri Code 128 oluşturur.</string>
+    <string name="qrc_field_name">Bileklikteki ad</string>
+    <string name="qrc_field_text">Metin</string>
+    <string name="qrc_field_ssid">Ağ adı</string>
+    <string name="qrc_field_password">Parola</string>
+    <string name="qrc_preview_show">Önizlemeyi göster</string>
+    <string name="qrc_preview_hide">Önizlemeyi gizle</string>
+    <string name="qrc_save">Kaydet</string>
+    <string name="qrc_show_on_band">Bileklikte göster</string>
+    <string name="qrc_shown">Bileklikte açılıyor</string>
+    <string name="qrc_delete_q">“%1$s” silinsin mi? Bileklikten de kaldırılır.</string>
+    <string name="qrc_preview">Kod önizlemesi</string>
+    <string name="qrc_small_warning">Bileklik ekranında küçük görünür: okuyucuya yaklaştırın.</string>
+
+    <string name="qrc_type_link">Web bağlantısı</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">UPI ödemesi</string>
+    <string name="qrc_type_contact">Kişi</string>
+    <string name="qrc_type_email">E-posta</string>
+    <string name="qrc_type_phone">Telefon</string>
+    <string name="qrc_type_text">Metin</string>
+    <string name="qrc_type_barcode">Barkod</string>
+
+    <string name="qrc_on_band">Bileklikte</string>
+    <string name="qrc_version">Sürüm</string>
+    <string name="qrc_update">%1$s sürümüne güncelle</string>
+    <string name="qrc_update_sub">Bu uygulama daha yeni bir QR kodları sürümüyle gelir</string>
+    <string name="qrc_remove">Bileklikten kaldır</string>
+    <string name="qrc_remove_sub">Kodlarınız burada kalır; yeniden kurabilirsiniz</string>
+    <string name="qrc_remove_q">QR kodları bileklikten kaldırılsın mı? Kodlarınız telefonda kalır.</string>
+
+    <string name="qrc_share_label">Bileklik QR kodlarına ekle</string>
+</resources>

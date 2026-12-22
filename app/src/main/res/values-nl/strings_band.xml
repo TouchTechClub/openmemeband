@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Band tab -->
+    <string name="band_settings">Instellingen</string>
+    <string name="band_your_band">Je band</string>
+    <string name="band_connected">Verbonden</string>
+    <string name="band_not_connected_chip">Niet verbonden</string>
+    <string name="band_charging">Opladen</string>
+    <string name="band_firmware">Firmware %1$s</string>
+    <string name="band_why">Waarom?</string>
+    <string name="band_worn_wrist">Gedragen om de pols</string>
+    <string name="band_worn_clip">Gedragen met clip</string>
+    <string name="band_worn_necklace">Gedragen als ketting</string>
+    <string name="band_worn_other">Op een andere manier gedragen</string>
+    <string name="band_ringing_title">Je band zoekt deze telefoon</string>
+    <string name="band_ringing_sub">De telefoon gaat over, zelfs op stil.</string>
+    <string name="band_find_stop">Stop met trillen</string>
+    <string name="band_not_connected">Niet verbonden.</string>
+    <string name="band_alarms">Wekkers</string>
+    <string name="band_off">Uit</string>
+    <string name="band_no_alarms_on">Geen wekkers aan</string>
+    <string name="band_reading">Lezen…</string>
+    <string name="band_connect_to_read">Verbind om te zien</string>
+    <string name="band_erase_row">Band wissen en ontkoppelen</string>
+    <string name="band_erase_row_sub">Fabrieksinstellingen. Je hebt Mi Fitness nodig om opnieuw te koppelen.</string>
+    <string name="band_connect_to_erase">Verbind om te wissen</string>
+    <string name="band_erase_title">Band wissen en ontkoppelen?</string>
+    <string name="band_erase_body">Dit zet de band terug naar fabrieksinstellingen. Alles op de band wordt gewist: nog niet gesynchroniseerde gegevens, wijzerplaten, apps, wekkers, taken en instellingen. De band wordt ook ontkoppeld, waardoor de sleutel van deze app niet meer werkt en de verbinding wordt verbroken.\n\nKoppel de band opnieuw in Mi Fitness om hem weer te gebruiken en geef deze app de nieuwe sleutel. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="band_erase_type">Typ %1$s om te bevestigen</string>
+    <string name="band_erase_word">WISSEN</string>
+    <string name="band_erase_button">Band wissen</string>
+    <string name="band_erase_done">Wisopdracht verzonden. Vergeet de band in de Bluetooth-instellingen van Android en koppel hem opnieuw in Mi Fitness.</string>
+    <string name="band_face_unnamed">Wijzerplaat 0x%1$s</string>
+    <string name="band_section_daily">Telefoon &amp; dagelijks</string>
+    <string name="band_section_customise">Band aanpassen</string>
+    <string name="band_row_alerts">Meldingen &amp; oproepen</string>
+    <string name="band_row_faces">Wijzerplaten &amp; apps</string>
+    <string name="band_row_display">Scherm &amp; vergrendeling</string>
+    <string name="band_row_weather">Weer &amp; muziek</string>
+    <string name="band_quiet_range">stil %1$s–%2$s</string>
+    <string name="band_none_set">Niets ingesteld</string>
+    <string name="band_next_at">volgende %1$s</string>
+    <string name="band_none_yet">Nog geen</string>
+    <string name="band_display_sub">Optillen om te activeren, schermvergrendeling</string>
+    <string name="band_raise_on">Optillen aan</string>
+    <string name="band_raise_range">Optillen %1$s–%2$s</string>
+    <string name="band_raise_off">Optillen uit</string>
+    <string name="band_weather_off">Weer uit</string>
+    <string name="band_weather_on">Weer aan</string>
+    <string name="band_music_on">muziek aan</string>
+    <string name="band_music_off">muziek uit</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="one">%d&#160;wekker&#160;aan</item>
+        <item quantity="other">%d&#160;wekkers&#160;aan</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="one">%d wijzerplaat</item>
+        <item quantity="other">%d wijzerplaten</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="one">%d open</item>
+        <item quantity="other">%d open</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="one">%d poging</item>
+        <item quantity="other">%d pogingen</item>
+    </plurals>
+
+    <!-- Connection errors sheet -->
+    <string name="band_err_timeout">De band antwoordde niet meer</string>
+    <string name="band_err_unsupported">Deze band wordt niet ondersteund</string>
+    <string name="band_err_rejected">De band weigerde</string>
+    <string name="band_err_protocol">Er kwam iets onverwachts terug</string>
+    <string name="band_err_disconnected">De verbinding viel weg</string>
+    <string name="band_err_bluetooth_off">Bluetooth staat uit</string>
+    <string name="band_err_no_permission">Apparaten in de buurt niet toegestaan</string>
+    <string name="band_err_cant_reach_sub">De band is buiten bereik, uitgeschakeld of bezet door een andere app.</string>
+    <string name="band_err_timeout_sub">De band werd halverwege stil. Opnieuw proberen lost dit meestal op.</string>
+    <string name="band_err_wrong_key_sub">De auth-sleutel past niet meer bij deze band.</string>
+    <string name="band_err_not_bound_sub">De band is gereset of ontkoppeld van Mi Fitness.</string>
+    <string name="band_err_unsupported_sub">De band gebruikt een ouder verbindingsprotocol, dus dit apparaat kan nog niet worden gebruikt.</string>
+    <string name="band_err_rejected_sub">De band weigerde om in te loggen.</string>
+    <string name="band_err_protocol_sub">De band stuurde iets dat de app niet begrijpt.</string>
+    <string name="band_err_disconnected_sub">De band raakte buiten bereik. Hij verbindt vanzelf opnieuw.</string>
+    <string name="band_err_bluetooth_off_sub">Zet Bluetooth aan om de band te bereiken.</string>
+    <string name="band_err_no_permission_sub">De app heeft Apparaten in de buurt nodig om met de band te praten.</string>
+    <string name="band_err_cant_reach_note">Een andere app houdt de band mogelijk bezet. Sluit die andere app, zoals Mi Fitness, en probeer het opnieuw.</string>
+    <string name="band_err_other">Andere redenen waarom het kan mislukken</string>
+    <string name="band_err_all">Redenen waarom het kan mislukken</string>
+    <string name="band_last_tried">Laatst geprobeerd %1$s</string>
+    <string name="band_how_to">Zo doe je dat</string>
+    <string name="band_allow">Toestaan</string>
+    <string name="band_details">Details</string>
+
+    <!-- Shared list pieces -->
+    <string name="band_capacity">%1$d van %2$d op band</string>
+    <string name="band_full">De band is vol (limiet: %1$d).</string>
+    <string name="band_retry">Opnieuw</string>
+    <string name="band_save_to_band">Opslaan op band</string>
+    <string name="band_save_no_answer">Kon niet opslaan. De band antwoordde niet.</string>
+    <string name="band_delete_no_answer">Kon niet verwijderen. De band antwoordde niet.</string>
+    <string name="band_restore_no_answer">Kon niet terugzetten. De band antwoordde niet.</string>
+    <string name="band_undo">Ongedaan maken</string>
+    <string name="band_repeat">Herhalen</string>
+    <string name="band_clear">Wissen</string>
+    <string name="band_state_connect">Verbind om dit te zien</string>
+    <string name="band_state_connect_sub">Dit staat op de band, dus de app leest het zodra er verbinding is.</string>
+    <string name="band_state_loading">Gegevens van de band lezen…</string>
+    <string name="band_state_loading_sub">Dit duurt even.</string>
+    <string name="band_state_no_answer">De band antwoordde niet</string>
+    <string name="band_state_no_answer_sub">Hij is mogelijk bezet. Probeer het opnieuw.</string>
+    <string name="band_today">Vandaag</string>
+    <string name="band_tomorrow">Morgen</string>
+    <string name="band_every_day">Elke dag</string>
+    <string name="band_mon_fri">Ma–vr</string>
+
+    <!-- Alarms -->
+    <string name="band_new_alarm">Nieuwe wekker</string>
+    <string name="band_alarm_saved">Wekker op de band opgeslagen</string>
+    <string name="band_alarm_deleted">Wekker verwijderd</string>
+    <string name="band_alarm_restored">Wekker teruggezet</string>
+    <string name="band_once">Eenmalig</string>
+    <string name="band_once_on">Eenmalig · %1$s</string>
+    <string name="band_custom">Aangepast</string>
+    <string name="band_smart_sub">Wekt je tot 30 minuten eerder, in een lichte slaapfase</string>
+    <string name="band_alarm_other_note">Deze wekker is ingesteld in een andere app. Opslaan behoudt de herhaling, tenzij je een nieuwe kiest.</string>
+    <string name="band_delete_alarm_q">Wekker van %1$s verwijderen?</string>
+
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">Taken</string>
+    <string name="band_tasks_none">Nog geen taken op de band.</string>
+    <string name="band_tasks_done">Voltooid</string>
+    <string name="band_tasks_all_done">Alles voltooid</string>
+    <string name="band_task_new">Nieuwe taak</string>
+    <string name="band_task_edit">Taak bewerken</string>
+    <string name="band_task_field">Wat te doen</string>
+    <string name="band_task_untitled">Zonder titel</string>
+    <string name="band_task_remind">Herinner mij</string>
+    <string name="band_task_remind_sub">De band trilt op dit tijdstip</string>
+    <string name="band_task_tick">Klaar</string>
+    <string name="band_task_state_done">Afgevinkt</string>
+    <string name="band_task_state_open">Niet afgevinkt</string>
+    <string name="band_task_checklist">%d subitems</string>
+    <string name="band_task_checklist_note">De subitems blijven op de band zoals ze zijn.</string>
+    <string name="band_next_up">Hierna</string>
+    <string name="band_task_saved">Taak op de band opgeslagen</string>
+    <string name="band_task_deleted">Taak verwijderd</string>
+    <string name="band_task_restored">Taak teruggezet</string>
+    <string name="band_task_other_note">De herhaling van deze taak is ingesteld in een andere app. Opslaan behoudt die, tenzij je een nieuwe kiest.</string>
+    <string name="band_delete_task_q">“%1$s” verwijderen?</string>
+    <string name="band_starts">Begint</string>
+    <string name="band_at">Om</string>
+    <string name="band_weekly">Wekelijks</string>
+    <string name="band_monthly_on_day">maandelijks op dag %1$d</string>
+    <string name="band_monthly_on_day_cap">Maandelijks op dag %1$d</string>
+    <string name="band_yearly">Jaarlijks</string>
+    <string name="band_dupes_sub">Zelfde tekst, tijd en herhaling. Van elk blijft er één over.</string>
+    <string name="band_dupes_remove">Verwijderen</string>
+    <string name="band_dupes_removing">Verwijderen…</string>
+    <string name="band_dupes_explain">Taken tellen als kopieën als hun tekst, tijd, herhaling en status overeenkomen. Bij herhalende taken maakt de startdatum niet uit: de kopie die het eerst begint blijft staan, en gaat toch al af op alle dagen waarop de andere dat zouden doen.</string>
+    <string name="band_dupes_group">%1$d kopieën → 1</string>
+    <string name="band_dupes_more">en nog %1$d</string>
+    <string name="band_dupes_partial">%1$d van %2$d duplicaten verwijderd. De rest staat nog op de band.</string>
+    <string name="band_dupes_failed">Kon de duplicaten niet verwijderen. De band antwoordde niet.</string>
+    <plurals name="band_dupes_title">
+        <item quantity="one">%d dubbele taak</item>
+        <item quantity="other">%d dubbele taken</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="one">%d duplicaat van de band verwijderen?</item>
+        <item quantity="other">%d duplicaten van de band verwijderen?</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="one">%d verwijderen</item>
+        <item quantity="other">%d verwijderen</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="one">%d duplicaat verwijderd</item>
+        <item quantity="other">%d duplicaten verwijderd</item>
+    </plurals>
+
+    <!-- World clocks -->
+    <string name="band_here">Hier · %1$s</string>
+    <string name="band_ahead">%1$s voor</string>
+    <string name="band_behind">%1$s achter</string>
+    <string name="band_same_time">zelfde tijd</string>
+    <string name="band_city_added">Stad aan de band toegevoegd</string>
+    <string name="band_city_removed">%1$s verwijderd</string>
+    <string name="band_city_restored">Stad teruggezet</string>
+    <string name="band_add_city_title">Stad toevoegen</string>
+    <string name="band_search_city">Steden zoeken</string>
+    <string name="band_no_city">Geen stad gevonden.</string>
+    <string name="band_add_named">%1$s toevoegen</string>
+
+    <!-- Faces and apps -->
+    <string name="band_on_band">%1$d op band</string>
+    <string name="band_current_face">Huidige wijzerplaat</string>
+    <string name="band_face_no_name">Geen naam op de band</string>
+    <string name="band_built_in">Ingebouwd</string>
+    <string name="band_in_use">In gebruik</string>
+    <string name="band_styles_note">Sommige wijzerplaten hebben kleurstijlen. Kies er een op de band zelf.</string>
+    <string name="band_preview_of">Voorbeeld van %1$s</string>
+    <string name="band_apps_title">Band-apps</string>
+    <string name="band_install_face">Wijzerplaat (.bin)</string>
+    <string name="band_install_app">App (.rpk)</string>
+    <string name="fa_more">Meer opties</string>
+    <string name="fa_install_link">Installeren via link</string>
+    <string name="fa_install_link_body">Een wijzerplaat of band-app (.rpk) op het web. De app downloadt het bestand en installeert het op de band.</string>
+    <string name="fa_install_link_field">Link</string>
+    <string name="fa_install_link_bad">Gebruik een https://-link</string>
+    <string name="fa_install_link_go">Downloaden en installeren</string>
+    <string name="fa_untrusted_title">Deze wijzerplaat installeren?</string>
+    <string name="fa_untrusted_body">Installeer alleen wijzerplaten van mensen die je vertrouwt. Een defecte wijzerplaat kan ervoor zorgen dat je band blijft herstarten tot je hem reset.</string>
+    <string name="fa_untrusted_app_title">Deze app installeren?</string>
+    <string name="fa_untrusted_app_body">Apps draaien op je band en kunnen de bestanden ervan lezen en wijzigen. Installeer alleen apps van mensen die je vertrouwt.</string>
+    <string name="fa_untrusted_install">Installeren</string>
+    <string name="fa_untrusted_script_title">Deze wijzerplaat gebruikt een script</string>
+    <string name="fa_untrusted_script_body">Met scripts kan een wijzerplaat meer doen, zoals spelletjes en live animaties. Installeer hem net als elke andere wijzerplaat alleen als je de maker vertrouwt.</string>
+    <string name="fa_untrusted_maybe_script_title">Deze wijzerplaat gebruikt mogelijk een script</string>
+    <string name="fa_untrusted_maybe_script_body">De app kon deze wijzerplaat niet goed genoeg lezen om te zien of hij een script uitvoert. Installeer hem alleen als je de maker vertrouwt.</string>
+    <string name="fa_all_faces">Alle %1$d</string>
+    <string name="fa_all_faces_desc">Bekijk alle %1$d wijzerplaten</string>
+    <string name="fa_shelf_discover">Ontdekken</string>
+    <string name="fa_shelf_discover_sub">Gratis wijzerplaten</string>
+    <string name="fa_shelf_discover_off">Zet aan om te bladeren</string>
+    <string name="fa_shelf_design">Ontwerpen</string>
+    <string name="fa_shelf_design_sub">Met AI</string>
+    <string name="fa_face_on_band">Op je band</string>
+    <string name="fa_use_face">Deze wijzerplaat gebruiken</string>
+    <string name="fa_search_faces">Wijzerplaten zoeken</string>
+    <string name="fa_filter_all">Alle %1$d</string>
+    <string name="fa_filter_removable">Verwijderbaar %1$d</string>
+    <string name="fa_filter_built_in">Ingebouwd %1$d</string>
+    <string name="fa_no_match">Geen overeenkomende wijzerplaten.</string>
+    <string name="fa_view_grid">Als raster tonen</string>
+    <string name="fa_view_list">Als lijst tonen</string>
+    <string name="fa_app_settings">Instellingen</string>
+    <string name="fa_app_codes">Je codes</string>
+    <string name="fa_app_update_to">Bijwerken naar %1$s</string>
+    <string name="fa_update_available">%1$s, update beschikbaar</string>
+    <string name="fa_ai_title">Ontwerp je eigen wijzerplaat</string>
+    <string name="fa_ai_sub">Beschrijf hem en een AI-assistent bouwt hem</string>
+    <string name="fa_ai_body">Een AI-agent bouwt hem op basis van jouw idee en toont je eerst voorbeelden.</string>
+    <string name="fa_ai_copy">Prompt kopiëren</string>
+    <string name="fa_ai_copied">Gekopieerd</string>
+    <string name="fa_ai_agents">Naar een agent sturen</string>
+    <string name="fa_ai_coding">Of plak het in een willekeurige programmeeragent</string>
+    <string name="fa_ai_more">Meer</string>
+    <string name="fa_ai_share_title">Stuur de prompt naar</string>
+    <string name="fa_ai_close">Sluiten</string>
+    <string name="band_battery_note" formatted="false">Voor grote bestanden moet de batterij van de band boven ongeveer 20% zijn.</string>
+    <string name="band_storage_free">%1$s vrij van %2$s op de band</string>
+    <string name="band_room_title">De band is mogelijk vol</string>
+    <string name="band_room_sizes">Dit bestand is %1$s en de band heeft %2$s vrij.</string>
+    <string name="band_install_anyway">Toch installeren</string>
+    <string name="band_installing">Installeren</string>
+    <string name="band_installing_named">%1$s installeren</string>
+    <string name="band_install_done">Geïnstalleerd</string>
+    <string name="band_install_failed">Kon niet installeren</string>
+    <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">Aanbevolen</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">Stapsgewijze Google Maps-aanwijzingen op je band</string>
+    <string name="band_nav_app_settings">Aanwijzingen van Google Maps · Instellingen</string>
+    <string name="band_nav_app_update">Update beschikbaar: %1$s</string>
+    <string name="band_install">Installeren</string>
+    <string name="band_update">Bijwerken</string>
+
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">De band is bezet. Probeer het zo opnieuw.</string>
+    <string name="band_job_disconnected">De verbinding met de band werd verbroken voordat het klaar was. Controleer de lijst zodra hij weer verbonden is.</string>
+    <string name="band_install_low_battery">De batterij van de band is te leeg. Laad hem op en probeer het opnieuw.</string>
+    <string name="band_install_not_supported">De band ondersteunt dit niet.</string>
+    <string name="band_install_network">De band meldde een netwerkfout. Probeer het opnieuw.</string>
+    <string name="band_install_too_hot">De band is nu te warm om te installeren. Laat hem afkoelen en probeer het opnieuw.</string>
+    <string name="band_install_too_cold">De band is nu te koud om te installeren. Laat hem opwarmen en probeer het opnieuw.</string>
+    <string name="band_face_no_space">Niet genoeg ruimte op de band. Verwijder enkele wijzerplaten en probeer het opnieuw.</string>
+    <string name="band_face_no_space_replace">Niet genoeg ruimte op de band, maar één wijzerplaat verwijderen zou genoeg moeten zijn. Verwijder een wijzerplaat en probeer het opnieuw.</string>
+    <string name="band_face_too_many">Er passen geen extra wijzerplaten meer op de band. Verwijder er eerst een.</string>
+    <string name="band_face_downgrade">Er staat al een nieuwere versie van deze wijzerplaat op de band.</string>
+    <string name="band_face_other_screen">Deze wijzerplaat is gemaakt voor een ander scherm en is daarom niet geïnstalleerd.</string>
+    <string name="band_face_failed">De band kon de wijzerplaat niet installeren.</string>
+    <string name="band_face_code">De band kon de wijzerplaat niet installeren (code %1$d).</string>
+    <string name="band_app_no_space">Niet genoeg ruimte op de band. Verwijder een app of wat wijzerplaten en probeer het opnieuw.</string>
+    <string name="band_app_downgrade">Er staat al een nieuwere versie van deze app op de band.</string>
+    <string name="band_app_failed">De band kon de app niet installeren.</string>
+    <string name="band_app_code">De band weigerde (code %1$d). Hij is mogelijk bezet of vol.</string>
+    <string name="band_app_signature_failed">De band weigerde de handtekening van de app. Als deze app al op de band staat met een andere handtekening (uit een andere bron), verwijder hem dan eerst. Anders is het bestand mogelijk beschadigd of niet ondertekend.</string>
+    <string name="band_app_result_code">De band kon de app niet installeren (code %1$d).</string>
+
+    <!-- Notifications -->
+    <string name="band_notif_sub">bandverbinding</string>
+    <string name="band_notif_connected_charging">Verbonden · batterij %1$d%% (opladen)</string>
+    <string name="band_notif_in_reach">%1$s is binnen bereik</string>
+    <string name="band_notif_hide">Dit verbergen</string>
+    <string name="band_find_phone_silent">Gaat over ook al staat de telefoon op stil</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">De band accepteerde die wijziging niet.</string>
+    <string name="band_clocks_full">Er passen geen extra wereldklokken meer op de band.</string>
+    <string name="band_task_rejected">De band accepteerde de taak niet.</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">Downloaden</string>
+    <string name="band_step_switching_face">Wijzerplaat wisselen</string>
+    <string name="band_step_deleting_face">Wijzerplaat verwijderen</string>
+    <string name="band_step_removing_app">App verwijderen</string>
+    <string name="band_step_reading_file">Bestand lezen</string>
+    <string name="band_step_removing_old">Oude versie verwijderen</string>
+    <string name="band_step_waiting_confirm">Wachten op jouw akkoord</string>
+    <string name="band_step_asking_band">Band vragen</string>
+    <string name="band_step_starting_upload">Upload starten</string>
+    <string name="band_step_sending">Verzenden</string>
+    <string name="band_step_installing">Installeren op de band</string>
+    <string name="band_job_face_set">Wijzerplaat ingesteld</string>
+    <string name="band_job_face_switch_failed">De band wisselde niet van wijzerplaat</string>
+    <string name="band_job_face_cannot_delete">Deze wijzerplaat kan niet worden verwijderd</string>
+    <string name="band_job_face_delete_failed">De band verwijderde de wijzerplaat niet</string>
+    <string name="band_job_face_deleted">Wijzerplaat verwijderd</string>
+    <string name="band_job_app_builtin">Deze app hoort bij de band en kan niet worden verwijderd</string>
+    <string name="band_job_app_still_installed">De app staat nog steeds op de band</string>
+    <string name="band_job_app_removed">App verwijderd</string>
+    <string name="band_job_file_empty">Het bestand is leeg</string>
+    <string name="band_job_file_too_big">Het bestand is te groot</string>
+    <string name="band_job_file_open_failed">Kon het bestand niet openen</string>
+    <string name="band_job_store_mismatch">De winkel stuurde een andere wijzerplaat dan je koos, dus hij is niet geïnstalleerd</string>
+    <string name="band_job_disconnected_download">De verbinding met de band werd verbroken tijdens het downloaden. Probeer het opnieuw.</string>
+    <string name="band_job_unknown_file">Dit is geen wijzerplaat- of band-app-bestand</string>
+    <string name="band_job_download_damaged">De download is beschadigd. Probeer het opnieuw.</string>
+    <string name="band_job_download_http">De server gaf een fout (HTTP %1$d)</string>
+    <string name="band_job_store_off">De communitywinkel staat uit</string>
+    <string name="band_job_download_network">Kon het bestand niet downloaden. Controleer je internetverbinding en probeer het opnieuw.</string>
+    <string name="band_job_face_unknown">Dit is geen wijzerplaatbestand dat de band herkent</string>
+    <string name="band_job_face_no_id">Dit wijzerplaatbestand heeft geen wijzerplaat-ID (nieuwer formaat) en kan nog niet worden geïnstalleerd</string>
+    <string name="band_job_no_answer">De band antwoordde niet</string>
+    <string name="band_job_face_already_installed">Die wijzerplaat stond al op de band en is nu actief</string>
+    <string name="band_job_face_not_kept">De band behield de wijzerplaat niet</string>
+    <string name="band_job_face_installed">Wijzerplaat geïnstalleerd: %1$s</string>
+    <string name="band_job_face_updated">Wijzerplaat bijgewerkt: %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s. De oude versie staat nog op de band; verwijder die uit de lijst.</string>
+    <string name="band_job_app_not_rpk">Dit is geen band-app-bestand (.rpk)</string>
+    <string name="band_job_app_not_kept">De band behield de app niet</string>
+    <string name="band_job_app_wrong_version">Op de band staat nog versie %1$d van de app, niet %2$d</string>
+    <string name="band_job_app_installed">App geïnstalleerd: %1$s</string>
+    <string name="band_job_not_connected">Niet verbonden</string>
+    <string name="band_job_failed_detail">Mislukt: %1$s</string>
+    <string name="band_job_upload_no_answer">De band reageerde niet op de upload</string>
+    <string name="band_job_upload_refused">De band weigerde de upload (fout %1$d)</string>
+    <string name="band_job_upload_mismatch">De band antwoordde op een andere upload</string>
+    <string name="band_job_upload_resume">De band wilde een eerdere upload hervatten; probeer het over een minuut opnieuw</string>
+    <string name="band_job_upload_cancelled">De band heeft de upload geannuleerd</string>
+    <string name="band_job_upload_no_acks">De band reageerde niet meer tijdens de upload</string>
+    <string name="band_job_unconfirmed">De band bevestigde de installatie niet. Controleer de lijst zo opnieuw.</string>
+    <string name="band_job_unconfirmed_removal">De band bevestigde de verwijdering niet. Controleer de lijst zo opnieuw.</string>
+</resources>

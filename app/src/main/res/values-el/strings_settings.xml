@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">Ρυθμίσεις</string>
+    <string name="settings_footer">OpenMemeBand %1$s · ανοιχτού κώδικα</string>
+    <string name="settings_off">Ανενεργό</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">Θέμα</string>
+    <string name="settings_theme_light">Φωτεινό</string>
+    <string name="settings_theme_dark">Σκούρο</string>
+    <string name="settings_theme_system">Σύστημα</string>
+
+    <!-- Units -->
+    <string name="settings_units">Μονάδες</string>
+    <string name="settings_units_metric">Μετρικό</string>
+    <string name="settings_units_imperial">Βρετανικό</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">Στόχοι &amp; προφίλ</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">Ημερήσιοι στόχοι</string>
+    <string name="settings_goals_none">Δεν έχει οριστεί</string>
+    <string name="settings_goal_calories">θερμίδες %1$d</string>
+    <string name="settings_goal_sleep">ύπνος %1$d ώ.</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="one">%1$d προπόνηση</item>
+        <item quantity="other">%1$d προπονήσεις</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s βήματα</string>
+    <string name="settings_goal_standing">%1$d ώ. ορθοστασία</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
+    <string name="settings_profile">Προφίλ</string>
+    <string name="settings_profile_summary">%1$s · %2$s · μένει στο τηλέφωνο και το βραχιόλι</string>
+    <string name="settings_profile_none">Δεν έχει οριστεί · μένει στο τηλέφωνο και το βραχιόλι</string>
+    <string name="settings_profile_you">Εσείς</string>
+    <string name="settings_profile_where">Στο τηλέφωνο και το βραχιόλι</string>
+    <string name="settings_profile_height">Ύψος</string>
+    <string name="settings_profile_weight">Βάρος</string>
+    <string name="settings_profile_sex">Φύλο</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">Στόχοι στο βραχιόλι</string>
+    <string name="settings_goal_alert_title">Επίτευξη στόχου</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">Συνδεθείτε για προβολή</string>
+    <string name="settings_note_connecting">Σύνδεση…</string>
+    <string name="settings_note_no_answer">Το βραχιόλι δεν απάντησε</string>
+    <string name="settings_state_connect">Συνδεθείτε για αλλαγή</string>
+    <string name="settings_state_connect_sub">Αυτές οι ρυθμίσεις διαβάζονται από το βραχιόλι</string>
+    <string name="settings_state_connecting_sub">Οι ρυθμίσεις εμφανίζονται μόλις απαντήσει το βραχιόλι</string>
+    <string name="settings_state_no_answer">Το βραχιόλι δεν απάντησε</string>
+    <string name="settings_state_no_answer_sub">Ίσως δεν επιτρέπει στο τηλέφωνο να το αλλάξει</string>
+    <string name="settings_state_not_offered_sub">Οι ρυθμίσεις του ίδιου του βραχιολιού δείχνουν τι υποστηρίζει</string>
+    <string name="settings_hr_every">Κάθε %1$d λεπ.</string>
+    <string name="settings_hr_smart_summary">Έξυπνο διάστημα</string>
+    <string name="settings_hr_summary_alert">%1$s · ειδοποίηση πάνω από %2$d bpm</string>
+    <string name="settings_hr_alerts">Ειδοποιήσεις</string>
+    <string name="settings_sleep_advanced_short">Προηγμένη</string>
+    <string name="settings_sleep_standard_short">Τυπική</string>
+    <string name="settings_sleep_breathing_on">ποιότητα αναπνοής ενεργή</string>
+    <string name="settings_sleep_breathing_off">ποιότητα αναπνοής ανενεργή</string>
+    <string name="settings_spo2_summary_alert">%1$s · ειδοποίηση κάτω από %2$d%%</string>
+    <string name="settings_spo2_when">Πότε να μετρά</string>
+    <string name="settings_stress_summary">Όλη την ημέρα</string>
+    <string name="settings_stress_summary_relax">Όλη την ημέρα · υπενθυμίσεις χαλάρωσης ενεργές</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">Το Health Connect δεν υπάρχει σε αυτό το τηλέφωνο</string>
+    <string name="settings_hc_last">Τελευταία εξαγωγή %1$s</string>
+    <string name="settings_hc_never">Δεν έχει εξαχθεί τίποτα ακόμα</string>
+    <string name="settings_hc_kinds">Επιλογή τύπων</string>
+    <string name="settings_hc_kinds_sub">Επιτρέπονται %1$d από %2$d τύποι</string>
+    <string name="settings_gps_off">Ανενεργό</string>
+    <string name="settings_gps_always">Η τοποθεσία επιτρέπεται πάντα</string>
+    <string name="settings_gps_in_use">Επιτρέπεται κατά τη χρήση · πατήστε για να επιτρέπεται πάντα</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d αρχεία · %2$d ύπνοι · %3$d προπονήσεις</string>
+    <string name="settings_csv_sub">Ημερήσια σύνολα, λεπτά, ύπνος, διαδρομές</string>
+    <string name="settings_import_sub">Φέρτε το παλιό ιστορικό σας μία φορά</string>
+    <string name="settings_import_running">Εισαγωγή…</string>
+    <string name="settings_import_lead">Φέρτε το παλιό ιστορικό σας μία φορά</string>
+    <string name="settings_import_privacy">Ο κωδικός της εξαγωγής χρησιμοποιείται μόνο για αυτή την εισαγωγή. Δεν αποθηκεύεται ούτε καταγράφεται.</string>
+    <string name="settings_data_files">αρχεία</string>
+    <string name="settings_data_minutes">λεπτά</string>
+    <string name="settings_data_sleeps">ύπνοι</string>
+    <string name="settings_data_workouts">προπονήσεις</string>
+    <string name="settings_data_files_title">Τα αρχεία του βραχιολιού</string>
+    <string name="settings_data_files_body">Διαβάστε τα ξανά μετά από ενημέρωση της εφαρμογής ή μοιραστείτε τα για να βοηθήσετε στην ανάλυση της μορφής.</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">Βραχιόλι και κλειδί ελέγχου ταυτότητας</string>
+    <string name="settings_band_key">%1$s · κλειδί …%2$s</string>
+    <string name="settings_band_no_key">%1$s · χωρίς κλειδί ακόμα</string>
+    <string name="settings_band_none">Δεν έχει ρυθμιστεί βραχιόλι ακόμα</string>
+    <string name="settings_companion_sub">Επανασυνδέεται όταν το βραχιόλι είναι κοντά</string>
+    <string name="settings_hide_notification">Απόκρυψη ειδοποίησης σύνδεσης</string>
+    <string name="settings_hide_notification_sub">Η εφαρμογή παραμένει συνδεδεμένη</string>
+    <string name="settings_share_logs_sub">Χωρίς μηνύματα, ονόματα ή τιμές υγείας</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">Έλεγχος μη διαχειριζόμενων μηνυμάτων</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="one">%1$d μη διαχειριζόμενο μήνυμα</item>
+        <item quantity="other">%1$d μη διαχειριζόμενα μηνύματα</item>
+    </plurals>
+    <string name="settings_inspector_send">Ερώτηση προς το βραχιόλι</string>
+    <string name="settings_inspector_received">Ελήφθησαν (%1$d)</string>
+    <string name="settings_probe_display">Διαγνωστικό οθόνης</string>
+    <string name="settings_probe_display_sub">Ρωτά ξανά το βραχιόλι για πάντα ενεργή οθόνη, ανύψωση για αφύπνιση και λειτουργία ύπνου, ένα κάθε φορά, και γράφει μόνο τους κωδικούς απάντησης στις καταγραφές. Δεν αλλάζει τίποτα στο βραχιόλι.</string>
+    <string name="settings_probe_display_run">Εκτέλεση διαγνωστικού</string>
+    <string name="settings_probe_display_started">Εκτελείται. Κοινοποιήστε τις καταγραφές σε περίπου 40 δευτερόλεπτα.</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">Άνοιγμα ρυθμίσεων</string>
+    <string name="settings_perm_location_eyebrow">Για GPS προπονήσεων</string>
+    <string name="settings_perm_location_title">Να επιτρέπεται πάντα η τοποθεσία</string>
+    <string name="settings_perm_location_body">Μοιράζεται το GPS του τηλεφώνου σας με υπαίθριες προπονήσεις στο βραχιόλι, ακόμα και με κλειστή οθόνη.</string>
+    <string name="settings_perm_location_why1">Ακριβής απόσταση και ρυθμός</string>
+    <string name="settings_perm_location_why2">Καταγραφή διαδρομής σε αυτό το τηλέφωνο</string>
+    <string name="settings_perm_location_privacy">Χρησιμοποιείται μόνο κατά τη διάρκεια προπόνησης στο βραχιόλι</string>
+    <string name="settings_perm_hc_eyebrow">Για εξαγωγή</string>
+    <string name="settings_perm_hc_title">Επιτρέψτε το Health Connect</string>
+    <string name="settings_perm_hc_body">Γράφει βήματα, ύπνο, καρδιακό ρυθμό και προπονήσεις στο Health Connect μετά από κάθε συγχρονισμό.</string>
+    <string name="settings_perm_hc_why1">Χρησιμοποιήστε τα δεδομένα σας σε άλλες εφαρμογές</string>
+    <string name="settings_perm_hc_why2">Μόνο εγγραφή, δεν διαβάζεται τίποτα πίσω</string>
+    <string name="settings_perm_hc_privacy">Εσείς επιλέγετε ποιους τύπους να επιτρέψετε</string>
+    <string name="settings_perm_hc_allow">Επιλογή τύπων</string>
+    <string name="settings_perm_companion_eyebrow">Για αυτόματη επανασύνδεση</string>
+    <string name="settings_perm_companion_title">Αφύπνιση εφαρμογής κοντά στο βραχιόλι</string>
+    <string name="settings_perm_companion_body">Το Android ξεκινά την εφαρμογή όταν το βραχιόλι πλησιάζει, ώστε να επανασυνδέεται μόνο του.</string>
+    <string name="settings_perm_companion_why1">Επανασυνδέεται μετά από επανεκκίνηση τηλεφώνου</string>
+    <string name="settings_perm_companion_why2">Λιγότερη μπαταρία από τη σάρωση</string>
+    <string name="settings_perm_companion_privacy">Χρησιμοποιεί τη λειτουργία συνοδευτικής συσκευής του Android</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">Ειδοποιήσεις κλήσεων και μηνυμάτων</string>
+    <string name="settings_perms_title">Μερικές άδειες πρώτα</string>
+    <string name="settings_perms_body">Επιλέξτε τι να επιτρέψετε. Το Android εμφανίζει δικό του παράθυρο για καθεμία, με αυτή τη σειρά.</string>
+    <string name="settings_perms_privacy">Κλήσεις και μηνύματα πάνε μόνο στο βραχιόλι σας, πουθενά αλλού</string>
+    <string name="settings_perms_progress">%1$d από %2$d επιτρέπονται</string>
+    <string name="settings_perms_in_app">Ζητούνται στην εφαρμογή</string>
+    <string name="settings_perms_in_system">Ενεργοποιούνται στις ρυθμίσεις συστήματος</string>
+    <string name="settings_perms_needed">Απαιτείται</string>
+    <string name="settings_perms_allowed">Επιτρέπεται</string>
+    <string name="settings_perms_blocked">Αποκλεισμένη, το Android δεν θα ρωτήσει</string>
+    <string name="settings_perms_app_info">Πληροφορίες εφαρμογής</string>
+    <string name="settings_perms_open">Άνοιγμα</string>
+    <string name="settings_perms_allow_n">Άδεια για %1$d επιλεγμένες</string>
+    <string name="settings_perms_done">Τέλος</string>
+    <string name="settings_perms_notifications">Ειδοποιήσεις</string>
+    <string name="settings_perms_notifications_why">Κατάσταση συγχρονισμού και εύρεση τηλεφώνου</string>
+    <string name="settings_perms_phone">Τηλέφωνο</string>
+    <string name="settings_perms_phone_why">Δείτε ποιος καλεί, σίγαση ή απόρριψη</string>
+    <string name="settings_perms_contacts">Επαφές</string>
+    <string name="settings_perms_contacts_why">Ονόματα αντί για αριθμούς</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">Απάντηση με μήνυμα από το βραχιόλι όταν δεν μπορείτε να απαντήσετε</string>
+    <string name="settings_perms_access">Πρόσβαση σε ειδοποιήσεις</string>
+    <string name="settings_perms_access_why">Προβολή συνομιλιών και ειδοποιήσεων εφαρμογών</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">Βήμα %1$d από %2$d</string>
+    <string name="settings_setup_key_placeholder">Επικολλήστε ή πληκτρολογήστε το κλειδί</string>
+    <string name="settings_setup_saved_key">Το αποθηκευμένο κλειδί τελειώνει σε %1$s</string>
+    <string name="settings_setup_save">Αποθήκευση κλειδιού και σύνδεση</string>
+    <string name="settings_setup_footer">Μετά την αποθήκευση, εμφανίζονται μόνο οι 4 τελευταίοι χαρακτήρες.</string>
+    <string name="settings_setup_saved">Το κλειδί αποθηκεύτηκε. Σύνδεση…</string>
+    <string name="settings_setup_skip">Παράλειψη προς το παρόν</string>
+    <string name="settings_setup_conn_connected">Συνδεδεμένο</string>
+    <string name="settings_setup_conn_nearby">Απαιτείται η άδεια «Συσκευές σε κοντινή απόσταση»</string>
+    <string name="settings_setup_conn_nearby_sub">Επιτρέψτε την πρόσβαση Bluetooth για επικοινωνία με το βραχιόλι</string>
+    <string name="settings_setup_conn_bt_off">Το Bluetooth είναι ανενεργό</string>
+    <string name="settings_setup_conn_retry">Δοκιμάστε ξανά</string>
+    <string name="settings_setup_conn_idle">Δεν έχει συνδεθεί ακόμα</string>
+    <string name="settings_setup_conn_idle_sub">Πατήστε Σύνδεση για έλεγχο του κλειδιού σας</string>
+    <string name="settings_setup_hc_sub">Εξαγωγή βημάτων, ύπνου, καρδιακού ρυθμού και προπονήσεων</string>
+    <string name="settings_setup_hc_done">Εξαγωγή · επιτρέπονται %1$d από %2$d τύποι</string>
+    <string name="settings_setup_alerts_title">Ειδοποιήσεις κλήσεων &amp; μηνυμάτων</string>
+    <string name="settings_setup_alerts_sub">Προβολή ειδοποιήσεων και εισερχόμενων κλήσεων στο βραχιόλι</string>
+    <string name="settings_setup_alerts_done">Επιτρέπονται %1$d από %2$d άδειες</string>
+    <string name="settings_setup_companion_done">Ενεργό · επανασυνδέεται όταν είναι κοντά</string>
+    <string name="settings_setup_profile_sub">Ύψος, βάρος και ημερήσιοι στόχοι βραχιολιού</string>
+    <string name="settings_setup_open_app">Άνοιγμα OpenMemeBand</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">Υγεία &amp; παρακολούθηση</string>
+    <string name="settings_section_band_data">Βραχιόλι &amp; δεδομένα</string>
+    <string name="settings_section_app">Εφαρμογή</string>
+    <string name="settings_band_health_title">Παρακολούθηση υγείας βραχιολιού</string>
+    <string name="settings_band_health_sub">Καρδιακός ρυθμός, ύπνος, οξυγόνο αίματος, στρες &amp; υπενθυμίσεις</string>
+    <string name="settings_hc_status_on">Ενεργό · %1$s</string>
+    <string name="settings_hc_status_on_partial">Ενεργό · %1$d/%2$d τύποι · %3$s</string>
+    <string name="settings_hc_status_exporting">Εξαγωγή…</string>
+    <string name="settings_hc_status_off">Ανενεργό · μόνο εγγραφή</string>
+    <string name="settings_hc_status_setup">Ανενεργό · πατήστε για ρύθμιση</string>
+    <string name="settings_connection_hub_title">Βραχιόλι &amp; σύνδεση</string>
+    <string name="settings_data_hub_title">Δεδομένα &amp; αντίγραφα</string>
+    <string name="settings_data_hub_sub_fallback">Συγχρονισμένα δεδομένα, CSV, αντίγραφα &amp; εισαγωγή</string>
+    <string name="settings_developer_hub_title">Διαγνωστικά &amp; προγραμματιστές</string>
+    <string name="settings_developer_hub_sub">Κοινοποίηση καταγραφών · επιθεωρητής μηνυμάτων βραχιολιού</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="one">Κοινοποίηση καταγραφών · %1$d μη διαχειριζόμενο μήνυμα</item>
+        <item quantity="other">Κοινοποίηση καταγραφών · %1$d μη διαχειριζόμενα μηνύματα</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">Αισθητήρες &amp; παρακολούθηση</string>
+    <string name="settings_health_section_reminders">Υπενθυμίσεις &amp; προγράμματα</string>
+    <string name="settings_health_band_footnote">Αυτές οι ρυθμίσεις αποθηκεύονται στο βραχιόλι σας και συγχρονίζονται όσο είναι συνδεδεμένο.</string>
+    <string name="settings_vitality_title">Υπενθυμίσεις ζωτικότητας</string>
+    <string name="settings_vitality_sub">Το βραχιόλι σας ενημερώνει για την πορεία της βαθμολογίας ζωτικότητας.</string>
+    <string name="settings_vitality_seven_day">Βαθμολογία 7 ημερών</string>
+    <string name="settings_vitality_seven_day_sub">Όταν η βαθμολογία 7 ημερών φτάνει νέο επίπεδο</string>
+    <string name="settings_vitality_daily">Ημερήσιο όριο</string>
+    <string name="settings_vitality_daily_sub">Όταν οι σημερινοί πόντοι φτάσουν το μέγιστο της ημέρας</string>
+    <string name="settings_vitality_both">Βαθμολογία 7 ημερών και ημερήσιο όριο</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">Αυτόματη εξαγωγή</string>
+    <string name="settings_hc_section_permissions">Άδειες</string>
+    <string name="settings_hc_section_export">Χειροκίνητη εξαγωγή</string>
+    <string name="settings_hc_open_sub">Διαχείριση αδειών ή προβολή εξαχθέντων εγγραφών</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">Σε αυτό το τηλέφωνο</string>
+    <string name="settings_data_section_backup">Αντίγραφα &amp; επαναφορά</string>
+    <string name="settings_data_section_transfer">Εισαγωγή &amp; εξαγωγή</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">Βραχιόλι &amp; κλειδί</string>
+    <string name="settings_conn_section_background">Σύνδεση παρασκηνίου</string>
+    <string name="settings_conn_footnote">Το OpenMemeBand διατηρεί μια ελαφριά σύνδεση στο παρασκήνιο ώστε να λειτουργούν ειδοποιήσεις, καιρός και συγχρονισμός.</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">Εγκατεστημένη έκδοση</string>
+    <string name="settings_upd_section_channel">Κανάλι εκδόσεων</string>
+    <string name="settings_upd_section_auto">Αυτόματοι έλεγχοι</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">Αντιμετώπιση προβλημάτων</string>
+    <string name="settings_dev_section_protocol">Εργαλεία πρωτοκόλλου</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">Γλώσσα</string>
+    <string name="settings_language_system">Προεπιλογή συστήματος</string>
+    <string name="settings_language_sheet_title">Γλώσσα εφαρμογής</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">Το προφίλ και οι στόχοι στάλθηκαν στο βραχιόλι.</string>
+    <string name="settings_toast_profile_saved">Αποθηκεύτηκε· θα σταλεί όταν συνδεθεί το βραχιόλι.</string>
+    <string name="settings_toast_export_failed">Η εξαγωγή απέτυχε</string>
+    <string name="settings_toast_reparsing">Επανανάγνωση αποθηκευμένων αρχείων</string>
+
+    <string name="hc_result_unavailable">Το Health Connect δεν είναι διαθέσιμο</string>
+    <string name="hc_result_no_permissions">Δεν υπάρχουν άδειες Health Connect</string>
+    <string name="hc_result_nothing">Τίποτα προς εξαγωγή</string>
+    <string name="hc_result_exported">Εξήχθησαν: %1$s</string>
+    <string name="hc_result_failed">Αποτυχία: %1$s</string>
+    <string name="hc_result_failed_after">Αποτυχία μετά από %1$s: %2$s</string>
+    <string name="hc_kind_steps">%1$d βήματα</string>
+    <string name="hc_kind_distance">%1$d απόσταση</string>
+    <string name="hc_kind_active_kcal">%1$d ενεργές kcal</string>
+    <string name="hc_kind_heart_rate">%1$d καρδιακός ρυθμός</string>
+    <string name="hc_kind_spo2">%1$d SpO₂</string>
+    <string name="hc_kind_resting_hr">%1$d παλμοί ηρεμίας</string>
+    <string name="hc_kind_sleep">%1$d ύπνος</string>
+    <string name="hc_kind_workout">%1$d προπόνηση</string>
+    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d HRV</string>
+
+    <string name="import_step_opening">Άνοιγμα</string>
+    <string name="import_step_reading">Ανάγνωση %1$s</string>
+    <string name="import_table_fitness">καρδιακός ρυθμός, βήματα και ύπνος</string>
+    <string name="import_table_daily">ημερήσια σύνολα</string>
+    <string name="import_table_workouts">προπονήσεις</string>
+    <string name="import_result_no_tables">Δεν βρέθηκαν πίνακες υγείας του Mi Fitness στα επιλεγμένα αρχεία</string>
+    <string name="import_result_nothing">Τίποτα προς εισαγωγή</string>
+    <string name="import_result_imported">Εισήχθησαν: %1$s</string>
+    <string name="import_result_imported_skipped">Εισήχθησαν: %1$s (%2$s)</string>
+    <string name="import_err_wrong_password">Λάθος κωδικός ή κατεστραμμένο αρχείο</string>
+    <string name="import_err_zip">Δεν ήταν δυνατή η ανάγνωση του zip (%1$s)</string>
+    <string name="import_err_failed">Η εισαγωγή απέτυχε: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="one">%1$d λεπτό</item>
+        <item quantity="other">%1$d λεπτά</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="one">%1$d ημερήσια εγγραφή</item>
+        <item quantity="other">%1$d ημερήσιες εγγραφές</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="one">%1$d ύπνος</item>
+        <item quantity="other">%1$d ύπνοι</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="one">%1$d ύπνος (%2$d με βαθμολογία)</item>
+        <item quantity="other">%1$d ύπνοι (%2$d με βαθμολογία)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="one">%1$d προπόνηση</item>
+        <item quantity="other">%1$d προπονήσεις</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="one">%1$d προπόνηση υπήρχε ήδη εδώ</item>
+        <item quantity="other">%1$d προπονήσεις υπήρχαν ήδη εδώ</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="one">%1$d μέτρηση</item>
+        <item quantity="other">%1$d μετρήσεις</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="one">%1$d μέτρηση VO₂ max</item>
+        <item quantity="other">%1$d μετρήσεις VO₂ max</item>
+    </plurals>
+</resources>

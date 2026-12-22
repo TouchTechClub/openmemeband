@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bugün: kurulum bittikten sonra isteğe bağlı ek özellikler kartı -->
+    <string name="miy_title">Kendinize göre ayarlayın</string>
+    <string name="miy_optional">İsteğe bağlı</string>
+    <string name="miy_dismiss">Kapat</string>
+    <string name="miy_sub">İstediklerinizi şimdi veya daha sonra Ayarlar’dan açın.</string>
+    <string name="miy_hc_sub">Adım, uyku, nabız ve antrenmanları dışa aktar</string>
+    <string name="miy_hc_done">Dışa aktarılıyor · %2$d türden %1$d tanesine izin verildi</string>
+    <string name="miy_alerts_title">Arama ve mesaj uyarıları</string>
+    <string name="miy_alerts_sub">Bildirimleri ve gelen aramaları bilekliğinizde göster</string>
+    <string name="miy_alerts_some">%2$d izinden %1$d tanesi verildi</string>
+    <string name="miy_companion_done">Etkin · yakındayken yeniden bağlanır</string>
+    <string name="miy_profile_title">Profil ve hedefler</string>
+    <string name="miy_profile_sub">Boy, kilo ve günlük bileklik hedefleri</string>
+    <string name="miy_done">Tamam</string>
+</resources>

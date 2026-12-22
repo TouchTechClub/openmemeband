@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">Κωδικοί QR</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d κωδικός</item>
+        <item quantity="other">%1$d κωδικοί</item>
+    </plurals>
+    <string name="qrc_app_desc">Δείξτε εισιτήρια, κωδικούς πληρωμής και Wi-Fi από τον καρπό σας</string>
+    <string name="qrc_app_open">Οι κωδικοί σας · Διαχείριση</string>
+
+    <string name="qrc_install_title">Βάλτε κωδικούς QR στο βραχιόλι σας</string>
+    <string name="qrc_install_body">Το βραχιόλι κρατά αντίγραφο των κωδικών σας, ώστε να εμφανίζονται ακόμα κι όταν το τηλέφωνό σας δεν είναι κοντά.</string>
+    <string name="qrc_install_missing">Αυτή η έκδοση δεν περιλαμβάνει την εφαρμογή βραχιολιού. Εγκαταστήστε την από Προσόψεις &amp; εφαρμογές.</string>
+
+    <string name="qrc_empty_title">Δεν υπάρχουν κωδικοί ακόμα</string>
+    <string name="qrc_empty_body">Προσθέστε εισιτήριο ή κωδικό πληρωμής από στιγμιότυπο οθόνης, ή πληκτρολογήστε σύνδεσμο ή κείμενο.</string>
+    <string name="qrc_synced_note">Οι αλλαγές φτάνουν στο βραχιόλι την επόμενη φορά που θα ανοίξετε την εφαρμογή QR codes εκεί.</string>
+
+    <string name="qrc_add">Προσθήκη κωδικού</string>
+
+    <string name="qrc_reading">Αναζήτηση κωδικού…</string>
+    <string name="qrc_none_found">Δεν βρέθηκε κωδικός σε αυτή την εικόνα. Δοκιμάστε μια πιο καθαρή ή κοντινή.</string>
+    <string name="qrc_unsupported">Αυτός ο τύπος κωδικού δεν μπορεί να εμφανιστεί στο βραχιόλι.</string>
+    <string name="qrc_too_big">Πάρα πολλά δεδομένα σε αυτόν τον κωδικό για σάρωση από τη μικρή οθόνη του βραχιολιού.</string>
+    <string name="qrc_invalid">Αυτό δεν μπορεί να μετατραπεί σε αυτόν τον τύπο κωδικού.</string>
+    <string name="qrc_full">Το βραχιόλι χωράει έως %1$d. Διαγράψτε πρώτα έναν.</string>
+    <string name="qrc_saved">Αποθηκεύτηκε. Θα φτάσει στο βραχιόλι την επόμενη φορά που θα ανοίξετε την εφαρμογή QR codes εκεί.</string>
+    <string name="qrc_deleted">Ο κωδικός διαγράφηκε</string>
+
+    <string name="qrc_found_title">Βρέθηκε κωδικός</string>
+    <string name="qrc_new_title">Νέος κωδικός</string>
+    <string name="qrc_edit_title">Επεξεργασία κωδικού</string>
+    <string name="qrc_scan_picture">Σάρωση φωτογραφίας ή στιγμιότυπου</string>
+    <string name="qrc_or_make">Ή δημιουργήστε έναν</string>
+    <string name="qrc_field_address">Διεύθυνση ιστού</string>
+    <string name="qrc_address_hint">example.com/page</string>
+    <string name="qrc_address_bad">Η διεύθυνση ιστού δεν περιέχει κενά.</string>
+    <string name="qrc_protocol">Πρωτόκολλο</string>
+    <string name="qrc_password_hint">Αφήστε κενό για ανοιχτό δίκτυο</string>
+    <string name="qrc_field_number">Αριθμός στην κάρτα</string>
+    <string name="qrc_number_hint">13 ψηφία δημιουργούν γραμμωτό κώδικα καταστήματος (EAN-13)· οτιδήποτε άλλο Code 128.</string>
+    <string name="qrc_field_name">Όνομα στο βραχιόλι</string>
+    <string name="qrc_field_text">Κείμενο</string>
+    <string name="qrc_field_ssid">Όνομα δικτύου</string>
+    <string name="qrc_field_password">Κωδικός</string>
+    <string name="qrc_preview_show">Εμφάνιση προεπισκόπησης</string>
+    <string name="qrc_preview_hide">Απόκρυψη προεπισκόπησης</string>
+    <string name="qrc_save">Αποθήκευση</string>
+    <string name="qrc_show_on_band">Εμφάνιση στο βραχιόλι</string>
+    <string name="qrc_shown">Άνοιγμα στο βραχιόλι</string>
+    <string name="qrc_delete_q">Διαγραφή του «%1$s»; Θα αφαιρεθεί και από το βραχιόλι.</string>
+    <string name="qrc_preview">Προεπισκόπηση κωδικού</string>
+    <string name="qrc_small_warning">Μικρό στην οθόνη του βραχιολιού: κρατήστε το κοντά στον σαρωτή.</string>
+
+    <string name="qrc_type_link">Σύνδεσμος ιστού</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">Πληρωμή UPI</string>
+    <string name="qrc_type_contact">Επαφή</string>
+    <string name="qrc_type_email">Email</string>
+    <string name="qrc_type_phone">Τηλέφωνο</string>
+    <string name="qrc_type_text">Κείμενο</string>
+    <string name="qrc_type_barcode">Γραμμωτός κώδικας</string>
+
+    <string name="qrc_on_band">Στο βραχιόλι</string>
+    <string name="qrc_version">Έκδοση</string>
+    <string name="qrc_update">Ενημέρωση σε %1$s</string>
+    <string name="qrc_update_sub">Αυτή η εφαρμογή περιλαμβάνει νεότερους Κωδικούς QR</string>
+    <string name="qrc_remove">Αφαίρεση από το βραχιόλι</string>
+    <string name="qrc_remove_sub">Οι κωδικοί σας μένουν εδώ· μπορείτε να την εγκαταστήσετε ξανά</string>
+    <string name="qrc_remove_q">Αφαίρεση των Κωδικών QR από το βραχιόλι; Οι κωδικοί σας μένουν στο τηλέφωνο.</string>
+
+    <string name="qrc_share_label">Προσθήκη στους κωδικούς QR του βραχιολιού</string>
+</resources>

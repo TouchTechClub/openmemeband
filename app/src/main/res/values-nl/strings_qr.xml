@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">QR-codes</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d code</item>
+        <item quantity="other">%1$d codes</item>
+    </plurals>
+    <string name="qrc_app_desc">Toon tickets, betaalcodes en wifi vanaf je pols</string>
+    <string name="qrc_app_open">Je codes · Beheren</string>
+
+    <string name="qrc_install_title">Zet QR-codes op je band</string>
+    <string name="qrc_install_body">De band bewaart een kopie van je codes, zodat je ze ook kunt tonen zonder telefoon bij je.</string>
+    <string name="qrc_install_missing">Deze build bevat de band-app niet. Installeer hem via Wijzerplaten &amp; apps.</string>
+
+    <string name="qrc_empty_title">Nog geen codes</string>
+    <string name="qrc_empty_body">Voeg een ticket of betaalcode toe uit een schermafbeelding, of typ een link of tekst.</string>
+    <string name="qrc_synced_note">Wijzigingen komen op de band de volgende keer dat je daar de app QR codes opent.</string>
+
+    <string name="qrc_add">Code toevoegen</string>
+
+    <string name="qrc_reading">Zoeken naar een code…</string>
+    <string name="qrc_none_found">Geen code gevonden op die afbeelding. Probeer een scherpere of dichterbij genomen afbeelding.</string>
+    <string name="qrc_unsupported">Dit type code kan niet op de band worden getoond.</string>
+    <string name="qrc_too_big">Te veel gegevens in deze code om vanaf het kleine scherm van de band te scannen.</string>
+    <string name="qrc_invalid">Dat kan niet worden omgezet in dit type code.</string>
+    <string name="qrc_full">De band heeft ruimte voor %1$d. Verwijder er eerst een.</string>
+    <string name="qrc_saved">Opgeslagen. De code komt op de band zodra je daar de app QR codes weer opent.</string>
+    <string name="qrc_deleted">Code verwijderd</string>
+
+    <string name="qrc_found_title">Code gevonden</string>
+    <string name="qrc_new_title">Nieuwe code</string>
+    <string name="qrc_edit_title">Code bewerken</string>
+    <string name="qrc_scan_picture">Foto of schermafbeelding scannen</string>
+    <string name="qrc_or_make">Of maak er een</string>
+    <string name="qrc_field_address">Webadres</string>
+    <string name="qrc_address_hint">voorbeeld.nl/pagina</string>
+    <string name="qrc_address_bad">Een webadres mag geen spaties bevatten.</string>
+    <string name="qrc_protocol">Protocol</string>
+    <string name="qrc_password_hint">Leeg laten voor een open netwerk</string>
+    <string name="qrc_field_number">Nummer op de kaart</string>
+    <string name="qrc_number_hint">13 cijfers maken een winkelbarcode (EAN-13); iets anders wordt Code 128.</string>
+    <string name="qrc_field_name">Naam op de band</string>
+    <string name="qrc_field_text">Tekst</string>
+    <string name="qrc_field_ssid">Netwerknaam</string>
+    <string name="qrc_field_password">Wachtwoord</string>
+    <string name="qrc_preview_show">Voorbeeld tonen</string>
+    <string name="qrc_preview_hide">Voorbeeld verbergen</string>
+    <string name="qrc_save">Opslaan</string>
+    <string name="qrc_show_on_band">Op band tonen</string>
+    <string name="qrc_shown">Wordt geopend op de band</string>
+    <string name="qrc_delete_q">“%1$s” verwijderen? Deze verdwijnt ook van de band.</string>
+    <string name="qrc_preview">Codevoorbeeld</string>
+    <string name="qrc_small_warning">Klein op het scherm van de band: houd hem dicht bij de scanner.</string>
+
+    <string name="qrc_type_link">Weblink</string>
+    <string name="qrc_type_wifi">Wifi</string>
+    <string name="qrc_type_upi">UPI-betaling</string>
+    <string name="qrc_type_contact">Contact</string>
+    <string name="qrc_type_email">E-mail</string>
+    <string name="qrc_type_phone">Telefoon</string>
+    <string name="qrc_type_text">Tekst</string>
+    <string name="qrc_type_barcode">Barcode</string>
+
+    <string name="qrc_on_band">Op de band</string>
+    <string name="qrc_version">Versie</string>
+    <string name="qrc_update">Bijwerken naar %1$s</string>
+    <string name="qrc_update_sub">Deze app bevat een nieuwere versie van QR-codes</string>
+    <string name="qrc_remove">Van band verwijderen</string>
+    <string name="qrc_remove_sub">Je codes blijven hier; je kunt de app weer installeren</string>
+    <string name="qrc_remove_q">QR-codes van de band verwijderen? Je codes blijven op de telefoon.</string>
+
+    <string name="qrc_share_label">Toevoegen aan band QR-codes</string>
+</resources>

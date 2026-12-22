@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">Actualizări</string>
+    <string name="upd_channel">Canal</string>
+    <string name="upd_channel_stable">Stabil</string>
+    <string name="upd_channel_nightly">Nightly</string>
+    <string name="upd_waiting_for_stable">Rulezi o versiune nightly. Vei trece pe Stabil la următoarea lansare.</string>
+    <string name="upd_checking">Se verifică actualizările…</string>
+    <string name="upd_up_to_date">La zi</string>
+    <string name="upd_not_checked">Neverificat încă</string>
+    <string name="upd_no_release">Nicio lansare pe acest canal încă</string>
+    <string name="upd_available">%1$s este disponibilă</string>
+    <string name="upd_downloading">Se descarcă %1$s… %2$d%%</string>
+    <string name="upd_downloading_unknown">Se descarcă %1$s…</string>
+    <string name="upd_ready">%1$s este gata de instalare</string>
+    <string name="upd_installing">Se instalează %1$s…</string>
+    <string name="upd_err_check">Nu s-au putut verifica actualizările</string>
+    <string name="upd_err_download">Descărcarea nu s-a finalizat</string>
+    <string name="upd_err_bad_file">Descărcarea nu a trecut verificările</string>
+    <string name="upd_err_install">Nu s-a putut instala actualizarea</string>
+    <string name="upd_check">Verifică</string>
+    <string name="upd_update">Actualizează</string>
+    <string name="upd_install">Instalează</string>
+    <string name="upd_retry">Încearcă din nou</string>
+    <string name="upd_auto_title">Verifică automat</string>
+    <string name="upd_auto_sub">O dată pe zi cât aplicația e deschisă, întreabă GitHub care este ultima versiune. Nu se trimite nimic despre tine sau brățară.</string>
+    <string name="upd_note_stable">Stabil primește fiecare lansare.</string>
+    <string name="upd_note_nightly">Nightly primește o versiune zilnică atunci când apar modificări noi. Poate conține erori.</string>
+    <string name="upd_note_switch">Datele și setările rămân la schimbarea canalului. Trecerea înapoi de la Nightly la Stabil așteaptă următoarea lansare, deoarece Android nu poate reveni la o versiune mai veche fără a șterge datele aplicației.</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">Actualizare disponibilă</string>
+    <string name="upd_dialog_ready">Gata de instalare</string>
+    <string name="upd_card_close">Ascunde până la versiunea următoare</string>
+    <string name="upd_whats_new">Noutăți</string>
+    <string name="upd_no_changelog">Corecții de erori și îmbunătățiri.</string>
+    <string name="upd_download_install">Descarcă și instalează</string>
+    <string name="upd_later">Mai târziu</string>
+    <string name="upd_close">Închide</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">Necesar pentru actualizare</string>
+    <string name="upd_perm_title">Permite instalarea actualizărilor</string>
+    <string name="upd_perm_body">Android întreabă o singură dată înainte ca o aplicație să își poată instala propriile actualizări. Vei confirma în continuare fiecare actualizare.</string>
+    <string name="upd_perm_why1">Descarcă versiuni noi din lansările GitHub ale proiectului</string>
+    <string name="upd_perm_why2">Deschide fereastra de instalare Android când descărcarea e gata</string>
+    <string name="upd_perm_privacy">Android instalează doar actualizări semnate cu aceeași cheie ca această aplicație.</string>
+    <string name="upd_perm_allow">Deschide setările</string>
+</resources>
