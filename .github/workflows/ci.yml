@@ -21,8 +21,9 @@ concurrency:
 permissions:
   contents: read
 
-# Runners: only "Test and build" needs a fast machine, so only it uses Blacksmith (paid by the minute,
-# each job rounded up). Everything small runs on GitHub's runners, which are free for public repos.
+# Runners: only "Test and build" uses Blacksmith, whose minutes are limited (each job is rounded up to
+# a whole one). Everything else, Android lint included, runs on GitHub's runners, which are free for
+# public repos. Lint compiles the app again there, but in parallel and for free.
 # Pushes to main use flex scheduling (cheaper, may start up to 24 hours later): nobody waits for them.
 # Pull requests from forks and from Dependabot are built on GitHub's runners too. A fork's pull request
 # runs its own copy of this file, so these labels are only a default: never approve a fork's run when
@@ -100,13 +101,13 @@ jobs:
             echo "publish=$publish"
           } | tee -a "$GITHUB_OUTPUT"
 
-  # Style and workflow checks that need no Android build. Android lint runs in the build job, which has
-  # already compiled what it reads.
   lint:
     name: Lint
-    if: github.event_name != 'schedule'
+    needs: plan
+    # A skipped job counts as passed for the branch rules, so if the plan itself failed, lint.
+    if: ${{ !cancelled() && github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -138,11 +139,24 @@ jobs:
           chmod +x "$RUNNER_TEMP/ktlint"
           "$RUNNER_TEMP/ktlint" "${sources[@]}"
 
-  # One Gradle run for Android lint, tests and the build, so the app is compiled once.
+      - uses: ./.github/actions/setup
+        if: needs.plan.outputs.build != 'false'
+
+      - name: Android lint
+        if: needs.plan.outputs.build != 'false'
+        run: ./gradlew --no-configuration-cache :app:lintDebug
+
+      - name: Upload lint reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lint-reports
+          path: app/build/reports/
+
   build:
     name: Test and build
     needs: plan
-    # A skipped job counts as passed for the branch rules, so if the plan itself failed, build.
+    # As for lint: if the plan failed, build.
     if: ${{ !cancelled() && needs.plan.outputs.build != 'false' }}
     runs-on: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || github.event_name == 'push' && 'blacksmith-4vcpu-ubuntu-2404;scheduling=flex' || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 30
@@ -216,12 +230,12 @@ jobs:
 
       # No version is set here: a commit-numbered one would end up in BuildConfig and make every run
       # recompile the app instead of taking unchanged work from the build cache.
-      - name: Lint, test and build
+      - name: Test and build
         if: needs.plan.outputs.publish != 'true'
-        run: ./gradlew --no-configuration-cache :protocol:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: ./gradlew --no-configuration-cache :protocol:test :app:testDebugUnitTest :app:assembleDebug
 
-      # Tests run on the release variant, so the app isn't compiled a second time for them. This commit
-      # was already linted when it was pushed to main.
+      # Tests run on the release variant, so the app isn't compiled a second time for them. Lint is left
+      # to the Lint job, which ran when this commit was pushed to main.
       - name: Test and build nightly
         if: needs.plan.outputs.publish == 'true'
         env:
@@ -279,11 +293,11 @@ jobs:
           if-no-files-found: error
           compression-level: 0 # APKs and band apps are already compressed
 
-      - name: Upload lint and test reports
+      - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reports
+          name: test-reports
           path: |
             protocol/build/reports/
             app/build/reports/
