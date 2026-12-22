@@ -121,6 +121,25 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
+    /** Version of a database last opened by a newer build, until [onOpen] puts it back. */
+    private var newerVersion: Int? = null
+
+    /**
+     * Going back to an older build (say, from a test build) must not crash or lose data. Schema changes only
+     * add columns and tables, so a newer database works as it is. Its version is kept, so the newer build
+     * doesn't try to add the same columns again.
+     */
+    override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        LogBook.w("Health: database is version $oldVersion, this build uses $newVersion; keeping it as it is")
+        newerVersion = oldVersion
+    }
+
+    override fun onOpen(db: SQLiteDatabase) {
+        // The helper stamps its own version after onDowngrade.
+        newerVersion?.let { db.version = it }
+        newerVersion = null
+    }
+
     // --- raw files ---
 
     fun putRaw(file: ActivityFile) {
