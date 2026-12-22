@@ -280,7 +280,6 @@ private fun FitnessStateCard(snapshot: FitnessStateSnapshot, onInfo: () -> Unit)
                 Meta(stringResource(R.string.trends_fitness_state_low_baseline), c.textSecondary)
             }
         }
-        Meta(stringResource(R.string.trends_fitness_state_note), c.textSecondary)
     }
 }
 

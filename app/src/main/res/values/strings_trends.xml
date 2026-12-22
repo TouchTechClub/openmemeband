@@ -129,16 +129,15 @@
     <string name="trends_fitness_state_ratio">%1$s×</string>
     <string name="trends_fitness_state_acute">Last 7 days: %1$d</string>
     <string name="trends_fitness_state_chronic">28-day avg: %1$d/wk</string>
-    <string name="trends_fitness_state_detraining_about">Your 7-day workout load is well below your 28-day average — normal during rest or recovery.</string>
-    <string name="trends_fitness_state_maintaining_about">Your 7-day workout load matches your 28-day average, holding your current level steady.</string>
-    <string name="trends_fitness_state_productive_about">Your 7-day workout load is steadily above your 28-day average — a sustainable range for building fitness.</string>
-    <string name="trends_fitness_state_overreaching_about">Your 7-day workout load is well above your 28-day average — normal during a heavy week, worth balancing with rest if you feel tired.</string>
+    <string name="trends_fitness_state_detraining_about">Lighter than your usual load.</string>
+    <string name="trends_fitness_state_maintaining_about">In line with your usual load.</string>
+    <string name="trends_fitness_state_productive_about">Building steadily above your usual load.</string>
+    <string name="trends_fitness_state_overreaching_about">Well above your usual load. Rest if you feel tired.</string>
     <plurals name="trends_fitness_state_pending">
-        <item quantity="one">%1$d day of load history · state shows after %2$d</item>
-        <item quantity="other">%1$d days of load history · state shows after %2$d</item>
+        <item quantity="one">%1$d day of load history · needs %2$d</item>
+        <item quantity="other">%1$d days of load history · needs %2$d</item>
     </plurals>
-    <string name="trends_fitness_state_low_baseline">Not enough workout load in the last 28 days to show a training state.</string>
-    <string name="trends_fitness_state_note">Compares your last 7 days of workout load against your 28-day weekly average</string>
+    <string name="trends_fitness_state_low_baseline">Not enough workout load in the last 28 days.</string>
     <string name="trends_form_title">Form</string>
     <string name="trends_form_fitness">Fitness %1$d</string>
     <string name="trends_form_fatigue">Fatigue %1$d</string>
