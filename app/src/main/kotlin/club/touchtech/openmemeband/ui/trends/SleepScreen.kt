@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.trends
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -7,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -264,7 +266,7 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                             goalHours = goalHours,
                             today = today,
                             selected = selectedDate,
-                            onRegularityInfo = { infoDialog = MetricInfo.SLEEP_REGULARITY },
+                            onInfo = { infoDialog = it },
                             onOpenDay = { picked ->
                                 shownDay = picked.toEpochDay()
                                 period = Period.DAY
@@ -452,11 +454,56 @@ private fun sleepDaySubtitle(s: HealthStore.Sleep, isLatest: Boolean): String {
 /** Time asleep (deep + light + REM) as the headline over a night scene; the goal and the score with it. */
 @Composable
 private fun SleepHero(n: SleepNight, score: NightScore?, extras: List<SleepNight>, goalHours: Int) {
-    val c = Omb.colors
-    val on = c.onPrimaryContainer
+    val on = Omb.colors.onPrimaryContainer
     val s = n.session
     val asleep = s.asleepMin
     val extrasMin = extras.sumOf { it.session.asleepMin }
+    SleepHeroCard(
+        title = stringResource(R.string.sleep_time_asleep),
+        asleep = hm(asleep),
+        score = score?.value,
+        scoreLabel = stringResource(R.string.sleep_score),
+        scoreDescription = R.string.sleep_score_desc,
+    ) {
+        Text(
+            stringResource(R.string.sleep_window, clock(s.start), clock(s.end)),
+            style = Omb.text.button.copy(fontWeight = FontWeight.Bold),
+            color = on,
+        )
+        if (!SleepScores.isNap(s)) {
+            val goal = goalHours * 60
+            Text(
+                when {
+                    asleep < goal -> stringResource(R.string.sleep_short_of_goal, span(goal - asleep), goalHours)
+                    asleep > goal -> stringResource(R.string.sleep_over_goal, span(asleep - goal), goalHours)
+                    else -> stringResource(R.string.sleep_met_goal, goalHours)
+                },
+                style = Omb.text.rowSub,
+                color = on,
+            )
+        }
+        if (extrasMin > 0) {
+            Text(
+                stringResource(R.string.sleep_total_with_naps, hm(asleep + extrasMin)),
+                style = Omb.text.meta,
+                color = on.copy(alpha = 0.85f),
+            )
+        }
+    }
+}
+
+/** Time asleep in large figures over the night scene, with [lines] under it and the [score] beside it. */
+@Composable
+internal fun SleepHeroCard(
+    title: String,
+    asleep: String,
+    score: Int?,
+    scoreLabel: String,
+    @StringRes scoreDescription: Int,
+    lines: @Composable ColumnScope.() -> Unit,
+) {
+    val c = Omb.colors
+    val on = c.onPrimaryContainer
     Box(Modifier.fillMaxWidth().clip(OmbShapes.hero).background(c.primaryContainer)) {
         NightScene(Modifier.matchParentSize())
         Row(
@@ -468,35 +515,12 @@ private fun SleepHero(n: SleepNight, score: NightScore?, extras: List<SleepNight
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(painterResource(R.drawable.ic_bedtime), null, Modifier.size(17.dp), tint = on)
-                    Text(stringResource(R.string.sleep_time_asleep), style = Omb.text.chip, color = on)
+                    Text(title, style = Omb.text.chip, color = on)
                 }
-                Text(hm(asleep), style = Omb.text.figureHero.copy(lineHeight = 50.sp, letterSpacing = (-2.4).sp), color = on)
-                Text(
-                    stringResource(R.string.sleep_window, clock(s.start), clock(s.end)),
-                    style = Omb.text.button.copy(fontWeight = FontWeight.Bold),
-                    color = on,
-                )
-                if (!SleepScores.isNap(s)) {
-                    val goal = goalHours * 60
-                    Text(
-                        when {
-                            asleep < goal -> stringResource(R.string.sleep_short_of_goal, span(goal - asleep), goalHours)
-                            asleep > goal -> stringResource(R.string.sleep_over_goal, span(asleep - goal), goalHours)
-                            else -> stringResource(R.string.sleep_met_goal, goalHours)
-                        },
-                        style = Omb.text.rowSub,
-                        color = on,
-                    )
-                }
-                if (extrasMin > 0) {
-                    Text(
-                        stringResource(R.string.sleep_total_with_naps, hm(asleep + extrasMin)),
-                        style = Omb.text.meta,
-                        color = on.copy(alpha = 0.85f),
-                    )
-                }
+                Text(asleep, style = Omb.text.figureHero.copy(lineHeight = 50.sp, letterSpacing = (-2.4).sp), color = on)
+                lines()
             }
-            if (score != null) ScoreCookie(score)
+            if (score != null) ScoreCookie(score, scoreLabel, stringResource(scoreDescription, score))
         }
     }
 }
@@ -511,12 +535,10 @@ private const val SPARK = "M0 -6Q0.8 -0.9 5 0Q0.8 0.8 0 6Q-0.8 0.8 -5 0Q-1 -1 0 
 /** A shape or dot in the night scene: where it sits in scene units, and its scale (or radius). */
 private class SceneItem(val x: Float, val y: Float, val scale: Float)
 
-private val SPARKS = listOf(SceneItem(207f, 40f, 1f), SceneItem(323f, 22f, 0.78f), SceneItem(200f, 107f, 0.7f))
+private val SPARKS = listOf(SceneItem(226f, 34f, 0.9f), SceneItem(323f, 20f, 0.78f))
 private val DOTS = listOf(
-    SceneItem(173f, 22f, 1.4f),
     SceneItem(232f, 21f, 1.5f),
     SceneItem(342f, 51f, 1.3f),
-    SceneItem(220f, 79f, 1.4f),
     SceneItem(272f, 13f, 1.2f),
 )
 private val PINES = listOf(
@@ -570,18 +592,17 @@ private const val COOKIE =
 
 /** The score on a scalloped "cookie" (the design's 200-unit shape, drawn at 104 dp). */
 @Composable
-private fun ScoreCookie(score: NightScore) {
+private fun ScoreCookie(score: Int, label: String, description: String) {
     val c = Omb.colors
     val path = remember { PathParser().parsePathString(COOKIE).toPath() }
-    val description = stringResource(R.string.sleep_score_desc, score.value)
     Box(Modifier.size(104.dp).clearAndSetSemantics { contentDescription = description }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             scale(size.width / 200f, size.height / 200f, pivot = Offset.Zero) { drawPath(path, c.primary) }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("${score.value}", style = Omb.text.figureL.copy(fontSize = 34.sp, lineHeight = 34.sp, letterSpacing = 0.sp), color = c.onPrimary)
+            Text("$score", style = Omb.text.figureL.copy(fontSize = 34.sp, lineHeight = 34.sp, letterSpacing = 0.sp), color = c.onPrimary)
             Text(
-                stringResource(R.string.sleep_score),
+                label,
                 style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold),
                 color = c.onPrimary,
             )
@@ -690,7 +711,7 @@ private fun NightCard(n: SleepNight, details: ResolvedSleepDetails) {
 /** The small line under the night: "92% sleep efficiency" and "39m not asleep" at either end. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NightFootnotes(notes: List<Pair<Int, String>>) {
+internal fun NightFootnotes(notes: List<Pair<Int, String>>) {
     if (notes.isEmpty()) return
     val c = Omb.colors
     FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -705,7 +726,7 @@ private fun NightFootnotes(notes: List<Pair<Int, String>>) {
 }
 
 /** [full] with the [part] that was put into it in its own [style], wherever a language places it. */
-private fun emphasised(full: String, part: String, style: SpanStyle): AnnotatedString = buildAnnotatedString {
+internal fun emphasised(full: String, part: String, style: SpanStyle): AnnotatedString = buildAnnotatedString {
     append(full)
     val at = full.indexOf(part)
     if (at >= 0) addStyle(style, at, at + part.length)

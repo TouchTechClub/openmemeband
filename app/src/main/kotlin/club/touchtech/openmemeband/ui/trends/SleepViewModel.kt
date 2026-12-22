@@ -67,14 +67,12 @@ data class SleepPeriodDay(
     val deepMin: Int?,
     val lightMin: Int?,
     val remMin: Int?,
-    val awakeMin: Int?,
     val score: NightScore?,
     val avgHr: Int?,
     val avgSpo2: Int?,
     val hrv: Int?,
     val efficiencyPct: Int? = null,
     val fallAsleepSec: Int? = null,
-    val inBedSec: Int? = null,
     val bandHrv: Int? = null,
 )
 
@@ -85,7 +83,6 @@ data class SleepPeriodData(
     val days: List<SleepPeriodDay>,
     val insights: SleepInsights.Summary = SleepInsights.Summary(),
     val delta: SleepInsights.Delta? = null,
-    val scheduleWindow: SleepInsights.ScheduleWindow? = null,
 ) {
     val end: LocalDate get() = period.endOf(start)
     val past: List<SleepPeriodDay> get() = days.filter { !it.future }
@@ -220,12 +217,11 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
         val days = loadPeriodDays(first, last, today, includeHrv = true)
         val nights = days.mapNotNull { it.toInsightNight() }
         val insights = SleepInsights.summarize(nights, zone)
-        val scheduleWindow = SleepInsights.scheduleWindow(nights, zone, insights.avgBedtimeMin, insights.avgWakeMin)
         val prevFirst = if (period == Period.WEEK) first.minusWeeks(1) else first.minusMonths(1)
         val prevLast = period.endOf(prevFirst)
         val prevNights = loadPeriodDays(prevFirst, prevLast, today, includeHrv = false).mapNotNull { it.toInsightNight() }
         val delta = SleepInsights.compare(insights, SleepInsights.summarize(prevNights, zone))
-        return SleepPeriodData(period, first, days, insights, delta, scheduleWindow)
+        return SleepPeriodData(period, first, days, insights, delta)
     }
 
     private fun loadPeriodDays(first: LocalDate, last: LocalDate, today: LocalDate, includeHrv: Boolean): List<SleepPeriodDay> {
@@ -245,7 +241,7 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
         return (0 until count).map { i ->
             val date = first.plusDays(i.toLong())
             if (date.isAfter(today)) {
-                return@map SleepPeriodDay(date, true, null, false, emptyList(), emptyList(), null, null, null, null, null, null, null, null, null, null)
+                return@map SleepPeriodDay(date, true, null, false, emptyList(), emptyList(), null, null, null, null, null, null, null, null, null)
             }
             val day = grouped[date]
             val main = day?.main
@@ -259,7 +255,6 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
             val deep = night?.let { stageMin(it, stages, SleepStage.DEEP) }
             val light = night?.let { stageMin(it, stages, SleepStage.LIGHT) }
             val rem = night?.let { stageMin(it, stages, SleepStage.REM) }
-            val awake = night?.let { stageMin(it, stages, SleepStage.AWAKE) }
             val asleep = night?.let(::asleepMinutes)
             val details = if (night != null && asleep != null) SleepDetails.resolve(night, asleep) else null
             SleepPeriodDay(
@@ -274,14 +269,12 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
                 deepMin = deep,
                 lightMin = light,
                 remMin = rem,
-                awakeMin = awake,
                 score = score,
                 avgHr = night?.avgHr,
                 avgSpo2 = night?.avgSpo2,
                 hrv = if (isNight) hrvByDay[date] else null,
                 efficiencyPct = details?.efficiencyPct,
                 fallAsleepSec = details?.fallAsleepSec,
-                inBedSec = details?.inBedSec,
                 bandHrv = details?.bandHrv?.value,
             )
         }
@@ -296,9 +289,7 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
             wakeTime = s.end,
             asleepMin = asleep,
             deepMin = deepMin,
-            lightMin = lightMin,
             remMin = remMin,
-            awakeMin = awakeMin,
             score = score?.value,
             avgHr = avgHr,
             avgSpo2 = avgSpo2,

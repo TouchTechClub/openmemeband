@@ -150,6 +150,16 @@ object SleepDetails {
         inBedSec?.let { inBedMinutes(it) - asleepMin }?.takeIf { it > 0 && asleepMin > 0 }
 
     /**
+     * What part of the sleep each of [deep], [light] and [rem] (minutes) makes up, in that order
+     * and adding up to 1. Null when the band didn't stage the night.
+     */
+    fun stageShares(deep: Int?, light: Int?, rem: Int?): List<Float>? {
+        val minutes = listOf(deep, light, rem).map { (it ?: 0).coerceAtLeast(0) }
+        val total = minutes.sum()
+        return if (total > 0) minutes.map { it / total.toFloat() } else null
+    }
+
+    /**
      * Places [value], the usual range [baseline] and the night's low to high [range] on one scale.
      *
      * With a [range] the scale runs exactly as far as the figures do. Without one it gets room at

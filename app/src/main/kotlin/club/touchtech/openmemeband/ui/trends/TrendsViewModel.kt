@@ -202,9 +202,7 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             val stages = stagesByDay[date].orEmpty()
             val sleepMin = night?.let(SleepScores::asleepMin)
             val deepMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.DEEP) }
-            val lightMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.LIGHT) }
             val remMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.REM) }
-            val awakeMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.AWAKE) }
             if (night != null && sleepMin != null) {
                 insightNights += SleepInsights.Night(
                     wakeDate = date,
@@ -212,9 +210,7 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
                     wakeTime = night.end,
                     asleepMin = sleepMin,
                     deepMin = deepMin,
-                    lightMin = lightMin,
                     remMin = remMin,
-                    awakeMin = awakeMin,
                     score = scoresByDay[date]?.value,
                     avgHr = night.avgHr,
                     avgSpo2 = night.avgSpo2,

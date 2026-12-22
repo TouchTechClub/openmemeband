@@ -269,6 +269,14 @@ class SleepDetailsTest {
     }
 
     @Test
+    fun `stageShares splits the night by stage and needs stages to split`() {
+        assertEquals(listOf(0.25f, 0.5f, 0.25f), SleepDetails.stageShares(100, 200, 100))
+        assertEquals(listOf(0.5f, 0.5f, 0f), SleepDetails.stageShares(90, 90, null))
+        assertNull(SleepDetails.stageShares(null, null, null))
+        assertNull(SleepDetails.stageShares(0, 0, 0))
+    }
+
+    @Test
     fun `inBedMinutes rounds to whole minutes with a 1 minute floor`() {
         assertEquals(1, SleepDetails.inBedMinutes(10))
         assertEquals(1, SleepDetails.inBedMinutes(59))
