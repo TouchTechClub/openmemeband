@@ -16,6 +16,8 @@ import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.FitnessFatigue
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
+import club.touchtech.openmemeband.protocol.activity.SleepInsights
+import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.activity.Training
 import java.time.Instant
 import java.time.LocalDate
@@ -61,11 +63,13 @@ data class TrendPage(
     val trends: Trends,
     val workouts: List<Int>,
     val standingHours: List<Int?>,
-    /** Score of the longest night that ended on each day. */
+    /** Score of the main night that ended on each day. */
     val sleepScores: List<NightScore?>,
     /** Average resting heart rate over the period just before this one. */
     val previousRestingHr: Int?,
     val training: TrainingPage = TrainingPage(),
+    /** Sleep insights (scored-night averages and bedtime regularity) over the window. */
+    val sleepInsights: SleepInsights.Summary = SleepInsights.Summary(),
 )
 
 /**
@@ -167,27 +171,55 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         val zone = ZoneId.systemDefault()
         val first = end.minusDays(range.days - 1L)
         fun startOf(d: LocalDate) = d.atStartOfDay(zone).toEpochSecond()
-        fun endDay(s: HealthStore.Sleep) = Instant.ofEpochSecond(s.end).atZone(zone).toLocalDate()
         val from = startOf(first)
         val to = startOf(end.plusDays(1))
         val days = (0 until range.days).map { first.plusDays(it.toLong()) }
 
         // The band dates its summary at local midnight in its own zone; allow some slack (as the Today page does).
         fun summary(d: LocalDate) = startOf(d).let { s -> store.summary(s - 3 * 3600, s + 3 * 3600) }
-        // Nights are filed under the day they end on; naps don't count. Two extra days for the
-        // first night's predecessor (sleep score regularity).
+        // Nights are grouped by wake-up day; naps (including sleeps under 3 h) don't count as nights.
+        // Two extra days feed the first night's predecessor (sleep score regularity).
         val sleeps = store.sleeps(from - 2 * 86_400L, to)
-        val nights = sleeps.filter { !it.nap }.groupBy(::endDay)
+        val grouped = SleepViewModel.groupSleeps(sleeps, zone).associateBy { it.date }
+        val nightByDay = days.associateWith { date ->
+            grouped[date]?.main?.takeIf { !SleepScores.isNap(it) }
+        }
+        val stagesByDay = nightByDay.mapValues { (_, n) -> n?.let { store.stages(it.start) }.orEmpty() }
+        val scoresByDay = days.associateWith { date ->
+            nightByDay[date]?.let { SleepScores.of(it, stagesByDay[date].orEmpty(), sleeps) }
+        }
         val perDayWorkouts = store.workouts(limit = 5_000)
             .filter { it.start in from until to }
             .groupingBy { Instant.ofEpochSecond(it.start).atZone(zone).toLocalDate() }
             .eachCount()
         val summaries = days.associateWith(::summary)
+        val insightNights = ArrayList<SleepInsights.Night>()
         val trendDays = days.map { date ->
             val start = startOf(date)
             val a = store.aggregate(start, start + 86_400)
             val sm = summaries[date]
-            val sleep = nights[date].orEmpty()
+            val night = nightByDay[date]
+            val stages = stagesByDay[date].orEmpty()
+            val sleepMin = night?.let(SleepScores::asleepMin)
+            val deepMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.DEEP) }
+            val lightMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.LIGHT) }
+            val remMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.REM) }
+            val awakeMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.AWAKE) }
+            if (night != null && sleepMin != null) {
+                insightNights += SleepInsights.Night(
+                    wakeDate = date,
+                    bedtime = night.start,
+                    wakeTime = night.end,
+                    asleepMin = sleepMin,
+                    deepMin = deepMin,
+                    lightMin = lightMin,
+                    remMin = remMin,
+                    awakeMin = awakeMin,
+                    score = scoresByDay[date]?.value,
+                    avgHr = night.avgHr,
+                    avgSpo2 = night.avgSpo2,
+                )
+            }
             val activity = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, sm?.toSummaryCounters())
             TrendDay(
                 date = date,
@@ -197,17 +229,16 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
                 restingHr = sm?.restingHr,
                 avgStress = sm?.avgStress ?: a.avgStress,
                 avgSpo2 = sm?.avgSpo2 ?: a.avgSpo2,
-                sleepMin = sleep.takeIf { it.isNotEmpty() }?.sumOf(::asleep),
-                deepMin = sleep.mapNotNull { it.deepMin }.takeIf { it.isNotEmpty() }?.sum(),
-                remMin = sleep.mapNotNull { it.remMin }.takeIf { it.isNotEmpty() }?.sum(),
+                sleepMin = sleepMin,
+                deepMin = deepMin,
+                remMin = remMin,
             )
         }
-        val scores = days.map { date ->
-            nights[date]?.maxByOrNull { it.end - it.start }?.let { SleepScores.of(it, store.stages(it.start), sleeps) }
-        }
+        val scores = days.map { scoresByDay[it] }
+        val sleepInsights = SleepInsights.summarize(insightNights, zone)
         val previous = (1..range.days).mapNotNull { summary(first.minusDays(it.toLong()))?.restingHr }
         val loads = ReadinessCalc.dailyLoads(store, zone)
-        val readiness = ReadinessCalc.days(store, days, zone, loads, sleepScores = days.zip(scores).toMap())
+        val readiness = ReadinessCalc.days(store, days, zone, loads, sleepScores = scoresByDay)
         val training = training(days, summaries, to, zone)
             .copy(hrv = hrv(days, to, zone), fitness = fitness(days, loads), readiness = readinessSnapshot(readiness))
         return TrendPage(
@@ -217,6 +248,7 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             sleepScores = scores,
             previousRestingHr = previous.takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() },
             training = training,
+            sleepInsights = sleepInsights,
         )
     }
 
@@ -294,9 +326,6 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
             days = days.map { d -> byDay[d]?.let { Math.round(it).toInt() } },
         )
     }
-
-    private fun asleep(s: HealthStore.Sleep): Int =
-        listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
 }
 
 /** One goal across the period: [met] per day, or null when the app can't measure that kind. */

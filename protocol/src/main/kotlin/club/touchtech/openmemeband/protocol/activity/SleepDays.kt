@@ -15,7 +15,12 @@ public object SleepDays {
      */
     private const val EVENING_CUTOFF_HOUR = 21
     private const val EVENING_GAP_S = 3L * 3600
-    private const val SHORT_SLEEP_MIN = 180
+
+    /** Sleeps with fewer minutes asleep than this (3 hours) are treated as naps, matching Mi Fitness. */
+    public const val MIN_NIGHT_MIN: Int = SleepScore.MIN_ASLEEP_MIN
+
+    /** True when the session is explicitly flagged as a nap or has under 3 hours asleep. */
+    public fun isNap(nap: Boolean, asleepMin: Int): Boolean = nap || asleepMin < MIN_NIGHT_MIN
 
     public data class Entry<T>(
         val item: T,
@@ -23,7 +28,9 @@ public object SleepDays {
         val end: Long,
         val asleepMin: Int,
         val nap: Boolean,
-    )
+    ) {
+        public val isNap: Boolean get() = isNap(nap, asleepMin)
+    }
 
     /** One calendar wake-up day: [main] in focus, [extras] chronologically (naps and secondary stretches). */
     public data class Day<T>(
@@ -41,8 +48,8 @@ public object SleepDays {
      *    longer non-nap sleep ending the next morning starts within 3 hours after it, it attaches
      *    to that next morning's night instead of sitting on the previous day.
      * 3. Within each day there is at most one [Day]: the main sleep is the longest non-nap session
-     *    (or the longest nap when a day has only naps). Every other session on that day — whether
-     *    flagged as a nap or a second sleep stretch — becomes an entry in [Day.extras].
+     *    (at least 3 hours asleep; or the longest nap when a day has only naps). Every other session
+     *    on that day — whether a nap or a second sleep stretch — becomes an entry in [Day.extras].
      */
     public fun <T> group(entries: List<Entry<T>>, zone: ZoneId): List<Day<T>> {
         if (entries.isEmpty()) return emptyList()
@@ -54,12 +61,11 @@ public object SleepDays {
         for (i in sorted.indices) {
             val e = sorted[i]
             val endZoned = endDates[i]
-            val isShort = e.nap || e.asleepMin < SHORT_SLEEP_MIN
-            if (!isShort || endZoned.hour < EVENING_CUTOFF_HOUR) continue
+            if (!e.isNap || endZoned.hour < EVENING_CUTOFF_HOUR) continue
             val nextDate = assigned[i].plusDays(1)
             val followingMain = sorted.withIndex().any { (j, other) ->
                 j != i &&
-                    !other.nap &&
+                    !other.isNap &&
                     assigned[j] == nextDate &&
                     other.start >= e.end &&
                     other.start - e.end <= EVENING_GAP_S &&
@@ -76,7 +82,7 @@ public object SleepDays {
         return byDay.entries
             .sortedBy { it.key }
             .map { (date, list) ->
-                val pool = list.filter { !it.nap }.ifEmpty { list }
+                val pool = list.filter { !it.isNap }.ifEmpty { list }
                 val main = pool.maxWith(compareBy<Entry<T>>({ it.asleepMin }, { it.end - it.start }, { it.end }))
                 val extras = list.filter { it !== main }.sortedBy { it.start }.map { it.item }
                 Day(date = date, main = main.item, extras = extras)

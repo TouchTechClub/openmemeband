@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.protocol.mifitness
 
 import club.touchtech.openmemeband.protocol.activity.ManualKind
+import club.touchtech.openmemeband.protocol.activity.SleepDays
 import club.touchtech.openmemeband.protocol.activity.SleepParsers
 import club.touchtech.openmemeband.protocol.activity.SleepSegment
 import club.touchtech.openmemeband.protocol.activity.SleepSession
@@ -287,19 +288,28 @@ public object MiFitnessExport {
             val state = n("state")?.toInt() ?: return@mapNotNull null
             SleepSegment(a, b, stage(state))
         }.sortedBy { it.start }
-        val localHour = Math.floorMod(start + zone, 86_400L) / 3600
+        val deepMin = s.int("sleep_deep_duration")
+        val lightMin = s.int("sleep_light_duration")
+        val remMin = s.int("sleep_rem_duration")
+        val awakeMin = s.int("sleep_awake_duration")
+        val stagedAsleep = listOfNotNull(deepMin, lightMin, remMin).takeIf { it.isNotEmpty() }?.sum()
+            ?: segments.filter { it.stage != SleepStage.AWAKE && it.stage != SleepStage.OUT_OF_BED }
+                .takeIf { it.isNotEmpty() }
+                ?.sumOf { (it.end - it.start).toInt() }
+                ?.div(60)
+        val asleepMin = stagedAsleep ?: ((end - start) / 60).toInt()
         return SleepSession(
             start = start,
             end = end,
             zoneOffsetSeconds = zone,
             source = SLEEP_SOURCE,
-            nap = daytime || (end - start < 3 * 3600 && localHour in 8..19),
+            nap = SleepDays.isNap(daytime, asleepMin),
             segments = segments,
             score = (s.int("total_score") ?: s.int("sleep_score"))?.takeIf { it in 1..100 },
-            deepMin = s.int("sleep_deep_duration"),
-            lightMin = s.int("sleep_light_duration"),
-            remMin = s.int("sleep_rem_duration"),
-            awakeMin = s.int("sleep_awake_duration"),
+            deepMin = deepMin,
+            lightMin = lightMin,
+            remMin = remMin,
+            awakeMin = awakeMin,
             avgHr = s.pos("avg_hr"),
             avgSpo2 = s.pos("avg_spo2"),
         )

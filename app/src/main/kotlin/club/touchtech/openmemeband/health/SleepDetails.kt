@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.health
 
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
+import club.touchtech.openmemeband.protocol.activity.SleepDays
 import kotlin.math.roundToInt
 
 /**
@@ -106,7 +107,7 @@ object SleepDetails {
             } else {
                 null
             }
-        val bandHrv = if (sleep.nap) null else resolveBandHrv(sleep)
+        val bandHrv = if (SleepDays.isNap(sleep.nap, asleepMin)) null else resolveBandHrv(sleep)
         return ResolvedSleepDetails(
             efficiencyPct = efficiencyPct,
             fallAsleepSec = fallAsleepSec,

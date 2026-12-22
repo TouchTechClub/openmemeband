@@ -181,6 +181,9 @@ class SleepDetailsTest {
         assertNull(
             SleepDetails.resolve(baseSleep(nap = true, bandHrvAvg = 45, bandHrvBaselineMin = 35, bandHrvBaselineMax = 55), 45).bandHrv,
         )
+        // Nor does a sleep under 3 hours that was stored without the nap flag.
+        assertNull(SleepDetails.resolve(baseSleep(bandHrvAvg = 45), 179).bandHrv)
+        assertEquals(45, SleepDetails.resolve(baseSleep(bandHrvAvg = 45), 180).bandHrv?.value)
     }
 
     @Test

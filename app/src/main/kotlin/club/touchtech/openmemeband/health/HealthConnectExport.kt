@@ -196,7 +196,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                     "sleep",
                     SleepSessionRecord(
                         Instant.ofEpochSecond(sl.start), zone, Instant.ofEpochSecond(sl.end), zone,
-                        meta("sleep-${sl.start}"), if (sl.nap) "Nap" else null, null, stages,
+                        meta("sleep-${sl.start}"), if (SleepScores.isNap(sl)) "Nap" else null, null, stages,
                     ),
                 )
             }

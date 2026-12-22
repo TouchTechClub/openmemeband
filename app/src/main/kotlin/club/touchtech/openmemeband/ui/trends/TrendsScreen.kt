@@ -64,7 +64,7 @@ import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.features.Units
-import club.touchtech.openmemeband.health.NightScore
+import club.touchtech.openmemeband.protocol.activity.SleepInsights
 import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.ChartScrub
 import club.touchtech.openmemeband.ui.components.OmbShapes
@@ -72,6 +72,7 @@ import club.touchtech.openmemeband.ui.components.Segmented
 import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.components.corners
+import club.touchtech.openmemeband.ui.components.formatClockMinute
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.Metric
@@ -172,7 +173,7 @@ private fun TrendsPage(
         }
         if (goals.isNotEmpty()) item(key = "goals") { GoalsCard(goalDays(goals, page, distanceGoalUnit), t.range) }
         val sleepGoalH = goals.firstOrNull { it.kind == GoalKind.SLEEP }?.target ?: 8
-        item(key = "sleep") { SleepTrendCard(t, page.sleepScores, sleepGoalH) { navigator.push(Route.Sleep) } }
+        item(key = "sleep") { SleepTrendCard(t, page.sleepInsights, sleepGoalH) { navigator.push(Route.Sleep) } }
         item(key = "row1") {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StepsTile(t, stepGoal, Modifier.weight(1f)) { navigator.push(Route.MetricDetail(Metric.STEPS)) }
@@ -370,10 +371,10 @@ private fun GoalRow(row: GoalDays, range: TrendRange) {
 // ------------------------------------------------------------------ Sleep
 
 @Composable
-private fun SleepTrendCard(t: Trends, scores: List<NightScore?>, goalHours: Int, onClick: () -> Unit) {
+private fun SleepTrendCard(t: Trends, insights: SleepInsights.Summary, goalHours: Int, onClick: () -> Unit) {
     val c = Omb.colors
     val on = c.onPrimaryContainer
-    val nights = t.days.count { it.sleepMin != null }
+    val nights = insights.averagedNights
     Column(
         Modifier.fillMaxWidth().chartCard(OmbShapes.tile).clip(OmbShapes.tile).background(c.primaryContainer).clickable(onClick = onClick).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -382,25 +383,42 @@ private fun SleepTrendCard(t: Trends, scores: List<NightScore?>, goalHours: Int,
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 TileTitle(R.drawable.ic_bedtime, stringResource(R.string.trends_sleep_avg), on)
                 Text(
-                    t.average { it.sleepMin }?.let { hm(it) } ?: stringResource(R.string.trends_none),
+                    insights.avgAsleepMin?.let { hm(it) } ?: stringResource(R.string.trends_none),
                     style = Omb.text.figureL.copy(fontSize = 36.sp, lineHeight = 40.sp, letterSpacing = (-0.9).sp),
                     color = on,
                 )
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val nightsText = pluralStringResource(R.plurals.trends_nights, nights, nights)
-                val deep = t.average { it.deepMin }
-                val rem = t.average { it.remMin }
-                val scored = scores.filterNotNull()
-                if (scored.isNotEmpty()) {
-                    val avg = Math.round(scored.map { it.value }.average()).toInt()
-                    SmallChip(stringResource(R.string.trends_score_chip, avg))
-                }
+                val deep = insights.avgDeepMin
+                val rem = insights.avgRemMin
+                insights.avgScore?.let { avg -> SmallChip(stringResource(R.string.trends_score_chip, avg)) }
                 if (deep != null) SmallChip(stringResource(R.string.trends_deep_chip, hm(deep)))
                 SmallChip(if (rem != null) stringResource(R.string.trends_chip_join, stringResource(R.string.trends_rem_chip, hm(rem)), nightsText) else nightsText)
             }
         }
         NightlyChart(t, goalHours)
+        val bed = insights.avgBedtimeMin
+        val wake = insights.avgWakeMin
+        val reg = insights.regularity
+        val spread = insights.bedtimeSpreadMin
+        val scheduleNote = when {
+            bed != null && reg != null && spread != null -> stringResource(
+                R.string.trends_sleep_regularity,
+                formatClockMinute(bed),
+                stringResource(regularityLabelRes(reg)),
+                span(spread),
+            )
+            bed != null && wake != null -> stringResource(
+                R.string.trends_sleep_schedule,
+                formatClockMinute(bed),
+                formatClockMinute(wake),
+            )
+            else -> null
+        }
+        if (scheduleNote != null) {
+            Text(scheduleNote, style = Omb.text.meta, color = on)
+        }
     }
 }
 

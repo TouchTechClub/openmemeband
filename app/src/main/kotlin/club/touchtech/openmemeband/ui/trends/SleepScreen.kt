@@ -82,6 +82,7 @@ import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.ResolvedSleepDetails
 import club.touchtech.openmemeband.health.SleepDetails
+import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.protocol.activity.SleepDays
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.ui.components.ChartScrub
@@ -258,10 +259,17 @@ fun SleepScreen(sleepVm: SleepViewModel = viewModel()) {
                     val pd by flow.collectAsStateWithLifecycle(initial)
                     SleepPage(rememberLazyListState()) {
                         val p = pd ?: return@SleepPage
-                        sleepPeriod(p, goalHours, today, selectedDate) { picked ->
-                            shownDay = picked.toEpochDay()
-                            period = Period.DAY
-                        }
+                        sleepPeriod(
+                            data = p,
+                            goalHours = goalHours,
+                            today = today,
+                            selected = selectedDate,
+                            onRegularityInfo = { infoDialog = MetricInfo.SLEEP_REGULARITY },
+                            onOpenDay = { picked ->
+                                shownDay = picked.toEpochDay()
+                                period = Period.DAY
+                            },
+                        )
                     }
                 }
             }
@@ -308,7 +316,7 @@ private fun NapCards(naps: List<SleepNight>) {
             val s = nap.session
             var expanded by remember(s.start) { mutableStateOf(false) }
             val hasDetails = nap.stages.isNotEmpty()
-            val label = stringResource(if (s.nap || s.asleepMin < 180) R.string.sleep_nap else R.string.sleep_extra)
+            val label = stringResource(if (SleepScores.isNap(s)) R.string.sleep_nap else R.string.sleep_extra)
             val metaParts = buildList {
                 add("${clock(s.start)} → ${clock(s.end)}")
                 s.avgHr?.let { add(stringResource(R.string.sleep_nap_hr, it)) }
@@ -386,7 +394,7 @@ private val HealthStore.Sleep.asleepMin: Int
 private fun zoned(seconds: Long): ZonedDateTime = Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault())
 
 /** A night is named after the evening it began (sleep that starts after midnight still counts). */
-private fun HealthStore.Sleep.nightDate(): LocalDate = if (nap) zoned(start).toLocalDate() else zoned(end).toLocalDate().minusDays(1)
+private fun HealthStore.Sleep.nightDate(): LocalDate = if (SleepScores.isNap(this)) zoned(start).toLocalDate() else zoned(end).toLocalDate().minusDays(1)
 
 /** The page for [epochDay]; the latest when it's null or not present. */
 private fun List<SleepDays.Day<HealthStore.Sleep>>.indexOfDate(epochDay: Long?): Int {
@@ -421,9 +429,10 @@ private fun EmptySleep() {
 private fun sleepDaySubtitle(s: HealthStore.Sleep, isLatest: Boolean): String {
     val locale = uiLocale()
     val day = DateTimeFormatter.ofPattern("EEE", locale)
+    val isNap = SleepScores.isNap(s)
     return when {
-        s.nap && isLatest -> stringResource(R.string.h_last_nap)
-        s.nap -> stringResource(R.string.sleep_nap_on, DateTimeFormatter.ofPattern("EEE d MMM", locale).format(s.nightDate()))
+        isNap && isLatest -> stringResource(R.string.h_last_nap)
+        isNap -> stringResource(R.string.sleep_nap_on, DateTimeFormatter.ofPattern("EEE d MMM", locale).format(s.nightDate()))
         isLatest -> stringResource(
             R.string.today_sub,
             stringResource(R.string.sleep_last_night),
@@ -467,7 +476,7 @@ private fun SleepHero(n: SleepNight, score: NightScore?, extras: List<SleepNight
                     style = Omb.text.button.copy(fontWeight = FontWeight.Bold),
                     color = on,
                 )
-                if (!s.nap) {
+                if (!SleepScores.isNap(s)) {
                     val goal = goalHours * 60
                     Text(
                         when {
@@ -621,7 +630,7 @@ private fun NightCard(n: SleepNight, details: ResolvedSleepDetails) {
             Text(
                 stringResource(
                     when {
-                        s.nap -> R.string.sleep_nap
+                        SleepScores.isNap(s) -> R.string.sleep_nap
                         details.hasDedicatedBedWindow -> R.string.sleep_your_night_in_bed
                         else -> R.string.sleep_your_night
                     },

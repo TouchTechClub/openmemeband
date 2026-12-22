@@ -132,18 +132,28 @@ public object SleepParsers {
         // A sleep that doesn't end after it starts has no length: storing it could replace a real one.
         if (wake <= bed) return Parsed(emptyList(), listOf("night sleep ends at or before its start"))
         val segments = segments(records, bed, wake, ::nightStage)
+        val deepMin = v(11)?.toInt()
+        val lightMin = v(12)?.toInt()
+        val remMin = v(13)?.toInt()
+        val awakeMin = v(14)?.toInt()
+        val stagedAsleep = listOfNotNull(deepMin, lightMin, remMin).takeIf { it.isNotEmpty() }?.sum()
+            ?: segments.filter { it.stage != SleepStage.AWAKE && it.stage != SleepStage.OUT_OF_BED }
+                .takeIf { it.isNotEmpty() }
+                ?.sumOf { (it.end - it.start).toInt() }
+                ?.div(60)
+        val asleepMin = stagedAsleep ?: ((wake - bed) / 60).toInt()
         val session = SleepSession(
             start = bed,
             end = wake,
             zoneOffsetSeconds = file.id.zoneOffsetSeconds,
             source = SUB_NIGHT,
-            nap = false,
+            nap = SleepDays.isNap(false, asleepMin),
             segments = segments,
             score = (v(15) ?: v(0))?.toInt()?.takeIf { it in 1..100 },
-            deepMin = v(11)?.toInt(),
-            lightMin = v(12)?.toInt(),
-            remMin = v(13)?.toInt(),
-            awakeMin = v(14)?.toInt(),
+            deepMin = deepMin,
+            lightMin = lightMin,
+            remMin = remMin,
+            awakeMin = awakeMin,
         )
         val notes = buildList {
             val asleep = v(5)?.toInt()
@@ -354,19 +364,23 @@ public object SleepParsers {
                 if (merged.isEmpty()) return@forEach
                 val start = merged.first().start
                 val end = merged.last().end
-                val localHour = ((start + file.id.zoneOffsetSeconds) % 86_400) / 3600
-                val nap = end - start < 3 * 3600 && localHour in 8..19
+                val deep = merged.minutesOf(SleepStage.DEEP)
+                val light = merged.minutesOf(SleepStage.LIGHT)
+                val rem = merged.minutesOf(SleepStage.REM)
+                val awake = merged.minutesOf(SleepStage.AWAKE)
+                val nap = SleepDays.isNap(false, deep + light + rem)
                 sessions += SleepSession(
                     start, end, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap, merged,
-                    deepMin = merged.minutesOf(SleepStage.DEEP), lightMin = merged.minutesOf(SleepStage.LIGHT),
-                    remMin = merged.minutesOf(SleepStage.REM), awakeMin = merged.minutesOf(SleepStage.AWAKE),
+                    deepMin = deep, lightMin = light,
+                    remMin = rem, awakeMin = awake,
                     avgHr = avgHr, avgSpo2 = avgSpo2,
                 )
             }
         }
         // Without stage packets, the bed–wake window is the sleep, but only when the band marked both valid.
         if (sessions.isEmpty() && finished == 1 && bed != null && wake != null && wake > bed && wake - bed < 20 * 3600) {
-            sessions += SleepSession(bed, wake, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap = false, segments = emptyList(), avgHr = avgHr, avgSpo2 = avgSpo2)
+            val nap = SleepDays.isNap(false, ((wake - bed) / 60).toInt())
+            sessions += SleepSession(bed, wake, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap = nap, segments = emptyList(), avgHr = avgHr, avgSpo2 = avgSpo2)
         }
         withHeader(sessions, d)
         return Parsed(sessions, notes, census(v, all))
