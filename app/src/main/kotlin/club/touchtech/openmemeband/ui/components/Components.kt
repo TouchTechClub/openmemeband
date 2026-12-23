@@ -300,13 +300,14 @@ fun IconTile(@DrawableRes icon: Int, container: Color = Omb.colors.primaryContai
     }
 }
 
-/** The designs' 52×32 switch: filled primary when on, outlined when off. */
+/** The designs' 52×32 switch: filled primary when on, outlined when off. A null [onChange] leaves the tapping to its row. */
 @Composable
-fun OmbSwitch(checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
+fun OmbSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, enabled: Boolean = true, modifier: Modifier = Modifier) {
     val c = Omb.colors
     Switch(
         checked = checked,
         onCheckedChange = onChange,
+        modifier = modifier,
         enabled = enabled,
         colors = SwitchDefaults.colors(
             checkedThumbColor = c.onPrimary,

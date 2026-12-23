@@ -169,6 +169,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                 if (!connection.isReady) return@collectLatest
                 runCatching { weather.onReady() }.onFailure { LogBook.w("Weather setup failed", it) }
                 runCatching { find.sendSilentMode() }
+                runCatching { notifications.onReady() }.onFailure { LogBook.w("Sending missed notifications failed", it) }
                 runCatching { alarms.refresh() }
                 runCatching { schedule.refresh() }
                 runCatching { files.refresh() }

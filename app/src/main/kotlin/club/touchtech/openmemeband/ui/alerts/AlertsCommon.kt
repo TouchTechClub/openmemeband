@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,8 +33,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,8 +54,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -56,6 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -73,6 +83,7 @@ import club.touchtech.openmemeband.ui.components.PermissionSpec
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.formatClockMinute
+import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
 import club.touchtech.openmemeband.ui.settings.MultiPermissionItem
 import club.touchtech.openmemeband.ui.settings.MultiPermissionSheet
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -221,8 +232,71 @@ fun AlertsTopBar(
 
 /** Status-bar padding and surface background for screens that build their own list. */
 @Composable
-fun Modifier.screenSurface(surface: androidx.compose.ui.graphics.Color): Modifier =
+fun Modifier.screenSurface(surface: Color): Modifier =
     fillMaxSize().background(surface).windowInsetsPadding(WindowInsets.statusBars)
+
+/** The designs' 56 dp pill search field on the container colour. */
+@Composable
+internal fun SearchField(
+    value: String,
+    onChange: (String) -> Unit,
+    placeholder: String = stringResource(R.string.alerts_picker_search),
+    onSearch: (() -> Unit)? = null,
+) {
+    val c = Omb.colors
+    Row(
+        Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(c.surfaceContainer).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_search), null, Modifier.size(22.dp), tint = c.textSecondary)
+        val style = Omb.text.body.copy(fontSize = 16.sp, lineHeight = 22.sp, color = c.text)
+        val state = rememberHoistedTextFieldState(value, onChange)
+        BasicTextField(
+            state = state,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            textStyle = style,
+            cursorBrush = SolidColor(c.primary),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            onKeyboardAction = onSearch?.let { search -> KeyboardActionHandler { search() } },
+            modifier = Modifier.weight(1f),
+            decorator = { inner ->
+                Box {
+                    if (state.text.isEmpty()) Text(placeholder, style = style, color = c.textSecondary)
+                    inner()
+                }
+            },
+        )
+    }
+}
+
+/** Pill-shaped single choice with equal parts, for a short list of options inside a card or sheet. */
+@Composable
+internal fun <T> SegmentedPill(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, track: Color = Omb.colors.surface) {
+    val c = Omb.colors
+    Row(Modifier.fillMaxWidth().height(48.dp).clip(CircleShape).background(track).padding(4.dp).selectableGroup()) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(if (on) c.primary else track)
+                    .selectable(selected = on, role = Role.RadioButton) { onSelect(value) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    style = if (on) Omb.text.chip else Omb.text.chip.copy(fontWeight = Omb.text.meta.fontWeight),
+                    color = if (on) c.onPrimary else c.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
 
 /** A row inside a group that explains what's missing, with one small action. */
 @Composable
@@ -240,7 +314,7 @@ fun HintRow(text: String, action: String, onAction: () -> Unit) {
 
 /** The 52×32 switch in custom colours, for switches on coloured cards (hero, music). */
 @Composable
-fun CardSwitch(checked: Boolean, onChange: (Boolean) -> Unit, on: androidx.compose.ui.graphics.Color, off: androidx.compose.ui.graphics.Color) {
+fun CardSwitch(checked: Boolean, onChange: (Boolean) -> Unit, on: Color, off: Color) {
     androidx.compose.material3.Switch(
         checked = checked,
         onCheckedChange = onChange,
@@ -249,7 +323,7 @@ fun CardSwitch(checked: Boolean, onChange: (Boolean) -> Unit, on: androidx.compo
             checkedTrackColor = on,
             checkedBorderColor = on,
             uncheckedThumbColor = on,
-            uncheckedTrackColor = androidx.compose.ui.graphics.Color.Transparent,
+            uncheckedTrackColor = Color.Transparent,
             uncheckedBorderColor = on,
         ),
     )

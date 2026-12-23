@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<!-- Alerts & calls, apps and their rules, held back, quick replies and favourite contacts. -->
 <resources>
     <string name="alerts_title">Alerts &amp; calls</string>
 
@@ -12,34 +12,41 @@
         <item quantity="other">%1$d apps</item>
     </plurals>
     <string name="alerts_no_apps">No apps yet</string>
+    <string name="alerts_apps_and_rules">Apps &amp; rules</string>
 
     <!-- Sections -->
     <string name="alerts_notifications_section">Notifications</string>
     <string name="alerts_when_to_buzz">When to buzz</string>
-    <string name="alerts_when_to_buzz_always">Always forward</string>
+    <string name="alerts_when_to_buzz_always">Any time</string>
     <string name="alerts_when_to_buzz_screen_off">Screen off</string>
     <string name="alerts_when_to_buzz_quiet">Quiet %1$s–%2$s</string>
-    <string name="alerts_when_to_buzz_dnd">Follow DND</string>
+    <string name="alerts_when_to_buzz_dnd">Do Not Disturb</string>
     <string name="alerts_when_to_buzz_silent">Skip silent</string>
-    <string name="alerts_when_to_buzz_clear">Clear on phone</string>
+    <string name="alerts_when_to_buzz_except">except %1$s</string>
+    <string name="alerts_stay_quiet">Stay quiet</string>
+    <string name="alerts_let_through">Always let through</string>
+    <string name="alerts_let_through_add">Add app</string>
+    <string name="alerts_let_through_none">These apps buzz even when the band stays quiet</string>
+    <string name="alerts_let_through_no_more">Every app you send to the band is already here.</string>
+    <string name="alerts_let_through_remove">Stop always letting %1$s through</string>
     <string name="alerts_behavior_band">On the band</string>
     <string name="alerts_screen_off">Only when the screen is off</string>
     <string name="alerts_screen_off_sub">Skip while you use the phone</string>
     <string name="alerts_clear_phone">Clear on phone too</string>
     <string name="alerts_clear_phone_sub">Dismissing on the band clears it here</string>
     <string name="alerts_quiet">Quiet hours</string>
-    <string name="alerts_quiet_sub">%1$s – %2$s · priority apps still get through</string>
-    <string name="alerts_quiet_off_sub">Priority apps still get through</string>
+    <string name="alerts_quiet_sub">Nothing buzzes between these times</string>
     <string name="alerts_follow_dnd">Follow Do Not Disturb</string>
-    <string name="alerts_follow_dnd_sub">Priority apps still get through</string>
+    <string name="alerts_follow_dnd_sub">Quiet while the phone is</string>
     <string name="alerts_light_up">Light up for notifications</string>
     <string name="alerts_light_up_sub">The band’s screen turns on when one arrives</string>
     <string name="alerts_skip_silent">Skip silent notifications</string>
-    <string name="alerts_skip_silent_sub">Notifications Android marks as silent · priority apps still get through</string>
+    <string name="alerts_skip_silent_sub">Ones that make no sound on the phone</string>
     <string name="alerts_from">From</string>
     <string name="alerts_until">Until</string>
-    <string name="alerts_app_rules">App rules</string>
     <string name="alerts_calls">Calls</string>
+    <string name="alerts_calls_summary_on">On</string>
+    <string name="alerts_calls_summary_answer">answer from the band</string>
     <string name="alerts_calls_on">Show incoming calls</string>
     <string name="alerts_calls_on_sub">Caller on the band, with reject and mute</string>
     <string name="alerts_calls_no_log">Without call log access the band shows “?” instead of the caller.</string>
@@ -79,62 +86,84 @@
     <string name="alerts_favourites_none">No starred contacts with a number</string>
     <string name="alerts_allow">Allow</string>
 
-    <!-- App picker -->
-    <string name="alerts_picker_title">Choose apps</string>
-    <string name="alerts_picker_chosen">%1$d chosen</string>
+    <!-- Apps -->
+    <string name="alerts_apps_title">Apps &amp; rules</string>
+    <plurals name="alerts_apps_sending">
+        <item quantity="one">%1$d app sends to the band</item>
+        <item quantity="other">%1$d apps send to the band</item>
+    </plurals>
+    <string name="alerts_apps_on">On</string>
+    <string name="alerts_apps_switch">Send %1$s to the band</string>
     <string name="alerts_picker_done">Done</string>
-    <string name="alerts_picker_close">Close</string>
     <string name="alerts_picker_search">Search apps</string>
-    <string name="alerts_picker_selected">Selected</string>
     <string name="alerts_picker_recent">Notified recently</string>
-    <string name="alerts_picker_all">All apps</string>
+    <string name="alerts_picker_all">All other apps</string>
     <string name="alerts_picker_none">No apps match.</string>
     <string name="alerts_picker_rules">Rules for %1$s</string>
 
     <!-- App rules -->
-    <string name="alerts_rules_title">%1$s rules</string>
-    <string name="alerts_rules_default_title">Default rules</string>
-    <string name="alerts_rules_default_row">Default for all apps</string>
-    <string name="alerts_rules_default_none">No default rules: everything goes to the band</string>
-    <string name="alerts_rules_using_default">Using default: %1$s</string>
-    <string name="alerts_rules_using_default_short">Using default</string>
-    <string name="alerts_rules_reset_default">Reset to default</string>
-    <string name="alerts_rules_in_short">In short</string>
-    <string name="alerts_rules_none">No rules: everything from this app goes to the band</string>
-    <string name="alerts_rules_only">Only send if it contains</string>
-    <string name="alerts_rules_never">Never send if it contains</string>
-    <string name="alerts_rules_add_word">Add word, comma to separate</string>
-    <string name="alerts_rules_remove_word">Remove %1$s</string>
-    <string name="alerts_rules_priority">Priority</string>
-    <string name="alerts_rules_priority_sub">Goes through quiet hours, Do Not Disturb, silent skip and the screen-on skip</string>
-    <string name="alerts_rules_channels">Notification channels</string>
-    <string name="alerts_rules_channels_all">All channels</string>
-    <plurals name="alerts_rules_channels_muted">
-        <item quantity="one">%1$d channel muted</item>
-        <item quantity="other">%1$d channels muted</item>
-    </plurals>
-    <plurals name="alerts_rules_channels_only">
-        <item quantity="one">Only %1$d channel</item>
-        <item quantity="other">Only %1$d channels</item>
-    </plurals>
+    <string name="alerts_rules_shared_title">All apps</string>
+    <string name="alerts_rules_shared_sub">Apps follow this unless you change them</string>
+    <string name="alerts_rules_app_sub">Follows “All apps” until you change something</string>
+    <string name="alerts_rules_app_off">%1$s isn’t sent to the band.</string>
+    <string name="alerts_rules_app_turn_on">Turn on</string>
+    <string name="alerts_rules_same">Same as all apps</string>
+    <string name="alerts_rules_from_all">%1$s · from all apps</string>
+    <string name="alerts_rules_follow">Same as all apps</string>
+    <string name="alerts_rules_follow_all">Set everything back to all apps</string>
+    <string name="alerts_rules_clear">Clear all rules</string>
+    <string name="alerts_rules_through_section">What gets through</string>
+    <string name="alerts_rules_wrist_section">On your wrist</string>
     <string name="alerts_rules_chat_type">Chats</string>
-    <string name="alerts_rules_chat_all">All</string>
-    <string name="alerts_rules_chat_direct">Direct</string>
-    <string name="alerts_rules_chat_groups">Groups</string>
-    <string name="alerts_rules_chat_direct_sub">Skips group chats; other alerts still use channel rules</string>
-    <string name="alerts_rules_chat_groups_sub">Only forwards group chats</string>
+    <string name="alerts_rules_chat_all">All chats</string>
+    <string name="alerts_rules_chat_direct">Direct messages only</string>
+    <string name="alerts_rules_chat_groups">Groups only</string>
+    <string name="alerts_rules_chat_direct_sub">Skips group chats. Everything that isn’t a chat still comes through.</string>
+    <string name="alerts_rules_chat_groups_sub">Skips direct messages and everything else</string>
+    <string name="alerts_rules_channels">Notification channels</string>
+    <string name="alerts_rules_channels_all">All on</string>
+    <string name="alerts_rules_channels_off">%1$d off</string>
+    <string name="alerts_rules_channels_only">Only %1$d on</string>
+    <string name="alerts_rules_channels_none">All off</string>
+    <string name="alerts_rules_channels_summary">Channels: %1$s</string>
+    <string name="alerts_rules_words">Words</string>
+    <string name="alerts_rules_words_none">No word filters</string>
+    <string name="alerts_rules_words_never">never %1$s</string>
+    <string name="alerts_rules_words_only">only %1$s</string>
+    <string name="alerts_rules_never">Never send</string>
+    <string name="alerts_rules_only">Only send</string>
+    <string name="alerts_rules_never_sub">A notification with any of these is held back.</string>
+    <string name="alerts_rules_only_sub">A notification needs at least one of these to be sent.</string>
+    <string name="alerts_rules_regex">Regex</string>
+    <string name="alerts_rules_add">Add</string>
+    <string name="alerts_rules_add_word">Add words</string>
+    <string name="alerts_rules_add_regex">Add a regex</string>
+    <string name="alerts_rules_remove_word">Remove %1$s</string>
+    <string name="alerts_rules_words_hint">Commas separate words. Capitals don’t matter.</string>
+    <string name="alerts_rules_regex_hint">Matches anywhere in the text, like otp|code. Use \\bsale\\b for a whole word. Capitals don’t matter.</string>
+    <string name="alerts_rules_regex_invalid">This isn’t a valid regex. Check the brackets and slashes.</string>
+    <string name="alerts_rules_regex_long">Keep it under %1$d characters.</string>
+    <string name="alerts_rules_regex_everything">This matches every notification.</string>
+    <string name="alerts_rules_regex_slow">This one takes too long to check. Try a simpler regex.</string>
+    <string name="alerts_rules_scope">Look in</string>
     <string name="alerts_rules_scope_any">Anywhere</string>
     <string name="alerts_rules_scope_title">Title</string>
     <string name="alerts_rules_scope_body">Message</string>
     <string name="alerts_rules_display">What shows on the band</string>
-    <string name="alerts_rules_display_full">Full</string>
+    <string name="alerts_rules_display_full">Full message</string>
     <string name="alerts_rules_display_title">Title only</string>
-    <string name="alerts_rules_display_app">App only</string>
-    <string name="alerts_rules_display_full_sub">Shows the sender and message text</string>
-    <string name="alerts_rules_display_title_sub">Shows who it’s from; hides the message text</string>
-    <string name="alerts_rules_display_app_sub">Shows “You have a notification from …” instead of sender and message</string>
+    <string name="alerts_rules_display_app">App name only</string>
+    <string name="alerts_rules_display_full_sub">The sender and the message</string>
+    <string name="alerts_rules_display_title_sub">Who it’s from, without the message</string>
+    <string name="alerts_rules_display_app_sub">“You have a notification from …”</string>
     <string name="alerts_rules_hidden_body">You have a notification from %1$s</string>
+    <string name="alerts_rules_buzzing">Buzzing</string>
+    <string name="alerts_rules_buzz_every">Every message</string>
+    <string name="alerts_rules_buzz_minute">At most once a minute</string>
+    <string name="alerts_rules_buzz_gap">At most every %1$s</string>
+    <string name="alerts_rules_buzz_again">again %1$d× every %2$d min</string>
     <string name="alerts_rules_cooldown">Buzz at most once every</string>
+    <string name="alerts_rules_cooldown_sub">Messages in between still arrive, together with the next buzz.</string>
     <string name="alerts_rules_repeat">Buzz again while unread</string>
     <string name="alerts_rules_every">Every</string>
     <string name="alerts_rules_up_to">Up to</string>
@@ -146,28 +175,46 @@
     </plurals>
     <string name="alerts_rules_decrease">Less</string>
     <string name="alerts_rules_increase">More</string>
-    <string name="alerts_rules_clear">Clear all rules</string>
-    <string name="alerts_rules_s_repeat">repeat %1$d× every %2$d min</string>
-    <string name="alerts_rules_s_only">only if %1$d words</string>
-    <string name="alerts_rules_s_only_title">only if %1$d in title</string>
-    <string name="alerts_rules_s_only_body">only if %1$d in message</string>
-    <string name="alerts_rules_s_never">never if %1$d words</string>
-    <string name="alerts_rules_s_never_title">never if %1$d in title</string>
-    <string name="alerts_rules_s_never_body">never if %1$d in message</string>
-    <string name="alerts_rules_s_cooldown">at most every %1$s</string>
-    <string name="alerts_rules_s_title_only">title only</string>
-    <string name="alerts_rules_s_app_only">app name only</string>
-    <string name="alerts_rules_s_priority">priority</string>
-    <string name="alerts_rules_s_chat_direct">direct messages only</string>
-    <string name="alerts_rules_s_chat_groups">groups only</string>
+    <string name="alerts_rules_priority">Always let through</string>
+    <string name="alerts_rules_priority_sub">Buzzes even when the band stays quiet</string>
+    <string name="alerts_rules_priority_short">Always let through</string>
+
+    <!-- The sample notification on an app’s rules -->
+    <string name="alerts_preview_app">App name</string>
+    <string name="alerts_preview_sender">Asha</string>
+    <string name="alerts_preview_message">Are we still on for lunch?</string>
+    <string name="alerts_preview_title">Your order is on its way</string>
+    <string name="alerts_preview_body">Arriving today by 6 pm</string>
+    <string name="alerts_preview_description">On the band: %1$s. %2$s</string>
+
+    <!-- Held back -->
+    <string name="alerts_held_title">Held back</string>
+    <string name="alerts_held_sub">Why a notification didn’t reach the band</string>
+    <string name="alerts_held_none_today">Nothing today</string>
+    <string name="alerts_held_count_today">%1$d today</string>
+    <string name="alerts_held_today">Today</string>
+    <string name="alerts_held_earlier">Earlier</string>
+    <string name="alerts_held_row">%1$s · %2$s</string>
+    <string name="alerts_held_change">Change</string>
+    <string name="alerts_held_channel">Channel is off</string>
+    <string name="alerts_held_chat">Chat type not sent</string>
+    <string name="alerts_held_words">Word filter</string>
+    <string name="alerts_held_quiet">Quiet hours</string>
+    <string name="alerts_held_dnd">Do Not Disturb</string>
+    <string name="alerts_held_screen">You were using the phone</string>
+    <string name="alerts_held_silent">Silent on the phone</string>
+    <string name="alerts_held_cooldown">Waiting for the next buzz</string>
+    <string name="alerts_held_disconnected">Band wasn’t connected</string>
+    <string name="alerts_held_empty">Nothing held back since the app started. Only the app and the reason are kept here, never the message.</string>
+    <string name="alerts_held_disconnected_note">When the band reconnects, it gets up to 5 of these from the last 10 minutes that you haven’t read.</string>
+    <string name="alerts_held_cooldown_note">Messages waiting for the next buzz still arrive, unless you read them first.</string>
 
     <!-- App channels -->
     <string name="alerts_channels_title">Channels</string>
-    <string name="alerts_channels_mute">Mute selected</string>
-    <string name="alerts_channels_only">Only allow selected</string>
+    <string name="alerts_channels_intro">Apps sort their notifications into channels. Switch off the ones you don’t want on the band.</string>
+    <string name="alerts_channels_new">New channels</string>
+    <string name="alerts_channels_new_sub">Channels %1$s hasn’t used yet</string>
     <string name="alerts_channels_search">Search channels</string>
-    <string name="alerts_channels_mute_hint">Everything from this app goes through except the channels you check.</string>
-    <string name="alerts_channels_only_hint">Only notifications from the channels you check will reach the band.</string>
     <string name="alerts_channels_companion_hint">Pair as a companion device in Connection settings to load all channels now; otherwise they appear here as notifications arrive.</string>
     <string name="alerts_channels_open_connection">Connection</string>
     <string name="alerts_channels_empty">No channels seen for this app yet.</string>
@@ -175,7 +222,7 @@
     <string name="alerts_channels_silent">Silent on phone</string>
     <string name="alerts_channels_muted_phone">Off on phone</string>
     <string name="alerts_channels_saved_missing">Saved (not seen recently)</string>
-    <string name="alerts_channels_clear">Clear channel filter</string>
+    <string name="alerts_channels_clear">Turn all channels on</string>
 
     <!-- Quick replies -->
     <string name="alerts_qr_sub">Pick one on the band during a call: the caller gets it as a text and the call ends.</string>
@@ -243,16 +290,4 @@
     <string name="alerts_state_not_offered">Not offered by this band</string>
     <string name="alerts_state_no_answer">The band didn’t answer</string>
     <string name="alerts_state_no_answer_sub">Busy or out of range</string>
-
-    <!-- Per-app rules -->
-    <string name="alerts_rules_row_title">Notification rules</string>
-    <string name="alerts_rules_row_default">%1$s · all using default</string>
-    <string name="alerts_rules_row_custom">%1$s · %2$d custom</string>
-    <string name="alerts_rules_row_default_set">Default rules set</string>
-    <string name="alerts_rules_row_none">Default rules &amp; per-app overrides</string>
-    <string name="alerts_rules_list_default_section">Applies to all apps</string>
-    <string name="alerts_rules_list_custom">Custom rules</string>
-    <string name="alerts_rules_list_default">Using default</string>
-    <string name="alerts_rules_list_empty">Choose apps to add per-app overrides.</string>
-    <string name="alerts_rules_list_search">Search allowed apps</string>
 </resources>

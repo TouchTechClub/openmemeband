@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import club.touchtech.openmemeband.protocol.features.UserProfile
+import club.touchtech.openmemeband.protocol.rules.AppOverride
 import club.touchtech.openmemeband.protocol.rules.AppRule
 import club.touchtech.openmemeband.protocol.rules.GlobalRules
 import club.touchtech.openmemeband.protocol.rules.NotificationRules
@@ -67,10 +68,10 @@ data class FeatureState(
     val followPhoneDnd: Boolean = false,
     /** Hold notifications Android marks as silent (low/min importance or ambient). */
     val skipSilentNotifications: Boolean = false,
-    /** Rules that apply to every app without its own override. */
-    val defaultAppRule: AppRule = AppRule(),
-    /** Per-app overrides by package; an app without one inherits [defaultAppRule]. */
-    val appRules: Map<String, AppRule> = emptyMap(),
+    /** The rule all apps share. */
+    val sharedRule: AppRule = AppRule(),
+    /** What single apps have set for themselves, by package; everything else follows [sharedRule]. */
+    val appRules: Map<String, AppOverride> = emptyMap(),
     /** App theme: follow the system, or always light / dark. */
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Up to three daily goals shown on Today (the goal card and the dots under each day). */
@@ -80,9 +81,7 @@ data class FeatureState(
     /** Steps, calories, standing and moving goals also go to the band (inside the saved profile). */
     val sendGoalsToBand: Boolean = true,
 ) {
-    fun ruleFor(packageName: String): AppRule = appRules[packageName] ?: defaultAppRule
-
-    fun hasCustomRule(packageName: String): Boolean = packageName in appRules
+    fun ruleFor(packageName: String): AppRule = (appRules[packageName] ?: AppOverride()).over(sharedRule)
 
     val globalRules: GlobalRules get() = GlobalRules(quietHours, followPhoneDnd, skipWhenScreenOn, skipSilentNotifications)
 
@@ -139,9 +138,9 @@ class FeatureSettings(private val context: Context) {
             p[QUIET_END] = new.quietHours.endMinute
             p[FOLLOW_DND] = new.followPhoneDnd
             p[SKIP_SILENT] = new.skipSilentNotifications
-            val encodedDefault = NotificationRules.encodeRule(new.defaultAppRule)
-            if (encodedDefault.isNotEmpty()) p[DEFAULT_APP_RULE] = encodedDefault else p.remove(DEFAULT_APP_RULE)
-            p[APP_RULES] = NotificationRules.encode(new.appRules, new.defaultAppRule)
+            val shared = NotificationRules.encodeShared(new.sharedRule)
+            if (shared.isNotEmpty()) p[SHARED_RULE] = shared else p.remove(SHARED_RULE)
+            p[APP_RULES] = NotificationRules.encode(new.appRules)
             p[THEME_MODE] = new.themeMode.name
             p[DAILY_GOALS] = DailyGoal.encode(new.dailyGoals)
             p[DISTANCE_GOAL_UNIT] = new.distanceGoalUnit.name
@@ -176,7 +175,7 @@ class FeatureSettings(private val context: Context) {
         quietHours = QuietHours(p[QUIET_ON] == true, p[QUIET_START] ?: 22 * 60, p[QUIET_END] ?: 7 * 60),
         followPhoneDnd = p[FOLLOW_DND] == true,
         skipSilentNotifications = p[SKIP_SILENT] == true,
-        defaultAppRule = NotificationRules.decodeRule(p[DEFAULT_APP_RULE]),
+        sharedRule = NotificationRules.decodeShared(p[SHARED_RULE]),
         appRules = NotificationRules.decode(p[APP_RULES]),
         themeMode = p[THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
         dailyGoals = p[DAILY_GOALS]?.let(DailyGoal::decode) ?: DailyGoal.DEFAULTS,
@@ -241,7 +240,7 @@ class FeatureSettings(private val context: Context) {
         val QUIET_END = intPreferencesKey("quiet_end")
         val FOLLOW_DND = booleanPreferencesKey("follow_dnd")
         val SKIP_SILENT = booleanPreferencesKey("skip_silent")
-        val DEFAULT_APP_RULE = stringPreferencesKey("default_app_rule")
+        val SHARED_RULE = stringPreferencesKey("default_app_rule")
         val APP_RULES = stringPreferencesKey("app_rules")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DAILY_GOALS = stringPreferencesKey("daily_goals")

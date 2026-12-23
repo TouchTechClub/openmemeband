@@ -4,6 +4,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import androidx.core.content.edit
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,6 +15,14 @@ data class ChannelInfo(
     val name: String,
     val importance: Int = NotificationManager.IMPORTANCE_DEFAULT,
 ) {
+    /** The name, or something readable made from the id for a channel Android never told us the name of. */
+    val label: String
+        get() = if (name != id) {
+            name
+        } else {
+            id.replace('_', ' ').replace('-', ' ').trimEnd { it.isDigit() || it == ' ' }.ifBlank { id }.replaceFirstChar { it.uppercase() }
+        }
+
     val isMutedOnPhone: Boolean get() = importance == NotificationManager.IMPORTANCE_NONE
     val isSilentOnPhone: Boolean get() = importance in NotificationManager.IMPORTANCE_MIN..NotificationManager.IMPORTANCE_LOW
 }
@@ -34,6 +43,17 @@ class NotificationChannels(private val context: Context) {
     private val file = File(context.noBackupFilesDir, "notification_channels.json")
     private val observed = HashMap<String, LinkedHashMap<String, ChannelInfo>>()
     private var loaded = false
+
+    /** Which apps have posted chat messages (true) or only other notifications so far (false). */
+    private val kinds = context.getSharedPreferences("notification_kinds", Context.MODE_PRIVATE)
+
+    fun observeKind(packageName: String, isChat: Boolean) {
+        val known = postsChats(packageName)
+        if (known == null || (isChat && !known)) kinds.edit { putBoolean(packageName, isChat) }
+    }
+
+    /** Null until the app has posted something. */
+    fun postsChats(packageName: String): Boolean? = if (packageName in kinds) kinds.getBoolean(packageName, false) else null
 
     @Synchronized
     fun observe(packageName: String, channel: NotificationChannel?, fallbackId: String?) {
@@ -89,7 +109,7 @@ class NotificationChannels(private val context: Context) {
             observeInfo(packageName, ch)
         }
 
-        val sorted = merged.values.sortedWith(compareBy({ it.name.lowercase() }, { it.id }))
+        val sorted = merged.values.sortedWith(compareBy({ it.label.lowercase() }, { it.id }))
         return ChannelCatalog(
             channels = sorted,
             liveLoaded = query is ChannelQueryResult.Live,

@@ -322,15 +322,24 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      * for once-a-second traffic. With [to], it goes only while that is still the login that's up,
      * so a read or retry started for one login never goes out on the next one.
      */
-    override fun send(bytes: ByteArray, label: String, quiet: Boolean, to: LinkOwner?): Boolean {
+    override fun send(bytes: ByteArray, label: String, quiet: Boolean, to: LinkOwner?): Boolean = send(bytes, label, quiet, to) {}
+
+    /** Like [send], and calls [onLost] when it was accepted (true) but then couldn't be written because the link went down. */
+    fun send(bytes: ByteArray, label: String, quiet: Boolean = false, to: LinkOwner? = null, onLost: () -> Unit): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY && (to == null || _owner == to) }
             ?: return false.also { note("Not connected, dropped $label") }
         // Socket writes can block when the link degrades; never do them on the caller's (often main) thread.
         writer.execute {
-            if (s.stage != Stage.READY) return@execute note("Link went down, dropped $label")
+            if (s.stage != Stage.READY) {
+                note("Link went down, dropped $label")
+                return@execute onLost()
+            }
             runCatching { s.sendEncoded(bytes) }
                 .onSuccess { if (!quiet) note("Sent $label") }
-                .onFailure { note("Sending $label failed: ${it.message}") }
+                .onFailure {
+                    note("Sending $label failed: ${it.message}")
+                    onLost()
+                }
         }
         return true
     }
