@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR-коди: телефонна частина застосунку QR-кодів на браслеті (bandapp/qr). -->
+    <string name="qrc_title">QR-коди</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d код</item>
+        <item quantity="few">%1$d коди</item>
+        <item quantity="many">%1$d кодів</item>
+        <item quantity="other">%1$d коду</item>
+    </plurals>
+    <string name="qrc_app_desc">Показуйте квитки, платіжні коди та Wi-Fi із зап’ястя</string>
+    <string name="qrc_app_open">Ваші коди · Керувати</string>
+
+    <string name="qrc_install_title">Додайте QR-коди на браслет</string>
+    <string name="qrc_install_body">Браслет зберігає копію ваших кодів, тому їх можна показати навіть без телефону поруч.</string>
+    <string name="qrc_install_missing">Ця збірка не містить застосунок для браслета. Встановіть його з «Циферблати й застосунки».</string>
+
+    <string name="qrc_empty_title">Ще немає кодів</string>
+    <string name="qrc_empty_body">Додайте квиток чи платіжний код зі скриншота або введіть посилання чи текст.</string>
+    <string name="qrc_synced_note">Зміни з’являться на браслеті наступного разу, коли відкриєте там застосунок QR codes.</string>
+
+    <string name="qrc_add">Додати код</string>
+
+    <string name="qrc_reading">Пошук коду…</string>
+    <string name="qrc_none_found">На цьому зображенні код не знайдено. Спробуйте чіткіше або ближче фото.</string>
+    <string name="qrc_unsupported">Цей тип коду не можна показати на браслеті.</string>
+    <string name="qrc_too_big">Забагато даних у цьому коді, щоб відсканувати з малого екрана браслета.</string>
+    <string name="qrc_invalid">З цього не можна створити код такого типу.</string>
+    <string name="qrc_full">На браслеті є місце для %1$d. Спочатку видаліть один.</string>
+    <string name="qrc_saved">Збережено. З’явиться на браслеті наступного разу, коли відкриєте там застосунок QR codes.</string>
+    <string name="qrc_deleted">Код видалено</string>
+
+    <string name="qrc_found_title">Код знайдено</string>
+    <string name="qrc_new_title">Новий код</string>
+    <string name="qrc_edit_title">Редагувати код</string>
+    <string name="qrc_scan_picture">Сканувати фото або скриншот</string>
+    <string name="qrc_or_make">Або створити вручну</string>
+    <string name="qrc_field_address">Вебадреса</string>
+    <string name="qrc_address_hint">example.com/page</string>
+    <string name="qrc_address_bad">Вебадреса не може містити пробілів.</string>
+    <string name="qrc_protocol">Протокол</string>
+    <string name="qrc_password_hint">Залиште порожнім для відкритої мережі</string>
+    <string name="qrc_field_number">Номер на картці</string>
+    <string name="qrc_number_hint">13 цифр створюють магазинний штрихкод (EAN-13); інше — Code 128.</string>
+    <string name="qrc_field_name">Назва на браслеті</string>
+    <string name="qrc_field_text">Текст</string>
+    <string name="qrc_field_ssid">Назва мережі</string>
+    <string name="qrc_field_password">Пароль</string>
+    <string name="qrc_preview_show">Показати перегляд</string>
+    <string name="qrc_preview_hide">Сховати перегляд</string>
+    <string name="qrc_save">Зберегти</string>
+    <string name="qrc_show_on_band">Показати на браслеті</string>
+    <string name="qrc_shown">Відкриття на браслеті</string>
+    <string name="qrc_delete_q">Видалити «%1$s»? Його також буде видалено з браслета.</string>
+    <string name="qrc_preview">Перегляд коду</string>
+    <string name="qrc_small_warning">Дрібний на екрані браслета: підносьте ближче до сканера.</string>
+
+    <string name="qrc_type_link">Посилання</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">Платіж UPI</string>
+    <string name="qrc_type_contact">Контакт</string>
+    <string name="qrc_type_email">Ел. пошта</string>
+    <string name="qrc_type_phone">Телефон</string>
+    <string name="qrc_type_text">Текст</string>
+    <string name="qrc_type_barcode">Штрихкод</string>
+
+    <string name="qrc_on_band">На браслеті</string>
+    <string name="qrc_version">Версія</string>
+    <string name="qrc_update">Оновити до %1$s</string>
+    <string name="qrc_update_sub">У цьому застосунку є новіша версія QR-кодів</string>
+    <string name="qrc_remove">Видалити з браслета</string>
+    <string name="qrc_remove_sub">Ваші коди лишаться тут; застосунок можна встановити знову</string>
+    <string name="qrc_remove_q">Видалити QR-коди з браслета? Ваші коди залишаться на телефоні.</string>
+
+    <string name="qrc_share_label">Додати в QR-коди браслета</string>
+</resources>

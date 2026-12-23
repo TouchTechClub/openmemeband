@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">Synchronizace…</string>
+    <string name="today_last_synced">Poslední synchronizace %1$s</string>
+    <string name="today_last_synced_on">Poslední synchronizace %1$s, %2$s</string>
+    <string name="today_synced_now">Synchronizováno právě teď</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="one">Synchronizováno před %d min</item>
+        <item quantity="few">Synchronizováno před %d min</item>
+        <item quantity="many">Synchronizováno před %d min</item>
+        <item quantity="other">Synchronizováno před %d min</item>
+    </plurals>
+    <string name="today_synced_at">Synchronizováno v %1$s</string>
+    <string name="today_band_button">Náramek</string>
+    <string name="today_band_button_battery">Náramek, baterie %1$d%%</string>
+    <string name="today_edit_goals">Upravit cíle</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">Líbí se vám OpenMemeBand?</string>
+    <string name="star_nudge_sub">Hvězdička na GitHubu pomůže aplikaci najít i ostatním.</string>
+    <string name="star_nudge_action">Dát hvězdičku</string>
+    <string name="star_nudge_close">Příště nezobrazovat</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">Kalorie</string>
+    <string name="today_goal_sleep">Spánek</string>
+    <string name="today_goal_workout">Cvičení</string>
+    <string name="today_goal_steps">Kroky</string>
+    <string name="today_goal_standing">Stání</string>
+    <string name="today_goal_distance">Vzdálenost</string>
+    <string name="today_unit_calories">Aktivní kcal</string>
+    <string name="today_unit_sleep">Hodin spánku</string>
+    <string name="today_unit_workout">Počet cvičení</string>
+    <string name="today_unit_steps">Kroků za den</string>
+    <string name="today_unit_standing">Hodiny se stáním</string>
+    <string name="today_unit_distance">Kilometry</string>
+    <string name="today_unit_distance_mi">Míle</string>
+    <string name="today_of_kcal">z %1$s kcal</string>
+    <string name="today_of_hours">z %1$d h</string>
+    <plurals name="today_of_sessions">
+        <item quantity="one">z %d cvičení</item>
+        <item quantity="few">z %d cvičení</item>
+        <item quantity="many">z %d cvičení</item>
+        <item quantity="other">z %d cvičení</item>
+    </plurals>
+    <string name="today_of_steps">z %1$s kroků</string>
+    <string name="today_of_km">z %1$s km</string>
+    <string name="today_of_mi">z %1$s mi</string>
+    <string name="today_headline_no_goals">Vyberte až tři denní cíle pro tuto kartu.</string>
+    <string name="today_headline_nothing_yet">Dnes zatím nic nezaznamenáno. Náramek to brzy doplní.</string>
+    <string name="today_headline_no_data">V tento den nebylo nic zaznamenáno.</string>
+    <string name="today_headline_all_met">Všechny cíle splněny. Skvělá práce.</string>
+    <string name="today_headline_past">Splněno %1$d z %2$d cílů.</string>
+    <string name="today_done_calories">Kalorie spáleny.</string>
+    <string name="today_done_sleep">Dostatek spánku.</string>
+    <string name="today_done_workout">Cvičení hotovo.</string>
+    <string name="today_done_steps">Kroky splněny.</string>
+    <string name="today_done_standing">Dostatek stání.</string>
+    <string name="today_done_distance">Vzdálenost splněna.</string>
+    <string name="today_left_calories">Zbývá spálit %1$s kcal.</string>
+    <string name="today_left_sleep">Chybí %1$s spánku.</string>
+    <string name="today_left_workout_none">Zatím žádné cvičení.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="one">Zbývá ještě %d cvičení.</item>
+        <item quantity="few">Zbývají ještě %d cvičení.</item>
+        <item quantity="many">Zbývá ještě %d cvičení.</item>
+        <item quantity="other">Zbývá ještě %d cvičení.</item>
+    </plurals>
+    <string name="today_left_steps">Zbývá %1$s kroků.</string>
+    <plurals name="today_left_standing">
+        <item quantity="one">Zbývá ještě %d hodina stání.</item>
+        <item quantity="few">Zbývají ještě %d hodiny stání.</item>
+        <item quantity="many">Zbývá ještě %d hodiny stání.</item>
+        <item quantity="other">Zbývá ještě %d hodin stání.</item>
+    </plurals>
+    <string name="today_left_distance">Zbývá %1$s km.</string>
+    <string name="today_left_distance_mi">Zbývá %1$s mi.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">Tep</string>
+    <string name="today_bpm">tepů/min</string>
+    <string name="today_last_reading">Naposledy %1$s</string>
+    <string name="today_heart_meta">Klidový %1$d · %2$d–%3$d</string>
+    <string name="today_resting">Klidový %1$d</string>
+    <string name="today_range">%1$d–%2$d tepů/min</string>
+    <string name="today_no_readings">Žádná měření</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">uvolněný</string>
+    <string name="today_stress_normal">normální</string>
+    <string name="today_stress_medium">střední</string>
+    <string name="today_stress_high">vysoký</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
+    <string name="today_stood">Stání %1$d z %2$d h</string>
+    <string name="today_no_sleep">Žádný zaznamenaný spánek</string>
+    <string name="today_sleep_meta">Skóre %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">Nejnižší %1$d%% v %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">Denní cíle</string>
+    <string name="today_goals_sub">Vyberte až tři. Zobrazí se na kartě cílů a jako tečky pod každým dnem.</string>
+    <string name="today_goals_add">Přidat cíl</string>
+    <string name="today_goals_swap">Nahradit tímto</string>
+    <string name="today_goals_send">Odeslat cíle do náramku</string>
+    <string name="today_goals_send_sub">Cíle pro kroky, kalorie a stání</string>
+    <string name="today_goals_send_no_profile">Nejprve si nastavte profil v Nastavení</string>
+    <string name="today_goals_buzz">Zavibrovat při dosažení cíle</string>
+    <string name="today_goals_buzz_sub">Náramek zavibruje, když splníte cíl</string>
+    <string name="today_goals_buzz_connect">Pro změnu připojte náramek</string>
+    <string name="today_goals_buzz_reading">Načítání z náramku…</string>
+    <string name="today_goals_save">Uložit cíle</string>
+    <string name="today_goals_saved">Cíle uloženy</string>
+    <string name="today_goals_sent">Cíle uloženy a odeslány do náramku</string>
+    <string name="today_goals_send_later">Cíle uloženy. Do náramku se odešlou po připojení.</string>
+    <string name="today_goals_reorder">Přetažením změníte pořadí</string>
+    <string name="today_goals_remove">Odebrat %1$s</string>
+    <string name="today_goals_less">Méně</string>
+    <string name="today_goals_more">Více</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">Předchozí den</string>
+    <string name="today_next_day">Další den</string>
+    <string name="today_blood_oxygen">Okysličení krve</string>
+    <string name="today_calories">Kalorie</string>
+    <string name="today_sub_steps_live">aktualizuje se živě</string>
+    <string name="today_sub_heart_live">živě z náramku</string>
+    <string name="today_sub_stress">měřeno celý den</string>
+    <string name="today_sub_calories">aktivní spalování</string>
+    <string name="today_goal_reached">Cíl splněn</string>
+    <string name="today_steps_to_go">Zbývá %1$s · asi %2$d minut chůze</string>
+    <string name="today_steps_short">Chybí %1$s do cíle</string>
+    <string name="today_by_hour">Po hodinách</string>
+    <string name="today_peak_at">Maximum %1$s v %2$s</string>
+    <string name="today_peak_hour">Maximum %1$s</string>
+    <string name="today_active_calories">Aktivní kalorie</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d z %2$d h</string>
+    <string name="today_vitality_score">Skóre vitality</string>
+    <string name="today_this_week">Tento týden</string>
+    <string name="today_goal_met_days">Cíl splněn %1$d z %2$d dní</string>
+    <string name="today_bpm_now">tepů/min teď</string>
+    <string name="today_bpm_at">tepů/min v %1$s</string>
+    <string name="today_live">ŽIVĚ</string>
+    <string name="today_through_day">Během dne</string>
+    <string name="today_max_at">Max. %1$d v %2$s</string>
+    <string name="today_resting_label">klidový %1$d</string>
+    <string name="today_nothing_recorded">nic nezaznamenáno</string>
+    <string name="today_bpm_value">%1$d tepů/min</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">Měření a upozornění</string>
+    <string name="today_settings_generic">Měření a upozornění na náramku</string>
+    <string name="today_hr_off">Vypnuto</string>
+    <string name="today_hr_smart">Chytré měření</string>
+    <plurals name="today_hr_every">
+        <item quantity="one">Každou minutu</item>
+        <item quantity="few">Každé %d min</item>
+        <item quantity="many">Každých %d min</item>
+        <item quantity="other">Každých %d min</item>
+    </plurals>
+    <string name="today_alert_both">upozornění nad %1$d nebo pod %2$d</string>
+    <string name="today_alert_above">upozornění nad %1$d</string>
+    <string name="today_alert_below">upozornění pod %1$d</string>
+    <string name="today_alert_below_percent">upozornění pod %1$d%%</string>
+    <string name="today_alerts_off">bez upozornění</string>
+    <string name="today_stress_relaxed_cap">Uvolněný</string>
+    <string name="today_stress_normal_cap">Normální</string>
+    <string name="today_stress_medium_cap">Střední</string>
+    <string name="today_stress_high_cap">Vysoký</string>
+    <string name="today_stress_latest">Poslední</string>
+    <string name="today_stress_highest">Nejvyšší</string>
+    <string name="today_stress_levels">Čas v jednotlivých úrovních stresu</string>
+    <string name="today_stress_spot">Měření stresu na náramku</string>
+    <string name="today_stress_settings">Měření stresu</string>
+    <string name="today_all_day">Celý den</string>
+    <string name="today_on_demand">Jen při ručním měření</string>
+    <string name="today_relax_on">připomínky k uvolnění zapnuty</string>
+    <string name="today_relax_off">připomínky k uvolnění vypnuty</string>
+    <string name="today_average_today">Dnešní průměr</string>
+    <string name="today_time_asleep">%1$s, ve spánku</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100 %</string>
+    <string name="today_asleep_range">Spánek %1$s–%2$s</string>
+    <string name="today_below_percent">Pod %1$d%%</string>
+    <string name="today_during_sleep">Během spánku</string>
+    <string name="today_during_sleep_sub">Průměr %1$d%% · %2$d min pod %3$d%%</string>
+    <string name="today_spo2_spot">Měření SpO₂ na náramku</string>
+    <string name="today_spo2_settings">Měření okysličení krve</string>
+    <string name="today_kcal_left">Zbývá %1$s do splnění cíle</string>
+    <string name="today_kcal_short">Chybí %1$s do cíle</string>
+    <string name="today_total_burned">Celkem spáleno</string>
+    <string name="today_resting_estimated">Klidový výdej, odhad</string>
+    <string name="today_calories_by_hour">Aktivní kalorie po hodinách</string>
+    <string name="today_sources">Odkud pocházejí</string>
+    <string name="today_everyday_movement">Běžný pohyb</string>
+    <string name="today_everyday_movement_sub">Chůze, schody, stání</string>
+    <string name="today_calorie_goal">Cíl kalorií · %1$s aktivních kcal</string>
+    <string name="today_calorie_goal_sub">Změňte ho v Denních cílech</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">Den</string>
+    <string name="today_period_week">Týden</string>
+    <string name="today_period_month">Měsíc</string>
+    <string name="today_prev_week">Předchozí týden</string>
+    <string name="today_next_week">Další týden</string>
+    <string name="today_prev_month">Předchozí měsíc</string>
+    <string name="today_next_month">Další měsíc</string>
+    <string name="today_this_month">Tento měsíc</string>
+    <string name="today_no_data_week">Pro tento týden nic není</string>
+    <string name="today_no_data_month">Pro tento měsíc nic není</string>
+    <string name="today_each_day">Každý den</string>
+    <string name="today_day_by_day">Den po dni</string>
+    <string name="today_avg_a_day">Denní průměr</string>
+    <string name="today_goal_met">Cíl splněn</string>
+    <string name="today_days_of">%1$d z %2$d dní</string>
+    <string name="today_goal_value">Cíl %1$s</string>
+    <string name="today_goal_kcal">Cíl %1$s kcal</string>
+    <string name="today_best_day">Nejlepší den · %1$s</string>
+    <string name="today_steps_lower">kroků</string>
+    <string name="today_steps_per_day">Kroky za den</string>
+    <string name="today_bpm_resting_avg">tepů/min v klidu, průměr</string>
+    <string name="today_bpm_avg">tepů/min v průměru</string>
+    <string name="today_hr_per_day">Srdeční tep za den</string>
+    <string name="today_hr_day_sub">Klidový %1$s · průměr %2$s</string>
+    <string name="today_calmest_day">Nejklidnější den</string>
+    <string name="today_stress_per_day">Stres za den</string>
+    <string name="today_spo2_per_day">Okysličení krve za den</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">Nejnižší %1$d%%</string>
+    <string name="today_kcal_active">aktivních kcal</string>
+    <string name="today_kcal_per_day">Aktivní kalorie za den</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">Připravenost</string>
+    <string name="readiness_ready">Vysoká</string>
+    <string name="readiness_steady">Obvyklá</string>
+    <string name="readiness_take_it_easy">Nižší</string>
+    <string name="readiness_reason_hrv">Noční HRV bylo nižší než obvykle</string>
+    <string name="readiness_reason_sleep">Skóre spánku bylo nižší než obvykle</string>
+    <string name="readiness_reason_resting_hr">Klidový tep byl mírně vyšší</string>
+    <string name="readiness_reason_load">Nedávná tréninková zátěž byla vyšší</string>
+    <string name="readiness_reason_none">Hodnoty jsou blízko vaší nedávné normy</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · obvykle %2$d</string>
+    <string name="readiness_chip_sleep">Skóre spánku %1$d</string>
+    <string name="readiness_chip_resting_hr">Klidový tep %1$d · obvykle %2$d</string>
+    <string name="readiness_chip_form">Forma: %1$s</string>
+    <string name="readiness_chip_recovery">Regenerace: zbývá %1$d h</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="one">Připravenost začíná po %2$d nocích s HRV (zatím %1$d)</item>
+        <item quantity="few">Připravenost začíná po %2$d nocích s HRV (zatím %1$d)</item>
+        <item quantity="many">Připravenost začíná po %2$d nocích s HRV (zatím %1$d)</item>
+        <item quantity="other">Připravenost začíná po %2$d nocích s HRV (zatím %1$d)</item>
+    </plurals>
+    <string name="readiness_no_hrv">Pro dnešní ráno chybí noční HRV, takže není skóre.</string>
+</resources>

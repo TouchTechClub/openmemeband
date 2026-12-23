@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">QR kódy</string>
+    <plurals name="qrc_row_count">
+        <item quantity="one">%1$d kód</item>
+        <item quantity="few">%1$d kódy</item>
+        <item quantity="many">%1$d kódu</item>
+        <item quantity="other">%1$d kódů</item>
+    </plurals>
+    <string name="qrc_app_desc">Zobrazte vstupenky, platební kódy a Wi-Fi přímo na zápěstí</string>
+    <string name="qrc_app_open">Vaše kódy · Spravovat</string>
+
+    <string name="qrc_install_title">Přidejte si QR kódy do náramku</string>
+    <string name="qrc_install_body">Náramek uchovává kopii vašich kódů, takže se zobrazí i bez telefonu v dosahu.</string>
+    <string name="qrc_install_missing">Toto sestavení neobsahuje aplikaci pro náramek. Nainstalujte ji v sekci Ciferníky a aplikace.</string>
+
+    <string name="qrc_empty_title">Zatím žádné kódy</string>
+    <string name="qrc_empty_body">Přidejte vstupenku nebo platební kód ze snímku obrazovky, nebo zadejte odkaz či text.</string>
+    <string name="qrc_synced_note">Změny se do náramku přenesou při příštím otevření aplikace QR codes.</string>
+
+    <string name="qrc_add">Přidat kód</string>
+
+    <string name="qrc_reading">Hledání kódu…</string>
+    <string name="qrc_none_found">Na tomto obrázku nebyl nalezen žádný kód. Zkuste ostřejší nebo bližší snímek.</string>
+    <string name="qrc_unsupported">Tento typ kódu nelze na náramku zobrazit.</string>
+    <string name="qrc_too_big">V tomto kódu je příliš mnoho dat pro načtení z malého displeje náramku.</string>
+    <string name="qrc_invalid">Z tohoto textu nelze vytvořit tento typ kódu.</string>
+    <string name="qrc_full">Náramek má místo pro %1$d kódů. Nejprve jeden smažte.</string>
+    <string name="qrc_saved">Uloženo. Do náramku se přenese při příštím otevření aplikace QR codes.</string>
+    <string name="qrc_deleted">Kód smazán</string>
+
+    <string name="qrc_found_title">Kód nalezen</string>
+    <string name="qrc_new_title">Nový kód</string>
+    <string name="qrc_edit_title">Upravit kód</string>
+    <string name="qrc_scan_picture">Načíst z fotky nebo snímku obrazovky</string>
+    <string name="qrc_or_make">Nebo vytvořit vlastní</string>
+    <string name="qrc_field_address">Webová adresa</string>
+    <string name="qrc_address_hint">example.com/stranka</string>
+    <string name="qrc_address_bad">Webová adresa nesmí obsahovat mezery.</string>
+    <string name="qrc_protocol">Protokol</string>
+    <string name="qrc_password_hint">Pro otevřenou síť nechte prázdné</string>
+    <string name="qrc_field_number">Číslo na kartě</string>
+    <string name="qrc_number_hint">13 číslic vytvoří obchodní čárový kód (EAN-13), cokoli jiného Code 128.</string>
+    <string name="qrc_field_name">Název na náramku</string>
+    <string name="qrc_field_text">Text</string>
+    <string name="qrc_field_ssid">Název sítě</string>
+    <string name="qrc_field_password">Heslo</string>
+    <string name="qrc_preview_show">Zobrazit náhled</string>
+    <string name="qrc_preview_hide">Skrýt náhled</string>
+    <string name="qrc_save">Uložit</string>
+    <string name="qrc_show_on_band">Zobrazit na náramku</string>
+    <string name="qrc_shown">Otevírání na náramku</string>
+    <string name="qrc_delete_q">Smazat „%1$s“? Odstraní se i z náramku.</string>
+    <string name="qrc_preview">Náhled kódu</string>
+    <string name="qrc_small_warning">Na displeji náramku je drobný: přiložte ho blízko ke čtečce.</string>
+
+    <string name="qrc_type_link">Webový odkaz</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">Platba UPI</string>
+    <string name="qrc_type_contact">Kontakt</string>
+    <string name="qrc_type_email">E-mail</string>
+    <string name="qrc_type_phone">Telefon</string>
+    <string name="qrc_type_text">Text</string>
+    <string name="qrc_type_barcode">Čárový kód</string>
+
+    <string name="qrc_on_band">Na náramku</string>
+    <string name="qrc_version">Verze</string>
+    <string name="qrc_update">Aktualizovat na %1$s</string>
+    <string name="qrc_update_sub">Tato aplikace obsahuje novější verzi QR kódů</string>
+    <string name="qrc_remove">Odebrat z náramku</string>
+    <string name="qrc_remove_sub">Vaše kódy zde zůstanou; aplikaci můžete kdykoli znovu nainstalovat</string>
+    <string name="qrc_remove_q">Odebrat QR kódy z náramku? Vaše kódy zůstanou v telefonu.</string>
+
+    <string name="qrc_share_label">Přidat do QR kódů v náramku</string>
+</resources>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Рядки вкладки «Тренування», екрана деталей тренування та сповіщення GPS тренування. -->
+<resources>
+    <!-- Заголовок -->
+    <string name="workouts_syncing">Синхронізація…</string>
+    <string name="workouts_synced_now">Синхронізовано щойно</string>
+    <string name="workouts_synced_min">Синхронізовано %1$d хв тому</string>
+    <string name="workouts_synced_hours">Синхронізовано %1$d год тому</string>
+    <string name="workouts_synced_on">Синхронізовано %1$s</string>
+    <string name="workouts_filter_all">Усі типи</string>
+    <string name="workouts_filter_title">Тип тренування</string>
+    <string name="workouts_cat_outdoor">Надворі</string>
+    <string name="workouts_cat_indoor">Кардіо в приміщенні</string>
+    <string name="workouts_cat_strength">Силові</string>
+    <string name="workouts_cat_ball">Ігри з м’ячем</string>
+    <string name="workouts_cat_water">Водні</string>
+    <string name="workouts_cat_mind_body">Танці та йога</string>
+    <string name="workouts_cat_winter">Зимові</string>
+    <string name="workouts_cat_other">Інше</string>
+
+    <!-- Картка поточного тренування -->
+    <string name="workouts_live">НАЖИВО</string>
+    <string name="workouts_live_on_band">%1$s на браслеті</string>
+    <string name="workouts_live_workout">Тренування</string>
+    <string name="workouts_live_bpm">уд/хв</string>
+    <string name="workouts_live_locations">точок надіслано</string>
+    <string name="workouts_live_waiting">Очікування сигналу GPS</string>
+
+    <!-- Одиниці та значення -->
+    <string name="workouts_unit_time">час</string>
+    <string name="workouts_unit_km">км</string>
+    <string name="workouts_unit_mi">милі</string>
+    <string name="workouts_unit_kcal">ккал</string>
+    <string name="workouts_unit_avg_bpm">сер. уд/хв</string>
+    <string name="workouts_value_km">%1$s км</string>
+    <string name="workouts_value_mi">%1$s миль</string>
+    <string name="workouts_value_kcal">%1$s ккал</string>
+    <string name="workouts_value_avg">сер. %1$d</string>
+    <string name="workouts_value_pace">%1$s /км</string>
+    <string name="workouts_value_pace_mi">%1$s /милю</string>
+    <string name="workouts_value_spm">%1$d кр/хв</string>
+    <string name="workouts_value_m">%1$s м</string>
+    <string name="workouts_value_ft">%1$s фт</string>
+    <string name="workouts_value_bpm">%1$d уд/хв</string>
+
+    <!-- Коли -->
+    <string name="workouts_today">Сьогодні</string>
+    <string name="workouts_yesterday">Учора</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Розгорнута картка -->
+    <string name="workouts_hr_max">макс. %1$d</string>
+    <string name="workouts_route_phone">Маршрут записано цим телефоном</string>
+    <string name="workouts_route_band">Маршрут записано браслетом</string>
+    <string name="workouts_details">Усі деталі</string>
+    <string name="workouts_expand">Показати це тренування</string>
+    <string name="workouts_collapse">Сховати деталі</string>
+    <string name="workouts_share_as">Поділитися як %1$s</string>
+
+    <!-- Екран деталей -->
+    <string name="workouts_time">Час</string>
+    <string name="workouts_calories">Калорії</string>
+    <string name="workouts_avg_pace">Сер. темп</string>
+    <string name="workouts_avg_hr">Сер. пульс</string>
+    <string name="workouts_gps_phone">GPS цього телефону</string>
+    <string name="workouts_gps_band">GPS браслета</string>
+    <string name="workouts_hr_avg_max">сер. %1$d · макс. %2$d</string>
+    <!-- Зони пульсу від найнижчої до найвищої -->
+    <string name="workouts_zones_by_max">За %% від макс. пульсу (%1$d уд/хв)</string>
+    <string name="workouts_zones_by_band">Як порахував браслет</string>
+    <string name="workouts_zone_range">%1$d–%2$d уд/хв</string>
+    <string name="workouts_zone_range_above">%1$d+ уд/хв</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Легка</string>
+    <string name="workouts_zone_intensive">Інтенсивна</string>
+    <string name="workouts_zone_aerobic">Аеробна</string>
+    <string name="workouts_zone_anaerobic">Анаеробна</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Спокійна</string>
+    <string name="workouts_zone_marathon">Марафон</string>
+    <string name="workouts_zone_threshold">Порогова</string>
+    <string name="workouts_zone_interval">Інтервальна</string>
+    <string name="workouts_zone_1">Зона 1</string>
+    <string name="workouts_zone_2">Зона 2</string>
+    <string name="workouts_zone_3">Зона 3</string>
+    <string name="workouts_zone_4">Зона 4</string>
+    <string name="workouts_zone_5">Зона 5</string>
+    <string name="workouts_zone_warm_up">Розминка</string>
+    <string name="workouts_zone_aerobic_basic">Аеробна (базова)</string>
+    <string name="workouts_zone_aerobic_advanced">Аеробна (підвищена)</string>
+    <string name="workouts_zone_lactate">Лактатний поріг</string>
+    <string name="workouts_splits">Відрізки</string>
+    <string name="workouts_fastest_km">Найшвидший км %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Найшвидша миля %1$d · %2$s</string>
+    <string name="workouts_stride">Крок</string>
+    <string name="workouts_saved_hc">Збережено в Health Connect</string>
+    <string name="workouts_not_found">Це тренування більше не зберігається на телефоні.</string>
+
+    <!-- Сповіщення GPS тренування -->
+    <string name="workouts_notif_text">Лише під час тренування</string>
+    <string name="workouts_notif_sub">GPS тренування</string>
+    <string name="workouts_notif_open">Відкрити</string>
+
+    <!-- Деталі тренування: картка тренування -->
+    <string name="workouts_aerobic">Аеробний ефект</string>
+    <string name="workouts_anaerobic">Анаеробний ефект</string>
+    <string name="workouts_recovery">Відновлення</string>
+    <string name="workouts_vitality">Життєвий тонус</string>
+    <string name="workouts_value_hours">%1$d год</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d бал</item>
+        <item quantity="few">+%1$d бали</item>
+        <item quantity="many">+%1$d балів</item>
+        <item quantity="other">+%1$d бала</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d мл/кг/хв</string>
+    <!-- Рівні тренувального ефекту 1–6 -->
+    <string name="workouts_te_none">Без ефекту</string>
+    <string name="workouts_te_minor">Незначний</string>
+    <string name="workouts_te_maintaining">Підтримувальний</string>
+    <string name="workouts_te_improving">Покращення</string>
+    <string name="workouts_te_highly_improving">Значне покращення</string>
+    <string name="workouts_te_overreaching">Перенапруження</string>
+</resources>

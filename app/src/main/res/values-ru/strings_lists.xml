@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Меньше</string>
+    <string name="lists_more">Больше</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">Экстренный SOS</string>
+    <string name="sos_row_sub">Кому позвонит браслет, если вам нужна помощь</string>
+    <string name="sos_capacity">%1$d из %2$d</string>
+    <string name="sos_switch">Экстренный SOS</string>
+    <string name="sos_switch_sub">Нажмите кнопку браслета три раза, чтобы позвонить экстренным контактам. Браслет должен быть подключён к этому телефону.</string>
+    <string name="sos_contacts">Экстренные контакты</string>
+    <string name="sos_no_contacts">Экстренных контактов пока нет. Добавьте до трёх человек, которым должен звонить браслет.</string>
+    <string name="sos_first">Звонок в первую очередь · %s</string>
+    <string name="sos_remove">Удалить</string>
+    <string name="sos_remove_q">Удалить контакт %s из экстренных?</string>
+    <string name="sos_pick">Из контактов</string>
+    <string name="sos_type">Ввести номер</string>
+    <string name="sos_type_title">Добавить контакт</string>
+    <string name="sos_name">Имя</string>
+    <string name="sos_number">Номер телефона</string>
+    <string name="sos_add">Добавить</string>
+    <string name="sos_order_note">Браслет звонит им в этом порядке. Изменения сразу сохраняются на браслете.</string>
+    <string name="sos_on_band">Также на браслете</string>
+    <string name="sos_fall">Обнаружение падения</string>
+    <string name="sos_text_location">SMS с местоположением</string>
+    <string name="sos_text_location_on">Вкл., но OpenMemeBand не отправляет SMS</string>
+    <string name="sos_services">Звонок в экстренные службы</string>
+    <string name="sos_value_on">Вкл.</string>
+    <string name="sos_value_off">Выкл.</string>
+    <string name="sos_on_band_note">Показано так, как сообщает браслет. OpenMemeBand не меняет эти параметры.</string>
+    <string name="sos_on_saved">Экстренный SOS включён</string>
+    <string name="sos_off_saved">Экстренный SOS выключен</string>
+    <string name="sos_contact_saved">Экстренные контакты сохранены на браслете</string>
+    <string name="sos_contact_removed">Контакт удалён</string>
+    <string name="sos_no_number">У этого контакта нет номера телефона.</string>
+    <string name="sos_already">Этот номер уже добавлен в экстренные контакты.</string>
+    <string name="sos_full">Браслет хранит не более %d экстренных контактов.</string>
+    <string name="sos_add_first">Сначала добавьте экстренный контакт.</string>
+    <string name="sos_refused">Браслет не принял изменение (код %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Календарь цикла</string>
+    <string name="cycle_row_off">Выкл.</string>
+    <string name="cycle_row_on">Вкл. · передаётся в приложение «Циклы» на браслете</string>
+    <string name="cycle_switch">Календарь цикла</string>
+    <string name="cycle_switch_sub">Отмечайте менструации здесь и просматривайте их на браслете</string>
+    <string name="cycle_off_note">По умолчанию выключено. Когда включено, записи хранятся на этом телефоне и передаются только на ваш браслет. Пока выключено, ничего не отправляется.</string>
+    <string name="cycle_today">Сегодня</string>
+    <string name="cycle_nothing">Записей пока нет</string>
+    <string name="cycle_nothing_sub">Отметьте день начала менструации.</string>
+    <string name="cycle_today_period">Менструация · день %d</string>
+    <string name="cycle_today_ovulation">День овуляции (прогноз)</string>
+    <string name="cycle_today_fertile">Фертильное окно (прогноз)</string>
+    <string name="cycle_today_day">%d-й день цикла</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Следующая менструация через %1$d день · %2$s</item>
+        <item quantity="few">Следующая менструация через %1$d дня · %2$s</item>
+        <item quantity="many">Следующая менструация через %1$d дней · %2$s</item>
+        <item quantity="other">Следующая менструация через %1$d дня · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Менструация началась</string>
+    <string name="cycle_ended">Менструация закончилась</string>
+    <string name="cycle_estimates">Прогноз</string>
+    <string name="cycle_next_period">Следующая менструация</string>
+    <string name="cycle_fertile">Фертильное окно</string>
+    <string name="cycle_ovulation">Овуляция</string>
+    <string name="cycle_lengths">Цикл и менструация</string>
+    <string name="cycle_lengths_value">Цикл %1$d дн. · менструация %2$d дн.</string>
+    <string name="cycle_estimate_note">Рассчитывается по вашим настройкам, а после накопления записей — по последним циклам. Прогнозы могут ошибаться и не являются способом контрацепции.</string>
+    <string name="cycle_history">История</string>
+    <string name="cycle_ongoing">Идёт · день %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дня</item>
+        <item quantity="many">%d дней</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
+    <string name="cycle_delete">Удалить</string>
+    <string name="cycle_delete_q">Удалить эту запись?</string>
+    <string name="cycle_period_deleted">Запись удалена</string>
+    <string name="cycle_overlaps">Эта дата попадает в уже отмеченный период.</string>
+    <string name="cycle_settings">Настройки</string>
+    <string name="cycle_period_length">Длительность менструации</string>
+    <string name="cycle_cycle_length">Длительность цикла</string>
+    <string name="cycle_predictions">Прогнозы</string>
+    <string name="cycle_predictions_sub">Показывать следующую менструацию, фертильное окно и овуляцию</string>
+    <string name="cycle_band_reminders">Напоминания на браслете</string>
+    <string name="cycle_band_reminders_sub">За 3 дня до менструации, за 1 день до овуляции и фертильного окна</string>
+    <string name="cycle_band_later">Отправится на браслет при подключении.</string>
+    <string name="cycle_band_reading">Чтение истории с браслета…</string>
+    <string name="cycle_band_took">На браслете были более новые изменения — они загружены сюда.</string>
+    <string name="cycle_band_sent">Отправлено на браслет.</string>
+    <string name="cycle_privacy_note">Хранится в защищённом хранилище приложения и в резервных копиях, которые вы создаёте в настройках. Не попадает в логи и никуда не выгружается. При выключении отправка прекращается; уже сохранённые на браслете данные останутся там, пока вы не измените их на браслете.</string>
+    <string name="cycle_clear">Удалить все данные о цикле</string>
+    <string name="cycle_clear_q">Удалить все отмеченные менструации и настройки с этого телефона и выключить календарь цикла?</string>
+    <string name="cycle_cleared">Данные о цикле удалены</string>
+</resources>

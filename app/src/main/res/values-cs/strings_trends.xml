@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">Předchozí období</string>
+    <string name="trends_next_period">Další období</string>
+    <string name="trends_last_7_days">Posledních 7 dní</string>
+    <string name="trends_last_30_days">Posledních 30 dní</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="one">Před %1$d týdnem</item>
+        <item quantity="few">Před %1$d týdny</item>
+        <item quantity="many">Před %1$d týdne</item>
+        <item quantity="other">Před %1$d týdny</item>
+    </plurals>
+    <string name="trends_days_back">Před %1$d dny</string>
+    <string name="trends_synced_lower">synchronizováno %1$s</string>
+    <string name="trends_synced">Synchronizováno %1$s</string>
+    <string name="trends_syncing_lower">synchronizace…</string>
+    <string name="trends_syncing">Synchronizace…</string>
+    <string name="trends_never_synced_lower">zatím nesynchronizováno</string>
+    <string name="trends_never_synced">Zatím nesynchronizováno</string>
+    <string name="trends_empty_title">Pro tyto dny nic není synchronizováno</string>
+    <string name="trends_empty_body">Kroky, spánek, srdeční tep, stres a SpO₂ se stáhnou z náramku při synchronizaci. Noste ho, připojte a dny se zde zaplní.</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">Kalorie</string>
+    <string name="trends_goal_sleep">Spánek</string>
+    <string name="trends_goal_workout">Cvičení</string>
+    <string name="trends_goal_steps">Kroky</string>
+    <string name="trends_goal_standing">Stání</string>
+    <string name="trends_goal_distance">Vzdálenost</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">kalorie</string>
+    <string name="trends_goal_in_sleep">spánek</string>
+    <string name="trends_goal_in_workout">cvičení</string>
+    <string name="trends_goal_in_steps">kroky</string>
+    <string name="trends_goal_in_standing">stání</string>
+    <string name="trends_goal_in_distance">vzdálenost</string>
+    <string name="trends_join_two">%1$s a %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s a %3$s</string>
+    <string name="trends_on_track">%1$s podle plánu.</string>
+    <string name="trends_all_on_track">Všechny cíle jdou podle plánu.</string>
+    <string name="trends_short_nights">%1$s většinu nocí pod cílem.</string>
+    <string name="trends_short_days">%1$s většinu dní pod cílem.</string>
+    <string name="trends_mixed_week">Smíšený týden pro vaše cíle.</string>
+    <string name="trends_mixed_month">Smíšený měsíc pro vaše cíle.</string>
+    <string name="trends_no_goal_data">Vaše cíle se doplní po synchronizaci náramku.</string>
+    <string name="trends_goal_row_desc">%1$s: splněno %2$d z %3$d dní</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: zatím neměřeno</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">Spánek · průměr za noc</string>
+    <string name="trends_deep_chip">Hluboký %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="one">%1$d noc</item>
+        <item quantity="few">%1$d noci</item>
+        <item quantity="many">%1$d noci</item>
+        <item quantity="other">%1$d nocí</item>
+    </plurals>
+    <string name="trends_score_chip">Prům. skóre %1$d</string>
+    <string name="trends_goal_hours">%1$d h</string>
+    <string name="trends_steps">Kroky</string>
+    <string name="trends_steps_meta">Celkem %1$s · %2$s</string>
+    <string name="trends_steps_total">Celkem %1$s</string>
+    <string name="trends_km">%1$s km</string>
+    <string name="trends_mi">%1$s mi</string>
+    <string name="trends_goal_met_days">Cíl splněn %1$d/%2$d dní</string>
+    <string name="trends_resting_hr">Klidový tep</string>
+    <string name="trends_bpm">tepů/min</string>
+    <string name="trends_lowest_on">Nejnižší %1$d (%2$s)</string>
+    <string name="trends_below_last_week">O %1$d níže než minulý týden</string>
+    <string name="trends_above_last_week">O %1$d výše než minulý týden</string>
+    <string name="trends_same_last_week">Stejné jako minulý týden</string>
+    <string name="trends_below_last_month">O %1$d níže než za předchozích 30 dní</string>
+    <string name="trends_above_last_month">O %1$d výše než za předchozích 30 dní</string>
+    <string name="trends_same_last_month">Stejné jako za předchozích 30 dní</string>
+    <string name="trends_stress">Stres</string>
+    <string name="trends_highest_on">Nejvyšší %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">Vyrovnané celý týden</string>
+    <string name="trends_steady_month">Vyrovnané celý měsíc</string>
+    <string name="trends_spo2_range">Mezi %1$d%% a %2$d%%</string>
+    <string name="trends_no_data">Zatím žádná data</string>
+
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">Trénink</string>
+    <string name="trends_today">Dnes</string>
+    <string name="trends_today_lower">dnes</string>
+    <string name="trends_load_title">Tréninková zátěž · 7 dní</string>
+    <string name="trends_load_info_title">Tréninková zátěž</string>
+    <string name="trends_load_low">Nízká</string>
+    <string name="trends_load_optimal">Optimální</string>
+    <string name="trends_load_high">Vysoká</string>
+    <string name="trends_load_very_high">Velmi vysoká</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s: zátěž %2$d</string>
+    <string name="trends_vitality_title">Vitalita · 7denní skóre</string>
+    <string name="trends_vitality_info_title">Vitalita</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="one">%1$s: +%2$d bod</item>
+        <item quantity="few">%1$s: +%2$d body</item>
+        <item quantity="many">%1$s: +%2$d bodu</item>
+        <item quantity="other">%1$s: +%2$d bodů</item>
+    </plurals>
+    <string name="trends_vitality_split">Nízká %1$d · střední %2$d · vysoká intenzita %3$d</string>
+    <string name="trends_recovery">Regenerace</string>
+    <string name="trends_hours">%1$d h</string>
+    <string name="trends_as_of">Ke dni %1$s</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">Stav %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">ml/kg/min</string>
+    <string name="trends_vo2_poor">Nízká</string>
+    <string name="trends_vo2_fair">Průměrná</string>
+    <string name="trends_vo2_good">Dobrá</string>
+    <string name="trends_vo2_excellent">Vynikající</string>
+    <string name="trends_vo2_superior">Špičková</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">%1$s pro váš věk</string>
+    <string name="trends_vo2_measured">Změřeno %1$s</string>
+    <string name="trends_form_title">Forma</string>
+    <string name="trends_form_fitness">Kondice %1$d</string>
+    <string name="trends_form_fatigue">Únava %1$d</string>
+    <string name="trends_form_very_fresh">Velmi svěží</string>
+    <string name="trends_form_fresh">Svěží</string>
+    <string name="trends_form_neutral">Vyrovnaná</string>
+    <string name="trends_form_building">Vyšší zátěž</string>
+    <string name="trends_form_overreaching">Náročné období</string>
+    <string name="trends_form_very_fresh_about">Nedávná zátěž je výrazně pod vaším 6týdenním průměrem.</string>
+    <string name="trends_form_fresh_about">Nedávná zátěž je lehčí než váš 6týdenní průměr.</string>
+    <string name="trends_form_neutral_about">Nedávná zátěž odpovídá vašemu 6týdennímu průměru.</string>
+    <string name="trends_form_building_about">Nedávná zátěž je vyšší než váš 6týdenní průměr.</string>
+    <string name="trends_form_overreaching_about">Nedávná zátěž je výrazně nad vaším 6týdenním průměrem — při náročném týdnu je to normální, ale pokud cítíte únavu, vyvažte ji odpočinkem.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="one">%1$d den historie · ustálí se po %2$d</item>
+        <item quantity="few">%1$d dny historie · ustálí se po %2$d</item>
+        <item quantity="many">%1$d dne historie · ustálí se po %2$d</item>
+        <item quantity="other">%1$d dní historie · ustálí se po %2$d</item>
+    </plurals>
+    <string name="trends_form_note">Rozdíl mezi 6týdenním a týdenním průměrem zátěže</string>
+    <string name="trends_readiness_week">7denní průměr %1$d</string>
+    <string name="trends_readiness_note">Souhrn HRV, spánku, klidového tepu a nedávné zátěže vůči vaší normě</string>
+    <string name="trends_hrv_title">Noční HRV</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">Obvyklé</string>
+    <string name="trends_hrv_below">Nižší než obvykle</string>
+    <string name="trends_hrv_above">Vyšší než obvykle</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">Noc: %1$s</string>
+    <string name="trends_hrv_week">7denní průměr %1$d ms</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">Váš obvyklý rozsah %1$d–%2$d ms</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="one">Zatím %1$d noc · váš obvyklý rozsah se zobrazí po %2$d</item>
+        <item quantity="few">Zatím %1$d noci · váš obvyklý rozsah se zobrazí po %2$d</item>
+        <item quantity="many">Zatím %1$d noci · váš obvyklý rozsah se zobrazí po %2$d</item>
+        <item quantity="other">Zatím %1$d nocí · váš obvyklý rozsah se zobrazí po %2$d</item>
+    </plurals>
+    <string name="trends_hrv_note">Osobní trend ze zápěstního snímače tepu během spánku</string>
+
+    <!-- Metric info dialogs -->
+    <string name="info_about">O metrice %1$s</string>
+    <string name="info_heading_what">Co to je</string>
+    <string name="info_heading_how">Jak se na to dívat</string>
+    <string name="info_hrv_what">Noční HRV (RMSSD, v milisekundách) měří drobné přirozené rozdíly v čase mezi jednotlivými údery srdce během spánku, odhadované ze zápěstního snímače náramku.</string>
+    <string name="info_hrv_how">Neexistuje žádné univerzální „dobré“ číslo — normální HRV se u každého výrazně liší (zhruba 20 až přes 100 ms) a mění se s věkem. Porovnávejte vždy jen s vlastním obvyklým rozsahem a sledujte spíše vícedenní trend než jednu noc. Nižší hodnota je běžná po pozdním jídle, horším spánku, cestování, alkoholu nebo těžkém tréninku a obvykle se sama vrátí zpět.</string>
+    <string name="info_form_what">Forma porovnává dva klouzavé průměry vaší tréninkové zátěže: Kondici (zhruba posledních 6 týdnů) minus Únavu (zhruba poslední týden).</string>
+    <string name="info_form_how">Záporné číslo není špatné — jen znamená, že tento týden byl náročnější než váš 6týdenní průměr, což je běžné při přidávání zátěže. Kladné číslo znamená lehčí období nebo odpočinek. Berte ho jako kontext k tomu, jak se skutečně cítíte, ne jako známku.</string>
+    <string name="info_readiness_what">Přehled 0–100 spojující noční HRV, skóre spánku, klidový tep a nedávnou tréninkovou zátěž, vždy porovnané s vaší nedávnou normou.</string>
+    <string name="info_readiness_how">Berte ho spíše jako orientační souhrn než pevné pravidlo. Zápěstní senzory mohou mít šum a jedno nižší ráno neznamená, že musíte vynechat pohyb — vždy věřte hlavně tomu, jak se cítíte.</string>
+    <string name="info_load_what">7denní klouzavý součet tréninkové zátěže z vašeho náramku, odhadovaný ze srdečního tepu a délky zaznamenaných cvičení.</string>
+    <string name="info_load_how">Náramek hodnotí součet vzhledem k vašim posledním týdnům. Vyšší hodnota neznamená automaticky lepší — vyrovnaná zátěž se dny regenerace bývá udržitelnější než velké výkyvy.</string>
+    <string name="info_vitality_what">7denní klouzavé body aktivity z náramku získané za pohyb nízké, střední a vysoké intenzity, s týdenním cílem 100.</string>
+    <string name="info_vitality_how">Body získáváte jak za cvičení, tak za běžný pohyb, takže se počítají i procházky nebo domácí práce. Je to klidný průvodce týdenním rytmem, ne něco, co musíte každý den naplnit na maximum.</string>
+    <string name="info_recovery_what">Odhad náramku, za kolik hodin se vaše tělo vrátí k normálu po posledních cvičeních.</string>
+    <string name="info_recovery_how">Jde jen o hrubý odhad podle srdečního tepu při cvičení. Nemusíte zůstat úplně v klidu, dokud neklesne na nulu — lehký pohyb, protažení nebo nenáročný trénink obvykle nevadí.</string>
+    <string name="info_vo2_what">Odhad aerobní kapacity (maximální spotřeby kyslíku) z náramku, aktualizovaný při venkovních bězích a svižné chůzi podle tepu a tempa.</string>
+    <string name="info_vo2_how">Odhady ze zápěstí mohou kolísat kvůli teplu, kopcům, únavě nebo nepřesnostem GPS. Sledujte změny spíše v horizontu měsíců než týdnů a pamatujte, že věkové tabulky jsou jen hrubé průměry.</string>
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">Noční HRV</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">Pro tuto noc chybí HRV</string>
+    <string name="sleep_no_beats_sub">Náramek nezaznamenal data o tepech. Zkontrolujte Sledování spánku.</string>
+    <string name="sleep_no_beats_action">Nastavení</string>
+    <string name="sleep_no_beats_close">Skrýt</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$dh %2$02dm</string>
+    <string name="trends_dur_m">%1$dm</string>
+    <string name="trends_span_hmin">%1$d h %2$d min</string>
+    <string name="trends_span_min">%1$d min</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">Spánek</string>
+    <string name="sleep_last_night">Minulá noc</string>
+    <string name="sleep_night_of">Noc %1$s → %2$s</string>
+    <string name="sleep_night_of_dated">Noc %1$s → %2$s · %3$s</string>
+    <string name="sleep_naps">Zdřímnutí a další spánek</string>
+    <string name="sleep_nap">Zdřímnutí</string>
+    <string name="sleep_extra">Další spánek</string>
+    <string name="sleep_nap_on">Zdřímnutí · %1$s</string>
+    <string name="sleep_nap_hr">Prům. %1$d tepů/min</string>
+    <string name="sleep_total_with_naps">Celkem se zdřímnutím: %1$s</string>
+    <string name="sleep_avg_per_night">Průměr za noc</string>
+    <string name="sleep_avg_score">Prům. skóre</string>
+    <string name="sleep_each_night">Každá noc</string>
+    <string name="sleep_goal_label">Cíl %1$d h</string>
+    <string name="sleep_per_night">Spánek za noc</string>
+    <string name="sleep_stage_avgs">Průměrné fáze</string>
+    <string name="sleep_avg_bedtime">Prům. usnutí</string>
+    <string name="sleep_avg_wake">Prům. probuzení</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="one">%1$d zdřímnutí · %2$s</item>
+        <item quantity="few">%1$d zdřímnutí · %2$s</item>
+        <item quantity="many">%1$d zdřímnutí · %2$s</item>
+        <item quantity="other">%1$d zdřímnutí · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">Noc po noci</string>
+    <string name="sleep_row_score">Skóre %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="one">+%d zdřímnutí</item>
+        <item quantity="few">+%d zdřímnutí</item>
+        <item quantity="many">+%d zdřímnutí</item>
+        <item quantity="other">+%d zdřímnutí</item>
+    </plurals>
+    <string name="sleep_no_data_week">Tento týden nebyl zaznamenán žádný spánek</string>
+    <string name="sleep_no_data_month">Tento měsíc nebyl zaznamenán žádný spánek</string>
+    <string name="sleep_short_of_goal">O %1$s méně než váš cíl %2$d h</string>
+    <string name="sleep_over_goal">O %1$s více než váš cíl %2$d h</string>
+    <string name="sleep_met_goal">Přesně podle vašeho cíle %1$d h</string>
+    <string name="sleep_score">skóre</string>
+    <string name="sleep_score_desc">Skóre spánku %1$d</string>
+    <string name="sleep_asleep">Spánek</string>
+    <string name="sleep_in_bed">V posteli %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">Fáze během noci</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">Náramek pro tento spánek nezaznamenal fáze.</string>
+    <string name="sleep_deep">Hluboký</string>
+    <string name="sleep_light">Lehký</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">Bdění</string>
+    <string name="sleep_pct_night">%1$d%% noci</string>
+    <string name="sleep_avg_hr">Průměrný tep</string>
+    <string name="sleep_avg_spo2">Průměrné SpO₂</string>
+    <string name="sleep_bpm">%1$d tepů/min</string>
+</resources>

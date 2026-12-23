@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Upozornění a hovory</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Posílat oznámení na náramek</string>
+    <string name="alerts_access_ok">Přístup k oznámením povolen</string>
+    <string name="alerts_access_missing">Je potřeba přístup k oznámením · klepnutím povolíte</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d aplikace</item>
+        <item quantity="few">%1$d aplikace</item>
+        <item quantity="many">%1$d aplikace</item>
+        <item quantity="other">%1$d aplikací</item>
+    </plurals>
+    <string name="alerts_no_apps">Zatím žádné aplikace</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">Kdy vibrovat</string>
+    <string name="alerts_screen_off">Jen při vypnuté obrazovce</string>
+    <string name="alerts_screen_off_sub">Přeskočit, když telefon používáte</string>
+    <string name="alerts_clear_phone">Vymazat i v telefonu</string>
+    <string name="alerts_clear_phone_sub">Zavřením na náramku se vymaže i zde</string>
+    <string name="alerts_quiet">Tiché hodiny</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · prioritní aplikace projdou</string>
+    <string name="alerts_quiet_off_sub">Prioritní aplikace projdou i tak</string>
+    <string name="alerts_follow_dnd">Řídit se režimem Nerušit</string>
+    <string name="alerts_follow_dnd_sub">Prioritní aplikace projdou i tak</string>
+    <string name="alerts_light_up">Rozsvítit při oznámení</string>
+    <string name="alerts_light_up_sub">Displej náramku se při příchodu oznámení zapne</string>
+    <string name="alerts_from">Od</string>
+    <string name="alerts_until">Do</string>
+    <string name="alerts_app_rules">Pravidla aplikací</string>
+    <string name="alerts_calls">Hovory</string>
+    <string name="alerts_calls_on">Zobrazovat příchozí hovory</string>
+    <string name="alerts_calls_on_sub">Volající na náramku, s odmítnutím a ztlumením</string>
+    <string name="alerts_calls_no_log">Bez přístupu k historii hovorů zobrazí náramek místo volajícího „?“.</string>
+    <string name="alerts_calls_skip_in_use">Přeskočit hovory při používání telefonu</string>
+    <string name="alerts_calls_skip_in_use_sub">Stále upozorní, když je obrazovka vypnutá nebo zamčená</string>
+    <string name="alerts_answer">Přijímat hovory z náramku</string>
+    <string name="alerts_answer_sub">Použije připojená sluchátka</string>
+    <string name="alerts_quick_replies">Rychlé odpovědi SMS</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d odpověď</item>
+        <item quantity="few">%1$d odpovědi</item>
+        <item quantity="many">%1$d odpovědi</item>
+        <item quantity="other">%1$d odpovědí</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · „Přijmout hovor“ jako první</string>
+    <string name="alerts_replies_not_read">Načte se z náramku po připojení</string>
+    <string name="alerts_replies_unsupported">Tento náramek to nenabízí</string>
+    <string name="alerts_phone">Telefon</string>
+    <string name="alerts_find_phone">Najít můj telefon</string>
+    <string name="alerts_find_phone_sub">Zvoní i v tichém režimu</string>
+    <string name="alerts_find_phone_hint">Povolte oznámení, aby se při zvonění zobrazilo tlačítko „Našel jsem“.</string>
+    <string name="alerts_mute">Ztlumit telefon z náramku</string>
+    <string name="alerts_mute_dnd_ok">Přístup k režimu Nerušit povolen</string>
+    <string name="alerts_mute_dnd_missing">Bez přístupu k režimu Nerušit přepne ztlumení na vibrace</string>
+    <string name="alerts_mute_hint">Povolte přístup k režimu Nerušit, aby ztlumení opravdu vypnulo vyzvánění.</string>
+    <string name="alerts_calendar_contacts">Kalendář a kontakty</string>
+    <string name="alerts_calendar">Kalendář na náramku</string>
+    <string name="alerts_calendar_sub">Příští dva týdny včetně připomínek</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">%1$d událost v příštích dvou týdnech</item>
+        <item quantity="few">%1$d události v příštích dvou týdnech</item>
+        <item quantity="many">%1$d události v příštích dvou týdnech</item>
+        <item quantity="other">%1$d událostí v příštích dvou týdnech</item>
+    </plurals>
+    <string name="alerts_favourites">Oblíbené kontakty</string>
+    <string name="alerts_favourites_off">Vypnuto</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">Odeslán %1$d oblíbený kontakt</item>
+        <item quantity="few">Odeslány %1$d oblíbené kontakty</item>
+        <item quantity="many">Odesláno %1$d oblíbeného kontaktu</item>
+        <item quantity="other">Odesláno %1$d oblíbených kontaktů</item>
+    </plurals>
+    <string name="alerts_favourites_none">Žádné oblíbené kontakty s číslem</string>
+    <string name="alerts_allow">Povolit</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">Vybrat aplikace</string>
+    <string name="alerts_picker_chosen">Vybráno: %1$d</string>
+    <string name="alerts_picker_done">Hotovo</string>
+    <string name="alerts_picker_close">Zavřít</string>
+    <string name="alerts_picker_search">Hledat aplikace</string>
+    <string name="alerts_picker_selected">Vybrané</string>
+    <string name="alerts_picker_recent">Nedávno upozornily</string>
+    <string name="alerts_picker_all">Všechny aplikace</string>
+    <string name="alerts_picker_none">Žádná aplikace neodpovídá.</string>
+    <string name="alerts_picker_rules">Pravidla pro %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">Pravidla pro %1$s</string>
+    <string name="alerts_rules_in_short">Stručně</string>
+    <string name="alerts_rules_none">Žádná pravidla: vše z této aplikace se posílá na náramek</string>
+    <string name="alerts_rules_only">Poslat jen když obsahuje</string>
+    <string name="alerts_rules_never">Nikdy neposílat, když obsahuje</string>
+    <string name="alerts_rules_add_word">Přidejte slovo, oddělte čárkou</string>
+    <string name="alerts_rules_remove_word">Odebrat %1$s</string>
+    <string name="alerts_rules_priority">Prioritní</string>
+    <string name="alerts_rules_priority_sub">Projde i přes tiché hodiny, Nerušit a zapnutou obrazovku</string>
+    <string name="alerts_rules_title_only">Jen název</string>
+    <string name="alerts_rules_title_only_sub">Zobrazí odesílatele, ne text zprávy</string>
+    <string name="alerts_rules_cooldown">Vibrovat nejvýše jednou za</string>
+    <string name="alerts_rules_repeat">Znovu zavibrovat při nepřečtení</string>
+    <string name="alerts_rules_every">Každých</string>
+    <string name="alerts_rules_up_to">Nejvýše</string>
+    <string name="alerts_rules_minutes">%1$d min</string>
+    <string name="alerts_rules_seconds">%1$d s</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$dkrát</item>
+        <item quantity="few">%1$dkrát</item>
+        <item quantity="many">%1$dkrát</item>
+        <item quantity="other">%1$dkrát</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Méně</string>
+    <string name="alerts_rules_increase">Více</string>
+    <string name="alerts_rules_clear">Vymazat všechna pravidla</string>
+    <string name="alerts_rules_s_repeat">opakovat %1$d× každých %2$d min</string>
+    <string name="alerts_rules_s_only">jen při %1$d slovech</string>
+    <string name="alerts_rules_s_never">nikdy při %1$d slovech</string>
+    <string name="alerts_rules_s_cooldown">nejvýše každých %1$s</string>
+    <string name="alerts_rules_s_title_only">jen název</string>
+    <string name="alerts_rules_s_priority">prioritní</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Vyberte odpověď na náramku během hovoru: volající ji dostane jako SMS a hovor se ukončí.</string>
+    <string name="alerts_qr_reply_n">Odpověď %1$d</string>
+    <string name="alerts_qr_save">Uložit do náramku</string>
+    <string name="alerts_qr_answer_row">Přijme hovor místo odeslání SMS. Vypněte v možnosti Přijímat hovory z náramku.</string>
+    <string name="alerts_qr_sms_needed">Povolte odesílání SMS, aby náramek nabízel rychlé odpovědi.</string>
+    <string name="alerts_qr_connect_sub">Odpovědi jsou uložené v náramku</string>
+    <string name="alerts_qr_reading_sub">Obvykle trvá chvilku</string>
+    <string name="alerts_qr_unsupported_sub">Váš náramek nepodporuje rychlé odpovědi</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Posílat oblíbené kontakty</string>
+    <string name="alerts_fav_switch_sub">Až 10 se zobrazí mezi oblíbenými na náramku</string>
+    <string name="alerts_fav_open_contacts">Otevřít Kontakty</string>
+    <string name="alerts_fav_star_hint">Označte někoho hvězdičkou v aplikaci Kontakty a náramek se aktualizuje sám.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Otevřít nastavení</string>
+    <string name="alerts_perms_calls_title">Hovory na náramku</string>
+    <string name="alerts_perms_calls_body">Telefon je potřeba ke zjištění, kdo volá. Kontakty zobrazí jména, SMS posílají rychlé odpovědi. Android se zeptá na každé postupně.</string>
+    <string name="alerts_perms_replies_title">Odpovídejte ze zápěstí</string>
+    <string name="alerts_perms_replies_body">SMS odešle odpověď vybranou na náramku. Telefon dodá číslo volajícího, na které se odpoví.</string>
+    <string name="alerts_perm_app_info">Informace o aplikaci</string>
+    <string name="alerts_perm_na_eyebrow">Potřebné pro upozornění</string>
+    <string name="alerts_perm_na_title">Povolit přístup k oznámením</string>
+    <string name="alerts_perm_na_body">Umožní aplikaci číst oznámení z vybraných aplikací a přeposílat je na náramek.</string>
+    <string name="alerts_perm_na_why1">Posílají se jen aplikace, které vyberete</string>
+    <string name="alerts_perm_na_why2">Čte také pokyny z Google Maps</string>
+    <string name="alerts_perm_na_privacy">Obsah zpráv se nikdy nezapisuje do protokolů</string>
+    <string name="alerts_perm_na_restricted">Přepínač je zašedlý? Otevřete Informace o aplikaci, klepněte na ⋮ a zvolte Povolit omezená nastavení.</string>
+    <string name="alerts_perm_pn_eyebrow">Potřebné pro Najít telefon</string>
+    <string name="alerts_perm_pn_title">Povolit oznámení</string>
+    <string name="alerts_perm_pn_body">Zobrazí tlačítko Našel jsem, když náramek prozvoní telefon, a také stav připojení.</string>
+    <string name="alerts_perm_pn_why1">Zastavíte zvonění jedním klepnutím</string>
+    <string name="alerts_perm_pn_why2">Volitelný stav připojení</string>
+    <string name="alerts_perm_pn_privacy">Oznámení o připojení můžete skrýt</string>
+    <string name="alerts_perm_calls_eyebrow">Potřebné pro hovory</string>
+    <string name="alerts_perm_calls_privacy">Historie hovorů zůstává v telefonu</string>
+    <string name="alerts_perm_sms_eyebrow">Potřebné pro rychlé odpovědi</string>
+    <string name="alerts_perm_contacts_eyebrow">Pro oblíbené</string>
+    <string name="alerts_perm_contacts_title">Povolit kontakty</string>
+    <string name="alerts_perm_contacts_body">Kontakty s hvězdičkou a telefonním číslem se stanou oblíbenými na náramku.</string>
+    <string name="alerts_perm_contacts_why1">Až 10 oblíbených kontaktů</string>
+    <string name="alerts_perm_contacts_why2">Aktualizuje se po označení hvězdičkou</string>
+    <string name="alerts_perm_contacts_privacy">Posílají se pouze oblíbené kontakty</string>
+    <string name="alerts_perm_cal_eyebrow">Pro kalendář na náramku</string>
+    <string name="alerts_perm_cal_title">Povolit kalendář</string>
+    <string name="alerts_perm_cal_body">Události na příští dva týdny a jejich připomínky se pošlou na náramek.</string>
+    <string name="alerts_perm_cal_why1">Připomínky událostí na zápěstí</string>
+    <string name="alerts_perm_cal_why2">Aktualizuje se automaticky</string>
+    <string name="alerts_perm_cal_privacy">Nic se nikam neodesílá</string>
+    <string name="alerts_perm_dnd_eyebrow">Pro ztlumení z náramku</string>
+    <string name="alerts_perm_dnd_title">Povolit přístup k režimu Nerušit</string>
+    <string name="alerts_perm_dnd_body">Umožní ztlumení vyzvánění přímo z náramku. Bez něj ztlumení pouze přepne telefon na vibrace.</string>
+    <string name="alerts_perm_dnd_why1">Skutečné ticho, nejen vibrace</string>
+    <string name="alerts_perm_dnd_why2">Funguje s tichými hodinami</string>
+    <string name="alerts_perm_dnd_privacy">Vaše pravidla režimu Nerušit se nemění</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Pro změnu se připojte</string>
+    <string name="alerts_state_connect_sub">Toto nastavení je uloženo v náramku</string>
+    <string name="alerts_state_reading">Načítání z náramku…</string>
+    <string name="alerts_state_reading_sub">Obvykle trvá chvilku</string>
+    <string name="alerts_state_not_offered">Tento náramek to nenabízí</string>
+    <string name="alerts_state_no_answer">Náramek neodpověděl</string>
+    <string name="alerts_state_no_answer_sub">Zaneprázdněný nebo mimo dosah</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">Pravidla podle aplikací</string>
+    <string name="alerts_rules_row_default">%1$s · vše výchozí</string>
+    <string name="alerts_rules_row_custom">%1$s · %2$d vlastní</string>
+    <string name="alerts_rules_list_custom">Vlastní pravidla</string>
+    <string name="alerts_rules_list_default">Výchozí nastavení</string>
+    <string name="alerts_rules_list_empty">Nejprve vyberte aplikace, abyste pro ně mohli nastavit pravidla.</string>
+    <string name="alerts_rules_list_search">Hledat povolené aplikace</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Přijmout hovor</string>
+    <string name="alerts_calendar_no_title">(bez názvu)</string>
+    <string name="alerts_toast_replies_saved">Rychlé odpovědi uloženy do náramku.</string>
+</resources>

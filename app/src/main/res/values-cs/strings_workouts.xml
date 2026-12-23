@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">Synchronizace…</string>
+    <string name="workouts_synced_now">Synchronizováno právě teď</string>
+    <string name="workouts_synced_min">Synchronizováno před %1$d min</string>
+    <string name="workouts_synced_hours">Synchronizováno před %1$d h</string>
+    <string name="workouts_synced_on">Synchronizováno %1$s</string>
+    <string name="workouts_filter_all">Všechny typy</string>
+    <string name="workouts_filter_title">Typ cvičení</string>
+    <string name="workouts_cat_outdoor">Venkovní</string>
+    <string name="workouts_cat_indoor">Kardio uvnitř</string>
+    <string name="workouts_cat_strength">Silové</string>
+    <string name="workouts_cat_ball">Míčové sporty</string>
+    <string name="workouts_cat_water">Vodní</string>
+    <string name="workouts_cat_mind_body">Tanec a tělo i mysl</string>
+    <string name="workouts_cat_winter">Zimní</string>
+    <string name="workouts_cat_other">Ostatní</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">ŽIVĚ</string>
+    <string name="workouts_live_on_band">%1$s na náramku</string>
+    <string name="workouts_live_workout">Cvičení</string>
+    <string name="workouts_live_bpm">tepů/min</string>
+    <string name="workouts_live_locations">odeslaných poloh</string>
+    <string name="workouts_live_waiting">Čekání na signál GPS</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">čas</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mi</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">prům. tep</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mi</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">prům. %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mi</string>
+    <string name="workouts_value_spm">%1$d kr./min</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
+    <string name="workouts_value_bpm">%1$d tepů/min</string>
+
+    <!-- When -->
+    <string name="workouts_today">Dnes</string>
+    <string name="workouts_yesterday">Včera</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">max. %1$d</string>
+    <string name="workouts_route_phone">Trasu zaznamenal tento telefon</string>
+    <string name="workouts_route_band">Trasu zaznamenal náramek</string>
+    <string name="workouts_details">Všechny podrobnosti</string>
+    <string name="workouts_expand">Zobrazit toto cvičení</string>
+    <string name="workouts_collapse">Skrýt podrobnosti</string>
+    <string name="workouts_share_as">Sdílet jako %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">Čas</string>
+    <string name="workouts_calories">Kalorie</string>
+    <string name="workouts_avg_pace">Prům. tempo</string>
+    <string name="workouts_avg_hr">Průměrný tep</string>
+    <string name="workouts_gps_phone">GPS z tohoto telefonu</string>
+    <string name="workouts_gps_band">GPS z náramku</string>
+    <string name="workouts_hr_avg_max">prům. %1$d · max. %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">Podle %% max. tepové frekvence (%1$d tepů/min)</string>
+    <string name="workouts_zones_by_band">Podle výpočtu náramku</string>
+    <string name="workouts_zone_range">%1$d–%2$d tepů/min</string>
+    <string name="workouts_zone_range_above">%1$d+ tepů/min</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Lehká</string>
+    <string name="workouts_zone_intensive">Intenzivní</string>
+    <string name="workouts_zone_aerobic">Aerobní</string>
+    <string name="workouts_zone_anaerobic">Anaerobní</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Lehké tempo</string>
+    <string name="workouts_zone_marathon">Maratonské</string>
+    <string name="workouts_zone_threshold">Prahové</string>
+    <string name="workouts_zone_interval">Intervalové</string>
+    <string name="workouts_zone_1">Zóna 1</string>
+    <string name="workouts_zone_2">Zóna 2</string>
+    <string name="workouts_zone_3">Zóna 3</string>
+    <string name="workouts_zone_4">Zóna 4</string>
+    <string name="workouts_zone_5">Zóna 5</string>
+    <string name="workouts_zone_warm_up">Zahřátí</string>
+    <string name="workouts_zone_aerobic_basic">Aerobní (základní)</string>
+    <string name="workouts_zone_aerobic_advanced">Aerobní (pokročilá)</string>
+    <string name="workouts_zone_lactate">Laktátový práh</string>
+    <string name="workouts_splits">Mezičasy</string>
+    <string name="workouts_fastest_km">Nejrychlejší km %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Nejrychlejší míle %1$d · %2$s</string>
+    <string name="workouts_stride">Krok</string>
+    <string name="workouts_saved_hc">Uloženo do Health Connect</string>
+    <string name="workouts_not_found">Toto cvičení už není v telefonu uloženo.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">Pouze během probíhajícího cvičení</string>
+    <string name="workouts_notif_sub">GPS pro cvičení</string>
+    <string name="workouts_notif_open">Otevřít</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">Aerobní efekt</string>
+    <string name="workouts_anaerobic">Anaerobní efekt</string>
+    <string name="workouts_recovery">Regenerace</string>
+    <string name="workouts_vitality">Vitalita</string>
+    <string name="workouts_value_hours">%1$d h</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d bod</item>
+        <item quantity="few">+%1$d body</item>
+        <item quantity="many">+%1$d bodu</item>
+        <item quantity="other">+%1$d bodů</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d ml/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">Bez efektu</string>
+    <string name="workouts_te_minor">Mírný</string>
+    <string name="workouts_te_maintaining">Udržovací</string>
+    <string name="workouts_te_improving">Zlepšující</string>
+    <string name="workouts_te_highly_improving">Výrazně zlepšující</string>
+    <string name="workouts_te_overreaching">Přetížení</string>
+</resources>

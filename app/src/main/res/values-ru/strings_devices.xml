@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">Проверено</string>
+    <string name="device_tier_community">Проверено сообществом</string>
+    <string name="device_tier_unknown">Не проверялось</string>
+    <string name="device_note_community_title">Проверено сообществом</string>
+    <string name="device_note_community_body">Команда не тестировала это устройство, поэтому часть функций может не работать. Вы поможете, если создадите обращение на GitHub с логами из Настройки → Диагностика и разработка → Поделиться логами.</string>
+    <string name="device_note_unknown_title">Не проверялось на этом устройстве</string>
+    <string name="device_note_unknown_body">Вы всё равно можете настроить его, но часть функций может не работать. Вы поможете, если создадите обращение на GitHub с логами из Настройки → Диагностика и разработка → Поделиться логами.</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">Пока не поддерживается</string>
+    <string name="device_unsupported">Не поддерживается</string>
+    <string name="device_unsupported_ble_short">Подключается только по Bluetooth LE</string>
+    <string name="device_unsupported_wear_os_short">Часы на Wear OS работают на другой системе</string>
+    <string name="device_unsupported_local_pairing_short">Сопряжение без аккаунта Xiaomi</string>
+    <string name="setup_unsupported_device_title">Это устройство нельзя использовать</string>
+    <string name="setup_unsupported_ble_title">Только Bluetooth LE</string>
+    <string name="setup_unsupported_ble_body">Это устройство подключается только по Bluetooth LE. OpenMemeBand использует классический Bluetooth, поэтому оно пока не поддерживается.</string>
+    <string name="setup_unsupported_wear_os_title">Часы на Wear OS</string>
+    <string name="setup_unsupported_wear_os_body">Часы на Wear OS используют другой способ сопряжения и подключения, поэтому OpenMemeBand с ними не работает.</string>
+    <string name="setup_unsupported_local_pairing_title">Сопряжение без аккаунта Xiaomi</string>
+    <string name="setup_unsupported_local_pairing_body">Эти часы сопрягаются напрямую с телефоном по коду, без аккаунта Xiaomi. OpenMemeBand пока не поддерживает такой способ, поэтому использовать эти часы сейчас нельзя.</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">Браслет ответил с протоколом подключения версии %1$d. OpenMemeBand требуется версия 2 или новее, поэтому это устройство пока нельзя использовать.</string>
+    <string name="band_err_unsupported_no_version">Браслет не сообщил версию протокола подключения. OpenMemeBand требуется версия 2 или новее, поэтому это устройство пока нельзя использовать.</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">Приложения браслета недоступны на этом устройстве</string>
+    <string name="band_apps_unavailable_body">На этом устройстве установка приложений не работает или браслет сообщил, что не поддерживает их, поэтому они здесь не предлагаются.</string>
+</resources>

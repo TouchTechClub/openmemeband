@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">Предыдущий период</string>
+    <string name="trends_next_period">Следующий период</string>
+    <string name="trends_last_7_days">Последние 7 дней</string>
+    <string name="trends_last_30_days">Последние 30 дней</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="one">%1$d неделю назад</item>
+        <item quantity="few">%1$d недели назад</item>
+        <item quantity="many">%1$d недель назад</item>
+        <item quantity="other">%1$d недели назад</item>
+    </plurals>
+    <string name="trends_days_back">%1$d дн. назад</string>
+    <string name="trends_synced_lower">синхронизировано %1$s</string>
+    <string name="trends_synced">Синхронизировано %1$s</string>
+    <string name="trends_syncing_lower">синхронизация…</string>
+    <string name="trends_syncing">Синхронизация…</string>
+    <string name="trends_never_synced_lower">ещё не синхронизировано</string>
+    <string name="trends_never_synced">Ещё не синхронизировано</string>
+    <string name="trends_empty_title">За эти дни ничего не синхронизировано</string>
+    <string name="trends_empty_body">Шаги, сон, пульс, стресс и SpO₂ загружаются с браслета при синхронизации. Носите его, подключитесь — и дни появятся здесь.</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">Калории</string>
+    <string name="trends_goal_sleep">Сон</string>
+    <string name="trends_goal_workout">Тренировка</string>
+    <string name="trends_goal_steps">Шаги</string>
+    <string name="trends_goal_standing">Стоя</string>
+    <string name="trends_goal_distance">Расстояние</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">калории</string>
+    <string name="trends_goal_in_sleep">сон</string>
+    <string name="trends_goal_in_workout">тренировки</string>
+    <string name="trends_goal_in_steps">шаги</string>
+    <string name="trends_goal_in_standing">часы стоя</string>
+    <string name="trends_goal_in_distance">расстояние</string>
+    <string name="trends_join_two">%1$s и %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s и %3$s</string>
+    <string name="trends_on_track">%1$s — в норме.</string>
+    <string name="trends_all_on_track">Все цели идут по плану.</string>
+    <string name="trends_short_nights">%1$s ниже цели большинство ночей.</string>
+    <string name="trends_short_days">%1$s ниже цели большинство дней.</string>
+    <string name="trends_mixed_week">Неровная неделя по целям.</string>
+    <string name="trends_mixed_month">Неровный месяц по целям.</string>
+    <string name="trends_no_goal_data">Цели заполнятся по мере синхронизации браслета.</string>
+    <string name="trends_goal_row_desc">%1$s: выполнено в %2$d из %3$d дн.</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: ещё не измерено</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">Сон · в среднем за ночь</string>
+    <string name="trends_deep_chip">Глубокий %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="one">%1$d ночь</item>
+        <item quantity="few">%1$d ночи</item>
+        <item quantity="many">%1$d ночей</item>
+        <item quantity="other">%1$d ночи</item>
+    </plurals>
+    <string name="trends_score_chip">Ср. оценка %1$d</string>
+    <string name="trends_goal_hours">%1$d ч</string>
+    <string name="trends_steps">Шаги</string>
+    <string name="trends_steps_meta">Всего %1$s · %2$s</string>
+    <string name="trends_steps_total">Всего %1$s</string>
+    <string name="trends_km">%1$s км</string>
+    <string name="trends_mi">%1$s миль</string>
+    <string name="trends_goal_met_days">Цель выполнена %1$d/%2$d дн.</string>
+    <string name="trends_resting_hr">Пульс в покое</string>
+    <string name="trends_bpm">уд/мин</string>
+    <string name="trends_lowest_on">Минимум %1$d (%2$s)</string>
+    <string name="trends_below_last_week">На %1$d ниже прошлой недели</string>
+    <string name="trends_above_last_week">На %1$d выше прошлой недели</string>
+    <string name="trends_same_last_week">Как на прошлой неделе</string>
+    <string name="trends_below_last_month">На %1$d ниже предыдущих 30 дней</string>
+    <string name="trends_above_last_month">На %1$d выше предыдущих 30 дней</string>
+    <string name="trends_same_last_month">Как за предыдущие 30 дней</string>
+    <string name="trends_stress">Стресс</string>
+    <string name="trends_highest_on">Максимум: %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">Стабильно всю неделю</string>
+    <string name="trends_steady_month">Стабильно весь месяц</string>
+    <string name="trends_spo2_range">От %1$d%% до %2$d%%</string>
+    <string name="trends_no_data">Данных пока нет</string>
+
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">Тренировки</string>
+    <string name="trends_today">Сегодня</string>
+    <string name="trends_today_lower">сегодня</string>
+    <string name="trends_load_title">Тренировочная нагрузка · 7 дней</string>
+    <string name="trends_load_info_title">Тренировочная нагрузка</string>
+    <string name="trends_load_low">Низкая</string>
+    <string name="trends_load_optimal">Оптимальная</string>
+    <string name="trends_load_high">Высокая</string>
+    <string name="trends_load_very_high">Очень высокая</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s: нагрузка %2$d</string>
+    <string name="trends_vitality_title">Жизненный тонус · за 7 дней</string>
+    <string name="trends_vitality_info_title">Жизненный тонус</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="one">%1$s: +%2$d балл</item>
+        <item quantity="few">%1$s: +%2$d балла</item>
+        <item quantity="many">%1$s: +%2$d баллов</item>
+        <item quantity="other">%1$s: +%2$d балла</item>
+    </plurals>
+    <string name="trends_vitality_split">Низкая %1$d · средняя %2$d · высокая %3$d</string>
+    <string name="trends_recovery">Восстановление</string>
+    <string name="trends_hours">%1$d ч</string>
+    <string name="trends_as_of">На %1$s</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">На %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">мл/кг/мин</string>
+    <string name="trends_vo2_poor">Низкий</string>
+    <string name="trends_vo2_fair">Удовлетворительный</string>
+    <string name="trends_vo2_good">Хороший</string>
+    <string name="trends_vo2_excellent">Отличный</string>
+    <string name="trends_vo2_superior">Превосходный</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">%1$s для вашего возраста</string>
+    <string name="trends_vo2_measured">Измерено %1$s</string>
+    <string name="trends_form_title">Форма</string>
+    <string name="trends_form_fitness">Физподготовка %1$d</string>
+    <string name="trends_form_fatigue">Усталость %1$d</string>
+    <string name="trends_form_very_fresh">Очень свежая</string>
+    <string name="trends_form_fresh">Свежая</string>
+    <string name="trends_form_neutral">Стабильно</string>
+    <string name="trends_form_building">Повышенная нагрузка</string>
+    <string name="trends_form_overreaching">Тяжёлый период</string>
+    <string name="trends_form_very_fresh_about">Недавняя нагрузка заметно ниже среднего за 6 недель.</string>
+    <string name="trends_form_fresh_about">Недавняя нагрузка легче среднего за 6 недель.</string>
+    <string name="trends_form_neutral_about">Недавняя нагрузка соответствует среднему за 6 недель.</string>
+    <string name="trends_form_building_about">Недавняя нагрузка выше среднего за 6 недель.</string>
+    <string name="trends_form_overreaching_about">Недавняя нагрузка намного выше среднего за 6 недель — это нормально в ударную неделю, но при усталости стоит добавить отдыха.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="one">%1$d день истории · стабилизируется после %2$d</item>
+        <item quantity="few">%1$d дня истории · стабилизируется после %2$d</item>
+        <item quantity="many">%1$d дней истории · стабилизируется после %2$d</item>
+        <item quantity="other">%1$d дня истории · стабилизируется после %2$d</item>
+    </plurals>
+    <string name="trends_form_note">Разница между средней нагрузкой за 6 недель и за 1 неделю</string>
+    <string name="trends_readiness_week">Среднее за 7 дней: %1$d</string>
+    <string name="trends_readiness_note">Сводка по HRV, сну, пульсу в покое и недавней нагрузке относительно вашей нормы</string>
+    <string name="trends_hrv_title">Ночная HRV</string>
+    <string name="trends_hrv_unit">мс</string>
+    <string name="trends_hrv_within">Обычно</string>
+    <string name="trends_hrv_below">Ниже обычного</string>
+    <string name="trends_hrv_above">Выше обычного</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">Ночь: %1$s</string>
+    <string name="trends_hrv_week">Среднее за 7 дней: %1$d мс</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">Ваш обычный диапазон %1$d–%2$d мс</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="one">Пока %1$d ночь · обычный диапазон появится после %2$d</item>
+        <item quantity="few">Пока %1$d ночи · обычный диапазон появится после %2$d</item>
+        <item quantity="many">Пока %1$d ночей · обычный диапазон появится после %2$d</item>
+        <item quantity="other">Пока %1$d ночи · обычный диапазон появится после %2$d</item>
+    </plurals>
+    <string name="trends_hrv_note">Личный тренд по пульсу на запястье во время сна</string>
+
+    <!-- Metric info dialogs -->
+    <string name="info_about">О показателе «%1$s»</string>
+    <string name="info_heading_what">Что это</string>
+    <string name="info_heading_how">Как читать</string>
+    <string name="info_hrv_what">Ночная HRV (RMSSD, в миллисекундах) измеряет небольшие естественные колебания интервалов между ударами сердца во сне по данным датчика пульса браслета.</string>
+    <string name="info_hrv_how">Универсальной «хорошей» цифры нет — нормальная HRV сильно различается у людей (примерно от 20 до 100+ мс) и меняется с возрастом. Сравнивайте её только со своим обычным диапазоном и смотрите на тренд за несколько дней, а не на одну ночь. Снижение часто бывает после позднего ужина, плохого сна, перелёта, алкоголя или тяжёлой тренировки и обычно быстро восстанавливается.</string>
+    <string name="info_form_what">Форма сравнивает два скользящих средних вашей нагрузки: Физподготовка (примерно за 6 недель) минус Усталость (примерно за последнюю неделю).</string>
+    <string name="info_form_how">Отрицательное значение — не плохо: оно просто значит, что эта неделя была интенсивнее вашего среднего за 6 недель, что естественно при увеличении нагрузок. Положительное указывает на более лёгкий период или отдых. Используйте это как контекст к собственному самочувствию, а не как оценку.</string>
+    <string name="info_readiness_what">Оценка от 0 до 100, объединяющая ночную HRV, оценку сна, пульс в покое и недавнюю нагрузку относительно вашей недавней нормы.</string>
+    <string name="info_readiness_how">Воспринимайте её как ориентир, а не строгое правило. Датчики на запястье бывают неточными, и одно утро с более низкой оценкой не означает, что нужно отменять активность — всегда доверяйте своему самочувствию.</string>
+    <string name="info_load_what">Скользящая сумма тренировочной нагрузки браслета за 7 дней, рассчитанная по пульсу и длительности записанных тренировок.</string>
+    <string name="info_load_how">Браслет оценивает сумму относительно ваших последних недель. Больше — не всегда лучше: ровная нагрузка с днями восстановления обычно устойчивее резких скачков.</string>
+    <string name="info_vitality_what">Скользящая сумма баллов активности браслета за 7 дней за низкую, среднюю и высокую интенсивность движения с недельной целью 100.</string>
+    <string name="info_vitality_how">Баллы начисляются как за тренировки, так и за повседневную активность — обычные прогулки и дела тоже считаются. Это мягкий ориентир недельного ритма, а не цель на каждый день.</string>
+    <string name="info_recovery_what">Оценка браслета, через сколько часов организм вернётся к исходному уровню после недавних тренировок.</string>
+    <string name="info_recovery_how">Это лишь примерный расчёт по пульсу на тренировках. Не обязательно сидеть без движения до нуля — лёгкая активность, растяжка или спокойные занятия обычно вполне подходят.</string>
+    <string name="info_vo2_what">Оценка аэробной выносливости (максимального потребления кислорода) браслетом, обновляемая по уличным пробежкам и быстрой ходьбе с пульсом и темпом.</string>
+    <string name="info_vo2_how">Оценки с запястья могут колебаться из-за жары, рельефа, усталости или погрешности GPS. Смотрите на динамику за месяцы, а не по неделям, и помните, что возрастные нормы — это лишь усреднённые ориентиры.</string>
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d мс</string>
+    <string name="sleep_hrv">Ночная HRV</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">Нет HRV за эту ночь</string>
+    <string name="sleep_no_beats_sub">Браслет не записал интервалы ударов. Проверьте мониторинг сна.</string>
+    <string name="sleep_no_beats_action">Настройки</string>
+    <string name="sleep_no_beats_close">Скрыть</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$dч %2$02dм</string>
+    <string name="trends_dur_m">%1$dм</string>
+    <string name="trends_span_hmin">%1$d ч %2$d мин</string>
+    <string name="trends_span_min">%1$d мин</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">Сон</string>
+    <string name="sleep_last_night">Прошлая ночь</string>
+    <string name="sleep_night_of">Ночь %1$s → %2$s</string>
+    <string name="sleep_night_of_dated">Ночь %1$s → %2$s · %3$s</string>
+    <string name="sleep_naps">Дневной и другой сон</string>
+    <string name="sleep_nap">Дневной сон</string>
+    <string name="sleep_extra">Дополнительный сон</string>
+    <string name="sleep_nap_on">Дневной сон · %1$s</string>
+    <string name="sleep_nap_hr">Ср. %1$d уд/мин</string>
+    <string name="sleep_total_with_naps">Всего с дневным сном: %1$s</string>
+    <string name="sleep_avg_per_night">В среднем за ночь</string>
+    <string name="sleep_avg_score">Ср. оценка</string>
+    <string name="sleep_each_night">Каждая ночь</string>
+    <string name="sleep_goal_label">Цель %1$d ч</string>
+    <string name="sleep_per_night">Сон по ночам</string>
+    <string name="sleep_stage_avgs">Средние фазы</string>
+    <string name="sleep_avg_bedtime">Ср. отбой</string>
+    <string name="sleep_avg_wake">Ср. подъём</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="one">Дневной сон: %1$d · %2$s</item>
+        <item quantity="few">Дневной сон: %1$d · %2$s</item>
+        <item quantity="many">Дневной сон: %1$d · %2$s</item>
+        <item quantity="other">Дневной сон: %1$d · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">По ночам</string>
+    <string name="sleep_row_score">Оценка %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="one">+%d дневн. сон</item>
+        <item quantity="few">+%d дневн. сон</item>
+        <item quantity="many">+%d дневн. сон</item>
+        <item quantity="other">+%d дневн. сон</item>
+    </plurals>
+    <string name="sleep_no_data_week">На этой неделе сон не записан</string>
+    <string name="sleep_no_data_month">В этом месяце сон не записан</string>
+    <string name="sleep_short_of_goal">Не хватило %1$s до цели %2$d ч</string>
+    <string name="sleep_over_goal">На %1$s больше цели %2$d ч</string>
+    <string name="sleep_met_goal">Точно по цели %1$d ч</string>
+    <string name="sleep_score">оценка</string>
+    <string name="sleep_score_desc">Оценка сна %1$d</string>
+    <string name="sleep_asleep">Во сне</string>
+    <string name="sleep_in_bed">В постели %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">Фазы за ночь</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">Браслет не записал фазы для этого сна.</string>
+    <string name="sleep_deep">Глубокий</string>
+    <string name="sleep_light">Лёгкий</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">Бодрствование</string>
+    <string name="sleep_pct_night">%1$d%% ночи</string>
+    <string name="sleep_avg_hr">Средний пульс</string>
+    <string name="sleep_avg_spo2">Средний SpO₂</string>
+    <string name="sleep_bpm">%1$d уд/мин</string>
+</resources>

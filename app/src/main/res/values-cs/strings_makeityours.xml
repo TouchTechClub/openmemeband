@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Přizpůsobte si aplikaci</string>
+    <string name="miy_optional">Volitelné</string>
+    <string name="miy_dismiss">Zavřít</string>
+    <string name="miy_sub">Zapněte, co potřebujete, hned nebo později v Nastavení.</string>
+    <string name="miy_hc_sub">Export kroků, spánku, tepu a cvičení</string>
+    <string name="miy_hc_done">Exportuje se · povoleno %1$d z %2$d typů</string>
+    <string name="miy_alerts_title">Upozornění na hovory a zprávy</string>
+    <string name="miy_alerts_sub">Zrcadlit oznámení a příchozí hovory na náramku</string>
+    <string name="miy_alerts_some">Povoleno %1$d z %2$d oprávnění</string>
+    <string name="miy_companion_done">Aktivní · znovu se připojí v dosahu</string>
+    <string name="miy_profile_title">Profil a cíle</string>
+    <string name="miy_profile_sub">Výška, hmotnost a denní cíle na náramku</string>
+    <string name="miy_done">Hotovo</string>
+</resources>

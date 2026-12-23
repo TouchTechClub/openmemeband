@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">Zavřít</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">Váš náramek, ve vašem telefonu.</string>
+    <string name="setup_start_body">Žádný účet, žádný cloud. Zdravotní data, upozornění a klíče nikdy neopustí toto zařízení.</string>
+    <string name="setup_start_pairing">Využívá vaše stávající párování z Mi Fitness — náramek nikdy neodpárujeme.</string>
+    <string name="setup_start_find">Najít spárovaný náramek</string>
+    <string name="setup_start_find_caption">Požádá Android o oprávnění Zařízení v okolí.</string>
+    <string name="setup_start_restore">Obnovit zálohu</string>
+    <string name="setup_start_restoring">Čtení zálohy…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">Který náramek je váš?</string>
+    <string name="setup_band_sub">Spárováno s tímto telefonem</string>
+    <string name="setup_band_refresh">Obnovit spárovaná zařízení</string>
+    <string name="setup_band_others">Další Bluetooth zařízení (%1$d)</string>
+    <string name="setup_band_others_show">Zobrazit další Bluetooth zařízení</string>
+    <string name="setup_band_others_hide">Skrýt další Bluetooth zařízení</string>
+    <string name="setup_band_current">Používá se</string>
+    <string name="setup_band_switch_title">Přepnout na %1$s?</string>
+    <string name="setup_band_switch_body">Uložený klíč pro %1$s bude odstraněn.</string>
+    <string name="setup_band_switch_confirm">Přepnout</string>
+    <string name="setup_band_not_listed">&lt;b>Není v seznamu?&lt;/b> Nejprve náramek spárujte v Mi Fitness a pak klepněte na obnovení výše.</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">Přenesení klíče</string>
+    <string name="setup_key_body">Klíč má pouze Mi Fitness. Najdeme ho v souboru s protokoly v tomto telefonu.</string>
+    <string name="setup_key_step1">V aplikaci Mi Fitness přejděte na &lt;b>Profil → O aplikaci&lt;/b>.</string>
+    <string name="setup_key_step2">Klepněte desetkrát na &lt;b>logo Mi Fitness&lt;/b>, čímž zobrazíte možnost &lt;b>Sdílet protokoly&lt;/b>.</string>
+    <string name="setup_key_step3">Klepněte na &lt;b>Sdílet protokoly&lt;/b> a uložte soubor ZIP do telefonu.</string>
+    <string name="setup_key_step4">&lt;b>Zavřete Mi Fitness.&lt;/b> Připojit se může vždy jen jedna aplikace.</string>
+    <string name="setup_key_pick">Vybrat protokol z Mi Fitness (.zip)</string>
+    <string name="setup_key_paste_instead">Raději vložit klíč ručně</string>
+    <string name="setup_key_saved">&lt;b>Klíč uložen.&lt;/b> Končí na %1$s. Připojte se s ním, nebo přeneste nový.</string>
+    <string name="setup_key_connect_saved">Připojit pomocí uloženého klíče</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">Vložit ověřovací klíč</string>
+    <string name="setup_paste_body">32 hexadecimálních znaků (0–9, a–f) pro %1$s.</string>
+    <string name="setup_paste_valid">Vypadá správně · 32 znaků</string>
+    <string name="setup_paste_clipboard">Vložit ze schránky</string>
+    <string name="setup_paste_close_app">Před připojením zavřete Mi Fitness.</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">Připojování</string>
+    <string name="setup_connecting_title">Připojování…</string>
+    <string name="setup_connecting_note">Ověřování klíče s náramkem. Nechte Mi Fitness zavřenou a držte náramek poblíž.</string>
+    <string name="setup_connected_title">Vše je připraveno</string>
+    <string name="setup_connected_battery">Baterie %1$d%%</string>
+    <string name="setup_connected_key">Klíč končící na %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>Zařízení otestované komunitou.&lt;/b> Pomozte rozšířit podporu založením hlášení na GitHubu s protokoly z Nastavení → Diagnostika a vývojář → Sdílet protokoly.</string>
+    <string name="setup_connected_note_unknown">&lt;b>Netestované zařízení.&lt;/b> Pomozte rozšířit podporu založením hlášení na GitHubu s protokoly z Nastavení → Diagnostika a vývojář → Sdílet protokoly.</string>
+    <string name="setup_connected_caption">Od této chvíle se bude připojovat automaticky.</string>
+    <string name="setup_idle_pill">Nepřipojeno</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">Upravit ověřovací klíč</string>
+    <string name="setup_pick_band">Vybrat jiný náramek</string>
+    <string name="setup_cant_reach_pill">Náramek není dostupný</string>
+    <string name="setup_cant_reach_title">Náramek neodpověděl</string>
+    <string name="setup_cant_reach_body">Bluetooth spojení obvykle stále drží jiná aplikace.</string>
+    <string name="setup_cant_reach_fix1_title">Úplně zavřete Mi Fitness</string>
+    <string name="setup_cant_reach_fix1_body">Vynuťte její ukončení nebo ji odinstalujte. S náramkem může komunikovat vždy jen jedna aplikace.</string>
+    <string name="setup_cant_reach_fix2_title">Mějte náramek blízko a probuzený</string>
+    <string name="setup_cant_reach_fix2_body">Klepněte na displej náramku, nechte zapnutý Bluetooth a zkuste to znovu níže.</string>
+    <string name="setup_wrong_key_pill">Klíč nesouhlasí</string>
+    <string name="setup_wrong_key_title">Náramek odmítl klíč</string>
+    <string name="setup_wrong_key_body">Klíč v tom souboru patří jinému náramku, nebo je zastaralý.</string>
+    <string name="setup_wrong_key_fix1_title">Exportujte čerstvé protokoly</string>
+    <string name="setup_wrong_key_fix1_body">Znovu sdílejte protokoly z Mi Fitness a vyberte nový ZIP.</string>
+    <string name="setup_wrong_key_fix2_title">Zkontrolujte náramek</string>
+    <string name="setup_wrong_key_fix2_body">Ověřte, že jste vybrali náramek, ze kterého tento klíč pochází.</string>
+    <string name="setup_wrong_key_pick">Vybrat jiný ZIP</string>
+    <string name="setup_wrong_key_paste">Vložit klíč</string>
+    <string name="setup_not_bound_title">Náramek není spárován</string>
+    <string name="setup_not_bound_fix1_body">Náramek byl resetován nebo odpárován, takže starý klíč už nebude fungovat. Nové párování mu vytvoří nový.</string>
+    <string name="setup_bt_off_title">Zapněte Bluetooth</string>
+    <string name="setup_bt_off_body">Kontrola bude pokračovat sama, jakmile Bluetooth zapnete. Váš klíč je uložený.</string>
+    <string name="setup_bt_off_fix1_title">Zapněte Bluetooth</string>
+    <string name="setup_bt_off_fix1_body">Použijte tlačítko níže nebo rychlé nastavení telefonu.</string>
+    <string name="setup_bt_off_fix2_title">Mějte náramek poblíž</string>
+    <string name="setup_bt_off_fix2_body">Zůstaňte blízko náramku, dokud se nepřipojí.</string>
+    <string name="setup_nearby_fix_title">Povolte Zařízení v okolí</string>
+    <string name="setup_nearby_fix_body">Android se ptá jen jednou. Pokud jste dříve zvolili Ne, povolte oprávnění v nastavení aplikace.</string>
+    <string name="setup_unsupported_pill">Zatím nepodporováno</string>
+    <string name="setup_unsupported_version">Odpověděl protokolem verze %1$d</string>
+    <string name="setup_unsupported_no_version">Verze protokolu nebyla uvedena</string>
+    <string name="setup_unsupported_older">Starší protokol připojení</string>
+    <string name="setup_unsupported_known">Otestováno na %1$s; komunitou otestováno na %2$s.</string>
+</resources>
