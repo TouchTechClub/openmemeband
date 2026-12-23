@@ -10,7 +10,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.batteryHistory
 import club.touchtech.openmemeband.communityStore
+import club.touchtech.openmemeband.data.BatteryCharges
 import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -46,13 +48,17 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -142,6 +148,12 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
 
     /** The last model, firmware and battery seen, kept across restarts (app-wide store). */
     val lastSeen: StateFlow<LastSeen> = application.lastSeen.value
+
+    /** The battery readings and the last charge they show; null until they have been read from storage. */
+    val batteryLife: StateFlow<BatteryLife?> = combine(application.batteryHistory.samples, manager.link, lastSeen) { samples, link, seen ->
+        val chargingNow = (link as? LinkState.Connected)?.battery?.charging == true
+        samples?.let { BatteryLife(it, BatteryCharges.last(it, seen.lastChargeAt, chargingNow, System.currentTimeMillis() / 1000), chargingNow) }
+    }.distinctUntilChanged().flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _attempts = MutableStateFlow(Attempts())
     val attempts: StateFlow<Attempts> = _attempts.asStateFlow()

@@ -8,7 +8,7 @@ This guide covers what a pull request needs before it can be merged. Most of it 
 
 Open an issue with the **Bug report** form. Fill in:
 
-- Band model and firmware version (shown on the Band tab), phone model and Android version, and the OpenMemeBand version.
+- Band model and firmware version (shown in Settings → Band & connection), phone model and Android version, and the OpenMemeBand version.
 - **Steps to reproduce**, numbered, starting from a state anyone can reach ("App connected, Band tab open"). Say how often it happens: every time, sometimes, once.
 - What you expected and what happened instead.
 - Logs: Settings → Diagnostics & developer → Share logs. They hold message counts and codes only, but look through them before you post. Never post your band's auth key.

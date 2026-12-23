@@ -37,6 +37,7 @@ object AppBackup {
         "files/datastore/features.preferences_pb",
         "files/qr_codes.json",
         "files/cycle.json",
+        "files/battery.csv",
         "files/face-previews/",
         "shared_prefs/activity_sync.xml",
         "shared_prefs/band_card.xml",

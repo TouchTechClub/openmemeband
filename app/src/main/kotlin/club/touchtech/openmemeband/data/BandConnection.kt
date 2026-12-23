@@ -19,6 +19,7 @@ import club.touchtech.openmemeband.protocol.session.Failure
 import club.touchtech.openmemeband.protocol.session.Stage
 import club.touchtech.openmemeband.protocol.wire.ProtoDump
 import java.io.IOException
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -85,6 +86,9 @@ data class CapabilityReport(val address: String, val words: BandCapabilities)
  * a reconnect to the same band is a different owner.
  */
 data class LinkOwner(val address: String, val login: Long)
+
+/** One battery reading, the band ([address]) it came from, and when ([at], seconds since 1970). */
+data class BatteryReading(val address: String, val at: Long, val status: BatteryStatus)
 
 /** A command the band sent, with the login ([owner]) it came in on. */
 data class FromBand(val owner: LinkOwner, val event: Incoming)
@@ -153,6 +157,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     /** Fires each time a login completes, after the clock sync, so features can push their state. */
     val ready: SharedFlow<Unit> = _ready.asSharedFlow()
+
+    private val _battery = MutableSharedFlow<BatteryReading>(replay = 1, extraBufferCapacity = 16)
+
+    /** Every battery reading, also when nothing changed since the last one (which [state] wouldn't show). */
+    val battery: SharedFlow<BatteryReading> = _battery.asSharedFlow()
 
     override val isReady: Boolean get() = session?.stage == Stage.READY
 
@@ -450,8 +459,21 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 updateConnected { it.copy(info = event.info) }
             }
             is BandEvent.Battery -> {
-                note("Battery: ${event.status.levelPercent}%${if (event.status.charging == true) ", charging" else ""}")
+                // BatteryHistory.fromLog reads the start of this line back; keep its shape.
+                note(
+                    "Battery: ${event.status.levelPercent}%${if (event.status.charging == true) ", charging" else ""}" +
+                        (event.status.lastChargeAt?.let { "; band's last charge ${Instant.ofEpochSecond(it)}" } ?: ""),
+                )
                 updateConnected { it.copy(battery = event.status) }
+                _battery.tryEmit(BatteryReading(owner.address, System.currentTimeMillis() / 1000, event.status))
+            }
+            is BandEvent.Charging -> {
+                note("Band: ${if (event.charging) "on" else "off"} the charger")
+                // Read the level right away, so the start and end of a charge are known to the minute.
+                if ((_state.value as? LinkState.Connected)?.battery?.charging != event.charging) {
+                    updateConnected { it.copy(battery = it.battery?.copy(charging = event.charging)) }
+                    refreshBattery()
+                }
             }
             is BandEvent.Unhandled -> {
                 val decoded = Incoming.parse(event.type, event.subtype, event.command)

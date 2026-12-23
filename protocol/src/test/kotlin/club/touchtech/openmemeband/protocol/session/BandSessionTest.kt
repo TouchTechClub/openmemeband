@@ -60,6 +60,35 @@ class BandSessionTest {
     }
 
     @Test
+    fun `reads when the band was last charged, unless it wasn't since pairing`() {
+        fun lastCharge(state: Int, at: Int): Long? {
+            val h = Harness(bandKey = key)
+            h.band.lastCharge = state to at
+            h.session.start()
+            h.pump()
+            h.session.requestBattery()
+            h.pump()
+            return h.events.filterIsInstance<BandEvent.Battery>().single().status.lastChargeAt
+        }
+        assertEquals(1_777_888_800L, lastCharge(state = 2, at = 1_777_888_800))
+        assertEquals(1_777_888_800L, lastCharge(state = 3, at = 1_777_888_800))
+        assertEquals(null, lastCharge(state = 1, at = 1_777_888_800))
+        assertEquals(null, lastCharge(state = 2, at = 0))
+    }
+
+    @Test
+    fun `passes on the band going on and off the charger`() {
+        val h = Harness(bandKey = key)
+        h.session.start()
+        h.pump()
+        listOf(1, 2, 3, null).forEach { h.band.sendState(charging = it) }
+        h.pump()
+        assertEquals(listOf(true, false, false), h.events.filterIsInstance<BandEvent.Charging>().map { it.charging })
+        // A state that says nothing about charging stays unhandled, for the inspector.
+        assertEquals(1, h.events.filterIsInstance<BandEvent.Unhandled>().count { it.type == 2 && it.subtype == 79 })
+    }
+
+    @Test
     fun `sets the clock with local time and the zone in quarter hours`() {
         val h = Harness(bandKey = key)
         h.session.start()
@@ -188,6 +217,12 @@ private class FakeBand(
     var dataSent = 0
     var acksReceived = 0
     var dropNextFromPhone = false
+    var lastCharge: Pair<Int, Int>? = null
+
+    /** The state the band sends on its own; without [charging] it only says how it's worn. */
+    fun sendState(charging: Int?) = reply(2, 79, encrypt = true) {
+        message(4, ProtoWriter().message(49, ProtoWriter().apply { if (charging != null) uint(1, charging) }.uint(2, 1)))
+    }
 
     fun takeOutput(): ByteArray? = out.removeFirstOrNull()
 
@@ -278,7 +313,9 @@ private class FakeBand(
                 )
             }
             2 to 1 -> reply(2, 1, encrypt = true) {
-                message(4, ProtoWriter().message(2, ProtoWriter().message(1, ProtoWriter().uint(1, 87).uint(2, 1))))
+                val battery = ProtoWriter().uint(1, 87).uint(2, 1)
+                lastCharge?.let { (state, at) -> battery.message(3, ProtoWriter().uint(1, state).uint(2, at)) }
+                message(4, ProtoWriter().message(2, ProtoWriter().message(1, battery)))
             }
             2 to 2 -> reply(2, 2, encrypt = true) {
                 message(
