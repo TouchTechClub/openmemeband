@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">備份</string>
+    <string name="backup_sub">將健康資料、經期資料、QR 碼與設定存成單一檔案。檔案未加密，請妥善保管。</string>
+    <string name="backup_saving">儲存中…</string>
+    <plurals name="backup_saved">
+        <item quantity="other">已儲存備份（%d 個檔案）</item>
+    </plurals>
+    <string name="backup_failed">無法儲存備份</string>
+
+    <string name="restore_title">還原</string>
+    <string name="restore_sub">以備份檔覆蓋本應用程式的資料</string>
+    <string name="restore_reading">正在讀取備份…</string>
+    <string name="restore_not_a_backup">這不是 OpenMemeBand 備份檔</string>
+    <string name="restore_too_new">這份備份來自較新的版本，請先更新應用程式再還原。</string>
+    <string name="restore_confirm_title">要還原這份備份嗎？</string>
+    <string name="restore_confirm_from">建立於 %1$s（版本 %2$s）。</string>
+    <string name="restore_confirm_body">這會覆蓋本應用程式中的健康資料、QR 碼、經期資料與設定，並重新啟動應用程式。備份不包含手環資訊，還原後需使用驗證金鑰重新設定手環。</string>
+    <string name="restore_confirm_button">還原並重新啟動</string>
+</resources>

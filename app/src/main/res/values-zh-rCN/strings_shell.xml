@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">返回</string>
+    <string name="tab_today">今日</string>
+    <string name="tab_trends">趋势</string>
+    <string name="tab_workouts">运动</string>
+    <string name="stored_on_band">存于手环</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">尚未设置手环</string>
+    <string name="bn_not_set_up_sub">选择你的手环并添加密钥</string>
+    <string name="bn_set_up">去设置</string>
+    <string name="bn_stopped">连接已停止</string>
+    <string name="bn_stopped_sub">重新连接后将同步数据</string>
+    <string name="bn_connecting">正在连接…</string>
+    <string name="bn_connecting_sub">正在建立蓝牙连接</string>
+    <string name="bn_logging_in">正在登录…</string>
+    <string name="bn_logging_in_sub">正在与手环校验认证密钥</string>
+    <string name="bn_retrying_in">%1$d 秒后重试</string>
+    <string name="bn_reconnecting">正在重连…</string>
+    <string name="bn_bluetooth_off">蓝牙已关闭</string>
+    <string name="bn_bluetooth_off_sub">开启蓝牙以连接手环</string>
+    <string name="bn_turn_on">开启</string>
+    <string name="bn_allow_nearby">允许“附近设备”</string>
+    <string name="bn_allow_nearby_sub">用于查找手环并与之通信</string>
+    <string name="bn_wrong_key">认证密钥错误</string>
+    <string name="bn_wrong_key_sub">手环拒绝了此密钥</string>
+    <string name="bn_fix_key">修改密钥</string>
+    <string name="bn_cant_reach">无法连接手环</string>
+    <string name="bn_cant_reach_sub">可能正被其他应用占用</string>
+    <string name="bn_not_bound">手环未绑定账号</string>
+    <string name="bn_failed">无法登录</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">可能正被其他应用占用</string>
+    <string name="why_timeout">手环停止响应</string>
+    <string name="why_wrong_key">手环拒绝了此密钥</string>
+    <string name="why_not_bound">请先在 Mi Fitness 中配对</string>
+    <string name="why_unsupported">协议较旧，暂不支持</string>
+    <string name="why_rejected">手环拒绝了登录</string>
+    <string name="why_protocol">手环返回了异常数据</string>
+    <string name="why_disconnected">连接已断开</string>
+    <string name="why_bluetooth_off">蓝牙已关闭</string>
+    <string name="why_no_permission">“附近设备”权限已关闭</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">暂不</string>
+    <string name="perm_nearby_eyebrow">连接所需</string>
+    <string name="perm_nearby_title">允许“附近设备”权限</string>
+    <string name="perm_nearby_body">应用使用蓝牙查找你的手环并在后台保持连接。</string>
+    <string name="perm_nearby_why1">同步步数、睡眠和心率</string>
+    <string name="perm_nearby_why2">向手环发送通知和设置</string>
+    <string name="perm_nearby_privacy">此权限不会用于获取你的位置</string>
+    <string name="snackbar_dismiss">关闭</string>
+</resources>

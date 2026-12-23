@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">설정</string>
+    <string name="settings_footer">OpenMemeBand %1$s · 오픈 소스</string>
+    <string name="settings_off">끔</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">테마</string>
+    <string name="settings_theme_light">라이트</string>
+    <string name="settings_theme_dark">다크</string>
+    <string name="settings_theme_system">시스템</string>
+
+    <!-- Units -->
+    <string name="settings_units">단위</string>
+    <string name="settings_units_metric">미터법</string>
+    <string name="settings_units_imperial">야드파운드</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">목표 및 프로필</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">일일 목표</string>
+    <string name="settings_goals_none">설정 안 됨</string>
+    <string name="settings_goal_calories">칼로리 %1$d</string>
+    <string name="settings_goal_sleep">수면 %1$d시간</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="other">운동 %1$d회</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s걸음</string>
+    <string name="settings_goal_standing">서 있기 %1$d시간</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
+    <string name="settings_profile">프로필</string>
+    <string name="settings_profile_summary">%1$s · %2$s · 휴대전화와 밴드에만 저장</string>
+    <string name="settings_profile_none">설정 안 됨 · 휴대전화와 밴드에만 저장</string>
+    <string name="settings_profile_you">내 정보</string>
+    <string name="settings_profile_where">휴대전화와 밴드에 저장</string>
+    <string name="settings_profile_height">키</string>
+    <string name="settings_profile_weight">체중</string>
+    <string name="settings_profile_sex">성별</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">밴드 목표</string>
+    <string name="settings_goal_alert_title">목표 달성</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">보려면 연결하세요</string>
+    <string name="settings_note_connecting">연결 중…</string>
+    <string name="settings_note_no_answer">밴드가 응답하지 않음</string>
+    <string name="settings_state_connect">변경하려면 연결하세요</string>
+    <string name="settings_state_connect_sub">이 설정은 밴드에서 읽어옵니다</string>
+    <string name="settings_state_connecting_sub">밴드가 응답하면 설정이 표시됩니다</string>
+    <string name="settings_state_no_answer">밴드가 응답하지 않음</string>
+    <string name="settings_state_no_answer_sub">밴드가 휴대전화에서의 변경을 허용하지 않을 수 있습니다</string>
+    <string name="settings_state_not_offered_sub">지원 기능은 밴드 자체 설정에서 확인할 수 있습니다</string>
+    <string name="settings_hr_every">%1$d분마다</string>
+    <string name="settings_hr_smart_summary">스마트 간격</string>
+    <string name="settings_hr_summary_alert">%1$s · %2$d bpm 초과 시 알림</string>
+    <string name="settings_hr_alerts">알림</string>
+    <string name="settings_sleep_advanced_short">고급</string>
+    <string name="settings_sleep_standard_short">표준</string>
+    <string name="settings_sleep_breathing_on">호흡 품질 켜짐</string>
+    <string name="settings_sleep_breathing_off">호흡 품질 꺼짐</string>
+    <string name="settings_spo2_summary_alert">%1$s · %2$d%% 미만 시 알림</string>
+    <string name="settings_spo2_when">측정 시점</string>
+    <string name="settings_stress_summary">하루 종일</string>
+    <string name="settings_stress_summary_relax">하루 종일 · 휴식 알림 켜짐</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">이 휴대전화에 Health Connect가 없음</string>
+    <string name="settings_hc_last">마지막 내보내기 %1$s</string>
+    <string name="settings_hc_never">아직 내보낸 기록 없음</string>
+    <string name="settings_hc_kinds">항목 선택</string>
+    <string name="settings_hc_kinds_sub">%2$d개 중 %1$d개 항목 허용됨</string>
+    <string name="settings_gps_off">끔</string>
+    <string name="settings_gps_always">위치 항상 허용됨</string>
+    <string name="settings_gps_in_use">앱 사용 중에만 허용 · 항상 허용하려면 탭</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">파일 %1$d개 · 수면 %2$d회 · 운동 %3$d회</string>
+    <string name="settings_csv_sub">일일 합계, 분 단위, 수면, 경로</string>
+    <string name="settings_import_sub">과거 기록을 한 번에 가져오기</string>
+    <string name="settings_import_running">가져오는 중…</string>
+    <string name="settings_import_lead">과거 기록을 한 번에 가져오기</string>
+    <string name="settings_import_privacy">내보내기 비밀번호는 이번 가져오기에만 사용되며 저장되거나 로그에 남지 않습니다.</string>
+    <string name="settings_data_files">파일</string>
+    <string name="settings_data_minutes">분 기록</string>
+    <string name="settings_data_sleeps">수면</string>
+    <string name="settings_data_workouts">운동</string>
+    <string name="settings_data_files_title">밴드 원본 파일</string>
+    <string name="settings_data_files_body">앱 업데이트 후 다시 읽거나 형식 분석을 돕기 위해 공유할 수 있습니다.</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">밴드 및 인증 키</string>
+    <string name="settings_band_key">%1$s · 키 …%2$s</string>
+    <string name="settings_band_no_key">%1$s · 키 없음</string>
+    <string name="settings_band_none">설정된 밴드 없음</string>
+    <string name="settings_companion_sub">밴드가 가까워지면 자동으로 다시 연결</string>
+    <string name="settings_hide_notification">연결 알림 숨기기</string>
+    <string name="settings_hide_notification_sub">연결은 계속 유지됩니다</string>
+    <string name="settings_share_logs_sub">메시지, 이름, 건강 수치는 포함되지 않음</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">처리되지 않은 메시지 확인</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="other">미처리 메시지 %1$d건</item>
+    </plurals>
+    <string name="settings_inspector_send">밴드에 요청</string>
+    <string name="settings_inspector_received">수신됨 (%1$d)</string>
+    <string name="settings_probe_display">디스플레이 진단</string>
+    <string name="settings_probe_display_sub">항상 켜진 화면, 손목 들어 켜기, 수면 모드 상태를 밴드에 하나씩 다시 요청해 응답 코드만 로그에 기록합니다. 밴드 설정은 변경되지 않습니다.</string>
+    <string name="settings_probe_display_run">진단 실행</string>
+    <string name="settings_probe_display_started">실행 중입니다. 약 40초 뒤에 로그를 공유하세요.</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">설정 열기</string>
+    <string name="settings_perm_location_eyebrow">운동 GPS에 필요</string>
+    <string name="settings_perm_location_title">위치 항상 허용</string>
+    <string name="settings_perm_location_body">화면이 꺼져 있을 때도 야외 운동 시 휴대전화의 GPS를 밴드와 공유합니다.</string>
+    <string name="settings_perm_location_why1">정확한 거리와 페이스 측정</string>
+    <string name="settings_perm_location_why2">이 휴대전화에 운동 경로 기록</string>
+    <string name="settings_perm_location_privacy">밴드 운동 중에만 사용됩니다</string>
+    <string name="settings_perm_hc_eyebrow">내보내기에 필요</string>
+    <string name="settings_perm_hc_title">Health Connect 허용</string>
+    <string name="settings_perm_hc_body">동기화할 때마다 걸음 수, 수면, 심박수, 운동을 Health Connect에 기록합니다.</string>
+    <string name="settings_perm_hc_why1">다른 앱에서도 내 데이터 활용</string>
+    <string name="settings_perm_hc_why2">쓰기 전용이며 다른 데이터는 읽지 않음</string>
+    <string name="settings_perm_hc_privacy">허용할 항목을 직접 선택합니다</string>
+    <string name="settings_perm_hc_allow">항목 선택</string>
+    <string name="settings_perm_companion_eyebrow">자동 재연결에 필요</string>
+    <string name="settings_perm_companion_title">밴드 근처에서 앱 깨우기</string>
+    <string name="settings_perm_companion_body">밴드가 가까워지면 Android가 앱을 실행해 자동으로 다시 연결합니다.</string>
+    <string name="settings_perm_companion_why1">휴대전화 재부팅 후 자동 재연결</string>
+    <string name="settings_perm_companion_why2">상시 스캔보다 배터리 소모 적음</string>
+    <string name="settings_perm_companion_privacy">Android의 컴패니언 기기 기능 사용</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">전화 및 메시지 알림</string>
+    <string name="settings_perms_title">먼저 몇 가지 권한이 필요합니다</string>
+    <string name="settings_perms_body">허용할 권한을 선택하세요. Android가 이 순서대로 각 권한 창을 표시합니다.</string>
+    <string name="settings_perms_privacy">전화와 메시지는 밴드로만 전달되며 외부로 나가지 않습니다</string>
+    <string name="settings_perms_progress">%2$d개 중 %1$d개 허용됨</string>
+    <string name="settings_perms_in_app">앱에서 요청됨</string>
+    <string name="settings_perms_in_system">시스템 설정에서 켜기</string>
+    <string name="settings_perms_needed">필요</string>
+    <string name="settings_perms_allowed">허용됨</string>
+    <string name="settings_perms_blocked">차단됨 (Android가 다시 묻지 않음)</string>
+    <string name="settings_perms_app_info">앱 정보</string>
+    <string name="settings_perms_open">열기</string>
+    <string name="settings_perms_allow_n">선택한 %1$d개 허용</string>
+    <string name="settings_perms_done">완료</string>
+    <string name="settings_perms_notifications">알림</string>
+    <string name="settings_perms_notifications_why">동기화 상태 및 내 휴대전화 찾기</string>
+    <string name="settings_perms_phone">전화</string>
+    <string name="settings_perms_phone_why">발신자 확인, 무음 또는 거절</string>
+    <string name="settings_perms_contacts">연락처</string>
+    <string name="settings_perms_contacts_why">번호 대신 이름 표시</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">전화를 받을 수 없을 때 밴드에서 문자 답장</string>
+    <string name="settings_perms_access">알림 접근</string>
+    <string name="settings_perms_access_why">채팅 및 앱 알림 밴드로 전달</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">%2$d단계 중 %1$d단계</string>
+    <string name="settings_setup_key_placeholder">키를 붙여넣거나 입력</string>
+    <string name="settings_setup_saved_key">저장된 키 끝 4자리: %1$s</string>
+    <string name="settings_setup_save">키 저장 및 연결</string>
+    <string name="settings_setup_footer">저장 후에는 마지막 4자리만 표시됩니다.</string>
+    <string name="settings_setup_saved">키가 저장되었습니다. 연결 중…</string>
+    <string name="settings_setup_skip">나중에 하기</string>
+    <string name="settings_setup_conn_connected">연결됨</string>
+    <string name="settings_setup_conn_nearby">근처 기기 권한 필요</string>
+    <string name="settings_setup_conn_nearby_sub">밴드와 통신하려면 블루투스 접근을 허용하세요</string>
+    <string name="settings_setup_conn_bt_off">블루투스 꺼짐</string>
+    <string name="settings_setup_conn_retry">다시 시도</string>
+    <string name="settings_setup_conn_idle">아직 연결 안 됨</string>
+    <string name="settings_setup_conn_idle_sub">키를 확인하려면 연결을 탭하세요</string>
+    <string name="settings_setup_hc_sub">걸음 수, 수면, 심박수, 운동 내보내기</string>
+    <string name="settings_setup_hc_done">내보내는 중 · %2$d개 중 %1$d개 항목 허용됨</string>
+    <string name="settings_setup_alerts_title">전화 및 메시지 알림</string>
+    <string name="settings_setup_alerts_sub">알림과 수신 전화를 밴드에 표시</string>
+    <string name="settings_setup_alerts_done">%2$d개 중 %1$d개 권한 허용됨</string>
+    <string name="settings_setup_companion_done">활성 · 근처에 있으면 자동 재연결</string>
+    <string name="settings_setup_profile_sub">키, 체중 및 밴드 일일 목표</string>
+    <string name="settings_setup_open_app">OpenMemeBand 열기</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">건강 및 추적</string>
+    <string name="settings_section_band_data">밴드 및 데이터</string>
+    <string name="settings_section_app">앱</string>
+    <string name="settings_band_health_title">밴드 건강 추적</string>
+    <string name="settings_band_health_sub">심박수, 수면, 혈중 산소, 스트레스 및 알림</string>
+    <string name="settings_hc_status_on">켜짐 · %1$s</string>
+    <string name="settings_hc_status_on_partial">켜짐 · %1$d/%2$d개 항목 · %3$s</string>
+    <string name="settings_hc_status_exporting">내보내는 중…</string>
+    <string name="settings_hc_status_off">꺼짐 · 쓰기 전용</string>
+    <string name="settings_hc_status_setup">꺼짐 · 탭하여 설정</string>
+    <string name="settings_connection_hub_title">밴드 및 연결</string>
+    <string name="settings_data_hub_title">데이터 및 백업</string>
+    <string name="settings_data_hub_sub_fallback">동기화된 데이터, CSV, 백업 및 가져오기</string>
+    <string name="settings_developer_hub_title">진단 및 개발자</string>
+    <string name="settings_developer_hub_sub">로그 공유 · 밴드 메시지 검사기</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="other">로그 공유 · 미처리 메시지 %1$d건</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">센서 및 모니터링</string>
+    <string name="settings_health_section_reminders">알림 및 예약</string>
+    <string name="settings_health_band_footnote">이 설정은 밴드에 저장되며 연결되어 있는 동안 동기화됩니다.</string>
+    <string name="settings_vitality_title">활력 알림</string>
+    <string name="settings_vitality_sub">활력 점수 진행 상황을 밴드에서 알려줍니다.</string>
+    <string name="settings_vitality_seven_day">7일 점수</string>
+    <string name="settings_vitality_seven_day_sub">7일 점수가 새 단계에 도달할 때</string>
+    <string name="settings_vitality_daily">일일 한도</string>
+    <string name="settings_vitality_daily_sub">오늘 점수가 하루 최대치에 도달할 때</string>
+    <string name="settings_vitality_both">7일 점수 및 일일 한도</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">자동 내보내기</string>
+    <string name="settings_hc_section_permissions">권한</string>
+    <string name="settings_hc_section_export">수동 내보내기</string>
+    <string name="settings_hc_open_sub">권한을 관리하거나 내보낸 기록 보기</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">이 휴대전화에 저장</string>
+    <string name="settings_data_section_backup">백업 및 복원</string>
+    <string name="settings_data_section_transfer">가져오기 및 내보내기</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">밴드 및 인증 키</string>
+    <string name="settings_conn_section_background">백그라운드 연결</string>
+    <string name="settings_conn_footnote">알림, 날씨, 동기화가 계속 작동하도록 OpenMemeBand는 가벼운 백그라운드 연결을 유지합니다.</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">설치된 버전</string>
+    <string name="settings_upd_section_channel">릴리스 채널</string>
+    <string name="settings_upd_section_auto">자동 확인</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">문제 해결</string>
+    <string name="settings_dev_section_protocol">프로토콜 도구</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">언어</string>
+    <string name="settings_language_system">시스템 기본값</string>
+    <string name="settings_language_sheet_title">앱 언어</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">프로필과 목표를 밴드로 보냈습니다.</string>
+    <string name="settings_toast_profile_saved">저장되었습니다. 밴드가 연결되면 전송됩니다.</string>
+    <string name="settings_toast_export_failed">내보내기 실패</string>
+    <string name="settings_toast_reparsing">저장된 파일 다시 읽는 중</string>
+
+    <string name="hc_result_unavailable">Health Connect를 사용할 수 없습니다</string>
+    <string name="hc_result_no_permissions">Health Connect 권한이 없습니다</string>
+    <string name="hc_result_nothing">내보낼 데이터가 없습니다</string>
+    <string name="hc_result_exported">%1$s 내보냄</string>
+    <string name="hc_result_failed">실패: %1$s</string>
+    <string name="hc_result_failed_after">%1$s 후 실패: %2$s</string>
+    <string name="hc_kind_steps">걸음 수 %1$d</string>
+    <string name="hc_kind_distance">거리 %1$d</string>
+    <string name="hc_kind_active_kcal">활동 kcal %1$d</string>
+    <string name="hc_kind_heart_rate">심박수 %1$d</string>
+    <string name="hc_kind_spo2">SpO₂ %1$d</string>
+    <string name="hc_kind_resting_hr">안정 시 심박수 %1$d</string>
+    <string name="hc_kind_sleep">수면 %1$d</string>
+    <string name="hc_kind_workout">운동 %1$d</string>
+    <string name="hc_kind_vo2max">VO₂ max %1$d</string>
+    <string name="hc_kind_hrv">HRV %1$d</string>
+
+    <string name="import_step_opening">여는 중</string>
+    <string name="import_step_reading">%1$s 읽는 중</string>
+    <string name="import_table_fitness">심박수, 걸음 수 및 수면</string>
+    <string name="import_table_daily">일일 합계</string>
+    <string name="import_table_workouts">운동</string>
+    <string name="import_result_no_tables">선택한 파일에서 Mi Fitness 건강 표를 찾지 못했습니다</string>
+    <string name="import_result_nothing">가져올 데이터가 없습니다</string>
+    <string name="import_result_imported">%1$s 가져옴</string>
+    <string name="import_result_imported_skipped">%1$s 가져옴 (%2$s)</string>
+    <string name="import_err_wrong_password">비밀번호가 틀렸거나 파일이 손상되었습니다</string>
+    <string name="import_err_zip">ZIP 파일을 읽을 수 없습니다 (%1$s)</string>
+    <string name="import_err_failed">가져오기 실패: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="other">분 기록 %1$d건</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="other">일일 기록 %1$d건</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="other">수면 %1$d건</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="other">수면 %1$d건 (점수 포함 %2$d건)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="other">운동 %1$d건</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="other">운동 %1$d건은 이미 있음</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="other">측정 기록 %1$d건</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="other">VO₂ max 기록 %1$d건</item>
+    </plurals>
+</resources>

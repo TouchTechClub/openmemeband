@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">동기화 중…</string>
+    <string name="workouts_synced_now">방금 동기화됨</string>
+    <string name="workouts_synced_min">%1$d분 전 동기화</string>
+    <string name="workouts_synced_hours">%1$d시간 전 동기화</string>
+    <string name="workouts_synced_on">%1$s 동기화</string>
+    <string name="workouts_filter_all">모든 종목</string>
+    <string name="workouts_filter_title">운동 종목</string>
+    <string name="workouts_cat_outdoor">야외</string>
+    <string name="workouts_cat_indoor">실내 유산소</string>
+    <string name="workouts_cat_strength">근력</string>
+    <string name="workouts_cat_ball">구기 종목</string>
+    <string name="workouts_cat_water">수상</string>
+    <string name="workouts_cat_mind_body">댄스 및 심신</string>
+    <string name="workouts_cat_winter">동계</string>
+    <string name="workouts_cat_other">기타</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">실시간</string>
+    <string name="workouts_live_on_band">밴드에서 %1$s 중</string>
+    <string name="workouts_live_workout">운동</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">위치 전송됨</string>
+    <string name="workouts_live_waiting">GPS 신호 수신 대기 중</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">시간</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mi</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">평균 bpm</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mi</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">평균 %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mi</string>
+    <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">오늘</string>
+    <string name="workouts_yesterday">어제</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">최고 %1$d</string>
+    <string name="workouts_route_phone">이 휴대전화에서 기록된 경로</string>
+    <string name="workouts_route_band">밴드에서 기록된 경로</string>
+    <string name="workouts_details">전체 상세 정보</string>
+    <string name="workouts_expand">운동 펼치기</string>
+    <string name="workouts_collapse">상세 정보 접기</string>
+    <string name="workouts_share_as">%1$s 파일로 공유</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">시간</string>
+    <string name="workouts_calories">칼로리</string>
+    <string name="workouts_avg_pace">평균 페이스</string>
+    <string name="workouts_avg_hr">평균 심박수</string>
+    <string name="workouts_gps_phone">휴대전화 GPS</string>
+    <string name="workouts_gps_band">밴드 GPS</string>
+    <string name="workouts_hr_avg_max">평균 %1$d · 최고 %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">최대 심박수(%1$d bpm) 비율(%%) 기준</string>
+    <string name="workouts_zones_by_band">밴드 측정 기준</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">가벼움</string>
+    <string name="workouts_zone_intensive">지방 연소</string>
+    <string name="workouts_zone_aerobic">유산소</string>
+    <string name="workouts_zone_anaerobic">무산소</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">편안함</string>
+    <string name="workouts_zone_marathon">마라톤</string>
+    <string name="workouts_zone_threshold">역치</string>
+    <string name="workouts_zone_interval">인터벌</string>
+    <string name="workouts_zone_1">구간 1</string>
+    <string name="workouts_zone_2">구간 2</string>
+    <string name="workouts_zone_3">구간 3</string>
+    <string name="workouts_zone_4">구간 4</string>
+    <string name="workouts_zone_5">구간 5</string>
+    <string name="workouts_zone_warm_up">준비 운동</string>
+    <string name="workouts_zone_aerobic_basic">기초 유산소</string>
+    <string name="workouts_zone_aerobic_advanced">고급 유산소</string>
+    <string name="workouts_zone_lactate">젖산 역치</string>
+    <string name="workouts_splits">구간 기록</string>
+    <string name="workouts_fastest_km">최고 구간: %1$d km째 · %2$s</string>
+    <string name="workouts_fastest_mi">최고 구간: %1$d마일째 · %2$s</string>
+    <string name="workouts_stride">보폭</string>
+    <string name="workouts_saved_hc">Health Connect에 저장됨</string>
+    <string name="workouts_not_found">이 운동 기록은 더 이상 휴대전화에 저장되어 있지 않습니다.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">운동이 진행되는 동안에만 사용</string>
+    <string name="workouts_notif_sub">운동 GPS</string>
+    <string name="workouts_notif_open">열기</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">유산소 효과</string>
+    <string name="workouts_anaerobic">무산소 효과</string>
+    <string name="workouts_recovery">회복</string>
+    <string name="workouts_vitality">활력</string>
+    <string name="workouts_value_hours">%1$d시간</string>
+    <plurals name="workouts_value_points">
+        <item quantity="other">+%1$d점</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">효과 없음</string>
+    <string name="workouts_te_minor">경미함</string>
+    <string name="workouts_te_maintaining">유지</string>
+    <string name="workouts_te_improving">향상</string>
+    <string name="workouts_te_highly_improving">크게 향상</string>
+    <string name="workouts_te_overreaching">과부하</string>
+</resources>

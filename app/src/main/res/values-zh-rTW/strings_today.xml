@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">同步中…</string>
+    <string name="today_last_synced">上次同步：%1$s</string>
+    <string name="today_last_synced_on">上次同步：%1$s %2$s</string>
+    <string name="today_synced_now">剛剛同步</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="other">%d 分鐘前同步</item>
+    </plurals>
+    <string name="today_synced_at">同步於 %1$s</string>
+    <string name="today_band_button">手環</string>
+    <string name="today_band_button_battery">手環，電量 %1$d%%</string>
+    <string name="today_edit_goals">編輯目標</string>
+    <string name="today_reading_at">%1$s %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">喜歡 OpenMemeBand 嗎？</string>
+    <string name="star_nudge_sub">在 GitHub 上按個星星，能讓更多人發現這個專案。</string>
+    <string name="star_nudge_action">給顆星星</string>
+    <string name="star_nudge_close">不再顯示</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">卡路里</string>
+    <string name="today_goal_sleep">睡眠</string>
+    <string name="today_goal_workout">運動</string>
+    <string name="today_goal_steps">步數</string>
+    <string name="today_goal_standing">站立</string>
+    <string name="today_goal_distance">距離</string>
+    <string name="today_unit_calories">動態大卡</string>
+    <string name="today_unit_sleep">睡眠時數</string>
+    <string name="today_unit_workout">次數</string>
+    <string name="today_unit_steps">每日步數</string>
+    <string name="today_unit_standing">有起身活動的小時數</string>
+    <string name="today_unit_distance">公里</string>
+    <string name="today_unit_distance_mi">英里</string>
+    <string name="today_of_kcal">目標 %1$s 大卡</string>
+    <string name="today_of_hours">目標 %1$d 小時</string>
+    <plurals name="today_of_sessions">
+        <item quantity="other">目標 %d 次</item>
+    </plurals>
+    <string name="today_of_steps">目標 %1$s 步</string>
+    <string name="today_of_km">目標 %1$s 公里</string>
+    <string name="today_of_mi">目標 %1$s 英里</string>
+    <string name="today_headline_no_goals">選擇最多三項每日目標，顯示於此卡片。</string>
+    <string name="today_headline_nothing_yet">今天尚無紀錄，手環同步後便會顯示。</string>
+    <string name="today_headline_no_data">這天沒有任何紀錄。</string>
+    <string name="today_headline_all_met">所有目標皆已達成，做得好！</string>
+    <string name="today_headline_past">已達成 %1$d / %2$d 項目標。</string>
+    <string name="today_done_calories">卡路里達標。</string>
+    <string name="today_done_sleep">睡眠充足。</string>
+    <string name="today_done_workout">運動完成。</string>
+    <string name="today_done_steps">步數達標。</string>
+    <string name="today_done_standing">站立時數達標。</string>
+    <string name="today_done_distance">距離達標。</string>
+    <string name="today_left_calories">還差 %1$s 大卡。</string>
+    <string name="today_left_sleep">睡眠不足 %1$s。</string>
+    <string name="today_left_workout_none">今天尚未運動。</string>
+    <plurals name="today_left_workouts">
+        <item quantity="other">還差 %d 次運動。</item>
+    </plurals>
+    <string name="today_left_steps">還差 %1$s 步。</string>
+    <plurals name="today_left_standing">
+        <item quantity="other">還差 %d 小時站立。</item>
+    </plurals>
+    <string name="today_left_distance">還差 %1$s 公里。</string>
+    <string name="today_left_distance_mi">還差 %1$s 英里。</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">心率</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">最近量測 %1$s</string>
+    <string name="today_heart_meta">靜息 %1$d · %2$d–%3$d</string>
+    <string name="today_resting">靜息 %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">尚無數據</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">放鬆</string>
+    <string name="today_stress_normal">正常</string>
+    <string name="today_stress_medium">中等</string>
+    <string name="today_stress_high">偏高</string>
+    <string name="today_km">%1$s 公里</string>
+    <string name="today_mi">%1$s 英里</string>
+    <string name="today_stood">已站立 %1$d / %2$d 小時</string>
+    <string name="today_no_sleep">無睡眠紀錄</string>
+    <string name="today_sleep_meta">評分 %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">最低 %1$d%%（%2$s）</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">每日目標</string>
+    <string name="today_goals_sub">最多可選三項，將顯示於目標卡片及每日進度圓點。</string>
+    <string name="today_goals_add">新增目標</string>
+    <string name="today_goals_swap">替換為此目標</string>
+    <string name="today_goals_send">將目標傳送至手環</string>
+    <string name="today_goals_send_sub">步數、卡路里與站立目標</string>
+    <string name="today_goals_send_no_profile">請先在「設定」中填寫個人資料</string>
+    <string name="today_goals_buzz">達成目標時震動</string>
+    <string name="today_goals_buzz_sub">達成目標時手環會震動提醒</string>
+    <string name="today_goals_buzz_connect">請先連線手環以變更此設定</string>
+    <string name="today_goals_buzz_reading">正在從手環讀取…</string>
+    <string name="today_goals_save">儲存目標</string>
+    <string name="today_goals_saved">已儲存目標</string>
+    <string name="today_goals_sent">已儲存目標並傳送至手環</string>
+    <string name="today_goals_send_later">已儲存目標，手環連線時將自動傳送。</string>
+    <string name="today_goals_reorder">拖曳以調整順序</string>
+    <string name="today_goals_remove">移除 %1$s</string>
+    <string name="today_goals_less">減少</string>
+    <string name="today_goals_more">增加</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">前一天</string>
+    <string name="today_next_day">後一天</string>
+    <string name="today_blood_oxygen">血氧</string>
+    <string name="today_calories">卡路里</string>
+    <string name="today_sub_steps_live">即時更新</string>
+    <string name="today_sub_heart_live">來自手環即時數據</string>
+    <string name="today_sub_stress">全天監測</string>
+    <string name="today_sub_calories">動態消耗</string>
+    <string name="today_goal_reached">已達標</string>
+    <string name="today_steps_to_go">還差 %1$s · 約步行 %2$d 分鐘</string>
+    <string name="today_steps_short">距離目標還差 %1$s</string>
+    <string name="today_by_hour">每小時</string>
+    <string name="today_peak_at">高峰 %1$s（%2$s）</string>
+    <string name="today_peak_hour">高峰 %1$s</string>
+    <string name="today_active_calories">動態卡路里</string>
+    <string name="today_kcal">%1$s 大卡</string>
+    <string name="today_of_h">%1$d / %2$d 小時</string>
+    <string name="today_vitality_score">活力指數</string>
+    <string name="today_this_week">本週</string>
+    <string name="today_goal_met_days">%2$d 天中有 %1$d 天達標</string>
+    <string name="today_bpm_now">目前 bpm</string>
+    <string name="today_bpm_at">bpm（%1$s）</string>
+    <string name="today_live">即時</string>
+    <string name="today_through_day">全天趨勢</string>
+    <string name="today_max_at">最高 %1$d（%2$s）</string>
+    <string name="today_resting_label">靜息 %1$d</string>
+    <string name="today_nothing_recorded">無紀錄</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">監測與提醒</string>
+    <string name="today_settings_generic">手環監測與提醒設定</string>
+    <string name="today_hr_off">關閉</string>
+    <string name="today_hr_smart">智慧監測</string>
+    <plurals name="today_hr_every">
+        <item quantity="other">每 %d 分鐘</item>
+    </plurals>
+    <string name="today_alert_both">高於 %1$d 或低於 %2$d 時提醒</string>
+    <string name="today_alert_above">高於 %1$d 時提醒</string>
+    <string name="today_alert_below">低於 %1$d 時提醒</string>
+    <string name="today_alert_below_percent">低於 %1$d%% 時提醒</string>
+    <string name="today_alerts_off">無提醒</string>
+    <string name="today_stress_relaxed_cap">放鬆</string>
+    <string name="today_stress_normal_cap">正常</string>
+    <string name="today_stress_medium_cap">中等</string>
+    <string name="today_stress_high_cap">偏高</string>
+    <string name="today_stress_latest">最新</string>
+    <string name="today_stress_highest">最高</string>
+    <string name="today_stress_levels">各壓力區間時間</string>
+    <string name="today_stress_spot">手環壓力檢測</string>
+    <string name="today_stress_settings">壓力監測</string>
+    <string name="today_all_day">全天</string>
+    <string name="today_on_demand">僅手動量測</string>
+    <string name="today_relax_on">放鬆提醒已開啟</string>
+    <string name="today_relax_off">放鬆提醒已關閉</string>
+    <string name="today_average_today">今日平均</string>
+    <string name="today_time_asleep">%1$s（睡眠中）</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">睡眠時段 %1$s–%2$s</string>
+    <string name="today_below_percent">低於 %1$d%%</string>
+    <string name="today_during_sleep">睡眠期間</string>
+    <string name="today_during_sleep_sub">平均 %1$d%% · 低於 %3$d%% 共 %2$d 分鐘</string>
+    <string name="today_spo2_spot">手環 SpO₂ 檢測</string>
+    <string name="today_spo2_settings">血氧監測</string>
+    <string name="today_kcal_left">距離目標還差 %1$s</string>
+    <string name="today_kcal_short">低於目標 %1$s</string>
+    <string name="today_total_burned">總消耗</string>
+    <string name="today_resting_estimated">基礎代謝（估計）</string>
+    <string name="today_calories_by_hour">每小時動態卡路里</string>
+    <string name="today_sources">消耗來源</string>
+    <string name="today_everyday_movement">日常活動</string>
+    <string name="today_everyday_movement_sub">步行、爬樓梯、站立</string>
+    <string name="today_calorie_goal">卡路里目標 · %1$s 動態大卡</string>
+    <string name="today_calorie_goal_sub">可在「每日目標」中變更</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">日</string>
+    <string name="today_period_week">週</string>
+    <string name="today_period_month">月</string>
+    <string name="today_prev_week">上一週</string>
+    <string name="today_next_week">下一週</string>
+    <string name="today_prev_month">上個月</string>
+    <string name="today_next_month">下個月</string>
+    <string name="today_this_month">本月</string>
+    <string name="today_no_data_week">本週尚無資料</string>
+    <string name="today_no_data_month">本月尚無資料</string>
+    <string name="today_each_day">每日分佈</string>
+    <string name="today_day_by_day">逐日明細</string>
+    <string name="today_avg_a_day">日均</string>
+    <string name="today_goal_met">目標達成</string>
+    <string name="today_days_of">%1$d / %2$d 天</string>
+    <string name="today_goal_value">目標 %1$s</string>
+    <string name="today_goal_kcal">目標 %1$s 大卡</string>
+    <string name="today_best_day">最佳單日 · %1$s</string>
+    <string name="today_steps_lower">步</string>
+    <string name="today_steps_per_day">每日步數</string>
+    <string name="today_bpm_resting_avg">bpm 平均靜息心率</string>
+    <string name="today_bpm_avg">bpm 平均心率</string>
+    <string name="today_hr_per_day">每日心率</string>
+    <string name="today_hr_day_sub">靜息 %1$s · 平均 %2$s</string>
+    <string name="today_calmest_day">最放鬆的一天</string>
+    <string name="today_stress_per_day">每日壓力</string>
+    <string name="today_spo2_per_day">每日血氧</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">最低 %1$d%%</string>
+    <string name="today_kcal_active">動態大卡</string>
+    <string name="today_kcal_per_day">每日動態卡路里</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">準備度</string>
+    <string name="readiness_ready">高</string>
+    <string name="readiness_steady">平穩</string>
+    <string name="readiness_take_it_easy">偏低</string>
+    <string name="readiness_reason_hrv">夜間 HRV 低於平常水準</string>
+    <string name="readiness_reason_sleep">睡眠評分低於平常</string>
+    <string name="readiness_reason_resting_hr">靜息心率略高於平常</string>
+    <string name="readiness_reason_load">近期訓練負荷偏高</string>
+    <string name="readiness_reason_none">各項指標接近近期基準值</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · 平常 %2$d</string>
+    <string name="readiness_chip_sleep">睡眠評分 %1$d</string>
+    <string name="readiness_chip_resting_hr">靜息心率 %1$d · 平常 %2$d</string>
+    <string name="readiness_chip_form">體能狀態：%1$s</string>
+    <string name="readiness_chip_recovery">剩餘恢復 %1$d 小時</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="other">累積 %2$d 晚 HRV 後將顯示準備度（目前已記錄 %1$d 晚）</item>
+    </plurals>
+    <string name="readiness_no_hrv">今早無夜間 HRV 資料，因此暫無評分。</string>
+</resources>

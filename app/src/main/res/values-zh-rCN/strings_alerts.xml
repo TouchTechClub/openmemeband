@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">通知与来电</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">将通知发送到手环</string>
+    <string name="alerts_access_ok">已允许通知使用权</string>
+    <string name="alerts_access_missing">需要通知使用权 · 点击授权</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="other">%1$d 个应用</item>
+    </plurals>
+    <string name="alerts_no_apps">暂未选择应用</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">提醒时机</string>
+    <string name="alerts_screen_off">仅息屏时提醒</string>
+    <string name="alerts_screen_off_sub">使用手机时跳过手环提醒</string>
+    <string name="alerts_clear_phone">同步清除手机通知</string>
+    <string name="alerts_clear_phone_sub">在手环上清除通知时，手机端也一并清除</string>
+    <string name="alerts_quiet">勿扰时段</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · 优先应用仍会提醒</string>
+    <string name="alerts_quiet_off_sub">优先应用仍会提醒</string>
+    <string name="alerts_follow_dnd">跟随手机勿扰模式</string>
+    <string name="alerts_follow_dnd_sub">优先应用仍会提醒</string>
+    <string name="alerts_light_up">收到通知时亮屏</string>
+    <string name="alerts_light_up_sub">有新通知时自动点亮手环屏幕</string>
+    <string name="alerts_from">开始</string>
+    <string name="alerts_until">结束</string>
+    <string name="alerts_app_rules">应用规则</string>
+    <string name="alerts_calls">来电</string>
+    <string name="alerts_calls_on">显示来电</string>
+    <string name="alerts_calls_on_sub">在手环上显示来电人，支持拒接和静音</string>
+    <string name="alerts_calls_no_log">未授予通话记录权限时，手环将来电人显示为“?”。</string>
+    <string name="alerts_calls_skip_in_use">使用手机时跳过提醒</string>
+    <string name="alerts_calls_skip_in_use_sub">息屏或锁屏时仍会提醒</string>
+    <string name="alerts_answer">从手环接听</string>
+    <string name="alerts_answer_sub">已连接耳机时通过耳机接听</string>
+    <string name="alerts_quick_replies">短信快捷回复</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="other">%1$d 条回复</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · “接听来电”置顶</string>
+    <string name="alerts_replies_not_read">手环连接后读取</string>
+    <string name="alerts_replies_unsupported">此手环不支持</string>
+    <string name="alerts_phone">手机</string>
+    <string name="alerts_find_phone">查找手机</string>
+    <string name="alerts_find_phone_sub">静音状态下也会响铃</string>
+    <string name="alerts_find_phone_hint">允许通知权限后，响铃时会显示“已找到”按钮。</string>
+    <string name="alerts_mute">从手环静音手机</string>
+    <string name="alerts_mute_dnd_ok">已允许勿扰模式权限</string>
+    <string name="alerts_mute_dnd_missing">未授予勿扰权限时，静音会切换为振动</string>
+    <string name="alerts_mute_hint">允许勿扰权限，以便真正将铃声静音。</string>
+    <string name="alerts_calendar_contacts">日历与联系人</string>
+    <string name="alerts_calendar">手环日历</string>
+    <string name="alerts_calendar_sub">未来两周日程及提醒</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="other">未来两周有 %1$d 个日程</item>
+    </plurals>
+    <string name="alerts_favourites">常用联系人</string>
+    <string name="alerts_favourites_off">关闭</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="other">已同步 %1$d 位星标联系人</item>
+    </plurals>
+    <string name="alerts_favourites_none">没有带号码的星标联系人</string>
+    <string name="alerts_allow">允许</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">选择应用</string>
+    <string name="alerts_picker_chosen">已选 %1$d 个</string>
+    <string name="alerts_picker_done">完成</string>
+    <string name="alerts_picker_close">关闭</string>
+    <string name="alerts_picker_search">搜索应用</string>
+    <string name="alerts_picker_selected">已选择</string>
+    <string name="alerts_picker_recent">近期发过通知</string>
+    <string name="alerts_picker_all">全部应用</string>
+    <string name="alerts_picker_none">没有匹配的应用。</string>
+    <string name="alerts_picker_rules">%1$s 的规则</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">%1$s 规则</string>
+    <string name="alerts_rules_in_short">摘要</string>
+    <string name="alerts_rules_none">无规则：该应用的所有通知都会发送到手环</string>
+    <string name="alerts_rules_only">仅当包含以下关键词时发送</string>
+    <string name="alerts_rules_never">包含以下关键词时不发送</string>
+    <string name="alerts_rules_add_word">添加关键词，用逗号分隔</string>
+    <string name="alerts_rules_remove_word">移除 %1$s</string>
+    <string name="alerts_rules_priority">优先提醒</string>
+    <string name="alerts_rules_priority_sub">不受勿扰时段、勿扰模式和亮屏跳过限制</string>
+    <string name="alerts_rules_title_only">仅显示标题</string>
+    <string name="alerts_rules_title_only_sub">只显示发送者，不显示消息正文</string>
+    <string name="alerts_rules_cooldown">提醒最小间隔</string>
+    <string name="alerts_rules_repeat">未读时重复提醒</string>
+    <string name="alerts_rules_every">每隔</string>
+    <string name="alerts_rules_up_to">最多</string>
+    <string name="alerts_rules_minutes">%1$d 分钟</string>
+    <string name="alerts_rules_seconds">%1$d 秒</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="other">%1$d 次</item>
+    </plurals>
+    <string name="alerts_rules_decrease">减少</string>
+    <string name="alerts_rules_increase">增加</string>
+    <string name="alerts_rules_clear">清除全部规则</string>
+    <string name="alerts_rules_s_repeat">每 %2$d 分钟重复 %1$d 次</string>
+    <string name="alerts_rules_s_only">仅匹配 %1$d 个词</string>
+    <string name="alerts_rules_s_never">屏蔽 %1$d 个词</string>
+    <string name="alerts_rules_s_cooldown">最多每 %1$s 一次</string>
+    <string name="alerts_rules_s_title_only">仅标题</string>
+    <string name="alerts_rules_s_priority">优先</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">来电时在手环上选择一条：对方会收到短信，通话同时挂断。</string>
+    <string name="alerts_qr_reply_n">回复 %1$d</string>
+    <string name="alerts_qr_save">保存到手环</string>
+    <string name="alerts_qr_answer_row">点击后将接听来电而非发送短信。可在“从手环接听”中关闭。</string>
+    <string name="alerts_qr_sms_needed">请允许发送短信权限，以在手环上使用快捷回复。</string>
+    <string name="alerts_qr_connect_sub">快捷回复保存在手环上</string>
+    <string name="alerts_qr_reading_sub">通常只需一两秒</string>
+    <string name="alerts_qr_unsupported_sub">你的手环不支持短信快捷回复</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">同步星标联系人</string>
+    <string name="alerts_fav_switch_sub">最多同步 10 位作为手环常用联系人</string>
+    <string name="alerts_fav_open_contacts">打开通讯录</string>
+    <string name="alerts_fav_star_hint">在通讯录中将联系人设为星标后，手环会自动更新。</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">打开设置</string>
+    <string name="alerts_perms_calls_title">手环来电提醒</string>
+    <string name="alerts_perms_calls_body">需要电话权限识别来电，需要通讯录显示姓名，需要短信权限发送快捷回复。Android 将依次请求这些权限。</string>
+    <string name="alerts_perms_replies_title">在腕上快捷回复</string>
+    <string name="alerts_perms_replies_body">需要短信权限发送你在手环上选择的回复，需要电话权限获取来电号码。</string>
+    <string name="alerts_perm_app_info">应用信息</string>
+    <string name="alerts_perm_na_eyebrow">通知提醒所需</string>
+    <string name="alerts_perm_na_title">允许通知使用权</string>
+    <string name="alerts_perm_na_body">允许应用读取你所选应用的通知，并转发至手环。</string>
+    <string name="alerts_perm_na_why1">仅发送你选择的应用</string>
+    <string name="alerts_perm_na_why2">同时用于读取 Google Maps 导航指引</string>
+    <string name="alerts_perm_na_privacy">消息内容绝不会写入日志</string>
+    <string name="alerts_perm_na_restricted">开关呈灰色？请打开“应用信息”，点击 ⋮ 并选择“允许受限设置”。</string>
+    <string name="alerts_perm_pn_eyebrow">查找手机所需</string>
+    <string name="alerts_perm_pn_title">允许通知</string>
+    <string name="alerts_perm_pn_body">在手环让手机响铃时显示“已找到”按钮，并可显示连接状态。</string>
+    <string name="alerts_perm_pn_why1">一键停止响铃</string>
+    <string name="alerts_perm_pn_why2">可选显示连接状态</string>
+    <string name="alerts_perm_pn_privacy">你可以隐藏连接状态通知</string>
+    <string name="alerts_perm_calls_eyebrow">来电提醒所需</string>
+    <string name="alerts_perm_calls_privacy">通话记录仅保留在手机本地</string>
+    <string name="alerts_perm_sms_eyebrow">快捷回复所需</string>
+    <string name="alerts_perm_contacts_eyebrow">用于常用联系人</string>
+    <string name="alerts_perm_contacts_title">允许访问通讯录</string>
+    <string name="alerts_perm_contacts_body">带电话号码的星标联系人将同步为手环的常用联系人。</string>
+    <string name="alerts_perm_contacts_why1">最多 10 位常用联系人</string>
+    <string name="alerts_perm_contacts_why2">收藏联系人时自动更新</string>
+    <string name="alerts_perm_contacts_privacy">仅同步星标联系人</string>
+    <string name="alerts_perm_cal_eyebrow">用于手环日历</string>
+    <string name="alerts_perm_cal_title">允许访问日历</string>
+    <string name="alerts_perm_cal_body">将未来两周的日程和提醒同步到手环。</string>
+    <string name="alerts_perm_cal_why1">在腕上接收日程提醒</string>
+    <string name="alerts_perm_cal_why2">自动同步更新</string>
+    <string name="alerts_perm_cal_privacy">不会上传至任何服务器</string>
+    <string name="alerts_perm_dnd_eyebrow">用于手环静音手机</string>
+    <string name="alerts_perm_dnd_title">允许勿扰模式权限</string>
+    <string name="alerts_perm_dnd_body">让手环的静音按钮真正静音手机铃声。未授予时，静音仅切换为振动。</string>
+    <string name="alerts_perm_dnd_why1">真正静音，而非仅振动</string>
+    <string name="alerts_perm_dnd_why2">与勿扰时段配合工作</string>
+    <string name="alerts_perm_dnd_privacy">不会修改你的系统勿扰规则</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">请连接手环以修改</string>
+    <string name="alerts_state_connect_sub">此设置保存在手环上</string>
+    <string name="alerts_state_reading">正在从手环读取…</string>
+    <string name="alerts_state_reading_sub">通常只需一两秒</string>
+    <string name="alerts_state_not_offered">此手环不支持</string>
+    <string name="alerts_state_no_answer">手环无响应</string>
+    <string name="alerts_state_no_answer_sub">手环可能正忙或超出范围</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">单应用规则</string>
+    <string name="alerts_rules_row_default">%1$s · 均使用默认规则</string>
+    <string name="alerts_rules_row_custom">%1$s · %2$d 个已自定义</string>
+    <string name="alerts_rules_list_custom">自定义规则</string>
+    <string name="alerts_rules_list_default">使用默认规则</string>
+    <string name="alerts_rules_list_empty">请先选择应用，再设置单应用规则。</string>
+    <string name="alerts_rules_list_search">搜索已允许的应用</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <string name="alerts_answer_call_reply">接听来电</string>
+    <string name="alerts_calendar_no_title">（无标题）</string>
+    <string name="alerts_toast_replies_saved">快捷回复已保存到手环。</string>
+</resources>

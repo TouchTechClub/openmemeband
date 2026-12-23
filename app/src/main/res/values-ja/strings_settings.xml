@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">設定</string>
+    <string name="settings_footer">OpenMemeBand %1$s · オープンソース</string>
+    <string name="settings_off">オフ</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">テーマ</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_dark">ダーク</string>
+    <string name="settings_theme_system">システム</string>
+
+    <!-- Units -->
+    <string name="settings_units">単位</string>
+    <string name="settings_units_metric">メートル法</string>
+    <string name="settings_units_imperial">ヤード・ポンド</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">目標とプロフィール</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">1日の目標</string>
+    <string name="settings_goals_none">未設定</string>
+    <string name="settings_goal_calories">カロリー %1$d</string>
+    <string name="settings_goal_sleep">睡眠 %1$d時間</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="other">ワークアウト %1$d回</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s歩</string>
+    <string name="settings_goal_standing">スタンド %1$d時間</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
+    <string name="settings_profile">プロフィール</string>
+    <string name="settings_profile_summary">%1$s · %2$s · スマホとバンド内にのみ保存</string>
+    <string name="settings_profile_none">未設定 · スマホとバンド内にのみ保存</string>
+    <string name="settings_profile_you">基本情報</string>
+    <string name="settings_profile_where">スマホとバンド内に保存</string>
+    <string name="settings_profile_height">身長</string>
+    <string name="settings_profile_weight">体重</string>
+    <string name="settings_profile_sex">性別</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">バンドの目標</string>
+    <string name="settings_goal_alert_title">目標達成</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">接続して表示</string>
+    <string name="settings_note_connecting">接続中…</string>
+    <string name="settings_note_no_answer">バンドから応答がありませんでした</string>
+    <string name="settings_state_connect">変更するには接続してください</string>
+    <string name="settings_state_connect_sub">これらの設定はバンドから読み込みます</string>
+    <string name="settings_state_connecting_sub">バンドから応答があると設定が表示されます</string>
+    <string name="settings_state_no_answer">バンドから応答がありませんでした</string>
+    <string name="settings_state_no_answer_sub">スマホからの変更に対応していない可能性があります</string>
+    <string name="settings_state_not_offered_sub">対応している項目はバンド本体の設定で確認できます</string>
+    <string name="settings_hr_every">%1$d分ごと</string>
+    <string name="settings_hr_smart_summary">スマート間隔</string>
+    <string name="settings_hr_summary_alert">%1$s · %2$d bpm超でアラート</string>
+    <string name="settings_hr_alerts">アラート</string>
+    <string name="settings_sleep_advanced_short">高精度</string>
+    <string name="settings_sleep_standard_short">標準</string>
+    <string name="settings_sleep_breathing_on">呼吸の質 オン</string>
+    <string name="settings_sleep_breathing_off">呼吸の質 オフ</string>
+    <string name="settings_spo2_summary_alert">%1$s · %2$d%%未満でアラート</string>
+    <string name="settings_spo2_when">測定タイミング</string>
+    <string name="settings_stress_summary">終日</string>
+    <string name="settings_stress_summary_relax">終日 · リラックスリマインダー オン</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">このスマホには Health Connect がありません</string>
+    <string name="settings_hc_last">最終エクスポート: %1$s</string>
+    <string name="settings_hc_never">まだエクスポートされていません</string>
+    <string name="settings_hc_kinds">項目を選択</string>
+    <string name="settings_hc_kinds_sub">%2$d項目中%1$d項目を許可</string>
+    <string name="settings_gps_off">オフ</string>
+    <string name="settings_gps_always">位置情報を常に許可済み</string>
+    <string name="settings_gps_in_use">使用中のみ許可 · タップして常に許可</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$dファイル · 睡眠 %2$d件 · ワークアウト %3$d件</string>
+    <string name="settings_csv_sub">日別合計、1分ごと、睡眠、ルート</string>
+    <string name="settings_import_sub">過去の履歴をまとめて取り込む</string>
+    <string name="settings_import_running">インポート中…</string>
+    <string name="settings_import_lead">過去の履歴をまとめて取り込む</string>
+    <string name="settings_import_privacy">エクスポートのパスワードはこのインポートにのみ使用されます。保存やログ記録はされません。</string>
+    <string name="settings_data_files">ファイル</string>
+    <string name="settings_data_minutes">分記録</string>
+    <string name="settings_data_sleeps">睡眠</string>
+    <string name="settings_data_workouts">ワークアウト</string>
+    <string name="settings_data_files_title">バンドの元ファイル</string>
+    <string name="settings_data_files_body">アプリ更新後に再読み込みしたり、データ形式の解析のために共有したりできます。</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">バンドと認証キー</string>
+    <string name="settings_band_key">%1$s · キー …%2$s</string>
+    <string name="settings_band_no_key">%1$s · キー未設定</string>
+    <string name="settings_band_none">バンド未設定</string>
+    <string name="settings_companion_sub">バンドが近づくと自動再接続</string>
+    <string name="settings_hide_notification">接続通知を非表示</string>
+    <string name="settings_hide_notification_sub">接続自体は維持されます</string>
+    <string name="settings_share_logs_sub">メッセージ内容・名前・ヘルス値は含まれません</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">未処理メッセージを確認</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="other">未処理メッセージ %1$d件</item>
+    </plurals>
+    <string name="settings_inspector_send">バンドに問い合わせ</string>
+    <string name="settings_inspector_received">受信済み（%1$d）</string>
+    <string name="settings_probe_display">画面設定プローブ</string>
+    <string name="settings_probe_display_sub">常時表示ディスプレイ、手首を上げて画面オン、睡眠モードを1つずつバンドに再問い合わせし、応答コードのみをログに記録します。バンドの設定は変更しません。</string>
+    <string name="settings_probe_display_run">プローブを実行</string>
+    <string name="settings_probe_display_started">実行中です。約40秒後にログを共有してください。</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">設定を開く</string>
+    <string name="settings_perm_location_eyebrow">ワークアウト GPS に必要</string>
+    <string name="settings_perm_location_title">位置情報を常に許可</string>
+    <string name="settings_perm_location_body">画面オフのときでも、バンドの屋外ワークアウトにスマホの GPS を共有します。</string>
+    <string name="settings_perm_location_why1">正確な距離とペースを記録</string>
+    <string name="settings_perm_location_why2">このスマホにルートを保存</string>
+    <string name="settings_perm_location_privacy">バンドのワークアウト中のみ使用</string>
+    <string name="settings_perm_hc_eyebrow">エクスポートに必要</string>
+    <string name="settings_perm_hc_title">Health Connect を許可</string>
+    <string name="settings_perm_hc_body">同期のたびに歩数、睡眠、心拍数、ワークアウトを Health Connect に書き込みます。</string>
+    <string name="settings_perm_hc_why1">他のアプリでデータを活用</string>
+    <string name="settings_perm_hc_why2">書き込み専用で、読み取りはしません</string>
+    <string name="settings_perm_hc_privacy">許可する項目は自分で選べます</string>
+    <string name="settings_perm_hc_allow">項目を選択</string>
+    <string name="settings_perm_companion_eyebrow">自動再接続に必要</string>
+    <string name="settings_perm_companion_title">バンドが近づいたらアプリを起動</string>
+    <string name="settings_perm_companion_body">バンドが近くにあると Android がアプリを起動し、操作なしで再接続します。</string>
+    <string name="settings_perm_companion_why1">スマホの再起動後も自動再接続</string>
+    <string name="settings_perm_companion_why2">常時スキャンより省電力</string>
+    <string name="settings_perm_companion_privacy">Android のコンパニオンデバイス機能を使用</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">着信とメッセージの通知</string>
+    <string name="settings_perms_title">最初にいくつかの権限が必要です</string>
+    <string name="settings_perms_body">許可する項目を選んでください。Android の確認画面がこの順番で表示されます。</string>
+    <string name="settings_perms_privacy">着信やメッセージはバンドにのみ送信され、外部には出ません</string>
+    <string name="settings_perms_progress">%2$d件中%1$d件を許可済み</string>
+    <string name="settings_perms_in_app">アプリ内で確認</string>
+    <string name="settings_perms_in_system">システム設定でオンにする</string>
+    <string name="settings_perms_needed">必要</string>
+    <string name="settings_perms_allowed">許可済み</string>
+    <string name="settings_perms_blocked">拒否済み（Android の確認は出ません）</string>
+    <string name="settings_perms_app_info">アプリ情報</string>
+    <string name="settings_perms_open">開く</string>
+    <string name="settings_perms_allow_n">選択した%1$d件を許可</string>
+    <string name="settings_perms_done">完了</string>
+    <string name="settings_perms_notifications">通知</string>
+    <string name="settings_perms_notifications_why">同期状態とスマホを探す機能</string>
+    <string name="settings_perms_phone">電話</string>
+    <string name="settings_perms_phone_why">発信者の表示、消音、着信拒否</string>
+    <string name="settings_perms_contacts">連絡先</string>
+    <string name="settings_perms_contacts_why">電話番号の代わりに名前を表示</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">通話に出られないときにバンドから返信</string>
+    <string name="settings_perms_access">通知へのアクセス</string>
+    <string name="settings_perms_access_why">チャットやアプリ通知をバンドに転送</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">ステップ %1$d / %2$d</string>
+    <string name="settings_setup_key_placeholder">キーを貼り付けるか入力</string>
+    <string name="settings_setup_saved_key">保存済みキーの末尾: %1$s</string>
+    <string name="settings_setup_save">キーを保存して接続</string>
+    <string name="settings_setup_footer">保存後は末尾4文字のみ表示されます。</string>
+    <string name="settings_setup_saved">キーを保存しました。接続中…</string>
+    <string name="settings_setup_skip">今はスキップ</string>
+    <string name="settings_setup_conn_connected">接続済み</string>
+    <string name="settings_setup_conn_nearby">付近のデバイスの権限が必要</string>
+    <string name="settings_setup_conn_nearby_sub">バンドと通信するため Bluetooth アクセスを許可してください</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth がオフです</string>
+    <string name="settings_setup_conn_retry">再試行</string>
+    <string name="settings_setup_conn_idle">まだ接続されていません</string>
+    <string name="settings_setup_conn_idle_sub">「接続」をタップしてキーを確認してください</string>
+    <string name="settings_setup_hc_sub">歩数・睡眠・心拍数・ワークアウトをエクスポート</string>
+    <string name="settings_setup_hc_done">エクスポート中 · %2$d項目中%1$d項目を許可</string>
+    <string name="settings_setup_alerts_title">着信とメッセージの通知</string>
+    <string name="settings_setup_alerts_sub">通知と着信をバンドに表示</string>
+    <string name="settings_setup_alerts_done">%2$d件中%1$d件の権限を許可</string>
+    <string name="settings_setup_companion_done">有効 · 近くにあると自動再接続</string>
+    <string name="settings_setup_profile_sub">身長・体重とバンドの1日の目標</string>
+    <string name="settings_setup_open_app">OpenMemeBand を開く</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">ヘルスと計測</string>
+    <string name="settings_section_band_data">バンドとデータ</string>
+    <string name="settings_section_app">アプリ</string>
+    <string name="settings_band_health_title">バンドのヘルス計測</string>
+    <string name="settings_band_health_sub">心拍数、睡眠、血中酸素、ストレス、リマインダー</string>
+    <string name="settings_hc_status_on">オン · %1$s</string>
+    <string name="settings_hc_status_on_partial">オン · %1$d/%2$d項目 · %3$s</string>
+    <string name="settings_hc_status_exporting">エクスポート中…</string>
+    <string name="settings_hc_status_off">オフ · 書き込み専用</string>
+    <string name="settings_hc_status_setup">オフ · タップして設定</string>
+    <string name="settings_connection_hub_title">バンドと接続</string>
+    <string name="settings_data_hub_title">データとバックアップ</string>
+    <string name="settings_data_hub_sub_fallback">同期済みデータ、CSV、バックアップ、インポート</string>
+    <string name="settings_developer_hub_title">診断と開発者</string>
+    <string name="settings_developer_hub_sub">ログを共有 · バンドメッセージ確認</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="other">ログを共有 · 未処理メッセージ %1$d件</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">センサーとモニタリング</string>
+    <string name="settings_health_section_reminders">リマインダーとスケジュール</string>
+    <string name="settings_health_band_footnote">これらの設定はバンドに保存され、接続中に同期されます。</string>
+    <string name="settings_vitality_title">バイタリティリマインダー</string>
+    <string name="settings_vitality_sub">バイタリティスコアの進捗をバンドがお知らせします。</string>
+    <string name="settings_vitality_seven_day">7日間スコア</string>
+    <string name="settings_vitality_seven_day_sub">7日間スコアが新しいレベルに達したとき</string>
+    <string name="settings_vitality_daily">1日の上限</string>
+    <string name="settings_vitality_daily_sub">今日の獲得ポイントが1日の上限に達したとき</string>
+    <string name="settings_vitality_both">7日間スコアと1日の上限</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">自動エクスポート</string>
+    <string name="settings_hc_section_permissions">権限</string>
+    <string name="settings_hc_section_export">手動エクスポート</string>
+    <string name="settings_hc_open_sub">権限の管理やエクスポート済み記録の確認</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">このスマホ内</string>
+    <string name="settings_data_section_backup">バックアップと復元</string>
+    <string name="settings_data_section_transfer">インポートとエクスポート</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">バンドと認証キー</string>
+    <string name="settings_conn_section_background">バックグラウンド接続</string>
+    <string name="settings_conn_footnote">通知、天気、同期を継続するため、OpenMemeBand は省電力のバックグラウンド接続を維持します。</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">インストール済みバージョン</string>
+    <string name="settings_upd_section_channel">リリースチャンネル</string>
+    <string name="settings_upd_section_auto">自動確認</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">トラブルシューティング</string>
+    <string name="settings_dev_section_protocol">プロトコルツール</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">言語</string>
+    <string name="settings_language_system">システムのデフォルト</string>
+    <string name="settings_language_sheet_title">アプリの言語</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">プロフィールと目標をバンドに送信しました。</string>
+    <string name="settings_toast_profile_saved">保存しました。バンド接続時に送信されます。</string>
+    <string name="settings_toast_export_failed">エクスポートに失敗しました</string>
+    <string name="settings_toast_reparsing">保存済みファイルを再読み込みしています</string>
+
+    <string name="hc_result_unavailable">Health Connect は利用できません</string>
+    <string name="hc_result_no_permissions">Health Connect の権限がありません</string>
+    <string name="hc_result_nothing">エクスポートするデータがありません</string>
+    <string name="hc_result_exported">%1$s をエクスポートしました</string>
+    <string name="hc_result_failed">失敗: %1$s</string>
+    <string name="hc_result_failed_after">%1$s の処理後に失敗: %2$s</string>
+    <string name="hc_kind_steps">歩数 %1$d件</string>
+    <string name="hc_kind_distance">距離 %1$d件</string>
+    <string name="hc_kind_active_kcal">アクティブカロリー %1$d件</string>
+    <string name="hc_kind_heart_rate">心拍数 %1$d件</string>
+    <string name="hc_kind_spo2">SpO₂ %1$d件</string>
+    <string name="hc_kind_resting_hr">安静時心拍数 %1$d件</string>
+    <string name="hc_kind_sleep">睡眠 %1$d件</string>
+    <string name="hc_kind_workout">ワークアウト %1$d件</string>
+    <string name="hc_kind_vo2max">VO₂ max %1$d件</string>
+    <string name="hc_kind_hrv">HRV %1$d件</string>
+
+    <string name="import_step_opening">開いています</string>
+    <string name="import_step_reading">%1$s を読み込み中</string>
+    <string name="import_table_fitness">心拍数・歩数・睡眠</string>
+    <string name="import_table_daily">日別合計</string>
+    <string name="import_table_workouts">ワークアウト</string>
+    <string name="import_result_no_tables">選択したファイルに Mi Fitness のヘルステーブルが見つかりませんでした</string>
+    <string name="import_result_nothing">インポートするデータがありません</string>
+    <string name="import_result_imported">%1$s をインポートしました</string>
+    <string name="import_result_imported_skipped">%1$s をインポートしました（%2$s）</string>
+    <string name="import_err_wrong_password">パスワードが違うか、ファイルが破損しています</string>
+    <string name="import_err_zip">ZIP を読み込めませんでした（%1$s）</string>
+    <string name="import_err_failed">インポートに失敗しました: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="other">1分記録 %1$d件</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="other">日別データ %1$d件</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="other">睡眠 %1$d件</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="other">睡眠 %1$d件（スコア付き %2$d件）</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="other">ワークアウト %1$d件</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="other">ワークアウト %1$d件は取り込み済み</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="other">手動測定 %1$d件</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="other">VO₂ max %1$d件</item>
+    </plurals>
+</resources>

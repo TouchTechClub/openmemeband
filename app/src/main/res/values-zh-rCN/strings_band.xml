@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Band tab -->
+    <string name="band_settings">设置</string>
+    <string name="band_your_band">我的手环</string>
+    <string name="band_connected">已连接</string>
+    <string name="band_not_connected_chip">未连接</string>
+    <string name="band_charging">充电中</string>
+    <string name="band_firmware">固件 %1$s</string>
+    <string name="band_why">原因</string>
+    <string name="band_worn_wrist">腕带佩戴</string>
+    <string name="band_worn_clip">跑豆佩戴</string>
+    <string name="band_worn_necklace">项链佩戴</string>
+    <string name="band_worn_other">其他佩戴方式</string>
+    <string name="band_ringing_title">手环正在查找此手机</string>
+    <string name="band_ringing_sub">即使处于静音模式，手机也会响铃。</string>
+    <string name="band_find_stop">停止振动</string>
+    <string name="band_not_connected">未连接。</string>
+    <string name="band_alarms">闹钟</string>
+    <string name="band_off">关闭</string>
+    <string name="band_no_alarms_on">无已开启的闹钟</string>
+    <string name="band_reading">正在读取…</string>
+    <string name="band_connect_to_read">连接后查看</string>
+    <string name="band_erase_row">清除并解绑手环</string>
+    <string name="band_erase_row_sub">恢复出厂设置，之后需要通过 Mi Fitness 重新配对。</string>
+    <string name="band_connect_to_erase">连接后可清除</string>
+    <string name="band_erase_title">确定要清除并解绑手环吗？</string>
+    <string name="band_erase_body">这将执行恢复出厂设置，删除手环上的全部内容：尚未同步的数据、表盘、应用、闹钟、待办事项和设置。同时会解除配对，使本应用的密钥失效并断开连接。\n\n如需再次使用，请先在 Mi Fitness 中重新配对，再将新密钥导入本应用。此操作无法撤销。</string>
+    <string name="band_erase_type">输入“%1$s”以确认</string>
+    <string name="band_erase_word">清除</string>
+    <string name="band_erase_button">清除手环</string>
+    <string name="band_erase_done">已发送清除指令。请在 Android 蓝牙设置中取消配对该手环，然后在 Mi Fitness 中重新配对。</string>
+    <string name="band_face_unnamed">表盘 0x%1$s</string>
+    <string name="band_section_daily">手机与日常</string>
+    <string name="band_section_customise">自定义手环</string>
+    <string name="band_row_alerts">通知与来电</string>
+    <string name="band_row_faces">表盘与应用</string>
+    <string name="band_row_display">显示与锁屏</string>
+    <string name="band_row_weather">天气与音乐</string>
+    <string name="band_quiet_range">勿扰 %1$s–%2$s</string>
+    <string name="band_none_set">未设置</string>
+    <string name="band_next_at">下次 %1$s</string>
+    <string name="band_none_yet">暂无</string>
+    <string name="band_display_sub">抬腕亮屏、屏幕锁</string>
+    <string name="band_raise_on">抬腕亮屏已开启</string>
+    <string name="band_raise_range">抬腕亮屏 %1$s–%2$s</string>
+    <string name="band_raise_off">抬腕亮屏已关闭</string>
+    <string name="band_weather_off">天气已关闭</string>
+    <string name="band_weather_on">天气已开启</string>
+    <string name="band_music_on">音乐控制已开启</string>
+    <string name="band_music_off">音乐控制已关闭</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="other">%d 个闹钟已开启</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="other">%d 个表盘</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="other">%d 个应用</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="other">%d 项未完成</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="other">%d 次尝试</item>
+    </plurals>
+
+    <!-- Connection errors sheet -->
+    <string name="band_err_timeout">手环停止响应</string>
+    <string name="band_err_unsupported">暂不支持此手环</string>
+    <string name="band_err_rejected">手环拒绝连接</string>
+    <string name="band_err_protocol">返回了异常响应</string>
+    <string name="band_err_disconnected">连接已断开</string>
+    <string name="band_err_bluetooth_off">蓝牙已关闭</string>
+    <string name="band_err_no_permission">未允许“附近设备”权限</string>
+    <string name="band_err_cant_reach_sub">手环超出范围、已关机，或正被其他应用占用。</string>
+    <string name="band_err_timeout_sub">通信中途无响应，通常重试即可解决。</string>
+    <string name="band_err_wrong_key_sub">认证密钥与此手环不再匹配。</string>
+    <string name="band_err_not_bound_sub">手环已重置或已在 Mi Fitness 中解绑。</string>
+    <string name="band_err_unsupported_sub">该手环使用较旧的连接协议，目前暂无法使用。</string>
+    <string name="band_err_rejected_sub">手环拒绝了登录请求。</string>
+    <string name="band_err_protocol_sub">手环发送了本应用无法识别的数据。</string>
+    <string name="band_err_disconnected_sub">手环超出了连接范围，回到范围后将自动重连。</string>
+    <string name="band_err_bluetooth_off_sub">请开启蓝牙以连接手环。</string>
+    <string name="band_err_no_permission_sub">应用需要“附近设备”权限才能与手环通信。</string>
+    <string name="band_err_cant_reach_note">可能有其他应用正占用手环连接。请关闭 Mi Fitness 等其他应用后再重试。</string>
+    <string name="band_err_other">其他可能的失败原因</string>
+    <string name="band_err_all">可能的失败原因</string>
+    <string name="band_last_tried">上次尝试：%1$s</string>
+    <string name="band_how_to">解决方法</string>
+    <string name="band_allow">允许</string>
+    <string name="band_details">详情</string>
+
+    <!-- Shared list pieces -->
+    <string name="band_capacity">手环已存 %1$d/%2$d</string>
+    <string name="band_full">手环已满（上限：%1$d）。</string>
+    <string name="band_retry">重试</string>
+    <string name="band_save_to_band">保存到手环</string>
+    <string name="band_save_no_answer">无法保存，手环无响应。</string>
+    <string name="band_delete_no_answer">无法删除，手环无响应。</string>
+    <string name="band_restore_no_answer">无法撤销删除，手环无响应。</string>
+    <string name="band_undo">撤销</string>
+    <string name="band_repeat">重复</string>
+    <string name="band_clear">清空</string>
+    <string name="band_state_connect">连接手环以查看</string>
+    <string name="band_state_connect_sub">此数据保存在手环上，连接后应用会自动读取。</string>
+    <string name="band_state_loading">正在从手环读取…</string>
+    <string name="band_state_loading_sub">请稍候。</string>
+    <string name="band_state_no_answer">手环无响应</string>
+    <string name="band_state_no_answer_sub">手环可能正忙，请重试。</string>
+    <string name="band_today">今天</string>
+    <string name="band_tomorrow">明天</string>
+    <string name="band_every_day">每天</string>
+    <string name="band_mon_fri">周一至周五</string>
+
+    <!-- Alarms -->
+    <string name="band_new_alarm">新建闹钟</string>
+    <string name="band_alarm_saved">闹钟已保存到手环</string>
+    <string name="band_alarm_deleted">闹钟已删除</string>
+    <string name="band_alarm_restored">闹钟已恢复</string>
+    <string name="band_once">仅一次</string>
+    <string name="band_once_on">仅一次 · %1$s</string>
+    <string name="band_custom">自定义</string>
+    <string name="band_smart_sub">在浅睡阶段提前最多 30 分钟轻柔唤醒</string>
+    <string name="band_alarm_other_note">此闹钟由其他应用设置。除非你重新选择重复周期，否则保存时会保留原有重复设置。</string>
+    <string name="band_delete_alarm_q">要删除 %1$s 的闹钟吗？</string>
+
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">待办事项</string>
+    <string name="band_tasks_none">手环上暂无待办事项。</string>
+    <string name="band_tasks_done">已完成</string>
+    <string name="band_tasks_all_done">全部完成</string>
+    <string name="band_task_new">新建待办</string>
+    <string name="band_task_edit">编辑待办</string>
+    <string name="band_task_field">待办内容</string>
+    <string name="band_task_untitled">无标题</string>
+    <string name="band_task_remind">提醒我</string>
+    <string name="band_task_remind_sub">届时手环将振动提醒</string>
+    <string name="band_task_tick">完成</string>
+    <string name="band_task_state_done">已勾选</string>
+    <string name="band_task_state_open">未勾选</string>
+    <string name="band_task_checklist">%d 个子项</string>
+    <string name="band_task_checklist_note">手环上的子项将保持原样。</string>
+    <string name="band_next_up">即将到来</string>
+    <string name="band_task_saved">待办已保存到手环</string>
+    <string name="band_task_deleted">待办已删除</string>
+    <string name="band_task_restored">待办已恢复</string>
+    <string name="band_task_other_note">此待办的重复周期由其他应用设置。除非你重新选择，否则保存时会保留原设置。</string>
+    <string name="band_delete_task_q">要删除“%1$s”吗？</string>
+    <string name="band_starts">开始日期</string>
+    <string name="band_at">时间</string>
+    <string name="band_weekly">每周</string>
+    <string name="band_monthly_on_day">每月 %1$d 日</string>
+    <string name="band_monthly_on_day_cap">每月 %1$d 日</string>
+    <string name="band_yearly">每年</string>
+    <string name="band_dupes_sub">内容、时间和重复周期均相同，每组保留一项。</string>
+    <string name="band_dupes_remove">移除</string>
+    <string name="band_dupes_removing">正在移除…</string>
+    <string name="band_dupes_explain">内容、时间、重复周期与完成状态均一致的待办视为重复项。对于重复待办，开始日期不影响判断：将保留最早开始的那一项，它已涵盖其余副本的所有提醒日期。</string>
+    <string name="band_dupes_group">%1$d 项 → 1 项</string>
+    <string name="band_dupes_more">以及另外 %1$d 项</string>
+    <string name="band_dupes_partial">已移除 %1$d/%2$d 项重复待办，其余仍留在手环上。</string>
+    <string name="band_dupes_failed">无法移除重复待办，手环无响应。</string>
+    <plurals name="band_dupes_title">
+        <item quantity="other">%d 项重复待办</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="other">要从手环中移除 %d 项重复待办吗？</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="other">移除 %d 项</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="other">已移除 %d 项重复待办</item>
+    </plurals>
+
+    <!-- World clocks -->
+    <string name="band_here">本地 · %1$s</string>
+    <string name="band_ahead">快 %1$s</string>
+    <string name="band_behind">慢 %1$s</string>
+    <string name="band_same_time">同时间</string>
+    <string name="band_city_added">城市已添加到手环</string>
+    <string name="band_city_removed">已移除 %1$s</string>
+    <string name="band_city_restored">城市已恢复</string>
+    <string name="band_add_city_title">添加城市</string>
+    <string name="band_search_city">搜索城市</string>
+    <string name="band_no_city">没有匹配的城市。</string>
+    <string name="band_add_named">添加 %1$s</string>
+
+    <!-- Faces and apps -->
+    <string name="band_on_band">手环已有 %1$d 个</string>
+    <string name="band_current_face">当前表盘</string>
+    <string name="band_face_no_name">手环上无名称</string>
+    <string name="band_built_in">内置</string>
+    <string name="band_in_use">使用中</string>
+    <string name="band_styles_note">部分表盘包含配色样式，请在手环上切换。</string>
+    <string name="band_preview_of">%1$s 预览</string>
+    <string name="band_apps_title">手环应用</string>
+    <string name="band_install_face">表盘（.bin）</string>
+    <string name="band_install_app">应用（.rpk）</string>
+    <string name="fa_more">更多选项</string>
+    <string name="fa_install_link">通过链接安装</string>
+    <string name="fa_install_link_body">输入网上的表盘或手环应用（.rpk）链接，应用将下载并安装到手环。</string>
+    <string name="fa_install_link_field">链接</string>
+    <string name="fa_install_link_bad">请使用 https:// 链接</string>
+    <string name="fa_install_link_go">下载并安装</string>
+    <string name="fa_untrusted_title">要安装此表盘吗？</string>
+    <string name="fa_untrusted_body">请仅安装来自可信来源的表盘。有缺陷的表盘可能导致手环反复重启，直至恢复出厂设置。</string>
+    <string name="fa_untrusted_app_title">要安装此应用吗？</string>
+    <string name="fa_untrusted_app_body">手环应用可在手环上运行并读写其文件，请仅安装来自可信来源的应用。</string>
+    <string name="fa_untrusted_install">安装</string>
+    <string name="fa_untrusted_script_title">此表盘包含脚本</string>
+    <string name="fa_untrusted_script_body">脚本可实现游戏、实时动画等更丰富的功能。与所有表盘一样，请仅在信任制作者时安装。</string>
+    <string name="fa_untrusted_maybe_script_title">此表盘可能包含脚本</string>
+    <string name="fa_untrusted_maybe_script_body">应用未能完整读取此表盘，无法判断是否包含脚本。请仅在信任制作者时安装。</string>
+    <string name="fa_all_faces">全部 %1$d 个</string>
+    <string name="fa_all_faces_desc">查看全部 %1$d 个表盘</string>
+    <string name="fa_shelf_discover">发现</string>
+    <string name="fa_shelf_discover_sub">免费表盘</string>
+    <string name="fa_shelf_discover_off">开启以浏览</string>
+    <string name="fa_shelf_design">设计</string>
+    <string name="fa_shelf_design_sub">使用 AI</string>
+    <string name="fa_face_on_band">已在手环上</string>
+    <string name="fa_use_face">使用此表盘</string>
+    <string name="fa_search_faces">搜索表盘</string>
+    <string name="fa_filter_all">全部 %1$d</string>
+    <string name="fa_filter_removable">可删除 %1$d</string>
+    <string name="fa_filter_built_in">内置 %1$d</string>
+    <string name="fa_no_match">没有匹配的表盘。</string>
+    <string name="fa_view_grid">网格视图</string>
+    <string name="fa_view_list">列表视图</string>
+    <string name="fa_app_settings">设置</string>
+    <string name="fa_app_codes">我的 QR 码</string>
+    <string name="fa_app_update_to">更新到 %1$s</string>
+    <string name="fa_update_available">%1$s，有可用更新</string>
+    <string name="fa_ai_title">设计专属表盘</string>
+    <string name="fa_ai_sub">描述你的想法，由 AI 助手为你构建</string>
+    <string name="fa_ai_body">AI 助手会根据你的创意制作表盘，并先为你展示预览效果。</string>
+    <string name="fa_ai_copy">复制提示词</string>
+    <string name="fa_ai_copied">已复制</string>
+    <string name="fa_ai_agents">发送到 AI 助手</string>
+    <string name="fa_ai_coding">或粘贴到任意编程助手中</string>
+    <string name="fa_ai_more">更多</string>
+    <string name="fa_ai_share_title">将提示词发送到</string>
+    <string name="fa_ai_close">关闭</string>
+    <string name="band_battery_note" formatted="false">安装较大文件时，手环电量需高于约 20%。</string>
+    <string name="band_storage_free">手环可用 %1$s / 共 %2$s</string>
+    <string name="band_room_title">手环空间可能不足</string>
+    <string name="band_room_sizes">此文件大小为 %1$s，手环剩余空间为 %2$s。</string>
+    <string name="band_install_anyway">仍然安装</string>
+    <string name="band_installing">正在安装</string>
+    <string name="band_installing_named">正在安装 %1$s</string>
+    <string name="band_install_done">安装完成</string>
+    <string name="band_install_failed">安装失败</string>
+    <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">推荐</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">在手环上显示 Google Maps 逐向导航</string>
+    <string name="band_nav_app_settings">Google Maps 导航 · 设置</string>
+    <string name="band_nav_app_update">有可用更新：%1$s</string>
+    <string name="band_install">安装</string>
+    <string name="band_update">更新</string>
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">手环正忙，请稍后再试。</string>
+    <string name="band_job_disconnected">完成前手环已断开连接，重新连接后再检查列表。</string>
+    <string name="band_install_low_battery">手环电量过低，请充电后再试。</string>
+    <string name="band_install_not_supported">手环不支持此项操作。</string>
+    <string name="band_install_network">手环报告网络错误，请重试。</string>
+    <string name="band_install_too_hot">手环温度过高，暂无法安装。请冷却后再试。</string>
+    <string name="band_install_too_cold">手环温度过低，暂无法安装。请回温后再试。</string>
+    <string name="band_face_no_space">手环空间不足，请删除部分表盘后再试。</string>
+    <string name="band_face_no_space_replace">手环空间不足，删除一个表盘后通常就够用了。请先删除一个表盘再试。</string>
+    <string name="band_face_too_many">手环表盘数量已达上限，请先删除一个。</string>
+    <string name="band_face_downgrade">手环上已安装此表盘的更新版本。</string>
+    <string name="band_face_other_screen">此表盘适配其他屏幕尺寸，因此未安装。</string>
+    <string name="band_face_failed">手环无法安装此表盘。</string>
+    <string name="band_face_code">手环无法安装此表盘（错误码 %1$d）。</string>
+    <string name="band_app_no_space">手环空间不足，请移除部分应用或表盘后再试。</string>
+    <string name="band_app_downgrade">手环上已安装此应用的更新版本。</string>
+    <string name="band_app_failed">手环无法安装此应用。</string>
+    <string name="band_app_code">手环拒绝安装（错误码 %1$d），可能正忙或空间不足。</string>
+    <string name="band_app_signature_failed">手环拒绝了此应用的签名。如果手环上已安装来自其他来源、签名不同的同名应用，请先移除；否则文件可能已损坏或未签名。</string>
+    <string name="band_app_result_code">手环无法安装此应用（错误码 %1$d）。</string>
+
+    <!-- Notifications -->
+    <string name="band_notif_sub">手环连接</string>
+    <string name="band_notif_connected_charging">已连接 · 电量 %1$d%%（充电中）</string>
+    <string name="band_notif_in_reach">%1$s 已进入范围</string>
+    <string name="band_notif_hide">隐藏此通知</string>
+    <string name="band_find_phone_silent">即使手机已静音仍会响铃</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">手环未接受此更改。</string>
+    <string name="band_clocks_full">手环世界时钟数量已达上限。</string>
+    <string name="band_task_rejected">手环未接受此待办事项。</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">正在下载</string>
+    <string name="band_step_switching_face">正在切换表盘</string>
+    <string name="band_step_deleting_face">正在删除表盘</string>
+    <string name="band_step_removing_app">正在移除应用</string>
+    <string name="band_step_reading_file">正在读取文件</string>
+    <string name="band_step_removing_old">正在移除旧版本</string>
+    <string name="band_step_waiting_confirm">等待确认</string>
+    <string name="band_step_asking_band">正在询问手环</string>
+    <string name="band_step_starting_upload">正在开始传输</string>
+    <string name="band_step_sending">正在发送</string>
+    <string name="band_step_installing">正在手环上安装</string>
+    <string name="band_job_face_set">表盘已切换</string>
+    <string name="band_job_face_switch_failed">手环未能切换表盘</string>
+    <string name="band_job_face_cannot_delete">此表盘无法删除</string>
+    <string name="band_job_face_delete_failed">手环未能删除表盘</string>
+    <string name="band_job_face_deleted">表盘已删除</string>
+    <string name="band_job_app_builtin">此应用为手环内置，无法移除</string>
+    <string name="band_job_app_still_installed">该应用仍在手环上</string>
+    <string name="band_job_app_removed">应用已移除</string>
+    <string name="band_job_file_empty">文件为空</string>
+    <string name="band_job_file_too_big">文件过大</string>
+    <string name="band_job_file_open_failed">无法打开文件</string>
+    <string name="band_job_store_mismatch">商店返回的表盘与所选不一致，已取消安装</string>
+    <string name="band_job_disconnected_download">下载期间手环断开连接，请重试。</string>
+    <string name="band_job_unknown_file">这不是表盘或手环应用文件</string>
+    <string name="band_job_download_damaged">下载的文件已损坏，请重试。</string>
+    <string name="band_job_download_http">服务器返回错误（HTTP %1$d）</string>
+    <string name="band_job_store_off">社区商店已关闭</string>
+    <string name="band_job_download_network">无法下载文件，请检查网络连接后重试。</string>
+    <string name="band_job_face_unknown">手环无法识别此表盘文件</string>
+    <string name="band_job_face_no_id">此表盘文件缺少表盘 ID（较新格式），暂无法安装</string>
+    <string name="band_job_no_answer">手环无响应</string>
+    <string name="band_job_face_already_installed">该表盘已在手环上，现已设为当前表盘</string>
+    <string name="band_job_face_not_kept">手环未能保留此表盘</string>
+    <string name="band_job_face_installed">已安装表盘：%1$s</string>
+    <string name="band_job_face_updated">已更新表盘：%1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s。旧版本仍在手环上，可在列表中删除。</string>
+    <string name="band_job_app_not_rpk">这不是手环应用（.rpk）文件</string>
+    <string name="band_job_app_not_kept">手环未能保留此应用</string>
+    <string name="band_job_app_wrong_version">手环上仍为版本 %1$d，而非 %2$d</string>
+    <string name="band_job_app_installed">已安装应用：%1$s</string>
+    <string name="band_job_not_connected">未连接</string>
+    <string name="band_job_failed_detail">失败：%1$s</string>
+    <string name="band_job_upload_no_answer">手环未响应传输请求</string>
+    <string name="band_job_upload_refused">手环拒绝传输（错误 %1$d）</string>
+    <string name="band_job_upload_mismatch">手环响应了另一项传输</string>
+    <string name="band_job_upload_resume">手环尝试续传之前的任务，请一分钟后重试</string>
+    <string name="band_job_upload_cancelled">手环取消了传输</string>
+    <string name="band_job_upload_no_acks">传输过程中手环停止响应</string>
+    <string name="band_job_unconfirmed">手环未确认安装完成，请稍后刷新列表查看。</string>
+    <string name="band_job_unconfirmed_removal">手环未确认移除完成，请稍后刷新列表查看。</string>
+</resources>

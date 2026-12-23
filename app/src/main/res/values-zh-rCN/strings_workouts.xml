@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">正在同步…</string>
+    <string name="workouts_synced_now">刚刚已同步</string>
+    <string name="workouts_synced_min">%1$d 分钟前已同步</string>
+    <string name="workouts_synced_hours">%1$d 小时前已同步</string>
+    <string name="workouts_synced_on">同步于 %1$s</string>
+    <string name="workouts_filter_all">全部类型</string>
+    <string name="workouts_filter_title">运动类型</string>
+    <string name="workouts_cat_outdoor">户外</string>
+    <string name="workouts_cat_indoor">室内有氧</string>
+    <string name="workouts_cat_strength">力量</string>
+    <string name="workouts_cat_ball">球类</string>
+    <string name="workouts_cat_water">水上</string>
+    <string name="workouts_cat_mind_body">舞蹈与身心</string>
+    <string name="workouts_cat_winter">冰雪</string>
+    <string name="workouts_cat_other">其他</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">进行中</string>
+    <string name="workouts_live_on_band">手环运动中：%1$s</string>
+    <string name="workouts_live_workout">运动</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">已发送定位点</string>
+    <string name="workouts_live_waiting">正在等待 GPS 定位</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">用时</string>
+    <string name="workouts_unit_km">公里</string>
+    <string name="workouts_unit_mi">英里</string>
+    <string name="workouts_unit_kcal">千卡</string>
+    <string name="workouts_unit_avg_bpm">平均 bpm</string>
+    <string name="workouts_value_km">%1$s 公里</string>
+    <string name="workouts_value_mi">%1$s 英里</string>
+    <string name="workouts_value_kcal">%1$s 千卡</string>
+    <string name="workouts_value_avg">平均 %1$d</string>
+    <string name="workouts_value_pace">%1$s /公里</string>
+    <string name="workouts_value_pace_mi">%1$s /英里</string>
+    <string name="workouts_value_spm">%1$d 步/分</string>
+    <string name="workouts_value_m">%1$s 米</string>
+    <string name="workouts_value_ft">%1$s 英尺</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">今天</string>
+    <string name="workouts_yesterday">昨天</string>
+    <string name="workouts_day_at">%1$s %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">最高 %1$d</string>
+    <string name="workouts_route_phone">由本机记录轨迹</string>
+    <string name="workouts_route_band">由手环记录轨迹</string>
+    <string name="workouts_details">查看详情</string>
+    <string name="workouts_expand">展开本次运动</string>
+    <string name="workouts_collapse">收起详情</string>
+    <string name="workouts_share_as">导出为 %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">时长</string>
+    <string name="workouts_calories">热量</string>
+    <string name="workouts_avg_pace">平均配速</string>
+    <string name="workouts_avg_hr">平均心率</string>
+    <string name="workouts_gps_phone">手机 GPS</string>
+    <string name="workouts_gps_band">手环 GPS</string>
+    <string name="workouts_hr_avg_max">平均 %1$d · 最高 %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">按最大心率百分比（%1$d bpm）</string>
+    <string name="workouts_zones_by_band">按手环统计区间</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">热身</string>
+    <string name="workouts_zone_intensive">燃脂</string>
+    <string name="workouts_zone_aerobic">有氧耐力</string>
+    <string name="workouts_zone_anaerobic">无氧耐力</string>
+    <string name="workouts_zone_vo2max">极限</string>
+    <string name="workouts_zone_easy">轻松跑</string>
+    <string name="workouts_zone_marathon">马拉松配速</string>
+    <string name="workouts_zone_threshold">乳酸阈值</string>
+    <string name="workouts_zone_interval">间歇跑</string>
+    <string name="workouts_zone_1">区间 1</string>
+    <string name="workouts_zone_2">区间 2</string>
+    <string name="workouts_zone_3">区间 3</string>
+    <string name="workouts_zone_4">区间 4</string>
+    <string name="workouts_zone_5">区间 5</string>
+    <string name="workouts_zone_warm_up">热身</string>
+    <string name="workouts_zone_aerobic_basic">基础有氧</string>
+    <string name="workouts_zone_aerobic_advanced">进阶有氧</string>
+    <string name="workouts_zone_lactate">乳酸阈值</string>
+    <string name="workouts_splits">分段</string>
+    <string name="workouts_fastest_km">最快第 %1$d 公里 · %2$s</string>
+    <string name="workouts_fastest_mi">最快第 %1$d 英里 · %2$s</string>
+    <string name="workouts_stride">步幅</string>
+    <string name="workouts_saved_hc">已同步到 Health Connect</string>
+    <string name="workouts_not_found">此运动记录已不在手机中。</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">仅在运动进行期间使用</string>
+    <string name="workouts_notif_sub">运动 GPS</string>
+    <string name="workouts_notif_open">打开</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">有氧效果</string>
+    <string name="workouts_anaerobic">无氧效果</string>
+    <string name="workouts_recovery">恢复时间</string>
+    <string name="workouts_vitality">活力指标</string>
+    <string name="workouts_value_hours">%1$d 小时</string>
+    <plurals name="workouts_value_points">
+        <item quantity="other">+%1$d 分</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">无效果</string>
+    <string name="workouts_te_minor">轻微</string>
+    <string name="workouts_te_maintaining">保持</string>
+    <string name="workouts_te_improving">提升</string>
+    <string name="workouts_te_highly_improving">大幅提升</string>
+    <string name="workouts_te_overreaching">负荷过大</string>
+</resources>

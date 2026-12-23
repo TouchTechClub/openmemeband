@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">已测试</string>
+    <string name="device_tier_community">社区测试</string>
+    <string name="device_tier_unknown">未测试</string>
+    <string name="device_note_community_title">由社区成员测试</string>
+    <string name="device_note_community_body">开发团队尚未验证，部分功能可能缺失。欢迎在 GitHub 提交 Issue，并附上“设置 → 诊断与开发者 → 分享日志”中的日志。</string>
+    <string name="device_note_unknown_title">尚未在此设备上测试</string>
+    <string name="device_note_unknown_body">你仍可以继续配置，但部分功能可能不可用。欢迎在 GitHub 提交 Issue，并附上“设置 → 诊断与开发者 → 分享日志”中的日志。</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">暂不支持</string>
+    <string name="device_unsupported">不支持</string>
+    <string name="device_unsupported_ble_short">仅支持 BLE 蓝牙连接</string>
+    <string name="device_unsupported_wear_os_short">Wear OS 手表使用不同的系统</string>
+    <string name="device_unsupported_local_pairing_short">无需小米账号即可配对</string>
+    <string name="setup_unsupported_device_title">无法使用此设备</string>
+    <string name="setup_unsupported_ble_title">仅支持 BLE</string>
+    <string name="setup_unsupported_ble_body">此设备仅通过低功耗蓝牙（BLE）连接。OpenMemeBand 使用经典蓝牙连接，因此暂不支持此设备。</string>
+    <string name="setup_unsupported_wear_os_title">Wear OS 手表</string>
+    <string name="setup_unsupported_wear_os_body">Wear OS 手表的配对与连接方式不同，因此 OpenMemeBand 无法与之配合使用。</string>
+    <string name="setup_unsupported_local_pairing_title">无需小米账号配对</string>
+    <string name="setup_unsupported_local_pairing_body">此手表直接通过配对码与手机配对，不使用小米账号。OpenMemeBand 暂不支持该配对方式，目前无法使用此手表。</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">手环返回的连接协议版本为 %1$d。OpenMemeBand 需要版本 2 及以上，因此暂无法使用此设备。</string>
+    <string name="band_err_unsupported_no_version">手环未返回其连接协议版本。OpenMemeBand 需要版本 2 及以上，因此暂无法使用此设备。</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">此设备不支持手环应用</string>
+    <string name="band_apps_unavailable_body">已知在此设备上安装手环应用会失败，或手环表示不支持应用安装，因此本应用不提供此功能。</string>
+</resources>

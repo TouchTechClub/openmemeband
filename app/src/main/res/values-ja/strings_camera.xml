@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">カメラリモート</string>
+    <string name="camera_remote_sub">バンドのカメラアプリでスマホのカメラのシャッターを切ります</string>
+    <string name="camera_remote_offline">変更するにはバンドを接続してください</string>
+    <string name="camera_remote_reading">バンドを確認しています…</string>
+    <string name="camera_remote_saving">バンドに保存しています…</string>
+    <string name="camera_remote_open">スマホのカメラを開く</string>
+    <string name="camera_remote_open_sub">開いたらバンドのシャッターを押してください</string>
+</resources>
