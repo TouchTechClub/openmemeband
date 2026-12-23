@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Ειδοποιήσεις &amp; κλήσεις</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Αποστολή ειδοποιήσεων στο βραχιόλι</string>
+    <string name="alerts_access_ok">Η πρόσβαση ειδοποιήσεων επιτρέπεται</string>
+    <string name="alerts_access_missing">Απαιτείται πρόσβαση ειδοποιήσεων · πατήστε για άδεια</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d εφαρμογή</item>
+        <item quantity="other">%1$d εφαρμογές</item>
+    </plurals>
+    <string name="alerts_no_apps">Καμία εφαρμογή ακόμα</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">Πότε να δονείται</string>
+    <string name="alerts_screen_off">Μόνο όταν η οθόνη είναι κλειστή</string>
+    <string name="alerts_screen_off_sub">Παράλειψη όσο χρησιμοποιείτε το τηλέφωνο</string>
+    <string name="alerts_clear_phone">Εκκαθάριση και στο τηλέφωνο</string>
+    <string name="alerts_clear_phone_sub">Η απόρριψη στο βραχιόλι την καθαρίζει κι εδώ</string>
+    <string name="alerts_quiet">Ώρες ησυχίας</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · οι εφαρμογές προτεραιότητας περνούν</string>
+    <string name="alerts_quiet_off_sub">Οι εφαρμογές προτεραιότητας περνούν</string>
+    <string name="alerts_follow_dnd">Ακολούθηση του «Μην ενοχλείτε»</string>
+    <string name="alerts_follow_dnd_sub">Οι εφαρμογές προτεραιότητας περνούν</string>
+    <string name="alerts_light_up">Άναμμα οθόνης για ειδοποιήσεις</string>
+    <string name="alerts_light_up_sub">Η οθόνη του βραχιολιού ανάβει όταν φτάνει ειδοποίηση</string>
+    <string name="alerts_from">Από</string>
+    <string name="alerts_until">Έως</string>
+    <string name="alerts_app_rules">Κανόνες εφαρμογών</string>
+    <string name="alerts_calls">Κλήσεις</string>
+    <string name="alerts_calls_on">Εμφάνιση εισερχόμενων κλήσεων</string>
+    <string name="alerts_calls_on_sub">Καλών στο βραχιόλι, με απόρριψη και σίγαση</string>
+    <string name="alerts_calls_no_log">Χωρίς πρόσβαση στο ιστορικό κλήσεων το βραχιόλι δείχνει «?» αντί για τον καλούντα.</string>
+    <string name="alerts_calls_skip_in_use">Παράλειψη κλήσεων όσο χρησιμοποιείτε το τηλέφωνο</string>
+    <string name="alerts_calls_skip_in_use_sub">Ειδοποιεί κανονικά όταν η οθόνη είναι κλειστή ή κλειδωμένη</string>
+    <string name="alerts_answer">Απάντηση από το βραχιόλι</string>
+    <string name="alerts_answer_sub">Χρησιμοποιεί ακουστικά αν είναι συνδεδεμένα</string>
+    <string name="alerts_quick_replies">Γρήγορες απαντήσεις SMS</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d απάντηση</item>
+        <item quantity="other">%1$d απαντήσεις</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · «Απάντηση κλήσης» πρώτα</string>
+    <string name="alerts_replies_not_read">Διαβάζεται από το βραχιόλι μόλις συνδεθεί</string>
+    <string name="alerts_replies_unsupported">Δεν προσφέρεται από αυτό το βραχιόλι</string>
+    <string name="alerts_phone">Τηλέφωνο</string>
+    <string name="alerts_find_phone">Εύρεση τηλεφώνου</string>
+    <string name="alerts_find_phone_sub">Χτυπά ακόμα και στο αθόρυβο</string>
+    <string name="alerts_find_phone_hint">Επιτρέψτε τις ειδοποιήσεις για να έχετε κουμπί «Το βρήκα» όσο χτυπά.</string>
+    <string name="alerts_mute">Σίγαση τηλεφώνου από το βραχιόλι</string>
+    <string name="alerts_mute_dnd_ok">Η πρόσβαση στο «Μην ενοχλείτε» επιτρέπεται</string>
+    <string name="alerts_mute_dnd_missing">Χωρίς πρόσβαση στο «Μην ενοχλείτε», η σίγαση βάζει δόνηση</string>
+    <string name="alerts_mute_hint">Επιτρέψτε την πρόσβαση στο «Μην ενοχλείτε» ώστε η σίγαση να σβήνει πραγματικά τον ήχο κλήσης.</string>
+    <string name="alerts_calendar_contacts">Ημερολόγιο &amp; επαφές</string>
+    <string name="alerts_calendar">Ημερολόγιο στο βραχιόλι</string>
+    <string name="alerts_calendar_sub">Επόμενες δύο εβδομάδες, με υπενθυμίσεις</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">%1$d συμβάν στις επόμενες δύο εβδομάδες</item>
+        <item quantity="other">%1$d συμβάντα στις επόμενες δύο εβδομάδες</item>
+    </plurals>
+    <string name="alerts_favourites">Αγαπημένες επαφές</string>
+    <string name="alerts_favourites_off">Ανενεργό</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">Στάλθηκε %1$d αγαπημένη επαφή</item>
+        <item quantity="other">Στάλθηκαν %1$d αγαπημένες επαφές</item>
+    </plurals>
+    <string name="alerts_favourites_none">Δεν υπάρχουν αγαπημένες επαφές με αριθμό</string>
+    <string name="alerts_allow">Να επιτρέπεται</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">Επιλογή εφαρμογών</string>
+    <string name="alerts_picker_chosen">%1$d επιλεγμένες</string>
+    <string name="alerts_picker_done">Τέλος</string>
+    <string name="alerts_picker_close">Κλείσιμο</string>
+    <string name="alerts_picker_search">Αναζήτηση εφαρμογών</string>
+    <string name="alerts_picker_selected">Επιλεγμένες</string>
+    <string name="alerts_picker_recent">Πρόσφατες ειδοποιήσεις</string>
+    <string name="alerts_picker_all">Όλες οι εφαρμογές</string>
+    <string name="alerts_picker_none">Δεν ταιριάζουν εφαρμογές.</string>
+    <string name="alerts_picker_rules">Κανόνες για %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">Κανόνες για %1$s</string>
+    <string name="alerts_rules_in_short">Συνοπτικά</string>
+    <string name="alerts_rules_none">Χωρίς κανόνες: όλα από αυτή την εφαρμογή πάνε στο βραχιόλι</string>
+    <string name="alerts_rules_only">Αποστολή μόνο αν περιέχει</string>
+    <string name="alerts_rules_never">Να μη στέλνεται ποτέ αν περιέχει</string>
+    <string name="alerts_rules_add_word">Προσθήκη λέξης, διαχωρισμός με κόμμα</string>
+    <string name="alerts_rules_remove_word">Αφαίρεση %1$s</string>
+    <string name="alerts_rules_priority">Προτεραιότητα</string>
+    <string name="alerts_rules_priority_sub">Περνάει τις ώρες ησυχίας, το «Μην ενοχλείτε» και την παράλειψη ανοιχτής οθόνης</string>
+    <string name="alerts_rules_title_only">Μόνο τίτλος</string>
+    <string name="alerts_rules_title_only_sub">Δείχνει από ποιον είναι, όχι το μήνυμα</string>
+    <string name="alerts_rules_cooldown">Δόνηση το πολύ μία φορά κάθε</string>
+    <string name="alerts_rules_repeat">Νέα δόνηση όσο μένει αδιάβαστη</string>
+    <string name="alerts_rules_every">Κάθε</string>
+    <string name="alerts_rules_up_to">Έως</string>
+    <string name="alerts_rules_minutes">%1$d λεπ.</string>
+    <string name="alerts_rules_seconds">%1$d δ.</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d φορά</item>
+        <item quantity="other">%1$d φορές</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Λιγότερο</string>
+    <string name="alerts_rules_increase">Περισσότερο</string>
+    <string name="alerts_rules_clear">Εκκαθάριση όλων των κανόνων</string>
+    <string name="alerts_rules_s_repeat">επανάληψη %1$d× κάθε %2$d λεπ.</string>
+    <string name="alerts_rules_s_only">μόνο αν %1$d λέξεις</string>
+    <string name="alerts_rules_s_never">ποτέ αν %1$d λέξεις</string>
+    <string name="alerts_rules_s_cooldown">το πολύ κάθε %1$s</string>
+    <string name="alerts_rules_s_title_only">μόνο τίτλος</string>
+    <string name="alerts_rules_s_priority">προτεραιότητα</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Επιλέξτε μία στο βραχιόλι κατά τη διάρκεια κλήσης: ο καλών τη λαμβάνει ως SMS και η κλήση τερματίζεται.</string>
+    <string name="alerts_qr_reply_n">Απάντηση %1$d</string>
+    <string name="alerts_qr_save">Αποθήκευση στο βραχιόλι</string>
+    <string name="alerts_qr_answer_row">Απαντά στην κλήση αντί να στείλει SMS. Απενεργοποιήστε το στην επιλογή «Απάντηση από το βραχιόλι».</string>
+    <string name="alerts_qr_sms_needed">Επιτρέψτε την αποστολή SMS για γρήγορες απαντήσεις στο βραχιόλι.</string>
+    <string name="alerts_qr_connect_sub">Οι απαντήσεις αποθηκεύονται στο βραχιόλι</string>
+    <string name="alerts_qr_reading_sub">Συνήθως διαρκεί ένα δευτερόλεπτο</string>
+    <string name="alerts_qr_unsupported_sub">Το βραχιόλι σας δεν υποστηρίζει γρήγορες απαντήσεις</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Αποστολή αγαπημένων επαφών</string>
+    <string name="alerts_fav_switch_sub">Έως 10 γίνονται αγαπημένες στο βραχιόλι</string>
+    <string name="alerts_fav_open_contacts">Άνοιγμα Επαφών</string>
+    <string name="alerts_fav_star_hint">Βάλτε αστέρι σε κάποιον στην εφαρμογή Επαφές και το βραχιόλι ενημερώνεται μόνο του.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Άνοιγμα ρυθμίσεων</string>
+    <string name="alerts_perms_calls_title">Κλήσεις στο βραχιόλι σας</string>
+    <string name="alerts_perms_calls_body">Το Τηλέφωνο χρειάζεται για να βλέπετε ποιος καλεί. Οι Επαφές δείχνουν ονόματα, τα SMS στέλνουν γρήγορες απαντήσεις. Το Android ζητά κάθε άδεια με τη σειρά.</string>
+    <string name="alerts_perms_replies_title">Απάντηση από τον καρπό σας</string>
+    <string name="alerts_perms_replies_body">Τα SMS στέλνουν την απάντηση που επιλέγετε στο βραχιόλι. Το Τηλέφωνο δίνει τον αριθμό του καλούντος για την απάντηση.</string>
+    <string name="alerts_perm_app_info">Πληροφορίες εφαρμογής</string>
+    <string name="alerts_perm_na_eyebrow">Απαιτείται για ειδοποιήσεις</string>
+    <string name="alerts_perm_na_title">Πρόσβαση σε ειδοποιήσεις</string>
+    <string name="alerts_perm_na_body">Επιτρέπει στην εφαρμογή να διαβάζει ειδοποιήσεις από τις εφαρμογές που επιλέγετε και να τις προωθεί στο βραχιόλι.</string>
+    <string name="alerts_perm_na_why1">Στέλνονται μόνο οι εφαρμογές που επιλέγετε</string>
+    <string name="alerts_perm_na_why2">Διαβάζει επίσης οδηγίες του Google Maps</string>
+    <string name="alerts_perm_na_privacy">Το περιεχόμενο μηνυμάτων δεν καταγράφεται ποτέ</string>
+    <string name="alerts_perm_na_restricted">Είναι γκρι ο διακόπτης; Ανοίξτε «Πληροφορίες εφαρμογής», πατήστε ⋮ και επιλέξτε «Να επιτρέπονται περιορισμένες ρυθμίσεις».</string>
+    <string name="alerts_perm_pn_eyebrow">Απαιτείται για Εύρεση τηλεφώνου</string>
+    <string name="alerts_perm_pn_title">Επιτρέψτε ειδοποιήσεις</string>
+    <string name="alerts_perm_pn_body">Εμφανίζει κουμπί «Το βρήκα» όσο το βραχιόλι χτυπά το τηλέφωνο, καθώς και την κατάσταση σύνδεσης.</string>
+    <string name="alerts_perm_pn_why1">Σταματήστε το κουδούνισμα με ένα πάτημα</string>
+    <string name="alerts_perm_pn_why2">Προαιρετική κατάσταση σύνδεσης</string>
+    <string name="alerts_perm_pn_privacy">Μπορείτε να κρύψετε την ειδοποίηση σύνδεσης</string>
+    <string name="alerts_perm_calls_eyebrow">Απαιτείται για κλήσεις</string>
+    <string name="alerts_perm_calls_privacy">Το ιστορικό κλήσεων μένει στο τηλέφωνό σας</string>
+    <string name="alerts_perm_sms_eyebrow">Απαιτείται για γρήγορες απαντήσεις</string>
+    <string name="alerts_perm_contacts_eyebrow">Για αγαπημένες επαφές</string>
+    <string name="alerts_perm_contacts_title">Πρόσβαση στις επαφές</string>
+    <string name="alerts_perm_contacts_body">Οι αγαπημένες επαφές σας με αριθμό γίνονται αγαπημένες στο βραχιόλι.</string>
+    <string name="alerts_perm_contacts_why1">Έως 10 αγαπημένες επαφές</string>
+    <string name="alerts_perm_contacts_why2">Ενημερώνεται όταν βάζετε αστέρι σε κάποιον</string>
+    <string name="alerts_perm_contacts_privacy">Στέλνονται μόνο οι αγαπημένες επαφές</string>
+    <string name="alerts_perm_cal_eyebrow">Για ημερολόγιο στο βραχιόλι</string>
+    <string name="alerts_perm_cal_title">Πρόσβαση στο ημερολόγιο</string>
+    <string name="alerts_perm_cal_body">Τα συμβάντα των επόμενων δύο εβδομάδων και οι υπενθυμίσεις τους στέλνονται στο βραχιόλι.</string>
+    <string name="alerts_perm_cal_why1">Υπενθυμίσεις συμβάντων στον καρπό σας</string>
+    <string name="alerts_perm_cal_why2">Ενημερώνεται αυτόματα</string>
+    <string name="alerts_perm_cal_privacy">Δεν αποστέλλεται τίποτα πουθενά</string>
+    <string name="alerts_perm_dnd_eyebrow">Για σίγαση από το βραχιόλι</string>
+    <string name="alerts_perm_dnd_title">Πρόσβαση στο «Μην ενοχλείτε»</string>
+    <string name="alerts_perm_dnd_body">Επιτρέπει στη σίγαση του βραχιολιού να σβήνει τον ήχο κλήσης. Χωρίς αυτήν, η σίγαση βάζει το τηλέφωνο στη δόνηση.</string>
+    <string name="alerts_perm_dnd_why1">Πραγματική σίγαση, όχι δόνηση</string>
+    <string name="alerts_perm_dnd_why2">Λειτουργεί με τις ώρες ησυχίας</string>
+    <string name="alerts_perm_dnd_privacy">Οι κανόνες «Μην ενοχλείτε» δεν αλλάζουν</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Συνδεθείτε για να το αλλάξετε</string>
+    <string name="alerts_state_connect_sub">Αυτό αποθηκεύεται στο βραχιόλι</string>
+    <string name="alerts_state_reading">Ανάγνωση από το βραχιόλι…</string>
+    <string name="alerts_state_reading_sub">Συνήθως διαρκεί ένα δευτερόλεπτο</string>
+    <string name="alerts_state_not_offered">Δεν προσφέρεται από αυτό το βραχιόλι</string>
+    <string name="alerts_state_no_answer">Το βραχιόλι δεν απάντησε</string>
+    <string name="alerts_state_no_answer_sub">Απασχολημένο ή εκτός εμβέλειας</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">Κανόνες ανά εφαρμογή</string>
+    <string name="alerts_rules_row_default">%1$s · όλες με προεπιλογή</string>
+    <string name="alerts_rules_row_custom">%1$s · %2$d προσαρμοσμένοι</string>
+    <string name="alerts_rules_list_custom">Προσαρμοσμένοι κανόνες</string>
+    <string name="alerts_rules_list_default">Με προεπιλογή</string>
+    <string name="alerts_rules_list_empty">Επιλέξτε πρώτα εφαρμογές για να ορίσετε κανόνες ανά εφαρμογή.</string>
+    <string name="alerts_rules_list_search">Αναζήτηση επιτρεπόμενων εφαρμογών</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <string name="alerts_answer_call_reply">Απάντηση κλήσης</string>
+    <string name="alerts_calendar_no_title">(χωρίς τίτλο)</string>
+    <string name="alerts_toast_replies_saved">Οι γρήγορες απαντήσεις αποθηκεύτηκαν στο βραχιόλι.</string>
+</resources>

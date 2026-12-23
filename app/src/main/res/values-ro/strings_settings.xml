@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">Setări</string>
+    <string name="settings_footer">OpenMemeBand %1$s · open source</string>
+    <string name="settings_off">Oprit</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">Temă</string>
+    <string name="settings_theme_light">Deschisă</string>
+    <string name="settings_theme_dark">Întunecată</string>
+    <string name="settings_theme_system">Sistem</string>
+
+    <!-- Units -->
+    <string name="settings_units">Unități</string>
+    <string name="settings_units_metric">Metric</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">Obiective și profil</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">Obiective zilnice</string>
+    <string name="settings_goals_none">Nesetate</string>
+    <string name="settings_goal_calories">calorii %1$d</string>
+    <string name="settings_goal_sleep">somn %1$d h</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="one">%1$d antrenament</item>
+        <item quantity="few">%1$d antrenamente</item>
+        <item quantity="other">%1$d de antrenamente</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s pași</string>
+    <string name="settings_goal_standing">%1$d h în picioare</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
+    <string name="settings_profile">Profil</string>
+    <string name="settings_profile_summary">%1$s · %2$s · rămâne pe telefon și brățară</string>
+    <string name="settings_profile_none">Nesetat · rămâne pe telefon și brățară</string>
+    <string name="settings_profile_you">Tu</string>
+    <string name="settings_profile_where">Pe telefon și brățară</string>
+    <string name="settings_profile_height">Înălțime</string>
+    <string name="settings_profile_weight">Greutate</string>
+    <string name="settings_profile_sex">Sex</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">Obiective pe brățară</string>
+    <string name="settings_goal_alert_title">Obiectiv atins</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">Conectează pentru a vedea</string>
+    <string name="settings_note_connecting">Se conectează…</string>
+    <string name="settings_note_no_answer">Brățara nu a răspuns</string>
+    <string name="settings_state_connect">Conectează pentru a schimba</string>
+    <string name="settings_state_connect_sub">Aceste setări sunt citite de pe brățară</string>
+    <string name="settings_state_connecting_sub">Setările apar imediat ce brățara răspunde</string>
+    <string name="settings_state_no_answer">Brățara nu a răspuns</string>
+    <string name="settings_state_no_answer_sub">Este posibil să nu permită telefonului să schimbe aceasta</string>
+    <string name="settings_state_not_offered_sub">Setările proprii ale brățării arată ce oferă</string>
+    <string name="settings_hr_every">La fiecare %1$d min</string>
+    <string name="settings_hr_smart_summary">Interval inteligent</string>
+    <string name="settings_hr_summary_alert">%1$s · alertă peste %2$d bpm</string>
+    <string name="settings_hr_alerts">Alerte</string>
+    <string name="settings_sleep_advanced_short">Avansat</string>
+    <string name="settings_sleep_standard_short">Standard</string>
+    <string name="settings_sleep_breathing_on">calitatea respirației activă</string>
+    <string name="settings_sleep_breathing_off">calitatea respirației oprită</string>
+    <string name="settings_spo2_summary_alert">%1$s · alertă sub %2$d%%</string>
+    <string name="settings_spo2_when">Când să măsoare</string>
+    <string name="settings_stress_summary">Toată ziua</string>
+    <string name="settings_stress_summary_relax">Toată ziua · mementouri de relaxare active</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">Health Connect nu există pe acest telefon</string>
+    <string name="settings_hc_last">Ultimul export %1$s</string>
+    <string name="settings_hc_never">Nimic exportat încă</string>
+    <string name="settings_hc_kinds">Alege tipurile</string>
+    <string name="settings_hc_kinds_sub">%1$d din %2$d tipuri permise</string>
+    <string name="settings_gps_off">Oprit</string>
+    <string name="settings_gps_always">Locație permisă întotdeauna</string>
+    <string name="settings_gps_in_use">Permisă în timpul utilizării · apasă ca să permiți întotdeauna</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">Fișiere: %1$d · somn: %2$d · antrenamente: %3$d</string>
+    <string name="settings_csv_sub">Totaluri zilnice, minute, somn, trasee</string>
+    <string name="settings_import_sub">Adu istoricul vechi o singură dată</string>
+    <string name="settings_import_running">Se importă…</string>
+    <string name="settings_import_lead">Adu istoricul vechi o singură dată</string>
+    <string name="settings_import_privacy">Parola exportului este folosită doar pentru acest import. Nu este salvată și nu apare în jurnale.</string>
+    <string name="settings_data_files">fișiere</string>
+    <string name="settings_data_minutes">minute</string>
+    <string name="settings_data_sleeps">sesiuni de somn</string>
+    <string name="settings_data_workouts">antrenamente</string>
+    <string name="settings_data_files_title">Fișierele brățării</string>
+    <string name="settings_data_files_body">Citește-le din nou după o actualizare a aplicației sau trimite-le pentru a ajuta la înțelegerea formatului.</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">Brățară și cheie de autentificare</string>
+    <string name="settings_band_key">%1$s · cheie …%2$s</string>
+    <string name="settings_band_no_key">%1$s · fără cheie încă</string>
+    <string name="settings_band_none">Nicio brățară configurată încă</string>
+    <string name="settings_companion_sub">Se reconectează când brățara e aproape</string>
+    <string name="settings_hide_notification">Ascunde notificarea de conexiune</string>
+    <string name="settings_hide_notification_sub">Aplicația rămâne conectată</string>
+    <string name="settings_share_logs_sub">Fără mesaje, nume sau valori de sănătate</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">Inspectează mesajele netratate</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="one">%1$d mesaj netratat</item>
+        <item quantity="few">%1$d mesaje netratate</item>
+        <item quantity="other">%1$d de mesaje netratate</item>
+    </plurals>
+    <string name="settings_inspector_send">Întreabă brățara</string>
+    <string name="settings_inspector_received">Primite (%1$d)</string>
+    <string name="settings_probe_display">Sondare ecran</string>
+    <string name="settings_probe_display_sub">Întreabă din nou brățara despre ecran mereu aprins, ridicare pentru activare și mod somn, pe rând, și scrie doar codurile de răspuns în jurnal. Nu schimbă nimic pe brățară.</string>
+    <string name="settings_probe_display_run">Rulează sondarea</string>
+    <string name="settings_probe_display_started">Rulează. Trimite jurnalul peste aproximativ 40 de secunde.</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">Deschide setările</string>
+    <string name="settings_perm_location_eyebrow">Pentru GPS la antrenamente</string>
+    <string name="settings_perm_location_title">Permite întotdeauna locația</string>
+    <string name="settings_perm_location_body">Partajează GPS-ul telefonului cu antrenamentele în aer liber de pe brățară, chiar și cu ecranul stins.</string>
+    <string name="settings_perm_location_why1">Distanță și ritm precise</string>
+    <string name="settings_perm_location_why2">Traseu înregistrat pe acest telefon</string>
+    <string name="settings_perm_location_privacy">Folosit doar în timpul unui antrenament de pe brățară</string>
+    <string name="settings_perm_hc_eyebrow">Pentru export</string>
+    <string name="settings_perm_hc_title">Permite Health Connect</string>
+    <string name="settings_perm_hc_body">Scrie pașii, somnul, ritmul cardiac și antrenamentele în Health Connect după fiecare sincronizare.</string>
+    <string name="settings_perm_hc_why1">Folosește datele tale în alte aplicații</string>
+    <string name="settings_perm_hc_why2">Doar scriere, nimic nu este citit înapoi</string>
+    <string name="settings_perm_hc_privacy">Tu alegi ce tipuri să permiți</string>
+    <string name="settings_perm_hc_allow">Alege tipurile</string>
+    <string name="settings_perm_companion_eyebrow">Pentru reconectare automată</string>
+    <string name="settings_perm_companion_title">Trezește aplicația lângă brățară</string>
+    <string name="settings_perm_companion_body">Android pornește aplicația când brățara se apropie, așa că se reconectează fără intervenția ta.</string>
+    <string name="settings_perm_companion_why1">Se reconectează după repornirea telefonului</string>
+    <string name="settings_perm_companion_why2">Mai puțină baterie decât scanarea</string>
+    <string name="settings_perm_companion_privacy">Folosește funcția Android pentru dispozitive asociate</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">Alerte apeluri și mesaje</string>
+    <string name="settings_perms_title">Câteva permisiuni mai întâi</string>
+    <string name="settings_perms_body">Alege ce să permiți. Android afișează propria fereastră pentru fiecare, în această ordine.</string>
+    <string name="settings_perms_privacy">Apelurile și mesajele ajung doar pe brățară, nicăieri altundeva</string>
+    <string name="settings_perms_progress">%1$d din %2$d permise</string>
+    <string name="settings_perms_in_app">Cerute în aplicație</string>
+    <string name="settings_perms_in_system">Activate în setările sistemului</string>
+    <string name="settings_perms_needed">Necesar</string>
+    <string name="settings_perms_allowed">Permis</string>
+    <string name="settings_perms_blocked">Blocat, Android nu va mai întreba</string>
+    <string name="settings_perms_app_info">Informații despre aplicație</string>
+    <string name="settings_perms_open">Deschide</string>
+    <string name="settings_perms_allow_n">Permite %1$d selectate</string>
+    <string name="settings_perms_done">Gata</string>
+    <string name="settings_perms_notifications">Notificări</string>
+    <string name="settings_perms_notifications_why">Starea sincronizării și găsește telefonul</string>
+    <string name="settings_perms_phone">Telefon</string>
+    <string name="settings_perms_phone_why">Vezi cine sună, pune pe silențios sau respinge</string>
+    <string name="settings_perms_contacts">Contacte</string>
+    <string name="settings_perms_contacts_why">Nume în loc de numere</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">Răspunde prin SMS de pe brățară când nu poți vorbi</string>
+    <string name="settings_perms_access">Acces la notificări</string>
+    <string name="settings_perms_access_why">Oglindește chaturile și alertele aplicațiilor</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">Pasul %1$d din %2$d</string>
+    <string name="settings_setup_key_placeholder">Lipește sau tastează cheia</string>
+    <string name="settings_setup_saved_key">Cheia salvată se termină în %1$s</string>
+    <string name="settings_setup_save">Salvează cheia și conectează</string>
+    <string name="settings_setup_footer">După salvare, sunt afișate doar ultimele 4 caractere.</string>
+    <string name="settings_setup_saved">Cheie salvată. Se conectează…</string>
+    <string name="settings_setup_skip">Omite momentan</string>
+    <string name="settings_setup_conn_connected">Conectată</string>
+    <string name="settings_setup_conn_nearby">Necesită Dispozitive din apropiere</string>
+    <string name="settings_setup_conn_nearby_sub">Permite accesul Bluetooth pentru a comunica cu brățara</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth este oprit</string>
+    <string name="settings_setup_conn_retry">Încearcă din nou</string>
+    <string name="settings_setup_conn_idle">Neconectată încă</string>
+    <string name="settings_setup_conn_idle_sub">Apasă Conectează pentru a-ți verifica cheia</string>
+    <string name="settings_setup_hc_sub">Exportă pași, somn, ritm cardiac și antrenamente</string>
+    <string name="settings_setup_hc_done">Exportă · %1$d din %2$d tipuri permise</string>
+    <string name="settings_setup_alerts_title">Alerte apeluri și mesaje</string>
+    <string name="settings_setup_alerts_sub">Oglindește notificările și apelurile primite pe brățară</string>
+    <string name="settings_setup_alerts_done">%1$d din %2$d permisiuni acordate</string>
+    <string name="settings_setup_companion_done">Activ · se reconectează în apropiere</string>
+    <string name="settings_setup_profile_sub">Înălțime, greutate și obiective zilnice pe brățară</string>
+    <string name="settings_setup_open_app">Deschide OpenMemeBand</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">Sănătate și monitorizare</string>
+    <string name="settings_section_band_data">Brățară și date</string>
+    <string name="settings_section_app">Aplicație</string>
+    <string name="settings_band_health_title">Monitorizare sănătate pe brățară</string>
+    <string name="settings_band_health_sub">Ritm cardiac, somn, oxigen în sânge, stres și mementouri</string>
+    <string name="settings_hc_status_on">Activat · %1$s</string>
+    <string name="settings_hc_status_on_partial">Activat · %1$d/%2$d tipuri · %3$s</string>
+    <string name="settings_hc_status_exporting">Se exportă…</string>
+    <string name="settings_hc_status_off">Oprit · doar scriere</string>
+    <string name="settings_hc_status_setup">Oprit · apasă pentru configurare</string>
+    <string name="settings_connection_hub_title">Brățară și conexiune</string>
+    <string name="settings_data_hub_title">Date și copii de rezervă</string>
+    <string name="settings_data_hub_sub_fallback">Date sincronizate, CSV, copii de rezervă și import</string>
+    <string name="settings_developer_hub_title">Diagnosticare și dezvoltator</string>
+    <string name="settings_developer_hub_sub">Trimite jurnalele · inspector mesaje brățară</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="one">Trimite jurnalele · %1$d mesaj netratat</item>
+        <item quantity="few">Trimite jurnalele · %1$d mesaje netratate</item>
+        <item quantity="other">Trimite jurnalele · %1$d de mesaje netratate</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">Senzori și monitorizare</string>
+    <string name="settings_health_section_reminders">Mementouri și programe</string>
+    <string name="settings_health_band_footnote">Aceste setări sunt stocate pe brățară și se sincronizează cât este conectată.</string>
+    <string name="settings_vitality_title">Mementouri de vitalitate</string>
+    <string name="settings_vitality_sub">Brățara îți spune cum evoluează scorul de vitalitate.</string>
+    <string name="settings_vitality_seven_day">Scor pe 7 zile</string>
+    <string name="settings_vitality_seven_day_sub">Când scorul tău pe 7 zile atinge un nivel nou</string>
+    <string name="settings_vitality_daily">Limită zilnică</string>
+    <string name="settings_vitality_daily_sub">Când punctele de azi ating maximul pe care îl poate adăuga o zi</string>
+    <string name="settings_vitality_both">Scor pe 7 zile și limită zilnică</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">Export automat</string>
+    <string name="settings_hc_section_permissions">Permisiuni</string>
+    <string name="settings_hc_section_export">Export manual</string>
+    <string name="settings_hc_open_sub">Gestionează permisiunile sau vezi înregistrările exportate</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">Pe acest telefon</string>
+    <string name="settings_data_section_backup">Copie de rezervă și restaurare</string>
+    <string name="settings_data_section_transfer">Import și export</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">Brățară și cheie</string>
+    <string name="settings_conn_section_background">Conexiune în fundal</string>
+    <string name="settings_conn_footnote">OpenMemeBand menține o legătură ușoară în fundal pentru ca alertele, vremea și sincronizarea să funcționeze continuu.</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">Versiune instalată</string>
+    <string name="settings_upd_section_channel">Canal de lansare</string>
+    <string name="settings_upd_section_auto">Verificări automate</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">Depanare</string>
+    <string name="settings_dev_section_protocol">Unelte de protocol</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">Limbă</string>
+    <string name="settings_language_system">Implicită sistem</string>
+    <string name="settings_language_sheet_title">Limba aplicației</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">Profilul și obiectivele au fost trimise pe brățară.</string>
+    <string name="settings_toast_profile_saved">Salvat; se trimite când se conectează brățara.</string>
+    <string name="settings_toast_export_failed">Exportul a eșuat</string>
+    <string name="settings_toast_reparsing">Se recitesc fișierele salvate</string>
+
+    <string name="hc_result_unavailable">Health Connect nu este disponibil</string>
+    <string name="hc_result_no_permissions">Fără permisiuni Health Connect</string>
+    <string name="hc_result_nothing">Nimic de exportat</string>
+    <string name="hc_result_exported">S-a exportat %1$s</string>
+    <string name="hc_result_failed">Eșuat: %1$s</string>
+    <string name="hc_result_failed_after">Eșuat după %1$s: %2$s</string>
+    <string name="hc_kind_steps">pași: %1$d</string>
+    <string name="hc_kind_distance">distanță: %1$d</string>
+    <string name="hc_kind_active_kcal">kcal active: %1$d</string>
+    <string name="hc_kind_heart_rate">ritm cardiac: %1$d</string>
+    <string name="hc_kind_spo2">SpO₂: %1$d</string>
+    <string name="hc_kind_resting_hr">FC în repaus: %1$d</string>
+    <string name="hc_kind_sleep">somn: %1$d</string>
+    <string name="hc_kind_workout">antrenamente: %1$d</string>
+    <string name="hc_kind_vo2max">VO₂ max: %1$d</string>
+    <string name="hc_kind_hrv">HRV: %1$d</string>
+
+    <string name="import_step_opening">Se deschide</string>
+    <string name="import_step_reading">Se citește %1$s</string>
+    <string name="import_table_fitness">ritm cardiac, pași și somn</string>
+    <string name="import_table_daily">totaluri zilnice</string>
+    <string name="import_table_workouts">antrenamente</string>
+    <string name="import_result_no_tables">Nu s-au găsit tabele de sănătate Mi Fitness în fișierele alese</string>
+    <string name="import_result_nothing">Nimic de importat</string>
+    <string name="import_result_imported">S-a importat %1$s</string>
+    <string name="import_result_imported_skipped">S-a importat %1$s (%2$s)</string>
+    <string name="import_err_wrong_password">Parolă greșită sau fișier deteriorat</string>
+    <string name="import_err_zip">Nu s-a putut citi arhiva zip (%1$s)</string>
+    <string name="import_err_failed">Importul a eșuat: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="one">%1$d minut</item>
+        <item quantity="few">%1$d minute</item>
+        <item quantity="other">%1$d de minute</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="one">%1$d total zilnic</item>
+        <item quantity="few">%1$d totaluri zilnice</item>
+        <item quantity="other">%1$d de totaluri zilnice</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="one">%1$d sesiune de somn</item>
+        <item quantity="few">%1$d sesiuni de somn</item>
+        <item quantity="other">%1$d de sesiuni de somn</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="one">%1$d sesiune de somn (%2$d cu scor)</item>
+        <item quantity="few">%1$d sesiuni de somn (%2$d cu scor)</item>
+        <item quantity="other">%1$d de sesiuni de somn (%2$d cu scor)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="one">%1$d antrenament</item>
+        <item quantity="few">%1$d antrenamente</item>
+        <item quantity="other">%1$d de antrenamente</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="one">%1$d antrenament exista deja</item>
+        <item quantity="few">%1$d antrenamente existau deja</item>
+        <item quantity="other">%1$d de antrenamente existau deja</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="one">%1$d măsurătoare</item>
+        <item quantity="few">%1$d măsurători</item>
+        <item quantity="other">%1$d de măsurători</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="one">%1$d măsurătoare VO₂ max</item>
+        <item quantity="few">%1$d măsurători VO₂ max</item>
+        <item quantity="other">%1$d de măsurători VO₂ max</item>
+    </plurals>
+</resources>

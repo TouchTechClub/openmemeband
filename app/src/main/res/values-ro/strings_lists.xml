@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Mai puțin</string>
+    <string name="lists_more">Mai mult</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">SOS de urgență</string>
+    <string name="sos_row_sub">Pe cine apelează brățara când ai nevoie de ajutor</string>
+    <string name="sos_capacity">%1$d din %2$d</string>
+    <string name="sos_switch">SOS de urgență</string>
+    <string name="sos_switch_sub">Apasă de trei ori butonul brățării pentru a-ți apela contactele de urgență. Brățara trebuie să fie conectată la acest telefon.</string>
+    <string name="sos_contacts">Contacte de urgență</string>
+    <string name="sos_no_contacts">Niciun contact de urgență încă. Adaugă până la trei persoane pe care să le apeleze brățara.</string>
+    <string name="sos_first">Apelat primul · %s</string>
+    <string name="sos_remove">Elimină</string>
+    <string name="sos_remove_q">Elimini %s din contactele de urgență?</string>
+    <string name="sos_pick">Din contacte</string>
+    <string name="sos_type">Introdu un număr</string>
+    <string name="sos_type_title">Adaugă un contact</string>
+    <string name="sos_name">Nume</string>
+    <string name="sos_number">Număr de telefon</string>
+    <string name="sos_add">Adaugă</string>
+    <string name="sos_order_note">Brățara îi apelează în această ordine. Modificările se salvează imediat pe brățară.</string>
+    <string name="sos_on_band">Și pe brățară</string>
+    <string name="sos_fall">Detectarea căderilor</string>
+    <string name="sos_text_location">Trimite locația prin SMS</string>
+    <string name="sos_text_location_on">Pornit, dar OpenMemeBand nu trimite SMS-uri</string>
+    <string name="sos_services">Apelează serviciile de urgență</string>
+    <string name="sos_value_on">Pornit</string>
+    <string name="sos_value_off">Oprit</string>
+    <string name="sos_on_band_note">Afișate așa cum le raportează brățara. OpenMemeBand nu le modifică.</string>
+    <string name="sos_on_saved">SOS de urgență pornit</string>
+    <string name="sos_off_saved">SOS de urgență oprit</string>
+    <string name="sos_contact_saved">Contactele de urgență au fost salvate pe brățară</string>
+    <string name="sos_contact_removed">Contact eliminat</string>
+    <string name="sos_no_number">Acest contact nu are număr de telefon.</string>
+    <string name="sos_already">Acest număr este deja un contact de urgență.</string>
+    <string name="sos_full">Brățara acceptă până la %d contacte de urgență.</string>
+    <string name="sos_add_first">Adaugă mai întâi un contact de urgență.</string>
+    <string name="sos_refused">Brățara nu a acceptat modificarea (cod %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Monitorizare ciclu</string>
+    <string name="cycle_row_off">Oprit</string>
+    <string name="cycle_row_on">Pornit · trimis la aplicația Cicluri de pe brățară</string>
+    <string name="cycle_switch">Monitorizare ciclu</string>
+    <string name="cycle_switch_sub">Notează menstruațiile aici și vezi-le pe brățară</string>
+    <string name="cycle_off_note">Oprită implicit. Când e pornită, datele notate rămân pe acest telefon și sunt trimise doar la brățară. Nu se trimite nimic cât timp e oprită.</string>
+    <string name="cycle_today">Azi</string>
+    <string name="cycle_nothing">Nimic notat încă</string>
+    <string name="cycle_nothing_sub">Notează ziua în care a început menstruația.</string>
+    <string name="cycle_today_period">Menstruație · ziua %d</string>
+    <string name="cycle_today_ovulation">Ziua ovulației (estimare)</string>
+    <string name="cycle_today_fertile">Fereastră fertilă (estimare)</string>
+    <string name="cycle_today_day">Ziua %d a ciclului tău</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Următoarea menstruație în %1$d zi · %2$s</item>
+        <item quantity="few">Următoarea menstruație în %1$d zile · %2$s</item>
+        <item quantity="other">Următoarea menstruație în %1$d de zile · %2$s</item>
+    </plurals>
+    <string name="cycle_started">A început menstruația</string>
+    <string name="cycle_ended">S-a încheiat menstruația</string>
+    <string name="cycle_estimates">Estimări</string>
+    <string name="cycle_next_period">Următoarea menstruație</string>
+    <string name="cycle_fertile">Fereastră fertilă</string>
+    <string name="cycle_ovulation">Ovulație</string>
+    <string name="cycle_lengths">Ciclu și menstruație</string>
+    <string name="cycle_lengths_value">Ciclu (zile): %1$d · menstruație: %2$d</string>
+    <string name="cycle_estimate_note">Estimate din setări, apoi din ultimele cicluri odată ce ai notat destule. Estimările pot fi inexacte și nu reprezintă contracepție.</string>
+    <string name="cycle_history">Istoric</string>
+    <string name="cycle_ongoing">În desfășurare · ziua %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d zi</item>
+        <item quantity="few">%d zile</item>
+        <item quantity="other">%d de zile</item>
+    </plurals>
+    <string name="cycle_delete">Șterge</string>
+    <string name="cycle_delete_q">Ștergi această menstruație?</string>
+    <string name="cycle_period_deleted">Menstruație ștearsă</string>
+    <string name="cycle_overlaps">Această dată se suprapune cu o menstruație deja notată.</string>
+    <string name="cycle_settings">Setări</string>
+    <string name="cycle_period_length">Durata menstruației</string>
+    <string name="cycle_cycle_length">Durata ciclului</string>
+    <string name="cycle_predictions">Predicții</string>
+    <string name="cycle_predictions_sub">Arată următoarea menstruație, fereastra fertilă și ovulația</string>
+    <string name="cycle_band_reminders">Mementouri pe brățară</string>
+    <string name="cycle_band_reminders_sub">Cu 3 zile înainte de menstruație, cu 1 zi înainte de ovulație și fereastra fertilă</string>
+    <string name="cycle_band_later">Se trimit pe brățară la conectare.</string>
+    <string name="cycle_band_reading">Se citește istoricul brățării…</string>
+    <string name="cycle_band_took">Brățara avea modificări mai noi; acum sunt și aici.</string>
+    <string name="cycle_band_sent">Trimis pe brățară.</string>
+    <string name="cycle_privacy_note">Păstrate în spațiul privat al aplicației și în copiile de rezervă pe care le faci din Setări. Nu ajung niciodată în jurnale și nu sunt încărcate nicăieri. Oprirea monitorizării oprește trimiterea; ce e deja pe brățară rămâne acolo până modifici pe brățară.</string>
+    <string name="cycle_clear">Șterge toate datele ciclului</string>
+    <string name="cycle_clear_q">Ștergi toate menstruațiile notate și setările de pe acest telefon și oprești monitorizarea?</string>
+    <string name="cycle_cleared">Datele ciclului au fost șterse</string>
+</resources>

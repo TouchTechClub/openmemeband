@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Maak het eigen</string>
+    <string name="miy_optional">Optioneel</string>
+    <string name="miy_dismiss">Sluiten</string>
+    <string name="miy_sub">Zet aan wat je wilt, nu of later in Instellingen.</string>
+    <string name="miy_hc_sub">Stappen, slaap, hartslag en trainingen exporteren</string>
+    <string name="miy_hc_done">Exporteert · %1$d van %2$d typen toegestaan</string>
+    <string name="miy_alerts_title">Oproep- &amp; berichtmeldingen</string>
+    <string name="miy_alerts_sub">Meldingen en inkomende oproepen op je band tonen</string>
+    <string name="miy_alerts_some">%1$d van %2$d machtigingen toegestaan</string>
+    <string name="miy_companion_done">Actief · verbindt opnieuw in de buurt</string>
+    <string name="miy_profile_title">Profiel &amp; doelen</string>
+    <string name="miy_profile_sub">Lengte, gewicht en dagelijkse banddoelen</string>
+    <string name="miy_done">Klaar</string>
+</resources>

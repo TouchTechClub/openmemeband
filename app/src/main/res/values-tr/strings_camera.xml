@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kamera kumandası: bilekliğin Kamera uygulaması, telefon kamerası için Bluetooth deklanşörü olarak çalışır. -->
+<resources>
+    <string name="camera_remote">Kamera kumandası</string>
+    <string name="camera_remote_sub">Bilekliğin Kamera uygulaması telefonunuzun kamera uygulamasında fotoğraf çeker</string>
+    <string name="camera_remote_offline">Bunu değiştirmek için bilekliğinizi bağlayın</string>
+    <string name="camera_remote_reading">Bileklik kontrol ediliyor…</string>
+    <string name="camera_remote_saving">Bilekliğe kaydediliyor…</string>
+    <string name="camera_remote_open">Telefon kamerasını aç</string>
+    <string name="camera_remote_open_sub">Ardından bileklikteki deklanşöre basın</string>
+</resources>

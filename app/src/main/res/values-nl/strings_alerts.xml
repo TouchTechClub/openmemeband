@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Meldingen &amp; oproepen</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Meldingen naar de band sturen</string>
+    <string name="alerts_access_ok">Meldingstoegang toegestaan</string>
+    <string name="alerts_access_missing">Meldingstoegang nodig · tik om toe te staan</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="alerts_no_apps">Nog geen apps</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">Wanneer trillen</string>
+    <string name="alerts_screen_off">Alleen als het scherm uit is</string>
+    <string name="alerts_screen_off_sub">Overslaan terwijl je de telefoon gebruikt</string>
+    <string name="alerts_clear_phone">Ook op telefoon wissen</string>
+    <string name="alerts_clear_phone_sub">Wissen op de band wist de melding ook hier</string>
+    <string name="alerts_quiet">Stille uren</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · prioriteitsapps komen wel door</string>
+    <string name="alerts_quiet_off_sub">Prioriteitsapps komen wel door</string>
+    <string name="alerts_follow_dnd">Niet storen volgen</string>
+    <string name="alerts_follow_dnd_sub">Prioriteitsapps komen wel door</string>
+    <string name="alerts_light_up">Scherm aanzetten bij meldingen</string>
+    <string name="alerts_light_up_sub">Het scherm van de band gaat aan bij een melding</string>
+    <string name="alerts_from">Van</string>
+    <string name="alerts_until">Tot</string>
+    <string name="alerts_app_rules">App-regels</string>
+    <string name="alerts_calls">Oproepen</string>
+    <string name="alerts_calls_on">Inkomende oproepen tonen</string>
+    <string name="alerts_calls_on_sub">Beller op de band, met weigeren en dempen</string>
+    <string name="alerts_calls_no_log">Zonder toegang tot het oproeplogboek toont de band “?” in plaats van de beller.</string>
+    <string name="alerts_calls_skip_in_use">Oproepen overslaan tijdens telefoongebruik</string>
+    <string name="alerts_calls_skip_in_use_sub">Waarschuwt nog wel als het scherm uit of vergrendeld is</string>
+    <string name="alerts_answer">Opnemen vanaf de band</string>
+    <string name="alerts_answer_sub">Gebruikt oordopjes als die verbonden zijn</string>
+    <string name="alerts_quick_replies">Snelle sms-antwoorden</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d antwoord</item>
+        <item quantity="other">%1$d antwoorden</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · “Oproep beantwoorden” eerst</string>
+    <string name="alerts_replies_not_read">Wordt van de band gelezen zodra die verbonden is</string>
+    <string name="alerts_replies_unsupported">Niet beschikbaar op deze band</string>
+    <string name="alerts_phone">Telefoon</string>
+    <string name="alerts_find_phone">Mijn telefoon zoeken</string>
+    <string name="alerts_find_phone_sub">Gaat zelfs over op stil</string>
+    <string name="alerts_find_phone_hint">Sta meldingen toe voor een knop “Gevonden” tijdens het overgaan.</string>
+    <string name="alerts_mute">Telefoon dempen vanaf de band</string>
+    <string name="alerts_mute_dnd_ok">Toegang tot Niet storen toegestaan</string>
+    <string name="alerts_mute_dnd_missing">Zonder toegang tot Niet storen schakelt dempen over op trillen</string>
+    <string name="alerts_mute_hint">Sta toegang tot Niet storen toe zodat dempen de beltoon echt stil maakt.</string>
+    <string name="alerts_calendar_contacts">Agenda &amp; contacten</string>
+    <string name="alerts_calendar">Agenda op de band</string>
+    <string name="alerts_calendar_sub">Komende twee weken, met herinneringen</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">%1$d afspraak in de komende twee weken</item>
+        <item quantity="other">%1$d afspraken in de komende twee weken</item>
+    </plurals>
+    <string name="alerts_favourites">Favoriete contacten</string>
+    <string name="alerts_favourites_off">Uit</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">%1$d favoriet contact verzonden</item>
+        <item quantity="other">%1$d favoriete contacten verzonden</item>
+    </plurals>
+    <string name="alerts_favourites_none">Geen favoriete contacten met een nummer</string>
+    <string name="alerts_allow">Toestaan</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">Apps kiezen</string>
+    <string name="alerts_picker_chosen">%1$d gekozen</string>
+    <string name="alerts_picker_done">Klaar</string>
+    <string name="alerts_picker_close">Sluiten</string>
+    <string name="alerts_picker_search">Apps zoeken</string>
+    <string name="alerts_picker_selected">Geselecteerd</string>
+    <string name="alerts_picker_recent">Recent gemeld</string>
+    <string name="alerts_picker_all">Alle apps</string>
+    <string name="alerts_picker_none">Geen overeenkomende apps.</string>
+    <string name="alerts_picker_rules">Regels voor %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">Regels voor %1$s</string>
+    <string name="alerts_rules_in_short">Kort samengevat</string>
+    <string name="alerts_rules_none">Geen regels: alles van deze app gaat naar de band</string>
+    <string name="alerts_rules_only">Alleen sturen als het dit bevat</string>
+    <string name="alerts_rules_never">Nooit sturen als het dit bevat</string>
+    <string name="alerts_rules_add_word">Woord toevoegen, scheiden met komma</string>
+    <string name="alerts_rules_remove_word">%1$s verwijderen</string>
+    <string name="alerts_rules_priority">Prioriteit</string>
+    <string name="alerts_rules_priority_sub">Komt door stille uren, Niet storen en scherm-aan-filter heen</string>
+    <string name="alerts_rules_title_only">Alleen titel</string>
+    <string name="alerts_rules_title_only_sub">Toont van wie het is, niet het bericht</string>
+    <string name="alerts_rules_cooldown">Hoogstens één keer trillen per</string>
+    <string name="alerts_rules_repeat">Opnieuw trillen zolang ongelezen</string>
+    <string name="alerts_rules_every">Elke</string>
+    <string name="alerts_rules_up_to">Tot</string>
+    <string name="alerts_rules_minutes">%1$d min</string>
+    <string name="alerts_rules_seconds">%1$d s</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d keer</item>
+        <item quantity="other">%1$d keer</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Minder</string>
+    <string name="alerts_rules_increase">Meer</string>
+    <string name="alerts_rules_clear">Alle regels wissen</string>
+    <string name="alerts_rules_s_repeat">herhaal %1$d× elke %2$d min</string>
+    <string name="alerts_rules_s_only">alleen bij %1$d woorden</string>
+    <string name="alerts_rules_s_never">nooit bij %1$d woorden</string>
+    <string name="alerts_rules_s_cooldown">hoogstens elke %1$s</string>
+    <string name="alerts_rules_s_title_only">alleen titel</string>
+    <string name="alerts_rules_s_priority">prioriteit</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Kies er een op de band tijdens een oproep: de beller krijgt het als sms en de oproep wordt beëindigd.</string>
+    <string name="alerts_qr_reply_n">Antwoord %1$d</string>
+    <string name="alerts_qr_save">Opslaan op band</string>
+    <string name="alerts_qr_answer_row">Beantwoordt de oproep in plaats van te sms’en. Zet dit uit bij Opnemen vanaf de band.</string>
+    <string name="alerts_qr_sms_needed">Sta sms’en toe om snelle antwoorden op de band aan te bieden.</string>
+    <string name="alerts_qr_connect_sub">De antwoorden staan op de band</string>
+    <string name="alerts_qr_reading_sub">Duurt meestal een seconde</string>
+    <string name="alerts_qr_unsupported_sub">Je band ondersteunt geen snelle antwoorden</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Favoriete contacten sturen</string>
+    <string name="alerts_fav_switch_sub">Tot 10 worden de favorieten van de band</string>
+    <string name="alerts_fav_open_contacts">Contacten openen</string>
+    <string name="alerts_fav_star_hint">Geef iemand een ster in je Contacten-app en de band werkt vanzelf bij.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Instellingen openen</string>
+    <string name="alerts_perms_calls_title">Oproepen op je band</string>
+    <string name="alerts_perms_calls_body">Telefoon is nodig om te zien wie belt. Contacten toont namen en sms verstuurt snelle antwoorden. Android vraagt ze één voor één.</string>
+    <string name="alerts_perms_replies_title">Antwoorden vanaf je pols</string>
+    <string name="alerts_perms_replies_body">Sms verstuurt het antwoord dat je op de band kiest. Telefoon geeft het nummer van de beller om op te antwoorden.</string>
+    <string name="alerts_perm_app_info">App-info</string>
+    <string name="alerts_perm_na_eyebrow">Nodig voor meldingen</string>
+    <string name="alerts_perm_na_title">Meldingstoegang toestaan</string>
+    <string name="alerts_perm_na_body">Laat de app meldingen lezen van de apps die je kiest en ze doorsturen naar de band.</string>
+    <string name="alerts_perm_na_why1">Alleen de apps die jij kiest worden doorgestuurd</string>
+    <string name="alerts_perm_na_why2">Leest ook aanwijzingen van Google Maps</string>
+    <string name="alerts_perm_na_privacy">Inhoud van berichten gaat nooit naar logboeken</string>
+    <string name="alerts_perm_na_restricted">Schakelaar uitgegrijsd? Open App-info, tik op ⋮ en kies Beperkte instellingen toestaan.</string>
+    <string name="alerts_perm_pn_eyebrow">Nodig voor Telefoon zoeken</string>
+    <string name="alerts_perm_pn_title">Meldingen toestaan</string>
+    <string name="alerts_perm_pn_body">Toont een knop “Gevonden” terwijl je band de telefoon laat overgaan, plus de verbindingsstatus.</string>
+    <string name="alerts_perm_pn_why1">Stop het overgaan met één tik</string>
+    <string name="alerts_perm_pn_why2">Optionele verbindingsstatus</string>
+    <string name="alerts_perm_pn_privacy">Je kunt de verbindingsmelding verbergen</string>
+    <string name="alerts_perm_calls_eyebrow">Nodig voor oproepen</string>
+    <string name="alerts_perm_calls_privacy">Oproepgeschiedenis blijft op je telefoon</string>
+    <string name="alerts_perm_sms_eyebrow">Nodig voor snelle antwoorden</string>
+    <string name="alerts_perm_contacts_eyebrow">Voor favorieten</string>
+    <string name="alerts_perm_contacts_title">Contacten toestaan</string>
+    <string name="alerts_perm_contacts_body">Je favoriete contacten met telefoonnummer worden favorieten op de band.</string>
+    <string name="alerts_perm_contacts_why1">Tot 10 favorieten</string>
+    <string name="alerts_perm_contacts_why2">Werkt bij wanneer je iemand een ster geeft</string>
+    <string name="alerts_perm_contacts_privacy">Alleen favoriete contacten worden verzonden</string>
+    <string name="alerts_perm_cal_eyebrow">Voor agenda op de band</string>
+    <string name="alerts_perm_cal_title">Agenda toestaan</string>
+    <string name="alerts_perm_cal_body">De afspraken van de komende twee weken en hun herinneringen gaan naar de band.</string>
+    <string name="alerts_perm_cal_why1">Afspraakherinneringen op je pols</string>
+    <string name="alerts_perm_cal_why2">Werkt automatisch bij</string>
+    <string name="alerts_perm_cal_privacy">Er wordt niets ergens geüpload</string>
+    <string name="alerts_perm_dnd_eyebrow">Voor dempen vanaf de band</string>
+    <string name="alerts_perm_dnd_title">Toegang tot Niet storen toestaan</string>
+    <string name="alerts_perm_dnd_body">Laat dempen op de band je beltoon stil maken. Zonder deze toegang zet dempen de telefoon op trillen.</string>
+    <string name="alerts_perm_dnd_why1">Echt stil, niet trillen</string>
+    <string name="alerts_perm_dnd_why2">Werkt samen met stille uren</string>
+    <string name="alerts_perm_dnd_privacy">Je regels voor Niet storen worden niet gewijzigd</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Verbind om dit te wijzigen</string>
+    <string name="alerts_state_connect_sub">Dit staat op de band</string>
+    <string name="alerts_state_reading">Gegevens van de band lezen…</string>
+    <string name="alerts_state_reading_sub">Duurt meestal een seconde</string>
+    <string name="alerts_state_not_offered">Niet beschikbaar op deze band</string>
+    <string name="alerts_state_no_answer">De band antwoordde niet</string>
+    <string name="alerts_state_no_answer_sub">Bezet of buiten bereik</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">Regels per app</string>
+    <string name="alerts_rules_row_default">%1$s · alle standaard</string>
+    <string name="alerts_rules_row_custom">%1$s · %2$d aangepast</string>
+    <string name="alerts_rules_list_custom">Aangepaste regels</string>
+    <string name="alerts_rules_list_default">Standaard</string>
+    <string name="alerts_rules_list_empty">Kies eerst apps om regels per app in te stellen.</string>
+    <string name="alerts_rules_list_search">Toegestane apps zoeken</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Oproep beantwoorden</string>
+    <string name="alerts_calendar_no_title">(geen titel)</string>
+    <string name="alerts_toast_replies_saved">Snelle antwoorden op de band opgeslagen.</string>
+</resources>

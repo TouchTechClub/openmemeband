@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">Vorige periode</string>
+    <string name="trends_next_period">Volgende periode</string>
+    <string name="trends_last_7_days">Afgelopen 7 dagen</string>
+    <string name="trends_last_30_days">Afgelopen 30 dagen</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="one">%1$d week terug</item>
+        <item quantity="other">%1$d weken terug</item>
+    </plurals>
+    <string name="trends_days_back">%1$d dagen terug</string>
+    <string name="trends_synced_lower">gesynchroniseerd %1$s</string>
+    <string name="trends_synced">Gesynchroniseerd %1$s</string>
+    <string name="trends_syncing_lower">synchroniseren…</string>
+    <string name="trends_syncing">Synchroniseren…</string>
+    <string name="trends_never_synced_lower">nog niet gesynchroniseerd</string>
+    <string name="trends_never_synced">Nog niet gesynchroniseerd</string>
+    <string name="trends_empty_title">Niets gesynchroniseerd voor deze dagen</string>
+    <string name="trends_empty_body">Stappen, slaap, hartslag, stress en SpO₂ komen van de band bij het synchroniseren. Draag hem, verbind, en de dagen vullen zich hier in.</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">Calorieën</string>
+    <string name="trends_goal_sleep">Slaap</string>
+    <string name="trends_goal_workout">Training</string>
+    <string name="trends_goal_steps">Stappen</string>
+    <string name="trends_goal_standing">Staan</string>
+    <string name="trends_goal_distance">Afstand</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">calorieën</string>
+    <string name="trends_goal_in_sleep">slaap</string>
+    <string name="trends_goal_in_workout">trainingen</string>
+    <string name="trends_goal_in_steps">stappen</string>
+    <string name="trends_goal_in_standing">staan</string>
+    <string name="trends_goal_in_distance">afstand</string>
+    <string name="trends_join_two">%1$s en %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s en %3$s</string>
+    <string name="trends_on_track">%1$s op schema.</string>
+    <string name="trends_all_on_track">Alle doelen op schema.</string>
+    <string name="trends_short_nights">%1$s de meeste nachten onder doel.</string>
+    <string name="trends_short_days">%1$s de meeste dagen onder doel.</string>
+    <string name="trends_mixed_week">Een wisselende week voor je doelen.</string>
+    <string name="trends_mixed_month">Een wisselende maand voor je doelen.</string>
+    <string name="trends_no_goal_data">Je doelen vullen zich in zodra de band synchroniseert.</string>
+    <string name="trends_goal_row_desc">%1$s: behaald op %2$d van %3$d dagen</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: nog niet gemeten</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">Slaap · gem. per nacht</string>
+    <string name="trends_deep_chip">Diep %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="one">%1$d nacht</item>
+        <item quantity="other">%1$d nachten</item>
+    </plurals>
+    <string name="trends_score_chip">Gem. score %1$d</string>
+    <string name="trends_goal_hours">%1$d u</string>
+    <string name="trends_steps">Stappen</string>
+    <string name="trends_steps_meta">%1$s totaal · %2$s</string>
+    <string name="trends_steps_total">%1$s totaal</string>
+    <string name="trends_km">%1$s km</string>
+    <string name="trends_mi">%1$s mi</string>
+    <string name="trends_goal_met_days">Doel behaald %1$d/%2$d dagen</string>
+    <string name="trends_resting_hr">Rusthartslag</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">Laagste %1$d op %2$s</string>
+    <string name="trends_below_last_week">%1$d lager dan vorige week</string>
+    <string name="trends_above_last_week">%1$d hoger dan vorige week</string>
+    <string name="trends_same_last_week">Gelijk aan vorige week</string>
+    <string name="trends_below_last_month">%1$d lager dan de 30 dagen ervoor</string>
+    <string name="trends_above_last_month">%1$d hoger dan de 30 dagen ervoor</string>
+    <string name="trends_same_last_month">Gelijk aan de 30 dagen ervoor</string>
+    <string name="trends_stress">Stress</string>
+    <string name="trends_highest_on">Hoogste op %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">De hele week stabiel</string>
+    <string name="trends_steady_month">De hele maand stabiel</string>
+    <string name="trends_spo2_range">Tussen %1$d%% en %2$d%%</string>
+    <string name="trends_no_data">Nog geen gegevens</string>
+
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">Training</string>
+    <string name="trends_today">Vandaag</string>
+    <string name="trends_today_lower">vandaag</string>
+    <string name="trends_load_title">Trainingsbelasting · 7 dagen</string>
+    <string name="trends_load_info_title">Trainingsbelasting</string>
+    <string name="trends_load_low">Laag</string>
+    <string name="trends_load_optimal">Optimaal</string>
+    <string name="trends_load_high">Hoog</string>
+    <string name="trends_load_very_high">Zeer hoog</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s: belasting %2$d</string>
+    <string name="trends_vitality_title">Vitaliteit · 7-daagse score</string>
+    <string name="trends_vitality_info_title">Vitaliteit</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="one">%1$s: +%2$d punt</item>
+        <item quantity="other">%1$s: +%2$d punten</item>
+    </plurals>
+    <string name="trends_vitality_split">Laag %1$d · gemiddeld %2$d · hoge intensiteit %3$d</string>
+    <string name="trends_recovery">Herstel</string>
+    <string name="trends_hours">%1$d u</string>
+    <string name="trends_as_of">Per %1$s</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">Per %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/min</string>
+    <string name="trends_vo2_poor">Laag</string>
+    <string name="trends_vo2_fair">Redelijk</string>
+    <string name="trends_vo2_good">Goed</string>
+    <string name="trends_vo2_excellent">Uitstekend</string>
+    <string name="trends_vo2_superior">Superieur</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">%1$s voor jouw leeftijd</string>
+    <string name="trends_vo2_measured">Gemeten %1$s</string>
+    <string name="trends_form_title">Vorm</string>
+    <string name="trends_form_fitness">Conditie %1$d</string>
+    <string name="trends_form_fatigue">Vermoeidheid %1$d</string>
+    <string name="trends_form_very_fresh">Goed uitgerust</string>
+    <string name="trends_form_fresh">Uitgerust</string>
+    <string name="trends_form_neutral">Stabiel</string>
+    <string name="trends_form_building">Hogere belasting</string>
+    <string name="trends_form_overreaching">Zware periode</string>
+    <string name="trends_form_very_fresh_about">Recente belasting ligt ruim onder je 6-weeks gemiddelde.</string>
+    <string name="trends_form_fresh_about">Recente belasting is lichter dan je 6-weeks gemiddelde.</string>
+    <string name="trends_form_neutral_about">Recente belasting komt overeen met je 6-weeks gemiddelde.</string>
+    <string name="trends_form_building_about">Recente belasting is hoger dan je 6-weeks gemiddelde.</string>
+    <string name="trends_form_overreaching_about">Recente belasting ligt ruim boven je 6-weeks gemiddelde — normaal tijdens een drukke week, maar goed om af te wisselen met rust als je moe bent.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="one">%1$d dag geschiedenis · stabiliseert na %2$d</item>
+        <item quantity="other">%1$d dagen geschiedenis · stabiliseert na %2$d</item>
+    </plurals>
+    <string name="trends_form_note">Verschil tussen je gemiddelde belasting over 6 weken en 1 week</string>
+    <string name="trends_readiness_week">7-daags gemiddelde %1$d</string>
+    <string name="trends_readiness_note">Samenvatting van HRV, slaap, rusthartslag en recente belasting vergeleken met je eigen basislijn</string>
+    <string name="trends_hrv_title">Nachtelijke HRV</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">Normaal</string>
+    <string name="trends_hrv_below">Lager dan gewoonlijk</string>
+    <string name="trends_hrv_above">Hoger dan gewoonlijk</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">Nacht van %1$s</string>
+    <string name="trends_hrv_week">7-daags gemiddelde %1$d ms</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">Je normale bereik %1$d–%2$d ms</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="one">%1$d nacht tot nu toe · je normale bereik verschijnt na %2$d</item>
+        <item quantity="other">%1$d nachten tot nu toe · je normale bereik verschijnt na %2$d</item>
+    </plurals>
+    <string name="trends_hrv_note">Persoonlijke trend op basis van polsslag tijdens slaap</string>
+
+    <!-- Metric info dialogs -->
+    <string name="info_about">Over %1$s</string>
+    <string name="info_heading_what">Wat het is</string>
+    <string name="info_heading_how">Hoe je het bekijkt</string>
+    <string name="info_hrv_what">Nachtelijke HRV (RMSSD, in milliseconden) meet de kleine natuurlijke variaties in de tijd tussen hartslagen terwijl je slaapt, geschat via de polssensor van je band.</string>
+    <string name="info_hrv_how">Er is geen universeel “goed” getal — normale HRV verschilt sterk per persoon (grofweg 20 tot 100+ ms) en verandert met de leeftijd. Vergelijk alleen met je eigen normale bereik en kijk naar meerdaagse trends in plaats van één nacht. Een lagere nacht is normaal na een late maaltijd, slechte slaap, reizen, alcohol of een zware training, en herstelt meestal vanzelf.</string>
+    <string name="info_form_what">Vorm vergelijkt twee voortschrijdende gemiddelden van je trainingsbelasting: Conditie (grofweg de afgelopen 6 weken) min Vermoeidheid (grofweg de afgelopen week).</string>
+    <string name="info_form_how">Een negatief getal is niet slecht — het betekent simpelweg dat deze week drukker was dan je 6-weeks gemiddelde, wat normaal is wanneer je opbouwt. Een positief getal wijst op een lichtere periode of rust. Gebruik het als context naast hoe je lichaam werkelijk voelt, niet als rapportcijfer.</string>
+    <string name="info_readiness_what">Een score van 0–100 die je nachtelijke HRV, slaapscore, rusthartslag en recente trainingsbelasting combineert, elk vergeleken met je eigen recente basislijn.</string>
+    <string name="info_readiness_how">Zie het als een globale samenvatting en niet als regel. Polssensoren kunnen ruis bevatten en één lagere ochtend betekent niet dat je niet mag bewegen — vertrouw altijd meer op hoe je je voelt dan op een berekende score.</string>
+    <string name="info_load_what">Het voortschrijdende 7-daagse totaal van je trainingsbelasting op de band, geschat op basis van hartslag en duur van je vastgelegde trainingen.</string>
+    <string name="info_load_how">De band beoordeelt het totaal ten opzichte van je recente weken. Hoger is niet automatisch beter — een gelijkmatige belasting met hersteldagen is meestal beter vol te houden dan grote pieken.</string>
+    <string name="info_vitality_what">De voortschrijdende 7-daagse activiteitspunten van je band, verdiend met beweging op lage, gemiddelde en hoge intensiteit, met een weekdoel van 100.</string>
+    <string name="info_vitality_how">Punten komen zowel uit dagelijkse beweging als uit trainingen, dus gewone wandelingen en klusjes tellen ook mee. Het is een rustige richtlijn voor je weekritme, geen score die je elke dag hoeft vol te maken.</string>
+    <string name="info_recovery_what">De schatting van je band van hoeveel uur je lichaam nodig heeft om na recente trainingen terug te keren naar de basislijn.</string>
+    <string name="info_recovery_how">Het is slechts een ruwe schatting op basis van je hartslag tijdens trainingen. Je hoeft niet helemaal stil te zitten tot de teller op nul staat — rustige beweging, rekken of lichte sessies zijn meestal prima.</string>
+    <string name="info_vo2_what">De schatting van je band van je aerobe capaciteit (maximale zuurstofopname), bijgewerkt op basis van buiten hardlopen en stevig wandelen met hartslag en tempo.</string>
+    <string name="info_vo2_how">Schattingen aan de pols kunnen schommelen door warmte, heuvels, vermoeidheid of GPS-ruis. Kijk liever naar veranderingen over maanden dan naar wekelijkse cijfers, en houd er rekening mee dat de leeftijdsgroepen slechts brede gemiddelden zijn.</string>
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">Nachtelijke HRV</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">Geen HRV voor deze nacht</string>
+    <string name="sleep_no_beats_sub">De band legde geen hartslagintervallen vast. Controleer Slaapmeting.</string>
+    <string name="sleep_no_beats_action">Instellingen</string>
+    <string name="sleep_no_beats_close">Verbergen</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$du %2$02dm</string>
+    <string name="trends_dur_m">%1$dm</string>
+    <string name="trends_span_hmin">%1$d u %2$d min</string>
+    <string name="trends_span_min">%1$d min</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">Slaap</string>
+    <string name="sleep_last_night">Afgelopen nacht</string>
+    <string name="sleep_night_of">Nacht van %1$s → %2$s</string>
+    <string name="sleep_night_of_dated">Nacht van %1$s → %2$s · %3$s</string>
+    <string name="sleep_naps">Dutjes &amp; overige slaap</string>
+    <string name="sleep_nap">Dutje</string>
+    <string name="sleep_extra">Extra slaap</string>
+    <string name="sleep_nap_on">Dutje · %1$s</string>
+    <string name="sleep_nap_hr">Gem. %1$d bpm</string>
+    <string name="sleep_total_with_naps">Totaal met dutjes: %1$s</string>
+    <string name="sleep_avg_per_night">Gemiddeld per nacht</string>
+    <string name="sleep_avg_score">Gem. score</string>
+    <string name="sleep_each_night">Elke nacht</string>
+    <string name="sleep_goal_label">Doel %1$d u</string>
+    <string name="sleep_per_night">Slaap per nacht</string>
+    <string name="sleep_stage_avgs">Gemiddelde fasen</string>
+    <string name="sleep_avg_bedtime">Gem. bedtijd</string>
+    <string name="sleep_avg_wake">Gem. opstaan</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="one">%1$d dutje · %2$s</item>
+        <item quantity="other">%1$d dutjes · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">Nacht voor nacht</string>
+    <string name="sleep_row_score">Score %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="one">+%d dutje</item>
+        <item quantity="other">+%d dutjes</item>
+    </plurals>
+    <string name="sleep_no_data_week">Geen slaap vastgelegd deze week</string>
+    <string name="sleep_no_data_month">Geen slaap vastgelegd deze maand</string>
+    <string name="sleep_short_of_goal">%1$s onder je doel van %2$d u</string>
+    <string name="sleep_over_goal">%1$s boven je doel van %2$d u</string>
+    <string name="sleep_met_goal">Precies op je doel van %1$d u</string>
+    <string name="sleep_score">score</string>
+    <string name="sleep_score_desc">Slaapscore %1$d</string>
+    <string name="sleep_asleep">Geslapen</string>
+    <string name="sleep_in_bed">In bed %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">Slaapfasen gedurende de nacht</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">De band legde geen slaapfasen vast voor deze slaap.</string>
+    <string name="sleep_deep">Diep</string>
+    <string name="sleep_light">Licht</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">Wakker</string>
+    <string name="sleep_pct_night">%1$d%% van de nacht</string>
+    <string name="sleep_avg_hr">Gem. hartslag</string>
+    <string name="sleep_avg_spo2">Gem. SpO₂</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+</resources>

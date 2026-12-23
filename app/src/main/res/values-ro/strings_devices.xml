@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">Testat</string>
+    <string name="device_tier_community">Testat de comunitate</string>
+    <string name="device_tier_unknown">Netestat</string>
+    <string name="device_note_community_title">Testat de comunitate</string>
+    <string name="device_note_community_body">Neverificat de echipă, deci unele funcții pot lipsi. Ajută să deschizi un issue pe GitHub cu jurnale din Setări → Diagnosticare și dezvoltator → Trimite jurnalele.</string>
+    <string name="device_note_unknown_title">Netestat pe acest dispozitiv</string>
+    <string name="device_note_unknown_body">Îl poți configura totuși. Unele funcții pot lipsi. Ajută să deschizi un issue pe GitHub cu jurnale din Setări → Diagnosticare și dezvoltator → Trimite jurnalele.</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">Nu este suportat încă</string>
+    <string name="device_unsupported">Nu este suportat</string>
+    <string name="device_unsupported_ble_short">Se conectează doar prin Bluetooth LE</string>
+    <string name="device_unsupported_wear_os_short">Ceasurile Wear OS folosesc un alt sistem</string>
+    <string name="device_unsupported_local_pairing_short">Se asociază fără cont Xiaomi</string>
+    <string name="setup_unsupported_device_title">Acest dispozitiv nu poate fi folosit</string>
+    <string name="setup_unsupported_ble_title">Doar Bluetooth LE</string>
+    <string name="setup_unsupported_ble_body">Acest dispozitiv se conectează doar prin Bluetooth LE. OpenMemeBand se conectează prin Bluetooth clasic, așa că nu poate fi folosit încă.</string>
+    <string name="setup_unsupported_wear_os_title">Ceas Wear OS</string>
+    <string name="setup_unsupported_wear_os_body">Ceasurile Wear OS se asociază și se conectează în alt mod, așa că OpenMemeBand nu poate fi folosit cu ele.</string>
+    <string name="setup_unsupported_local_pairing_title">Se asociază fără cont Xiaomi</string>
+    <string name="setup_unsupported_local_pairing_body">Acest ceas se asociază direct cu telefonul folosind un cod, fără cont Xiaomi. OpenMemeBand nu poate face această asociere încă, așa că nu poate fi folosit cu acest ceas deocamdată.</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">Această brățară a răspuns cu versiunea %1$d a protocolului de conectare. OpenMemeBand necesită versiunea 2 sau mai nouă, așa că dispozitivul nu poate fi folosit încă.</string>
+    <string name="band_err_unsupported_no_version">Această brățară nu a indicat ce protocol de conectare folosește. OpenMemeBand necesită versiunea 2 sau mai nouă, așa că dispozitivul nu poate fi folosit încă.</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">Aplicațiile de brățară nu sunt disponibile pe acest dispozitiv</string>
+    <string name="band_apps_unavailable_body">Instalarea aplicațiilor de brățară eșuează pe acest dispozitiv sau brățara a indicat că nu le acceptă, așa că aplicația nu le oferă aici.</string>
+</resources>

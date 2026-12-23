@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">Perioada anterioară</string>
+    <string name="trends_next_period">Perioada următoare</string>
+    <string name="trends_last_7_days">Ultimele 7 zile</string>
+    <string name="trends_last_30_days">Ultimele 30 de zile</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="one">Acum %1$d săptămână</item>
+        <item quantity="few">Acum %1$d săptămâni</item>
+        <item quantity="other">Acum %1$d de săptămâni</item>
+    </plurals>
+    <string name="trends_days_back">Zile în urmă: %1$d</string>
+    <string name="trends_synced_lower">sincronizat %1$s</string>
+    <string name="trends_synced">Sincronizat %1$s</string>
+    <string name="trends_syncing_lower">se sincronizează…</string>
+    <string name="trends_syncing">Se sincronizează…</string>
+    <string name="trends_never_synced_lower">nesincronizat încă</string>
+    <string name="trends_never_synced">Nesincronizat încă</string>
+    <string name="trends_empty_title">Nimic sincronizat pentru aceste zile</string>
+    <string name="trends_empty_body">Pașii, somnul, ritmul cardiac, stresul și SpO₂ vin de pe brățară la sincronizare. Poart-o, conecteaz-o și zilele se vor completa aici.</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">Calorii</string>
+    <string name="trends_goal_sleep">Somn</string>
+    <string name="trends_goal_workout">Antrenament</string>
+    <string name="trends_goal_steps">Pași</string>
+    <string name="trends_goal_standing">Stat în picioare</string>
+    <string name="trends_goal_distance">Distanță</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">calorii</string>
+    <string name="trends_goal_in_sleep">somn</string>
+    <string name="trends_goal_in_workout">antrenamente</string>
+    <string name="trends_goal_in_steps">pași</string>
+    <string name="trends_goal_in_standing">stat în picioare</string>
+    <string name="trends_goal_in_distance">distanță</string>
+    <string name="trends_join_two">%1$s și %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s și %3$s</string>
+    <string name="trends_on_track">%1$s conform planului.</string>
+    <string name="trends_all_on_track">Toate obiectivele sunt conform planului.</string>
+    <string name="trends_short_nights">%1$s sub obiectiv în majoritatea nopților.</string>
+    <string name="trends_short_days">%1$s sub obiectiv în majoritatea zilelor.</string>
+    <string name="trends_mixed_week">O săptămână mixtă pentru obiectivele tale.</string>
+    <string name="trends_mixed_month">O lună mixtă pentru obiectivele tale.</string>
+    <string name="trends_no_goal_data">Obiectivele tale se completează pe măsură ce brățara se sincronizează.</string>
+    <string name="trends_goal_row_desc">%1$s: obiectiv atins, zile: %2$d din %3$d</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: nemăsurat încă</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">Somn · medie pe noapte</string>
+    <string name="trends_deep_chip">Profund %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="one">%1$d noapte</item>
+        <item quantity="few">%1$d nopți</item>
+        <item quantity="other">%1$d de nopți</item>
+    </plurals>
+    <string name="trends_score_chip">Scor mediu %1$d</string>
+    <string name="trends_goal_hours">%1$d h</string>
+    <string name="trends_steps">Pași</string>
+    <string name="trends_steps_meta">%1$s total · %2$s</string>
+    <string name="trends_steps_total">%1$s total</string>
+    <string name="trends_km">%1$s km</string>
+    <string name="trends_mi">%1$s mi</string>
+    <string name="trends_goal_met_days">Obiectiv atins %1$d/%2$d zile</string>
+    <string name="trends_resting_hr">FC în repaus</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">Minim %1$d pe %2$s</string>
+    <string name="trends_below_last_week">Cu %1$d sub săptămâna trecută</string>
+    <string name="trends_above_last_week">Cu %1$d peste săptămâna trecută</string>
+    <string name="trends_same_last_week">La fel ca săptămâna trecută</string>
+    <string name="trends_below_last_month">Cu %1$d sub cele 30 de zile anterioare</string>
+    <string name="trends_above_last_month">Cu %1$d peste cele 30 de zile anterioare</string>
+    <string name="trends_same_last_month">La fel ca în cele 30 de zile anterioare</string>
+    <string name="trends_stress">Stres</string>
+    <string name="trends_highest_on">Maxim pe %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">Stabil toată săptămâna</string>
+    <string name="trends_steady_month">Stabil toată luna</string>
+    <string name="trends_spo2_range">Între %1$d%% și %2$d%%</string>
+    <string name="trends_no_data">Fără date încă</string>
+
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">Antrenament</string>
+    <string name="trends_today">Azi</string>
+    <string name="trends_today_lower">azi</string>
+    <string name="trends_load_title">Efort de antrenament · 7 zile</string>
+    <string name="trends_load_info_title">Efort de antrenament</string>
+    <string name="trends_load_low">Scăzut</string>
+    <string name="trends_load_optimal">Optim</string>
+    <string name="trends_load_high">Ridicat</string>
+    <string name="trends_load_very_high">Foarte ridicat</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s: efort %2$d</string>
+    <string name="trends_vitality_title">Vitalitate · scor pe 7 zile</string>
+    <string name="trends_vitality_info_title">Vitalitate</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="one">%1$s: +%2$d punct</item>
+        <item quantity="few">%1$s: +%2$d puncte</item>
+        <item quantity="other">%1$s: +%2$d de puncte</item>
+    </plurals>
+    <string name="trends_vitality_split">Intensitate redusă %1$d · medie %2$d · ridicată %3$d</string>
+    <string name="trends_recovery">Recuperare</string>
+    <string name="trends_hours">%1$d h</string>
+    <string name="trends_as_of">La %1$s</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">La %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/min</string>
+    <string name="trends_vo2_poor">Scăzut</string>
+    <string name="trends_vo2_fair">Acceptabil</string>
+    <string name="trends_vo2_good">Bun</string>
+    <string name="trends_vo2_excellent">Excelent</string>
+    <string name="trends_vo2_superior">Superior</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">%1$s pentru vârsta ta</string>
+    <string name="trends_vo2_measured">Măsurat %1$s</string>
+    <string name="trends_form_title">Formă</string>
+    <string name="trends_form_fitness">Condiție %1$d</string>
+    <string name="trends_form_fatigue">Oboseală %1$d</string>
+    <string name="trends_form_very_fresh">Foarte odihnit</string>
+    <string name="trends_form_fresh">Odihnit</string>
+    <string name="trends_form_neutral">Constant</string>
+    <string name="trends_form_building">Efort crescut</string>
+    <string name="trends_form_overreaching">Perioadă intensă</string>
+    <string name="trends_form_very_fresh_about">Efortul recent este mult sub media ta pe 6 săptămâni.</string>
+    <string name="trends_form_fresh_about">Efortul recent este mai mic decât media ta pe 6 săptămâni.</string>
+    <string name="trends_form_neutral_about">Efortul recent se potrivește cu media ta pe 6 săptămâni.</string>
+    <string name="trends_form_building_about">Efortul recent este mai mare decât media ta pe 6 săptămâni.</string>
+    <string name="trends_form_overreaching_about">Efortul recent este mult peste media ta pe 6 săptămâni — normal într-o săptămână intensă, dar merită echilibrat cu odihnă dacă te simți obosit.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="one">%1$d zi de istoric · se stabilizează după %2$d</item>
+        <item quantity="few">%1$d zile de istoric · se stabilizează după %2$d</item>
+        <item quantity="other">%1$d de zile de istoric · se stabilizează după %2$d</item>
+    </plurals>
+    <string name="trends_form_note">Diferența dintre mediile efortului pe 6 săptămâni și pe 1 săptămână</string>
+    <string name="trends_readiness_week">Medie pe 7 zile %1$d</string>
+    <string name="trends_readiness_note">Rezumat din HRV, somn, FC în repaus și efortul recent față de media ta obișnuită</string>
+    <string name="trends_hrv_title">HRV nocturn</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">Obișnuit</string>
+    <string name="trends_hrv_below">Sub nivelul obișnuit</string>
+    <string name="trends_hrv_above">Peste nivelul obișnuit</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">Noaptea de %1$s</string>
+    <string name="trends_hrv_week">Medie pe 7 zile %1$d ms</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">Intervalul tău obișnuit %1$d–%2$d ms</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="one">%1$d noapte până acum · intervalul obișnuit apare după %2$d</item>
+        <item quantity="few">%1$d nopți până acum · intervalul obișnuit apare după %2$d</item>
+        <item quantity="other">%1$d de nopți până acum · intervalul obișnuit apare după %2$d</item>
+    </plurals>
+    <string name="trends_hrv_note">Tendință personală din pulsul la încheietură în timpul somnului</string>
+
+    <!-- Metric info dialogs -->
+    <string name="info_about">Despre %1$s</string>
+    <string name="info_heading_what">Ce este</string>
+    <string name="info_heading_how">Cum să o interpretezi</string>
+    <string name="info_hrv_what">HRV nocturn (RMSSD, în milisecunde) măsoară micile variații naturale ale timpului dintre bătăile inimii în timp ce dormi, estimate de senzorul de puls al brățării.</string>
+    <string name="info_hrv_how">Nu există un număr universal „bun” — HRV normal variază mult de la o persoană la alta (aproximativ 20 până la peste 100 ms) și se schimbă odată cu vârsta. Compară doar cu propriul tău interval obișnuit și urmărește tendințele pe mai multe zile, nu o singură noapte. O valoare mai mică apare frecvent după o masă târzie, somn slab, călătorii, alcool sau un antrenament greu și de obicei revine de la sine.</string>
+    <string name="info_form_what">Forma compară două medii mobile ale efortului tău de antrenament: Condiția (aproximativ ultimele 6 săptămâni) minus Oboseala (aproximativ ultima săptămână).</string>
+    <string name="info_form_how">Un număr negativ nu este rău — înseamnă doar că săptămâna aceasta a fost mai solicitantă decât media ta pe 6 săptămâni, lucru normal când crești ritmul. Un număr pozitiv indică o perioadă mai ușoară sau de odihnă. Folosește-l ca context alături de cum se simte corpul tău, nu ca pe o notă.</string>
+    <string name="info_readiness_what">O evaluare de la 0 la 100 care combină HRV nocturn, scorul de somn, ritmul cardiac în repaus și efortul recent de antrenament, fiecare comparat cu propria ta medie recentă.</string>
+    <string name="info_readiness_how">Trateaz-o ca pe un rezumat orientativ, nu ca pe o regulă. Senzorii de la încheietură pot avea zgomot, iar o singură dimineață cu scor mai mic nu înseamnă că trebuie să renunți la mișcare — ai mereu mai multă încredere în cum te simți decât într-un scor calculat.</string>
+    <string name="info_load_what">Totalul mobil pe 7 zile al efortului de antrenament calculat de brățară, estimat din ritmul cardiac și durata antrenamentelor înregistrate.</string>
+    <string name="info_load_how">Brățara etichetează totalul raportat la săptămânile tale recente. Mai mare nu înseamnă automat mai bine — un efort constant cu zile de recuperare este de obicei mai sustenabilă decât vârfurile bruște.</string>
+    <string name="info_vitality_what">Punctele mobile de activitate pe 7 zile calculate de brățară din mișcare de intensitate redusă, medie și ridicată, cu un obiectiv săptămânal de 100.</string>
+    <string name="info_vitality_how">Punctele vin atât din mișcarea zilnică, cât și din antrenamente, deci plimbările și treburile obișnuite contează și ele. Este un ghid blând de ritm săptămânal, nu ceva ce trebuie maximizat în fiecare zi.</string>
+    <string name="info_recovery_what">Estimarea brățării pentru câte ore mai durează până când corpul revine la normal după antrenamentele recente.</string>
+    <string name="info_recovery_how">Este doar o estimare aproximativă bazată pe ritmul cardiac din antrenamente. Nu trebuie să stai complet nemișcat până ajunge la zero — mișcarea ușoară, stretchingul sau sesiunile lejere sunt de obicei în regulă.</string>
+    <string name="info_vo2_what">Estimarea brățării pentru capacitatea aerobă (consumul maxim de oxigen), actualizată din alergări în aer liber și mers alert cu ritm cardiac și ritm de deplasare.</string>
+    <string name="info_vo2_how">Estimările de la încheietură pot varia din cauza căldurii, dealurilor, oboselii sau erorilor GPS. Urmărește evoluția pe luni, nu de la o săptămână la alta, și reține că intervalele pe vârstă sunt doar medii generale.</string>
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">HRV nocturn</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">Fără HRV pentru această noapte</string>
+    <string name="sleep_no_beats_sub">Brățara nu a înregistrat date între bătăi. Verifică Monitorizare somn.</string>
+    <string name="sleep_no_beats_action">Setări</string>
+    <string name="sleep_no_beats_close">Ascunde</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$dh %2$02dm</string>
+    <string name="trends_dur_m">%1$dm</string>
+    <string name="trends_span_hmin">%1$d h %2$d min</string>
+    <string name="trends_span_min">%1$d min</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">Somn</string>
+    <string name="sleep_last_night">Noaptea trecută</string>
+    <string name="sleep_night_of">Noaptea de %1$s → %2$s</string>
+    <string name="sleep_night_of_dated">Noaptea de %1$s → %2$s · %3$s</string>
+    <string name="sleep_naps">Pui de somn și alt somn</string>
+    <string name="sleep_nap">Pui de somn</string>
+    <string name="sleep_extra">Somn suplimentar</string>
+    <string name="sleep_nap_on">Pui de somn · %1$s</string>
+    <string name="sleep_nap_hr">Medie %1$d bpm</string>
+    <string name="sleep_total_with_naps">Total cu pui de somn: %1$s</string>
+    <string name="sleep_avg_per_night">Medie pe noapte</string>
+    <string name="sleep_avg_score">Scor mediu</string>
+    <string name="sleep_each_night">Fiecare noapte</string>
+    <string name="sleep_goal_label">Obiectiv %1$d h</string>
+    <string name="sleep_per_night">Somn pe noapte</string>
+    <string name="sleep_stage_avgs">Etape medii</string>
+    <string name="sleep_avg_bedtime">Ora medie de culcare</string>
+    <string name="sleep_avg_wake">Ora medie de trezire</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="one">%1$d pui de somn · %2$s</item>
+        <item quantity="few">%1$d pui de somn · %2$s</item>
+        <item quantity="other">%1$d de pui de somn · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">Noapte de noapte</string>
+    <string name="sleep_row_score">Scor %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="one">+%d pui de somn</item>
+        <item quantity="few">+%d pui de somn</item>
+        <item quantity="other">+%d de pui de somn</item>
+    </plurals>
+    <string name="sleep_no_data_week">Niciun somn înregistrat săptămâna aceasta</string>
+    <string name="sleep_no_data_month">Niciun somn înregistrat luna aceasta</string>
+    <string name="sleep_short_of_goal">Cu %1$s sub obiectivul de %2$d h</string>
+    <string name="sleep_over_goal">Cu %1$s peste obiectivul de %2$d h</string>
+    <string name="sleep_met_goal">Exact la obiectivul tău de %1$d h</string>
+    <string name="sleep_score">scor</string>
+    <string name="sleep_score_desc">Scor de somn %1$d</string>
+    <string name="sleep_asleep">În somn</string>
+    <string name="sleep_in_bed">În pat %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">Etape pe parcursul nopții</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">Brățara nu a înregistrat etape pentru acest somn.</string>
+    <string name="sleep_deep">Profund</string>
+    <string name="sleep_light">Ușor</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">Treaz</string>
+    <string name="sleep_pct_night">%1$d%% din noapte</string>
+    <string name="sleep_avg_hr">Ritm cardiac mediu</string>
+    <string name="sleep_avg_spo2">SpO₂ mediu</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+</resources>

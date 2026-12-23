@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">Synchroniseren…</string>
+    <string name="today_last_synced">Laatst gesynchroniseerd %1$s</string>
+    <string name="today_last_synced_on">Laatst gesynchroniseerd %1$s, %2$s</string>
+    <string name="today_synced_now">Zojuist gesynchroniseerd</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="one">%d min geleden gesynchroniseerd</item>
+        <item quantity="other">%d min geleden gesynchroniseerd</item>
+    </plurals>
+    <string name="today_synced_at">Gesynchroniseerd om %1$s</string>
+    <string name="today_band_button">Band</string>
+    <string name="today_band_button_battery">Band, %1$d%% batterij</string>
+    <string name="today_edit_goals">Doelen bewerken</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">Tevreden over OpenMemeBand?</string>
+    <string name="star_nudge_sub">Een ster op GitHub helpt anderen om de app te vinden.</string>
+    <string name="star_nudge_action">Ster</string>
+    <string name="star_nudge_close">Niet meer tonen</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">Calorieën</string>
+    <string name="today_goal_sleep">Slaap</string>
+    <string name="today_goal_workout">Training</string>
+    <string name="today_goal_steps">Stappen</string>
+    <string name="today_goal_standing">Staan</string>
+    <string name="today_goal_distance">Afstand</string>
+    <string name="today_unit_calories">Actieve kcal</string>
+    <string name="today_unit_sleep">Uren slaap</string>
+    <string name="today_unit_workout">Sessies</string>
+    <string name="today_unit_steps">Stappen per dag</string>
+    <string name="today_unit_standing">Uren waarin je even stond</string>
+    <string name="today_unit_distance">Kilometers</string>
+    <string name="today_unit_distance_mi">Mijlen</string>
+    <string name="today_of_kcal">van %1$s kcal</string>
+    <string name="today_of_hours">van %1$d u</string>
+    <plurals name="today_of_sessions">
+        <item quantity="one">van %d sessie</item>
+        <item quantity="other">van %d sessies</item>
+    </plurals>
+    <string name="today_of_steps">van %1$s stappen</string>
+    <string name="today_of_km">van %1$s km</string>
+    <string name="today_of_mi">van %1$s mi</string>
+    <string name="today_headline_no_goals">Kies maximaal drie dagelijkse doelen om deze kaart te vullen.</string>
+    <string name="today_headline_nothing_yet">Vandaag nog niets geteld. Je band vult dit in.</string>
+    <string name="today_headline_no_data">Er is niets vastgelegd op deze dag.</string>
+    <string name="today_headline_all_met">Alle doelen behaald. Goed bezig.</string>
+    <string name="today_headline_past">%1$d van %2$d doelen behaald.</string>
+    <string name="today_done_calories">Calorieën verbrand.</string>
+    <string name="today_done_sleep">Genoeg geslapen.</string>
+    <string name="today_done_workout">Training afgerond.</string>
+    <string name="today_done_steps">Stappen gehaald.</string>
+    <string name="today_done_standing">Genoeg gestaan.</string>
+    <string name="today_done_distance">Afstand afgelegd.</string>
+    <string name="today_left_calories">Nog %1$s kcal te verbranden.</string>
+    <string name="today_left_sleep">%1$s te weinig slaap.</string>
+    <string name="today_left_workout_none">Nog geen training.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="one">Nog %d training te gaan.</item>
+        <item quantity="other">Nog %d trainingen te gaan.</item>
+    </plurals>
+    <string name="today_left_steps">Nog %1$s stappen te gaan.</string>
+    <plurals name="today_left_standing">
+        <item quantity="one">Nog %d uur staan.</item>
+        <item quantity="other">Nog %d uur staan.</item>
+    </plurals>
+    <string name="today_left_distance">Nog %1$s km te gaan.</string>
+    <string name="today_left_distance_mi">Nog %1$s mi te gaan.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">Hart</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">Laatste meting %1$s</string>
+    <string name="today_heart_meta">In rust %1$d · %2$d–%3$d</string>
+    <string name="today_resting">In rust %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">Geen metingen</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">ontspannen</string>
+    <string name="today_stress_normal">normaal</string>
+    <string name="today_stress_medium">gemiddeld</string>
+    <string name="today_stress_high">hoog</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
+    <string name="today_stood">%1$d van %2$d u gestaan</string>
+    <string name="today_no_sleep">Geen slaap vastgelegd</string>
+    <string name="today_sleep_meta">Score %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">Laagste %1$d%% om %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">Dagelijkse doelen</string>
+    <string name="today_goals_sub">Kies er maximaal drie. Ze vullen de doelenkaart en de stippen onder elke dag.</string>
+    <string name="today_goals_add">Doel toevoegen</string>
+    <string name="today_goals_swap">In plaats hiervan kiezen</string>
+    <string name="today_goals_send">Doelen naar de band sturen</string>
+    <string name="today_goals_send_sub">Doelen voor stappen, calorieën en staan</string>
+    <string name="today_goals_send_no_profile">Stel eerst je profiel in bij Instellingen</string>
+    <string name="today_goals_buzz">Trillen bij behaald doel</string>
+    <string name="today_goals_buzz_sub">De band trilt zodra je een doel behaalt</string>
+    <string name="today_goals_buzz_connect">Verbind je band om dit te wijzigen</string>
+    <string name="today_goals_buzz_reading">Lezen van de band…</string>
+    <string name="today_goals_save">Doelen opslaan</string>
+    <string name="today_goals_saved">Doelen opgeslagen</string>
+    <string name="today_goals_sent">Doelen opgeslagen en naar de band gestuurd</string>
+    <string name="today_goals_send_later">Doelen opgeslagen. Ze gaan naar de band zodra hij verbindt.</string>
+    <string name="today_goals_reorder">Sleep om te herschikken</string>
+    <string name="today_goals_remove">%1$s verwijderen</string>
+    <string name="today_goals_less">Minder</string>
+    <string name="today_goals_more">Meer</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">Vorige dag</string>
+    <string name="today_next_day">Volgende dag</string>
+    <string name="today_blood_oxygen">Bloedzuurstof</string>
+    <string name="today_calories">Calorieën</string>
+    <string name="today_sub_steps_live">wordt live bijgewerkt</string>
+    <string name="today_sub_heart_live">live van de band</string>
+    <string name="today_sub_stress">de hele dag gemeten</string>
+    <string name="today_sub_calories">actief verbruik</string>
+    <string name="today_goal_reached">Doel behaald</string>
+    <string name="today_steps_to_go">Nog %1$s te gaan · ongeveer %2$d minuten wandelen</string>
+    <string name="today_steps_short">%1$s onder je doel</string>
+    <string name="today_by_hour">Per uur</string>
+    <string name="today_peak_at">Piek %1$s om %2$s</string>
+    <string name="today_peak_hour">Piek %1$s</string>
+    <string name="today_active_calories">Actieve calorieën</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d van %2$d u</string>
+    <string name="today_vitality_score">Vitaliteitsscore</string>
+    <string name="today_this_week">Deze week</string>
+    <string name="today_goal_met_days">Doel behaald op %1$d van %2$d dagen</string>
+    <string name="today_bpm_now">bpm nu</string>
+    <string name="today_bpm_at">bpm om %1$s</string>
+    <string name="today_live">LIVE</string>
+    <string name="today_through_day">Door de dag heen</string>
+    <string name="today_max_at">Max %1$d om %2$s</string>
+    <string name="today_resting_label">in rust %1$d</string>
+    <string name="today_nothing_recorded">niets vastgelegd</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">Meten en meldingen</string>
+    <string name="today_settings_generic">Meten en meldingen op de band</string>
+    <string name="today_hr_off">Uit</string>
+    <string name="today_hr_smart">Slim meten</string>
+    <plurals name="today_hr_every">
+        <item quantity="one">Elke minuut</item>
+        <item quantity="other">Elke %d min</item>
+    </plurals>
+    <string name="today_alert_both">melding boven %1$d of onder %2$d</string>
+    <string name="today_alert_above">melding boven %1$d</string>
+    <string name="today_alert_below">melding onder %1$d</string>
+    <string name="today_alert_below_percent">melding onder %1$d%%</string>
+    <string name="today_alerts_off">geen meldingen</string>
+    <string name="today_stress_relaxed_cap">Ontspannen</string>
+    <string name="today_stress_normal_cap">Normaal</string>
+    <string name="today_stress_medium_cap">Gemiddeld</string>
+    <string name="today_stress_high_cap">Hoog</string>
+    <string name="today_stress_latest">Laatste</string>
+    <string name="today_stress_highest">Hoogste</string>
+    <string name="today_stress_levels">Tijd in elk stressniveau</string>
+    <string name="today_stress_spot">Stressmeting op de band</string>
+    <string name="today_stress_settings">Stressmeting</string>
+    <string name="today_all_day">Hele dag</string>
+    <string name="today_on_demand">Alleen wanneer je meet</string>
+    <string name="today_relax_on">ontspanningsherinneringen aan</string>
+    <string name="today_relax_off">ontspanningsherinneringen uit</string>
+    <string name="today_average_today">Gemiddelde vandaag</string>
+    <string name="today_time_asleep">%1$s, tijdens slaap</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">Geslapen %1$s–%2$s</string>
+    <string name="today_below_percent">Onder %1$d%%</string>
+    <string name="today_during_sleep">Tijdens slaap</string>
+    <string name="today_during_sleep_sub">Gemiddeld %1$d%% · %2$d min onder %3$d%%</string>
+    <string name="today_spo2_spot">SpO₂-meting op de band</string>
+    <string name="today_spo2_settings">Bloedzuurstofmeting</string>
+    <string name="today_kcal_left">Nog %1$s tot je doel</string>
+    <string name="today_kcal_short">%1$s onder je doel</string>
+    <string name="today_total_burned">Totaal verbrand</string>
+    <string name="today_resting_estimated">In rust, geschat</string>
+    <string name="today_calories_by_hour">Actieve calorieën per uur</string>
+    <string name="today_sources">Waar het vandaan kwam</string>
+    <string name="today_everyday_movement">Dagelijkse beweging</string>
+    <string name="today_everyday_movement_sub">Wandelen, traplopen, staan</string>
+    <string name="today_calorie_goal">Caloriedoel · %1$s actieve kcal</string>
+    <string name="today_calorie_goal_sub">Wijzig dit in Dagelijkse doelen</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">Dag</string>
+    <string name="today_period_week">Week</string>
+    <string name="today_period_month">Maand</string>
+    <string name="today_prev_week">Vorige week</string>
+    <string name="today_next_week">Volgende week</string>
+    <string name="today_prev_month">Vorige maand</string>
+    <string name="today_next_month">Volgende maand</string>
+    <string name="today_this_month">Deze maand</string>
+    <string name="today_no_data_week">Niets voor deze week</string>
+    <string name="today_no_data_month">Niets voor deze maand</string>
+    <string name="today_each_day">Elke dag</string>
+    <string name="today_day_by_day">Dag voor dag</string>
+    <string name="today_avg_a_day">Gemiddeld per dag</string>
+    <string name="today_goal_met">Doel behaald</string>
+    <string name="today_days_of">%1$d van %2$d dagen</string>
+    <string name="today_goal_value">Doel %1$s</string>
+    <string name="today_goal_kcal">Doel %1$s kcal</string>
+    <string name="today_best_day">Beste dag · %1$s</string>
+    <string name="today_steps_lower">stappen</string>
+    <string name="today_steps_per_day">Stappen per dag</string>
+    <string name="today_bpm_resting_avg">bpm in rust, gemiddeld</string>
+    <string name="today_bpm_avg">bpm gemiddeld</string>
+    <string name="today_hr_per_day">Hartslag per dag</string>
+    <string name="today_hr_day_sub">In rust %1$s · gemiddeld %2$s</string>
+    <string name="today_calmest_day">Rustigste dag</string>
+    <string name="today_stress_per_day">Stress per dag</string>
+    <string name="today_spo2_per_day">Bloedzuurstof per dag</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">Laagste %1$d%%</string>
+    <string name="today_kcal_active">actieve kcal</string>
+    <string name="today_kcal_per_day">Actieve calorieën per dag</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">Gereedheid</string>
+    <string name="readiness_ready">Hoog</string>
+    <string name="readiness_steady">Normaal</string>
+    <string name="readiness_take_it_easy">Lager</string>
+    <string name="readiness_reason_hrv">Nachtelijke HRV was lager dan gewoonlijk</string>
+    <string name="readiness_reason_sleep">Slaapscore was lager dan gewoonlijk</string>
+    <string name="readiness_reason_resting_hr">Rusthartslag was iets hoger</string>
+    <string name="readiness_reason_load">Recente trainingsbelasting was hoger</string>
+    <string name="readiness_reason_none">Waarden liggen rond je recente basislijn</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · normaal %2$d</string>
+    <string name="readiness_chip_sleep">Slaapscore %1$d</string>
+    <string name="readiness_chip_resting_hr">Rusthartslag %1$d · normaal %2$d</string>
+    <string name="readiness_chip_form">Vorm: %1$s</string>
+    <string name="readiness_chip_recovery">Nog %1$d u herstel</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="one">Gereedheid start na %2$d nachten met HRV (tot nu toe %1$d)</item>
+        <item quantity="other">Gereedheid start na %2$d nachten met HRV (tot nu toe %1$d)</item>
+    </plurals>
+    <string name="readiness_no_hrv">Geen nachtelijke HRV voor vanochtend, dus geen score.</string>
+</resources>

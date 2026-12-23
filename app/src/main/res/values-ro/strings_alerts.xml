@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Alerte și apeluri</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Trimite notificările pe brățară</string>
+    <string name="alerts_access_ok">Acces la notificări permis</string>
+    <string name="alerts_access_missing">Necesită acces la notificări · apasă pentru a permite</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d aplicație</item>
+        <item quantity="few">%1$d aplicații</item>
+        <item quantity="other">%1$d de aplicații</item>
+    </plurals>
+    <string name="alerts_no_apps">Nicio aplicație încă</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">Când să vibreze</string>
+    <string name="alerts_screen_off">Doar când ecranul este stins</string>
+    <string name="alerts_screen_off_sub">Omite cât timp folosești telefonul</string>
+    <string name="alerts_clear_phone">Șterge și de pe telefon</string>
+    <string name="alerts_clear_phone_sub">Dacă o închizi de pe brățară, dispare și de aici</string>
+    <string name="alerts_quiet">Ore de liniște</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · aplicațiile prioritare trec totuși</string>
+    <string name="alerts_quiet_off_sub">Aplicațiile prioritare trec totuși</string>
+    <string name="alerts_follow_dnd">Urmează Nu deranja</string>
+    <string name="alerts_follow_dnd_sub">Aplicațiile prioritare trec totuși</string>
+    <string name="alerts_light_up">Aprinde ecranul la notificări</string>
+    <string name="alerts_light_up_sub">Ecranul brățării se aprinde când sosește una</string>
+    <string name="alerts_from">De la</string>
+    <string name="alerts_until">Până la</string>
+    <string name="alerts_app_rules">Reguli pe aplicații</string>
+    <string name="alerts_calls">Apeluri</string>
+    <string name="alerts_calls_on">Afișează apelurile primite</string>
+    <string name="alerts_calls_on_sub">Apelantul pe brățară, cu respingere și dezactivare sunet</string>
+    <string name="alerts_calls_no_log">Fără acces la jurnalul de apeluri, brățara arată „?” în locul apelantului.</string>
+    <string name="alerts_calls_skip_in_use">Omite apelurile cât folosești telefonul</string>
+    <string name="alerts_calls_skip_in_use_sub">Te anunță în continuare când ecranul e stins sau blocat</string>
+    <string name="alerts_answer">Răspunde de pe brățară</string>
+    <string name="alerts_answer_sub">Folosește căștile dacă sunt conectate</string>
+    <string name="alerts_quick_replies">Răspunsuri SMS rapide</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d răspuns</item>
+        <item quantity="few">%1$d răspunsuri</item>
+        <item quantity="other">%1$d de răspunsuri</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · „Răspunde la apel” mai întâi</string>
+    <string name="alerts_replies_not_read">Se citesc de pe brățară după conectare</string>
+    <string name="alerts_replies_unsupported">Nu este oferit de această brățară</string>
+    <string name="alerts_phone">Telefon</string>
+    <string name="alerts_find_phone">Găsește telefonul</string>
+    <string name="alerts_find_phone_sub">Sună chiar și pe silențios</string>
+    <string name="alerts_find_phone_hint">Permite notificările pentru a avea butonul „L-am găsit” cât timp sună.</string>
+    <string name="alerts_mute">Pune telefonul pe silențios de pe brățară</string>
+    <string name="alerts_mute_dnd_ok">Acces Nu deranja permis</string>
+    <string name="alerts_mute_dnd_missing">Fără acces Nu deranja, silențiosul trece pe vibrații</string>
+    <string name="alerts_mute_hint">Permite accesul Nu deranja ca silențiosul să oprească cu adevărat soneria.</string>
+    <string name="alerts_calendar_contacts">Calendar și contacte</string>
+    <string name="alerts_calendar">Calendar pe brățară</string>
+    <string name="alerts_calendar_sub">Următoarele două săptămâni, cu mementouri</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">%1$d eveniment în următoarele două săptămâni</item>
+        <item quantity="few">%1$d evenimente în următoarele două săptămâni</item>
+        <item quantity="other">%1$d de evenimente în următoarele două săptămâni</item>
+    </plurals>
+    <string name="alerts_favourites">Contacte favorite</string>
+    <string name="alerts_favourites_off">Oprit</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">%1$d contact favorit trimis</item>
+        <item quantity="few">%1$d contacte favorite trimise</item>
+        <item quantity="other">%1$d de contacte favorite trimise</item>
+    </plurals>
+    <string name="alerts_favourites_none">Niciun contact favorit cu număr de telefon</string>
+    <string name="alerts_allow">Permite</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">Alege aplicații</string>
+    <string name="alerts_picker_chosen">%1$d alese</string>
+    <string name="alerts_picker_done">Gata</string>
+    <string name="alerts_picker_close">Închide</string>
+    <string name="alerts_picker_search">Caută aplicații</string>
+    <string name="alerts_picker_selected">Selectate</string>
+    <string name="alerts_picker_recent">Au trimis notificări recent</string>
+    <string name="alerts_picker_all">Toate aplicațiile</string>
+    <string name="alerts_picker_none">Nu se potrivește nicio aplicație.</string>
+    <string name="alerts_picker_rules">Reguli pentru %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">Reguli pentru %1$s</string>
+    <string name="alerts_rules_in_short">Pe scurt</string>
+    <string name="alerts_rules_none">Fără reguli: tot ce vine de la această aplicație merge pe brățară</string>
+    <string name="alerts_rules_only">Trimite doar dacă conține</string>
+    <string name="alerts_rules_never">Nu trimite niciodată dacă conține</string>
+    <string name="alerts_rules_add_word">Adaugă cuvânt, separă cu virgulă</string>
+    <string name="alerts_rules_remove_word">Elimină %1$s</string>
+    <string name="alerts_rules_priority">Prioritar</string>
+    <string name="alerts_rules_priority_sub">Trece de orele de liniște, Nu deranja și omiterea cu ecranul aprins</string>
+    <string name="alerts_rules_title_only">Doar titlul</string>
+    <string name="alerts_rules_title_only_sub">Arată de la cine este, nu și mesajul</string>
+    <string name="alerts_rules_cooldown">Vibrează cel mult o dată la</string>
+    <string name="alerts_rules_repeat">Vibrează din nou cât e necitită</string>
+    <string name="alerts_rules_every">La fiecare</string>
+    <string name="alerts_rules_up_to">Până la</string>
+    <string name="alerts_rules_minutes">%1$d min</string>
+    <string name="alerts_rules_seconds">%1$d s</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d dată</item>
+        <item quantity="few">%1$d ori</item>
+        <item quantity="other">%1$d de ori</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Mai puțin</string>
+    <string name="alerts_rules_increase">Mai mult</string>
+    <string name="alerts_rules_clear">Șterge toate regulile</string>
+    <string name="alerts_rules_s_repeat">repetă de %1$d× la %2$d min</string>
+    <string name="alerts_rules_s_only">doar cu %1$d cuvinte</string>
+    <string name="alerts_rules_s_never">niciodată cu %1$d cuvinte</string>
+    <string name="alerts_rules_s_cooldown">cel mult la %1$s</string>
+    <string name="alerts_rules_s_title_only">doar titlul</string>
+    <string name="alerts_rules_s_priority">prioritar</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Alege unul pe brățară în timpul unui apel: apelantul îl primește prin SMS, iar apelul se încheie.</string>
+    <string name="alerts_qr_reply_n">Răspuns %1$d</string>
+    <string name="alerts_qr_save">Salvează pe brățară</string>
+    <string name="alerts_qr_answer_row">Răspunde la apel în loc să trimită SMS. Dezactivează-l din „Răspunde de pe brățară”.</string>
+    <string name="alerts_qr_sms_needed">Permite trimiterea de SMS-uri pentru a oferi răspunsuri rapide pe brățară.</string>
+    <string name="alerts_qr_connect_sub">Răspunsurile sunt salvate pe brățară</string>
+    <string name="alerts_qr_reading_sub">De obicei durează o secundă</string>
+    <string name="alerts_qr_unsupported_sub">Brățara ta nu acceptă răspunsuri rapide</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Trimite contactele favorite</string>
+    <string name="alerts_fav_switch_sub">Până la 10 devin favorite pe brățară</string>
+    <string name="alerts_fav_open_contacts">Deschide Contacte</string>
+    <string name="alerts_fav_star_hint">Marchează pe cineva cu stea în aplicația Contacte, iar brățara se actualizează singură.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Deschide setările</string>
+    <string name="alerts_perms_calls_title">Apeluri pe brățară</string>
+    <string name="alerts_perms_calls_body">Permisiunea Telefon este necesară pentru a vedea cine sună. Contactele arată numele, iar SMS trimite răspunsuri rapide. Android cere fiecare permisiune pe rând.</string>
+    <string name="alerts_perms_replies_title">Răspunde de la încheietură</string>
+    <string name="alerts_perms_replies_body">SMS trimite răspunsul ales de pe brățară. Permisiunea Telefon oferă numărul apelantului căruia să-i răspunzi.</string>
+    <string name="alerts_perm_app_info">Informații despre aplicație</string>
+    <string name="alerts_perm_na_eyebrow">Necesar pentru alerte</string>
+    <string name="alerts_perm_na_title">Permite accesul la notificări</string>
+    <string name="alerts_perm_na_body">Permite aplicației să citească notificările din aplicațiile alese și să le trimită pe brățară.</string>
+    <string name="alerts_perm_na_why1">Sunt trimise doar aplicațiile alese de tine</string>
+    <string name="alerts_perm_na_why2">Citește și indicațiile Google Maps</string>
+    <string name="alerts_perm_na_privacy">Conținutul mesajelor nu ajunge niciodată în jurnale</string>
+    <string name="alerts_perm_na_restricted">Comutatorul este inactiv? Deschide Informații aplicație, apasă ⋮ și alege Permite setările restricționate.</string>
+    <string name="alerts_perm_pn_eyebrow">Necesar pentru Găsește telefonul</string>
+    <string name="alerts_perm_pn_title">Permite notificările</string>
+    <string name="alerts_perm_pn_body">Afișează butonul „L-am găsit” cât timp brățara face telefonul să sune, plus starea conexiunii.</string>
+    <string name="alerts_perm_pn_why1">Oprește soneria cu o singură atingere</string>
+    <string name="alerts_perm_pn_why2">Stare opțională a conexiunii</string>
+    <string name="alerts_perm_pn_privacy">Poți ascunde notificarea de conexiune</string>
+    <string name="alerts_perm_calls_eyebrow">Necesar pentru apeluri</string>
+    <string name="alerts_perm_calls_privacy">Istoricul apelurilor rămâne pe telefon</string>
+    <string name="alerts_perm_sms_eyebrow">Necesar pentru răspunsuri rapide</string>
+    <string name="alerts_perm_contacts_eyebrow">Pentru favorite</string>
+    <string name="alerts_perm_contacts_title">Permite contactele</string>
+    <string name="alerts_perm_contacts_body">Contactele tale favorite cu număr de telefon devin favorite pe brățară.</string>
+    <string name="alerts_perm_contacts_why1">Până la 10 favorite</string>
+    <string name="alerts_perm_contacts_why2">Se actualizează când marchezi pe cineva cu stea</string>
+    <string name="alerts_perm_contacts_privacy">Sunt trimise doar contactele favorite</string>
+    <string name="alerts_perm_cal_eyebrow">Pentru calendar pe brățară</string>
+    <string name="alerts_perm_cal_title">Permite calendarul</string>
+    <string name="alerts_perm_cal_body">Evenimentele din următoarele două săptămâni și mementourile lor ajung pe brățară.</string>
+    <string name="alerts_perm_cal_why1">Mementouri pentru evenimente la încheietură</string>
+    <string name="alerts_perm_cal_why2">Se actualizează automat</string>
+    <string name="alerts_perm_cal_privacy">Nimic nu este încărcat nicăieri</string>
+    <string name="alerts_perm_dnd_eyebrow">Pentru silențios de pe brățară</string>
+    <string name="alerts_perm_dnd_title">Permite accesul Nu deranja</string>
+    <string name="alerts_perm_dnd_body">Permite modului silențios de pe brățară să oprească soneria. Fără el, trece telefonul pe vibrații.</string>
+    <string name="alerts_perm_dnd_why1">Liniște reală, nu doar vibrații</string>
+    <string name="alerts_perm_dnd_why2">Funcționează cu orele de liniște</string>
+    <string name="alerts_perm_dnd_privacy">Regulile tale Nu deranja nu sunt modificate</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Conectează pentru a schimba</string>
+    <string name="alerts_state_connect_sub">Această opțiune este stocată pe brățară</string>
+    <string name="alerts_state_reading">Se citește de pe brățară…</string>
+    <string name="alerts_state_reading_sub">De obicei durează o secundă</string>
+    <string name="alerts_state_not_offered">Nu este oferit de această brățară</string>
+    <string name="alerts_state_no_answer">Brățara nu a răspuns</string>
+    <string name="alerts_state_no_answer_sub">Ocupată sau în afara razei</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">Reguli pe aplicații</string>
+    <string name="alerts_rules_row_default">%1$s · toate cu setări implicite</string>
+    <string name="alerts_rules_row_custom">%1$s · %2$d personalizate</string>
+    <string name="alerts_rules_list_custom">Reguli personalizate</string>
+    <string name="alerts_rules_list_default">Cu setări implicite</string>
+    <string name="alerts_rules_list_empty">Alege mai întâi aplicații pentru a seta reguli individuale.</string>
+    <string name="alerts_rules_list_search">Caută aplicații permise</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Răspunde la apel</string>
+    <string name="alerts_calendar_no_title">(fără titlu)</string>
+    <string name="alerts_toast_replies_saved">Răspunsurile rapide au fost salvate pe brățară.</string>
+</resources>

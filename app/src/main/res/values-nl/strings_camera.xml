@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Camera-afstandsbediening</string>
+    <string name="camera_remote_sub">De Camera-app op de band maakt de foto in de camera-app van je telefoon</string>
+    <string name="camera_remote_offline">Verbind je band om dit te wijzigen</string>
+    <string name="camera_remote_reading">Band controleren…</string>
+    <string name="camera_remote_saving">Opslaan op de band…</string>
+    <string name="camera_remote_open">Telefooncamera openen</string>
+    <string name="camera_remote_open_sub">Druk daarna op de sluiterknop op de band</string>
+</resources>

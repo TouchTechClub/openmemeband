@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cihaz düzeyleri: uygulamanın bir cihazda ne kadar bilindiği -->
+    <string name="device_tier_tested">Test edildi</string>
+    <string name="device_tier_community">Topluluk testli</string>
+    <string name="device_tier_unknown">Test edilmedi</string>
+    <string name="device_note_community_title">Topluluk tarafından test edildi</string>
+    <string name="device_note_community_body">Ekip tarafından kontrol edilmediği için bazı özellikler eksik olabilir. Ayarlar → Tanılama ve geliştirici → Günlükleri paylaş yolundan alınan günlüklerle GitHub’da bir kayıt açmanız yardımcı olur.</string>
+    <string name="device_note_unknown_title">Bu cihazda test edilmedi</string>
+    <string name="device_note_unknown_body">Yine de kurabilirsiniz. Bazı özellikler eksik olabilir. Ayarlar → Tanılama ve geliştirici → Günlükleri paylaş yolundan alınan günlüklerle GitHub’da bir kayıt açmanız yardımcı olur.</string>
+
+    <!-- Uygulamayla çalışmadığı bilinen cihazlar ve nedenleri -->
+    <string name="device_unsupported_yet">Henüz desteklenmiyor</string>
+    <string name="device_unsupported">Desteklenmiyor</string>
+    <string name="device_unsupported_ble_short">Yalnızca Bluetooth LE üzerinden bağlanır</string>
+    <string name="device_unsupported_wear_os_short">Wear OS saatler farklı bir sistem kullanır</string>
+    <string name="device_unsupported_local_pairing_short">Xiaomi hesabı olmadan eşleşir</string>
+    <string name="setup_unsupported_device_title">Bu cihaz kullanılamaz</string>
+    <string name="setup_unsupported_ble_title">Yalnızca Bluetooth LE</string>
+    <string name="setup_unsupported_ble_body">Bu cihaz yalnızca Bluetooth LE üzerinden bağlanır. OpenMemeBand klasik Bluetooth ile bağlandığından henüz kullanılamaz.</string>
+    <string name="setup_unsupported_wear_os_title">Wear OS saat</string>
+    <string name="setup_unsupported_wear_os_body">Wear OS saatler farklı bir şekilde eşleşip bağlandığı için OpenMemeBand ile kullanılamaz.</string>
+    <string name="setup_unsupported_local_pairing_title">Xiaomi hesabı olmadan eşleşir</string>
+    <string name="setup_unsupported_local_pairing_body">Bu saat Xiaomi hesabı olmadan bir kodla doğrudan telefonunuzla eşleşir. OpenMemeBand henüz bu şekilde eşleşemediği için şimdilik bu saatle kullanılamaz.</string>
+
+    <!-- Desteklenmeyen bağlantı protokolü, bilekliğin yanıtıyla -->
+    <string name="band_err_unsupported_version">Bu bileklik bağlantı protokolü sürümü %1$d ile yanıt verdi. OpenMemeBand sürüm 2 veya üzerini gerektirdiğinden bu cihaz henüz kullanılamaz.</string>
+    <string name="band_err_unsupported_no_version">Bu bileklik hangi bağlantı protokolünü kullandığını bildirmedi. OpenMemeBand sürüm 2 veya üzerini gerektirdiğinden bu cihaz henüz kullanılamaz.</string>
+
+    <!-- Bileklik uygulamalarını kabul etmeyen cihazlar -->
+    <string name="band_apps_unavailable_title">Bileklik uygulamaları bu cihazda kullanılamıyor</string>
+    <string name="band_apps_unavailable_body">Bu cihazda bileklik uygulaması kurmanın başarısız olduğu biliniyor veya bileklik bunları kabul etmediğini bildirdi; bu yüzden OpenMemeBand bunları burada sunmuyor.</string>
+</resources>

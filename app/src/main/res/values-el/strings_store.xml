@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Ανακάλυψη προσόψεων</string>
+    <string name="store_row_sub">Δωρεάν προσόψεις από άλλους κατόχους βραχιολιού, εγκατάσταση με ένα πάτημα</string>
+    <string name="store_row_off">Πατήστε για ενεργοποίηση και περιήγηση</string>
+    <string name="store_open_with_label">Εγκατάσταση στο βραχιόλι</string>
+
+    <string name="store_optin_eyebrow">Ανακάλυψη προσόψεων</string>
+    <string name="store_optin_title">Περιηγηθείτε σε προσόψεις άλλων δημιουργών</string>
+    <string name="store_optin_body">Η ενεργοποίηση ανοίγει τον ιστότοπο του καταστήματος, store.omb.touchtech.club, μέσα στην εφαρμογή.</string>
+    <string name="store_optin_reason_previews">Δείτε κάθε πρόσοψη και τα χρωματικά της στιλ πριν την εγκαταστήσετε</string>
+    <string name="store_optin_reason_install">Εγκατάσταση με ένα πάτημα. Κάθε αρχείο ελέγχεται πριν σταλεί στο βραχιόλι</string>
+    <string name="store_optin_reason_update">Εντοπίστε νέες εκδόσεις των προσόψεων που έχετε εγκαταστήσει</string>
+    <string name="store_optin_privacy">Το κατάστημα βλέπει ποιες προσόψεις ρολογιού υπάρχουν στο βραχιόλι σας και ένα τυχαίο αναγνωριστικό για αυτό το τηλέφωνο, ώστε να μετρά εγκαταστάσεις και επισημάνσεις «μου αρέσει». Δεν αποστέλλεται κανένας λογαριασμός, όνομα ή δεδομένο υγείας. Απενεργοποιήστε το ανά πάσα στιγμή στις Ρυθμίσεις.</string>
+    <string name="store_optin_allow">Ενεργοποίηση</string>
+    <string name="store_optin_later">Όχι τώρα</string>
+
+    <string name="store_loading">Άνοιγμα καταστήματος…</string>
+    <string name="store_failed_title">Αδύνατη η σύνδεση με το κατάστημα</string>
+    <string name="store_failed_sub">Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.</string>
+    <string name="store_retry">Δοκιμάστε ξανά</string>
+    <string name="store_install_invalid">Αυτή η πρόσοψη δεν μπορεί να εγκατασταθεί</string>
+    <string name="store_not_connected">Συνδέστε το βραχιόλι σας για να εγκαταστήσετε προσόψεις</string>
+    <string name="store_no_build">Οι προσόψεις καταστήματος δεν υποστηρίζουν ακόμα αυτή τη συσκευή</string>
+    <string name="store_wrong_build">Αυτή η πρόσοψη δεν έχει φτιαχτεί για το %1$s σας</string>
+    <string name="store_old_version_kept">Η παλαιότερη έκδοση είναι ακόμα στο βραχιόλι σας. Διαγράψτε την από Προσόψεις &amp; εφαρμογές αν δεν τη χρειάζεστε.</string>
+    <string name="store_busy">Το βραχιόλι είναι απασχολημένο με άλλο αρχείο. Δοκιμάστε ξανά μόλις τελειώσει.</string>
+
+    <string name="store_settings_section">Προσόψεις</string>
+    <string name="store_settings_title">Ανακάλυψη προσόψεων</string>
+    <string name="store_settings_sub">Περιήγηση και εγκατάσταση προσόψεων από το κατάστημα OpenMemeBand</string>
+</resources>

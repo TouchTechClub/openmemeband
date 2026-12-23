@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Antrenmanlar sekmesi, antrenman ayrıntı ekranı ve antrenman GPS bildirimi. -->
+<resources>
+    <!-- Üst bilgi -->
+    <string name="workouts_syncing">Eşitleniyor…</string>
+    <string name="workouts_synced_now">Az önce eşitlendi</string>
+    <string name="workouts_synced_min">%1$d dk önce eşitlendi</string>
+    <string name="workouts_synced_hours">%1$d sa önce eşitlendi</string>
+    <string name="workouts_synced_on">Eşitlendi: %1$s</string>
+    <string name="workouts_filter_all">Tüm türler</string>
+    <string name="workouts_filter_title">Antrenman türü</string>
+    <string name="workouts_cat_outdoor">Açık hava</string>
+    <string name="workouts_cat_indoor">Kapalı alan kardiyo</string>
+    <string name="workouts_cat_strength">Kuvvet</string>
+    <string name="workouts_cat_ball">Top sporları</string>
+    <string name="workouts_cat_water">Su sporları</string>
+    <string name="workouts_cat_mind_body">Dans ve zihin-beden</string>
+    <string name="workouts_cat_winter">Kış sporları</string>
+    <string name="workouts_cat_other">Diğer</string>
+
+    <!-- Canlı antrenman kartı -->
+    <string name="workouts_live">CANLI</string>
+    <string name="workouts_live_on_band">Bileklikte %1$s</string>
+    <string name="workouts_live_workout">Antrenman</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">konum gönderildi</string>
+    <string name="workouts_live_waiting">GPS sinyali bekleniyor</string>
+
+    <!-- Birimler ve değerler -->
+    <string name="workouts_unit_time">süre</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mil</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">ort. bpm</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mil</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">ort. %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mil</string>
+    <string name="workouts_value_spm">%1$d adım/dk</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- Zaman -->
+    <string name="workouts_today">Bugün</string>
+    <string name="workouts_yesterday">Dün</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Genişletilmiş kart -->
+    <string name="workouts_hr_max">maks. %1$d</string>
+    <string name="workouts_route_phone">Rota bu telefonla kaydedildi</string>
+    <string name="workouts_route_band">Rota bileklikle kaydedildi</string>
+    <string name="workouts_details">Tüm ayrıntılar</string>
+    <string name="workouts_expand">Bu antrenmanı göster</string>
+    <string name="workouts_collapse">Ayrıntıları gizle</string>
+    <string name="workouts_share_as">%1$s olarak paylaş</string>
+
+    <!-- Ayrıntı ekranı -->
+    <string name="workouts_time">Süre</string>
+    <string name="workouts_calories">Kalori</string>
+    <string name="workouts_avg_pace">Ort. tempo</string>
+    <string name="workouts_avg_hr">Ort. nabız</string>
+    <string name="workouts_gps_phone">Bu telefondan GPS</string>
+    <string name="workouts_gps_band">Bileklikten GPS</string>
+    <string name="workouts_hr_avg_max">ort. %1$d · maks. %2$d</string>
+    <!-- Nabız bölgeleri, en düşükten başlayarak her yöntem için adlandırılmıştır. -->
+    <string name="workouts_zones_by_max">Maks. nabız %%’sine göre (%1$d bpm)</string>
+    <string name="workouts_zones_by_band">Bilekliğin hesapladığı gibi</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%%%1$d</string>
+    <string name="workouts_zone_light">Hafif</string>
+    <string name="workouts_zone_intensive">Yoğun</string>
+    <string name="workouts_zone_aerobic">Aerobik</string>
+    <string name="workouts_zone_anaerobic">Anaerobik</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Kolay</string>
+    <string name="workouts_zone_marathon">Maraton</string>
+    <string name="workouts_zone_threshold">Eşik</string>
+    <string name="workouts_zone_interval">İnterval</string>
+    <string name="workouts_zone_1">Bölge 1</string>
+    <string name="workouts_zone_2">Bölge 2</string>
+    <string name="workouts_zone_3">Bölge 3</string>
+    <string name="workouts_zone_4">Bölge 4</string>
+    <string name="workouts_zone_5">Bölge 5</string>
+    <string name="workouts_zone_warm_up">Isınma</string>
+    <string name="workouts_zone_aerobic_basic">Aerobik (temel)</string>
+    <string name="workouts_zone_aerobic_advanced">Aerobik (ileri)</string>
+    <string name="workouts_zone_lactate">Laktat eşiği</string>
+    <string name="workouts_splits">Ara süreler</string>
+    <string name="workouts_fastest_km">En hızlı %1$d. km · %2$s</string>
+    <string name="workouts_fastest_mi">En hızlı %1$d. mil · %2$s</string>
+    <string name="workouts_stride">Adım uzunluğu</string>
+    <string name="workouts_saved_hc">Health Connect’e kaydedildi</string>
+    <string name="workouts_not_found">Bu antrenman artık telefonda saklanmıyor.</string>
+
+    <!-- Antrenman GPS bildirimi -->
+    <string name="workouts_notif_text">Yalnızca antrenman sürerken</string>
+    <string name="workouts_notif_sub">antrenman GPS</string>
+    <string name="workouts_notif_open">Aç</string>
+
+    <!-- Antrenman ayrıntısı: antrenman kartı (bilekliğin kendi değerleri) -->
+    <string name="workouts_aerobic">Aerobik etki</string>
+    <string name="workouts_anaerobic">Anaerobik etki</string>
+    <string name="workouts_recovery">Toparlanma</string>
+    <string name="workouts_vitality">Zindelik</string>
+    <string name="workouts_value_hours">%1$d sa</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d puan</item>
+        <item quantity="other">+%1$d puan</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/dk</string>
+    <!-- Antrenman etkisi düzeyleri 1–6 -->
+    <string name="workouts_te_none">Etkisiz</string>
+    <string name="workouts_te_minor">Az</string>
+    <string name="workouts_te_maintaining">Koruyan</string>
+    <string name="workouts_te_improving">Geliştirici</string>
+    <string name="workouts_te_highly_improving">Çok geliştirici</string>
+    <string name="workouts_te_overreaching">Aşırı zorlayıcı</string>
+</resources>
