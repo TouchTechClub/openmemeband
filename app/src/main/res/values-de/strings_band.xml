@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Band tab -->
+    <string name="band_settings">Einstellungen</string>
+    <string name="band_your_band">Dein Band</string>
+    <string name="band_connected">Verbunden</string>
+    <string name="band_not_connected_chip">Nicht verbunden</string>
+    <string name="band_charging">Lädt</string>
+    <string name="band_firmware">Firmware %1$s</string>
+    <string name="band_why">Warum?</string>
+    <string name="band_worn_wrist">Am Handgelenk getragen</string>
+    <string name="band_worn_clip">Am Clip getragen</string>
+    <string name="band_worn_necklace">Als Halskette getragen</string>
+    <string name="band_worn_other">Anders getragen</string>
+    <string name="band_ringing_title">Dein Band sucht dieses Smartphone</string>
+    <string name="band_ringing_sub">Das Smartphone klingelt, auch im Lautlos-Modus.</string>
+    <string name="band_find_stop">Vibrieren stoppen</string>
+    <string name="band_not_connected">Nicht verbunden.</string>
+    <string name="band_alarms">Wecker</string>
+    <string name="band_off">Aus</string>
+    <string name="band_no_alarms_on">Kein Wecker aktiv</string>
+    <string name="band_reading">Wird gelesen…</string>
+    <string name="band_connect_to_read">Zum Ansehen verbinden</string>
+    <string name="band_erase_row">Band löschen &amp; entkoppeln</string>
+    <string name="band_erase_row_sub">Werkseinstellungen. Zum erneuten Koppeln brauchst du Mi Fitness.</string>
+    <string name="band_connect_to_erase">Zum Löschen verbinden</string>
+    <string name="band_erase_title">Band löschen und entkoppeln?</string>
+    <string name="band_erase_body">Dies setzt das Band auf Werkseinstellungen zurück. Alles auf dem Band wird gelöscht: noch nicht synchronisierte Daten, Zifferblätter, Apps, Wecker, Aufgaben und Einstellungen. Außerdem wird es entkoppelt, sodass der Schlüssel dieser App nicht mehr gilt und die Verbindung abbricht.\n\nUm es wieder zu nutzen, kopple es erneut in Mi Fitness und gib dieser App den neuen Schlüssel. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="band_erase_type">Gib %1$s zur Bestätigung ein</string>
+    <string name="band_erase_word">LÖSCHEN</string>
+    <string name="band_erase_button">Band löschen</string>
+    <string name="band_erase_done">Löschbefehl gesendet. Entferne das Band in den Android-Bluetooth-Einstellungen und kopple es erneut in Mi Fitness.</string>
+    <string name="band_face_unnamed">Zifferblatt 0x%1$s</string>
+    <string name="band_section_daily">Smartphone &amp; Alltag</string>
+    <string name="band_section_customise">Band anpassen</string>
+    <string name="band_row_alerts">Hinweise &amp; Anrufe</string>
+    <string name="band_row_faces">Zifferblätter &amp; Apps</string>
+    <string name="band_row_display">Display &amp; Sperre</string>
+    <string name="band_row_weather">Wetter &amp; Musik</string>
+    <string name="band_quiet_range">Ruhe %1$s–%2$s</string>
+    <string name="band_none_set">Keine festgelegt</string>
+    <string name="band_next_at">nächste: %1$s</string>
+    <string name="band_none_yet">Noch keine</string>
+    <string name="band_display_sub">Zum Aktivieren anheben, Displaysperre</string>
+    <string name="band_raise_on">Anheben zum Aktivieren an</string>
+    <string name="band_raise_range">Anheben %1$s–%2$s</string>
+    <string name="band_raise_off">Anheben zum Aktivieren aus</string>
+    <string name="band_weather_off">Wetter aus</string>
+    <string name="band_weather_on">Wetter an</string>
+    <string name="band_music_on">Musik an</string>
+    <string name="band_music_off">Musik aus</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="one">%d&#160;Wecker&#160;an</item>
+        <item quantity="other">%d&#160;Wecker&#160;an</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="one">%d Zifferblatt</item>
+        <item quantity="other">%d Zifferblätter</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="one">%d App</item>
+        <item quantity="other">%d Apps</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="one">%d offen</item>
+        <item quantity="other">%d offen</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="one">%d Versuch</item>
+        <item quantity="other">%d Versuche</item>
+    </plurals>
+
+    <!-- Connection errors sheet -->
+    <string name="band_err_timeout">Das Band antwortet nicht mehr</string>
+    <string name="band_err_unsupported">Dieses Band wird nicht unterstützt</string>
+    <string name="band_err_rejected">Das Band hat abgelehnt</string>
+    <string name="band_err_protocol">Unerwartete Antwort empfangen</string>
+    <string name="band_err_disconnected">Die Verbindung wurde getrennt</string>
+    <string name="band_err_bluetooth_off">Bluetooth ist aus</string>
+    <string name="band_err_no_permission">„Geräte in der Nähe“ nicht erlaubt</string>
+    <string name="band_err_cant_reach_sub">Das Band ist außer Reichweite, aus oder von einer anderen App belegt.</string>
+    <string name="band_err_timeout_sub">Es hat mittendrin nicht mehr geantwortet. Meist hilft ein neuer Versuch.</string>
+    <string name="band_err_wrong_key_sub">Der Auth-Schlüssel passt nicht mehr zu diesem Band.</string>
+    <string name="band_err_not_bound_sub">Das Band wurde zurückgesetzt oder von Mi Fitness entkoppelt.</string>
+    <string name="band_err_unsupported_sub">Das Band nutzt ein älteres Verbindungsprotokoll und kann noch nicht verwendet werden.</string>
+    <string name="band_err_rejected_sub">Das Band hat die Anmeldung abgelehnt.</string>
+    <string name="band_err_protocol_sub">Das Band hat etwas gesendet, das die App nicht versteht.</string>
+    <string name="band_err_disconnected_sub">Das Band war außer Reichweite. Es verbindet sich automatisch wieder.</string>
+    <string name="band_err_bluetooth_off_sub">Schalte Bluetooth ein, um das Band zu erreichen.</string>
+    <string name="band_err_no_permission_sub">Die App braucht „Geräte in der Nähe“, um mit dem Band zu sprechen.</string>
+    <string name="band_err_cant_reach_note">Möglicherweise belegt eine andere App das Band. Schließe die andere App (z. B. Mi Fitness) und versuche es erneut.</string>
+    <string name="band_err_other">Weitere mögliche Ursachen</string>
+    <string name="band_err_all">Mögliche Ursachen</string>
+    <string name="band_last_tried">Zuletzt versucht %1$s</string>
+    <string name="band_how_to">Anleitung</string>
+    <string name="band_allow">Erlauben</string>
+    <string name="band_details">Details</string>
+
+    <!-- Shared list pieces -->
+    <string name="band_capacity">%1$d von %2$d auf dem Band</string>
+    <string name="band_full">Das Band ist voll (Limit: %1$d).</string>
+    <string name="band_retry">Erneut versuchen</string>
+    <string name="band_save_to_band">Auf Band speichern</string>
+    <string name="band_save_no_answer">Konnte nicht gespeichert werden. Das Band hat nicht geantwortet.</string>
+    <string name="band_delete_no_answer">Konnte nicht gelöscht werden. Das Band hat nicht geantwortet.</string>
+    <string name="band_restore_no_answer">Konnte nicht wiederhergestellt werden. Das Band hat nicht geantwortet.</string>
+    <string name="band_undo">Rückgängig</string>
+    <string name="band_repeat">Wiederholen</string>
+    <string name="band_clear">Leeren</string>
+    <string name="band_state_connect">Zum Ansehen verbinden</string>
+    <string name="band_state_connect_sub">Diese Daten liegen auf dem Band und werden bei Verbindung gelesen.</string>
+    <string name="band_state_loading">Wird vom Band gelesen…</string>
+    <string name="band_state_loading_sub">Das dauert einen Moment.</string>
+    <string name="band_state_no_answer">Das Band hat nicht geantwortet</string>
+    <string name="band_state_no_answer_sub">Es ist vielleicht beschäftigt. Versuche es erneut.</string>
+    <string name="band_today">Heute</string>
+    <string name="band_tomorrow">Morgen</string>
+    <string name="band_every_day">Täglich</string>
+    <string name="band_mon_fri">Mo–Fr</string>
+
+    <!-- Alarms -->
+    <string name="band_new_alarm">Neuer Wecker</string>
+    <string name="band_alarm_saved">Wecker auf dem Band gespeichert</string>
+    <string name="band_alarm_deleted">Wecker gelöscht</string>
+    <string name="band_alarm_restored">Wecker wiederhergestellt</string>
+    <string name="band_once">Einmalig</string>
+    <string name="band_once_on">Einmalig · %1$s</string>
+    <string name="band_custom">Benutzerdefiniert</string>
+    <string name="band_smart_sub">Weckt dich bis zu 30 Minuten früher im leichten Schlaf</string>
+    <string name="band_alarm_other_note">Dieser Wecker wurde in einer anderen App eingestellt. Beim Speichern bleibt seine Wiederholung erhalten, sofern du keine neue wählst.</string>
+    <string name="band_delete_alarm_q">Wecker um %1$s löschen?</string>
+
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">Aufgaben</string>
+    <string name="band_tasks_none">Noch keine Aufgaben auf dem Band.</string>
+    <string name="band_tasks_done">Erledigt</string>
+    <string name="band_tasks_all_done">Alles erledigt</string>
+    <string name="band_task_new">Neue Aufgabe</string>
+    <string name="band_task_edit">Aufgabe bearbeiten</string>
+    <string name="band_task_field">Was steht an?</string>
+    <string name="band_task_untitled">Ohne Titel</string>
+    <string name="band_task_remind">Erinnern</string>
+    <string name="band_task_remind_sub">Das Band vibriert zu dieser Zeit</string>
+    <string name="band_task_tick">Erledigt</string>
+    <string name="band_task_state_done">Abgehakt</string>
+    <string name="band_task_state_open">Offen</string>
+    <string name="band_task_checklist">%d Unterpunkte</string>
+    <string name="band_task_checklist_note">Die Unterpunkte bleiben unverändert auf dem Band.</string>
+    <string name="band_next_up">Als Nächstes</string>
+    <string name="band_task_saved">Aufgabe auf dem Band gespeichert</string>
+    <string name="band_task_deleted">Aufgabe gelöscht</string>
+    <string name="band_task_restored">Aufgabe wiederhergestellt</string>
+    <string name="band_task_other_note">Die Wiederholung dieser Aufgabe wurde in einer anderen App eingestellt. Beim Speichern bleibt sie erhalten, sofern du keine neue wählst.</string>
+    <string name="band_delete_task_q">„%1$s“ löschen?</string>
+    <string name="band_starts">Beginnt</string>
+    <string name="band_at">Um</string>
+    <string name="band_weekly">Wöchentlich</string>
+    <string name="band_monthly_on_day">monatlich am %1$d.</string>
+    <string name="band_monthly_on_day_cap">Monatlich am %1$d.</string>
+    <string name="band_yearly">Jährlich</string>
+    <string name="band_dupes_sub">Gleicher Text, gleiche Zeit und Wiederholung. Je eins bleibt erhalten.</string>
+    <string name="band_dupes_remove">Entfernen</string>
+    <string name="band_dupes_removing">Wird entfernt…</string>
+    <string name="band_dupes_explain">Aufgaben gelten als Duplikate, wenn Text, Zeit, Wiederholung und Erledigt-Status übereinstimmen. Bei wiederkehrenden Aufgaben spielt das Startdatum keine Rolle: Die zuerst startende Kopie bleibt und erinnert bereits an allen Tagen der anderen.</string>
+    <string name="band_dupes_group">%1$d Kopien → 1</string>
+    <string name="band_dupes_more">und %1$d weitere</string>
+    <string name="band_dupes_partial">%1$d von %2$d Duplikaten entfernt. Der Rest ist noch auf dem Band.</string>
+    <string name="band_dupes_failed">Duplikate konnten nicht entfernt werden. Das Band hat nicht geantwortet.</string>
+    <plurals name="band_dupes_title">
+        <item quantity="one">%d doppelte Aufgabe</item>
+        <item quantity="other">%d doppelte Aufgaben</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="one">%d Duplikat vom Band entfernen?</item>
+        <item quantity="other">%d Duplikate vom Band entfernen?</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="one">%d entfernen</item>
+        <item quantity="other">%d entfernen</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="one">%d Duplikat entfernt</item>
+        <item quantity="other">%d Duplikate entfernt</item>
+    </plurals>
+
+    <!-- World clocks -->
+    <string name="band_here">Hier · %1$s</string>
+    <string name="band_ahead">%1$s voraus</string>
+    <string name="band_behind">%1$s zurück</string>
+    <string name="band_same_time">gleiche Zeit</string>
+    <string name="band_city_added">Stadt zum Band hinzugefügt</string>
+    <string name="band_city_removed">%1$s entfernt</string>
+    <string name="band_city_restored">Stadt wiederhergestellt</string>
+    <string name="band_add_city_title">Stadt hinzufügen</string>
+    <string name="band_search_city">Städte suchen</string>
+    <string name="band_no_city">Keine passende Stadt gefunden.</string>
+    <string name="band_add_named">%1$s hinzufügen</string>
+
+    <!-- Faces and apps -->
+    <string name="band_on_band">%1$d auf dem Band</string>
+    <string name="band_current_face">Aktuelles Zifferblatt</string>
+    <string name="band_face_no_name">Kein Name auf dem Band</string>
+    <string name="band_built_in">Vorinstalliert</string>
+    <string name="band_in_use">Aktiv</string>
+    <string name="band_styles_note">Manche Zifferblätter haben Farbstile. Wähle sie direkt auf dem Band aus.</string>
+    <string name="band_preview_of">Vorschau von %1$s</string>
+    <string name="band_apps_title">Band-Apps</string>
+    <string name="band_install_face">Zifferblatt (.bin)</string>
+    <string name="band_install_app">App (.rpk)</string>
+    <string name="fa_more">Weitere Optionen</string>
+    <string name="fa_install_link">Über Link installieren</string>
+    <string name="fa_install_link_body">Eine Zifferblatt- oder Band-App-Datei (.rpk) aus dem Web. Die App lädt sie herunter und installiert sie auf dem Band.</string>
+    <string name="fa_install_link_field">Link</string>
+    <string name="fa_install_link_bad">Verwende einen https://-Link</string>
+    <string name="fa_install_link_go">Herunterladen &amp; installieren</string>
+    <string name="fa_untrusted_title">Dieses Zifferblatt installieren?</string>
+    <string name="fa_untrusted_body">Installiere Zifferblätter nur aus vertrauenswürdigen Quellen. Ein fehlerhaftes Zifferblatt kann dazu führen, dass dein Band ständig neu startet, bis du es zurücksetzt.</string>
+    <string name="fa_untrusted_app_title">Diese App installieren?</string>
+    <string name="fa_untrusted_app_body">Apps laufen auf deinem Band und können dessen Dateien lesen und ändern. Installiere Apps nur aus vertrauenswürdigen Quellen.</string>
+    <string name="fa_untrusted_install">Installieren</string>
+    <string name="fa_untrusted_script_title">Dieses Zifferblatt führt ein Skript aus</string>
+    <string name="fa_untrusted_script_body">Skripte ermöglichen mehr Funktionen, etwa Spiele oder Live-Animationen. Installiere es wie jedes Zifferblatt nur, wenn du der Quelle vertraust.</string>
+    <string name="fa_untrusted_maybe_script_title">Dieses Zifferblatt enthält möglicherweise ein Skript</string>
+    <string name="fa_untrusted_maybe_script_body">Die App konnte dieses Zifferblatt nicht vollständig prüfen, um festzustellen, ob es ein Skript ausführt. Installiere es nur, wenn du der Quelle vertraust.</string>
+    <string name="fa_all_faces">Alle %1$d</string>
+    <string name="fa_all_faces_desc">Alle %1$d Zifferblätter anzeigen</string>
+    <string name="fa_shelf_discover">Entdecken</string>
+    <string name="fa_shelf_discover_sub">Gratis-Zifferblätter</string>
+    <string name="fa_shelf_discover_off">Zum Stöbern aktivieren</string>
+    <string name="fa_shelf_design">Gestalten</string>
+    <string name="fa_shelf_design_sub">Mit KI</string>
+    <string name="fa_face_on_band">Auf deinem Band</string>
+    <string name="fa_use_face">Dieses Zifferblatt verwenden</string>
+    <string name="fa_search_faces">Zifferblätter suchen</string>
+    <string name="fa_filter_all">Alle %1$d</string>
+    <string name="fa_filter_removable">Löschbar %1$d</string>
+    <string name="fa_filter_built_in">Vorinstalliert %1$d</string>
+    <string name="fa_no_match">Keine passenden Zifferblätter.</string>
+    <string name="fa_view_grid">Als Raster anzeigen</string>
+    <string name="fa_view_list">Als Liste anzeigen</string>
+    <string name="fa_app_settings">Einstellungen</string>
+    <string name="fa_app_codes">Deine Codes</string>
+    <string name="fa_app_update_to">Auf %1$s aktualisieren</string>
+    <string name="fa_update_available">%1$s, Update verfügbar</string>
+    <string name="fa_ai_title">Eigenes Zifferblatt gestalten</string>
+    <string name="fa_ai_sub">Beschreibe es und ein KI-Assistent baut es</string>
+    <string name="fa_ai_body">Ein KI-Agent erstellt es nach deiner Idee und zeigt dir zuerst eine Vorschau.</string>
+    <string name="fa_ai_copy">Prompt kopieren</string>
+    <string name="fa_ai_copied">Kopiert</string>
+    <string name="fa_ai_agents">An einen Agenten senden</string>
+    <string name="fa_ai_coding">Oder in einen beliebigen Coding-Agenten einfügen</string>
+    <string name="fa_ai_more">Mehr</string>
+    <string name="fa_ai_share_title">Prompt senden an</string>
+    <string name="fa_ai_close">Schließen</string>
+    <string name="band_battery_note" formatted="false">Für große Dateien sollte der Akkustand mindestens etwa 20% betragen.</string>
+    <string name="band_storage_free">%1$s von %2$s auf dem Band frei</string>
+    <string name="band_room_title">Das Band ist möglicherweise voll</string>
+    <string name="band_room_sizes">Diese Datei ist %1$s groß und auf dem Band sind %2$s frei.</string>
+    <string name="band_install_anyway">Trotzdem installieren</string>
+    <string name="band_installing">Wird installiert</string>
+    <string name="band_installing_named">%1$s wird installiert</string>
+    <string name="band_install_done">Installiert</string>
+    <string name="band_install_failed">Installation fehlgeschlagen</string>
+    <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">Empfohlen</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">Google Maps-Abbiegehinweise auf deinem Band</string>
+    <string name="band_nav_app_settings">Wegbeschreibungen aus Google Maps · Einstellungen</string>
+    <string name="band_nav_app_update">Update verfügbar: %1$s</string>
+    <string name="band_install">Installieren</string>
+    <string name="band_update">Aktualisieren</string>
+
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">Das Band ist beschäftigt. Versuche es gleich noch einmal.</string>
+    <string name="band_job_disconnected">Das Band hat sich vor Abschluss getrennt. Prüfe die Liste, sobald es wieder da ist.</string>
+    <string name="band_install_low_battery">Der Band-Akku ist zu schwach. Lade das Band auf und versuche es erneut.</string>
+    <string name="band_install_not_supported">Das Band unterstützt dies nicht.</string>
+    <string name="band_install_network">Das Band hat einen Netzwerkfehler gemeldet. Versuche es erneut.</string>
+    <string name="band_install_too_hot">Das Band ist gerade zu warm zum Installieren. Lass es abkühlen und versuche es erneut.</string>
+    <string name="band_install_too_cold">Das Band ist gerade zu kalt zum Installieren. Lass es aufwärmen und versuche es erneut.</string>
+    <string name="band_face_no_space">Nicht genug Speicher auf dem Band. Lösche einige Zifferblätter und versuche es erneut.</string>
+    <string name="band_face_no_space_replace">Nicht genug Speicher auf dem Band, aber ein gelöschtes Zifferblatt sollte reichen. Lösche eins und versuche es erneut.</string>
+    <string name="band_face_too_many">Das Band kann keine weiteren Zifferblätter speichern. Lösche zuerst eins.</string>
+    <string name="band_face_downgrade">Auf dem Band ist bereits eine neuere Version dieses Zifferblatts.</string>
+    <string name="band_face_other_screen">Dieses Zifferblatt wurde für ein anderes Display erstellt und nicht installiert.</string>
+    <string name="band_face_failed">Das Band konnte das Zifferblatt nicht installieren.</string>
+    <string name="band_face_code">Das Band konnte das Zifferblatt nicht installieren (Code %1$d).</string>
+    <string name="band_app_no_space">Nicht genug Speicher auf dem Band. Entferne eine App oder Zifferblätter und versuche es erneut.</string>
+    <string name="band_app_downgrade">Auf dem Band ist bereits eine neuere Version dieser App.</string>
+    <string name="band_app_failed">Das Band konnte die App nicht installieren.</string>
+    <string name="band_app_code">Das Band hat abgelehnt (Code %1$d). Vielleicht ist es beschäftigt oder der Speicher ist voll.</string>
+    <string name="band_app_signature_failed">Das Band hat die Signatur der App abgelehnt. Falls diese App bereits mit anderer Signatur (aus einer anderen Quelle) installiert ist, entferne sie zuerst. Andernfalls ist die Datei möglicherweise beschädigt oder nicht signiert.</string>
+    <string name="band_app_result_code">Das Band konnte die App nicht installieren (Code %1$d).</string>
+
+    <!-- Notifications -->
+    <string name="band_notif_sub">Band-Verbindung</string>
+    <string name="band_notif_connected_charging">Verbunden · Akku %1$d%% (lädt)</string>
+    <string name="band_notif_in_reach">%1$s ist in Reichweite</string>
+    <string name="band_notif_hide">Ausblenden</string>
+    <string name="band_find_phone_silent">Klingelt, obwohl das Smartphone lautlos ist</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">Das Band hat diese Änderung nicht übernommen.</string>
+    <string name="band_clocks_full">Das Band kann keine weiteren Weltuhren speichern.</string>
+    <string name="band_task_rejected">Das Band hat die Aufgabe nicht übernommen.</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">Wird heruntergeladen</string>
+    <string name="band_step_switching_face">Zifferblatt wird gewechselt</string>
+    <string name="band_step_deleting_face">Zifferblatt wird gelöscht</string>
+    <string name="band_step_removing_app">App wird entfernt</string>
+    <string name="band_step_reading_file">Datei wird gelesen</string>
+    <string name="band_step_removing_old">Alte Version wird entfernt</string>
+    <string name="band_step_waiting_confirm">Warte auf dein OK</string>
+    <string name="band_step_asking_band">Band wird gefragt</string>
+    <string name="band_step_starting_upload">Übertragung wird gestartet</string>
+    <string name="band_step_sending">Wird gesendet</string>
+    <string name="band_step_installing">Wird auf dem Band installiert</string>
+    <string name="band_job_face_set">Zifferblatt aktiviert</string>
+    <string name="band_job_face_switch_failed">Das Band hat das Zifferblatt nicht gewechselt</string>
+    <string name="band_job_face_cannot_delete">Dieses Zifferblatt kann nicht gelöscht werden</string>
+    <string name="band_job_face_delete_failed">Das Band hat das Zifferblatt nicht gelöscht</string>
+    <string name="band_job_face_deleted">Zifferblatt gelöscht</string>
+    <string name="band_job_app_builtin">Diese App gehört zum Band und kann nicht entfernt werden</string>
+    <string name="band_job_app_still_installed">Die App ist noch auf dem Band</string>
+    <string name="band_job_app_removed">App entfernt</string>
+    <string name="band_job_file_empty">Die Datei ist leer</string>
+    <string name="band_job_file_too_big">Die Datei ist zu groß</string>
+    <string name="band_job_file_open_failed">Datei konnte nicht geöffnet werden</string>
+    <string name="band_job_store_mismatch">Der Store hat ein anderes Zifferblatt gesendet als ausgewählt; es wurde nicht installiert</string>
+    <string name="band_job_disconnected_download">Das Band hat sich während des Downloads getrennt. Versuche es erneut.</string>
+    <string name="band_job_unknown_file">Dies ist keine Zifferblatt- oder Band-App-Datei</string>
+    <string name="band_job_download_damaged">Der Download ist beschädigt. Versuche es erneut.</string>
+    <string name="band_job_download_http">Der Server hat mit einem Fehler geantwortet (HTTP %1$d)</string>
+    <string name="band_job_store_off">Der Community-Store ist ausgeschaltet</string>
+    <string name="band_job_download_network">Datei konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="band_job_face_unknown">Diese Zifferblatt-Datei kennt das Band nicht</string>
+    <string name="band_job_face_no_id">Diese Zifferblatt-Datei hat keine Zifferblatt-ID (neueres Format) und kann noch nicht installiert werden</string>
+    <string name="band_job_no_answer">Das Band hat nicht geantwortet</string>
+    <string name="band_job_face_already_installed">Dieses Zifferblatt war bereits auf dem Band und ist jetzt aktiv</string>
+    <string name="band_job_face_not_kept">Das Band hat das Zifferblatt nicht behalten</string>
+    <string name="band_job_face_installed">Zifferblatt installiert: %1$s</string>
+    <string name="band_job_face_updated">Zifferblatt aktualisiert: %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s. Die alte Version ist noch auf dem Band – lösche sie aus der Liste.</string>
+    <string name="band_job_app_not_rpk">Dies ist keine Band-App-Datei (.rpk)</string>
+    <string name="band_job_app_not_kept">Das Band hat die App nicht behalten</string>
+    <string name="band_job_app_wrong_version">Auf dem Band ist noch Version %1$d der App statt %2$d</string>
+    <string name="band_job_app_installed">App installiert: %1$s</string>
+    <string name="band_job_not_connected">Nicht verbunden</string>
+    <string name="band_job_failed_detail">Fehlgeschlagen: %1$s</string>
+    <string name="band_job_upload_no_answer">Das Band hat auf die Übertragung nicht geantwortet</string>
+    <string name="band_job_upload_refused">Das Band hat die Übertragung abgelehnt (Fehler %1$d)</string>
+    <string name="band_job_upload_mismatch">Das Band hat auf eine andere Übertragung geantwortet</string>
+    <string name="band_job_upload_resume">Das Band wollte eine frühere Übertragung fortsetzen; versuche es in einer Minute erneut</string>
+    <string name="band_job_upload_cancelled">Das Band hat die Übertragung abgebrochen</string>
+    <string name="band_job_upload_no_acks">Das Band hat während der Übertragung nicht mehr geantwortet</string>
+    <string name="band_job_unconfirmed">Das Band hat die Installation nicht bestätigt. Prüfe die Liste gleich noch einmal.</string>
+    <string name="band_job_unconfirmed_removal">Das Band hat das Entfernen nicht bestätigt. Prüfe die Liste gleich noch einmal.</string>
+</resources>

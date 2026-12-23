@@ -21,9 +21,11 @@ object AppLocales {
     /** Languages shipped in this build. Extended by each language PR alongside `localeFilters`. */
     val SUPPORTED: List<AppLanguage> = listOf(
         AppLanguage("en", "English"),
+        AppLanguage("de", "Deutsch"),
         AppLanguage("es", "Español"),
         AppLanguage("fr", "Français"),
         AppLanguage("it", "Italiano"),
+        AppLanguage("pl", "Polski"),
         AppLanguage("pt-BR", "Português (Brasil)"),
     )
 

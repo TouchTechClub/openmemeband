@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_footer">OpenMemeBand %1$s · Open Source</string>
+    <string name="settings_off">Aus</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">Design</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Dunkel</string>
+    <string name="settings_theme_system">System</string>
+
+    <!-- Units -->
+    <string name="settings_units">Einheiten</string>
+    <string name="settings_units_metric">Metrisch</string>
+    <string name="settings_units_imperial">Imperial</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">Ziele &amp; Profil</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">Tagesziele</string>
+    <string name="settings_goals_none">Keine festgelegt</string>
+    <string name="settings_goal_calories">Kalorien %1$d</string>
+    <string name="settings_goal_sleep">Schlaf %1$d h</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="one">%1$d Training</item>
+        <item quantity="other">%1$d Trainings</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s Schritte</string>
+    <string name="settings_goal_standing">%1$d h Stehen</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
+    <string name="settings_profile">Profil</string>
+    <string name="settings_profile_summary">%1$s · %2$s · bleibt auf Smartphone und Band</string>
+    <string name="settings_profile_none">Nicht festgelegt · bleibt auf Smartphone und Band</string>
+    <string name="settings_profile_you">Du</string>
+    <string name="settings_profile_where">Auf Smartphone und Band</string>
+    <string name="settings_profile_height">Größe</string>
+    <string name="settings_profile_weight">Gewicht</string>
+    <string name="settings_profile_sex">Geschlecht</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">Ziele auf dem Band</string>
+    <string name="settings_goal_alert_title">Ziel erreicht</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">Zum Ansehen verbinden</string>
+    <string name="settings_note_connecting">Verbindet…</string>
+    <string name="settings_note_no_answer">Das Band hat nicht geantwortet</string>
+    <string name="settings_state_connect">Zum Ändern verbinden</string>
+    <string name="settings_state_connect_sub">Diese Einstellungen werden vom Band gelesen</string>
+    <string name="settings_state_connecting_sub">Einstellungen erscheinen, sobald das Band antwortet</string>
+    <string name="settings_state_no_answer">Das Band hat nicht geantwortet</string>
+    <string name="settings_state_no_answer_sub">Das Band erlaubt eventuell keine Änderung per Smartphone</string>
+    <string name="settings_state_not_offered_sub">Die Einstellungen am Band zeigen, was unterstützt wird</string>
+    <string name="settings_hr_every">Alle %1$d min</string>
+    <string name="settings_hr_smart_summary">Intelligentes Intervall</string>
+    <string name="settings_hr_summary_alert">%1$s · Warnung über %2$d bpm</string>
+    <string name="settings_hr_alerts">Warnungen</string>
+    <string name="settings_sleep_advanced_short">Erweitert</string>
+    <string name="settings_sleep_standard_short">Standard</string>
+    <string name="settings_sleep_breathing_on">Atemqualität an</string>
+    <string name="settings_sleep_breathing_off">Atemqualität aus</string>
+    <string name="settings_spo2_summary_alert">%1$s · Warnung unter %2$d%%</string>
+    <string name="settings_spo2_when">Wann messen</string>
+    <string name="settings_stress_summary">Ganztägig</string>
+    <string name="settings_stress_summary_relax">Ganztägig · Entspannungserinnerungen an</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">Health Connect ist auf diesem Smartphone nicht installiert</string>
+    <string name="settings_hc_last">Letzter Export %1$s</string>
+    <string name="settings_hc_never">Noch nichts exportiert</string>
+    <string name="settings_hc_kinds">Datentypen wählen</string>
+    <string name="settings_hc_kinds_sub">%1$d von %2$d Typen erlaubt</string>
+    <string name="settings_gps_off">Aus</string>
+    <string name="settings_gps_always">Standort immer erlaubt</string>
+    <string name="settings_gps_in_use">Bei Nutzung erlaubt · tippen für „Immer zulassen“</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d Dateien · %2$d Nächte · %3$d Trainings</string>
+    <string name="settings_csv_sub">Tageswerte, Minuten, Schlaf, Routen</string>
+    <string name="settings_import_sub">Älteren Verlauf einmalig übernehmen</string>
+    <string name="settings_import_running">Wird importiert…</string>
+    <string name="settings_import_lead">Älteren Verlauf einmalig übernehmen</string>
+    <string name="settings_import_privacy">Das Export-Passwort wird nur für diesen Import genutzt und weder gespeichert noch protokolliert.</string>
+    <string name="settings_data_files">Dateien</string>
+    <string name="settings_data_minutes">Minuten</string>
+    <string name="settings_data_sleeps">Schlafdaten</string>
+    <string name="settings_data_workouts">Trainings</string>
+    <string name="settings_data_files_title">Band-Dateien</string>
+    <string name="settings_data_files_body">Nach einem App-Update erneut einlesen oder teilen, um das Format zu entschlüsseln.</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">Band und Auth-Schlüssel</string>
+    <string name="settings_band_key">%1$s · Schlüssel …%2$s</string>
+    <string name="settings_band_no_key">%1$s · noch kein Schlüssel</string>
+    <string name="settings_band_none">Noch kein Band eingerichtet</string>
+    <string name="settings_companion_sub">Verbindet sich neu, wenn das Band in der Nähe ist</string>
+    <string name="settings_hide_notification">Verbindungsbenachrichtigung ausblenden</string>
+    <string name="settings_hide_notification_sub">Die App bleibt verbunden</string>
+    <string name="settings_share_logs_sub">Keine Nachrichten, Namen oder Gesundheitswerte</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">Unbekannte Nachrichten untersuchen</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="one">%1$d unbehandelte Nachricht</item>
+        <item quantity="other">%1$d unbehandelte Nachrichten</item>
+    </plurals>
+    <string name="settings_inspector_send">Band abfragen</string>
+    <string name="settings_inspector_received">Empfangen (%1$d)</string>
+    <string name="settings_probe_display">Display-Test</string>
+    <string name="settings_probe_display_sub">Fragt das Band nacheinander nach Always-on-Display, Anheben zum Aktivieren und Schlafmodus und schreibt nur die Antwortcodes ins Log. Ändert nichts am Band.</string>
+    <string name="settings_probe_display_run">Test starten</string>
+    <string name="settings_probe_display_started">Läuft. Teile das Log in etwa 40 Sekunden.</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">Einstellungen öffnen</string>
+    <string name="settings_perm_location_eyebrow">Für Trainings-GPS</string>
+    <string name="settings_perm_location_title">Standort immer erlauben</string>
+    <string name="settings_perm_location_body">Teilt das Smartphone-GPS mit Outdoor-Trainings auf dem Band, auch bei ausgeschaltetem Display.</string>
+    <string name="settings_perm_location_why1">Genaue Distanz und Tempo</string>
+    <string name="settings_perm_location_why2">Route wird auf diesem Smartphone aufgezeichnet</string>
+    <string name="settings_perm_location_privacy">Nur während eines Band-Trainings genutzt</string>
+    <string name="settings_perm_hc_eyebrow">Für Export</string>
+    <string name="settings_perm_hc_title">Health Connect erlauben</string>
+    <string name="settings_perm_hc_body">Schreibt Schritte, Schlaf, Herzfrequenz und Trainings nach jeder Synchronisierung in Health Connect.</string>
+    <string name="settings_perm_hc_why1">Nutze deine Daten in anderen Apps</string>
+    <string name="settings_perm_hc_why2">Nur Schreiben, nichts wird zurückgelesen</string>
+    <string name="settings_perm_hc_privacy">Du entscheidest, welche Typen erlaubt sind</string>
+    <string name="settings_perm_hc_allow">Datentypen wählen</string>
+    <string name="settings_perm_companion_eyebrow">Für automatisches Verbinden</string>
+    <string name="settings_perm_companion_title">App bei Band in der Nähe aufwecken</string>
+    <string name="settings_perm_companion_body">Android startet die App, wenn dein Band in die Nähe kommt, sodass es sich automatisch wieder verbindet.</string>
+    <string name="settings_perm_companion_why1">Verbindet sich nach einem Neustart erneut</string>
+    <string name="settings_perm_companion_why2">Sparsamer als ständiges Scannen</string>
+    <string name="settings_perm_companion_privacy">Nutzt Androids Companion-Device-Funktion</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">Anruf- und Nachrichtenhinweise</string>
+    <string name="settings_perms_title">Zuerst ein paar Berechtigungen</string>
+    <string name="settings_perms_body">Wähle aus, was du erlauben möchtest. Android zeigt für jede Berechtigung der Reihe nach einen eigenen Dialog.</string>
+    <string name="settings_perms_privacy">Anrufe und Nachrichten gehen nur an dein Band, sonst nirgendwohin</string>
+    <string name="settings_perms_progress">%1$d von %2$d erlaubt</string>
+    <string name="settings_perms_in_app">In der App abgefragt</string>
+    <string name="settings_perms_in_system">In den Systemeinstellungen aktivieren</string>
+    <string name="settings_perms_needed">Erforderlich</string>
+    <string name="settings_perms_allowed">Erlaubt</string>
+    <string name="settings_perms_blocked">Blockiert, Android fragt nicht mehr</string>
+    <string name="settings_perms_app_info">App-Info</string>
+    <string name="settings_perms_open">Öffnen</string>
+    <string name="settings_perms_allow_n">%1$d ausgewählte erlauben</string>
+    <string name="settings_perms_done">Fertig</string>
+    <string name="settings_perms_notifications">Benachrichtigungen</string>
+    <string name="settings_perms_notifications_why">Synchronisierungsstatus und „Smartphone finden“</string>
+    <string name="settings_perms_phone">Telefon</string>
+    <string name="settings_perms_phone_why">Anrufer sehen, stummschalten oder ablehnen</string>
+    <string name="settings_perms_contacts">Kontakte</string>
+    <string name="settings_perms_contacts_why">Namen statt Nummern</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">Vom Band zurückschreiben, wenn du nicht rangehen kannst</string>
+    <string name="settings_perms_access">Benachrichtigungszugriff</string>
+    <string name="settings_perms_access_why">Chats und App-Hinweise weiterleiten</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">Schritt %1$d von %2$d</string>
+    <string name="settings_setup_key_placeholder">Schlüssel einfügen oder eingeben</string>
+    <string name="settings_setup_saved_key">Gespeicherter Schlüssel endet auf %1$s</string>
+    <string name="settings_setup_save">Schlüssel speichern &amp; verbinden</string>
+    <string name="settings_setup_footer">Nach dem Speichern werden nur die letzten 4 Zeichen angezeigt.</string>
+    <string name="settings_setup_saved">Schlüssel gespeichert. Verbindet…</string>
+    <string name="settings_setup_skip">Vorerst überspringen</string>
+    <string name="settings_setup_conn_connected">Verbunden</string>
+    <string name="settings_setup_conn_nearby">„Geräte in der Nähe“ nötig</string>
+    <string name="settings_setup_conn_nearby_sub">Bluetooth-Zugriff erlauben, um dein Band anzusprechen</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth ist aus</string>
+    <string name="settings_setup_conn_retry">Erneut versuchen</string>
+    <string name="settings_setup_conn_idle">Noch nicht verbunden</string>
+    <string name="settings_setup_conn_idle_sub">Tippe auf Verbinden, um deinen Schlüssel zu prüfen</string>
+    <string name="settings_setup_hc_sub">Schritte, Schlaf, Herzfrequenz und Trainings exportieren</string>
+    <string name="settings_setup_hc_done">Exportiert · %1$d von %2$d Typen erlaubt</string>
+    <string name="settings_setup_alerts_title">Anruf- &amp; Nachrichtenhinweise</string>
+    <string name="settings_setup_alerts_sub">Benachrichtigungen und eingehende Anrufe ans Band senden</string>
+    <string name="settings_setup_alerts_done">%1$d von %2$d Berechtigungen erlaubt</string>
+    <string name="settings_setup_companion_done">Aktiv · verbindet sich automatisch in der Nähe</string>
+    <string name="settings_setup_profile_sub">Größe, Gewicht und tägliche Band-Ziele</string>
+    <string name="settings_setup_open_app">OpenMemeBand öffnen</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">Gesundheit &amp; Tracking</string>
+    <string name="settings_section_band_data">Band &amp; Daten</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_band_health_title">Gesundheitsmessungen am Band</string>
+    <string name="settings_band_health_sub">Herzfrequenz, Schlaf, Blutsauerstoff, Stress &amp; Erinnerungen</string>
+    <string name="settings_hc_status_on">An · %1$s</string>
+    <string name="settings_hc_status_on_partial">An · %1$d/%2$d Typen · %3$s</string>
+    <string name="settings_hc_status_exporting">Wird exportiert…</string>
+    <string name="settings_hc_status_off">Aus · nur Schreiben</string>
+    <string name="settings_hc_status_setup">Aus · zum Einrichten tippen</string>
+    <string name="settings_connection_hub_title">Band &amp; Verbindung</string>
+    <string name="settings_data_hub_title">Daten &amp; Backups</string>
+    <string name="settings_data_hub_sub_fallback">Synchronisierte Daten, CSV, Backups &amp; Import</string>
+    <string name="settings_developer_hub_title">Diagnose &amp; Entwickler</string>
+    <string name="settings_developer_hub_sub">Logs teilen · Band-Nachrichten-Inspektor</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="one">Logs teilen · %1$d unbehandelte Nachricht</item>
+        <item quantity="other">Logs teilen · %1$d unbehandelte Nachrichten</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">Sensoren &amp; Messungen</string>
+    <string name="settings_health_section_reminders">Erinnerungen &amp; Zeitpläne</string>
+    <string name="settings_health_band_footnote">Diese Einstellungen liegen auf deinem Band und synchronisieren sich bei Verbindung.</string>
+    <string name="settings_vitality_title">Vitalitätserinnerungen</string>
+    <string name="settings_vitality_sub">Das Band informiert dich über deinen Vitalitätswert.</string>
+    <string name="settings_vitality_seven_day">7-Tage-Wert</string>
+    <string name="settings_vitality_seven_day_sub">Wenn dein 7-Tage-Wert eine neue Stufe erreicht</string>
+    <string name="settings_vitality_daily">Tageslimit</string>
+    <string name="settings_vitality_daily_sub">Wenn die heutigen Punkte das Tagesmaximum erreichen</string>
+    <string name="settings_vitality_both">7-Tage-Wert und Tageslimit</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">Automatischer Export</string>
+    <string name="settings_hc_section_permissions">Berechtigungen</string>
+    <string name="settings_hc_section_export">Manueller Export</string>
+    <string name="settings_hc_open_sub">Berechtigungen verwalten oder exportierte Einträge ansehen</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">Auf diesem Smartphone</string>
+    <string name="settings_data_section_backup">Sichern &amp; Wiederherstellen</string>
+    <string name="settings_data_section_transfer">Import &amp; Export</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">Band &amp; Schlüssel</string>
+    <string name="settings_conn_section_background">Hintergrundverbindung</string>
+    <string name="settings_conn_footnote">OpenMemeBand hält eine sparsame Hintergrundverbindung, damit Hinweise, Wetter und Synchronisierung weiterlaufen.</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">Installierte Version</string>
+    <string name="settings_upd_section_channel">Release-Kanal</string>
+    <string name="settings_upd_section_auto">Automatische Prüfung</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">Fehlerbehebung</string>
+    <string name="settings_dev_section_protocol">Protokoll-Werkzeuge</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_system">Systemstandard</string>
+    <string name="settings_language_sheet_title">App-Sprache</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">Profil und Ziele ans Band gesendet.</string>
+    <string name="settings_toast_profile_saved">Gespeichert; wird gesendet, sobald das Band sich verbindet.</string>
+    <string name="settings_toast_export_failed">Export fehlgeschlagen</string>
+    <string name="settings_toast_reparsing">Gespeicherte Dateien werden neu eingelesen</string>
+
+    <string name="hc_result_unavailable">Health Connect ist nicht verfügbar</string>
+    <string name="hc_result_no_permissions">Keine Health Connect-Berechtigungen</string>
+    <string name="hc_result_nothing">Nichts zu exportieren</string>
+    <string name="hc_result_exported">%1$s exportiert</string>
+    <string name="hc_result_failed">Fehlgeschlagen: %1$s</string>
+    <string name="hc_result_failed_after">Fehlgeschlagen: %2$s. Bereits exportiert: %1$s</string>
+    <string name="hc_kind_steps">%1$d Schritte</string>
+    <string name="hc_kind_distance">%1$d Distanz</string>
+    <string name="hc_kind_active_kcal">%1$d Aktiv-kcal</string>
+    <string name="hc_kind_heart_rate">%1$d Herzfrequenz</string>
+    <string name="hc_kind_spo2">%1$d SpO₂</string>
+    <string name="hc_kind_resting_hr">%1$d Ruhepuls</string>
+    <string name="hc_kind_sleep">%1$d Schlaf</string>
+    <string name="hc_kind_workout">%1$d Training</string>
+    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d HRV</string>
+
+    <string name="import_step_opening">Wird geöffnet</string>
+    <string name="import_step_reading">Einlesen: %1$s</string>
+    <string name="import_table_fitness">Herzfrequenz, Schritte und Schlaf</string>
+    <string name="import_table_daily">Tageswerte</string>
+    <string name="import_table_workouts">Trainings</string>
+    <string name="import_result_no_tables">Keine Mi Fitness-Gesundheitstabellen in den gewählten Dateien gefunden</string>
+    <string name="import_result_nothing">Nichts zu importieren</string>
+    <string name="import_result_imported">%1$s importiert</string>
+    <string name="import_result_imported_skipped">%1$s importiert (%2$s)</string>
+    <string name="import_err_wrong_password">Falsches Passwort oder beschädigte Datei</string>
+    <string name="import_err_zip">ZIP konnte nicht gelesen werden (%1$s)</string>
+    <string name="import_err_failed">Import fehlgeschlagen: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="one">%1$d Tageswert</item>
+        <item quantity="other">%1$d Tageswerte</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="one">%1$d Schlafaufzeichnung</item>
+        <item quantity="other">%1$d Schlafaufzeichnungen</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="one">%1$d Schlafaufzeichnung (%2$d mit Wert)</item>
+        <item quantity="other">%1$d Schlafaufzeichnungen (%2$d mit Wert)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="one">%1$d Training</item>
+        <item quantity="other">%1$d Trainings</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="one">%1$d Training war bereits vorhanden</item>
+        <item quantity="other">%1$d Trainings waren bereits vorhanden</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="one">%1$d Messung</item>
+        <item quantity="other">%1$d Messungen</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="one">%1$d VO₂ max-Messwert</item>
+        <item quantity="other">%1$d VO₂ max-Messwerte</item>
+    </plurals>
+</resources>

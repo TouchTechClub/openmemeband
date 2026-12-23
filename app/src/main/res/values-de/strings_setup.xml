@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">Schließen</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">Dein Band, auf deinem Smartphone.</string>
+    <string name="setup_start_body">Kein Konto, keine Cloud. Gesundheitsdaten, Hinweise und Schlüssel verlassen dieses Gerät nie.</string>
+    <string name="setup_start_pairing">Nutzt deine bestehende Kopplung aus Mi Fitness – dein Band wird nie entkoppelt.</string>
+    <string name="setup_start_find">Gekoppeltes Band finden</string>
+    <string name="setup_start_find_caption">Fragt Android nach der Berechtigung „Geräte in der Nähe“.</string>
+    <string name="setup_start_restore">Backup wiederherstellen</string>
+    <string name="setup_start_restoring">Backup wird gelesen…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">Welches Band ist deins?</string>
+    <string name="setup_band_sub">Mit diesem Smartphone gekoppelt</string>
+    <string name="setup_band_refresh">Gekoppelte Geräte aktualisieren</string>
+    <string name="setup_band_others">Andere Bluetooth-Geräte (%1$d)</string>
+    <string name="setup_band_others_show">Andere Bluetooth-Geräte anzeigen</string>
+    <string name="setup_band_others_hide">Andere Bluetooth-Geräte ausblenden</string>
+    <string name="setup_band_current">In Verwendung</string>
+    <string name="setup_band_switch_title">Zu %1$s wechseln?</string>
+    <string name="setup_band_switch_body">Der gespeicherte Schlüssel für %1$s wird entfernt.</string>
+    <string name="setup_band_switch_confirm">Wechseln</string>
+    <string name="setup_band_not_listed">&lt;b>Nicht in der Liste?&lt;/b> Kopple das Band zuerst in Mi Fitness und tippe oben auf Aktualisieren.</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">Schlüssel übernehmen</string>
+    <string name="setup_key_body">Nur Mi Fitness hat den Schlüssel. Wir finden ihn in deiner Log-Datei auf diesem Smartphone.</string>
+    <string name="setup_key_step1">Öffne in Mi Fitness &lt;b>Profil → Info&lt;/b>.</string>
+    <string name="setup_key_step2">Tippe zehnmal auf das &lt;b>Mi Fitness-Logo&lt;/b>, um &lt;b>Logs teilen&lt;/b> anzuzeigen.</string>
+    <string name="setup_key_step3">Tippe auf &lt;b>Logs teilen&lt;/b> und speichere die ZIP-Datei auf deinem Smartphone.</string>
+    <string name="setup_key_step4">&lt;b>Schließe Mi Fitness.&lt;/b> Es kann immer nur eine App gleichzeitig verbunden sein.</string>
+    <string name="setup_key_pick">Mi Fitness-Log (.zip) wählen</string>
+    <string name="setup_key_paste_instead">Stattdessen Schlüssel einfügen</string>
+    <string name="setup_key_saved">&lt;b>Schlüssel gespeichert.&lt;/b> Er endet auf %1$s. Verbinde dich damit oder übernimm einen neuen.</string>
+    <string name="setup_key_connect_saved">Mit gespeichertem Schlüssel verbinden</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">Auth-Schlüssel einfügen</string>
+    <string name="setup_paste_body">32 Hex-Zeichen (0–9, a–f) für %1$s.</string>
+    <string name="setup_paste_valid">Sieht gut aus · 32 Zeichen</string>
+    <string name="setup_paste_clipboard">Aus Zwischenablage einfügen</string>
+    <string name="setup_paste_close_app">Schließe Mi Fitness vor dem Verbinden.</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">Verbindet</string>
+    <string name="setup_connecting_title">Verbindet…</string>
+    <string name="setup_connecting_note">Dein Schlüssel wird mit dem Band geprüft. Halte Mi Fitness geschlossen und das Band in der Nähe.</string>
+    <string name="setup_connected_title">Alles bereit</string>
+    <string name="setup_connected_battery">Akku %1$d%%</string>
+    <string name="setup_connected_key">Schlüssel endet auf %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>Von der Community getestetes Gerät.&lt;/b> Um die Unterstützung zu verbessern, erstelle ein Issue auf GitHub und hänge Logs aus Einstellungen → Diagnose &amp;amp; Entwickler → Logs teilen an.</string>
+    <string name="setup_connected_note_unknown">&lt;b>Ungetestetes Gerät.&lt;/b> Um die Unterstützung zu verbessern, erstelle ein Issue auf GitHub und hänge Logs aus Einstellungen → Diagnose &amp;amp; Entwickler → Logs teilen an.</string>
+    <string name="setup_connected_caption">Verbindet sich ab jetzt automatisch wieder.</string>
+    <string name="setup_idle_pill">Nicht verbunden</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">Auth-Schlüssel bearbeiten</string>
+    <string name="setup_pick_band">Anderes Band wählen</string>
+    <string name="setup_cant_reach_pill">Band nicht erreichbar</string>
+    <string name="setup_cant_reach_title">Dein Band hat nicht geantwortet</string>
+    <string name="setup_cant_reach_body">Meist hält noch eine andere App die Bluetooth-Verbindung.</string>
+    <string name="setup_cant_reach_fix1_title">Mi Fitness vollständig schließen</string>
+    <string name="setup_cant_reach_fix1_body">Beenden erzwingen oder deinstallieren. Nur eine App kann gleichzeitig mit dem Band sprechen.</string>
+    <string name="setup_cant_reach_fix2_title">Band in der Nähe &amp; aktiv halten</string>
+    <string name="setup_cant_reach_fix2_body">Tippe auf das Band-Display, lass Bluetooth an und versuche es unten erneut.</string>
+    <string name="setup_wrong_key_pill">Schlüssel passt nicht</string>
+    <string name="setup_wrong_key_title">Das Band hat den Schlüssel abgelehnt</string>
+    <string name="setup_wrong_key_body">Der Schlüssel in dieser Datei gehört zu einem anderen Band oder ist veraltet.</string>
+    <string name="setup_wrong_key_fix1_title">Aktuelle Logs exportieren</string>
+    <string name="setup_wrong_key_fix1_body">Teile die Logs erneut aus Mi Fitness und wähle die neue ZIP-Datei.</string>
+    <string name="setup_wrong_key_fix2_title">Band prüfen</string>
+    <string name="setup_wrong_key_fix2_body">Stelle sicher, dass du das Band gewählt hast, zu dem dieser Schlüssel gehört.</string>
+    <string name="setup_wrong_key_pick">Andere ZIP wählen</string>
+    <string name="setup_wrong_key_paste">Schlüssel einfügen</string>
+    <string name="setup_not_bound_title">Dein Band ist nicht gekoppelt</string>
+    <string name="setup_not_bound_fix1_body">Das Band wurde zurückgesetzt oder entkoppelt, daher funktioniert der alte Schlüssel nicht mehr. Durch das Koppeln erhält es einen neuen.</string>
+    <string name="setup_bt_off_title">Bluetooth einschalten</string>
+    <string name="setup_bt_off_body">Die Prüfung läuft automatisch weiter, sobald Bluetooth wieder an ist. Dein Schlüssel ist gespeichert.</string>
+    <string name="setup_bt_off_fix1_title">Bluetooth einschalten</string>
+    <string name="setup_bt_off_fix1_body">Nutze die Taste unten oder die Schnelleinstellungen deines Smartphones.</string>
+    <string name="setup_bt_off_fix2_title">Band in der Nähe halten</string>
+    <string name="setup_bt_off_fix2_body">Bleibe in der Nähe des Bands, bis es sich verbindet.</string>
+    <string name="setup_nearby_fix_title">Geräte in der Nähe erlauben</string>
+    <string name="setup_nearby_fix_body">Android fragt nur einmal. Wenn du zuvor abgelehnt hast, erlaube es in den App-Einstellungen.</string>
+    <string name="setup_unsupported_pill">Noch nicht unterstützt</string>
+    <string name="setup_unsupported_version">Antwort mit Protokollversion %1$d</string>
+    <string name="setup_unsupported_no_version">Keine Protokollversion angegeben</string>
+    <string name="setup_unsupported_older">Älteres Verbindungsprotokoll</string>
+    <string name="setup_unsupported_known">Getestet auf %1$s; von der Community getestet auf %2$s.</string>
+</resources>
