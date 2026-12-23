@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Méně</string>
+    <string name="lists_more">Více</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">Nouzové SOS</string>
+    <string name="sos_row_sub">Komu náramek zavolá, když potřebujete pomoc</string>
+    <string name="sos_capacity">%1$d z %2$d</string>
+    <string name="sos_switch">Nouzové SOS</string>
+    <string name="sos_switch_sub">Trojím stisknutím tlačítka na náramku zavoláte nouzovým kontaktům. Náramek musí být připojen k tomuto telefonu.</string>
+    <string name="sos_contacts">Nouzové kontakty</string>
+    <string name="sos_no_contacts">Zatím žádné nouzové kontakty. Přidejte až tři osoby, kterým má náramek zavolat.</string>
+    <string name="sos_first">Volá se jako první · %s</string>
+    <string name="sos_remove">Odebrat</string>
+    <string name="sos_remove_q">Odebrat %s z nouzových kontaktů?</string>
+    <string name="sos_pick">Z kontaktů</string>
+    <string name="sos_type">Zadat číslo</string>
+    <string name="sos_type_title">Přidat kontakt</string>
+    <string name="sos_name">Jméno</string>
+    <string name="sos_number">Telefonní číslo</string>
+    <string name="sos_add">Přidat</string>
+    <string name="sos_order_note">Náramek jim volá v tomto pořadí. Změny se ihned ukládají do náramku.</string>
+    <string name="sos_on_band">Také na náramku</string>
+    <string name="sos_fall">Detekce pádu</string>
+    <string name="sos_text_location">Poslat polohu v SMS</string>
+    <string name="sos_text_location_on">Zapnuto, ale OpenMemeBand SMS neodesílá</string>
+    <string name="sos_services">Volat tísňovou linku</string>
+    <string name="sos_value_on">Zapnuto</string>
+    <string name="sos_value_off">Vypnuto</string>
+    <string name="sos_on_band_note">Zobrazeno tak, jak to hlásí náramek. OpenMemeBand tato nastavení nemění.</string>
+    <string name="sos_on_saved">Nouzové SOS zapnuto</string>
+    <string name="sos_off_saved">Nouzové SOS vypnuto</string>
+    <string name="sos_contact_saved">Nouzové kontakty uloženy do náramku</string>
+    <string name="sos_contact_removed">Kontakt odebrán</string>
+    <string name="sos_no_number">Tento kontakt nemá telefonní číslo.</string>
+    <string name="sos_already">Toto číslo už mezi nouzovými kontakty je.</string>
+    <string name="sos_full">Náramek pojme nejvýše %d nouzové kontakty.</string>
+    <string name="sos_add_first">Nejprve přidejte nouzový kontakt.</string>
+    <string name="sos_refused">Náramek změnu nepřijal (kód %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Sledování cyklu</string>
+    <string name="cycle_row_off">Vypnuto</string>
+    <string name="cycle_row_on">Zapnuto · odesílá se do aplikace Cykly v náramku</string>
+    <string name="cycle_switch">Sledování cyklu</string>
+    <string name="cycle_switch_sub">Zaznamenávejte menstruaci zde a sledujte ji na náramku</string>
+    <string name="cycle_off_note">Ve výchozím nastavení vypnuto. Po zapnutí zůstanou záznamy v tomto telefonu a posílají se jen do vašeho náramku. Když je vypnuto, nic se neposílá.</string>
+    <string name="cycle_today">Dnes</string>
+    <string name="cycle_nothing">Zatím nic zaznamenáno</string>
+    <string name="cycle_nothing_sub">Zaznamenejte den začátku menstruace.</string>
+    <string name="cycle_today_period">Menstruace · %d. den</string>
+    <string name="cycle_today_ovulation">Den ovulace (odhad)</string>
+    <string name="cycle_today_fertile">Plodné dny (odhad)</string>
+    <string name="cycle_today_day">%d. den cyklu</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Další menstruace za %1$d den · %2$s</item>
+        <item quantity="few">Další menstruace za %1$d dny · %2$s</item>
+        <item quantity="many">Další menstruace za %1$d dne · %2$s</item>
+        <item quantity="other">Další menstruace za %1$d dní · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Začátek menstruace</string>
+    <string name="cycle_ended">Konec menstruace</string>
+    <string name="cycle_estimates">Odhady</string>
+    <string name="cycle_next_period">Další menstruace</string>
+    <string name="cycle_fertile">Plodné dny</string>
+    <string name="cycle_ovulation">Ovulace</string>
+    <string name="cycle_lengths">Cyklus a menstruace</string>
+    <string name="cycle_lengths_value">%1$ddenní cyklus · %2$ddenní menstruace</string>
+    <string name="cycle_estimate_note">Odhadováno z vašeho nastavení a po zaznamenání několika cyklů z poslední historie. Odhady mohou být nepřesné a neslouží jako antikoncepce.</string>
+    <string name="cycle_history">Historie</string>
+    <string name="cycle_ongoing">Probíhá · %d. den</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d den</item>
+        <item quantity="few">%d dny</item>
+        <item quantity="many">%d dne</item>
+        <item quantity="other">%d dní</item>
+    </plurals>
+    <string name="cycle_delete">Smazat</string>
+    <string name="cycle_delete_q">Smazat tuto menstruaci?</string>
+    <string name="cycle_period_deleted">Menstruace smazána</string>
+    <string name="cycle_overlaps">Toto datum spadá do již zaznamenané menstruace.</string>
+    <string name="cycle_settings">Nastavení</string>
+    <string name="cycle_period_length">Délka menstruace</string>
+    <string name="cycle_cycle_length">Délka cyklu</string>
+    <string name="cycle_predictions">Předpovědi</string>
+    <string name="cycle_predictions_sub">Zobrazit další menstruaci, plodné dny a ovulaci</string>
+    <string name="cycle_band_reminders">Připomínky na náramku</string>
+    <string name="cycle_band_reminders_sub">3 dny před menstruací, 1 den před ovulací a plodnými dny</string>
+    <string name="cycle_band_later">Odešle se do náramku po připojení.</string>
+    <string name="cycle_band_reading">Čtení historie z náramku…</string>
+    <string name="cycle_band_took">Náramek měl novější změny; nyní jsou zde.</string>
+    <string name="cycle_band_sent">Odesláno do náramku.</string>
+    <string name="cycle_privacy_note">Uloženo v soukromém úložišti této aplikace a v zálohách, které si vytvoříte v Nastavení. Nikdy se nezapisuje do protokolů ani nikam nenahrává. Vypnutím se zastaví odesílání; data již uložená v náramku tam zůstanou, dokud je nezměníte přímo v náramku.</string>
+    <string name="cycle_clear">Smazat všechna data cyklu</string>
+    <string name="cycle_clear_q">Smazat všechny zaznamenané menstruace a nastavení z tohoto telefonu a vypnout sledování?</string>
+    <string name="cycle_cleared">Data cyklu smazána</string>
+</resources>

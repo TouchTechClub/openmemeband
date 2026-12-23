@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Рядки оболонки застосунку та спільних компонентів (навігація, банери з’єднання, стани). -->
+<resources>
+    <string name="nav_back">Назад</string>
+    <string name="tab_today">Сьогодні</string>
+    <string name="tab_trends">Тренди</string>
+    <string name="tab_workouts">Тренування</string>
+    <string name="stored_on_band">Зберігається на браслеті</string>
+
+    <!-- Банери з’єднання -->
+    <string name="bn_not_set_up">Браслет не налаштовано</string>
+    <string name="bn_not_set_up_sub">Виберіть браслет і додайте його ключ</string>
+    <string name="bn_set_up">Налаштувати</string>
+    <string name="bn_stopped">З’єднання зупинено</string>
+    <string name="bn_stopped_sub">Дані синхронізуються після підключення</string>
+    <string name="bn_connecting">Підключення…</string>
+    <string name="bn_connecting_sub">Встановлення Bluetooth-з’єднання</string>
+    <string name="bn_logging_in">Вхід…</string>
+    <string name="bn_logging_in_sub">Перевірка ключа автентифікації з браслетом</string>
+    <string name="bn_retrying_in">Повтор через %1$d с</string>
+    <string name="bn_reconnecting">Повторне підключення…</string>
+    <string name="bn_bluetooth_off">Bluetooth вимкнено</string>
+    <string name="bn_bluetooth_off_sub">Увімкніть його, щоб підключитися до браслета</string>
+    <string name="bn_turn_on">Увімкнути</string>
+    <string name="bn_allow_nearby">Дозвольте «Пристрої поблизу»</string>
+    <string name="bn_allow_nearby_sub">Потрібно для пошуку й зв’язку з браслетом</string>
+    <string name="bn_wrong_key">Неправильний ключ автентифікації</string>
+    <string name="bn_wrong_key_sub">Браслет відхилив цей ключ</string>
+    <string name="bn_fix_key">Змінити ключ</string>
+    <string name="bn_cant_reach">Немає зв’язку з браслетом</string>
+    <string name="bn_cant_reach_sub">Можливо, його утримує інший застосунок</string>
+    <string name="bn_not_bound">Браслет не прив’язано до облікового запису</string>
+    <string name="bn_failed">Не вдалося увійти</string>
+
+    <!-- Короткі причини для кожної помилки з’єднання -->
+    <string name="why_cant_reach">Можливо, його утримує інший застосунок</string>
+    <string name="why_timeout">Браслет перестав відповідати</string>
+    <string name="why_wrong_key">Браслет відхилив цей ключ</string>
+    <string name="why_not_bound">Спочатку сполучіть його в Mi Fitness</string>
+    <string name="why_unsupported">Старіший протокол, ще не підтримується</string>
+    <string name="why_rejected">Браслет відхилив вхід</string>
+    <string name="why_protocol">Браслет надіслав неочікувані дані</string>
+    <string name="why_disconnected">З’єднання перервалося</string>
+    <string name="why_bluetooth_off">Bluetooth вимкнено</string>
+    <string name="why_no_permission">Дозвіл «Пристрої поблизу» вимкнено</string>
+
+    <!-- Вікно дозволу «Пристрої поблизу» -->
+    <string name="perm_not_now">Не зараз</string>
+    <string name="perm_nearby_eyebrow">Потрібно для підключення</string>
+    <string name="perm_nearby_title">Дозвольте «Пристрої поблизу»</string>
+    <string name="perm_nearby_body">Застосунок використовує Bluetooth для пошуку браслета й підтримки з’єднання у фоновому режимі.</string>
+    <string name="perm_nearby_why1">Синхронізація кроків, сну та пульсу</string>
+    <string name="perm_nearby_why2">Надсилання сповіщень і налаштувань на браслет</string>
+    <string name="perm_nearby_privacy">Застосунок не використовує це для визначення місцезнаходження</string>
+    <string name="snackbar_dismiss">Закрити</string>
+</resources>

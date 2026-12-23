@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Резервная копия</string>
+    <string name="backup_sub">Данные о здоровье и цикле, QR-коды и настройки в одном файле. Он не зашифрован — храните его в надёжном месте.</string>
+    <string name="backup_saving">Сохранение…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Резервная копия сохранена (%d файл)</item>
+        <item quantity="few">Резервная копия сохранена (%d файла)</item>
+        <item quantity="many">Резервная копия сохранена (%d файлов)</item>
+        <item quantity="other">Резервная копия сохранена (%d файла)</item>
+    </plurals>
+    <string name="backup_failed">Не удалось сохранить резервную копию</string>
+
+    <string name="restore_title">Восстановление</string>
+    <string name="restore_sub">Заменить данные этого приложения резервной копией</string>
+    <string name="restore_reading">Чтение резервной копии…</string>
+    <string name="restore_not_a_backup">Этот файл не является резервной копией OpenMemeBand</string>
+    <string name="restore_too_new">Эта копия создана в более новой версии. Обновите приложение и повторите восстановление.</string>
+    <string name="restore_confirm_title">Восстановить из этой копии?</string>
+    <string name="restore_confirm_from">Создана %1$s в версии %2$s.</string>
+    <string name="restore_confirm_body">Данные о здоровье, QR-коды, данные о цикле и настройки в этом приложении будут заменены, после чего приложение перезапустится. Браслет в копию не входит — настройте его заново с ключом авторизации.</string>
+    <string name="restore_confirm_button">Восстановить и перезапустить</string>
+</resources>

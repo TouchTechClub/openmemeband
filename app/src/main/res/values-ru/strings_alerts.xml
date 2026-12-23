@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Уведомления и звонки</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Отправлять уведомления на браслет</string>
+    <string name="alerts_access_ok">Доступ к уведомлениям разрешён</string>
+    <string name="alerts_access_missing">Нужен доступ к уведомлениям · нажмите, чтобы разрешить</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d приложение</item>
+        <item quantity="few">%1$d приложения</item>
+        <item quantity="many">%1$d приложений</item>
+        <item quantity="other">%1$d приложения</item>
+    </plurals>
+    <string name="alerts_no_apps">Приложения не выбраны</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">Когда вибрировать</string>
+    <string name="alerts_screen_off">Только при выключенном экране</string>
+    <string name="alerts_screen_off_sub">Пропускать, пока вы пользуетесь телефоном</string>
+    <string name="alerts_clear_phone">Убирать и на телефоне</string>
+    <string name="alerts_clear_phone_sub">Смахнув на браслете, вы уберёте его и здесь</string>
+    <string name="alerts_quiet">Тихие часы</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · приоритетные приложения всё равно доходят</string>
+    <string name="alerts_quiet_off_sub">Приоритетные приложения всё равно доходят</string>
+    <string name="alerts_follow_dnd">Следовать режиму «Не беспокоить»</string>
+    <string name="alerts_follow_dnd_sub">Приоритетные приложения всё равно доходят</string>
+    <string name="alerts_light_up">Включать экран при уведомлениях</string>
+    <string name="alerts_light_up_sub">Экран браслета загорается при новом уведомлении</string>
+    <string name="alerts_from">С</string>
+    <string name="alerts_until">До</string>
+    <string name="alerts_app_rules">Правила приложений</string>
+    <string name="alerts_calls">Звонки</string>
+    <string name="alerts_calls_on">Показывать входящие звонки</string>
+    <string name="alerts_calls_on_sub">Имя звонящего на браслете, сброс и беззвучный режим</string>
+    <string name="alerts_calls_no_log">Без доступа к журналу вызовов браслет показывает «?» вместо имени звонящего.</string>
+    <string name="alerts_calls_skip_in_use">Пропускать звонки при работе с телефоном</string>
+    <string name="alerts_calls_skip_in_use_sub">Всё равно оповещает, когда экран выключен или заблокирован</string>
+    <string name="alerts_answer">Отвечать с браслета</string>
+    <string name="alerts_answer_sub">Использует наушники, если они подключены</string>
+    <string name="alerts_quick_replies">Быстрые SMS-ответы</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d ответ</item>
+        <item quantity="few">%1$d ответа</item>
+        <item quantity="many">%1$d ответов</item>
+        <item quantity="other">%1$d ответа</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · «Ответить» первым пунктом</string>
+    <string name="alerts_replies_not_read">Загрузится с браслета после подключения</string>
+    <string name="alerts_replies_unsupported">Не поддерживается этим браслетом</string>
+    <string name="alerts_phone">Телефон</string>
+    <string name="alerts_find_phone">Найти мой телефон</string>
+    <string name="alerts_find_phone_sub">Звонит даже в беззвучном режиме</string>
+    <string name="alerts_find_phone_hint">Разрешите уведомления, чтобы во время звонка отображалась кнопка «Найден».</string>
+    <string name="alerts_mute">Выключать звук телефона с браслета</string>
+    <string name="alerts_mute_dnd_ok">Доступ к «Не беспокоить» разрешён</string>
+    <string name="alerts_mute_dnd_missing">Без доступа к «Не беспокоить» включается вибрация</string>
+    <string name="alerts_mute_hint">Разрешите доступ к «Не беспокоить», чтобы отключение звука полностью заглушало звонок.</string>
+    <string name="alerts_calendar_contacts">Календарь и контакты</string>
+    <string name="alerts_calendar">Календарь на браслете</string>
+    <string name="alerts_calendar_sub">Ближайшие две недели с напоминаниями</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">%1$d событие в ближайшие две недели</item>
+        <item quantity="few">%1$d события в ближайшие две недели</item>
+        <item quantity="many">%1$d событий в ближайшие две недели</item>
+        <item quantity="other">%1$d события в ближайшие две недели</item>
+    </plurals>
+    <string name="alerts_favourites">Избранные контакты</string>
+    <string name="alerts_favourites_off">Выкл.</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">Отправлен %1$d избранный контакт</item>
+        <item quantity="few">Отправлено %1$d избранных контакта</item>
+        <item quantity="many">Отправлено %1$d избранных контактов</item>
+        <item quantity="other">Отправлено %1$d избранного контакта</item>
+    </plurals>
+    <string name="alerts_favourites_none">Нет избранных контактов с номером</string>
+    <string name="alerts_allow">Разрешить</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">Выбрать приложения</string>
+    <string name="alerts_picker_chosen">Выбрано: %1$d</string>
+    <string name="alerts_picker_done">Готово</string>
+    <string name="alerts_picker_close">Закрыть</string>
+    <string name="alerts_picker_search">Поиск приложений</string>
+    <string name="alerts_picker_selected">Выбранные</string>
+    <string name="alerts_picker_recent">Недавние уведомления</string>
+    <string name="alerts_picker_all">Все приложения</string>
+    <string name="alerts_picker_none">Приложения не найдены.</string>
+    <string name="alerts_picker_rules">Правила для %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">Правила: %1$s</string>
+    <string name="alerts_rules_in_short">Кратко</string>
+    <string name="alerts_rules_none">Правил нет: все уведомления этого приложения идут на браслет</string>
+    <string name="alerts_rules_only">Отправлять только если содержит</string>
+    <string name="alerts_rules_never">Никогда не отправлять, если содержит</string>
+    <string name="alerts_rules_add_word">Добавьте слово, разделяйте запятой</string>
+    <string name="alerts_rules_remove_word">Удалить %1$s</string>
+    <string name="alerts_rules_priority">Приоритет</string>
+    <string name="alerts_rules_priority_sub">Проходит сквозь тихие часы, «Не беспокоить» и включённый экран</string>
+    <string name="alerts_rules_title_only">Только заголовок</string>
+    <string name="alerts_rules_title_only_sub">Показывает отправителя без текста сообщения</string>
+    <string name="alerts_rules_cooldown">Вибрировать не чаще раза в</string>
+    <string name="alerts_rules_repeat">Повторять, пока не прочитано</string>
+    <string name="alerts_rules_every">Каждые</string>
+    <string name="alerts_rules_up_to">До</string>
+    <string name="alerts_rules_minutes">%1$d мин</string>
+    <string name="alerts_rules_seconds">%1$d с</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d раза</item>
+        <item quantity="many">%1$d раз</item>
+        <item quantity="other">%1$d раза</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Меньше</string>
+    <string name="alerts_rules_increase">Больше</string>
+    <string name="alerts_rules_clear">Сбросить все правила</string>
+    <string name="alerts_rules_s_repeat">повтор %1$d× каждые %2$d мин</string>
+    <string name="alerts_rules_s_only">только со словами (%1$d)</string>
+    <string name="alerts_rules_s_never">кроме слов (%1$d)</string>
+    <string name="alerts_rules_s_cooldown">не чаще раза в %1$s</string>
+    <string name="alerts_rules_s_title_only">только заголовок</string>
+    <string name="alerts_rules_s_priority">приоритет</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Выберите ответ на браслете во время звонка: он отправится по SMS, а звонок завершится.</string>
+    <string name="alerts_qr_reply_n">Ответ %1$d</string>
+    <string name="alerts_qr_save">Сохранить на браслете</string>
+    <string name="alerts_qr_answer_row">Отвечает на звонок вместо отправки SMS. Отключается в пункте «Отвечать с браслета».</string>
+    <string name="alerts_qr_sms_needed">Разрешите отправку SMS, чтобы пользоваться быстрыми ответами на браслете.</string>
+    <string name="alerts_qr_connect_sub">Ответы хранятся на браслете</string>
+    <string name="alerts_qr_reading_sub">Обычно занимает секунду</string>
+    <string name="alerts_qr_unsupported_sub">Ваш браслет не поддерживает быстрые ответы</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Отправлять избранные контакты</string>
+    <string name="alerts_fav_switch_sub">До 10 контактов появятся в избранном браслета</string>
+    <string name="alerts_fav_open_contacts">Открыть Контакты</string>
+    <string name="alerts_fav_star_hint">Добавьте контакт в избранное в приложении «Контакты», и браслет обновится сам.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Открыть настройки</string>
+    <string name="alerts_perms_calls_title">Звонки на браслете</string>
+    <string name="alerts_perms_calls_body">Доступ к телефону нужен, чтобы видеть звонящего. Контакты показывают имена, а SMS отправляет быстрые ответы. Android запросит их по очереди.</string>
+    <string name="alerts_perms_replies_title">Отвечайте с запястья</string>
+    <string name="alerts_perms_replies_body">SMS отправляет выбранный на браслете ответ. Телефон нужен, чтобы узнать номер звонящего.</string>
+    <string name="alerts_perm_app_info">О приложении</string>
+    <string name="alerts_perm_na_eyebrow">Нужно для уведомлений</string>
+    <string name="alerts_perm_na_title">Разрешите доступ к уведомлениям</string>
+    <string name="alerts_perm_na_body">Позволяет приложению читать уведомления выбранных программ и пересылать их на браслет.</string>
+    <string name="alerts_perm_na_why1">Пересылаются только выбранные приложения</string>
+    <string name="alerts_perm_na_why2">Также читает подсказки Google Maps</string>
+    <string name="alerts_perm_na_privacy">Текст сообщений никогда не попадает в логи</string>
+    <string name="alerts_perm_na_restricted">Переключатель недоступен? Откройте «О приложении», нажмите ⋮ и выберите «Разрешить ограниченные настройки».</string>
+    <string name="alerts_perm_pn_eyebrow">Нужно для поиска телефона</string>
+    <string name="alerts_perm_pn_title">Разрешите уведомления</string>
+    <string name="alerts_perm_pn_body">Показывает кнопку «Найден», пока браслет звонит на телефон, а также статус подключения.</string>
+    <string name="alerts_perm_pn_why1">Остановка звонка одним касанием</string>
+    <string name="alerts_perm_pn_why2">Статус подключения по желанию</string>
+    <string name="alerts_perm_pn_privacy">Уведомление о подключении можно скрыть</string>
+    <string name="alerts_perm_calls_eyebrow">Нужно для звонков</string>
+    <string name="alerts_perm_calls_privacy">История звонков остаётся на телефоне</string>
+    <string name="alerts_perm_sms_eyebrow">Нужно для быстрых ответов</string>
+    <string name="alerts_perm_contacts_eyebrow">Для избранных контактов</string>
+    <string name="alerts_perm_contacts_title">Разрешите доступ к контактам</string>
+    <string name="alerts_perm_contacts_body">Ваши избранные контакты с номерами станут избранными на браслете.</string>
+    <string name="alerts_perm_contacts_why1">До 10 избранных контактов</string>
+    <string name="alerts_perm_contacts_why2">Обновляется при добавлении в избранное</string>
+    <string name="alerts_perm_contacts_privacy">Отправляются только избранные контакты</string>
+    <string name="alerts_perm_cal_eyebrow">Для календаря на браслете</string>
+    <string name="alerts_perm_cal_title">Разрешите доступ к календарю</string>
+    <string name="alerts_perm_cal_body">События на ближайшие две недели и их напоминания отправляются на браслет.</string>
+    <string name="alerts_perm_cal_why1">Напоминания о событиях на запястье</string>
+    <string name="alerts_perm_cal_why2">Обновляется автоматически</string>
+    <string name="alerts_perm_cal_privacy">Ничего никуда не выгружается</string>
+    <string name="alerts_perm_dnd_eyebrow">Для отключения звука с браслета</string>
+    <string name="alerts_perm_dnd_title">Разрешите доступ к «Не беспокоить»</string>
+    <string name="alerts_perm_dnd_body">Позволяет браслету полностью выключать звук звонка. Без него включается только вибрация.</string>
+    <string name="alerts_perm_dnd_why1">Полная тишина вместо вибрации</string>
+    <string name="alerts_perm_dnd_why2">Работает с тихими часами</string>
+    <string name="alerts_perm_dnd_privacy">Ваши правила «Не беспокоить» не меняются</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Подключитесь, чтобы изменить</string>
+    <string name="alerts_state_connect_sub">Хранится на браслете</string>
+    <string name="alerts_state_reading">Чтение с браслета…</string>
+    <string name="alerts_state_reading_sub">Обычно занимает секунду</string>
+    <string name="alerts_state_not_offered">Не поддерживается этим браслетом</string>
+    <string name="alerts_state_no_answer">Браслет не ответил</string>
+    <string name="alerts_state_no_answer_sub">Занят или вне зоны действия</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">Правила по приложениям</string>
+    <string name="alerts_rules_row_default">%1$s · все по умолчанию</string>
+    <string name="alerts_rules_row_custom">%1$s · особых: %2$d</string>
+    <string name="alerts_rules_list_custom">Особые правила</string>
+    <string name="alerts_rules_list_default">По умолчанию</string>
+    <string name="alerts_rules_list_empty">Сначала выберите приложения, чтобы настроить для них правила.</string>
+    <string name="alerts_rules_list_search">Поиск разрешённых приложений</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Ответить</string>
+    <string name="alerts_calendar_no_title">(без названия)</string>
+    <string name="alerts_toast_replies_saved">Быстрые ответы сохранены на браслете.</string>
+</resources>

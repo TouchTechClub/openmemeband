@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_footer">OpenMemeBand %1$s · open source</string>
+    <string name="settings_off">Vypnuto</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">Vzhled</string>
+    <string name="settings_theme_light">Světlý</string>
+    <string name="settings_theme_dark">Tmavý</string>
+    <string name="settings_theme_system">Systém</string>
+
+    <!-- Units -->
+    <string name="settings_units">Jednotky</string>
+    <string name="settings_units_metric">Metrické</string>
+    <string name="settings_units_imperial">Imperiální</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">Cíle a profil</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">Denní cíle</string>
+    <string name="settings_goals_none">Nic nenastaveno</string>
+    <string name="settings_goal_calories">kalorie %1$d</string>
+    <string name="settings_goal_sleep">spánek %1$d h</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="one">%1$d cvičení</item>
+        <item quantity="few">%1$d cvičení</item>
+        <item quantity="many">%1$d cvičení</item>
+        <item quantity="other">%1$d cvičení</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s kroků</string>
+    <string name="settings_goal_standing">%1$d h stání</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
+    <string name="settings_profile">Profil</string>
+    <string name="settings_profile_summary">%1$s · %2$s · zůstává v telefonu a náramku</string>
+    <string name="settings_profile_none">Nenastaveno · zůstává v telefonu a náramku</string>
+    <string name="settings_profile_you">Vy</string>
+    <string name="settings_profile_where">V telefonu a náramku</string>
+    <string name="settings_profile_height">Výška</string>
+    <string name="settings_profile_weight">Hmotnost</string>
+    <string name="settings_profile_sex">Pohlaví</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">Cíle na náramku</string>
+    <string name="settings_goal_alert_title">Cíl splněn</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">Pro zobrazení se připojte</string>
+    <string name="settings_note_connecting">Připojování…</string>
+    <string name="settings_note_no_answer">Náramek neodpověděl</string>
+    <string name="settings_state_connect">Pro změnu se připojte</string>
+    <string name="settings_state_connect_sub">Tato nastavení se načítají z náramku</string>
+    <string name="settings_state_connecting_sub">Nastavení se zobrazí, jakmile náramek odpoví</string>
+    <string name="settings_state_no_answer">Náramek neodpověděl</string>
+    <string name="settings_state_no_answer_sub">Možná neumožňuje toto nastavení měnit z telefonu</string>
+    <string name="settings_state_not_offered_sub">Vlastní nastavení náramku ukazuje, co podporuje</string>
+    <string name="settings_hr_every">Každých %1$d min</string>
+    <string name="settings_hr_smart_summary">Chytrý interval</string>
+    <string name="settings_hr_summary_alert">%1$s · upozornění nad %2$d tepů/min</string>
+    <string name="settings_hr_alerts">Upozornění</string>
+    <string name="settings_sleep_advanced_short">Pokročilé</string>
+    <string name="settings_sleep_standard_short">Standardní</string>
+    <string name="settings_sleep_breathing_on">kvalita dýchání zapnuta</string>
+    <string name="settings_sleep_breathing_off">kvalita dýchání vypnuta</string>
+    <string name="settings_spo2_summary_alert">%1$s · upozornění pod %2$d%%</string>
+    <string name="settings_spo2_when">Kdy měřit</string>
+    <string name="settings_stress_summary">Celý den</string>
+    <string name="settings_stress_summary_relax">Celý den · připomínky k uvolnění zapnuty</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">Health Connect není v tomto telefonu</string>
+    <string name="settings_hc_last">Poslední export %1$s</string>
+    <string name="settings_hc_never">Zatím nic neexportováno</string>
+    <string name="settings_hc_kinds">Vybrat typy</string>
+    <string name="settings_hc_kinds_sub">Povoleno %1$d z %2$d typů</string>
+    <string name="settings_gps_off">Vypnuto</string>
+    <string name="settings_gps_always">Poloha povolena vždy</string>
+    <string name="settings_gps_in_use">Povoleno při používání · klepnutím povolíte vždy</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d souborů · %2$d spánků · %3$d cvičení</string>
+    <string name="settings_csv_sub">Denní součty, minuty, spánek, trasy</string>
+    <string name="settings_import_sub">Jednorázově přenést starší historii</string>
+    <string name="settings_import_running">Importování…</string>
+    <string name="settings_import_lead">Jednorázově přenést starší historii</string>
+    <string name="settings_import_privacy">Heslo exportu se použije jen pro tento import. Neukládá se ani nezapisuje do protokolů.</string>
+    <string name="settings_data_files">soubory</string>
+    <string name="settings_data_minutes">minuty</string>
+    <string name="settings_data_sleeps">spánky</string>
+    <string name="settings_data_workouts">cvičení</string>
+    <string name="settings_data_files_title">Soubory z náramku</string>
+    <string name="settings_data_files_body">Načtěte je znovu po aktualizaci aplikace nebo je sdílejte pro pomoc s analýzou formátu.</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">Náramek a ověřovací klíč</string>
+    <string name="settings_band_key">%1$s · klíč …%2$s</string>
+    <string name="settings_band_no_key">%1$s · zatím bez klíče</string>
+    <string name="settings_band_none">Zatím není nastaven žádný náramek</string>
+    <string name="settings_companion_sub">Znovu se připojí, když je náramek poblíž</string>
+    <string name="settings_hide_notification">Skrýt oznámení o připojení</string>
+    <string name="settings_hide_notification_sub">Aplikace zůstane připojená</string>
+    <string name="settings_share_logs_sub">Bez zpráv, jmen a zdravotních hodnot</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">Prohlížet nezpracované zprávy</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="one">%1$d nezpracovaná zpráva</item>
+        <item quantity="few">%1$d nezpracované zprávy</item>
+        <item quantity="many">%1$d nezpracované zprávy</item>
+        <item quantity="other">%1$d nezpracovaných zpráv</item>
+    </plurals>
+    <string name="settings_inspector_send">Zeptat se náramku</string>
+    <string name="settings_inspector_received">Přijato (%1$d)</string>
+    <string name="settings_probe_display">Test displeje</string>
+    <string name="settings_probe_display_sub">Znovu se postupně zeptá náramku na vždy zapnutý displej, probuzení zvednutím a režim spánku a do protokolu zapíše jen kódy odpovědí. Na náramku nic nemění.</string>
+    <string name="settings_probe_display_run">Spustit test</string>
+    <string name="settings_probe_display_started">Spuštěno. Asi za 40 sekund sdílejte protokol.</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">Otevřít nastavení</string>
+    <string name="settings_perm_location_eyebrow">Pro GPS při cvičení</string>
+    <string name="settings_perm_location_title">Povolit polohu vždy</string>
+    <string name="settings_perm_location_body">Sdílí GPS telefonu s venkovním cvičením na náramku, i při vypnuté obrazovce.</string>
+    <string name="settings_perm_location_why1">Přesná vzdálenost a tempo</string>
+    <string name="settings_perm_location_why2">Trasa se zaznamená v tomto telefonu</string>
+    <string name="settings_perm_location_privacy">Používá se jen během cvičení na náramku</string>
+    <string name="settings_perm_hc_eyebrow">Pro export</string>
+    <string name="settings_perm_hc_title">Povolit Health Connect</string>
+    <string name="settings_perm_hc_body">Po každé synchronizaci zapíše kroky, spánek, srdeční tep a cvičení do Health Connect.</string>
+    <string name="settings_perm_hc_why1">Využívejte svá data v dalších aplikacích</string>
+    <string name="settings_perm_hc_why2">Pouze zápis, nic se nečte zpět</string>
+    <string name="settings_perm_hc_privacy">Sami vyberete, které typy povolit</string>
+    <string name="settings_perm_hc_allow">Vybrat typy</string>
+    <string name="settings_perm_companion_eyebrow">Pro automatické znovupřipojení</string>
+    <string name="settings_perm_companion_title">Probudit aplikaci u náramku</string>
+    <string name="settings_perm_companion_body">Android spustí aplikaci, jakmile se náramek přiblíží, takže se znovu připojí bez vaší pomoci.</string>
+    <string name="settings_perm_companion_why1">Znovu se připojí po restartu telefonu</string>
+    <string name="settings_perm_companion_why2">Nižší spotřeba baterie než vyhledávání</string>
+    <string name="settings_perm_companion_privacy">Používá funkci doprovodného zařízení v Androidu</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">Upozornění na hovory a zprávy</string>
+    <string name="settings_perms_title">Nejprve pár oprávnění</string>
+    <string name="settings_perms_body">Vyberte, co chcete povolit. Android zobrazí vlastní výzvu pro každé z nich v tomto pořadí.</string>
+    <string name="settings_perms_privacy">Hovory a zprávy jdou jen do vašeho náramku, nikam jinam</string>
+    <string name="settings_perms_progress">Povoleno %1$d z %2$d</string>
+    <string name="settings_perms_in_app">Vyžádáno v aplikaci</string>
+    <string name="settings_perms_in_system">Zapíná se v nastavení systému</string>
+    <string name="settings_perms_needed">Potřebné</string>
+    <string name="settings_perms_allowed">Povoleno</string>
+    <string name="settings_perms_blocked">Blokováno, Android se už nezeptá</string>
+    <string name="settings_perms_app_info">Informace o aplikaci</string>
+    <string name="settings_perms_open">Otevřít</string>
+    <string name="settings_perms_allow_n">Povolit vybraná (%1$d)</string>
+    <string name="settings_perms_done">Hotovo</string>
+    <string name="settings_perms_notifications">Oznámení</string>
+    <string name="settings_perms_notifications_why">Stav synchronizace a Najít telefon</string>
+    <string name="settings_perms_phone">Telefon</string>
+    <string name="settings_perms_phone_why">Zobrazit volajícího, ztlumit nebo odmítnout</string>
+    <string name="settings_perms_contacts">Kontakty</string>
+    <string name="settings_perms_contacts_why">Jména místo čísel</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">Odpovědět z náramku, když nemůžete vzít hovor</string>
+    <string name="settings_perms_access">Přístup k oznámením</string>
+    <string name="settings_perms_access_why">Zrcadlit chaty a upozornění aplikací</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">Krok %1$d z %2$d</string>
+    <string name="settings_setup_key_placeholder">Vložte nebo napište klíč</string>
+    <string name="settings_setup_saved_key">Uložený klíč končí na %1$s</string>
+    <string name="settings_setup_save">Uložit klíč a připojit</string>
+    <string name="settings_setup_footer">Po uložení se zobrazují jen poslední 4 znaky.</string>
+    <string name="settings_setup_saved">Klíč uložen. Připojování…</string>
+    <string name="settings_setup_skip">Zatím přeskočit</string>
+    <string name="settings_setup_conn_connected">Připojeno</string>
+    <string name="settings_setup_conn_nearby">Je potřeba oprávnění Zařízení v okolí</string>
+    <string name="settings_setup_conn_nearby_sub">Povolte přístup k Bluetooth pro komunikaci s náramkem</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth je vypnutý</string>
+    <string name="settings_setup_conn_retry">Zkusit znovu</string>
+    <string name="settings_setup_conn_idle">Zatím nepřipojeno</string>
+    <string name="settings_setup_conn_idle_sub">Klepnutím na Připojit ověříte svůj klíč</string>
+    <string name="settings_setup_hc_sub">Export kroků, spánku, tepu a cvičení</string>
+    <string name="settings_setup_hc_done">Exportuje se · povoleno %1$d z %2$d typů</string>
+    <string name="settings_setup_alerts_title">Upozornění na hovory a zprávy</string>
+    <string name="settings_setup_alerts_sub">Zrcadlit oznámení a příchozí hovory na náramku</string>
+    <string name="settings_setup_alerts_done">Povoleno %1$d z %2$d oprávnění</string>
+    <string name="settings_setup_companion_done">Aktivní · znovu se připojí v dosahu</string>
+    <string name="settings_setup_profile_sub">Výška, hmotnost a denní cíle na náramku</string>
+    <string name="settings_setup_open_app">Otevřít OpenMemeBand</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">Zdraví a sledování</string>
+    <string name="settings_section_band_data">Náramek a data</string>
+    <string name="settings_section_app">Aplikace</string>
+    <string name="settings_band_health_title">Sledování zdraví na náramku</string>
+    <string name="settings_band_health_sub">Tep, spánek, okysličení krve, stres a připomínky</string>
+    <string name="settings_hc_status_on">Zapnuto · %1$s</string>
+    <string name="settings_hc_status_on_partial">Zapnuto · %1$d/%2$d typů · %3$s</string>
+    <string name="settings_hc_status_exporting">Exportování…</string>
+    <string name="settings_hc_status_off">Vypnuto · pouze zápis</string>
+    <string name="settings_hc_status_setup">Vypnuto · klepnutím nastavíte</string>
+    <string name="settings_connection_hub_title">Náramek a připojení</string>
+    <string name="settings_data_hub_title">Data a zálohy</string>
+    <string name="settings_data_hub_sub_fallback">Synchronizovaná data, CSV, zálohy a import</string>
+    <string name="settings_developer_hub_title">Diagnostika a vývojář</string>
+    <string name="settings_developer_hub_sub">Sdílet protokoly · inspektor zpráv náramku</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="one">Sdílet protokoly · %1$d nezpracovaná zpráva</item>
+        <item quantity="few">Sdílet protokoly · %1$d nezpracované zprávy</item>
+        <item quantity="many">Sdílet protokoly · %1$d nezpracované zprávy</item>
+        <item quantity="other">Sdílet protokoly · %1$d nezpracovaných zpráv</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">Senzory a měření</string>
+    <string name="settings_health_section_reminders">Připomínky a plány</string>
+    <string name="settings_health_band_footnote">Tato nastavení jsou uložena v náramku a synchronizují se, když je připojen.</string>
+    <string name="settings_vitality_title">Připomínky vitality</string>
+    <string name="settings_vitality_sub">Náramek vás informuje, jak si vede vaše skóre vitality.</string>
+    <string name="settings_vitality_seven_day">7denní skóre</string>
+    <string name="settings_vitality_seven_day_sub">Když vaše 7denní skóre dosáhne nové úrovně</string>
+    <string name="settings_vitality_daily">Denní limit</string>
+    <string name="settings_vitality_daily_sub">Když dnešní body dosáhnou denního maxima</string>
+    <string name="settings_vitality_both">7denní skóre a denní limit</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">Automatický export</string>
+    <string name="settings_hc_section_permissions">Oprávnění</string>
+    <string name="settings_hc_section_export">Ruční export</string>
+    <string name="settings_hc_open_sub">Spravovat oprávnění nebo zobrazit exportované záznamy</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">V tomto telefonu</string>
+    <string name="settings_data_section_backup">Záloha a obnovení</string>
+    <string name="settings_data_section_transfer">Import a export</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">Náramek a klíč</string>
+    <string name="settings_conn_section_background">Připojení na pozadí</string>
+    <string name="settings_conn_footnote">OpenMemeBand udržuje nenáročné spojení na pozadí, aby fungovala upozornění, počasí i synchronizace.</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">Nainstalovaná verze</string>
+    <string name="settings_upd_section_channel">Kanál aktualizací</string>
+    <string name="settings_upd_section_auto">Automatické kontroly</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">Řešení potíží</string>
+    <string name="settings_dev_section_protocol">Nástroje protokolu</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">Jazyk</string>
+    <string name="settings_language_system">Výchozí v systému</string>
+    <string name="settings_language_sheet_title">Jazyk aplikace</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">Profil a cíle odeslány do náramku.</string>
+    <string name="settings_toast_profile_saved">Uloženo; odešle se po připojení náramku.</string>
+    <string name="settings_toast_export_failed">Export selhal</string>
+    <string name="settings_toast_reparsing">Znovu se načítají uložené soubory</string>
+
+    <string name="hc_result_unavailable">Health Connect není dostupný</string>
+    <string name="hc_result_no_permissions">Žádná oprávnění pro Health Connect</string>
+    <string name="hc_result_nothing">Nic k exportu</string>
+    <string name="hc_result_exported">Exportováno: %1$s</string>
+    <string name="hc_result_failed">Selhalo: %1$s</string>
+    <string name="hc_result_failed_after">Selhalo po %1$s: %2$s</string>
+    <string name="hc_kind_steps">kroky: %1$d</string>
+    <string name="hc_kind_distance">vzdálenost: %1$d</string>
+    <string name="hc_kind_active_kcal">aktivní kcal: %1$d</string>
+    <string name="hc_kind_heart_rate">tep: %1$d</string>
+    <string name="hc_kind_spo2">SpO₂: %1$d</string>
+    <string name="hc_kind_resting_hr">klidový tep: %1$d</string>
+    <string name="hc_kind_sleep">spánek: %1$d</string>
+    <string name="hc_kind_workout">cvičení: %1$d</string>
+    <string name="hc_kind_vo2max">VO₂ max: %1$d</string>
+    <string name="hc_kind_hrv">HRV: %1$d</string>
+
+    <string name="import_step_opening">Otevírání</string>
+    <string name="import_step_reading">Čtení %1$s</string>
+    <string name="import_table_fitness">tepu, kroků a spánku</string>
+    <string name="import_table_daily">denních součtů</string>
+    <string name="import_table_workouts">cvičení</string>
+    <string name="import_result_no_tables">Ve vybraných souborech nebyly nalezeny žádné zdravotní tabulky Mi Fitness</string>
+    <string name="import_result_nothing">Nic k importu</string>
+    <string name="import_result_imported">Importováno: %1$s</string>
+    <string name="import_result_imported_skipped">Importováno: %1$s (%2$s)</string>
+    <string name="import_err_wrong_password">Špatné heslo nebo poškozený soubor</string>
+    <string name="import_err_zip">Soubor ZIP se nepodařilo přečíst (%1$s)</string>
+    <string name="import_err_failed">Import selhal: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minuty</item>
+        <item quantity="other">%1$d minut</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="one">%1$d denní záznam</item>
+        <item quantity="few">%1$d denní záznamy</item>
+        <item quantity="many">%1$d denního záznamu</item>
+        <item quantity="other">%1$d denních záznamů</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="one">%1$d spánek</item>
+        <item quantity="few">%1$d spánky</item>
+        <item quantity="many">%1$d spánku</item>
+        <item quantity="other">%1$d spánků</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="one">%1$d spánek (%2$d se skóre)</item>
+        <item quantity="few">%1$d spánky (%2$d se skóre)</item>
+        <item quantity="many">%1$d spánku (%2$d se skóre)</item>
+        <item quantity="other">%1$d spánků (%2$d se skóre)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="one">%1$d cvičení</item>
+        <item quantity="few">%1$d cvičení</item>
+        <item quantity="many">%1$d cvičení</item>
+        <item quantity="other">%1$d cvičení</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="one">%1$d cvičení už zde bylo</item>
+        <item quantity="few">%1$d cvičení už zde byla</item>
+        <item quantity="many">%1$d cvičení už zde bylo</item>
+        <item quantity="other">%1$d cvičení už zde bylo</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="one">%1$d měření</item>
+        <item quantity="few">%1$d měření</item>
+        <item quantity="many">%1$d měření</item>
+        <item quantity="other">%1$d měření</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="one">%1$d záznam VO₂ max</item>
+        <item quantity="few">%1$d záznamy VO₂ max</item>
+        <item quantity="many">%1$d záznamu VO₂ max</item>
+        <item quantity="other">%1$d záznamů VO₂ max</item>
+    </plurals>
+</resources>

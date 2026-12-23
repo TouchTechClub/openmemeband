@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">Zpět</string>
+    <string name="tab_today">Dnes</string>
+    <string name="tab_trends">Trendy</string>
+    <string name="tab_workouts">Cvičení</string>
+    <string name="stored_on_band">Uloženo v náramku</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">Náramek není nastaven</string>
+    <string name="bn_not_set_up_sub">Vyberte náramek a přidejte jeho klíč</string>
+    <string name="bn_set_up">Nastavit</string>
+    <string name="bn_stopped">Připojení zastaveno</string>
+    <string name="bn_stopped_sub">Data se synchronizují po znovupřipojení</string>
+    <string name="bn_connecting">Připojování…</string>
+    <string name="bn_connecting_sub">Navazování Bluetooth spojení</string>
+    <string name="bn_logging_in">Přihlašování…</string>
+    <string name="bn_logging_in_sub">Ověřování klíče s náramkem</string>
+    <string name="bn_retrying_in">Další pokus za %1$d s</string>
+    <string name="bn_reconnecting">Znovupřipojování…</string>
+    <string name="bn_bluetooth_off">Bluetooth je vypnutý</string>
+    <string name="bn_bluetooth_off_sub">Zapněte ho, abyste se připojili k náramku</string>
+    <string name="bn_turn_on">Zapnout</string>
+    <string name="bn_allow_nearby">Povolit Zařízení v okolí</string>
+    <string name="bn_allow_nearby_sub">Potřebné k vyhledání a komunikaci s náramkem</string>
+    <string name="bn_wrong_key">Neplatný ověřovací klíč</string>
+    <string name="bn_wrong_key_sub">Náramek tento klíč odmítl</string>
+    <string name="bn_fix_key">Opravit klíč</string>
+    <string name="bn_cant_reach">Náramek není dostupný</string>
+    <string name="bn_cant_reach_sub">Možná ho drží jiná aplikace</string>
+    <string name="bn_not_bound">Náramek není spárován s účtem</string>
+    <string name="bn_failed">Přihlášení se nezdařilo</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">Možná ho drží jiná aplikace</string>
+    <string name="why_timeout">Náramek přestal odpovídat</string>
+    <string name="why_wrong_key">Náramek tento klíč odmítl</string>
+    <string name="why_not_bound">Nejprve ho spárujte v Mi Fitness</string>
+    <string name="why_unsupported">Starší protokol, zatím nepodporováno</string>
+    <string name="why_rejected">Náramek odmítl přihlášení</string>
+    <string name="why_protocol">Náramek poslal neočekávanou odpověď</string>
+    <string name="why_disconnected">Spojení bylo přerušeno</string>
+    <string name="why_bluetooth_off">Bluetooth je vypnutý</string>
+    <string name="why_no_permission">Oprávnění Zařízení v okolí je vypnuté</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">Teď ne</string>
+    <string name="perm_nearby_eyebrow">Potřebné pro připojení</string>
+    <string name="perm_nearby_title">Povolit Zařízení v okolí</string>
+    <string name="perm_nearby_body">Aplikace používá Bluetooth k vyhledání náramku a udržování spojení na pozadí.</string>
+    <string name="perm_nearby_why1">Synchronizace kroků, spánku a tepu</string>
+    <string name="perm_nearby_why2">Odesílání upozornění a nastavení do náramku</string>
+    <string name="perm_nearby_privacy">Aplikace z tohoto oprávnění nezjišťuje vaši polohu</string>
+    <string name="snackbar_dismiss">Zavřít</string>
+</resources>

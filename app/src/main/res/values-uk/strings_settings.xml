@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Рядки для Налаштувань, їхніх підсторінок і початкового налаштування. -->
+<resources>
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_footer">OpenMemeBand %1$s · відкритий код</string>
+    <string name="settings_off">Вимк.</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Тема -->
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_light">Світла</string>
+    <string name="settings_theme_dark">Темна</string>
+    <string name="settings_theme_system">Системна</string>
+
+    <!-- Одиниці -->
+    <string name="settings_units">Одиниці</string>
+    <string name="settings_units_metric">Метричні</string>
+    <string name="settings_units_imperial">Імперські</string>
+    <string name="settings_units_metric_sub">км, см, кг, %1$s</string>
+    <string name="settings_units_imperial_sub">милі, фт/дюйм, фунт, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Розділи -->
+    <string name="settings_section_goals">Цілі та профіль</string>
+
+    <!-- Цілі та профіль -->
+    <string name="settings_daily_goals">Денні цілі</string>
+    <string name="settings_goals_none">Не задано</string>
+    <string name="settings_goal_calories">калорії %1$d</string>
+    <string name="settings_goal_sleep">сон %1$d год</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="one">%1$d тренування</item>
+        <item quantity="few">%1$d тренування</item>
+        <item quantity="many">%1$d тренувань</item>
+        <item quantity="other">%1$d тренування</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s кроків</string>
+    <string name="settings_goal_standing">%1$d год стояння</string>
+    <string name="settings_goal_distance">%1$s км</string>
+    <string name="settings_goal_distance_mi">%1$s миль</string>
+    <string name="settings_profile">Профіль</string>
+    <string name="settings_profile_summary">%1$s · %2$s · зберігається на телефоні й браслеті</string>
+    <string name="settings_profile_none">Не задано · зберігається на телефоні й браслеті</string>
+    <string name="settings_profile_you">Ви</string>
+    <string name="settings_profile_where">На телефоні й браслеті</string>
+    <string name="settings_profile_height">Зріст</string>
+    <string name="settings_profile_weight">Вага</string>
+    <string name="settings_profile_sex">Стать</string>
+    <string name="settings_cm">%1$d см</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s кг</string>
+    <string name="settings_lb">%1$s фунт</string>
+    <string name="settings_profile_band_goals">Цілі на браслеті</string>
+    <string name="settings_goal_alert_title">Ціль досягнуто</string>
+
+    <!-- Налаштування здоров’я на браслеті -->
+    <string name="settings_note_connect">Підключіться, щоб переглянути</string>
+    <string name="settings_note_connecting">Підключення…</string>
+    <string name="settings_note_no_answer">Браслет не відповів</string>
+    <string name="settings_state_connect">Підключіться, щоб змінити</string>
+    <string name="settings_state_connect_sub">Ці налаштування зчитуються з браслета</string>
+    <string name="settings_state_connecting_sub">Налаштування з’являться, щойно браслет відповість</string>
+    <string name="settings_state_no_answer">Браслет не відповів</string>
+    <string name="settings_state_no_answer_sub">Можливо, він не дозволяє змінювати це з телефону</string>
+    <string name="settings_state_not_offered_sub">Доступні опції видно в налаштуваннях самого браслета</string>
+    <string name="settings_hr_every">Кожні %1$d хв</string>
+    <string name="settings_hr_smart_summary">Розумний інтервал</string>
+    <string name="settings_hr_summary_alert">%1$s · сповіщення вище %2$d уд/хв</string>
+    <string name="settings_hr_alerts">Сповіщення</string>
+    <string name="settings_sleep_advanced_short">Розширений</string>
+    <string name="settings_sleep_standard_short">Стандартний</string>
+    <string name="settings_sleep_breathing_on">якість дихання увімк.</string>
+    <string name="settings_sleep_breathing_off">якість дихання вимк.</string>
+    <string name="settings_spo2_summary_alert">%1$s · сповіщення нижче %2$d%%</string>
+    <string name="settings_spo2_when">Коли вимірювати</string>
+    <string name="settings_stress_summary">Увесь день</string>
+    <string name="settings_stress_summary_relax">Увесь день · нагадування про відпочинок</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">На цьому телефоні немає Health Connect</string>
+    <string name="settings_hc_last">Останній експорт %1$s</string>
+    <string name="settings_hc_never">Ще нічого не експортовано</string>
+    <string name="settings_hc_kinds">Вибрати типи</string>
+    <string name="settings_hc_kinds_sub">Дозволено %1$d із %2$d типів</string>
+    <string name="settings_gps_off">Вимк.</string>
+    <string name="settings_gps_always">Місцезнаходження дозволено завжди</string>
+    <string name="settings_gps_in_use">Дозволено під час використання · натисніть, щоб дозволити завжди</string>
+
+    <!-- Ваші дані -->
+    <string name="settings_data_summary">Файлів: %1$d · записів сну: %2$d · тренувань: %3$d</string>
+    <string name="settings_csv_sub">Денні підсумки, хвилини, сон, маршрути</string>
+    <string name="settings_import_sub">Перенесіть стару історію один раз</string>
+    <string name="settings_import_running">Імпорт…</string>
+    <string name="settings_import_lead">Перенесіть стару історію один раз</string>
+    <string name="settings_import_privacy">Пароль експорту використовується лише для цього імпорту. Він не зберігається й не записується в журнали.</string>
+    <string name="settings_data_files">файлів</string>
+    <string name="settings_data_minutes">хвилин</string>
+    <string name="settings_data_sleeps">записів сну</string>
+    <string name="settings_data_workouts">тренувань</string>
+    <string name="settings_data_files_title">Файли браслета</string>
+    <string name="settings_data_files_body">Перечитайте їх після оновлення застосунку або поділіться ними, щоб допомогти з розбором формату.</string>
+
+    <!-- З’єднання -->
+    <string name="settings_band_and_key">Браслет і ключ автентифікації</string>
+    <string name="settings_band_key">%1$s · ключ …%2$s</string>
+    <string name="settings_band_no_key">%1$s · ключа ще немає</string>
+    <string name="settings_band_none">Браслет ще не налаштовано</string>
+    <string name="settings_companion_sub">Підключається, коли браслет поблизу</string>
+    <string name="settings_hide_notification">Сховати сповіщення про з’єднання</string>
+    <string name="settings_hide_notification_sub">Застосунок лишається підключеним</string>
+    <string name="settings_share_logs_sub">Без повідомлень, імен і показників здоров’я</string>
+
+    <!-- Розробка -->
+    <string name="settings_inspector_sub">Перегляд необроблених повідомлень</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="one">%1$d необроблене повідомлення</item>
+        <item quantity="few">%1$d необроблені повідомлення</item>
+        <item quantity="many">%1$d необроблених повідомлень</item>
+        <item quantity="other">%1$d необробленого повідомлення</item>
+    </plurals>
+    <string name="settings_inspector_send">Запитати браслет</string>
+    <string name="settings_inspector_received">Отримано (%1$d)</string>
+    <string name="settings_probe_display">Перевірка екрана</string>
+    <string name="settings_probe_display_sub">Повторно запитує в браслета постійно ввімкнений екран, підняття для пробудження й режим сну по черзі та записує в журнал лише коди відповідей. На браслеті нічого не змінюється.</string>
+    <string name="settings_probe_display_run">Запустити перевірку</string>
+    <string name="settings_probe_display_started">Виконується. Поділіться журналом приблизно за 40 секунд.</string>
+
+    <!-- Вікна дозволів -->
+    <string name="settings_perm_open_settings">Відкрити налаштування</string>
+    <string name="settings_perm_location_eyebrow">Для GPS тренувань</string>
+    <string name="settings_perm_location_title">Дозвольте місцезнаходження завжди</string>
+    <string name="settings_perm_location_body">Передає GPS вашого телефону для тренувань надворі на браслеті, навіть із вимкненим екраном.</string>
+    <string name="settings_perm_location_why1">Точні відстань і темп</string>
+    <string name="settings_perm_location_why2">Маршрут зберігається на цьому телефоні</string>
+    <string name="settings_perm_location_privacy">Використовується лише під час тренування на браслеті</string>
+    <string name="settings_perm_hc_eyebrow">Для експорту</string>
+    <string name="settings_perm_hc_title">Дозвольте Health Connect</string>
+    <string name="settings_perm_hc_body">Записує кроки, сон, пульс і тренування в Health Connect після кожної синхронізації.</string>
+    <string name="settings_perm_hc_why1">Використовуйте свої дані в інших застосунках</string>
+    <string name="settings_perm_hc_why2">Лише запис, нічого не читається назад</string>
+    <string name="settings_perm_hc_privacy">Ви самі обираєте дозволені типи даних</string>
+    <string name="settings_perm_hc_allow">Вибрати типи</string>
+    <string name="settings_perm_companion_eyebrow">Для автопідключення</string>
+    <string name="settings_perm_companion_title">Пробуджувати застосунок біля браслета</string>
+    <string name="settings_perm_companion_body">Android запускає застосунок, коли браслет опиняється поруч, тож він підключається без вашої участі.</string>
+    <string name="settings_perm_companion_why1">Підключається після перезавантаження телефону</string>
+    <string name="settings_perm_companion_why2">Менше витрат заряду, ніж сканування</string>
+    <string name="settings_perm_companion_privacy">Використовує системну функцію супутніх пристроїв Android</string>
+
+    <!-- Дозволи при першому запуску -->
+    <string name="settings_perms_eyebrow">Сповіщення про дзвінки й повідомлення</string>
+    <string name="settings_perms_title">Спочатку кілька дозволів</string>
+    <string name="settings_perms_body">Виберіть, що дозволити. Android покаже окремий запит для кожного пункту в цьому порядку.</string>
+    <string name="settings_perms_privacy">Дзвінки й повідомлення йдуть лише на ваш браслет і нікуди більше</string>
+    <string name="settings_perms_progress">Надано %1$d із %2$d</string>
+    <string name="settings_perms_in_app">Запитується в застосунку</string>
+    <string name="settings_perms_in_system">Вмикається в системних налаштуваннях</string>
+    <string name="settings_perms_needed">Потрібно</string>
+    <string name="settings_perms_allowed">Дозволено</string>
+    <string name="settings_perms_blocked">Заблоковано, Android не питатиме</string>
+    <string name="settings_perms_app_info">Про застосунок</string>
+    <string name="settings_perms_open">Відкрити</string>
+    <string name="settings_perms_allow_n">Дозволити вибрані (%1$d)</string>
+    <string name="settings_perms_done">Готово</string>
+    <string name="settings_perms_notifications">Сповіщення</string>
+    <string name="settings_perms_notifications_why">Стан синхронізації та пошук телефону</string>
+    <string name="settings_perms_phone">Телефон</string>
+    <string name="settings_perms_phone_why">Бачити, хто дзвонить, вимикати звук або відхиляти</string>
+    <string name="settings_perms_contacts">Контакти</string>
+    <string name="settings_perms_contacts_why">Імена замість номерів</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">Відповідати з браслета, коли не можете взяти слухавку</string>
+    <string name="settings_perms_access">Доступ до сповіщень</string>
+    <string name="settings_perms_access_why">Дублювати чати й сповіщення застосунків</string>
+
+    <!-- Налаштування підключення -->
+    <string name="settings_setup_step">Крок %1$d із %2$d</string>
+    <string name="settings_setup_key_placeholder">Вставте або введіть ключ</string>
+    <string name="settings_setup_saved_key">Збережений ключ закінчується на %1$s</string>
+    <string name="settings_setup_save">Зберегти ключ і підключити</string>
+    <string name="settings_setup_footer">Після збереження показуються лише останні 4 символи.</string>
+    <string name="settings_setup_saved">Ключ збережено. Підключення…</string>
+    <string name="settings_setup_skip">Пропустити зараз</string>
+    <string name="settings_setup_conn_connected">Підключено</string>
+    <string name="settings_setup_conn_nearby">Потрібен дозвіл «Пристрої поблизу»</string>
+    <string name="settings_setup_conn_nearby_sub">Дозвольте доступ до Bluetooth для зв’язку з браслетом</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth вимкнено</string>
+    <string name="settings_setup_conn_retry">Спробувати ще раз</string>
+    <string name="settings_setup_conn_idle">Ще не підключено</string>
+    <string name="settings_setup_conn_idle_sub">Натисніть «Підключити», щоб перевірити ключ</string>
+    <string name="settings_setup_hc_sub">Експорт кроків, сну, пульсу та тренувань</string>
+    <string name="settings_setup_hc_done">Експортується · дозволено %1$d із %2$d типів</string>
+    <string name="settings_setup_alerts_title">Сповіщення про дзвінки й повідомлення</string>
+    <string name="settings_setup_alerts_sub">Дублюйте сповіщення та вхідні дзвінки на браслет</string>
+    <string name="settings_setup_alerts_done">Надано %1$d із %2$d дозволів</string>
+    <string name="settings_setup_companion_done">Активно · підключається поблизу</string>
+    <string name="settings_setup_profile_sub">Зріст, вага та денні цілі браслета</string>
+    <string name="settings_setup_open_app">Відкрити OpenMemeBand</string>
+
+    <!-- Головна сторінка налаштувань -->
+    <string name="settings_section_health">Здоров’я та відстеження</string>
+    <string name="settings_section_band_data">Браслет і дані</string>
+    <string name="settings_section_app">Застосунок</string>
+    <string name="settings_band_health_title">Відстеження здоров’я на браслеті</string>
+    <string name="settings_band_health_sub">Пульс, сон, кисень у крові, стрес і нагадування</string>
+    <string name="settings_hc_status_on">Увімк. · %1$s</string>
+    <string name="settings_hc_status_on_partial">Увімк. · %1$d/%2$d типів · %3$s</string>
+    <string name="settings_hc_status_exporting">Експорт…</string>
+    <string name="settings_hc_status_off">Вимк. · лише запис</string>
+    <string name="settings_hc_status_setup">Вимк. · натисніть для налаштування</string>
+    <string name="settings_connection_hub_title">Браслет і з’єднання</string>
+    <string name="settings_data_hub_title">Дані й резервні копії</string>
+    <string name="settings_data_hub_sub_fallback">Синхронізовані дані, CSV, копії та імпорт</string>
+    <string name="settings_developer_hub_title">Діагностика та розробка</string>
+    <string name="settings_developer_hub_sub">Поділитися журналами · інспектор повідомлень браслета</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="one">Поділитися журналами · %1$d необроблене повідомлення</item>
+        <item quantity="few">Поділитися журналами · %1$d необроблені повідомлення</item>
+        <item quantity="many">Поділитися журналами · %1$d необроблених повідомлень</item>
+        <item quantity="other">Поділитися журналами · %1$d необробленого повідомлення</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Сторінка відстеження здоров’я -->
+    <string name="settings_health_section_monitoring">Датчики та моніторинг</string>
+    <string name="settings_health_section_reminders">Нагадування та розклади</string>
+    <string name="settings_health_band_footnote">Ці налаштування зберігаються на браслеті й синхронізуються, коли він підключений.</string>
+    <string name="settings_vitality_title">Нагадування про тонус</string>
+    <string name="settings_vitality_sub">Браслет повідомляє про зміну індексу життєвого тонусу.</string>
+    <string name="settings_vitality_seven_day">7-денний індекс</string>
+    <string name="settings_vitality_seven_day_sub">Коли ваш 7-денний індекс досягає нового рівня</string>
+    <string name="settings_vitality_daily">Денний ліміт</string>
+    <string name="settings_vitality_daily_sub">Коли сьогоднішні бали досягають добового максимуму</string>
+    <string name="settings_vitality_both">7-денний індекс і денний ліміт</string>
+
+    <!-- Сторінка Health Connect -->
+    <string name="settings_hc_section_sync">Автоматичний експорт</string>
+    <string name="settings_hc_section_permissions">Дозволи</string>
+    <string name="settings_hc_section_export">Ручний експорт</string>
+    <string name="settings_hc_open_sub">Керуйте дозволами або переглядайте експортовані записи</string>
+
+    <!-- Сторінка даних і резервних копій -->
+    <string name="settings_data_section_phone">На цьому телефоні</string>
+    <string name="settings_data_section_backup">Резервне копіювання та відновлення</string>
+    <string name="settings_data_section_transfer">Імпорт і експорт</string>
+
+    <!-- Сторінка з’єднання -->
+    <string name="settings_conn_section_pairing">Браслет і ключ</string>
+    <string name="settings_conn_section_background">Фонове з’єднання</string>
+    <string name="settings_conn_footnote">OpenMemeBand підтримує легке фонове з’єднання, щоб сповіщення, погода й синхронізація працювали безперебійно.</string>
+
+    <!-- Сторінка оновлень -->
+    <string name="settings_upd_section_version">Встановлена версія</string>
+    <string name="settings_upd_section_channel">Канал оновлень</string>
+    <string name="settings_upd_section_auto">Автоматичні перевірки</string>
+
+    <!-- Сторінка розробника -->
+    <string name="settings_dev_section_troubleshooting">Усунення несправностей</string>
+    <string name="settings_dev_section_protocol">Інструменти протоколу</string>
+
+    <!-- Вибір мови застосунку (Android 13+) -->
+    <string name="settings_language">Мова</string>
+    <string name="settings_language_system">Системна</string>
+    <string name="settings_language_sheet_title">Мова застосунку</string>
+
+    <!-- Статуси профілю, синхронізації, Health Connect та імпорту -->
+    <string name="settings_toast_profile_sent">Профіль і цілі надіслано на браслет.</string>
+    <string name="settings_toast_profile_saved">Збережено; надішлеться після підключення браслета.</string>
+    <string name="settings_toast_export_failed">Помилка експорту</string>
+    <string name="settings_toast_reparsing">Перечитування збережених файлів</string>
+
+    <string name="hc_result_unavailable">Health Connect недоступний</string>
+    <string name="hc_result_no_permissions">Немає дозволів Health Connect</string>
+    <string name="hc_result_nothing">Немає чого експортувати</string>
+    <string name="hc_result_exported">Експортовано: %1$s</string>
+    <string name="hc_result_failed">Помилка: %1$s</string>
+    <string name="hc_result_failed_after">Помилка після %1$s: %2$s</string>
+    <string name="hc_kind_steps">кроків: %1$d</string>
+    <string name="hc_kind_distance">відстань: %1$d</string>
+    <string name="hc_kind_active_kcal">акт. ккал: %1$d</string>
+    <string name="hc_kind_heart_rate">пульс: %1$d</string>
+    <string name="hc_kind_spo2">SpO₂: %1$d</string>
+    <string name="hc_kind_resting_hr">пульс у спокої: %1$d</string>
+    <string name="hc_kind_sleep">сон: %1$d</string>
+    <string name="hc_kind_workout">тренування: %1$d</string>
+    <string name="hc_kind_vo2max">VO₂ max: %1$d</string>
+    <string name="hc_kind_hrv">HRV: %1$d</string>
+
+    <string name="import_step_opening">Відкриття</string>
+    <string name="import_step_reading">Читання: %1$s</string>
+    <string name="import_table_fitness">пульс, кроки та сон</string>
+    <string name="import_table_daily">денні підсумки</string>
+    <string name="import_table_workouts">тренування</string>
+    <string name="import_result_no_tables">У вибраних файлах не знайдено таблиць здоров’я Mi Fitness</string>
+    <string name="import_result_nothing">Немає чого імпортувати</string>
+    <string name="import_result_imported">Імпортовано: %1$s</string>
+    <string name="import_result_imported_skipped">Імпортовано: %1$s (%2$s)</string>
+    <string name="import_err_wrong_password">Неправильний пароль або файл пошкоджено</string>
+    <string name="import_err_zip">Не вдалося прочитати ZIP (%1$s)</string>
+    <string name="import_err_failed">Помилка імпорту: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="one">%1$d хвилина</item>
+        <item quantity="few">%1$d хвилини</item>
+        <item quantity="many">%1$d хвилин</item>
+        <item quantity="other">%1$d хвилини</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="one">%1$d денний показник</item>
+        <item quantity="few">%1$d денні показники</item>
+        <item quantity="many">%1$d денних показників</item>
+        <item quantity="other">%1$d денного показника</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="one">%1$d запис сну</item>
+        <item quantity="few">%1$d записи сну</item>
+        <item quantity="many">%1$d записів сну</item>
+        <item quantity="other">%1$d запису сну</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="one">%1$d запис сну (%2$d з оцінкою)</item>
+        <item quantity="few">%1$d записи сну (%2$d з оцінками)</item>
+        <item quantity="many">%1$d записів сну (%2$d з оцінками)</item>
+        <item quantity="other">%1$d запису сну (%2$d з оцінками)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="one">%1$d тренування</item>
+        <item quantity="few">%1$d тренування</item>
+        <item quantity="many">%1$d тренувань</item>
+        <item quantity="other">%1$d тренування</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="one">%1$d тренування вже було тут</item>
+        <item quantity="few">%1$d тренування вже були тут</item>
+        <item quantity="many">%1$d тренувань уже було тут</item>
+        <item quantity="other">%1$d тренування вже було тут</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="one">%1$d вимірювання</item>
+        <item quantity="few">%1$d вимірювання</item>
+        <item quantity="many">%1$d вимірювань</item>
+        <item quantity="other">%1$d вимірювання</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="one">%1$d показник VO₂ max</item>
+        <item quantity="few">%1$d показники VO₂ max</item>
+        <item quantity="many">%1$d показників VO₂ max</item>
+        <item quantity="other">%1$d показника VO₂ max</item>
+    </plurals>
+</resources>

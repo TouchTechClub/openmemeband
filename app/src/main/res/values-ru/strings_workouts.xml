@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">Синхронизация…</string>
+    <string name="workouts_synced_now">Синхронизировано только что</string>
+    <string name="workouts_synced_min">Синхронизировано %1$d мин назад</string>
+    <string name="workouts_synced_hours">Синхронизировано %1$d ч назад</string>
+    <string name="workouts_synced_on">Синхронизировано %1$s</string>
+    <string name="workouts_filter_all">Все виды</string>
+    <string name="workouts_filter_title">Вид тренировки</string>
+    <string name="workouts_cat_outdoor">На улице</string>
+    <string name="workouts_cat_indoor">Кардио в зале</string>
+    <string name="workouts_cat_strength">Силовые</string>
+    <string name="workouts_cat_ball">Игры с мячом</string>
+    <string name="workouts_cat_water">Водные</string>
+    <string name="workouts_cat_mind_body">Танцы и йога</string>
+    <string name="workouts_cat_winter">Зимние</string>
+    <string name="workouts_cat_other">Другое</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">ИДЁТ</string>
+    <string name="workouts_live_on_band">%1$s на браслете</string>
+    <string name="workouts_live_workout">Тренировка</string>
+    <string name="workouts_live_bpm">уд/мин</string>
+    <string name="workouts_live_locations">точек отправлено</string>
+    <string name="workouts_live_waiting">Поиск сигнала GPS</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">время</string>
+    <string name="workouts_unit_km">км</string>
+    <string name="workouts_unit_mi">миль</string>
+    <string name="workouts_unit_kcal">ккал</string>
+    <string name="workouts_unit_avg_bpm">ср. уд/мин</string>
+    <string name="workouts_value_km">%1$s км</string>
+    <string name="workouts_value_mi">%1$s миль</string>
+    <string name="workouts_value_kcal">%1$s ккал</string>
+    <string name="workouts_value_avg">ср. %1$d</string>
+    <string name="workouts_value_pace">%1$s /км</string>
+    <string name="workouts_value_pace_mi">%1$s /милю</string>
+    <string name="workouts_value_spm">%1$d шаг/мин</string>
+    <string name="workouts_value_m">%1$s м</string>
+    <string name="workouts_value_ft">%1$s фт</string>
+    <string name="workouts_value_bpm">%1$d уд/мин</string>
+
+    <!-- When -->
+    <string name="workouts_today">Сегодня</string>
+    <string name="workouts_yesterday">Вчера</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">макс. %1$d</string>
+    <string name="workouts_route_phone">Маршрут записан этим телефоном</string>
+    <string name="workouts_route_band">Маршрут записан браслетом</string>
+    <string name="workouts_details">Подробнее</string>
+    <string name="workouts_expand">Показать тренировку</string>
+    <string name="workouts_collapse">Скрыть подробности</string>
+    <string name="workouts_share_as">Поделиться в %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">Время</string>
+    <string name="workouts_calories">Калории</string>
+    <string name="workouts_avg_pace">Средний темп</string>
+    <string name="workouts_avg_hr">Средний пульс</string>
+    <string name="workouts_gps_phone">GPS с телефона</string>
+    <string name="workouts_gps_band">GPS с браслета</string>
+    <string name="workouts_hr_avg_max">ср. %1$d · макс. %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">По %% от макс. пульса (%1$d уд/мин)</string>
+    <string name="workouts_zones_by_band">По расчёту браслета</string>
+    <string name="workouts_zone_range">%1$d–%2$d уд/мин</string>
+    <string name="workouts_zone_range_above">%1$d+ уд/мин</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Лёгкая</string>
+    <string name="workouts_zone_intensive">Интенсивная</string>
+    <string name="workouts_zone_aerobic">Аэробная</string>
+    <string name="workouts_zone_anaerobic">Анаэробная</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Спокойная</string>
+    <string name="workouts_zone_marathon">Марафонская</string>
+    <string name="workouts_zone_threshold">Пороговая</string>
+    <string name="workouts_zone_interval">Интервальная</string>
+    <string name="workouts_zone_1">Зона 1</string>
+    <string name="workouts_zone_2">Зона 2</string>
+    <string name="workouts_zone_3">Зона 3</string>
+    <string name="workouts_zone_4">Зона 4</string>
+    <string name="workouts_zone_5">Зона 5</string>
+    <string name="workouts_zone_warm_up">Разминка</string>
+    <string name="workouts_zone_aerobic_basic">Аэробная (базовая)</string>
+    <string name="workouts_zone_aerobic_advanced">Аэробная (продвинутая)</string>
+    <string name="workouts_zone_lactate">Лактатный порог</string>
+    <string name="workouts_splits">Отрезки</string>
+    <string name="workouts_fastest_km">Быстрейший км %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Быстрейшая миля %1$d · %2$s</string>
+    <string name="workouts_stride">Длина шага</string>
+    <string name="workouts_saved_hc">Сохранено в Health Connect</string>
+    <string name="workouts_not_found">Эта тренировка больше не хранится на телефоне.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">Только во время тренировки</string>
+    <string name="workouts_notif_sub">GPS тренировки</string>
+    <string name="workouts_notif_open">Открыть</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">Аэробный эффект</string>
+    <string name="workouts_anaerobic">Анаэробный эффект</string>
+    <string name="workouts_recovery">Восстановление</string>
+    <string name="workouts_vitality">Жизненный тонус</string>
+    <string name="workouts_value_hours">%1$d ч</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d балл</item>
+        <item quantity="few">+%1$d балла</item>
+        <item quantity="many">+%1$d баллов</item>
+        <item quantity="other">+%1$d балла</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d мл/кг/мин</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">Без эффекта</string>
+    <string name="workouts_te_minor">Небольшой</string>
+    <string name="workouts_te_maintaining">Поддержание</string>
+    <string name="workouts_te_improving">Улучшение</string>
+    <string name="workouts_te_highly_improving">Значительное улучшение</string>
+    <string name="workouts_te_overreaching">Перегрузка</string>
+</resources>

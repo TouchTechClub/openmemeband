@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Пульт камери: застосунок «Камера» на браслеті як Bluetooth-спуск для камери телефону. -->
+<resources>
+    <string name="camera_remote">Пульт камери</string>
+    <string name="camera_remote_sub">Застосунок «Камера» на браслеті робить знімок у камері телефону</string>
+    <string name="camera_remote_offline">Підключіть браслет, щоб змінити це</string>
+    <string name="camera_remote_reading">Перевірка браслета…</string>
+    <string name="camera_remote_saving">Збереження на браслеті…</string>
+    <string name="camera_remote_open">Відкрити камеру телефону</string>
+    <string name="camera_remote_open_sub">Потім натисніть кнопку спуску на браслеті</string>
+</resources>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">Обновления</string>
+    <string name="upd_channel">Канал</string>
+    <string name="upd_channel_stable">Стабильный</string>
+    <string name="upd_channel_nightly">Ночной</string>
+    <string name="upd_waiting_for_stable">Установлена ночная сборка. Вы перейдёте на стабильный канал со следующим релизом.</string>
+    <string name="upd_checking">Проверка обновлений…</string>
+    <string name="upd_up_to_date">Установлена последняя версия</string>
+    <string name="upd_not_checked">Ещё не проверялось</string>
+    <string name="upd_no_release">В этом канале пока нет релизов</string>
+    <string name="upd_available">Доступна версия %1$s</string>
+    <string name="upd_downloading">Загрузка %1$s… %2$d%%</string>
+    <string name="upd_downloading_unknown">Загрузка %1$s…</string>
+    <string name="upd_ready">Версия %1$s готова к установке</string>
+    <string name="upd_installing">Установка %1$s…</string>
+    <string name="upd_err_check">Не удалось проверить обновления</string>
+    <string name="upd_err_download">Загрузка не завершилась</string>
+    <string name="upd_err_bad_file">Загруженный файл не прошёл проверку</string>
+    <string name="upd_err_install">Не удалось установить обновление</string>
+    <string name="upd_check">Проверить</string>
+    <string name="upd_update">Обновить</string>
+    <string name="upd_install">Установить</string>
+    <string name="upd_retry">Повторить</string>
+    <string name="upd_auto_title">Проверять автоматически</string>
+    <string name="upd_auto_sub">Раз в день при открытом приложении проверяет на GitHub последнюю версию. Данные о вас и браслете не отправляются.</string>
+    <string name="upd_note_stable">Стабильный канал получает каждый релиз.</string>
+    <string name="upd_note_nightly">Ночной канал получает ежедневные сборки с новыми изменениями. Возможны ошибки.</string>
+    <string name="upd_note_switch">Данные и настройки сохраняются при смене канала. Переход с ночного на стабильный произойдёт со следующим релизом, так как Android не позволяет установить более старую версию без удаления данных.</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">Доступно обновление</string>
+    <string name="upd_dialog_ready">Готово к установке</string>
+    <string name="upd_card_close">Скрыть до следующей версии</string>
+    <string name="upd_whats_new">Что нового</string>
+    <string name="upd_no_changelog">Исправления ошибок и улучшения.</string>
+    <string name="upd_download_install">Скачать и установить</string>
+    <string name="upd_later">Позже</string>
+    <string name="upd_close">Закрыть</string>
+    <string name="upd_size_mb">%1$s МБ</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">Нужно для обновления</string>
+    <string name="upd_perm_title">Разрешите установку обновлений</string>
+    <string name="upd_perm_body">Android запрашивает это один раз, чтобы приложение могло устанавливать свои обновления. Каждое обновление вы всё равно подтверждаете вручную.</string>
+    <string name="upd_perm_why1">Загрузка новых версий из релизов проекта на GitHub</string>
+    <string name="upd_perm_why2">Открытие окна установки Android после загрузки</string>
+    <string name="upd_perm_privacy">Android устанавливает только обновления, подписанные тем же ключом, что и это приложение.</string>
+    <string name="upd_perm_allow">Открыть настройки</string>
+</resources>

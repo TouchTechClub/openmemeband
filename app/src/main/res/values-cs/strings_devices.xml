@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">Otestováno</string>
+    <string name="device_tier_community">Otestováno komunitou</string>
+    <string name="device_tier_unknown">Netestováno</string>
+    <string name="device_note_community_title">Otestováno komunitou</string>
+    <string name="device_note_community_body">Tým toto zařízení neověřil, takže některé funkce mohou chybět. Pomůže hlášení na GitHubu s protokoly z Nastavení → Diagnostika a vývojář → Sdílet protokoly.</string>
+    <string name="device_note_unknown_title">Na tomto zařízení netestováno</string>
+    <string name="device_note_unknown_body">Přesto ho můžete nastavit. Některé funkce mohou chybět. Pomůže hlášení na GitHubu s protokoly z Nastavení → Diagnostika a vývojář → Sdílet protokoly.</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">Zatím nepodporováno</string>
+    <string name="device_unsupported">Nepodporováno</string>
+    <string name="device_unsupported_ble_short">Připojuje se jen přes Bluetooth LE</string>
+    <string name="device_unsupported_wear_os_short">Hodinky s Wear OS používají jiný systém</string>
+    <string name="device_unsupported_local_pairing_short">Páruje se bez účtu Xiaomi</string>
+    <string name="setup_unsupported_device_title">Toto zařízení nelze použít</string>
+    <string name="setup_unsupported_ble_title">Pouze Bluetooth LE</string>
+    <string name="setup_unsupported_ble_body">Toto zařízení se připojuje jen přes Bluetooth LE. OpenMemeBand používá klasický Bluetooth, takže ho zatím nelze použít.</string>
+    <string name="setup_unsupported_wear_os_title">Hodinky s Wear OS</string>
+    <string name="setup_unsupported_wear_os_body">Hodinky s Wear OS se párují a připojují jiným způsobem, proto s nimi OpenMemeBand nelze použít.</string>
+    <string name="setup_unsupported_local_pairing_title">Páruje se bez účtu Xiaomi</string>
+    <string name="setup_unsupported_local_pairing_body">Tyto hodinky se párují přímo s telefonem pomocí kódu bez účtu Xiaomi. OpenMemeBand tento způsob párování zatím neumí, takže s nimi zatím nefunguje.</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">Tento náramek odpověděl protokolem verze %1$d. OpenMemeBand vyžaduje verzi 2 nebo novější, takže toto zařízení zatím nelze použít.</string>
+    <string name="band_err_unsupported_no_version">Tento náramek neuvedl, jaký protokol připojení používá. OpenMemeBand vyžaduje verzi 2 nebo novější, takže toto zařízení zatím nelze použít.</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">Aplikace pro náramek nejsou na tomto zařízení dostupné</string>
+    <string name="band_apps_unavailable_body">Instalace aplikací na tomto zařízení selhává, nebo náramek oznámil, že je nepodporuje, takže je aplikace zde nenabízí.</string>
+</resources>

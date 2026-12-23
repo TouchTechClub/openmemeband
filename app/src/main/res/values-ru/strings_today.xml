@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">Синхронизация…</string>
+    <string name="today_last_synced">Синхронизация: %1$s</string>
+    <string name="today_last_synced_on">Синхронизация: %1$s, %2$s</string>
+    <string name="today_synced_now">Синхронизировано только что</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="one">Синхронизировано %d мин назад</item>
+        <item quantity="few">Синхронизировано %d мин назад</item>
+        <item quantity="many">Синхронизировано %d мин назад</item>
+        <item quantity="other">Синхронизировано %d мин назад</item>
+    </plurals>
+    <string name="today_synced_at">Синхронизировано в %1$s</string>
+    <string name="today_band_button">Браслет</string>
+    <string name="today_band_button_battery">Браслет, заряд %1$d%%</string>
+    <string name="today_edit_goals">Изменить цели</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">Нравится OpenMemeBand?</string>
+    <string name="star_nudge_sub">Звезда на GitHub поможет другим найти проект.</string>
+    <string name="star_nudge_action">Поставить звезду</string>
+    <string name="star_nudge_close">Больше не показывать</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">Калории</string>
+    <string name="today_goal_sleep">Сон</string>
+    <string name="today_goal_workout">Тренировка</string>
+    <string name="today_goal_steps">Шаги</string>
+    <string name="today_goal_standing">Стоя</string>
+    <string name="today_goal_distance">Расстояние</string>
+    <string name="today_unit_calories">Активные ккал</string>
+    <string name="today_unit_sleep">Часы сна</string>
+    <string name="today_unit_workout">Тренировки</string>
+    <string name="today_unit_steps">Шагов в день</string>
+    <string name="today_unit_standing">Часы, когда вы вставали</string>
+    <string name="today_unit_distance">Километры</string>
+    <string name="today_unit_distance_mi">Мили</string>
+    <string name="today_of_kcal">из %1$s ккал</string>
+    <string name="today_of_hours">из %1$d ч</string>
+    <plurals name="today_of_sessions">
+        <item quantity="one">из %d тренировки</item>
+        <item quantity="few">из %d тренировок</item>
+        <item quantity="many">из %d тренировок</item>
+        <item quantity="other">из %d тренировки</item>
+    </plurals>
+    <string name="today_of_steps">из %1$s шагов</string>
+    <string name="today_of_km">из %1$s км</string>
+    <string name="today_of_mi">из %1$s миль</string>
+    <string name="today_headline_no_goals">Выберите до трёх дневных целей для этой карточки.</string>
+    <string name="today_headline_nothing_yet">За сегодня пока ничего нет. Браслет заполнит эти данные.</string>
+    <string name="today_headline_no_data">За этот день данных нет.</string>
+    <string name="today_headline_all_met">Все цели достигнуты. Отличная работа.</string>
+    <string name="today_headline_past">Достигнуто %1$d из %2$d целей.</string>
+    <string name="today_done_calories">Калории сожжены.</string>
+    <string name="today_done_sleep">Вы выспались.</string>
+    <string name="today_done_workout">Тренировка выполнена.</string>
+    <string name="today_done_steps">Норма шагов выполнена.</string>
+    <string name="today_done_standing">Норма часов стоя выполнена.</string>
+    <string name="today_done_distance">Дистанция пройдена.</string>
+    <string name="today_left_calories">Осталось сжечь %1$s ккал.</string>
+    <string name="today_left_sleep">Не хватает %1$s сна.</string>
+    <string name="today_left_workout_none">Тренировок ещё не было.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="one">Осталась %d тренировка.</item>
+        <item quantity="few">Осталось %d тренировки.</item>
+        <item quantity="many">Осталось %d тренировок.</item>
+        <item quantity="other">Осталось %d тренировки.</item>
+    </plurals>
+    <string name="today_left_steps">Осталось %1$s шагов.</string>
+    <plurals name="today_left_standing">
+        <item quantity="one">Остался %d ч стоя.</item>
+        <item quantity="few">Осталось %d ч стоя.</item>
+        <item quantity="many">Осталось %d ч стоя.</item>
+        <item quantity="other">Осталось %d ч стоя.</item>
+    </plurals>
+    <string name="today_left_distance">Осталось %1$s км.</string>
+    <string name="today_left_distance_mi">Осталось %1$s миль.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">Пульс</string>
+    <string name="today_bpm">уд/мин</string>
+    <string name="today_last_reading">Последнее: %1$s</string>
+    <string name="today_heart_meta">В покое %1$d · %2$d–%3$d</string>
+    <string name="today_resting">В покое %1$d</string>
+    <string name="today_range">%1$d–%2$d уд/мин</string>
+    <string name="today_no_readings">Нет измерений</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">расслаблен</string>
+    <string name="today_stress_normal">норма</string>
+    <string name="today_stress_medium">средний</string>
+    <string name="today_stress_high">высокий</string>
+    <string name="today_km">%1$s км</string>
+    <string name="today_mi">%1$s миль</string>
+    <string name="today_stood">%1$d из %2$d ч стоя</string>
+    <string name="today_no_sleep">Сон не записан</string>
+    <string name="today_sleep_meta">Оценка %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">Минимум %1$d%% в %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">Дневные цели</string>
+    <string name="today_goals_sub">Выберите до трёх целей. Они отображаются в карточке и точками под каждым днём.</string>
+    <string name="today_goals_add">Добавить цель</string>
+    <string name="today_goals_swap">Заменить</string>
+    <string name="today_goals_send">Отправлять цели на браслет</string>
+    <string name="today_goals_send_sub">Цели по шагам, калориям и часам стоя</string>
+    <string name="today_goals_send_no_profile">Сначала настройте профиль в Настройках</string>
+    <string name="today_goals_buzz">Вибрировать при достижении цели</string>
+    <string name="today_goals_buzz_sub">Браслет завибрирует, когда цель будет выполнена</string>
+    <string name="today_goals_buzz_connect">Подключите браслет, чтобы изменить это</string>
+    <string name="today_goals_buzz_reading">Чтение с браслета…</string>
+    <string name="today_goals_save">Сохранить цели</string>
+    <string name="today_goals_saved">Цели сохранены</string>
+    <string name="today_goals_sent">Цели сохранены и отправлены на браслет</string>
+    <string name="today_goals_send_later">Цели сохранены. Они отправятся на браслет после подключения.</string>
+    <string name="today_goals_reorder">Перетащите для смены порядка</string>
+    <string name="today_goals_remove">Убрать «%1$s»</string>
+    <string name="today_goals_less">Меньше</string>
+    <string name="today_goals_more">Больше</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">Предыдущий день</string>
+    <string name="today_next_day">Следующий день</string>
+    <string name="today_blood_oxygen">Кислород в крови</string>
+    <string name="today_calories">Калории</string>
+    <string name="today_sub_steps_live">обновляется в реальном времени</string>
+    <string name="today_sub_heart_live">в реальном времени с браслета</string>
+    <string name="today_sub_stress">измеряется весь день</string>
+    <string name="today_sub_calories">активный расход</string>
+    <string name="today_goal_reached">Цель достигнута</string>
+    <string name="today_steps_to_go">Осталось %1$s · около %2$d мин ходьбы</string>
+    <string name="today_steps_short">Не хватило %1$s до цели</string>
+    <string name="today_by_hour">По часам</string>
+    <string name="today_peak_at">Пик %1$s в %2$s</string>
+    <string name="today_peak_hour">Пик %1$s</string>
+    <string name="today_active_calories">Активные калории</string>
+    <string name="today_kcal">%1$s ккал</string>
+    <string name="today_of_h">%1$d из %2$d ч</string>
+    <string name="today_vitality_score">Жизненный тонус</string>
+    <string name="today_this_week">Эта неделя</string>
+    <string name="today_goal_met_days">Цель выполнена %1$d из %2$d дн.</string>
+    <string name="today_bpm_now">уд/мин сейчас</string>
+    <string name="today_bpm_at">уд/мин в %1$s</string>
+    <string name="today_live">ОНЛАЙН</string>
+    <string name="today_through_day">В течение дня</string>
+    <string name="today_max_at">Макс. %1$d в %2$s</string>
+    <string name="today_resting_label">в покое %1$d</string>
+    <string name="today_nothing_recorded">нет записей</string>
+    <string name="today_bpm_value">%1$d уд/мин</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">Измерение и оповещения</string>
+    <string name="today_settings_generic">Измерение и оповещения на браслете</string>
+    <string name="today_hr_off">Выкл.</string>
+    <string name="today_hr_smart">Умное измерение</string>
+    <plurals name="today_hr_every">
+        <item quantity="one">Каждую %d мин</item>
+        <item quantity="few">Каждые %d мин</item>
+        <item quantity="many">Каждые %d мин</item>
+        <item quantity="other">Каждые %d мин</item>
+    </plurals>
+    <string name="today_alert_both">сигнал выше %1$d или ниже %2$d</string>
+    <string name="today_alert_above">сигнал выше %1$d</string>
+    <string name="today_alert_below">сигнал ниже %1$d</string>
+    <string name="today_alert_below_percent">сигнал ниже %1$d%%</string>
+    <string name="today_alerts_off">без оповещений</string>
+    <string name="today_stress_relaxed_cap">Расслаблен</string>
+    <string name="today_stress_normal_cap">Норма</string>
+    <string name="today_stress_medium_cap">Средний</string>
+    <string name="today_stress_high_cap">Высокий</string>
+    <string name="today_stress_latest">Последний</string>
+    <string name="today_stress_highest">Максимум</string>
+    <string name="today_stress_levels">Время по уровням стресса</string>
+    <string name="today_stress_spot">Замер стресса на браслете</string>
+    <string name="today_stress_settings">Измерение стресса</string>
+    <string name="today_all_day">Весь день</string>
+    <string name="today_on_demand">Только вручную</string>
+    <string name="today_relax_on">напоминания о расслаблении вкл.</string>
+    <string name="today_relax_off">напоминания о расслаблении выкл.</string>
+    <string name="today_average_today">Среднее за сегодня</string>
+    <string name="today_time_asleep">%1$s, во сне</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">Во сне %1$s–%2$s</string>
+    <string name="today_below_percent">Ниже %1$d%%</string>
+    <string name="today_during_sleep">Во время сна</string>
+    <string name="today_during_sleep_sub">Среднее %1$d%% · %2$d мин ниже %3$d%%</string>
+    <string name="today_spo2_spot">Замер SpO₂ на браслете</string>
+    <string name="today_spo2_settings">Измерение кислорода в крови</string>
+    <string name="today_kcal_left">Осталось %1$s до цели</string>
+    <string name="today_kcal_short">Не хватило %1$s до цели</string>
+    <string name="today_total_burned">Всего сожжено</string>
+    <string name="today_resting_estimated">В покое, оценка</string>
+    <string name="today_calories_by_hour">Активные калории по часам</string>
+    <string name="today_sources">Источники расхода</string>
+    <string name="today_everyday_movement">Повседневная активность</string>
+    <string name="today_everyday_movement_sub">Ходьба, лестницы, стоя</string>
+    <string name="today_calorie_goal">Цель калорий · %1$s активных ккал</string>
+    <string name="today_calorie_goal_sub">Изменяется в «Дневных целях»</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">День</string>
+    <string name="today_period_week">Неделя</string>
+    <string name="today_period_month">Месяц</string>
+    <string name="today_prev_week">Предыдущая неделя</string>
+    <string name="today_next_week">Следующая неделя</string>
+    <string name="today_prev_month">Предыдущий месяц</string>
+    <string name="today_next_month">Следующий месяц</string>
+    <string name="today_this_month">Этот месяц</string>
+    <string name="today_no_data_week">Нет данных за эту неделю</string>
+    <string name="today_no_data_month">Нет данных за этот месяц</string>
+    <string name="today_each_day">Каждый день</string>
+    <string name="today_day_by_day">По дням</string>
+    <string name="today_avg_a_day">В среднем за день</string>
+    <string name="today_goal_met">Цель выполнена</string>
+    <string name="today_days_of">%1$d из %2$d дн.</string>
+    <string name="today_goal_value">Цель %1$s</string>
+    <string name="today_goal_kcal">Цель %1$s ккал</string>
+    <string name="today_best_day">Лучший день · %1$s</string>
+    <string name="today_steps_lower">шагов</string>
+    <string name="today_steps_per_day">Шаги по дням</string>
+    <string name="today_bpm_resting_avg">уд/мин в покое в среднем</string>
+    <string name="today_bpm_avg">уд/мин в среднем</string>
+    <string name="today_hr_per_day">Пульс по дням</string>
+    <string name="today_hr_day_sub">В покое %1$s · средний %2$s</string>
+    <string name="today_calmest_day">Самый спокойный день</string>
+    <string name="today_stress_per_day">Стресс по дням</string>
+    <string name="today_spo2_per_day">Кислород в крови по дням</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">Минимум %1$d%%</string>
+    <string name="today_kcal_active">активных ккал</string>
+    <string name="today_kcal_per_day">Активные калории по дням</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">Готовность</string>
+    <string name="readiness_ready">Высокая</string>
+    <string name="readiness_steady">Обычная</string>
+    <string name="readiness_take_it_easy">Пониженная</string>
+    <string name="readiness_reason_hrv">Ночная HRV была ниже обычной</string>
+    <string name="readiness_reason_sleep">Оценка сна была ниже обычной</string>
+    <string name="readiness_reason_resting_hr">Пульс в покое был немного выше</string>
+    <string name="readiness_reason_load">Недавняя нагрузка была выше</string>
+    <string name="readiness_reason_none">Показатели близки к вашему обычному уровню</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d мс · обычно %2$d</string>
+    <string name="readiness_chip_sleep">Оценка сна %1$d</string>
+    <string name="readiness_chip_resting_hr">Пульс в покое %1$d · обычно %2$d</string>
+    <string name="readiness_chip_form">Форма: %1$s</string>
+    <string name="readiness_chip_recovery">Восстановление: ещё %1$d ч</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="one">Готовность появится после %2$d ночей HRV (пока %1$d)</item>
+        <item quantity="few">Готовность появится после %2$d ночей HRV (пока %1$d)</item>
+        <item quantity="many">Готовность появится после %2$d ночей HRV (пока %1$d)</item>
+        <item quantity="other">Готовность появится после %2$d ночей HRV (пока %1$d)</item>
+    </plurals>
+    <string name="readiness_no_hrv">Нет ночной HRV за это утро, поэтому оценка не рассчитана.</string>
+</resources>
