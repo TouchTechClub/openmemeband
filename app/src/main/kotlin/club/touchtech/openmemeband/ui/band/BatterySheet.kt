@@ -58,7 +58,6 @@ import club.touchtech.openmemeband.data.BatterySample
 import club.touchtech.openmemeband.data.BatterySpan
 import club.touchtech.openmemeband.data.Charge
 import club.touchtech.openmemeband.ui.components.ChartScrub
-import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.LocalChartFocus
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.Segmented
@@ -204,7 +203,6 @@ internal fun BatterySheet(
             // Its own window: the app behind it can't be dimmed around the chart from here.
             CompositionLocalProvider(LocalChartFocus provides null) { BatteryChart(span) }
         }
-        Footnote(stringResource(R.string.band_batt_footnote))
     }
 }
 
