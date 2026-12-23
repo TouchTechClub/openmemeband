@@ -81,7 +81,7 @@ android {
     androidResources {
         generateLocaleConfig = true
         // Only ship locales we actually translate so AndroidX/Compose AAR strings never leak half-translated UI.
-        localeFilters += listOf("en")
+        localeFilters += listOf("en", "pt-rBR", "es", "fr", "it")
     }
 
     sourceSets {

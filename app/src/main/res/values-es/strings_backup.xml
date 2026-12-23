@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Copia de seguridad</string>
+    <string name="backup_sub">Datos de salud, datos del ciclo, códigos QR y ajustes en un solo archivo. No está cifrado, así que guárdalo en privado.</string>
+    <string name="backup_saving">Guardando…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Copia guardada (%d archivo)</item>
+        <item quantity="other">Copia guardada (%d archivos)</item>
+    </plurals>
+    <string name="backup_failed">No se pudo guardar la copia de seguridad</string>
+
+    <string name="restore_title">Restaurar</string>
+    <string name="restore_sub">Reemplaza los datos de esta app con una copia de seguridad</string>
+    <string name="restore_reading">Leyendo la copia de seguridad…</string>
+    <string name="restore_not_a_backup">Ese archivo no es una copia de seguridad de OpenMemeBand</string>
+    <string name="restore_too_new">Esta copia es de una versión más nueva. Actualiza la app y vuelve a restaurarla.</string>
+    <string name="restore_confirm_title">¿Restaurar esta copia de seguridad?</string>
+    <string name="restore_confirm_from">Creada el %1$s con la versión %2$s.</string>
+    <string name="restore_confirm_body">Reemplaza los datos de salud, códigos QR, datos del ciclo y ajustes de esta app, y luego la reinicia. La pulsera no se incluye en la copia: configúrala de nuevo después con su clave de autenticación.</string>
+    <string name="restore_confirm_button">Restaurar y reiniciar</string>
+</resources>

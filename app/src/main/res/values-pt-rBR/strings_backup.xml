@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Fazer backup</string>
+    <string name="backup_sub">Dados de saúde, dados do ciclo, códigos QR e configurações em um arquivo. Ele não é criptografado, então mantenha-o em privado.</string>
+    <string name="backup_saving">Salvando…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Backup salvo (%d arquivo)</item>
+        <item quantity="other">Backup salvo (%d arquivos)</item>
+    </plurals>
+    <string name="backup_failed">Não foi possível salvar o backup</string>
+
+    <string name="restore_title">Restaurar</string>
+    <string name="restore_sub">Substituir os dados deste app por um backup</string>
+    <string name="restore_reading">Lendo o backup…</string>
+    <string name="restore_not_a_backup">Esse arquivo não é um backup do OpenMemeBand</string>
+    <string name="restore_too_new">Este backup é de uma versão mais recente. Atualize o app e restaure depois.</string>
+    <string name="restore_confirm_title">Restaurar este backup?</string>
+    <string name="restore_confirm_from">Criado em %1$s com a versão %2$s.</string>
+    <string name="restore_confirm_body">Isso substitui os dados de saúde, códigos QR, dados do ciclo e configurações neste app, e o app será reiniciado. A pulseira não vai no backup: configure-a novamente depois com a chave de autenticação dela.</string>
+    <string name="restore_confirm_button">Restaurar e reiniciar</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">Indietro</string>
+    <string name="tab_today">Oggi</string>
+    <string name="tab_trends">Tendenze</string>
+    <string name="tab_workouts">Allenamenti</string>
+    <string name="stored_on_band">Salvato sulla band</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">Band non configurata</string>
+    <string name="bn_not_set_up_sub">Scegli la tua band e aggiungi la chiave</string>
+    <string name="bn_set_up">Configura</string>
+    <string name="bn_stopped">Connessione interrotta</string>
+    <string name="bn_stopped_sub">I dati si sincronizzano alla riconnessione</string>
+    <string name="bn_connecting">Connessione…</string>
+    <string name="bn_connecting_sub">Apertura del collegamento Bluetooth</string>
+    <string name="bn_logging_in">Accesso in corso…</string>
+    <string name="bn_logging_in_sub">Verifica della chiave di autenticazione con la band</string>
+    <string name="bn_retrying_in">Nuovo tentativo tra %1$d s</string>
+    <string name="bn_reconnecting">Riconnessione…</string>
+    <string name="bn_bluetooth_off">Bluetooth disattivato</string>
+    <string name="bn_bluetooth_off_sub">Attivalo per raggiungere la band</string>
+    <string name="bn_turn_on">Attiva</string>
+    <string name="bn_allow_nearby">Consenti Dispositivi nelle vicinanze</string>
+    <string name="bn_allow_nearby_sub">Necessario per trovare e comunicare con la band</string>
+    <string name="bn_wrong_key">Chiave di autenticazione errata</string>
+    <string name="bn_wrong_key_sub">La band ha rifiutato questa chiave</string>
+    <string name="bn_fix_key">Correggi chiave</string>
+    <string name="bn_cant_reach">Band non raggiungibile</string>
+    <string name="bn_cant_reach_sub">Potrebbe essere occupata da un’altra app</string>
+    <string name="bn_not_bound">Band non abbinata a un account</string>
+    <string name="bn_failed">Accesso non riuscito</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">Potrebbe essere occupata da un’altra app</string>
+    <string name="why_timeout">La band ha smesso di rispondere</string>
+    <string name="why_wrong_key">La band ha rifiutato questa chiave</string>
+    <string name="why_not_bound">Abbinala prima con Mi Fitness</string>
+    <string name="why_unsupported">Protocollo obsoleto, non ancora supportato</string>
+    <string name="why_rejected">La band ha rifiutato l’accesso</string>
+    <string name="why_protocol">La band ha inviato una risposta imprevista</string>
+    <string name="why_disconnected">La connessione è caduta</string>
+    <string name="why_bluetooth_off">Bluetooth disattivato</string>
+    <string name="why_no_permission">Permesso Dispositivi nelle vicinanze disattivato</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">Non ora</string>
+    <string name="perm_nearby_eyebrow">Necessario per connettersi</string>
+    <string name="perm_nearby_title">Consenti Dispositivi nelle vicinanze</string>
+    <string name="perm_nearby_body">L’app usa il Bluetooth per trovare la tua band e mantenerla connessa in background.</string>
+    <string name="perm_nearby_why1">Sincronizza passi, sonno e frequenza cardiaca</string>
+    <string name="perm_nearby_why2">Invia notifiche e impostazioni alla band</string>
+    <string name="perm_nearby_privacy">L’app non usa questo permesso per accedere alla tua posizione</string>
+    <string name="snackbar_dismiss">Chiudi</string>
+</resources>

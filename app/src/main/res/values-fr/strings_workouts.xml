@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">Synchronisation…</string>
+    <string name="workouts_synced_now">Synchronisé à l’instant</string>
+    <string name="workouts_synced_min">Synchronisé il y a %1$d min</string>
+    <string name="workouts_synced_hours">Synchronisé il y a %1$d h</string>
+    <string name="workouts_synced_on">Synchronisé %1$s</string>
+    <string name="workouts_filter_all">Tous les types</string>
+    <string name="workouts_filter_title">Type de séance</string>
+    <string name="workouts_cat_outdoor">Extérieur</string>
+    <string name="workouts_cat_indoor">Cardio en salle</string>
+    <string name="workouts_cat_strength">Musculation</string>
+    <string name="workouts_cat_ball">Sports de balle</string>
+    <string name="workouts_cat_water">Eau</string>
+    <string name="workouts_cat_mind_body">Danse et corps-esprit</string>
+    <string name="workouts_cat_winter">Hiver</string>
+    <string name="workouts_cat_other">Autre</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">DIRECT</string>
+    <string name="workouts_live_on_band">%1$s sur le bracelet</string>
+    <string name="workouts_live_workout">Séance</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">positions envoyées</string>
+    <string name="workouts_live_waiting">En attente du signal GPS</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">durée</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mi</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">bpm moy.</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mi</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">moy. %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mi</string>
+    <string name="workouts_value_spm">%1$d ppm</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">Aujourd’hui</string>
+    <string name="workouts_yesterday">Hier</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">max %1$d</string>
+    <string name="workouts_route_phone">Parcours enregistré par ce téléphone</string>
+    <string name="workouts_route_band">Parcours enregistré par le bracelet</string>
+    <string name="workouts_details">Tous les détails</string>
+    <string name="workouts_expand">Afficher cette séance</string>
+    <string name="workouts_collapse">Masquer les détails</string>
+    <string name="workouts_share_as">Partager en %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">Durée</string>
+    <string name="workouts_calories">Calories</string>
+    <string name="workouts_avg_pace">Allure moy.</string>
+    <string name="workouts_avg_hr">FC moyenne</string>
+    <string name="workouts_gps_phone">GPS de ce téléphone</string>
+    <string name="workouts_gps_band">GPS du bracelet</string>
+    <string name="workouts_hr_avg_max">moy. %1$d · max %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">En %% de la FC max (%1$d bpm)</string>
+    <string name="workouts_zones_by_band">Selon le calcul du bracelet</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Léger</string>
+    <string name="workouts_zone_intensive">Intensif</string>
+    <string name="workouts_zone_aerobic">Aérobie</string>
+    <string name="workouts_zone_anaerobic">Anaérobie</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Facile</string>
+    <string name="workouts_zone_marathon">Marathon</string>
+    <string name="workouts_zone_threshold">Seuil</string>
+    <string name="workouts_zone_interval">Fractionné</string>
+    <string name="workouts_zone_1">Zone 1</string>
+    <string name="workouts_zone_2">Zone 2</string>
+    <string name="workouts_zone_3">Zone 3</string>
+    <string name="workouts_zone_4">Zone 4</string>
+    <string name="workouts_zone_5">Zone 5</string>
+    <string name="workouts_zone_warm_up">Échauffement</string>
+    <string name="workouts_zone_aerobic_basic">Aérobie (base)</string>
+    <string name="workouts_zone_aerobic_advanced">Aérobie (avancé)</string>
+    <string name="workouts_zone_lactate">Seuil lactique</string>
+    <string name="workouts_splits">Temps partiels</string>
+    <string name="workouts_fastest_km">Km le plus rapide : %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Mile le plus rapide : %1$d · %2$s</string>
+    <string name="workouts_stride">Foulée</string>
+    <string name="workouts_saved_hc">Enregistrée dans Health Connect</string>
+    <string name="workouts_not_found">Cette séance n’est plus stockée sur le téléphone.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">Uniquement pendant la séance</string>
+    <string name="workouts_notif_sub">GPS de séance</string>
+    <string name="workouts_notif_open">Ouvrir</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">Effet aérobie</string>
+    <string name="workouts_anaerobic">Effet anaérobie</string>
+    <string name="workouts_recovery">Récupération</string>
+    <string name="workouts_vitality">Vitalité</string>
+    <string name="workouts_value_hours">%1$d h</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d point</item>
+        <item quantity="other">+%1$d points</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">Aucun effet</string>
+    <string name="workouts_te_minor">Mineur</string>
+    <string name="workouts_te_maintaining">Maintien</string>
+    <string name="workouts_te_improving">Amélioration</string>
+    <string name="workouts_te_highly_improving">Forte amélioration</string>
+    <string name="workouts_te_overreaching">Surcharge</string>
+</resources>

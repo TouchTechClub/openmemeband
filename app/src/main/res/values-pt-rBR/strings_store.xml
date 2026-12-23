@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Descobrir mostradores</string>
+    <string name="store_row_sub">Mostradores grátis feitos por outros usuários, instale com um toque</string>
+    <string name="store_row_off">Toque para ativar e começar a explorar</string>
+    <string name="store_open_with_label">Instalar na pulseira</string>
+
+    <string name="store_optin_eyebrow">Descobrir mostradores</string>
+    <string name="store_optin_title">Explore mostradores feitos por outras pessoas</string>
+    <string name="store_optin_body">Ativar esta opção abre o site da loja, store.omb.touchtech.club, dentro do app.</string>
+    <string name="store_optin_reason_previews">Veja cada mostrador e seus estilos de cores antes de instalar</string>
+    <string name="store_optin_reason_install">Instale com um toque. Cada arquivo é verificado antes de ir para a pulseira</string>
+    <string name="store_optin_reason_update">Encontre versões novas dos mostradores que você instalou</string>
+    <string name="store_optin_privacy">A loja vê quais mostradores estão na sua pulseira e um ID aleatório deste celular, usado para contar instalações e curtidas. Nenhuma conta, nome ou dado de saúde é enviado. Desative quando quiser em Configurações.</string>
+    <string name="store_optin_allow">Ativar</string>
+    <string name="store_optin_later">Agora não</string>
+
+    <string name="store_loading">Abrindo a loja…</string>
+    <string name="store_failed_title">Não foi possível acessar a loja</string>
+    <string name="store_failed_sub">Verifique sua conexão com a internet e tente novamente.</string>
+    <string name="store_retry">Tentar novamente</string>
+    <string name="store_install_invalid">Este mostrador não pode ser instalado</string>
+    <string name="store_not_connected">Conecte sua pulseira para instalar mostradores</string>
+    <string name="store_no_build">Os mostradores da loja ainda não são feitos para este dispositivo</string>
+    <string name="store_wrong_build">Este mostrador não foi feito para seu %1$s</string>
+    <string name="store_old_version_kept">A versão antiga ainda está na pulseira. Exclua-a em Mostradores e apps se não precisar dela.</string>
+    <string name="store_busy">A pulseira está ocupada com outro arquivo. Tente novamente quando terminar.</string>
+
+    <string name="store_settings_section">Mostradores</string>
+    <string name="store_settings_title">Descobrir mostradores</string>
+    <string name="store_settings_sub">Explore e instale mostradores da loja do OpenMemeBand</string>
+</resources>
