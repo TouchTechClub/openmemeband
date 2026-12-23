@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">Kode QR</string>
+    <plurals name="qrc_row_count">
+        <item quantity="other">%1$d kode</item>
+    </plurals>
+    <string name="qrc_app_desc">Tampilkan tiket, kode pembayaran, dan Wi-Fi dari pergelangan tangan</string>
+    <string name="qrc_app_open">Kode Anda · Kelola</string>
+
+    <string name="qrc_install_title">Tambahkan Kode QR ke gelang Anda</string>
+    <string name="qrc_install_body">Gelang menyimpan salinan kode Anda, sehingga tetap tampil bahkan saat ponsel jauh.</string>
+    <string name="qrc_install_missing">Build ini tidak menyertakan aplikasi gelang tersebut. Pasang dari Tampilan jam &amp; aplikasi.</string>
+
+    <string name="qrc_empty_title">Belum ada kode</string>
+    <string name="qrc_empty_body">Tambahkan tiket atau kode pembayaran dari tangkapan layar, atau ketik tautan maupun teks.</string>
+    <string name="qrc_synced_note">Perubahan akan dikirim ke gelang saat Anda membuka aplikasi QR codes di sana berikutnya.</string>
+
+    <string name="qrc_add">Tambah kode</string>
+
+    <string name="qrc_reading">Mencari kode…</string>
+    <string name="qrc_none_found">Tidak ada kode ditemukan pada gambar tersebut. Coba gambar yang lebih tajam atau dekat.</string>
+    <string name="qrc_unsupported">Jenis kode ini tidak dapat ditampilkan di gelang.</string>
+    <string name="qrc_too_big">Isi kode ini terlalu banyak untuk dipindai dari layar kecil gelang.</string>
+    <string name="qrc_invalid">Data tersebut tidak dapat dibuat menjadi jenis kode ini.</string>
+    <string name="qrc_full">Gelang hanya memuat %1$d kode. Hapus satu terlebih dahulu.</string>
+    <string name="qrc_saved">Tersimpan. Kode akan masuk ke gelang saat Anda membuka aplikasi QR codes di sana berikutnya.</string>
+    <string name="qrc_deleted">Kode dihapus</string>
+
+    <string name="qrc_found_title">Kode ditemukan</string>
+    <string name="qrc_new_title">Kode baru</string>
+    <string name="qrc_edit_title">Edit kode</string>
+    <string name="qrc_scan_picture">Pindai foto atau tangkapan layar</string>
+    <string name="qrc_or_make">Atau buat sendiri</string>
+    <string name="qrc_field_address">Alamat web</string>
+    <string name="qrc_address_hint">contoh.com/halaman</string>
+    <string name="qrc_address_bad">Alamat web tidak boleh mengandung spasi.</string>
+    <string name="qrc_protocol">Protokol</string>
+    <string name="qrc_password_hint">Biarkan kosong untuk jaringan terbuka</string>
+    <string name="qrc_field_number">Nomor di kartu</string>
+    <string name="qrc_number_hint">13 digit membentuk barcode toko (EAN-13); selain itu menjadi Code 128.</string>
+    <string name="qrc_field_name">Nama di gelang</string>
+    <string name="qrc_field_text">Teks</string>
+    <string name="qrc_field_ssid">Nama jaringan</string>
+    <string name="qrc_field_password">Kata sandi</string>
+    <string name="qrc_preview_show">Tampilkan pratinjau</string>
+    <string name="qrc_preview_hide">Sembunyikan pratinjau</string>
+    <string name="qrc_save">Simpan</string>
+    <string name="qrc_show_on_band">Tampilkan di gelang</string>
+    <string name="qrc_shown">Membuka di gelang</string>
+    <string name="qrc_delete_q">Hapus “%1$s”? Kode juga akan dihapus dari gelang.</string>
+    <string name="qrc_preview">Pratinjau kode</string>
+    <string name="qrc_small_warning">Tampil kecil di layar gelang: dekatkan ke pemindai.</string>
+
+    <string name="qrc_type_link">Tautan web</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">Pembayaran UPI</string>
+    <string name="qrc_type_contact">Kontak</string>
+    <string name="qrc_type_email">Email</string>
+    <string name="qrc_type_phone">Telepon</string>
+    <string name="qrc_type_text">Teks</string>
+    <string name="qrc_type_barcode">Barcode</string>
+
+    <string name="qrc_on_band">Di gelang</string>
+    <string name="qrc_version">Versi</string>
+    <string name="qrc_update">Perbarui ke %1$s</string>
+    <string name="qrc_update_sub">Aplikasi ini membawa Kode QR versi lebih baru</string>
+    <string name="qrc_remove">Hapus dari gelang</string>
+    <string name="qrc_remove_sub">Kode Anda tetap tersimpan di sini; Anda dapat memasangnya lagi</string>
+    <string name="qrc_remove_q">Hapus Kode QR dari gelang? Kode Anda tetap ada di ponsel.</string>
+
+    <string name="qrc_share_label">Tambahkan ke kode QR gelang</string>
+</resources>

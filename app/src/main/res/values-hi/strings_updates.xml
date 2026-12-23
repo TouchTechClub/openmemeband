@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">अपडेट</string>
+    <string name="upd_channel">चैनल</string>
+    <string name="upd_channel_stable">स्टेबल</string>
+    <string name="upd_channel_nightly">नाइटली</string>
+    <string name="upd_waiting_for_stable">अभी नाइटली बिल्ड पर हैं। अगली रिलीज़ के साथ आप स्टेबल पर आ जाएंगे।</string>
+    <string name="upd_checking">अपडेट जांचे जा रहे हैं…</string>
+    <string name="upd_up_to_date">अप-टू-डेट है</string>
+    <string name="upd_not_checked">अभी जांचा नहीं गया</string>
+    <string name="upd_no_release">इस चैनल पर अभी कोई रिलीज़ नहीं है</string>
+    <string name="upd_available">%1$s उपलब्ध है</string>
+    <string name="upd_downloading">%1$s डाउनलोड हो रहा है… %2$d%%</string>
+    <string name="upd_downloading_unknown">%1$s डाउनलोड हो रहा है…</string>
+    <string name="upd_ready">%1$s इंस्टॉल के लिए तैयार है</string>
+    <string name="upd_installing">%1$s इंस्टॉल हो रहा है…</string>
+    <string name="upd_err_check">अपडेट की जांच नहीं हो सकी</string>
+    <string name="upd_err_download">डाउनलोड पूरा नहीं हो सका</string>
+    <string name="upd_err_bad_file">डाउनलोड की गई फ़ाइल जांच में पास नहीं हुई</string>
+    <string name="upd_err_install">अपडेट इंस्टॉल नहीं हो सका</string>
+    <string name="upd_check">जांचें</string>
+    <string name="upd_update">अपडेट करें</string>
+    <string name="upd_install">इंस्टॉल करें</string>
+    <string name="upd_retry">फिर कोशिश करें</string>
+    <string name="upd_auto_title">अपने आप जांचें</string>
+    <string name="upd_auto_sub">ऐप खुला होने पर दिन में एक बार GitHub से नवीनतम वर्ज़न जांचा जाता है। आपकी या आपके बैंड की कोई जानकारी नहीं भेजी जाती।</string>
+    <string name="upd_note_stable">स्टेबल चैनल पर हर मुख्य रिलीज़ मिलती है।</string>
+    <string name="upd_note_nightly">नाइटली चैनल पर नए बदलाव आने पर रोज़ाना बिल्ड मिलता है। इसमें बग हो सकते हैं।</string>
+    <string name="upd_note_switch">चैनल बदलने पर आपका डेटा और सेटिंग्स सुरक्षित रहती हैं। नाइटली से वापस स्टेबल पर आने के लिए अगली रिलीज़ का इंतज़ार करना होता है, क्योंकि Android ऐप का डेटा मिटाए बिना पुराने वर्ज़न पर नहीं जा सकता।</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">अपडेट उपलब्ध है</string>
+    <string name="upd_dialog_ready">इंस्टॉल के लिए तैयार</string>
+    <string name="upd_card_close">अगले वर्ज़न तक छिपाएं</string>
+    <string name="upd_whats_new">नया क्या है</string>
+    <string name="upd_no_changelog">बग फ़िक्स और सुधार।</string>
+    <string name="upd_download_install">डाउनलोड और इंस्टॉल करें</string>
+    <string name="upd_later">बाद में</string>
+    <string name="upd_close">बंद करें</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">अपडेट के लिए ज़रूरी</string>
+    <string name="upd_perm_title">अपडेट इंस्टॉल करने की अनुमति दें</string>
+    <string name="upd_perm_body">ऐप के खुद अपने अपडेट इंस्टॉल करने से पहले Android एक बार अनुमति मांगता है। हर अपडेट की पुष्टि आप ही करेंगे।</string>
+    <string name="upd_perm_why1">प्रोजेक्ट की GitHub रिलीज़ से नए वर्ज़न डाउनलोड करें</string>
+    <string name="upd_perm_why2">डाउनलोड तैयार होने पर Android का इंस्टॉल प्रॉम्प्ट खोलें</string>
+    <string name="upd_perm_privacy">Android केवल उसी कुंजी से साइन किए गए अपडेट इंस्टॉल करता है जिससे यह ऐप बना है।</string>
+    <string name="upd_perm_allow">सेटिंग्स खोलें</string>
+</resources>

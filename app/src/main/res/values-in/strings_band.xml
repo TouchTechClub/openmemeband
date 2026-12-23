@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Band tab -->
+    <string name="band_settings">Setelan</string>
+    <string name="band_your_band">Gelang Anda</string>
+    <string name="band_connected">Terhubung</string>
+    <string name="band_not_connected_chip">Tidak terhubung</string>
+    <string name="band_charging">Mengisi daya</string>
+    <string name="band_firmware">Firmware %1$s</string>
+    <string name="band_why">Mengapa?</string>
+    <string name="band_worn_wrist">Dipakai di pergelangan</string>
+    <string name="band_worn_clip">Dipakai di klip</string>
+    <string name="band_worn_necklace">Dipakai sebagai kalung</string>
+    <string name="band_worn_other">Dipakai cara lain</string>
+    <string name="band_ringing_title">Gelang Anda sedang mencari ponsel ini</string>
+    <string name="band_ringing_sub">Ponsel berdering, meskipun dalam mode senyap.</string>
+    <string name="band_find_stop">Hentikan getar</string>
+    <string name="band_not_connected">Tidak terhubung.</string>
+    <string name="band_alarms">Alarm</string>
+    <string name="band_off">Mati</string>
+    <string name="band_no_alarms_on">Tidak ada alarm aktif</string>
+    <string name="band_reading">Membaca…</string>
+    <string name="band_connect_to_read">Hubungkan untuk melihat</string>
+    <string name="band_erase_row">Hapus dan lepas penyandingan gelang</string>
+    <string name="band_erase_row_sub">Reset pabrik. Anda memerlukan Mi Fitness untuk menyandingkannya lagi.</string>
+    <string name="band_connect_to_erase">Hubungkan untuk menghapus</string>
+    <string name="band_erase_title">Hapus dan lepas penyandingan gelang?</string>
+    <string name="band_erase_body">Ini adalah reset pabrik. Gelang akan menghapus semua isinya: data yang belum disinkronkan, tampilan jam, aplikasi, alarm, tugas, dan setelan. Penyandingan juga dilepas, sehingga kunci aplikasi ini tidak lagi berfungsi dan gelang terputus.\n\nUntuk menggunakannya lagi, sandingkan di Mi Fitness, lalu berikan kunci baru ke aplikasi ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="band_erase_type">Ketik %1$s untuk mengonfirmasi</string>
+    <string name="band_erase_word">HAPUS</string>
+    <string name="band_erase_button">Hapus gelang</string>
+    <string name="band_erase_done">Perintah hapus terkirim. Lupakan gelang di setelan Bluetooth Android, lalu sandingkan lagi di Mi Fitness.</string>
+    <string name="band_face_unnamed">Tampilan 0x%1$s</string>
+    <string name="band_section_daily">Ponsel &amp; harian</string>
+    <string name="band_section_customise">Sesuaikan gelang</string>
+    <string name="band_row_alerts">Peringatan &amp; panggilan</string>
+    <string name="band_row_faces">Tampilan jam &amp; aplikasi</string>
+    <string name="band_row_display">Layar &amp; kunci</string>
+    <string name="band_row_weather">Cuaca &amp; musik</string>
+    <string name="band_quiet_range">tenang %1$s–%2$s</string>
+    <string name="band_none_set">Belum diatur</string>
+    <string name="band_next_at">berikutnya %1$s</string>
+    <string name="band_none_yet">Belum ada</string>
+    <string name="band_display_sub">Angkat untuk membangunkan, kunci layar</string>
+    <string name="band_raise_on">Angkat untuk membangunkan aktif</string>
+    <string name="band_raise_range">Angkat untuk membangunkan %1$s–%2$s</string>
+    <string name="band_raise_off">Angkat untuk membangunkan mati</string>
+    <string name="band_weather_off">Cuaca mati</string>
+    <string name="band_weather_on">Cuaca aktif</string>
+    <string name="band_music_on">musik aktif</string>
+    <string name="band_music_off">musik mati</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="other">%d&#160;alarm&#160;aktif</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="other">%d tampilan jam</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="other">%d aplikasi</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="other">%d terbuka</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="other">%d percobaan</item>
+    </plurals>
+
+    <!-- Connection errors sheet -->
+    <string name="band_err_timeout">Gelang berhenti merespons</string>
+    <string name="band_err_unsupported">Gelang ini tidak didukung</string>
+    <string name="band_err_rejected">Gelang menolak</string>
+    <string name="band_err_protocol">Respons tak terduga diterima</string>
+    <string name="band_err_disconnected">Koneksi terputus</string>
+    <string name="band_err_bluetooth_off">Bluetooth mati</string>
+    <string name="band_err_no_permission">Perangkat di sekitar tidak diizinkan</string>
+    <string name="band_err_cant_reach_sub">Gelang di luar jangkauan, mati, atau sedang dipakai aplikasi lain.</string>
+    <string name="band_err_timeout_sub">Gelang berhenti merespons di tengah proses. Biasanya teratasi dengan mencoba lagi.</string>
+    <string name="band_err_wrong_key_sub">Kunci autentikasi tidak lagi cocok dengan gelang ini.</string>
+    <string name="band_err_not_bound_sub">Gelang telah direset atau dilepas penyandingannya dari Mi Fitness.</string>
+    <string name="band_err_unsupported_sub">Gelang ini menggunakan protokol koneksi lama, sehingga perangkat ini belum dapat digunakan.</string>
+    <string name="band_err_rejected_sub">Gelang menolak untuk masuk.</string>
+    <string name="band_err_protocol_sub">Gelang mengirim sesuatu yang tidak dipahami aplikasi.</string>
+    <string name="band_err_disconnected_sub">Gelang berada di luar jangkauan. Koneksi akan tersambung ulang otomatis.</string>
+    <string name="band_err_bluetooth_off_sub">Aktifkan Bluetooth untuk menjangkau gelang.</string>
+    <string name="band_err_no_permission_sub">Aplikasi memerlukan izin Perangkat di sekitar untuk berkomunikasi dengan gelang.</string>
+    <string name="band_err_cant_reach_note">Aplikasi lain mungkin masih terhubung ke gelang. Tutup aplikasi lain tersebut, seperti Mi Fitness, lalu coba lagi.</string>
+    <string name="band_err_other">Alasan lain yang bisa menyebabkan gagal</string>
+    <string name="band_err_all">Alasan yang bisa menyebabkan gagal</string>
+    <string name="band_last_tried">Terakhir dicoba %1$s</string>
+    <string name="band_how_to">Cara mengatasi</string>
+    <string name="band_allow">Izinkan</string>
+    <string name="band_details">Detail</string>
+
+    <!-- Shared list pieces -->
+    <string name="band_capacity">%1$d dari %2$d di gelang</string>
+    <string name="band_full">Gelang penuh (batas: %1$d).</string>
+    <string name="band_retry">Coba lagi</string>
+    <string name="band_save_to_band">Simpan ke gelang</string>
+    <string name="band_save_no_answer">Tidak dapat menyimpan. Gelang tidak merespons.</string>
+    <string name="band_delete_no_answer">Tidak dapat menghapus. Gelang tidak merespons.</string>
+    <string name="band_restore_no_answer">Tidak dapat mengembalikan. Gelang tidak merespons.</string>
+    <string name="band_undo">Urungkan</string>
+    <string name="band_repeat">Ulangi</string>
+    <string name="band_clear">Bersihkan</string>
+    <string name="band_state_connect">Hubungkan untuk melihat ini</string>
+    <string name="band_state_connect_sub">Data ini tersimpan di gelang, jadi aplikasi membacanya saat terhubung.</string>
+    <string name="band_state_loading">Membaca dari gelang…</string>
+    <string name="band_state_loading_sub">Tunggu sebentar.</string>
+    <string name="band_state_no_answer">Gelang tidak merespons</string>
+    <string name="band_state_no_answer_sub">Mungkin sedang sibuk. Coba lagi.</string>
+    <string name="band_today">Hari ini</string>
+    <string name="band_tomorrow">Besok</string>
+    <string name="band_every_day">Setiap hari</string>
+    <string name="band_mon_fri">Sen–Jum</string>
+
+    <!-- Alarms -->
+    <string name="band_new_alarm">Alarm baru</string>
+    <string name="band_alarm_saved">Alarm disimpan ke gelang</string>
+    <string name="band_alarm_deleted">Alarm dihapus</string>
+    <string name="band_alarm_restored">Alarm dikembalikan</string>
+    <string name="band_once">Sekali</string>
+    <string name="band_once_on">Sekali · %1$s</string>
+    <string name="band_custom">Khusus</string>
+    <string name="band_smart_sub">Membangunkan hingga 30 menit lebih awal saat tidur ringan</string>
+    <string name="band_alarm_other_note">Alarm ini diatur di aplikasi lain. Menyimpan akan mempertahankan pengulangannya kecuali Anda memilih yang baru.</string>
+    <string name="band_delete_alarm_q">Hapus alarm %1$s?</string>
+
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">Tugas</string>
+    <string name="band_tasks_none">Belum ada tugas di gelang.</string>
+    <string name="band_tasks_done">Selesai</string>
+    <string name="band_tasks_all_done">Semua selesai</string>
+    <string name="band_task_new">Tugas baru</string>
+    <string name="band_task_edit">Edit tugas</string>
+    <string name="band_task_field">Yang perlu dilakukan</string>
+    <string name="band_task_untitled">Tanpa judul</string>
+    <string name="band_task_remind">Ingatkan saya</string>
+    <string name="band_task_remind_sub">Gelang bergetar pada waktu ini</string>
+    <string name="band_task_tick">Selesai</string>
+    <string name="band_task_state_done">Dicentang</string>
+    <string name="band_task_state_open">Belum dicentang</string>
+    <string name="band_task_checklist">%d sub-item</string>
+    <string name="band_task_checklist_note">Sub-itemnya tetap berada di gelang sebagaimana adanya.</string>
+    <string name="band_next_up">Berikutnya</string>
+    <string name="band_task_saved">Tugas disimpan ke gelang</string>
+    <string name="band_task_deleted">Tugas dihapus</string>
+    <string name="band_task_restored">Tugas dikembalikan</string>
+    <string name="band_task_other_note">Pengulangan tugas ini diatur di aplikasi lain. Menyimpan akan mempertahankannya kecuali Anda memilih yang baru.</string>
+    <string name="band_delete_task_q">Hapus “%1$s”?</string>
+    <string name="band_starts">Mulai</string>
+    <string name="band_at">Pukul</string>
+    <string name="band_weekly">Mingguan</string>
+    <string name="band_monthly_on_day">bulanan setiap tanggal %1$d</string>
+    <string name="band_monthly_on_day_cap">Bulanan setiap tanggal %1$d</string>
+    <string name="band_yearly">Tahunan</string>
+    <string name="band_dupes_sub">Teks, waktu, dan pengulangan sama. Satu dari tiap grup dipertahankan.</string>
+    <string name="band_dupes_remove">Hapus</string>
+    <string name="band_dupes_removing">Menghapus…</string>
+    <string name="band_dupes_explain">Tugas dihitung sebagai salinan jika teks, waktu, pengulangan, dan status selesainya sama. Untuk tugas berulang, tanggal mulainya tidak berpengaruh: salinan yang mulai lebih awal tetap disimpan dan sudah berdering di setiap hari yang sama.</string>
+    <string name="band_dupes_group">%1$d salinan → 1</string>
+    <string name="band_dupes_more">dan %1$d lainnya</string>
+    <string name="band_dupes_partial">%1$d dari %2$d duplikat dihapus. Sisanya masih ada di gelang.</string>
+    <string name="band_dupes_failed">Tidak dapat menghapus duplikat. Gelang tidak merespons.</string>
+    <plurals name="band_dupes_title">
+        <item quantity="other">%d tugas duplikat</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="other">Hapus %d duplikat dari gelang?</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="other">Hapus %d</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="other">%d duplikat dihapus</item>
+    </plurals>
+
+    <!-- World clocks -->
+    <string name="band_here">Di sini · %1$s</string>
+    <string name="band_ahead">%1$s lebih cepat</string>
+    <string name="band_behind">%1$s lebih lambat</string>
+    <string name="band_same_time">waktu sama</string>
+    <string name="band_city_added">Kota ditambahkan ke gelang</string>
+    <string name="band_city_removed">%1$s dihapus</string>
+    <string name="band_city_restored">Kota dikembalikan</string>
+    <string name="band_add_city_title">Tambah kota</string>
+    <string name="band_search_city">Cari kota</string>
+    <string name="band_no_city">Tidak ada kota yang cocok.</string>
+    <string name="band_add_named">Tambah %1$s</string>
+
+    <!-- Faces and apps -->
+    <string name="band_on_band">%1$d di gelang</string>
+    <string name="band_current_face">Tampilan saat ini</string>
+    <string name="band_face_no_name">Tanpa nama di gelang</string>
+    <string name="band_built_in">Bawaan</string>
+    <string name="band_in_use">Digunakan</string>
+    <string name="band_styles_note">Beberapa tampilan jam memiliki gaya warna. Pilih langsung di gelang.</string>
+    <string name="band_preview_of">Pratinjau %1$s</string>
+    <string name="band_apps_title">Aplikasi gelang</string>
+    <string name="band_install_face">Tampilan (.bin)</string>
+    <string name="band_install_app">Aplikasi (.rpk)</string>
+    <string name="fa_more">Opsi lainnya</string>
+    <string name="fa_install_link">Pasang dari tautan</string>
+    <string name="fa_install_link_body">File tampilan jam atau aplikasi gelang (.rpk) di web. Aplikasi akan mengunduhnya lalu memasangnya di gelang.</string>
+    <string name="fa_install_link_field">Tautan</string>
+    <string name="fa_install_link_bad">Gunakan tautan https://</string>
+    <string name="fa_install_link_go">Unduh dan pasang</string>
+    <string name="fa_untrusted_title">Pasang tampilan jam ini?</string>
+    <string name="fa_untrusted_body">Hanya pasang tampilan jam dari orang yang Anda percaya. Tampilan jam yang rusak dapat membuat gelang terus memulai ulang hingga Anda meresetnya.</string>
+    <string name="fa_untrusted_app_title">Pasang aplikasi ini?</string>
+    <string name="fa_untrusted_app_body">Aplikasi berjalan di gelang Anda dan dapat membaca serta mengubah filenya. Hanya pasang aplikasi dari orang yang Anda percaya.</string>
+    <string name="fa_untrusted_install">Pasang</string>
+    <string name="fa_untrusted_script_title">Tampilan jam ini menjalankan skrip</string>
+    <string name="fa_untrusted_script_body">Skrip memungkinkan tampilan jam melakukan lebih banyak hal, seperti gim dan animasi langsung. Seperti tampilan jam lainnya, hanya pasang jika Anda mempercayai pembuatnya.</string>
+    <string name="fa_untrusted_maybe_script_title">Tampilan jam ini mungkin menjalankan skrip</string>
+    <string name="fa_untrusted_maybe_script_body">Aplikasi tidak dapat membaca tampilan jam ini dengan cukup jelas untuk memastikan apakah ia menjalankan skrip. Hanya pasang jika Anda mempercayai pembuatnya.</string>
+    <string name="fa_all_faces">Semua %1$d</string>
+    <string name="fa_all_faces_desc">Lihat semua %1$d tampilan jam</string>
+    <string name="fa_shelf_discover">Jelajahi</string>
+    <string name="fa_shelf_discover_sub">Tampilan gratis</string>
+    <string name="fa_shelf_discover_off">Aktifkan untuk menjelajah</string>
+    <string name="fa_shelf_design">Rancang</string>
+    <string name="fa_shelf_design_sub">Dengan AI</string>
+    <string name="fa_face_on_band">Di gelang Anda</string>
+    <string name="fa_use_face">Gunakan tampilan ini</string>
+    <string name="fa_search_faces">Cari tampilan jam</string>
+    <string name="fa_filter_all">Semua %1$d</string>
+    <string name="fa_filter_removable">Dapat dihapus %1$d</string>
+    <string name="fa_filter_built_in">Bawaan %1$d</string>
+    <string name="fa_no_match">Tidak ada tampilan jam yang cocok.</string>
+    <string name="fa_view_grid">Tampilkan sebagai kisi</string>
+    <string name="fa_view_list">Tampilkan sebagai daftar</string>
+    <string name="fa_app_settings">Setelan</string>
+    <string name="fa_app_codes">Kode Anda</string>
+    <string name="fa_app_update_to">Perbarui ke %1$s</string>
+    <string name="fa_update_available">%1$s, pembaruan tersedia</string>
+    <string name="fa_ai_title">Rancang tampilan jam sendiri</string>
+    <string name="fa_ai_sub">Jelaskan idenya dan asisten AI akan membuatnya</string>
+    <string name="fa_ai_body">Agen AI akan membuatnya dari ide Anda dan menampilkan pratinjau terlebih dahulu.</string>
+    <string name="fa_ai_copy">Salin prompt</string>
+    <string name="fa_ai_copied">Disalin</string>
+    <string name="fa_ai_agents">Kirim ke agen</string>
+    <string name="fa_ai_coding">Atau tempel ke agen pemrograman mana pun</string>
+    <string name="fa_ai_more">Lainnya</string>
+    <string name="fa_ai_share_title">Kirim prompt ke</string>
+    <string name="fa_ai_close">Tutup</string>
+    <string name="band_battery_note" formatted="false">File besar memerlukan baterai gelang di atas sekitar 20%.</string>
+    <string name="band_storage_free">%1$s tersedia dari %2$s di gelang</string>
+    <string name="band_room_title">Gelang mungkin penuh</string>
+    <string name="band_room_sizes">Ukuran file ini %1$s dan gelang memiliki sisa %2$s.</string>
+    <string name="band_install_anyway">Tetap pasang</string>
+    <string name="band_installing">Memasang</string>
+    <string name="band_installing_named">Memasang %1$s</string>
+    <string name="band_install_done">Terpasang</string>
+    <string name="band_install_failed">Tidak dapat memasang</string>
+    <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">Disarankan</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">Petunjuk arah belokan demi belokan Google Maps di gelang Anda</string>
+    <string name="band_nav_app_settings">Petunjuk arah dari Google Maps · Setelan</string>
+    <string name="band_nav_app_update">Pembaruan tersedia: %1$s</string>
+    <string name="band_install">Pasang</string>
+    <string name="band_update">Perbarui</string>
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">Gelang sedang sibuk. Coba lagi sebentar lagi.</string>
+    <string name="band_job_disconnected">Gelang terputus sebelum selesai. Periksa daftar setelah tersambung kembali.</string>
+    <string name="band_install_low_battery">Baterai gelang terlalu lemah. Isi daya lalu coba lagi.</string>
+    <string name="band_install_not_supported">Gelang tidak mendukung ini.</string>
+    <string name="band_install_network">Gelang melaporkan kesalahan jaringan. Coba lagi.</string>
+    <string name="band_install_too_hot">Suhu gelang terlalu hangat untuk memasang sekarang. Biarkan dingin lalu coba lagi.</string>
+    <string name="band_install_too_cold">Suhu gelang terlalu dingin untuk memasang sekarang. Biarkan hangat lalu coba lagi.</string>
+    <string name="band_face_no_space">Ruang di gelang tidak cukup. Hapus beberapa tampilan jam lalu coba lagi.</string>
+    <string name="band_face_no_space_replace">Ruang di gelang tidak cukup, tetapi menghapus satu tampilan jam seharusnya cukup. Hapus satu tampilan jam lalu coba lagi.</string>
+    <string name="band_face_too_many">Gelang tidak dapat menyimpan lebih banyak tampilan jam. Hapus satu terlebih dahulu.</string>
+    <string name="band_face_downgrade">Gelang sudah memiliki versi lebih baru dari tampilan jam ini.</string>
+    <string name="band_face_other_screen">Tampilan jam ini dibuat untuk layar berbeda, sehingga tidak dipasang.</string>
+    <string name="band_face_failed">Gelang tidak dapat memasang tampilan jam.</string>
+    <string name="band_face_code">Gelang tidak dapat memasang tampilan jam (kode %1$d).</string>
+    <string name="band_app_no_space">Ruang di gelang tidak cukup. Hapus aplikasi atau beberapa tampilan jam lalu coba lagi.</string>
+    <string name="band_app_downgrade">Gelang sudah memiliki versi lebih baru dari aplikasi ini.</string>
+    <string name="band_app_failed">Gelang tidak dapat memasang aplikasi.</string>
+    <string name="band_app_code">Gelang menolak (kode %1$d). Mungkin sedang sibuk atau kehabisan ruang.</string>
+    <string name="band_app_signature_failed">Gelang menolak tanda tangan aplikasi. Jika aplikasi ini sudah ada di gelang dengan tanda tangan berbeda (dari sumber lain), hapus terlebih dahulu. Jika tidak, file mungkin rusak atau tidak ditandatangani.</string>
+    <string name="band_app_result_code">Gelang tidak dapat memasang aplikasi (kode %1$d).</string>
+
+    <!-- Notifications -->
+    <string name="band_notif_sub">koneksi gelang</string>
+    <string name="band_notif_connected_charging">Terhubung · baterai %1$d%% (mengisi daya)</string>
+    <string name="band_notif_in_reach">%1$s dalam jangkauan</string>
+    <string name="band_notif_hide">Sembunyikan ini</string>
+    <string name="band_find_phone_silent">Berdering meski ponsel dalam mode senyap</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">Gelang tidak menerima perubahan tersebut.</string>
+    <string name="band_clocks_full">Gelang tidak dapat menyimpan lebih banyak jam dunia.</string>
+    <string name="band_task_rejected">Gelang tidak menerima tugas tersebut.</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">Mengunduh</string>
+    <string name="band_step_switching_face">Mengganti tampilan jam</string>
+    <string name="band_step_deleting_face">Menghapus tampilan jam</string>
+    <string name="band_step_removing_app">Menghapus aplikasi</string>
+    <string name="band_step_reading_file">Membaca file</string>
+    <string name="band_step_removing_old">Menghapus versi lama</string>
+    <string name="band_step_waiting_confirm">Menunggu konfirmasi Anda</string>
+    <string name="band_step_asking_band">Meminta izin ke gelang</string>
+    <string name="band_step_starting_upload">Memulai unggahan</string>
+    <string name="band_step_sending">Mengirim</string>
+    <string name="band_step_installing">Memasang di gelang</string>
+    <string name="band_job_face_set">Tampilan jam diterapkan</string>
+    <string name="band_job_face_switch_failed">Gelang tidak mengganti tampilan jam</string>
+    <string name="band_job_face_cannot_delete">Tampilan jam ini tidak dapat dihapus</string>
+    <string name="band_job_face_delete_failed">Gelang tidak menghapus tampilan jam</string>
+    <string name="band_job_face_deleted">Tampilan jam dihapus</string>
+    <string name="band_job_app_builtin">Aplikasi ini bawaan gelang dan tidak dapat dihapus</string>
+    <string name="band_job_app_still_installed">Aplikasi masih ada di gelang</string>
+    <string name="band_job_app_removed">Aplikasi dihapus</string>
+    <string name="band_job_file_empty">File kosong</string>
+    <string name="band_job_file_too_big">File terlalu besar</string>
+    <string name="band_job_file_open_failed">Tidak dapat membuka file</string>
+    <string name="band_job_store_mismatch">Toko mengirim tampilan jam yang berbeda dari pilihan Anda, sehingga tidak dipasang</string>
+    <string name="band_job_disconnected_download">Gelang terputus saat mengunduh. Coba lagi.</string>
+    <string name="band_job_unknown_file">Ini bukan file tampilan jam atau aplikasi gelang</string>
+    <string name="band_job_download_damaged">File unduhan rusak. Coba lagi.</string>
+    <string name="band_job_download_http">Server membalas dengan error (HTTP %1$d)</string>
+    <string name="band_job_store_off">Toko komunitas dinonaktifkan</string>
+    <string name="band_job_download_network">Tidak dapat mengunduh file. Periksa koneksi internet Anda lalu coba lagi.</string>
+    <string name="band_job_face_unknown">Ini bukan file tampilan jam yang dikenali gelang</string>
+    <string name="band_job_face_no_id">File tampilan jam ini tidak memiliki ID tampilan (format baru), sehingga belum dapat dipasang</string>
+    <string name="band_job_no_answer">Gelang tidak merespons</string>
+    <string name="band_job_face_already_installed">Tampilan jam itu sudah ada di gelang; sekarang menjadi tampilan aktif</string>
+    <string name="band_job_face_not_kept">Gelang tidak menyimpan tampilan jam</string>
+    <string name="band_job_face_installed">Tampilan jam terpasang: %1$s</string>
+    <string name="band_job_face_updated">Tampilan jam diperbarui: %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s. Versi lama masih ada di gelang; hapus dari daftar.</string>
+    <string name="band_job_app_not_rpk">Ini bukan file aplikasi gelang (.rpk)</string>
+    <string name="band_job_app_not_kept">Gelang tidak menyimpan aplikasi</string>
+    <string name="band_job_app_wrong_version">Gelang masih menggunakan aplikasi versi %1$d, bukan %2$d</string>
+    <string name="band_job_app_installed">Aplikasi terpasang: %1$s</string>
+    <string name="band_job_not_connected">Tidak terhubung</string>
+    <string name="band_job_failed_detail">Gagal: %1$s</string>
+    <string name="band_job_upload_no_answer">Gelang tidak merespons unggahan</string>
+    <string name="band_job_upload_refused">Gelang menolak unggahan (kesalahan %1$d)</string>
+    <string name="band_job_upload_mismatch">Gelang merespons unggahan yang berbeda</string>
+    <string name="band_job_upload_resume">Gelang ingin melanjutkan unggahan sebelumnya; coba lagi sebentar lagi</string>
+    <string name="band_job_upload_cancelled">Gelang membatalkan unggahan</string>
+    <string name="band_job_upload_no_acks">Gelang berhenti merespons saat mengunggah</string>
+    <string name="band_job_unconfirmed">Gelang tidak mengonfirmasi pemasangan. Periksa daftar lagi sebentar lagi.</string>
+    <string name="band_job_unconfirmed_removal">Gelang tidak mengonfirmasi penghapusan. Periksa daftar lagi sebentar lagi.</string>
+</resources>

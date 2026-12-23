@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">जांचा गया</string>
+    <string name="device_tier_community">कम्युनिटी द्वारा जांचा गया</string>
+    <string name="device_tier_unknown">अजांचा</string>
+    <string name="device_note_community_title">कम्युनिटी द्वारा जांचा गया</string>
+    <string name="device_note_community_body">टीम ने इसकी जांच नहीं की है, इसलिए कुछ फ़ीचर काम न करें। GitHub पर इश्यू खोलकर सेटिंग्स → डायग्नोस्टिक्स और डेवलपर → लॉग शेयर करें से लॉग भेजने से मदद मिलेगी।</string>
+    <string name="device_note_unknown_title">इस डिवाइस पर जांचा नहीं गया</string>
+    <string name="device_note_unknown_body">आप फिर भी इसे सेट अप कर सकते हैं। कुछ फ़ीचर उपलब्ध न हों। GitHub पर इश्यू खोलकर सेटिंग्स → डायग्नोस्टिक्स और डेवलपर → लॉग शेयर करें से लॉग भेजने से मदद मिलेगी।</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">अभी सपोर्ट नहीं है</string>
+    <string name="device_unsupported">सपोर्ट नहीं है</string>
+    <string name="device_unsupported_ble_short">केवल Bluetooth LE पर कनेक्ट होता है</string>
+    <string name="device_unsupported_wear_os_short">Wear OS घड़ियां अलग सिस्टम इस्तेमाल करती हैं</string>
+    <string name="device_unsupported_local_pairing_short">Xiaomi खाते के बिना पेयर होता है</string>
+    <string name="setup_unsupported_device_title">यह डिवाइस इस्तेमाल नहीं किया जा सकता</string>
+    <string name="setup_unsupported_ble_title">केवल Bluetooth LE</string>
+    <string name="setup_unsupported_ble_body">यह डिवाइस केवल Bluetooth LE पर कनेक्ट होता है। OpenMemeBand क्लासिक ब्लूटूथ से कनेक्ट होता है, इसलिए अभी यह इस्तेमाल नहीं किया जा सकता।</string>
+    <string name="setup_unsupported_wear_os_title">Wear OS घड़ी</string>
+    <string name="setup_unsupported_wear_os_body">Wear OS घड़ियां अलग तरीके से पेयर और कनेक्ट होती हैं, इसलिए OpenMemeBand इनके साथ काम नहीं कर सकता।</string>
+    <string name="setup_unsupported_local_pairing_title">Xiaomi खाते के बिना पेयरिंग</string>
+    <string name="setup_unsupported_local_pairing_body">यह घड़ी बिना Xiaomi खाते के, सीधे कोड से आपके फ़ोन के साथ पेयर होती है। OpenMemeBand अभी इस तरह पेयर नहीं कर सकता, इसलिए फ़िलहाल इस घड़ी के साथ इसका इस्तेमाल नहीं हो सकता।</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">इस बैंड ने कनेक्शन प्रोटोकॉल वर्ज़न %1$d के साथ जवाब दिया। OpenMemeBand को वर्ज़न 2 या नया चाहिए, इसलिए अभी यह डिवाइस इस्तेमाल नहीं हो सकता।</string>
+    <string name="band_err_unsupported_no_version">इस बैंड ने यह नहीं बताया कि वह कौन-सा कनेक्शन प्रोटोकॉल इस्तेमाल करता है। OpenMemeBand को वर्ज़न 2 या नया चाहिए, इसलिए अभी यह डिवाइस इस्तेमाल नहीं हो सकता।</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">इस डिवाइस पर बैंड ऐप उपलब्ध नहीं हैं</string>
+    <string name="band_apps_unavailable_body">इस डिवाइस पर बैंड ऐप इंस्टॉल नहीं हो पाते, या बैंड ने बताया कि यह उन्हें सपोर्ट नहीं करता, इसलिए ऐप इन्हें यहां नहीं दिखाता।</string>
+</resources>

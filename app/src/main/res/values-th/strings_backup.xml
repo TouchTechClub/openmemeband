@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">สำรองข้อมูล</string>
+    <string name="backup_sub">รวมข้อมูลสุขภาพ ข้อมูลรอบเดือน QR โค้ด และการตั้งค่าไว้ในไฟล์เดียว ไฟล์ไม่ได้เข้ารหัส กรุณาเก็บไว้เป็นส่วนตัว</string>
+    <string name="backup_saving">กำลังบันทึก…</string>
+    <plurals name="backup_saved">
+        <item quantity="other">บันทึกข้อมูลสำรองแล้ว (%d ไฟล์)</item>
+    </plurals>
+    <string name="backup_failed">บันทึกข้อมูลสำรองไม่สำเร็จ</string>
+
+    <string name="restore_title">กู้คืนข้อมูล</string>
+    <string name="restore_sub">แทนที่ข้อมูลของแอปนี้ด้วยไฟล์สำรอง</string>
+    <string name="restore_reading">กำลังอ่านไฟล์สำรอง…</string>
+    <string name="restore_not_a_backup">ไฟล์นี้ไม่ใช่ไฟล์สำรองของ OpenMemeBand</string>
+    <string name="restore_too_new">ไฟล์สำรองนี้มาจากเวอร์ชันที่ใหม่กว่า อัปเดตแอปก่อนแล้วค่อยกู้คืน</string>
+    <string name="restore_confirm_title">กู้คืนไฟล์สำรองนี้ไหม?</string>
+    <string name="restore_confirm_from">สร้างเมื่อ %1$s ด้วยเวอร์ชัน %2$s</string>
+    <string name="restore_confirm_body">การกู้คืนจะแทนที่ข้อมูลสุขภาพ QR โค้ด ข้อมูลรอบเดือน และการตั้งค่าในแอปนี้ แล้วรีสตาร์ตแอป ข้อมูลสายรัดข้อมือไม่รวมอยู่ในไฟล์สำรอง คุณต้องตั้งค่าใหม่ด้วยคีย์ยืนยันตัวตนในภายหลัง</string>
+    <string name="restore_confirm_button">กู้คืนและรีสตาร์ต</string>
+</resources>

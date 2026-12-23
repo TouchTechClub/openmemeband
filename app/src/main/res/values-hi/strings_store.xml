@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">नए वॉच फ़ेस देखें</string>
+    <string name="store_row_sub">दूसरे बैंड यूज़र्स के बनाए मुफ़्त वॉच फ़ेस, एक टैप में इंस्टॉल करें</string>
+    <string name="store_row_off">चालू करने और ब्राउज़ करने के लिए टैप करें</string>
+    <string name="store_open_with_label">बैंड पर इंस्टॉल करें</string>
+
+    <string name="store_optin_eyebrow">वॉच फ़ेस खोजें</string>
+    <string name="store_optin_title">दूसरों के बनाए वॉच फ़ेस ब्राउज़ करें</string>
+    <string name="store_optin_body">इसे चालू करने पर ऐप के अंदर ही स्टोर वेबसाइट, store.omb.touchtech.club, खुलती है।</string>
+    <string name="store_optin_reason_previews">इंस्टॉल करने से पहले हर वॉच फ़ेस और उसके रंगों के स्टाइल देखें</string>
+    <string name="store_optin_reason_install">एक टैप में इंस्टॉल करें। बैंड पर भेजने से पहले हर फ़ाइल जांची जाती है</string>
+    <string name="store_optin_reason_update">इंस्टॉल किए गए वॉच फ़ेस के नए वर्ज़न देखें</string>
+    <string name="store_optin_privacy">स्टोर को आपके बैंड पर मौजूद वॉच फ़ेस और इस फ़ोन की एक रैंडम ID दिखती है, जिसका इस्तेमाल इंस्टॉल और लाइक गिनने के लिए होता है। कोई खाता, नाम या हेल्थ डेटा नहीं भेजा जाता। इसे कभी भी सेटिंग्स में बंद करें।</string>
+    <string name="store_optin_allow">चालू करें</string>
+    <string name="store_optin_later">अभी नहीं</string>
+
+    <string name="store_loading">स्टोर खुल रहा है…</string>
+    <string name="store_failed_title">स्टोर तक नहीं पहुंच सके</string>
+    <string name="store_failed_sub">अपना इंटरनेट कनेक्शन जांचें और फिर से कोशिश करें।</string>
+    <string name="store_retry">फिर कोशिश करें</string>
+    <string name="store_install_invalid">यह वॉच फ़ेस इंस्टॉल नहीं किया जा सकता</string>
+    <string name="store_not_connected">वॉच फ़ेस इंस्टॉल करने के लिए अपना बैंड कनेक्ट करें</string>
+    <string name="store_no_build">इस डिवाइस के लिए अभी स्टोर वॉच फ़ेस नहीं बने हैं</string>
+    <string name="store_wrong_build">यह वॉच फ़ेस आपके %1$s के लिए नहीं बना है</string>
+    <string name="store_old_version_kept">पुराना वर्ज़न अभी भी आपके बैंड पर है। ज़रूरत न हो तो उसे फ़ेस और ऐप से हटा दें।</string>
+    <string name="store_busy">बैंड किसी दूसरी फ़ाइल में व्यस्त है। काम पूरा होने पर फिर कोशिश करें।</string>
+
+    <string name="store_settings_section">वॉच फ़ेस</string>
+    <string name="store_settings_title">नए वॉच फ़ेस देखें</string>
+    <string name="store_settings_sub">OpenMemeBand स्टोर से वॉच फ़ेस ब्राउज़ और इंस्टॉल करें</string>
+</resources>

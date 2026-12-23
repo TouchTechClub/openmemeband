@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">सिंक हो रहा है…</string>
+    <string name="workouts_synced_now">अभी सिंक हुआ</string>
+    <string name="workouts_synced_min">%1$d मिनट पहले सिंक हुआ</string>
+    <string name="workouts_synced_hours">%1$d घंटे पहले सिंक हुआ</string>
+    <string name="workouts_synced_on">%1$s को सिंक हुआ</string>
+    <string name="workouts_filter_all">सभी प्रकार</string>
+    <string name="workouts_filter_title">वर्कआउट का प्रकार</string>
+    <string name="workouts_cat_outdoor">आउटडोर</string>
+    <string name="workouts_cat_indoor">इनडोर कार्डियो</string>
+    <string name="workouts_cat_strength">स्ट्रेंथ</string>
+    <string name="workouts_cat_ball">बॉल खेल</string>
+    <string name="workouts_cat_water">जल खेल</string>
+    <string name="workouts_cat_mind_body">नृत्य और मन-शरीर</string>
+    <string name="workouts_cat_winter">शीतकालीन</string>
+    <string name="workouts_cat_other">अन्य</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">लाइव</string>
+    <string name="workouts_live_on_band">बैंड पर %1$s</string>
+    <string name="workouts_live_workout">वर्कआउट</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">लोकेशन भेजी गईं</string>
+    <string name="workouts_live_waiting">GPS सिग्नल की प्रतीक्षा</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">समय</string>
+    <string name="workouts_unit_km">किमी</string>
+    <string name="workouts_unit_mi">मील</string>
+    <string name="workouts_unit_kcal">kcal</string>
+    <string name="workouts_unit_avg_bpm">औसत bpm</string>
+    <string name="workouts_value_km">%1$s किमी</string>
+    <string name="workouts_value_mi">%1$s मील</string>
+    <string name="workouts_value_kcal">%1$s kcal</string>
+    <string name="workouts_value_avg">औसत %1$d</string>
+    <string name="workouts_value_pace">%1$s /किमी</string>
+    <string name="workouts_value_pace_mi">%1$s /मील</string>
+    <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_m">%1$s मी</string>
+    <string name="workouts_value_ft">%1$s फ़ीट</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">आज</string>
+    <string name="workouts_yesterday">कल</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">अधिकतम %1$d</string>
+    <string name="workouts_route_phone">इस फ़ोन द्वारा रिकॉर्ड किया गया रूट</string>
+    <string name="workouts_route_band">बैंड द्वारा रिकॉर्ड किया गया रूट</string>
+    <string name="workouts_details">पूरा विवरण</string>
+    <string name="workouts_expand">यह वर्कआउट दिखाएं</string>
+    <string name="workouts_collapse">विवरण छिपाएं</string>
+    <string name="workouts_share_as">%1$s के रूप में शेयर करें</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">समय</string>
+    <string name="workouts_calories">कैलोरी</string>
+    <string name="workouts_avg_pace">औसत पेस</string>
+    <string name="workouts_avg_hr">औसत हार्ट रेट</string>
+    <string name="workouts_gps_phone">इस फ़ोन से GPS</string>
+    <string name="workouts_gps_band">बैंड से GPS</string>
+    <string name="workouts_hr_avg_max">औसत %1$d · अधिकतम %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">अधिकतम हार्ट रेट (%1$d bpm) के %% के अनुसार</string>
+    <string name="workouts_zones_by_band">जैसा बैंड ने गिना</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">हल्का</string>
+    <string name="workouts_zone_intensive">गहन</string>
+    <string name="workouts_zone_aerobic">एरोबिक</string>
+    <string name="workouts_zone_anaerobic">एनारोबिक</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">आसान</string>
+    <string name="workouts_zone_marathon">मैराथन</string>
+    <string name="workouts_zone_threshold">थ्रेशोल्ड</string>
+    <string name="workouts_zone_interval">इंटरवल</string>
+    <string name="workouts_zone_1">ज़ोन 1</string>
+    <string name="workouts_zone_2">ज़ोन 2</string>
+    <string name="workouts_zone_3">ज़ोन 3</string>
+    <string name="workouts_zone_4">ज़ोन 4</string>
+    <string name="workouts_zone_5">ज़ोन 5</string>
+    <string name="workouts_zone_warm_up">वार्म-अप</string>
+    <string name="workouts_zone_aerobic_basic">एरोबिक (बुनियादी)</string>
+    <string name="workouts_zone_aerobic_advanced">एरोबिक (उन्नत)</string>
+    <string name="workouts_zone_lactate">लैक्टेट थ्रेशोल्ड</string>
+    <string name="workouts_splits">स्प्लिट्स</string>
+    <string name="workouts_fastest_km">सबसे तेज़ किमी %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">सबसे तेज़ मील %1$d · %2$s</string>
+    <string name="workouts_stride">कदम की लंबाई</string>
+    <string name="workouts_saved_hc">Health Connect में सहेजा गया</string>
+    <string name="workouts_not_found">यह वर्कआउट अब फ़ोन पर सहेजा नहीं है।</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">केवल वर्कआउट चलने के दौरान</string>
+    <string name="workouts_notif_sub">वर्कआउट GPS</string>
+    <string name="workouts_notif_open">खोलें</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">एरोबिक प्रभाव</string>
+    <string name="workouts_anaerobic">एनारोबिक प्रभाव</string>
+    <string name="workouts_recovery">रिकवरी</string>
+    <string name="workouts_vitality">वाइटैलिटी</string>
+    <string name="workouts_value_hours">%1$d घंटे</string>
+    <plurals name="workouts_value_points">
+        <item quantity="one">+%1$d अंक</item>
+        <item quantity="other">+%1$d अंक</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/min</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">कोई प्रभाव नहीं</string>
+    <string name="workouts_te_minor">हल्का</string>
+    <string name="workouts_te_maintaining">बनाए रखना</string>
+    <string name="workouts_te_improving">सुधार</string>
+    <string name="workouts_te_highly_improving">बहुत ज़्यादा सुधार</string>
+    <string name="workouts_te_overreaching">अत्यधिक प्रयास</string>
+</resources>

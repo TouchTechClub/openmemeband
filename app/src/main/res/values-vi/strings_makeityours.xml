@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Tùy chỉnh theo ý bạn</string>
+    <string name="miy_optional">Tùy chọn</string>
+    <string name="miy_dismiss">Ẩn</string>
+    <string name="miy_sub">Bật những gì bạn muốn, ngay bây giờ hoặc sau trong Cài đặt.</string>
+    <string name="miy_hc_sub">Xuất số bước, giấc ngủ, nhịp tim và buổi tập</string>
+    <string name="miy_hc_done">Đang xuất · cho phép %1$d/%2$d loại</string>
+    <string name="miy_alerts_title">Thông báo cuộc gọi &amp; tin nhắn</string>
+    <string name="miy_alerts_sub">Phản chiếu thông báo và cuộc gọi đến trên vòng đeo</string>
+    <string name="miy_alerts_some">Đã cho phép %1$d/%2$d quyền</string>
+    <string name="miy_companion_done">Đang bật · tự kết nối lại khi ở gần</string>
+    <string name="miy_profile_title">Hồ sơ &amp; mục tiêu</string>
+    <string name="miy_profile_sub">Chiều cao, cân nặng và mục tiêu hằng ngày trên vòng đeo</string>
+    <string name="miy_done">Xong</string>
+</resources>

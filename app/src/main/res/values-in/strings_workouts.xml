@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Workouts tab, the workout detail screen and the workout GPS notification. -->
+<resources>
+    <!-- Header -->
+    <string name="workouts_syncing">Menyinkronkan…</string>
+    <string name="workouts_synced_now">Baru saja disinkronkan</string>
+    <string name="workouts_synced_min">Disinkronkan %1$d mnt lalu</string>
+    <string name="workouts_synced_hours">Disinkronkan %1$d jam lalu</string>
+    <string name="workouts_synced_on">Disinkronkan %1$s</string>
+    <string name="workouts_filter_all">Semua jenis</string>
+    <string name="workouts_filter_title">Jenis olahraga</string>
+    <string name="workouts_cat_outdoor">Luar ruang</string>
+    <string name="workouts_cat_indoor">Kardio dalam ruang</string>
+    <string name="workouts_cat_strength">Kekuatan</string>
+    <string name="workouts_cat_ball">Olahraga bola</string>
+    <string name="workouts_cat_water">Air</string>
+    <string name="workouts_cat_mind_body">Tari dan pikiran-tubuh</string>
+    <string name="workouts_cat_winter">Musim dingin</string>
+    <string name="workouts_cat_other">Lainnya</string>
+
+    <!-- Live workout card -->
+    <string name="workouts_live">LANGSUNG</string>
+    <string name="workouts_live_on_band">%1$s di gelang</string>
+    <string name="workouts_live_workout">Olahraga</string>
+    <string name="workouts_live_bpm">bpm</string>
+    <string name="workouts_live_locations">lokasi terkirim</string>
+    <string name="workouts_live_waiting">Menunggu sinyal GPS</string>
+
+    <!-- Units and values -->
+    <string name="workouts_unit_time">waktu</string>
+    <string name="workouts_unit_km">km</string>
+    <string name="workouts_unit_mi">mi</string>
+    <string name="workouts_unit_kcal">kkal</string>
+    <string name="workouts_unit_avg_bpm">rata-rata bpm</string>
+    <string name="workouts_value_km">%1$s km</string>
+    <string name="workouts_value_mi">%1$s mi</string>
+    <string name="workouts_value_kcal">%1$s kkal</string>
+    <string name="workouts_value_avg">rata-rata %1$d</string>
+    <string name="workouts_value_pace">%1$s /km</string>
+    <string name="workouts_value_pace_mi">%1$s /mi</string>
+    <string name="workouts_value_spm">%1$d lpm</string>
+    <string name="workouts_value_m">%1$s m</string>
+    <string name="workouts_value_ft">%1$s ft</string>
+    <string name="workouts_value_bpm">%1$d bpm</string>
+
+    <!-- When -->
+    <string name="workouts_today">Hari ini</string>
+    <string name="workouts_yesterday">Kemarin</string>
+    <string name="workouts_day_at">%1$s, %2$s</string>
+    <string name="workouts_detail_when">%1$s · %2$s–%3$s</string>
+
+    <!-- Expanded card -->
+    <string name="workouts_hr_max">maks %1$d</string>
+    <string name="workouts_route_phone">Rute direkam oleh ponsel ini</string>
+    <string name="workouts_route_band">Rute direkam oleh gelang</string>
+    <string name="workouts_details">Semua detail</string>
+    <string name="workouts_expand">Tampilkan olahraga ini</string>
+    <string name="workouts_collapse">Sembunyikan detail</string>
+    <string name="workouts_share_as">Bagikan sebagai %1$s</string>
+
+    <!-- Detail screen -->
+    <string name="workouts_time">Waktu</string>
+    <string name="workouts_calories">Kalori</string>
+    <string name="workouts_avg_pace">Laju rata-rata</string>
+    <string name="workouts_avg_hr">Detak jantung rata-rata</string>
+    <string name="workouts_gps_phone">GPS dari ponsel ini</string>
+    <string name="workouts_gps_band">GPS dari gelang</string>
+    <string name="workouts_hr_avg_max">rata-rata %1$d · maks %2$d</string>
+    <!-- Heart-rate zones, lowest first, named for each zone method. -->
+    <string name="workouts_zones_by_max">Berdasarkan %% detak jantung maks (%1$d bpm)</string>
+    <string name="workouts_zones_by_band">Sesuai hitungan gelang</string>
+    <string name="workouts_zone_range">%1$d–%2$d bpm</string>
+    <string name="workouts_zone_range_above">%1$d+ bpm</string>
+    <string name="workouts_zone_percent">%1$d%%</string>
+    <string name="workouts_zone_light">Ringan</string>
+    <string name="workouts_zone_intensive">Intensif</string>
+    <string name="workouts_zone_aerobic">Aerobik</string>
+    <string name="workouts_zone_anaerobic">Anaerobik</string>
+    <string name="workouts_zone_vo2max">VO₂ max</string>
+    <string name="workouts_zone_easy">Santai</string>
+    <string name="workouts_zone_marathon">Maraton</string>
+    <string name="workouts_zone_threshold">Ambang</string>
+    <string name="workouts_zone_interval">Interval</string>
+    <string name="workouts_zone_1">Zona 1</string>
+    <string name="workouts_zone_2">Zona 2</string>
+    <string name="workouts_zone_3">Zona 3</string>
+    <string name="workouts_zone_4">Zona 4</string>
+    <string name="workouts_zone_5">Zona 5</string>
+    <string name="workouts_zone_warm_up">Pemanasan</string>
+    <string name="workouts_zone_aerobic_basic">Aerobik (dasar)</string>
+    <string name="workouts_zone_aerobic_advanced">Aerobik (lanjut)</string>
+    <string name="workouts_zone_lactate">Ambang laktat</string>
+    <string name="workouts_splits">Split</string>
+    <string name="workouts_fastest_km">Km tercepat %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Mil tercepat %1$d · %2$s</string>
+    <string name="workouts_stride">Panjang langkah</string>
+    <string name="workouts_saved_hc">Tersimpan ke Health Connect</string>
+    <string name="workouts_not_found">Olahraga ini sudah tidak tersimpan di ponsel.</string>
+
+    <!-- Workout GPS notification -->
+    <string name="workouts_notif_text">Hanya saat olahraga berlangsung</string>
+    <string name="workouts_notif_sub">GPS olahraga</string>
+    <string name="workouts_notif_open">Buka</string>
+
+    <!-- Workout detail: training card (the band's own numbers) -->
+    <string name="workouts_aerobic">Efek aerobik</string>
+    <string name="workouts_anaerobic">Efek anaerobik</string>
+    <string name="workouts_recovery">Pemulihan</string>
+    <string name="workouts_vitality">Vitalitas</string>
+    <string name="workouts_value_hours">%1$d jam</string>
+    <plurals name="workouts_value_points">
+        <item quantity="other">+%1$d poin</item>
+    </plurals>
+    <string name="workouts_value_vo2">%1$d mL/kg/mnt</string>
+    <!-- Training effect levels 1–6 -->
+    <string name="workouts_te_none">Tidak ada efek</string>
+    <string name="workouts_te_minor">Ringan</string>
+    <string name="workouts_te_maintaining">Mempertahankan</string>
+    <string name="workouts_te_improving">Meningkat</string>
+    <string name="workouts_te_highly_improving">Sangat meningkat</string>
+    <string name="workouts_te_overreaching">Berlebihan</string>
+</resources>

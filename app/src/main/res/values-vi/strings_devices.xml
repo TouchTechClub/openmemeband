@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device tiers: how far the app is known to work on a device -->
+    <string name="device_tier_tested">Đã kiểm thử</string>
+    <string name="device_tier_community">Cộng đồng kiểm thử</string>
+    <string name="device_tier_unknown">Chưa kiểm thử</string>
+    <string name="device_note_community_title">Được cộng đồng kiểm thử</string>
+    <string name="device_note_community_body">Chưa được nhóm phát triển kiểm tra, nên có thể thiếu một số tính năng. Hãy tạo issue trên GitHub kèm nhật ký từ Cài đặt → Chẩn đoán &amp; nhà phát triển → Chia sẻ nhật ký để hỗ trợ.</string>
+    <string name="device_note_unknown_title">Chưa kiểm thử trên thiết bị này</string>
+    <string name="device_note_unknown_body">Bạn vẫn có thể thiết lập. Một số tính năng có thể bị thiếu. Hãy tạo issue trên GitHub kèm nhật ký từ Cài đặt → Chẩn đoán &amp; nhà phát triển → Chia sẻ nhật ký để hỗ trợ.</string>
+
+    <!-- Devices known not to work with the app, and why -->
+    <string name="device_unsupported_yet">Chưa được hỗ trợ</string>
+    <string name="device_unsupported">Không hỗ trợ</string>
+    <string name="device_unsupported_ble_short">Chỉ kết nối qua Bluetooth LE</string>
+    <string name="device_unsupported_wear_os_short">Đồng hồ Wear OS dùng hệ thống khác</string>
+    <string name="device_unsupported_local_pairing_short">Ghép nối không cần tài khoản Xiaomi</string>
+    <string name="setup_unsupported_device_title">Không thể dùng thiết bị này</string>
+    <string name="setup_unsupported_ble_title">Chỉ dùng Bluetooth LE</string>
+    <string name="setup_unsupported_ble_body">Thiết bị này chỉ kết nối qua Bluetooth LE. OpenMemeBand kết nối qua Bluetooth cổ điển nên hiện chưa thể sử dụng.</string>
+    <string name="setup_unsupported_wear_os_title">Đồng hồ Wear OS</string>
+    <string name="setup_unsupported_wear_os_body">Đồng hồ Wear OS ghép nối và kết nối theo cách khác nên không dùng được với OpenMemeBand.</string>
+    <string name="setup_unsupported_local_pairing_title">Ghép nối không cần tài khoản Xiaomi</string>
+    <string name="setup_unsupported_local_pairing_body">Đồng hồ này ghép nối trực tiếp với điện thoại bằng mã mà không cần tài khoản Xiaomi. OpenMemeBand chưa hỗ trợ cách ghép nối đó nên hiện chưa thể dùng.</string>
+
+    <!-- Unsupported connection protocol, with what the band answered -->
+    <string name="band_err_unsupported_version">Vòng đeo phản hồi bằng giao thức kết nối phiên bản %1$d. OpenMemeBand cần phiên bản 2 trở lên nên hiện chưa dùng được thiết bị này.</string>
+    <string name="band_err_unsupported_no_version">Vòng đeo không báo phiên bản giao thức kết nối. OpenMemeBand cần phiên bản 2 trở lên nên hiện chưa dùng được thiết bị này.</string>
+
+    <!-- Band apps on devices that don't take them -->
+    <string name="band_apps_unavailable_title">Ứng dụng vòng đeo không có sẵn trên thiết bị này</string>
+    <string name="band_apps_unavailable_body">Việc cài ứng dụng vòng đeo thường thất bại trên thiết bị này hoặc vòng đeo báo không hỗ trợ, nên ứng dụng không hiển thị mục này.</string>
+</resources>

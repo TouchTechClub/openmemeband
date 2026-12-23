@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Band tab -->
+    <string name="band_settings">การตั้งค่า</string>
+    <string name="band_your_band">สายรัดข้อมือของคุณ</string>
+    <string name="band_connected">เชื่อมต่อแล้ว</string>
+    <string name="band_not_connected_chip">ไม่ได้เชื่อมต่อ</string>
+    <string name="band_charging">กำลังชาร์จ</string>
+    <string name="band_firmware">เฟิร์มแวร์ %1$s</string>
+    <string name="band_why">ทำไม?</string>
+    <string name="band_worn_wrist">สวมที่ข้อมือ</string>
+    <string name="band_worn_clip">สวมแบบคลิปติดรองเท้า</string>
+    <string name="band_worn_necklace">สวมแบบสร้อยคอ</string>
+    <string name="band_worn_other">สวมใส่แบบอื่น</string>
+    <string name="band_ringing_title">สายรัดข้อมือของคุณกำลังค้นหาโทรศัพท์เครื่องนี้</string>
+    <string name="band_ringing_sub">โทรศัพท์กำลังส่งเสียงเรียก แม้เปิดโหมดเงียบอยู่</string>
+    <string name="band_find_stop">หยุดสั่น</string>
+    <string name="band_not_connected">ไม่ได้เชื่อมต่อ</string>
+    <string name="band_alarms">นาฬิกาปลุก</string>
+    <string name="band_off">ปิด</string>
+    <string name="band_no_alarms_on">ไม่ได้เปิดนาฬิกาปลุก</string>
+    <string name="band_reading">กำลังอ่าน…</string>
+    <string name="band_connect_to_read">เชื่อมต่อเพื่อดู</string>
+    <string name="band_erase_row">ล้างข้อมูลและยกเลิกการจับคู่สายรัดข้อมือ</string>
+    <string name="band_erase_row_sub">รีเซ็ตเป็นค่าโรงงาน คุณจะต้องใช้ Mi Fitness เพื่อจับคู่อีกครั้ง</string>
+    <string name="band_connect_to_erase">เชื่อมต่อเพื่อล้างข้อมูล</string>
+    <string name="band_erase_title">ล้างข้อมูลและยกเลิกการจับคู่สายรัดข้อมือไหม?</string>
+    <string name="band_erase_body">การดำเนินการนี้คือการรีเซ็ตเป็นค่าโรงงาน สายรัดข้อมือจะลบข้อมูลทั้งหมดบนเครื่อง ได้แก่ ข้อมูลที่ยังไม่ได้ซิงค์ หน้าปัด แอป นาฬิกาปลุก งาน และการตั้งค่า รวมทั้งยกเลิกการจับคู่ ทำให้คีย์ของแอปนี้ใช้ไม่ได้อีกและสายรัดข้อมือจะตัดการเชื่อมต่อ\n\nหากต้องการใช้งานอีกครั้ง ให้จับคู่ใน Mi Fitness แล้วนำเข้าคีย์ใหม่มายังแอปนี้ การกระทำนี้ไม่สามารถย้อนกลับได้</string>
+    <string name="band_erase_type">พิมพ์ %1$s เพื่อยืนยัน</string>
+    <string name="band_erase_word">ล้างข้อมูล</string>
+    <string name="band_erase_button">ล้างข้อมูลสายรัดข้อมือ</string>
+    <string name="band_erase_done">ส่งคำสั่งล้างข้อมูลแล้ว ให้ลบการจับคู่สายรัดข้อมือในการตั้งค่า Bluetooth ของ Android จากนั้นจับคู่ใหม่ใน Mi Fitness</string>
+    <string name="band_face_unnamed">หน้าปัด 0x%1$s</string>
+    <string name="band_section_daily">โทรศัพท์และประจำวัน</string>
+    <string name="band_section_customise">ปรับแต่งสายรัดข้อมือ</string>
+    <string name="band_row_alerts">การแจ้งเตือนและสายโทร</string>
+    <string name="band_row_faces">หน้าปัดและแอป</string>
+    <string name="band_row_display">จอแสดงผลและการล็อก</string>
+    <string name="band_row_weather">สภาพอากาศและเพลง</string>
+    <string name="band_quiet_range">เงียบ %1$s–%2$s</string>
+    <string name="band_none_set">ยังไม่ได้ตั้งค่า</string>
+    <string name="band_next_at">ถัดไป %1$s</string>
+    <string name="band_none_yet">ยังไม่มี</string>
+    <string name="band_display_sub">ยกข้อมือปลุกหน้าจอ, ล็อกหน้าจอ</string>
+    <string name="band_raise_on">เปิดยกข้อมือปลุกหน้าจอ</string>
+    <string name="band_raise_range">ยกข้อมือปลุกหน้าจอ %1$s–%2$s</string>
+    <string name="band_raise_off">ปิดยกข้อมือปลุกหน้าจอ</string>
+    <string name="band_weather_off">ปิดสภาพอากาศ</string>
+    <string name="band_weather_on">เปิดสภาพอากาศ</string>
+    <string name="band_music_on">เปิดควบคุมเพลง</string>
+    <string name="band_music_off">ปิดควบคุมเพลง</string>
+
+    <plurals name="band_alarms_on">
+        <item quantity="other">เปิด&#160;%d&#160;รายการ</item>
+    </plurals>
+    <plurals name="band_faces">
+        <item quantity="other">%d หน้าปัด</item>
+    </plurals>
+    <plurals name="band_apps">
+        <item quantity="other">%d แอป</item>
+    </plurals>
+    <plurals name="band_tasks_open">
+        <item quantity="other">ค้างอยู่ %d</item>
+    </plurals>
+    <plurals name="band_attempts">
+        <item quantity="other">ลองแล้ว %d ครั้ง</item>
+    </plurals>
+
+    <!-- Connection errors sheet -->
+    <string name="band_err_timeout">สายรัดข้อมือหยุดตอบสนอง</string>
+    <string name="band_err_unsupported">ยังไม่รองรับสายรัดข้อมือรุ่นนี้</string>
+    <string name="band_err_rejected">สายรัดข้อมือปฏิเสธ</string>
+    <string name="band_err_protocol">ได้รับข้อมูลที่ไม่คาดคิดกลับมา</string>
+    <string name="band_err_disconnected">การเชื่อมต่อขาดหาย</string>
+    <string name="band_err_bluetooth_off">ปิด Bluetooth อยู่</string>
+    <string name="band_err_no_permission">ไม่ได้อนุญาตอุปกรณ์ใกล้เคียง</string>
+    <string name="band_err_cant_reach_sub">สายรัดข้อมืออยู่นอกระยะ ปิดอยู่ หรือกำลังเชื่อมต่อกับแอปอื่น</string>
+    <string name="band_err_timeout_sub">สายรัดข้อมือเงียบไประหว่างทาง โดยปกติลองใหม่อีกครั้งจะหาย</string>
+    <string name="band_err_wrong_key_sub">คีย์ยืนยันตัวตนไม่ตรงกับสายรัดข้อมือเรือนนี้อีกต่อไป</string>
+    <string name="band_err_not_bound_sub">สายรัดข้อมือถูกรีเซ็ตหรือยกเลิกการจับคู่จาก Mi Fitness แล้ว</string>
+    <string name="band_err_unsupported_sub">สายรัดข้อมือใช้โปรโตคอลการเชื่อมต่อรุ่นเก่า จึงยังใช้งานอุปกรณ์นี้ไม่ได้</string>
+    <string name="band_err_rejected_sub">สายรัดข้อมือปฏิเสธการเข้าสู่ระบบ</string>
+    <string name="band_err_protocol_sub">สายรัดข้อมือส่งข้อมูลที่แอปไม่เข้าใจ</string>
+    <string name="band_err_disconnected_sub">สายรัดข้อมืออยู่นอกระยะ ระบบจะเชื่อมต่อใหม่ให้เอง</string>
+    <string name="band_err_bluetooth_off_sub">เปิด Bluetooth เพื่อติดต่อกับสายรัดข้อมือ</string>
+    <string name="band_err_no_permission_sub">แอปต้องใช้สิทธิ์อุปกรณ์ใกล้เคียงเพื่อสื่อสารกับสายรัดข้อมือ</string>
+    <string name="band_err_cant_reach_note">อาจมีแอปอื่นถือการเชื่อมต่อกับสายรัดข้อมืออยู่ ปิดแอปอื่น เช่น Mi Fitness แล้วลองอีกครั้ง</string>
+    <string name="band_err_other">สาเหตุอื่นที่อาจทำให้ไม่สำเร็จ</string>
+    <string name="band_err_all">สาเหตุที่อาจทำให้ไม่สำเร็จ</string>
+    <string name="band_last_tried">ลองล่าสุด %1$s</string>
+    <string name="band_how_to">วิธีแก้ไข</string>
+    <string name="band_allow">อนุญาต</string>
+    <string name="band_details">รายละเอียด</string>
+
+    <!-- Shared list pieces -->
+    <string name="band_capacity">%1$d จาก %2$d บนสายรัดข้อมือ</string>
+    <string name="band_full">พื้นที่บนสายรัดข้อมือเต็มแล้ว (สูงสุด %1$d)</string>
+    <string name="band_retry">ลองใหม่</string>
+    <string name="band_save_to_band">บันทึกลงสายรัดข้อมือ</string>
+    <string name="band_save_no_answer">บันทึกไม่สำเร็จ สายรัดข้อมือไม่ตอบสนอง</string>
+    <string name="band_delete_no_answer">ลบไม่สำเร็จ สายรัดข้อมือไม่ตอบสนอง</string>
+    <string name="band_restore_no_answer">นำกลับคืนไม่สำเร็จ สายรัดข้อมือไม่ตอบสนอง</string>
+    <string name="band_undo">เลิกทำ</string>
+    <string name="band_repeat">ทำซ้ำ</string>
+    <string name="band_clear">ล้าง</string>
+    <string name="band_state_connect">เชื่อมต่อเพื่อดูรายการนี้</string>
+    <string name="band_state_connect_sub">ข้อมูลนี้เก็บบนสายรัดข้อมือ แอปจะอ่านเมื่อเชื่อมต่อแล้ว</string>
+    <string name="band_state_loading">กำลังอ่านจากสายรัดข้อมือ…</string>
+    <string name="band_state_loading_sub">รอสักครู่</string>
+    <string name="band_state_no_answer">สายรัดข้อมือไม่ตอบสนอง</string>
+    <string name="band_state_no_answer_sub">อุปกรณ์อาจกำลังทำงานอยู่ ลองอีกครั้ง</string>
+    <string name="band_today">วันนี้</string>
+    <string name="band_tomorrow">พรุ่งนี้</string>
+    <string name="band_every_day">ทุกวัน</string>
+    <string name="band_mon_fri">จ.–ศ.</string>
+
+    <!-- Alarms -->
+    <string name="band_new_alarm">นาฬิกาปลุกใหม่</string>
+    <string name="band_alarm_saved">บันทึกนาฬิกาปลุกลงสายรัดข้อมือแล้ว</string>
+    <string name="band_alarm_deleted">ลบนาฬิกาปลุกแล้ว</string>
+    <string name="band_alarm_restored">นำนาฬิกาปลุกกลับมาแล้ว</string>
+    <string name="band_once">ครั้งเดียว</string>
+    <string name="band_once_on">ครั้งเดียว · %1$s</string>
+    <string name="band_custom">กำหนดเอง</string>
+    <string name="band_smart_sub">ปลุกคุณล่วงหน้าได้สูงสุด 30 นาทีในช่วงหลับตื้น</string>
+    <string name="band_alarm_other_note">นาฬิกาปลุกนี้ตั้งไว้จากแอปอื่น การบันทึกจะคงการทำซ้ำเดิมไว้ เว้นแต่คุณจะเลือกใหม่</string>
+    <string name="band_delete_alarm_q">ลบนาฬิกาปลุกเวลา %1$s ไหม?</string>
+
+    <!-- Tasks: the band's own list of reminders and to-dos -->
+    <string name="band_tasks_title">งาน</string>
+    <string name="band_tasks_none">ยังไม่มีงานบนสายรัดข้อมือ</string>
+    <string name="band_tasks_done">เสร็จแล้ว</string>
+    <string name="band_tasks_all_done">เสร็จครบแล้ว</string>
+    <string name="band_task_new">งานใหม่</string>
+    <string name="band_task_edit">แก้ไขงาน</string>
+    <string name="band_task_field">สิ่งที่ต้องทำ</string>
+    <string name="band_task_untitled">ไม่มีชื่อ</string>
+    <string name="band_task_remind">เตือนฉัน</string>
+    <string name="band_task_remind_sub">สายรัดข้อมือจะสั่นเตือนตามเวลานี้</string>
+    <string name="band_task_tick">เสร็จแล้ว</string>
+    <string name="band_task_state_done">ทำเครื่องหมายแล้ว</string>
+    <string name="band_task_state_open">ยังไม่ทำเครื่องหมาย</string>
+    <string name="band_task_checklist">%d รายการย่อย</string>
+    <string name="band_task_checklist_note">รายการย่อยจะยังคงอยู่บนสายรัดข้อมือตามเดิม</string>
+    <string name="band_next_up">ถัดไป</string>
+    <string name="band_task_saved">บันทึกงานลงสายรัดข้อมือแล้ว</string>
+    <string name="band_task_deleted">ลบงานแล้ว</string>
+    <string name="band_task_restored">นำงานกลับมาแล้ว</string>
+    <string name="band_task_other_note">การทำซ้ำของงานนี้ตั้งไว้จากแอปอื่น การบันทึกจะคงค่าเดิมไว้ เว้นแต่คุณจะเลือกใหม่</string>
+    <string name="band_delete_task_q">ลบ “%1$s” ไหม?</string>
+    <string name="band_starts">เริ่มต้น</string>
+    <string name="band_at">เวลา</string>
+    <string name="band_weekly">รายสัปดาห์</string>
+    <string name="band_monthly_on_day">รายเดือน วันที่ %1$d</string>
+    <string name="band_monthly_on_day_cap">รายเดือน วันที่ %1$d</string>
+    <string name="band_yearly">รายปี</string>
+    <string name="band_dupes_sub">ข้อความ เวลา และการทำซ้ำเหมือนกัน จะเก็บไว้หนึ่งรายการ</string>
+    <string name="band_dupes_remove">ลบออก</string>
+    <string name="band_dupes_removing">กำลังลบ…</string>
+    <string name="band_dupes_explain">งานจะถือว่าซ้ำกันเมื่อข้อความ เวลา การทำซ้ำ และสถานะเสร็จสิ้นตรงกัน สำหรับงานที่ทำซ้ำ วันเริ่มต้นไม่มีผล ระบบจะเก็บรายการที่เริ่มก่อนไว้ เพราะจะแจ้งเตือนครบทุกวันเหมือนรายการอื่นอยู่แล้ว</string>
+    <string name="band_dupes_group">ซ้ำ %1$d รายการ → 1</string>
+    <string name="band_dupes_more">และอีก %1$d รายการ</string>
+    <string name="band_dupes_partial">ลบรายการซ้ำแล้ว %1$d จาก %2$d รายการ ที่เหลือยังอยู่บนสายรัดข้อมือ</string>
+    <string name="band_dupes_failed">ลบรายการซ้ำไม่สำเร็จ สายรัดข้อมือไม่ตอบสนอง</string>
+    <plurals name="band_dupes_title">
+        <item quantity="other">งานที่ซ้ำกัน %d รายการ</item>
+    </plurals>
+    <plurals name="band_dupes_q">
+        <item quantity="other">ลบรายการซ้ำ %d รายการออกจากสายรัดข้อมือไหม?</item>
+    </plurals>
+    <plurals name="band_dupes_confirm">
+        <item quantity="other">ลบ %d รายการ</item>
+    </plurals>
+    <plurals name="band_dupes_removed">
+        <item quantity="other">ลบรายการซ้ำแล้ว %d รายการ</item>
+    </plurals>
+
+    <!-- World clocks -->
+    <string name="band_here">ที่นี่ · %1$s</string>
+    <string name="band_ahead">เร็วกว่า %1$s</string>
+    <string name="band_behind">ช้ากว่า %1$s</string>
+    <string name="band_same_time">เวลาเดียวกัน</string>
+    <string name="band_city_added">เพิ่มเมืองลงสายรัดข้อมือแล้ว</string>
+    <string name="band_city_removed">ลบ %1$s แล้ว</string>
+    <string name="band_city_restored">นำเมืองกลับมาแล้ว</string>
+    <string name="band_add_city_title">เพิ่มเมือง</string>
+    <string name="band_search_city">ค้นหาเมือง</string>
+    <string name="band_no_city">ไม่พบเมืองที่ตรงกัน</string>
+    <string name="band_add_named">เพิ่ม %1$s</string>
+
+    <!-- Faces and apps -->
+    <string name="band_on_band">%1$d รายการบนสายรัดข้อมือ</string>
+    <string name="band_current_face">หน้าปัดปัจจุบัน</string>
+    <string name="band_face_no_name">ไม่มีชื่อบนสายรัดข้อมือ</string>
+    <string name="band_built_in">ติดมากับเครื่อง</string>
+    <string name="band_in_use">กำลังใช้งาน</string>
+    <string name="band_styles_note">หน้าปัดบางแบบมีโทนสีให้เลือก เปลี่ยนได้บนสายรัดข้อมือโดยตรง</string>
+    <string name="band_preview_of">ตัวอย่างของ %1$s</string>
+    <string name="band_apps_title">แอปบนสายรัดข้อมือ</string>
+    <string name="band_install_face">หน้าปัด (.bin)</string>
+    <string name="band_install_app">แอป (.rpk)</string>
+    <string name="fa_more">ตัวเลือกเพิ่มเติม</string>
+    <string name="fa_install_link">ติดตั้งจากลิงก์</string>
+    <string name="fa_install_link_body">ไฟล์หน้าปัดนาฬิกาหรือแอปบนสายรัดข้อมือ (.rpk) บนเว็บ แอปจะดาวน์โหลดแล้วติดตั้งลงสายรัดข้อมือให้</string>
+    <string name="fa_install_link_field">ลิงก์</string>
+    <string name="fa_install_link_bad">ใช้ลิงก์ https://</string>
+    <string name="fa_install_link_go">ดาวน์โหลดและติดตั้ง</string>
+    <string name="fa_untrusted_title">ติดตั้งหน้าปัดนี้ไหม?</string>
+    <string name="fa_untrusted_body">ติดตั้งเฉพาะหน้าปัดจากผู้ที่คุณไว้วางใจเท่านั้น หน้าปัดที่มีปัญหาอาจทำให้สายรัดข้อมือรีสตาร์ตวนซ้ำจนกว่าจะรีเซ็ต</string>
+    <string name="fa_untrusted_app_title">ติดตั้งแอปนี้ไหม?</string>
+    <string name="fa_untrusted_app_body">แอปทำงานบนสายรัดข้อมือและสามารถอ่านหรือแก้ไขไฟล์ภายในได้ ติดตั้งเฉพาะแอปจากผู้ที่คุณไว้วางใจเท่านั้น</string>
+    <string name="fa_untrusted_install">ติดตั้ง</string>
+    <string name="fa_untrusted_script_title">หน้าปัดนี้มีสคริปต์ทำงานอยู่</string>
+    <string name="fa_untrusted_script_body">สคริปต์ช่วยให้หน้าปัดทำอะไรได้มากขึ้น เช่น เกมหรือแอนิเมชันสด ควรติดตั้งเฉพาะเมื่อคุณไว้วางใจผู้สร้างเท่านั้น</string>
+    <string name="fa_untrusted_maybe_script_title">หน้าปัดนี้อาจมีสคริปต์ทำงานอยู่</string>
+    <string name="fa_untrusted_maybe_script_body">แอปอ่านไฟล์หน้าปัดนี้ได้ไม่สมบูรณ์พอจะระบุได้ว่ามีสคริปต์หรือไม่ ควรติดตั้งเฉพาะเมื่อคุณไว้วางใจผู้สร้างเท่านั้น</string>
+    <string name="fa_all_faces">ทั้งหมด %1$d</string>
+    <string name="fa_all_faces_desc">ดูหน้าปัดทั้งหมด %1$d แบบ</string>
+    <string name="fa_shelf_discover">สำรวจ</string>
+    <string name="fa_shelf_discover_sub">หน้าปัดฟรี</string>
+    <string name="fa_shelf_discover_off">เปิดเพื่อเลือกดู</string>
+    <string name="fa_shelf_design">ออกแบบ</string>
+    <string name="fa_shelf_design_sub">ด้วย AI</string>
+    <string name="fa_face_on_band">บนสายรัดข้อมือของคุณ</string>
+    <string name="fa_use_face">ใช้หน้าปัดนี้</string>
+    <string name="fa_search_faces">ค้นหาหน้าปัด</string>
+    <string name="fa_filter_all">ทั้งหมด %1$d</string>
+    <string name="fa_filter_removable">ลบได้ %1$d</string>
+    <string name="fa_filter_built_in">ติดเครื่อง %1$d</string>
+    <string name="fa_no_match">ไม่พบหน้าปัดที่ตรงกัน</string>
+    <string name="fa_view_grid">แสดงแบบตาราง</string>
+    <string name="fa_view_list">แสดงแบบรายการ</string>
+    <string name="fa_app_settings">การตั้งค่า</string>
+    <string name="fa_app_codes">โค้ดของคุณ</string>
+    <string name="fa_app_update_to">อัปเดตเป็น %1$s</string>
+    <string name="fa_update_available">%1$s, มีอัปเดต</string>
+    <string name="fa_ai_title">ออกแบบหน้าปัดของคุณเอง</string>
+    <string name="fa_ai_sub">อธิบายสิ่งที่ต้องการ แล้วผู้ช่วย AI จะสร้างให้</string>
+    <string name="fa_ai_body">เอเจนต์ AI จะสร้างหน้าปัดจากไอเดียของคุณและแสดงภาพตัวอย่างให้ดูก่อน</string>
+    <string name="fa_ai_copy">คัดลอกพรอมต์</string>
+    <string name="fa_ai_copied">คัดลอกแล้ว</string>
+    <string name="fa_ai_agents">ส่งไปยังเอเจนต์</string>
+    <string name="fa_ai_coding">หรือวางลงในเอเจนต์เขียนโค้ดใดก็ได้</string>
+    <string name="fa_ai_more">เพิ่มเติม</string>
+    <string name="fa_ai_share_title">ส่งพรอมต์ไปยัง</string>
+    <string name="fa_ai_close">ปิด</string>
+    <string name="band_battery_note" formatted="false">ไฟล์ขนาดใหญ่ต้องให้สายรัดข้อมือมีแบตเตอรี่มากกว่าประมาณ 20%</string>
+    <string name="band_storage_free">ว่าง %1$s จาก %2$s บนสายรัดข้อมือ</string>
+    <string name="band_room_title">พื้นที่สายรัดข้อมืออาจเต็ม</string>
+    <string name="band_room_sizes">ไฟล์นี้มีขนาด %1$s และสายรัดข้อมือเหลือพื้นที่ว่าง %2$s</string>
+    <string name="band_install_anyway">ติดตั้งต่อไป</string>
+    <string name="band_installing">กำลังติดตั้ง</string>
+    <string name="band_installing_named">กำลังติดตั้ง %1$s</string>
+    <string name="band_install_done">ติดตั้งแล้ว</string>
+    <string name="band_install_failed">ติดตั้งไม่สำเร็จ</string>
+    <string name="band_step_percent">%1$s · %2$d%%</string>
+    <string name="band_suggested">แนะนำ</string>
+    <string name="band_nav_app_name">Navigate</string>
+    <string name="band_nav_app_desc">เส้นทาง Google Maps แบบเลี้ยวต่อเลี้ยวบนสายรัดข้อมือของคุณ</string>
+    <string name="band_nav_app_settings">เส้นทางจาก Google Maps · การตั้งค่า</string>
+    <string name="band_nav_app_update">มีอัปเดต: %1$s</string>
+    <string name="band_install">ติดตั้ง</string>
+    <string name="band_update">อัปเดต</string>
+    <!-- Why the band refused a face or app install -->
+    <string name="band_install_busy">สายรัดข้อมือกำลังไม่ว่าง ลองใหม่อีกครั้งในอีกสักครู่</string>
+    <string name="band_job_disconnected">สายรัดข้อมือตัดการเชื่อมต่อก่อนจะเสร็จ ตรวจสอบรายการเมื่อเชื่อมต่ออีกครั้ง</string>
+    <string name="band_install_low_battery">แบตเตอรี่สายรัดข้อมือต่ำเกินไป ชาร์จแล้วลองอีกครั้ง</string>
+    <string name="band_install_not_supported">สายรัดข้อมือไม่รองรับสิ่งนี้</string>
+    <string name="band_install_network">สายรัดข้อมือแจ้งข้อผิดพลาดเครือข่าย ลองอีกครั้ง</string>
+    <string name="band_install_too_hot">สายรัดข้อมือร้อนเกินไปที่จะติดตั้งตอนนี้ รอให้เย็นลงแล้วลองอีกครั้ง</string>
+    <string name="band_install_too_cold">สายรัดข้อมือเย็นเกินไปที่จะติดตั้งตอนนี้ รอให้อุ่นขึ้นแล้วลองอีกครั้ง</string>
+    <string name="band_face_no_space">พื้นที่บนสายรัดข้อมือไม่พอ ลบหน้าปัดออกบางส่วนแล้วลองอีกครั้ง</string>
+    <string name="band_face_no_space_replace">พื้นที่บนสายรัดข้อมือไม่พอ แต่การลบหน้าปัดออก 1 แบบน่าจะเพียงพอ ลบหน้าปัดแล้วลองอีกครั้ง</string>
+    <string name="band_face_too_many">สายรัดข้อมือเก็บหน้าปัดเพิ่มไม่ได้แล้ว ลบออก 1 แบบก่อน</string>
+    <string name="band_face_downgrade">สายรัดข้อมือมีหน้าปัดนี้เวอร์ชันที่ใหม่กว่าอยู่แล้ว</string>
+    <string name="band_face_other_screen">หน้าปัดนี้สร้างมาสำหรับหน้าจอขนาดอื่น จึงไม่ได้ติดตั้ง</string>
+    <string name="band_face_failed">สายรัดข้อมือไม่สามารถติดตั้งหน้าปัดได้</string>
+    <string name="band_face_code">สายรัดข้อมือไม่สามารถติดตั้งหน้าปัดได้ (รหัส %1$d)</string>
+    <string name="band_app_no_space">พื้นที่บนสายรัดข้อมือไม่พอ ลบแอปหรือหน้าปัดออกบางส่วนแล้วลองอีกครั้ง</string>
+    <string name="band_app_downgrade">สายรัดข้อมือมีแอปนี้เวอร์ชันที่ใหม่กว่าอยู่แล้ว</string>
+    <string name="band_app_failed">สายรัดข้อมือไม่สามารถติดตั้งแอปได้</string>
+    <string name="band_app_code">สายรัดข้อมือปฏิเสธ (รหัส %1$d) อุปกรณ์อาจไม่ว่างหรือพื้นที่เต็ม</string>
+    <string name="band_app_signature_failed">สายรัดข้อมือปฏิเสธลายเซ็นของแอป หากมีแอปนี้อยู่บนสายรัดข้อมือด้วยลายเซ็นอื่น (จากแหล่งอื่น) ให้ลบออกก่อน มิฉะนั้นไฟล์อาจเสียหายหรือไม่ได้ลงลายเซ็น</string>
+    <string name="band_app_result_code">สายรัดข้อมือไม่สามารถติดตั้งแอปได้ (รหัส %1$d)</string>
+
+    <!-- Notifications -->
+    <string name="band_notif_sub">การเชื่อมต่อสายรัดข้อมือ</string>
+    <string name="band_notif_connected_charging">เชื่อมต่อแล้ว · แบตเตอรี่ %1$d%% (กำลังชาร์จ)</string>
+    <string name="band_notif_in_reach">%1$s อยู่ในระยะ</string>
+    <string name="band_notif_hide">ซ่อนการแจ้งเตือนนี้</string>
+    <string name="band_find_phone_silent">ส่งเสียงเรียกแม้โทรศัพท์เปิดโหมดเงียบ</string>
+
+    <!-- Schedule & world clock feedback -->
+    <string name="band_schedule_rejected">สายรัดข้อมือไม่รับการเปลี่ยนแปลงนั้น</string>
+    <string name="band_clocks_full">สายรัดข้อมือไม่สามารถเก็บนาฬิกาโลกเพิ่มได้</string>
+    <string name="band_task_rejected">สายรัดข้อมือไม่รับงานนั้น</string>
+
+    <!-- Face & app transfer progress and errors -->
+    <string name="band_step_downloading">กำลังดาวน์โหลด</string>
+    <string name="band_step_switching_face">กำลังเปลี่ยนหน้าปัด</string>
+    <string name="band_step_deleting_face">กำลังลบหน้าปัด</string>
+    <string name="band_step_removing_app">กำลังลบแอป</string>
+    <string name="band_step_reading_file">กำลังอ่านไฟล์</string>
+    <string name="band_step_removing_old">กำลังลบเวอร์ชันเก่า</string>
+    <string name="band_step_waiting_confirm">กำลังรอการยืนยันจากคุณ</string>
+    <string name="band_step_asking_band">กำลังถามสายรัดข้อมือ</string>
+    <string name="band_step_starting_upload">กำลังเริ่มอัปโหลด</string>
+    <string name="band_step_sending">กำลังส่ง</string>
+    <string name="band_step_installing">กำลังติดตั้งบนสายรัดข้อมือ</string>
+    <string name="band_job_face_set">ตั้งหน้าปัดแล้ว</string>
+    <string name="band_job_face_switch_failed">สายรัดข้อมือไม่ได้เปลี่ยนหน้าปัด</string>
+    <string name="band_job_face_cannot_delete">หน้าปัดนี้ไม่สามารถลบได้</string>
+    <string name="band_job_face_delete_failed">สายรัดข้อมือไม่ได้ลบหน้าปัด</string>
+    <string name="band_job_face_deleted">ลบหน้าปัดแล้ว</string>
+    <string name="band_job_app_builtin">แอปนี้ติดมากับสายรัดข้อมือและไม่สามารถลบได้</string>
+    <string name="band_job_app_still_installed">แอปยังคงอยู่บนสายรัดข้อมือ</string>
+    <string name="band_job_app_removed">ลบแอปแล้ว</string>
+    <string name="band_job_file_empty">ไฟล์ว่างเปล่า</string>
+    <string name="band_job_file_too_big">ไฟล์มีขนาดใหญ่เกินไป</string>
+    <string name="band_job_file_open_failed">เปิดไฟล์ไม่ได้</string>
+    <string name="band_job_store_mismatch">ร้านค้าส่งหน้าปัดคนละแบบกับที่คุณเลือก จึงไม่ได้ติดตั้ง</string>
+    <string name="band_job_disconnected_download">สายรัดข้อมือตัดการเชื่อมต่อระหว่างดาวน์โหลด ลองอีกครั้ง</string>
+    <string name="band_job_unknown_file">นี่ไม่ใช่ไฟล์หน้าปัดนาฬิกาหรือแอปสายรัดข้อมือ</string>
+    <string name="band_job_download_damaged">ไฟล์ที่ดาวน์โหลดเสียหาย ลองอีกครั้ง</string>
+    <string name="band_job_download_http">เซิร์ฟเวอร์ตอบกลับด้วยข้อผิดพลาด (HTTP %1$d)</string>
+    <string name="band_job_store_off">ร้านค้าชุมชนปิดอยู่</string>
+    <string name="band_job_download_network">ดาวน์โหลดไฟล์ไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง</string>
+    <string name="band_job_face_unknown">นี่ไม่ใช่ไฟล์หน้าปัดนาฬิกาที่สายรัดข้อมือรู้จัก</string>
+    <string name="band_job_face_no_id">ไฟล์หน้าปัดนี้ไม่มีรหัสหน้าปัด (รูปแบบใหม่กว่า) จึงยังติดตั้งไม่ได้</string>
+    <string name="band_job_no_answer">สายรัดข้อมือไม่ตอบสนอง</string>
+    <string name="band_job_face_already_installed">หน้าปัดนั้นมีอยู่บนสายรัดข้อมือแล้ว และตั้งเป็นหน้าปัดปัจจุบันเรียบร้อย</string>
+    <string name="band_job_face_not_kept">สายรัดข้อมือไม่ได้เก็บหน้าปัดไว้</string>
+    <string name="band_job_face_installed">ติดตั้งหน้าปัดแล้ว: %1$s</string>
+    <string name="band_job_face_updated">อัปเดตหน้าปัดแล้ว: %1$s</string>
+    <string name="band_job_face_updated_old_kept">%1$s เวอร์ชันเก่ายังอยู่บนสายรัดข้อมือ ลบออกจากรายการได้</string>
+    <string name="band_job_app_not_rpk">นี่ไม่ใช่ไฟล์แอปสายรัดข้อมือ (.rpk)</string>
+    <string name="band_job_app_not_kept">สายรัดข้อมือไม่ได้เก็บแอปไว้</string>
+    <string name="band_job_app_wrong_version">สายรัดข้อมือยังมีแอปเวอร์ชัน %1$d ไม่ใช่ %2$d</string>
+    <string name="band_job_app_installed">ติดตั้งแอปแล้ว: %1$s</string>
+    <string name="band_job_not_connected">ไม่ได้เชื่อมต่อ</string>
+    <string name="band_job_failed_detail">ไม่สำเร็จ: %1$s</string>
+    <string name="band_job_upload_no_answer">สายรัดข้อมือไม่ตอบสนองการอัปโหลด</string>
+    <string name="band_job_upload_refused">สายรัดข้อมือปฏิเสธการอัปโหลด (ข้อผิดพลาด %1$d)</string>
+    <string name="band_job_upload_mismatch">สายรัดข้อมือตอบกลับการอัปโหลดคนละรายการ</string>
+    <string name="band_job_upload_resume">สายรัดข้อมือต้องการทำต่อจากการอัปโหลดก่อนหน้า ลองใหม่ในอีกสักครู่</string>
+    <string name="band_job_upload_cancelled">สายรัดข้อมือยกเลิกการอัปโหลด</string>
+    <string name="band_job_upload_no_acks">สายรัดข้อมือหยุดตอบสนองระหว่างอัปโหลด</string>
+    <string name="band_job_unconfirmed">สายรัดข้อมือไม่ได้ยืนยันการติดตั้ง ตรวจสอบรายการอีกครั้งในอีกสักครู่</string>
+    <string name="band_job_unconfirmed_removal">สายรัดข้อมือไม่ได้ยืนยันการลบ ตรวจสอบรายการอีกครั้งในอีกสักครู่</string>
+</resources>

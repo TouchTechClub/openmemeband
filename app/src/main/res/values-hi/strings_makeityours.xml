@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">अपने हिसाब से सेट करें</string>
+    <string name="miy_optional">वैकल्पिक</string>
+    <string name="miy_dismiss">हटाएं</string>
+    <string name="miy_sub">जो चाहें अभी चालू करें, या बाद में सेटिंग्स में।</string>
+    <string name="miy_hc_sub">कदम, नींद, हार्ट रेट और वर्कआउट एक्सपोर्ट करें</string>
+    <string name="miy_hc_done">एक्सपोर्ट चालू · %2$d में से %1$d प्रकार की अनुमति</string>
+    <string name="miy_alerts_title">कॉल और मैसेज अलर्ट</string>
+    <string name="miy_alerts_sub">नोटिफ़िकेशन और इनकमिंग कॉल अपने बैंड पर देखें</string>
+    <string name="miy_alerts_some">%2$d में से %1$d अनुमतियां दी गईं</string>
+    <string name="miy_companion_done">सक्रिय · पास आने पर फिर से कनेक्ट होता है</string>
+    <string name="miy_profile_title">प्रोफ़ाइल और लक्ष्य</string>
+    <string name="miy_profile_sub">कद, वज़न और बैंड के रोज़ाना लक्ष्य</string>
+    <string name="miy_done">हो गया</string>
+</resources>

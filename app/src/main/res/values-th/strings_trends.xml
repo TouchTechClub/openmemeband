@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">ช่วงเวลาก่อนหน้า</string>
+    <string name="trends_next_period">ช่วงเวลาถัดไป</string>
+    <string name="trends_last_7_days">7 วันที่ผ่านมา</string>
+    <string name="trends_last_30_days">30 วันที่ผ่านมา</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="other">%1$d สัปดาห์ก่อน</item>
+    </plurals>
+    <string name="trends_days_back">%1$d วันก่อน</string>
+    <string name="trends_synced_lower">ซิงค์ %1$s</string>
+    <string name="trends_synced">ซิงค์ %1$s</string>
+    <string name="trends_syncing_lower">กำลังซิงค์…</string>
+    <string name="trends_syncing">กำลังซิงค์…</string>
+    <string name="trends_never_synced_lower">ยังไม่เคยซิงค์</string>
+    <string name="trends_never_synced">ยังไม่เคยซิงค์</string>
+    <string name="trends_empty_title">ยังไม่มีข้อมูลที่ซิงค์ในช่วงวันที่เลือก</string>
+    <string name="trends_empty_body">จำนวนก้าว การนอน อัตราการเต้นหัวใจ ความเครียด และ SpO₂ จะถูกดึงจากสายรัดข้อมือเมื่อซิงค์ สวมใส่แล้วเชื่อมต่อ ข้อมูลแต่ละวันจะมาแสดงที่นี่</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">แคลอรี</string>
+    <string name="trends_goal_sleep">การนอน</string>
+    <string name="trends_goal_workout">ออกกำลังกาย</string>
+    <string name="trends_goal_steps">จำนวนก้าว</string>
+    <string name="trends_goal_standing">การยืน</string>
+    <string name="trends_goal_distance">ระยะทาง</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">แคลอรี</string>
+    <string name="trends_goal_in_sleep">การนอน</string>
+    <string name="trends_goal_in_workout">การออกกำลังกาย</string>
+    <string name="trends_goal_in_steps">จำนวนก้าว</string>
+    <string name="trends_goal_in_standing">การยืน</string>
+    <string name="trends_goal_in_distance">ระยะทาง</string>
+    <string name="trends_join_two">%1$s และ %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s และ %3$s</string>
+    <string name="trends_on_track">%1$s เป็นไปตามเป้า</string>
+    <string name="trends_all_on_track">ทุกเป้าหมายเป็นไปตามแผน</string>
+    <string name="trends_short_nights">%1$s ต่ำกว่าเป้าหมายในคืนส่วนใหญ่</string>
+    <string name="trends_short_days">%1$s ต่ำกว่าเป้าหมายในวันส่วนใหญ่</string>
+    <string name="trends_mixed_week">สัปดาห์นี้เป้าหมายมีทั้งถึงและไม่ถึงเป้า</string>
+    <string name="trends_mixed_month">เดือนนี้เป้าหมายมีทั้งถึงและไม่ถึงเป้า</string>
+    <string name="trends_no_goal_data">เป้าหมายของคุณจะแสดงขึ้นเมื่อสายรัดข้อมือซิงค์</string>
+    <string name="trends_goal_row_desc">%1$s: ถึงเป้าหมาย %2$d จาก %3$d วัน</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: ยังไม่มีการวัด</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">การนอน · เฉลี่ยต่อคืน</string>
+    <string name="trends_deep_chip">หลับลึก %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="other">%1$d คืน</item>
+    </plurals>
+    <string name="trends_score_chip">คะแนนเฉลี่ย %1$d</string>
+    <string name="trends_goal_hours">%1$d ชม.</string>
+    <string name="trends_steps">จำนวนก้าว</string>
+    <string name="trends_steps_meta">รวม %1$s · %2$s</string>
+    <string name="trends_steps_total">รวม %1$s</string>
+    <string name="trends_km">%1$s กม.</string>
+    <string name="trends_mi">%1$s ไมล์</string>
+    <string name="trends_goal_met_days">ถึงเป้า %1$d/%2$d วัน</string>
+    <string name="trends_resting_hr">หัวใจขณะพัก</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">ต่ำสุด %1$d เมื่อ %2$s</string>
+    <string name="trends_below_last_week">ต่ำกว่าสัปดาห์ก่อน %1$d</string>
+    <string name="trends_above_last_week">สูงกว่าสัปดาห์ก่อน %1$d</string>
+    <string name="trends_same_last_week">เท่ากับสัปดาห์ก่อน</string>
+    <string name="trends_below_last_month">ต่ำกว่า 30 วันก่อนหน้า %1$d</string>
+    <string name="trends_above_last_month">สูงกว่า 30 วันก่อนหน้า %1$d</string>
+    <string name="trends_same_last_month">เท่ากับ 30 วันก่อนหน้า</string>
+    <string name="trends_stress">ความเครียด</string>
+    <string name="trends_highest_on">สูงสุดเมื่อ %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">คงที่ตลอดสัปดาห์</string>
+    <string name="trends_steady_month">คงที่ตลอดเดือน</string>
+    <string name="trends_spo2_range">ระหว่าง %1$d%% ถึง %2$d%%</string>
+    <string name="trends_no_data">ยังไม่มีข้อมูล</string>
+
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">การฝึกซ้อม</string>
+    <string name="trends_today">วันนี้</string>
+    <string name="trends_today_lower">วันนี้</string>
+    <string name="trends_load_title">ภาระการฝึก · 7 วัน</string>
+    <string name="trends_load_info_title">ภาระการฝึก</string>
+    <string name="trends_load_low">ต่ำ</string>
+    <string name="trends_load_optimal">เหมาะสม</string>
+    <string name="trends_load_high">สูง</string>
+    <string name="trends_load_very_high">สูงมาก</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s: ภาระ %2$d</string>
+    <string name="trends_vitality_title">ความมีชีวิตชีวา · คะแนน 7 วัน</string>
+    <string name="trends_vitality_info_title">ความมีชีวิตชีวา</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="other">%1$s: +%2$d คะแนน</item>
+    </plurals>
+    <string name="trends_vitality_split">เบา %1$d · ปานกลาง %2$d · หนัก %3$d</string>
+    <string name="trends_recovery">การฟื้นตัว</string>
+    <string name="trends_hours">%1$d ชม.</string>
+    <string name="trends_as_of">ข้อมูล ณ %1$s</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">ข้อมูล ณ %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/min</string>
+    <string name="trends_vo2_poor">ต่ำ</string>
+    <string name="trends_vo2_fair">พอใช้</string>
+    <string name="trends_vo2_good">ดี</string>
+    <string name="trends_vo2_excellent">ดีมาก</string>
+    <string name="trends_vo2_superior">ยอดเยี่ยม</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">%1$sสำหรับช่วงอายุของคุณ</string>
+    <string name="trends_vo2_measured">วัดเมื่อ %1$s</string>
+    <string name="trends_form_title">ฟอร์ม</string>
+    <string name="trends_form_fitness">ความฟิต %1$d</string>
+    <string name="trends_form_fatigue">ความล้า %1$d</string>
+    <string name="trends_form_very_fresh">พักผ่อนเต็มที่</string>
+    <string name="trends_form_fresh">สดชื่น</string>
+    <string name="trends_form_neutral">คงที่</string>
+    <string name="trends_form_building">ภาระเพิ่มขึ้น</string>
+    <string name="trends_form_overreaching">ช่วงฝึกหนัก</string>
+    <string name="trends_form_very_fresh_about">ภาระการฝึกล่าสุดต่ำกว่าค่าเฉลี่ย 6 สัปดาห์ของคุณมาก</string>
+    <string name="trends_form_fresh_about">ภาระการฝึกล่าสุดเบากว่าค่าเฉลี่ย 6 สัปดาห์ของคุณ</string>
+    <string name="trends_form_neutral_about">ภาระการฝึกล่าสุดใกล้เคียงค่าเฉลี่ย 6 สัปดาห์ของคุณ</string>
+    <string name="trends_form_building_about">ภาระการฝึกล่าสุดสูงกว่าค่าเฉลี่ย 6 สัปดาห์ของคุณ</string>
+    <string name="trends_form_overreaching_about">ภาระการฝึกล่าสุดสูงกว่าค่าเฉลี่ย 6 สัปดาห์ของคุณมาก ซึ่งเป็นเรื่องปกติในช่วงสัปดาห์ที่ฝึกหนัก ควรพักให้สมดุลหากรู้สึกเหนื่อย</string>
+    <plurals name="trends_form_pending">
+        <item quantity="other">มีข้อมูล %1$d วัน · คงที่หลัง %2$d วัน</item>
+    </plurals>
+    <string name="trends_form_note">ส่วนต่างระหว่างค่าเฉลี่ยภาระการฝึก 6 สัปดาห์และ 1 สัปดาห์ของคุณ</string>
+    <string name="trends_readiness_week">เฉลี่ย 7 วัน %1$d</string>
+    <string name="trends_readiness_note">สรุปค่า HRV การนอน หัวใจขณะพัก และภาระการฝึกล่าสุดเทียบกับค่าพื้นฐานของคุณ</string>
+    <string name="trends_hrv_title">HRV ขณะหลับ</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">ปกติ</string>
+    <string name="trends_hrv_below">ต่ำกว่าปกติ</string>
+    <string name="trends_hrv_above">สูงกว่าปกติ</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">คืน%1$s</string>
+    <string name="trends_hrv_week">เฉลี่ย 7 วัน %1$d ms</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">ช่วงปกติของคุณ %1$d–%2$d ms</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="other">เก็บแล้ว %1$d คืน · ช่วงปกติของคุณจะแสดงหลังครบ %2$d คืน</item>
+    </plurals>
+    <string name="trends_hrv_note">แนวโน้มส่วนบุคคลจากชีพจรที่ข้อมือขณะหลับ</string>
+
+    <!-- Metric info dialogs -->
+    <string name="info_about">เกี่ยวกับ%1$s</string>
+    <string name="info_heading_what">คืออะไร</string>
+    <string name="info_heading_how">วิธีดูค่านี้</string>
+    <string name="info_hrv_what">HRV ขณะหลับ (RMSSD หน่วยเป็นมิลลิวินาที) วัดความแปรปรวนเล็กน้อยตามธรรมชาติของระยะเวลาระหว่างจังหวะการเต้นของหัวใจขณะคุณหลับ โดยประมาณจากเซนเซอร์ชีพจรที่ข้อมือของสายรัดข้อมือ</string>
+    <string name="info_hrv_how">ไม่มีตัวเลข “ที่ดี” แบบตายตัวสำหรับทุกคน ค่า HRV ปกติแตกต่างกันมากในแต่ละบุคคล (ประมาณ 20 ถึง 100+ ms) และเปลี่ยนไปตามอายุ ให้เทียบกับช่วงปกติของตัวคุณเองเท่านั้น และดูแนวโน้มหลายวันมากกว่าคืนเดียว คืนที่ค่าลดลงพบได้บ่อยหลังมื้อดึก นอนไม่ดี เดินทาง ดื่มแอลกอฮอล์ หรือออกกำลังหนัก และมักจะฟื้นตัวได้เอง</string>
+    <string name="info_form_what">ฟอร์มเปรียบเทียบค่าเฉลี่ยเคลื่อนที่ของภาระการฝึกสองช่วง คือ ความฟิต (ประมาณ 6 สัปดาห์ล่าสุด) ลบด้วย ความล้า (ประมาณสัปดาห์ล่าสุด)</string>
+    <string name="info_form_how">ค่าติดลบไม่ได้แปลว่าไม่ดี แค่หมายความว่าสัปดาห์นี้คุณฝึกหนักกว่าค่าเฉลี่ย 6 สัปดาห์ ซึ่งเป็นเรื่องปกติเมื่อเพิ่มปริมาณการฝึก ค่าบวกหมายถึงช่วงที่ฝึกเบาลงหรือได้พัก ใช้ประกอบกับความรู้สึกจริงของร่างกาย ไม่ใช่คะแนนตัดสิน</string>
+    <string name="info_readiness_what">คะแนนเช็กความพร้อม 0–100 ที่รวมค่า HRV ขณะหลับ คะแนนการนอน อัตราการเต้นหัวใจขณะพัก และภาระการฝึกล่าสุด โดยเทียบแต่ละค่ากับค่าพื้นฐานล่าสุดของคุณเอง</string>
+    <string name="info_readiness_how">ใช้ดูเป็นภาพรวมคร่าวๆ มากกว่ากฎตายตัว เซนเซอร์ที่ข้อมืออาจมีสัญญาณรบกวน และเช้าวันที่คะแนนต่ำเพียงวันเดียวไม่ได้หมายความว่าต้องงดออกกำลังกาย ให้เชื่อความรู้สึกของร่างกายมากกว่าตัวเลขที่คำนวณได้เสมอ</string>
+    <string name="info_load_what">ผลรวมภาระการออกกำลังกายแบบเคลื่อนที่ 7 วันของสายรัดข้อมือ ประมาณจากอัตราการเต้นหัวใจและระยะเวลาของการออกกำลังกายที่บันทึกไว้</string>
+    <string name="info_load_how">สายรัดข้อมือจัดระดับผลรวมนี้เทียบกับสัปดาห์ก่อนๆ ของคุณ ค่าที่สูงกว่าไม่ได้ดีกว่าเสมอไป ภาระที่สม่ำเสมอพร้อมวันพักฟื้นมักยั่งยืนกว่าการเร่งให้พุ่งสูง</string>
+    <string name="info_vitality_what">คะแนนกิจกรรมแบบเคลื่อนที่ 7 วันของสายรัดข้อมือ ที่ได้จากการเคลื่อนไหวระดับเบา ปานกลาง และหนัก โดยมีเป้าหมายรายสัปดาห์ที่ 100 คะแนน</string>
+    <string name="info_vitality_how">คะแนนมาจากการเคลื่อนไหวประจำวันและการออกกำลังกาย ดังนั้นการเดินปกติหรือทำงานบ้านก็นับรวมด้วย ใช้เป็นแนวทางจังหวะกิจกรรมรายสัปดาห์แบบสบายๆ ไม่จำเป็นต้องทำให้เต็มทุกวัน</string>
+    <string name="info_recovery_what">การประมาณการของสายรัดข้อมือว่าต้องใช้เวลากี่ชั่วโมงกว่าที่ร่างกายจะกลับสู่ระดับพื้นฐานหลังการออกกำลังกายล่าสุด</string>
+    <string name="info_recovery_how">เป็นเพียงค่าประมาณคร่าวๆ จากอัตราการเต้นหัวใจขณะออกกำลังกาย คุณไม่จำเป็นต้องอยู่นิ่งจนกว่าจะเหลือศูนย์ การขยับตัวเบาๆ ยืดเหยียด หรือออกกำลังกายเบาๆ มักทำได้ตามปกติ</string>
+    <string name="info_vo2_what">การประมาณความฟิตแบบแอโรบิก (ปริมาณออกซิเจนสูงสุดที่ร่างกายนำไปใช้ได้) ของสายรัดข้อมือ อัปเดตจากการวิ่งกลางแจ้งและการเดินเร็วที่มีข้อมูลหัวใจและเพซ</string>
+    <string name="info_vo2_how">ค่าที่ประมาณจากข้อมืออาจเปลี่ยนได้จากอากาศร้อน เนิน ความล้า หรือสัญญาณ GPS ควรดูการเปลี่ยนแปลงระยะยาวเป็นเดือนมากกว่าเทียบรายสัปดาห์ และช่วงคะแนนตามอายุเป็นเพียงค่าเฉลี่ยกว้างๆ เท่านั้น</string>
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">HRV ขณะหลับ</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">ไม่มีข้อมูล HRV สำหรับคืนนี้</string>
+    <string name="sleep_no_beats_sub">สายรัดข้อมือไม่ได้บันทึกข้อมูลจังหวะหัวใจ ตรวจสอบในการติดตามการนอน</string>
+    <string name="sleep_no_beats_action">การตั้งค่า</string>
+    <string name="sleep_no_beats_close">ซ่อน</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$d ชม. %2$02d นาที</string>
+    <string name="trends_dur_m">%1$d นาที</string>
+    <string name="trends_span_hmin">%1$d ชม. %2$d นาที</string>
+    <string name="trends_span_min">%1$d นาที</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">การนอน</string>
+    <string name="sleep_last_night">เมื่อคืนนี้</string>
+    <string name="sleep_night_of">คืน%1$s → %2$s</string>
+    <string name="sleep_night_of_dated">คืน%1$s → %2$s · %3$s</string>
+    <string name="sleep_naps">การงีบหลับและการนอนอื่น</string>
+    <string name="sleep_nap">งีบหลับ</string>
+    <string name="sleep_extra">การนอนเพิ่มเติม</string>
+    <string name="sleep_nap_on">งีบหลับ · %1$s</string>
+    <string name="sleep_nap_hr">เฉลี่ย %1$d bpm</string>
+    <string name="sleep_total_with_naps">รวมงีบหลับ: %1$s</string>
+    <string name="sleep_avg_per_night">เฉลี่ยต่อคืน</string>
+    <string name="sleep_avg_score">คะแนนเฉลี่ย</string>
+    <string name="sleep_each_night">แต่ละคืน</string>
+    <string name="sleep_goal_label">เป้าหมาย %1$d ชม.</string>
+    <string name="sleep_per_night">การนอนต่อคืน</string>
+    <string name="sleep_stage_avgs">ระยะการนอนเฉลี่ย</string>
+    <string name="sleep_avg_bedtime">เวลาเข้านอนเฉลี่ย</string>
+    <string name="sleep_avg_wake">เวลาตื่นเฉลี่ย</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="other">งีบหลับ %1$d ครั้ง · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">รายคืน</string>
+    <string name="sleep_row_score">คะแนน %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="other">+งีบหลับ %d ครั้ง</item>
+    </plurals>
+    <string name="sleep_no_data_week">ไม่มีข้อมูลการนอนในสัปดาห์นี้</string>
+    <string name="sleep_no_data_month">ไม่มีข้อมูลการนอนในเดือนนี้</string>
+    <string name="sleep_short_of_goal">น้อยกว่าเป้าหมาย %2$d ชม. อยู่ %1$s</string>
+    <string name="sleep_over_goal">มากกว่าเป้าหมาย %2$d ชม. อยู่ %1$s</string>
+    <string name="sleep_met_goal">ตรงตามเป้าหมาย %1$d ชม. พอดี</string>
+    <string name="sleep_score">คะแนน</string>
+    <string name="sleep_score_desc">คะแนนการนอน %1$d</string>
+    <string name="sleep_asleep">หลับอยู่</string>
+    <string name="sleep_in_bed">อยู่บนเตียง %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">ระยะการนอนตลอดคืน</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">สายรัดข้อมือไม่ได้บันทึกระยะการนอนสำหรับครั้งนี้</string>
+    <string name="sleep_deep">หลับลึก</string>
+    <string name="sleep_light">หลับตื้น</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">ตื่น</string>
+    <string name="sleep_pct_night">%1$d%% ของทั้งคืน</string>
+    <string name="sleep_avg_hr">หัวใจเฉลี่ย</string>
+    <string name="sleep_avg_spo2">SpO₂ เฉลี่ย</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+</resources>

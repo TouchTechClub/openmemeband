@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_footer">OpenMemeBand %1$s · mã nguồn mở</string>
+    <string name="settings_off">Tắt</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">Giao diện</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_dark">Tối</string>
+    <string name="settings_theme_system">Hệ thống</string>
+
+    <!-- Units -->
+    <string name="settings_units">Đơn vị</string>
+    <string name="settings_units_metric">Hệ mét</string>
+    <string name="settings_units_imperial">Hệ Anh</string>
+    <string name="settings_units_metric_sub">km, cm, kg, %1$s</string>
+    <string name="settings_units_imperial_sub">mi, ft/in, lb, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">Mục tiêu &amp; hồ sơ</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">Mục tiêu hằng ngày</string>
+    <string name="settings_goals_none">Chưa đặt</string>
+    <string name="settings_goal_calories">calo %1$d</string>
+    <string name="settings_goal_sleep">ngủ %1$d giờ</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="other">%1$d buổi tập</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s bước</string>
+    <string name="settings_goal_standing">%1$d giờ đứng dậy</string>
+    <string name="settings_goal_distance">%1$s km</string>
+    <string name="settings_goal_distance_mi">%1$s mi</string>
+    <string name="settings_profile">Hồ sơ</string>
+    <string name="settings_profile_summary">%1$s · %2$s · lưu trên điện thoại và vòng đeo</string>
+    <string name="settings_profile_none">Chưa đặt · lưu trên điện thoại và vòng đeo</string>
+    <string name="settings_profile_you">Bạn</string>
+    <string name="settings_profile_where">Trên điện thoại và vòng đeo</string>
+    <string name="settings_profile_height">Chiều cao</string>
+    <string name="settings_profile_weight">Cân nặng</string>
+    <string name="settings_profile_sex">Giới tính</string>
+    <string name="settings_cm">%1$d cm</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s kg</string>
+    <string name="settings_lb">%1$s lb</string>
+    <string name="settings_profile_band_goals">Mục tiêu trên vòng đeo</string>
+    <string name="settings_goal_alert_title">Đạt mục tiêu</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">Kết nối để xem mục này</string>
+    <string name="settings_note_connecting">Đang kết nối…</string>
+    <string name="settings_note_no_answer">Vòng đeo không phản hồi</string>
+    <string name="settings_state_connect">Kết nối để thay đổi</string>
+    <string name="settings_state_connect_sub">Các cài đặt này được đọc từ vòng đeo</string>
+    <string name="settings_state_connecting_sub">Cài đặt sẽ hiển thị khi vòng đeo phản hồi</string>
+    <string name="settings_state_no_answer">Vòng đeo không phản hồi</string>
+    <string name="settings_state_no_answer_sub">Có thể vòng đeo không cho phép điện thoại đổi mục này</string>
+    <string name="settings_state_not_offered_sub">Xem mục Cài đặt ngay trên vòng đeo để biết các tùy chọn hỗ trợ</string>
+    <string name="settings_hr_every">Mỗi %1$d phút</string>
+    <string name="settings_hr_smart_summary">Tần suất thông minh</string>
+    <string name="settings_hr_summary_alert">%1$s · cảnh báo trên %2$d bpm</string>
+    <string name="settings_hr_alerts">Cảnh báo</string>
+    <string name="settings_sleep_advanced_short">Nâng cao</string>
+    <string name="settings_sleep_standard_short">Tiêu chuẩn</string>
+    <string name="settings_sleep_breathing_on">bật chất lượng hô hấp</string>
+    <string name="settings_sleep_breathing_off">tắt chất lượng hô hấp</string>
+    <string name="settings_spo2_summary_alert">%1$s · cảnh báo dưới %2$d%%</string>
+    <string name="settings_spo2_when">Thời điểm đo</string>
+    <string name="settings_stress_summary">Cả ngày</string>
+    <string name="settings_stress_summary_relax">Cả ngày · bật nhắc nhở thư giãn</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">Health Connect không có trên điện thoại này</string>
+    <string name="settings_hc_last">Xuất gần nhất %1$s</string>
+    <string name="settings_hc_never">Chưa xuất dữ liệu nào</string>
+    <string name="settings_hc_kinds">Chọn loại dữ liệu</string>
+    <string name="settings_hc_kinds_sub">Đã cho phép %1$d / %2$d loại</string>
+    <string name="settings_gps_off">Tắt</string>
+    <string name="settings_gps_always">Luôn cho phép vị trí</string>
+    <string name="settings_gps_in_use">Cho phép khi đang dùng · chạm để luôn cho phép</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d tệp · %2$d giấc ngủ · %3$d buổi tập</string>
+    <string name="settings_csv_sub">Tổng theo ngày, từng phút, giấc ngủ, lộ trình</string>
+    <string name="settings_import_sub">Nhập lịch sử cũ của bạn một lần</string>
+    <string name="settings_import_running">Đang nhập…</string>
+    <string name="settings_import_lead">Nhập lịch sử cũ của bạn một lần</string>
+    <string name="settings_import_privacy">Mật khẩu tệp xuất chỉ dùng cho lần nhập này, không bao giờ lưu hay ghi nhật ký.</string>
+    <string name="settings_data_files">tệp</string>
+    <string name="settings_data_minutes">phút</string>
+    <string name="settings_data_sleeps">giấc ngủ</string>
+    <string name="settings_data_workouts">buổi tập</string>
+    <string name="settings_data_files_title">Tệp từ vòng đeo</string>
+    <string name="settings_data_files_body">Đọc lại sau khi cập nhật ứng dụng hoặc chia sẻ để hỗ trợ phân tích định dạng.</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">Vòng đeo và khóa xác thực</string>
+    <string name="settings_band_key">%1$s · khóa …%2$s</string>
+    <string name="settings_band_no_key">%1$s · chưa có khóa</string>
+    <string name="settings_band_none">Chưa thiết lập vòng đeo</string>
+    <string name="settings_companion_sub">Tự kết nối lại khi vòng đeo ở gần</string>
+    <string name="settings_hide_notification">Ẩn thông báo kết nối</string>
+    <string name="settings_hide_notification_sub">Ứng dụng vẫn giữ kết nối</string>
+    <string name="settings_share_logs_sub">Không chứa tin nhắn, tên hay chỉ số sức khỏe</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">Kiểm tra thông điệp chưa xử lý</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="other">%1$d thông điệp chưa xử lý</item>
+    </plurals>
+    <string name="settings_inspector_send">Hỏi vòng đeo</string>
+    <string name="settings_inspector_received">Đã nhận (%1$d)</string>
+    <string name="settings_probe_display">Kiểm tra màn hình</string>
+    <string name="settings_probe_display_sub">Hỏi lại vòng đeo về màn hình luôn bật, nâng cổ tay sáng màn hình và chế độ ngủ từng mục một, rồi chỉ ghi mã phản hồi vào nhật ký. Không làm thay đổi gì trên vòng đeo.</string>
+    <string name="settings_probe_display_run">Chạy kiểm tra</string>
+    <string name="settings_probe_display_started">Đang chạy. Hãy chia sẻ nhật ký sau khoảng 40 giây.</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">Mở cài đặt</string>
+    <string name="settings_perm_location_eyebrow">Cho GPS tập luyện</string>
+    <string name="settings_perm_location_title">Luôn cho phép vị trí</string>
+    <string name="settings_perm_location_body">Chia sẻ GPS của điện thoại cho các buổi tập ngoài trời trên vòng đeo, ngay cả khi tắt màn hình.</string>
+    <string name="settings_perm_location_why1">Quãng đường và nhịp độ chính xác</string>
+    <string name="settings_perm_location_why2">Lộ trình được ghi lại trên điện thoại này</string>
+    <string name="settings_perm_location_privacy">Chỉ dùng trong lúc tập trên vòng đeo</string>
+    <string name="settings_perm_hc_eyebrow">Để xuất dữ liệu</string>
+    <string name="settings_perm_hc_title">Cho phép Health Connect</string>
+    <string name="settings_perm_hc_body">Ghi số bước, giấc ngủ, nhịp tim và buổi tập vào Health Connect sau mỗi lần đồng bộ.</string>
+    <string name="settings_perm_hc_why1">Dùng dữ liệu của bạn trong ứng dụng khác</string>
+    <string name="settings_perm_hc_why2">Chỉ ghi, không đọc ngược lại</string>
+    <string name="settings_perm_hc_privacy">Bạn tự chọn loại dữ liệu muốn cho phép</string>
+    <string name="settings_perm_hc_allow">Chọn loại dữ liệu</string>
+    <string name="settings_perm_companion_eyebrow">Để tự động kết nối lại</string>
+    <string name="settings_perm_companion_title">Đánh thức ứng dụng gần vòng đeo</string>
+    <string name="settings_perm_companion_body">Android mở ứng dụng khi vòng đeo đến gần để tự kết nối lại mà không cần bạn thao tác.</string>
+    <string name="settings_perm_companion_why1">Tự kết nối lại sau khi khởi động lại điện thoại</string>
+    <string name="settings_perm_companion_why2">Tiết kiệm pin hơn so với quét liên tục</string>
+    <string name="settings_perm_companion_privacy">Dùng tính năng thiết bị đồng hành của Android</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">Thông báo cuộc gọi và tin nhắn</string>
+    <string name="settings_perms_title">Cấp một vài quyền trước</string>
+    <string name="settings_perms_body">Chọn các quyền muốn cho phép. Android sẽ hiện hộp thoại riêng cho từng quyền theo thứ tự này.</string>
+    <string name="settings_perms_privacy">Cuộc gọi và tin nhắn chỉ gửi tới vòng đeo của bạn, không đi đâu khác</string>
+    <string name="settings_perms_progress">Đã cho phép %1$d / %2$d</string>
+    <string name="settings_perms_in_app">Hỏi trong ứng dụng</string>
+    <string name="settings_perms_in_system">Bật trong cài đặt hệ thống</string>
+    <string name="settings_perms_needed">Cần cấp</string>
+    <string name="settings_perms_allowed">Đã cho phép</string>
+    <string name="settings_perms_blocked">Bị chặn, Android sẽ không hỏi</string>
+    <string name="settings_perms_app_info">Thông tin ứng dụng</string>
+    <string name="settings_perms_open">Mở</string>
+    <string name="settings_perms_allow_n">Cho phép %1$d mục đã chọn</string>
+    <string name="settings_perms_done">Xong</string>
+    <string name="settings_perms_notifications">Thông báo</string>
+    <string name="settings_perms_notifications_why">Trạng thái đồng bộ và tìm điện thoại</string>
+    <string name="settings_perms_phone">Điện thoại</string>
+    <string name="settings_perms_phone_why">Xem ai đang gọi, tắt tiếng hoặc từ chối</string>
+    <string name="settings_perms_contacts">Danh bạ</string>
+    <string name="settings_perms_contacts_why">Hiển thị tên thay vì số điện thoại</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">Nhắn trả lời từ vòng đeo khi không thể nghe máy</string>
+    <string name="settings_perms_access">Quyền truy cập thông báo</string>
+    <string name="settings_perms_access_why">Phản chiếu tin nhắn và thông báo ứng dụng</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">Bước %1$d / %2$d</string>
+    <string name="settings_setup_key_placeholder">Dán hoặc nhập khóa</string>
+    <string name="settings_setup_saved_key">Khóa đã lưu kết thúc bằng %1$s</string>
+    <string name="settings_setup_save">Lưu khóa và kết nối</string>
+    <string name="settings_setup_footer">Sau khi lưu, chỉ 4 ký tự cuối được hiển thị.</string>
+    <string name="settings_setup_saved">Đã lưu khóa. Đang kết nối…</string>
+    <string name="settings_setup_skip">Bỏ qua lúc này</string>
+    <string name="settings_setup_conn_connected">Đã kết nối</string>
+    <string name="settings_setup_conn_nearby">Cần quyền Thiết bị lân cận</string>
+    <string name="settings_setup_conn_nearby_sub">Cho phép truy cập Bluetooth để giao tiếp với vòng đeo</string>
+    <string name="settings_setup_conn_bt_off">Bluetooth đang tắt</string>
+    <string name="settings_setup_conn_retry">Thử lại</string>
+    <string name="settings_setup_conn_idle">Chưa kết nối</string>
+    <string name="settings_setup_conn_idle_sub">Chạm Kết nối để kiểm tra khóa của bạn</string>
+    <string name="settings_setup_hc_sub">Xuất số bước, giấc ngủ, nhịp tim và buổi tập</string>
+    <string name="settings_setup_hc_done">Đang xuất · đã cho phép %1$d / %2$d loại</string>
+    <string name="settings_setup_alerts_title">Thông báo cuộc gọi &amp; tin nhắn</string>
+    <string name="settings_setup_alerts_sub">Phản chiếu thông báo và cuộc gọi đến trên vòng đeo</string>
+    <string name="settings_setup_alerts_done">Đã cho phép %1$d / %2$d quyền</string>
+    <string name="settings_setup_companion_done">Đang bật · tự kết nối lại khi ở gần</string>
+    <string name="settings_setup_profile_sub">Chiều cao, cân nặng và mục tiêu hằng ngày trên vòng đeo</string>
+    <string name="settings_setup_open_app">Mở OpenMemeBand</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">Sức khỏe &amp; theo dõi</string>
+    <string name="settings_section_band_data">Vòng đeo &amp; dữ liệu</string>
+    <string name="settings_section_app">Ứng dụng</string>
+    <string name="settings_band_health_title">Theo dõi sức khỏe trên vòng đeo</string>
+    <string name="settings_band_health_sub">Nhịp tim, giấc ngủ, oxy trong máu, căng thẳng &amp; nhắc nhở</string>
+    <string name="settings_hc_status_on">Bật · %1$s</string>
+    <string name="settings_hc_status_on_partial">Bật · %1$d/%2$d loại · %3$s</string>
+    <string name="settings_hc_status_exporting">Đang xuất…</string>
+    <string name="settings_hc_status_off">Tắt · chỉ ghi</string>
+    <string name="settings_hc_status_setup">Tắt · chạm để thiết lập</string>
+    <string name="settings_connection_hub_title">Vòng đeo &amp; kết nối</string>
+    <string name="settings_data_hub_title">Dữ liệu &amp; sao lưu</string>
+    <string name="settings_data_hub_sub_fallback">Dữ liệu đã đồng bộ, CSV, sao lưu &amp; nhập dữ liệu</string>
+    <string name="settings_developer_hub_title">Chẩn đoán &amp; nhà phát triển</string>
+    <string name="settings_developer_hub_sub">Chia sẻ nhật ký · trình kiểm tra thông điệp vòng đeo</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="other">Chia sẻ nhật ký · %1$d thông điệp chưa xử lý</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">Cảm biến &amp; đo lường</string>
+    <string name="settings_health_section_reminders">Nhắc nhở &amp; lịch trình</string>
+    <string name="settings_health_band_footnote">Các cài đặt này nằm trên vòng đeo và sẽ đồng bộ khi đang kết nối.</string>
+    <string name="settings_vitality_title">Nhắc nhở sinh lực</string>
+    <string name="settings_vitality_sub">Vòng đeo thông báo tiến độ điểm Sinh lực của bạn.</string>
+    <string name="settings_vitality_seven_day">Điểm 7 ngày</string>
+    <string name="settings_vitality_seven_day_sub">Khi điểm 7 ngày đạt mốc mới</string>
+    <string name="settings_vitality_daily">Giới hạn hằng ngày</string>
+    <string name="settings_vitality_daily_sub">Khi điểm hôm nay chạm mức cộng tối đa trong ngày</string>
+    <string name="settings_vitality_both">Điểm 7 ngày và giới hạn hằng ngày</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">Xuất tự động</string>
+    <string name="settings_hc_section_permissions">Quyền truy cập</string>
+    <string name="settings_hc_section_export">Xuất thủ công</string>
+    <string name="settings_hc_open_sub">Quản lý quyền hoặc xem các bản ghi đã xuất</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">Trên điện thoại này</string>
+    <string name="settings_data_section_backup">Sao lưu &amp; khôi phục</string>
+    <string name="settings_data_section_transfer">Nhập &amp; xuất</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">Vòng đeo &amp; khóa</string>
+    <string name="settings_conn_section_background">Kết nối nền</string>
+    <string name="settings_conn_footnote">OpenMemeBand duy trì kết nối nền nhẹ để thông báo, thời tiết và đồng bộ hoạt động liên tục.</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">Phiên bản đã cài</string>
+    <string name="settings_upd_section_channel">Kênh phát hành</string>
+    <string name="settings_upd_section_auto">Kiểm tra tự động</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">Khắc phục sự cố</string>
+    <string name="settings_dev_section_protocol">Công cụ giao thức</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_language_system">Mặc định hệ thống</string>
+    <string name="settings_language_sheet_title">Ngôn ngữ ứng dụng</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">Đã gửi hồ sơ và mục tiêu sang vòng đeo.</string>
+    <string name="settings_toast_profile_saved">Đã lưu; sẽ gửi khi vòng đeo kết nối.</string>
+    <string name="settings_toast_export_failed">Xuất dữ liệu thất bại</string>
+    <string name="settings_toast_reparsing">Đang đọc lại các tệp đã lưu</string>
+
+    <string name="hc_result_unavailable">Health Connect không khả dụng</string>
+    <string name="hc_result_no_permissions">Chưa có quyền Health Connect</string>
+    <string name="hc_result_nothing">Không có gì để xuất</string>
+    <string name="hc_result_exported">Đã xuất %1$s</string>
+    <string name="hc_result_failed">Thất bại: %1$s</string>
+    <string name="hc_result_failed_after">Thất bại sau %1$s: %2$s</string>
+    <string name="hc_kind_steps">%1$d số bước</string>
+    <string name="hc_kind_distance">%1$d quãng đường</string>
+    <string name="hc_kind_active_kcal">%1$d kcal vận động</string>
+    <string name="hc_kind_heart_rate">%1$d nhịp tim</string>
+    <string name="hc_kind_spo2">%1$d SpO₂</string>
+    <string name="hc_kind_resting_hr">%1$d nhịp tim nghỉ</string>
+    <string name="hc_kind_sleep">%1$d giấc ngủ</string>
+    <string name="hc_kind_workout">%1$d buổi tập</string>
+    <string name="hc_kind_vo2max">%1$d VO₂ max</string>
+    <string name="hc_kind_hrv">%1$d HRV</string>
+
+    <string name="import_step_opening">Đang mở</string>
+    <string name="import_step_reading">Đang đọc %1$s</string>
+    <string name="import_table_fitness">nhịp tim, số bước và giấc ngủ</string>
+    <string name="import_table_daily">tổng theo ngày</string>
+    <string name="import_table_workouts">buổi tập</string>
+    <string name="import_result_no_tables">Không tìm thấy bảng dữ liệu sức khỏe Mi Fitness nào trong các tệp đã chọn</string>
+    <string name="import_result_nothing">Không có gì để nhập</string>
+    <string name="import_result_imported">Đã nhập %1$s</string>
+    <string name="import_result_imported_skipped">Đã nhập %1$s (%2$s)</string>
+    <string name="import_err_wrong_password">Sai mật khẩu hoặc tệp bị hỏng</string>
+    <string name="import_err_zip">Không thể đọc tệp ZIP (%1$s)</string>
+    <string name="import_err_failed">Nhập thất bại: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="other">%1$d phút</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="other">%1$d chỉ số theo ngày</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="other">%1$d giấc ngủ</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="other">%1$d giấc ngủ (%2$d có điểm)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="other">%1$d buổi tập</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="other">%1$d buổi tập đã có sẵn</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="other">%1$d lượt đo</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="other">%1$d chỉ số VO₂ max</item>
+    </plurals>
+</resources>

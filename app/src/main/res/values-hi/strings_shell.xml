@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">पीछे</string>
+    <string name="tab_today">आज</string>
+    <string name="tab_trends">ट्रेंड्स</string>
+    <string name="tab_workouts">वर्कआउट</string>
+    <string name="stored_on_band">बैंड पर सहेजा गया</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">बैंड सेट अप नहीं है</string>
+    <string name="bn_not_set_up_sub">अपना बैंड चुनें और उसकी कुंजी जोड़ें</string>
+    <string name="bn_set_up">सेट अप करें</string>
+    <string name="bn_stopped">कनेक्शन रुका हुआ है</string>
+    <string name="bn_stopped_sub">दोबारा कनेक्ट करने पर डेटा सिंक होगा</string>
+    <string name="bn_connecting">कनेक्ट हो रहा है…</string>
+    <string name="bn_connecting_sub">ब्लूटूथ कनेक्शन खोला जा रहा है</string>
+    <string name="bn_logging_in">लॉग इन हो रहा है…</string>
+    <string name="bn_logging_in_sub">बैंड के साथ ऑथ कुंजी जांची जा रही है</string>
+    <string name="bn_retrying_in">%1$d सेकंड में फिर से कोशिश</string>
+    <string name="bn_reconnecting">फिर से कनेक्ट हो रहा है…</string>
+    <string name="bn_bluetooth_off">ब्लूटूथ बंद है</string>
+    <string name="bn_bluetooth_off_sub">बैंड से जुड़ने के लिए इसे चालू करें</string>
+    <string name="bn_turn_on">चालू करें</string>
+    <string name="bn_allow_nearby">आस-पास के डिवाइस की अनुमति दें</string>
+    <string name="bn_allow_nearby_sub">बैंड ढूंढने और उससे जुड़ने के लिए ज़रूरी है</string>
+    <string name="bn_wrong_key">गलत ऑथ कुंजी</string>
+    <string name="bn_wrong_key_sub">बैंड ने इस कुंजी को अस्वीकार कर दिया</string>
+    <string name="bn_fix_key">कुंजी सुधारें</string>
+    <string name="bn_cant_reach">बैंड तक पहुंच नहीं हो पा रही</string>
+    <string name="bn_cant_reach_sub">हो सकता है कोई दूसरा ऐप इससे जुड़ा हो</string>
+    <string name="bn_not_bound">बैंड किसी खाते से पेयर नहीं है</string>
+    <string name="bn_failed">लॉग इन नहीं हो सका</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">हो सकता है कोई दूसरा ऐप इससे जुड़ा हो</string>
+    <string name="why_timeout">बैंड ने जवाब देना बंद कर दिया</string>
+    <string name="why_wrong_key">बैंड ने इस कुंजी को अस्वीकार कर दिया</string>
+    <string name="why_not_bound">पहले Mi Fitness के साथ पेयर करें</string>
+    <string name="why_unsupported">पुराना प्रोटोकॉल, अभी सपोर्ट नहीं है</string>
+    <string name="why_rejected">बैंड ने लॉग इन से मना कर दिया</string>
+    <string name="why_protocol">बैंड ने कुछ अनपेक्षित भेजा</string>
+    <string name="why_disconnected">कनेक्शन टूट गया</string>
+    <string name="why_bluetooth_off">ब्लूटूथ बंद है</string>
+    <string name="why_no_permission">आस-पास के डिवाइस की अनुमति बंद है</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">अभी नहीं</string>
+    <string name="perm_nearby_eyebrow">कनेक्ट करने के लिए ज़रूरी</string>
+    <string name="perm_nearby_title">आस-पास के डिवाइस की अनुमति दें</string>
+    <string name="perm_nearby_body">ऐप आपके बैंड को ढूंढने और बैकग्राउंड में कनेक्ट रखने के लिए ब्लूटूथ का इस्तेमाल करता है।</string>
+    <string name="perm_nearby_why1">कदम, नींद और हार्ट रेट सिंक करें</string>
+    <string name="perm_nearby_why2">बैंड पर अलर्ट और सेटिंग्स भेजें</string>
+    <string name="perm_nearby_privacy">ऐप इससे आपकी लोकेशन का इस्तेमाल नहीं करता</string>
+    <string name="snackbar_dismiss">हटाएं</string>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">Kembali</string>
+    <string name="tab_today">Hari ini</string>
+    <string name="tab_trends">Tren</string>
+    <string name="tab_workouts">Olahraga</string>
+    <string name="stored_on_band">Tersimpan di gelang</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">Gelang belum disiapkan</string>
+    <string name="bn_not_set_up_sub">Pilih gelang Anda dan tambahkan kuncinya</string>
+    <string name="bn_set_up">Siapkan</string>
+    <string name="bn_stopped">Koneksi dihentikan</string>
+    <string name="bn_stopped_sub">Data disinkronkan saat Anda menyambung ulang</string>
+    <string name="bn_connecting">Menghubungkan…</string>
+    <string name="bn_connecting_sub">Membuka tautan Bluetooth</string>
+    <string name="bn_logging_in">Masuk…</string>
+    <string name="bn_logging_in_sub">Memeriksa kunci autentikasi dengan gelang</string>
+    <string name="bn_retrying_in">Mencoba lagi dalam %1$d dtk</string>
+    <string name="bn_reconnecting">Menyambung ulang…</string>
+    <string name="bn_bluetooth_off">Bluetooth mati</string>
+    <string name="bn_bluetooth_off_sub">Aktifkan untuk menjangkau gelang Anda</string>
+    <string name="bn_turn_on">Aktifkan</string>
+    <string name="bn_allow_nearby">Izinkan Perangkat di sekitar</string>
+    <string name="bn_allow_nearby_sub">Diperlukan untuk menemukan dan berkomunikasi dengan gelang</string>
+    <string name="bn_wrong_key">Kunci autentikasi salah</string>
+    <string name="bn_wrong_key_sub">Gelang menolak kunci ini</string>
+    <string name="bn_fix_key">Perbaiki kunci</string>
+    <string name="bn_cant_reach">Tidak dapat menjangkau gelang</string>
+    <string name="bn_cant_reach_sub">Aplikasi lain mungkin masih terhubung ke gelang</string>
+    <string name="bn_not_bound">Gelang belum disandingkan ke akun</string>
+    <string name="bn_failed">Gagal masuk</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">Aplikasi lain mungkin masih terhubung ke gelang</string>
+    <string name="why_timeout">Gelang berhenti merespons</string>
+    <string name="why_wrong_key">Gelang menolak kunci ini</string>
+    <string name="why_not_bound">Sandingkan di Mi Fitness terlebih dahulu</string>
+    <string name="why_unsupported">Protokol lama, belum didukung</string>
+    <string name="why_rejected">Gelang menolak proses masuk</string>
+    <string name="why_protocol">Gelang mengirim respons tak terduga</string>
+    <string name="why_disconnected">Koneksi terputus</string>
+    <string name="why_bluetooth_off">Bluetooth mati</string>
+    <string name="why_no_permission">Izin Perangkat di sekitar mati</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">Nanti saja</string>
+    <string name="perm_nearby_eyebrow">Diperlukan untuk terhubung</string>
+    <string name="perm_nearby_title">Izinkan Perangkat di sekitar</string>
+    <string name="perm_nearby_body">Aplikasi menggunakan Bluetooth untuk menemukan gelang Anda dan menjaganya tetap terhubung di latar belakang.</string>
+    <string name="perm_nearby_why1">Sinkronkan langkah, tidur, dan detak jantung</string>
+    <string name="perm_nearby_why2">Kirim peringatan dan setelan ke gelang</string>
+    <string name="perm_nearby_privacy">Aplikasi tidak menggunakan lokasi Anda dari izin ini</string>
+    <string name="snackbar_dismiss">Tutup</string>
+</resources>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- QR codes: the phone side of the QR codes band app (bandapp/qr). -->
+    <string name="qrc_title">Mã QR</string>
+    <plurals name="qrc_row_count">
+        <item quantity="other">%1$d mã</item>
+    </plurals>
+    <string name="qrc_app_desc">Hiển thị vé, mã thanh toán và Wi-Fi ngay trên cổ tay</string>
+    <string name="qrc_app_open">Mã của bạn · Quản lý</string>
+
+    <string name="qrc_install_title">Đưa mã QR lên vòng đeo</string>
+    <string name="qrc_install_body">Vòng đeo lưu bản sao các mã của bạn để hiển thị ngay cả khi không mang điện thoại.</string>
+    <string name="qrc_install_missing">Bản dựng này không kèm sẵn ứng dụng vòng đeo. Hãy cài từ mục Mặt đồng hồ &amp; ứng dụng.</string>
+
+    <string name="qrc_empty_title">Chưa có mã nào</string>
+    <string name="qrc_empty_body">Thêm vé hoặc mã thanh toán từ ảnh chụp màn hình, hoặc nhập liên kết hay văn bản.</string>
+    <string name="qrc_synced_note">Thay đổi sẽ được chuyển sang vòng đeo ở lần tiếp theo bạn mở ứng dụng QR codes trên đó.</string>
+
+    <string name="qrc_add">Thêm mã</string>
+
+    <string name="qrc_reading">Đang tìm mã…</string>
+    <string name="qrc_none_found">Không tìm thấy mã trong ảnh đó. Hãy thử ảnh rõ nét hoặc gần hơn.</string>
+    <string name="qrc_unsupported">Loại mã này không thể hiển thị trên vòng đeo.</string>
+    <string name="qrc_too_big">Mã chứa quá nhiều dữ liệu nên khó quét từ màn hình nhỏ của vòng đeo.</string>
+    <string name="qrc_invalid">Nội dung này không thể tạo thành loại mã đã chọn.</string>
+    <string name="qrc_full">Vòng đeo chỉ chứa tối đa %1$d mã. Hãy xóa bớt một mã trước.</string>
+    <string name="qrc_saved">Đã lưu. Mã sẽ xuất hiện trên vòng đeo khi bạn mở ứng dụng QR codes trên đó.</string>
+    <string name="qrc_deleted">Đã xóa mã</string>
+
+    <string name="qrc_found_title">Đã tìm thấy mã</string>
+    <string name="qrc_new_title">Mã mới</string>
+    <string name="qrc_edit_title">Sửa mã</string>
+    <string name="qrc_scan_picture">Quét ảnh hoặc ảnh chụp màn hình</string>
+    <string name="qrc_or_make">Hoặc tự tạo mã</string>
+    <string name="qrc_field_address">Địa chỉ web</string>
+    <string name="qrc_address_hint">example.com/page</string>
+    <string name="qrc_address_bad">Địa chỉ web không được chứa dấu cách.</string>
+    <string name="qrc_protocol">Giao thức</string>
+    <string name="qrc_password_hint">Để trống nếu là mạng mở</string>
+    <string name="qrc_field_number">Số trên thẻ</string>
+    <string name="qrc_number_hint">13 chữ số tạo mã vạch cửa hàng (EAN-13); định dạng khác tạo Code 128.</string>
+    <string name="qrc_field_name">Tên hiển thị trên vòng đeo</string>
+    <string name="qrc_field_text">Văn bản</string>
+    <string name="qrc_field_ssid">Tên mạng</string>
+    <string name="qrc_field_password">Mật khẩu</string>
+    <string name="qrc_preview_show">Hiện xem trước</string>
+    <string name="qrc_preview_hide">Ẩn xem trước</string>
+    <string name="qrc_save">Lưu</string>
+    <string name="qrc_show_on_band">Hiện trên vòng đeo</string>
+    <string name="qrc_shown">Đang mở trên vòng đeo</string>
+    <string name="qrc_delete_q">Xóa “%1$s”? Mã cũng sẽ bị xóa khỏi vòng đeo.</string>
+    <string name="qrc_preview">Xem trước mã</string>
+    <string name="qrc_small_warning">Hiển thị nhỏ trên màn hình vòng đeo: hãy đưa sát vào máy quét.</string>
+
+    <string name="qrc_type_link">Liên kết web</string>
+    <string name="qrc_type_wifi">Wi-Fi</string>
+    <string name="qrc_type_upi">Thanh toán UPI</string>
+    <string name="qrc_type_contact">Liên hệ</string>
+    <string name="qrc_type_email">Email</string>
+    <string name="qrc_type_phone">Điện thoại</string>
+    <string name="qrc_type_text">Văn bản</string>
+    <string name="qrc_type_barcode">Mã vạch</string>
+
+    <string name="qrc_on_band">Trên vòng đeo</string>
+    <string name="qrc_version">Phiên bản</string>
+    <string name="qrc_update">Cập nhật lên %1$s</string>
+    <string name="qrc_update_sub">Ứng dụng đi kèm bản Mã QR mới hơn</string>
+    <string name="qrc_remove">Gỡ khỏi vòng đeo</string>
+    <string name="qrc_remove_sub">Các mã của bạn vẫn ở đây; bạn có thể cài lại sau</string>
+    <string name="qrc_remove_q">Gỡ Mã QR khỏi vòng đeo? Các mã của bạn vẫn được giữ trên điện thoại.</string>
+
+    <string name="qrc_share_label">Thêm vào Mã QR vòng đeo</string>
+</resources>

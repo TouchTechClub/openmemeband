@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for Settings, its sub-pages and Setup. -->
+<resources>
+    <string name="settings_title">การตั้งค่า</string>
+    <string name="settings_footer">OpenMemeBand %1$s · โอเพนซอร์ส</string>
+    <string name="settings_off">ปิด</string>
+    <string name="settings_time_range">%1$s – %2$s</string>
+
+    <!-- Theme -->
+    <string name="settings_theme">ธีม</string>
+    <string name="settings_theme_light">สว่าง</string>
+    <string name="settings_theme_dark">มืด</string>
+    <string name="settings_theme_system">ตามระบบ</string>
+
+    <!-- Units -->
+    <string name="settings_units">หน่วยวัด</string>
+    <string name="settings_units_metric">เมตริก</string>
+    <string name="settings_units_imperial">อิมพีเรียล</string>
+    <string name="settings_units_metric_sub">กม., ซม., กก., %1$s</string>
+    <string name="settings_units_imperial_sub">ไมล์, ฟุต/นิ้ว, ปอนด์, %1$s</string>
+    <string name="settings_units_c">°C</string>
+    <string name="settings_units_f">°F</string>
+
+    <!-- Sections -->
+    <string name="settings_section_goals">เป้าหมายและโปรไฟล์</string>
+
+    <!-- Goals and profile -->
+    <string name="settings_daily_goals">เป้าหมายรายวัน</string>
+    <string name="settings_goals_none">ยังไม่ได้ตั้งค่า</string>
+    <string name="settings_goal_calories">แคลอรี %1$d</string>
+    <string name="settings_goal_sleep">การนอน %1$d ชม.</string>
+    <plurals name="settings_goal_workouts">
+        <item quantity="other">ออกกำลังกาย %1$d ครั้ง</item>
+    </plurals>
+    <string name="settings_goal_steps">%1$s ก้าว</string>
+    <string name="settings_goal_standing">ยืน %1$d ชม.</string>
+    <string name="settings_goal_distance">%1$s กม.</string>
+    <string name="settings_goal_distance_mi">%1$s ไมล์</string>
+    <string name="settings_profile">โปรไฟล์</string>
+    <string name="settings_profile_summary">%1$s · %2$s · เก็บบนโทรศัพท์และสายรัดข้อมือ</string>
+    <string name="settings_profile_none">ยังไม่ได้ตั้งค่า · เก็บบนโทรศัพท์และสายรัดข้อมือ</string>
+    <string name="settings_profile_you">คุณ</string>
+    <string name="settings_profile_where">บนโทรศัพท์และสายรัดข้อมือ</string>
+    <string name="settings_profile_height">ส่วนสูง</string>
+    <string name="settings_profile_weight">น้ำหนัก</string>
+    <string name="settings_profile_sex">เพศ</string>
+    <string name="settings_cm">%1$d ซม.</string>
+    <string name="settings_ft_in">%1$d′ %2$d″</string>
+    <string name="settings_kg">%1$s กก.</string>
+    <string name="settings_lb">%1$s ปอนด์</string>
+    <string name="settings_profile_band_goals">เป้าหมายบนสายรัดข้อมือ</string>
+    <string name="settings_goal_alert_title">ถึงเป้าหมายแล้ว</string>
+
+    <!-- Band health settings -->
+    <string name="settings_note_connect">เชื่อมต่อเพื่อดูรายการนี้</string>
+    <string name="settings_note_connecting">กำลังเชื่อมต่อ…</string>
+    <string name="settings_note_no_answer">สายรัดข้อมือไม่ตอบสนอง</string>
+    <string name="settings_state_connect">เชื่อมต่อเพื่อเปลี่ยนค่านี้</string>
+    <string name="settings_state_connect_sub">การตั้งค่าเหล่านี้อ่านจากสายรัดข้อมือ</string>
+    <string name="settings_state_connecting_sub">การตั้งค่าจะแสดงเมื่อสายรัดข้อมือตอบกลับ</string>
+    <string name="settings_state_no_answer">สายรัดข้อมือไม่ตอบสนอง</string>
+    <string name="settings_state_no_answer_sub">อุปกรณ์อาจไม่อนุญาตให้โทรศัพท์เปลี่ยนค่านี้</string>
+    <string name="settings_state_not_offered_sub">ดูตัวเลือกที่มีได้ในการตั้งค่าบนสายรัดข้อมือ</string>
+    <string name="settings_hr_every">ทุก %1$d นาที</string>
+    <string name="settings_hr_smart_summary">ช่วงเวลาอัจฉริยะ</string>
+    <string name="settings_hr_summary_alert">%1$s · แจ้งเตือนเมื่อสูงกว่า %2$d bpm</string>
+    <string name="settings_hr_alerts">การแจ้งเตือน</string>
+    <string name="settings_sleep_advanced_short">ขั้นสูง</string>
+    <string name="settings_sleep_standard_short">มาตรฐาน</string>
+    <string name="settings_sleep_breathing_on">เปิดคุณภาพการหายใจ</string>
+    <string name="settings_sleep_breathing_off">ปิดคุณภาพการหายใจ</string>
+    <string name="settings_spo2_summary_alert">%1$s · แจ้งเตือนเมื่อต่ำกว่า %2$d%%</string>
+    <string name="settings_spo2_when">ช่วงเวลาที่วัด</string>
+    <string name="settings_stress_summary">ตลอดวัน</string>
+    <string name="settings_stress_summary_relax">ตลอดวัน · เปิดเตือนให้ผ่อนคลาย</string>
+
+    <!-- Health Connect -->
+    <string name="settings_hc_unavailable">ไม่มี Health Connect บนโทรศัพท์นี้</string>
+    <string name="settings_hc_last">ส่งออกล่าสุด %1$s</string>
+    <string name="settings_hc_never">ยังไม่มีข้อมูลที่ส่งออก</string>
+    <string name="settings_hc_kinds">เลือกประเภทข้อมูล</string>
+    <string name="settings_hc_kinds_sub">อนุญาต %1$d จาก %2$d ประเภท</string>
+    <string name="settings_gps_off">ปิด</string>
+    <string name="settings_gps_always">อนุญาตตำแหน่งตลอดเวลา</string>
+    <string name="settings_gps_in_use">อนุญาตขณะใช้งาน · แตะเพื่ออนุญาตตลอดเวลา</string>
+
+    <!-- Your data -->
+    <string name="settings_data_summary">%1$d ไฟล์ · การนอน %2$d ครั้ง · ออกกำลังกาย %3$d ครั้ง</string>
+    <string name="settings_csv_sub">ยอดรวมรายวัน, รายนาที, การนอน, เส้นทาง</string>
+    <string name="settings_import_sub">นำเข้าประวัติเก่าของคุณครั้งเดียว</string>
+    <string name="settings_import_running">กำลังนำเข้า…</string>
+    <string name="settings_import_lead">นำเข้าประวัติเก่าของคุณครั้งเดียว</string>
+    <string name="settings_import_privacy">รหัสผ่านของไฟล์ส่งออกจะใช้เฉพาะการนำเข้าครั้งนี้เท่านั้น จะไม่ถูกบันทึกหรือเก็บไว้ในบันทึก</string>
+    <string name="settings_data_files">ไฟล์</string>
+    <string name="settings_data_minutes">นาที</string>
+    <string name="settings_data_sleeps">การนอน</string>
+    <string name="settings_data_workouts">ออกกำลังกาย</string>
+    <string name="settings_data_files_title">ไฟล์ของสายรัดข้อมือ</string>
+    <string name="settings_data_files_body">อ่านซ้ำหลังอัปเดตแอป หรือแชร์เพื่อช่วยวิเคราะห์รูปแบบข้อมูล</string>
+
+    <!-- Connection -->
+    <string name="settings_band_and_key">สายรัดข้อมือและคีย์ยืนยันตัวตน</string>
+    <string name="settings_band_key">%1$s · คีย์ …%2$s</string>
+    <string name="settings_band_no_key">%1$s · ยังไม่มีคีย์</string>
+    <string name="settings_band_none">ยังไม่ได้ตั้งค่าสายรัดข้อมือ</string>
+    <string name="settings_companion_sub">เชื่อมต่อใหม่อัตโนมัติเมื่อสายรัดข้อมืออยู่ใกล้</string>
+    <string name="settings_hide_notification">ซ่อนการแจ้งเตือนการเชื่อมต่อ</string>
+    <string name="settings_hide_notification_sub">แอปจะยังคงเชื่อมต่ออยู่</string>
+    <string name="settings_share_logs_sub">ไม่มีข้อความ ชื่อ หรือค่าสุขภาพ</string>
+
+    <!-- Developer -->
+    <string name="settings_inspector_sub">ตรวจสอบข้อความที่ยังไม่รองรับ</string>
+    <plurals name="settings_inspector_count">
+        <item quantity="other">ข้อความที่ยังไม่รองรับ %1$d รายการ</item>
+    </plurals>
+    <string name="settings_inspector_send">ถามสายรัดข้อมือ</string>
+    <string name="settings_inspector_received">ได้รับแล้ว (%1$d)</string>
+    <string name="settings_probe_display">ตรวจสอบหน้าจอ</string>
+    <string name="settings_probe_display_sub">สอบถามสายรัดข้อมืออีกครั้งสำหรับหน้าจอเปิดตลอดเวลา ยกข้อมือปลุกหน้าจอ และโหมดการนอนทีละรายการ แล้วเขียนเฉพาะรหัสคำตอบลงในบันทึก ไม่มีการเปลี่ยนแปลงค่าบนสายรัดข้อมือ</string>
+    <string name="settings_probe_display_run">เริ่มตรวจสอบ</string>
+    <string name="settings_probe_display_started">กำลังทำงาน แชร์บันทึกได้ในอีกประมาณ 40 วินาที</string>
+
+    <!-- Permission sheets -->
+    <string name="settings_perm_open_settings">เปิดการตั้งค่า</string>
+    <string name="settings_perm_location_eyebrow">สำหรับ GPS การออกกำลังกาย</string>
+    <string name="settings_perm_location_title">อนุญาตตำแหน่งตลอดเวลา</string>
+    <string name="settings_perm_location_body">แชร์ GPS ของโทรศัพท์ให้การออกกำลังกายกลางแจ้งบนสายรัดข้อมือ แม้ขณะปิดหน้าจอ</string>
+    <string name="settings_perm_location_why1">ระยะทางและเพซที่แม่นยำ</string>
+    <string name="settings_perm_location_why2">บันทึกเส้นทางไว้บนโทรศัพท์นี้</string>
+    <string name="settings_perm_location_privacy">ใช้เฉพาะขณะออกกำลังกายบนสายรัดข้อมือเท่านั้น</string>
+    <string name="settings_perm_hc_eyebrow">สำหรับการส่งออก</string>
+    <string name="settings_perm_hc_title">อนุญาต Health Connect</string>
+    <string name="settings_perm_hc_body">เขียนจำนวนก้าว การนอน อัตราการเต้นหัวใจ และการออกกำลังกายไปยัง Health Connect หลังการซิงค์ทุกครั้ง</string>
+    <string name="settings_perm_hc_why1">ใช้ข้อมูลของคุณในแอปอื่นได้</string>
+    <string name="settings_perm_hc_why2">เขียนอย่างเดียว ไม่มีการอ่านข้อมูลกลับ</string>
+    <string name="settings_perm_hc_privacy">คุณเลือกประเภทข้อมูลที่จะอนุญาตได้เอง</string>
+    <string name="settings_perm_hc_allow">เลือกประเภทข้อมูล</string>
+    <string name="settings_perm_companion_eyebrow">สำหรับการเชื่อมต่อใหม่อัตโนมัติ</string>
+    <string name="settings_perm_companion_title">ปลุกแอปเมื่อสายรัดข้อมืออยู่ใกล้</string>
+    <string name="settings_perm_companion_body">Android จะเปิดแอปขึ้นเมื่อสายรัดข้อมือเข้ามาใกล้ เพื่อให้เชื่อมต่อใหม่ได้โดยไม่ต้องทำเอง</string>
+    <string name="settings_perm_companion_why1">เชื่อมต่อใหม่หลังรีสตาร์ตโทรศัพท์</string>
+    <string name="settings_perm_companion_why2">ประหยัดแบตเตอรี่กว่าการสแกนตลอดเวลา</string>
+    <string name="settings_perm_companion_privacy">ใช้ฟีเจอร์อุปกรณ์ร่วมของ Android</string>
+
+    <!-- First-run permissions (multi-permission sheet) -->
+    <string name="settings_perms_eyebrow">การแจ้งเตือนสายโทรและข้อความ</string>
+    <string name="settings_perms_title">ขออนุญาตสิทธิ์ไม่กี่รายการก่อน</string>
+    <string name="settings_perms_body">เลือกสิทธิ์ที่ต้องการอนุญาต Android จะแสดงหน้าต่างขอสิทธิ์ทีละรายการตามลำดับนี้</string>
+    <string name="settings_perms_privacy">สายโทรและข้อความจะส่งไปยังสายรัดข้อมือของคุณเท่านั้น ไม่ส่งไปที่อื่น</string>
+    <string name="settings_perms_progress">อนุญาตแล้ว %1$d จาก %2$d รายการ</string>
+    <string name="settings_perms_in_app">ขอสิทธิ์ในแอป</string>
+    <string name="settings_perms_in_system">เปิดในการตั้งค่าระบบ</string>
+    <string name="settings_perms_needed">จำเป็น</string>
+    <string name="settings_perms_allowed">อนุญาตแล้ว</string>
+    <string name="settings_perms_blocked">ถูกบล็อก Android จะไม่ถามอีก</string>
+    <string name="settings_perms_app_info">ข้อมูลแอป</string>
+    <string name="settings_perms_open">เปิด</string>
+    <string name="settings_perms_allow_n">อนุญาต %1$d รายการที่เลือก</string>
+    <string name="settings_perms_done">เสร็จสิ้น</string>
+    <string name="settings_perms_notifications">การแจ้งเตือน</string>
+    <string name="settings_perms_notifications_why">สถานะการซิงค์และค้นหาโทรศัพท์</string>
+    <string name="settings_perms_phone">โทรศัพท์</string>
+    <string name="settings_perms_phone_why">ดูผู้โทรเข้า ปิดเสียง หรือปฏิเสธสาย</string>
+    <string name="settings_perms_contacts">รายชื่อติดต่อ</string>
+    <string name="settings_perms_contacts_why">แสดงชื่อแทนหมายเลขโทรศัพท์</string>
+    <string name="settings_perms_sms">SMS</string>
+    <string name="settings_perms_sms_why">ส่งข้อความตอบกลับจากสายรัดข้อมือเมื่อรับสายไม่ได้</string>
+    <string name="settings_perms_access">การเข้าถึงการแจ้งเตือน</string>
+    <string name="settings_perms_access_why">ส่งต่อแชตและการแจ้งเตือนจากแอป</string>
+
+    <!-- Setup -->
+    <string name="settings_setup_step">ขั้นตอนที่ %1$d จาก %2$d</string>
+    <string name="settings_setup_key_placeholder">วางหรือพิมพ์คีย์</string>
+    <string name="settings_setup_saved_key">คีย์ที่บันทึกไว้ลงท้ายด้วย %1$s</string>
+    <string name="settings_setup_save">บันทึกคีย์และเชื่อมต่อ</string>
+    <string name="settings_setup_footer">หลังบันทึกแล้ว จะแสดงเฉพาะ 4 อักขระสุดท้ายเท่านั้น</string>
+    <string name="settings_setup_saved">บันทึกคีย์แล้ว กำลังเชื่อมต่อ…</string>
+    <string name="settings_setup_skip">ข้ามไปก่อน</string>
+    <string name="settings_setup_conn_connected">เชื่อมต่อแล้ว</string>
+    <string name="settings_setup_conn_nearby">ต้องอนุญาตอุปกรณ์ใกล้เคียง</string>
+    <string name="settings_setup_conn_nearby_sub">อนุญาตการเข้าถึง Bluetooth เพื่อสื่อสารกับสายรัดข้อมือ</string>
+    <string name="settings_setup_conn_bt_off">ปิด Bluetooth อยู่</string>
+    <string name="settings_setup_conn_retry">ลองอีกครั้ง</string>
+    <string name="settings_setup_conn_idle">ยังไม่ได้เชื่อมต่อ</string>
+    <string name="settings_setup_conn_idle_sub">แตะเชื่อมต่อเพื่อตรวจสอบคีย์ของคุณ</string>
+    <string name="settings_setup_hc_sub">ส่งออกจำนวนก้าว การนอน อัตราการเต้นหัวใจ และการออกกำลังกาย</string>
+    <string name="settings_setup_hc_done">กำลังส่งออก · อนุญาต %1$d จาก %2$d ประเภท</string>
+    <string name="settings_setup_alerts_title">การแจ้งเตือนสายโทรและข้อความ</string>
+    <string name="settings_setup_alerts_sub">ส่งต่อการแจ้งเตือนและสายโทรเข้ามายังสายรัดข้อมือ</string>
+    <string name="settings_setup_alerts_done">อนุญาตสิทธิ์แล้ว %1$d จาก %2$d รายการ</string>
+    <string name="settings_setup_companion_done">เปิดใช้งานอยู่ · เชื่อมต่อใหม่เมื่ออยู่ใกล้</string>
+    <string name="settings_setup_profile_sub">ส่วนสูง น้ำหนัก และเป้าหมายรายวันบนสายรัดข้อมือ</string>
+    <string name="settings_setup_open_app">เปิด OpenMemeBand</string>
+
+    <!-- Settings hub (redesign) -->
+    <string name="settings_section_health">สุขภาพและการติดตาม</string>
+    <string name="settings_section_band_data">สายรัดข้อมือและข้อมูล</string>
+    <string name="settings_section_app">แอป</string>
+    <string name="settings_band_health_title">การติดตามสุขภาพบนสายรัดข้อมือ</string>
+    <string name="settings_band_health_sub">อัตราการเต้นหัวใจ การนอน ออกซิเจนในเลือด ความเครียด และการเตือน</string>
+    <string name="settings_hc_status_on">เปิด · %1$s</string>
+    <string name="settings_hc_status_on_partial">เปิด · %1$d/%2$d ประเภท · %3$s</string>
+    <string name="settings_hc_status_exporting">กำลังส่งออก…</string>
+    <string name="settings_hc_status_off">ปิด · เขียนอย่างเดียว</string>
+    <string name="settings_hc_status_setup">ปิด · แตะเพื่อตั้งค่า</string>
+    <string name="settings_connection_hub_title">สายรัดข้อมือและการเชื่อมต่อ</string>
+    <string name="settings_data_hub_title">ข้อมูลและการสำรอง</string>
+    <string name="settings_data_hub_sub_fallback">ข้อมูลที่ซิงค์, CSV, ข้อมูลสำรอง และการนำเข้า</string>
+    <string name="settings_developer_hub_title">การวินิจฉัยและนักพัฒนา</string>
+    <string name="settings_developer_hub_sub">แชร์บันทึก · ตัวตรวจสอบข้อความสายรัดข้อมือ</string>
+    <plurals name="settings_developer_hub_sub_count">
+        <item quantity="other">แชร์บันทึก · ข้อความที่ยังไม่รองรับ %1$d รายการ</item>
+    </plurals>
+    <string name="settings_updates_sub_channel">%1$s · %2$s</string>
+
+    <!-- Health tracking page -->
+    <string name="settings_health_section_monitoring">เซนเซอร์และการตรวจวัด</string>
+    <string name="settings_health_section_reminders">การแจ้งเตือนและกำหนดเวลา</string>
+    <string name="settings_health_band_footnote">การตั้งค่าเหล่านี้เก็บบนสายรัดข้อมือและจะซิงค์เมื่อเชื่อมต่ออยู่</string>
+    <string name="settings_vitality_title">การเตือนความมีชีวิตชีวา</string>
+    <string name="settings_vitality_sub">สายรัดข้อมือจะแจ้งความคืบหน้าคะแนนความมีชีวิตชีวาของคุณ</string>
+    <string name="settings_vitality_seven_day">คะแนน 7 วัน</string>
+    <string name="settings_vitality_seven_day_sub">เมื่อคะแนน 7 วันของคุณถึงระดับใหม่</string>
+    <string name="settings_vitality_daily">ขีดจำกัดรายวัน</string>
+    <string name="settings_vitality_daily_sub">เมื่อคะแนนวันนี้ถึงขีดสูงสุดที่เพิ่มได้ต่อวัน</string>
+    <string name="settings_vitality_both">คะแนน 7 วันและขีดจำกัดรายวัน</string>
+
+    <!-- Health Connect page -->
+    <string name="settings_hc_section_sync">การส่งออกอัตโนมัติ</string>
+    <string name="settings_hc_section_permissions">สิทธิ์</string>
+    <string name="settings_hc_section_export">การส่งออกด้วยตนเอง</string>
+    <string name="settings_hc_open_sub">จัดการสิทธิ์หรือดูรายการข้อมูลที่ส่งออก</string>
+
+    <!-- Data & backups page -->
+    <string name="settings_data_section_phone">บนโทรศัพท์เครื่องนี้</string>
+    <string name="settings_data_section_backup">สำรองและกู้คืน</string>
+    <string name="settings_data_section_transfer">นำเข้าและส่งออก</string>
+
+    <!-- Connection page -->
+    <string name="settings_conn_section_pairing">สายรัดข้อมือและคีย์</string>
+    <string name="settings_conn_section_background">การเชื่อมต่อเบื้องหลัง</string>
+    <string name="settings_conn_footnote">OpenMemeBand คงการเชื่อมต่อเบื้องหลังแบบประหยัดพลังงาน เพื่อให้การแจ้งเตือน สภาพอากาศ และการซิงค์ทำงานต่อเนื่อง</string>
+
+    <!-- Updates page -->
+    <string name="settings_upd_section_version">เวอร์ชันที่ติดตั้ง</string>
+    <string name="settings_upd_section_channel">ช่องทางการอัปเดต</string>
+    <string name="settings_upd_section_auto">การตรวจสอบอัตโนมัติ</string>
+
+    <!-- Developer page -->
+    <string name="settings_dev_section_troubleshooting">การแก้ไขปัญหา</string>
+    <string name="settings_dev_section_protocol">เครื่องมือโปรโตคอล</string>
+
+    <!-- App language picker (Android 13+) -->
+    <string name="settings_language">ภาษา</string>
+    <string name="settings_language_system">ค่าเริ่มต้นของระบบ</string>
+    <string name="settings_language_sheet_title">ภาษาของแอป</string>
+
+    <!-- Profile, sync, Health Connect & import status -->
+    <string name="settings_toast_profile_sent">ส่งโปรไฟล์และเป้าหมายไปยังสายรัดข้อมือแล้ว</string>
+    <string name="settings_toast_profile_saved">บันทึกแล้ว จะส่งเมื่อสายรัดข้อมือเชื่อมต่อ</string>
+    <string name="settings_toast_export_failed">ส่งออกไม่สำเร็จ</string>
+    <string name="settings_toast_reparsing">กำลังอ่านไฟล์ที่เก็บไว้ซ้ำ</string>
+
+    <string name="hc_result_unavailable">Health Connect ไม่พร้อมใช้งาน</string>
+    <string name="hc_result_no_permissions">ไม่มีสิทธิ์เข้าถึง Health Connect</string>
+    <string name="hc_result_nothing">ไม่มีข้อมูลที่จะส่งออก</string>
+    <string name="hc_result_exported">ส่งออก %1$s แล้ว</string>
+    <string name="hc_result_failed">ไม่สำเร็จ: %1$s</string>
+    <string name="hc_result_failed_after">ไม่สำเร็จหลังจาก %1$s: %2$s</string>
+    <string name="hc_kind_steps">จำนวนก้าว %1$d รายการ</string>
+    <string name="hc_kind_distance">ระยะทาง %1$d รายการ</string>
+    <string name="hc_kind_active_kcal">แคลอรีจากกิจกรรม %1$d รายการ</string>
+    <string name="hc_kind_heart_rate">อัตราการเต้นหัวใจ %1$d รายการ</string>
+    <string name="hc_kind_spo2">SpO₂ %1$d รายการ</string>
+    <string name="hc_kind_resting_hr">หัวใจขณะพัก %1$d รายการ</string>
+    <string name="hc_kind_sleep">การนอน %1$d รายการ</string>
+    <string name="hc_kind_workout">ออกกำลังกาย %1$d รายการ</string>
+    <string name="hc_kind_vo2max">VO₂ max %1$d รายการ</string>
+    <string name="hc_kind_hrv">HRV %1$d รายการ</string>
+
+    <string name="import_step_opening">กำลังเปิดไฟล์</string>
+    <string name="import_step_reading">กำลังอ่าน %1$s</string>
+    <string name="import_table_fitness">อัตราการเต้นหัวใจ จำนวนก้าว และการนอน</string>
+    <string name="import_table_daily">ยอดรวมรายวัน</string>
+    <string name="import_table_workouts">การออกกำลังกาย</string>
+    <string name="import_result_no_tables">ไม่พบตารางข้อมูลสุขภาพของ Mi Fitness ในไฟล์ที่เลือก</string>
+    <string name="import_result_nothing">ไม่มีข้อมูลให้นำเข้า</string>
+    <string name="import_result_imported">นำเข้า %1$s แล้ว</string>
+    <string name="import_result_imported_skipped">นำเข้า %1$s แล้ว (%2$s)</string>
+    <string name="import_err_wrong_password">รหัสผ่านไม่ถูกต้อง หรือไฟล์เสียหาย</string>
+    <string name="import_err_zip">ไม่สามารถอ่านไฟล์ ZIP ได้ (%1$s)</string>
+    <string name="import_err_failed">นำเข้าไม่สำเร็จ: %1$s</string>
+    <plurals name="import_count_minutes">
+        <item quantity="other">%1$d นาที</item>
+    </plurals>
+    <plurals name="import_count_days">
+        <item quantity="other">ข้อมูลรายวัน %1$d วัน</item>
+    </plurals>
+    <plurals name="import_count_sleeps">
+        <item quantity="other">การนอน %1$d ครั้ง</item>
+    </plurals>
+    <plurals name="import_count_sleeps_scored">
+        <item quantity="other">การนอน %1$d ครั้ง (มีคะแนน %2$d ครั้ง)</item>
+    </plurals>
+    <plurals name="import_count_workouts">
+        <item quantity="other">การออกกำลังกาย %1$d ครั้ง</item>
+    </plurals>
+    <plurals name="import_count_workouts_skipped">
+        <item quantity="other">มีการออกกำลังกาย %1$d ครั้งอยู่แล้ว</item>
+    </plurals>
+    <plurals name="import_count_manual">
+        <item quantity="other">การวัด %1$d ครั้ง</item>
+    </plurals>
+    <plurals name="import_count_vo2">
+        <item quantity="other">ค่า VO₂ max %1$d รายการ</item>
+    </plurals>
+</resources>

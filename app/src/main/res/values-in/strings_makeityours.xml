@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Sesuaikan dengan Anda</string>
+    <string name="miy_optional">Opsional</string>
+    <string name="miy_dismiss">Tutup</string>
+    <string name="miy_sub">Aktifkan yang Anda inginkan, sekarang atau nanti di Setelan.</string>
+    <string name="miy_hc_sub">Ekspor langkah, tidur, detak jantung, dan olahraga</string>
+    <string name="miy_hc_done">Mengekspor · %1$d dari %2$d jenis diizinkan</string>
+    <string name="miy_alerts_title">Peringatan panggilan &amp; pesan</string>
+    <string name="miy_alerts_sub">Teruskan notifikasi dan panggilan masuk ke gelang Anda</string>
+    <string name="miy_alerts_some">%1$d dari %2$d izin diberikan</string>
+    <string name="miy_companion_done">Aktif · tersambung ulang saat di dekat</string>
+    <string name="miy_profile_title">Profil &amp; target</string>
+    <string name="miy_profile_sub">Tinggi, berat badan, dan target harian gelang</string>
+    <string name="miy_done">Selesai</string>
+</resources>

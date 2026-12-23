@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">बंद करें</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">आपका बैंड, आपके फ़ोन पर।</string>
+    <string name="setup_start_body">न कोई खाता, न क्लाउड। हेल्थ डेटा, अलर्ट और कुंजी कभी इस डिवाइस से बाहर नहीं जाते।</string>
+    <string name="setup_start_pairing">आपकी मौजूदा Mi Fitness पेयरिंग का इस्तेमाल करता है — हम कभी आपका बैंड अनपेयर नहीं करते।</string>
+    <string name="setup_start_find">मेरा पेयर किया गया बैंड ढूंढें</string>
+    <string name="setup_start_find_caption">Android से आस-पास के डिवाइस की अनुमति मांगता है।</string>
+    <string name="setup_start_restore">बैकअप रीस्टोर करें</string>
+    <string name="setup_start_restoring">बैकअप पढ़ा जा रहा है…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">आपका बैंड कौन-सा है?</string>
+    <string name="setup_band_sub">इस फ़ोन के साथ पेयर किया गया</string>
+    <string name="setup_band_refresh">पेयर किए गए डिवाइस रिफ्रेश करें</string>
+    <string name="setup_band_others">अन्य ब्लूटूथ डिवाइस (%1$d)</string>
+    <string name="setup_band_others_show">अन्य ब्लूटूथ डिवाइस दिखाएं</string>
+    <string name="setup_band_others_hide">अन्य ब्लूटूथ डिवाइस छिपाएं</string>
+    <string name="setup_band_current">इस्तेमाल में</string>
+    <string name="setup_band_switch_title">%1$s पर स्विच करें?</string>
+    <string name="setup_band_switch_body">%1$s की सहेजी गई कुंजी हटा दी जाएगी।</string>
+    <string name="setup_band_switch_confirm">स्विच करें</string>
+    <string name="setup_band_not_listed">&lt;b>लिस्ट में नहीं है?&lt;/b> पहले Mi Fitness में बैंड पेयर करें, फिर ऊपर रिफ्रेश पर टैप करें।</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">अपनी कुंजी लाएं</string>
+    <string name="setup_key_body">कुंजी केवल Mi Fitness के पास होती है। हम इसे इस फ़ोन पर आपकी लॉग फ़ाइल से ढूंढ लेंगे।</string>
+    <string name="setup_key_step1">Mi Fitness में &lt;b>प्रोफ़ाइल → अबाउट&lt;/b> पर जाएं।</string>
+    <string name="setup_key_step2">&lt;b>Share logs&lt;/b> दिखाने के लिए &lt;b>Mi Fitness लोगो&lt;/b> पर दस बार टैप करें।</string>
+    <string name="setup_key_step3">&lt;b>Share logs&lt;/b> पर टैप करें और ZIP फ़ाइल अपने फ़ोन में सहेजें।</string>
+    <string name="setup_key_step4">&lt;b>Mi Fitness बंद करें।&lt;/b> एक समय में केवल एक ही ऐप कनेक्ट हो सकता है।</string>
+    <string name="setup_key_pick">Mi Fitness लॉग (.zip) चुनें</string>
+    <string name="setup_key_paste_instead">इसके बजाय कुंजी पेस्ट करें</string>
+    <string name="setup_key_saved">&lt;b>कुंजी सहेजी गई।&lt;/b> इसके आख़िरी अक्षर %1$s हैं। इससे कनेक्ट करें, या नई कुंजी लाएं।</string>
+    <string name="setup_key_connect_saved">सहेजी गई कुंजी से कनेक्ट करें</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">ऑथ कुंजी पेस्ट करें</string>
+    <string name="setup_paste_body">%1$s के लिए 32 हेक्स अक्षर (0–9, a–f)।</string>
+    <string name="setup_paste_valid">सही दिख रहा है · 32 अक्षर</string>
+    <string name="setup_paste_clipboard">क्लिपबोर्ड से पेस्ट करें</string>
+    <string name="setup_paste_close_app">कनेक्ट करने से पहले Mi Fitness बंद करें।</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">कनेक्ट हो रहा है</string>
+    <string name="setup_connecting_title">कनेक्ट हो रहा है…</string>
+    <string name="setup_connecting_note">बैंड के साथ आपकी कुंजी जांची जा रही है। Mi Fitness बंद रखें और बैंड पास रखें।</string>
+    <string name="setup_connected_title">तैयार है</string>
+    <string name="setup_connected_battery">बैटरी %1$d%%</string>
+    <string name="setup_connected_key">कुंजी जिसके आख़िरी अक्षर %1$s हैं</string>
+    <string name="setup_connected_note_community">&lt;b>कम्युनिटी द्वारा जांचा गया डिवाइस।&lt;/b> सपोर्ट बढ़ाने में मदद के लिए GitHub पर इश्यू खोलें और सेटिंग्स → डायग्नोस्टिक्स और डेवलपर → लॉग शेयर करें से लॉग अटैच करें।</string>
+    <string name="setup_connected_note_unknown">&lt;b>अजांचा डिवाइस।&lt;/b> सपोर्ट बढ़ाने में मदद के लिए GitHub पर इश्यू खोलें और सेटिंग्स → डायग्नोस्टिक्स और डेवलपर → लॉग शेयर करें से लॉग अटैच करें।</string>
+    <string name="setup_connected_caption">अब से यह अपने आप फिर से कनेक्ट हो जाएगा।</string>
+    <string name="setup_idle_pill">कनेक्ट नहीं है</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">ऑथ कुंजी बदलें</string>
+    <string name="setup_pick_band">दूसरा बैंड चुनें</string>
+    <string name="setup_cant_reach_pill">बैंड तक नहीं पहुंच सके</string>
+    <string name="setup_cant_reach_title">आपके बैंड ने जवाब नहीं दिया</string>
+    <string name="setup_cant_reach_body">आमतौर पर कोई दूसरा ऐप अभी भी ब्लूटूथ कनेक्शन पकड़े हुए होता है।</string>
+    <string name="setup_cant_reach_fix1_title">Mi Fitness को पूरी तरह बंद करें</string>
+    <string name="setup_cant_reach_fix1_body">इसे फ़ोर्स-स्टॉप करें या अनइंस्टॉल कर दें। एक समय में केवल एक ही ऐप बैंड से बात कर सकता है।</string>
+    <string name="setup_cant_reach_fix2_title">बैंड को पास और जगा हुआ रखें</string>
+    <string name="setup_cant_reach_fix2_body">बैंड की स्क्रीन पर टैप करें और ब्लूटूथ चालू रखें, फिर नीचे फिर कोशिश करें।</string>
+    <string name="setup_wrong_key_pill">कुंजी मेल नहीं खाई</string>
+    <string name="setup_wrong_key_title">बैंड ने कुंजी अस्वीकार कर दी</string>
+    <string name="setup_wrong_key_body">उस फ़ाइल की कुंजी किसी दूसरे बैंड की है, या पुरानी हो चुकी है।</string>
+    <string name="setup_wrong_key_fix1_title">नए लॉग एक्सपोर्ट करें</string>
+    <string name="setup_wrong_key_fix1_body">Mi Fitness से फिर से लॉग शेयर करें और नई ZIP फ़ाइल चुनें।</string>
+    <string name="setup_wrong_key_fix2_title">बैंड जांचें</string>
+    <string name="setup_wrong_key_fix2_body">सुनिश्चित करें कि आपने वही बैंड चुना है जिसकी यह कुंजी है।</string>
+    <string name="setup_wrong_key_pick">दूसरी ZIP चुनें</string>
+    <string name="setup_wrong_key_paste">कुंजी पेस्ट करें</string>
+    <string name="setup_not_bound_title">आपका बैंड पेयर नहीं है</string>
+    <string name="setup_not_bound_fix1_body">बैंड रीसेट या अनपेयर हो गया था, इसलिए इसकी पुरानी कुंजी अब काम नहीं करेगी। दोबारा पेयर करने पर नई कुंजी मिलती है।</string>
+    <string name="setup_bt_off_title">ब्लूटूथ चालू करें</string>
+    <string name="setup_bt_off_body">ब्लूटूथ चालू होते ही जांच अपने आप आगे बढ़ जाएगी। आपकी कुंजी सहेजी गई है।</string>
+    <string name="setup_bt_off_fix1_title">ब्लूटूथ चालू करें</string>
+    <string name="setup_bt_off_fix1_body">नीचे दिया गया बटन इस्तेमाल करें, या अपने फ़ोन की क्विक सेटिंग्स से चालू करें।</string>
+    <string name="setup_bt_off_fix2_title">बैंड पास रखें</string>
+    <string name="setup_bt_off_fix2_body">कनेक्ट होने तक बैंड के पास रहें।</string>
+    <string name="setup_nearby_fix_title">आस-पास के डिवाइस की अनुमति दें</string>
+    <string name="setup_nearby_fix_body">Android एक बार पूछता है। अगर आपने पहले मना किया था, तो ऐप की सेटिंग्स में जाकर अनुमति दें।</string>
+    <string name="setup_unsupported_pill">अभी सपोर्ट नहीं है</string>
+    <string name="setup_unsupported_version">प्रोटोकॉल वर्ज़न %1$d के साथ जवाब दिया</string>
+    <string name="setup_unsupported_no_version">कोई प्रोटोकॉल वर्ज़न नहीं बताया</string>
+    <string name="setup_unsupported_older">पुराना कनेक्शन प्रोटोकॉल</string>
+    <string name="setup_unsupported_known">%1$s पर जांचा गया; %2$s पर कम्युनिटी द्वारा जांचा गया।</string>
+</resources>

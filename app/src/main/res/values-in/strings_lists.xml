@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Kurangi</string>
+    <string name="lists_more">Tambah</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">SOS Darurat</string>
+    <string name="sos_row_sub">Siapa yang dihubungi gelang saat Anda butuh bantuan</string>
+    <string name="sos_capacity">%1$d dari %2$d</string>
+    <string name="sos_switch">SOS Darurat</string>
+    <string name="sos_switch_sub">Tekan tombol gelang tiga kali untuk menelepon kontak darurat Anda. Gelang harus terhubung ke ponsel ini.</string>
+    <string name="sos_contacts">Kontak darurat</string>
+    <string name="sos_no_contacts">Belum ada kontak darurat. Tambahkan hingga tiga orang untuk dihubungi gelang.</string>
+    <string name="sos_first">Dihubungi pertama · %s</string>
+    <string name="sos_remove">Hapus</string>
+    <string name="sos_remove_q">Hapus %s dari kontak darurat Anda?</string>
+    <string name="sos_pick">Dari kontak</string>
+    <string name="sos_type">Ketik nomor</string>
+    <string name="sos_type_title">Tambah kontak</string>
+    <string name="sos_name">Nama</string>
+    <string name="sos_number">Nomor telepon</string>
+    <string name="sos_add">Tambah</string>
+    <string name="sos_order_note">Gelang menghubungi mereka sesuai urutan ini. Perubahan langsung disimpan ke gelang.</string>
+    <string name="sos_on_band">Juga di gelang</string>
+    <string name="sos_fall">Deteksi jatuh</string>
+    <string name="sos_text_location">Kirim SMS lokasi saya</string>
+    <string name="sos_text_location_on">Aktif, tetapi OpenMemeBand tidak mengirim SMS</string>
+    <string name="sos_services">Hubungi layanan darurat</string>
+    <string name="sos_value_on">Aktif</string>
+    <string name="sos_value_off">Mati</string>
+    <string name="sos_on_band_note">Ditampilkan sesuai laporan gelang. OpenMemeBand membiarkannya sebagaimana adanya.</string>
+    <string name="sos_on_saved">SOS Darurat aktif</string>
+    <string name="sos_off_saved">SOS Darurat mati</string>
+    <string name="sos_contact_saved">Kontak darurat tersimpan di gelang</string>
+    <string name="sos_contact_removed">Kontak dihapus</string>
+    <string name="sos_no_number">Kontak tersebut tidak memiliki nomor telepon.</string>
+    <string name="sos_already">Nomor tersebut sudah menjadi kontak darurat.</string>
+    <string name="sos_full">Gelang memuat hingga %d kontak darurat.</string>
+    <string name="sos_add_first">Tambahkan kontak darurat terlebih dahulu.</string>
+    <string name="sos_refused">Gelang menolak perubahan tersebut (kode %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Pelacakan siklus</string>
+    <string name="cycle_row_off">Mati</string>
+    <string name="cycle_row_on">Aktif · dikirim ke aplikasi Siklus di gelang</string>
+    <string name="cycle_switch">Pelacakan siklus</string>
+    <string name="cycle_switch_sub">Catat haid di sini dan lihat di gelang</string>
+    <string name="cycle_off_note">Mati secara bawaan. Saat aktif, catatan Anda tetap di ponsel ini dan hanya dikirim ke gelang Anda. Tidak ada yang dikirim saat mati.</string>
+    <string name="cycle_today">Hari ini</string>
+    <string name="cycle_nothing">Belum ada catatan</string>
+    <string name="cycle_nothing_sub">Catat hari mulai haid Anda.</string>
+    <string name="cycle_today_period">Haid · hari ke-%d</string>
+    <string name="cycle_today_ovulation">Hari ovulasi (perkiraan)</string>
+    <string name="cycle_today_fertile">Masa subur (perkiraan)</string>
+    <string name="cycle_today_day">Hari ke-%d siklus Anda</string>
+    <plurals name="cycle_next_in">
+        <item quantity="other">Haid berikutnya dalam %1$d hari · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Haid dimulai</string>
+    <string name="cycle_ended">Haid selesai</string>
+    <string name="cycle_estimates">Perkiraan</string>
+    <string name="cycle_next_period">Haid berikutnya</string>
+    <string name="cycle_fertile">Masa subur</string>
+    <string name="cycle_ovulation">Ovulasi</string>
+    <string name="cycle_lengths">Siklus dan haid</string>
+    <string name="cycle_lengths_value">Siklus %1$d hari · haid %2$d hari</string>
+    <string name="cycle_estimate_note">Diperkirakan dari setelan Anda, lalu dari beberapa siklus terakhir setelah cukup banyak catatan. Perkiraan bisa meleset dan bukan alat kontrasepsi.</string>
+    <string name="cycle_history">Riwayat</string>
+    <string name="cycle_ongoing">Berlangsung · hari ke-%d</string>
+    <plurals name="cycle_days">
+        <item quantity="other">%d hari</item>
+    </plurals>
+    <string name="cycle_delete">Hapus</string>
+    <string name="cycle_delete_q">Hapus catatan haid ini?</string>
+    <string name="cycle_period_deleted">Catatan haid dihapus</string>
+    <string name="cycle_overlaps">Tanggal tersebut berada di dalam periode haid yang sudah dicatat.</string>
+    <string name="cycle_settings">Setelan</string>
+    <string name="cycle_period_length">Durasi haid</string>
+    <string name="cycle_cycle_length">Panjang siklus</string>
+    <string name="cycle_predictions">Prediksi</string>
+    <string name="cycle_predictions_sub">Tampilkan perkiraan haid berikutnya, masa subur, dan ovulasi</string>
+    <string name="cycle_band_reminders">Pengingat gelang</string>
+    <string name="cycle_band_reminders_sub">3 hari sebelum haid, 1 hari sebelum ovulasi dan masa subur</string>
+    <string name="cycle_band_later">Akan dikirim ke gelang saat terhubung.</string>
+    <string name="cycle_band_reading">Membaca riwayat gelang…</string>
+    <string name="cycle_band_took">Gelang memiliki perubahan lebih baru; kini sudah dimuat di sini.</string>
+    <string name="cycle_band_sent">Terkirim ke gelang.</string>
+    <string name="cycle_privacy_note">Disimpan di penyimpanan privat aplikasi ini, dan di cadangan yang Anda buat dari Setelan. Tidak pernah dicatat di log atau diunggah. Mematikan pelacakan menghentikan pengiriman; data yang sudah ada di gelang tetap di sana hingga Anda mengubahnya di gelang.</string>
+    <string name="cycle_clear">Hapus semua data siklus</string>
+    <string name="cycle_clear_q">Hapus semua catatan haid dan setelan dari ponsel ini lalu matikan pelacakan?</string>
+    <string name="cycle_cleared">Data siklus dihapus</string>
+</resources>

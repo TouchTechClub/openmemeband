@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">รีโมตกล้อง</string>
+    <string name="camera_remote_sub">แอปกล้องบนสายรัดข้อมือใช้กดถ่ายภาพในแอปกล้องของโทรศัพท์</string>
+    <string name="camera_remote_offline">เชื่อมต่อสายรัดข้อมือเพื่อเปลี่ยนการตั้งค่านี้</string>
+    <string name="camera_remote_reading">กำลังตรวจสอบสายรัดข้อมือ…</string>
+    <string name="camera_remote_saving">กำลังบันทึกไปยังสายรัดข้อมือ…</string>
+    <string name="camera_remote_open">เปิดกล้องโทรศัพท์</string>
+    <string name="camera_remote_open_sub">จากนั้นกดชัตเตอร์บนสายรัดข้อมือ</string>
+</resources>

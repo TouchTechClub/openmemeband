@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the Trends tab and the Sleep screen. -->
+<resources>
+    <!-- Trends: header and period -->
+    <string name="trends_prev_period">Giai đoạn trước</string>
+    <string name="trends_next_period">Giai đoạn sau</string>
+    <string name="trends_last_7_days">7 ngày qua</string>
+    <string name="trends_last_30_days">30 ngày qua</string>
+    <plurals name="trends_weeks_back">
+        <item quantity="other">%1$d tuần trước</item>
+    </plurals>
+    <string name="trends_days_back">%1$d ngày trước</string>
+    <string name="trends_synced_lower">đã đồng bộ %1$s</string>
+    <string name="trends_synced">Đã đồng bộ %1$s</string>
+    <string name="trends_syncing_lower">đang đồng bộ…</string>
+    <string name="trends_syncing">Đang đồng bộ…</string>
+    <string name="trends_never_synced_lower">chưa đồng bộ</string>
+    <string name="trends_never_synced">Chưa đồng bộ</string>
+    <string name="trends_empty_title">Chưa có dữ liệu đồng bộ cho những ngày này</string>
+    <string name="trends_empty_body">Số bước, giấc ngủ, nhịp tim, căng thẳng và SpO₂ sẽ chuyển từ vòng đeo khi đồng bộ. Hãy đeo vòng, kết nối và dữ liệu từng ngày sẽ hiện ở đây.</string>
+
+    <!-- Trends: goals card -->
+    <string name="trends_goal_calories">Calo</string>
+    <string name="trends_goal_sleep">Giấc ngủ</string>
+    <string name="trends_goal_workout">Tập luyện</string>
+    <string name="trends_goal_steps">Số bước</string>
+    <string name="trends_goal_standing">Đứng dậy</string>
+    <string name="trends_goal_distance">Quãng đường</string>
+    <!-- Goal names inside the summary sentence (lower case, capitalised at the start of a sentence). -->
+    <string name="trends_goal_in_calories">calo</string>
+    <string name="trends_goal_in_sleep">giấc ngủ</string>
+    <string name="trends_goal_in_workout">buổi tập</string>
+    <string name="trends_goal_in_steps">số bước</string>
+    <string name="trends_goal_in_standing">đứng dậy</string>
+    <string name="trends_goal_in_distance">quãng đường</string>
+    <string name="trends_join_two">%1$s và %2$s</string>
+    <string name="trends_join_three">%1$s, %2$s và %3$s</string>
+    <string name="trends_on_track">%1$s đang đúng tiến độ.</string>
+    <string name="trends_all_on_track">Mọi mục tiêu đều đúng tiến độ.</string>
+    <string name="trends_short_nights">%1$s dưới mục tiêu hầu hết các đêm.</string>
+    <string name="trends_short_days">%1$s dưới mục tiêu hầu hết các ngày.</string>
+    <string name="trends_mixed_week">Một tuần có lúc đạt lúc chưa với các mục tiêu.</string>
+    <string name="trends_mixed_month">Một tháng có lúc đạt lúc chưa với các mục tiêu.</string>
+    <string name="trends_no_goal_data">Các mục tiêu sẽ hiện dần khi vòng đeo đồng bộ.</string>
+    <string name="trends_goal_row_desc">%1$s: đạt %2$d / %3$d ngày</string>
+    <string name="trends_goal_row_unknown_desc">%1$s: chưa đo</string>
+
+    <!-- Trends: tiles -->
+    <string name="trends_sleep_avg">Giấc ngủ · trung bình mỗi đêm</string>
+    <string name="trends_deep_chip">Ngủ sâu %1$s</string>
+    <string name="trends_rem_chip">REM %1$s</string>
+    <plurals name="trends_nights">
+        <item quantity="other">%1$d đêm</item>
+    </plurals>
+    <string name="trends_score_chip">Điểm TB %1$d</string>
+    <string name="trends_goal_hours">%1$d giờ</string>
+    <string name="trends_steps">Số bước</string>
+    <string name="trends_steps_meta">Tổng %1$s · %2$s</string>
+    <string name="trends_steps_total">Tổng %1$s</string>
+    <string name="trends_km">%1$s km</string>
+    <string name="trends_mi">%1$s mi</string>
+    <string name="trends_goal_met_days">Đạt mục tiêu %1$d/%2$d ngày</string>
+    <string name="trends_resting_hr">Nhịp tim nghỉ</string>
+    <string name="trends_bpm">bpm</string>
+    <string name="trends_lowest_on">Thấp nhất %1$d vào %2$s</string>
+    <string name="trends_below_last_week">Thấp hơn tuần trước %1$d</string>
+    <string name="trends_above_last_week">Cao hơn tuần trước %1$d</string>
+    <string name="trends_same_last_week">Bằng tuần trước</string>
+    <string name="trends_below_last_month">Thấp hơn %1$d so với 30 ngày trước đó</string>
+    <string name="trends_above_last_month">Cao hơn %1$d so với 30 ngày trước đó</string>
+    <string name="trends_same_last_month">Bằng 30 ngày trước đó</string>
+    <string name="trends_stress">Căng thẳng</string>
+    <string name="trends_highest_on">Cao nhất vào %1$s</string>
+    <string name="trends_percent">%1$d%%</string>
+    <string name="trends_steady_week">Ổn định suốt tuần</string>
+    <string name="trends_steady_month">Ổn định suốt tháng</string>
+    <string name="trends_spo2_range">Từ %1$d%% đến %2$d%%</string>
+    <string name="trends_no_data">Chưa có dữ liệu</string>
+
+    <!-- Trends: training section (numbers the band works out) -->
+    <string name="trends_training">Tập luyện</string>
+    <string name="trends_today">Hôm nay</string>
+    <string name="trends_today_lower">hôm nay</string>
+    <string name="trends_load_title">Tải tập · 7 ngày</string>
+    <string name="trends_load_info_title">Tải tập</string>
+    <string name="trends_load_low">Thấp</string>
+    <string name="trends_load_optimal">Tối ưu</string>
+    <string name="trends_load_high">Cao</string>
+    <string name="trends_load_very_high">Rất cao</string>
+    <!-- "Today: load 45" -->
+    <string name="trends_load_day">%1$s: tải %2$d</string>
+    <string name="trends_vitality_title">Sinh lực · điểm 7 ngày</string>
+    <string name="trends_vitality_info_title">Sinh lực</string>
+    <!-- "Today: +12 points" -->
+    <plurals name="trends_vitality_day">
+        <item quantity="other">%1$s: +%2$d điểm</item>
+    </plurals>
+    <string name="trends_vitality_split">Thấp %1$d · trung bình %2$d · cường độ cao %3$d</string>
+    <string name="trends_recovery">Phục hồi</string>
+    <string name="trends_hours">%1$d giờ</string>
+    <string name="trends_as_of">Tính đến %1$s</string>
+    <!-- "As of Tuesday 21:40" -->
+    <string name="trends_as_of_day">Tính đến %1$s %2$s</string>
+    <string name="trends_vo2">VO₂ max</string>
+    <string name="trends_vo2_unit">mL/kg/min</string>
+    <string name="trends_vo2_poor">Thấp</string>
+    <string name="trends_vo2_fair">Trung bình</string>
+    <string name="trends_vo2_good">Tốt</string>
+    <string name="trends_vo2_excellent">Xuất sắc</string>
+    <string name="trends_vo2_superior">Vượt trội</string>
+    <!-- "Good for your age" -->
+    <string name="trends_vo2_rating">%1$s so với độ tuổi của bạn</string>
+    <string name="trends_vo2_measured">Đo vào %1$s</string>
+    <string name="trends_form_title">Phong độ</string>
+    <string name="trends_form_fitness">Thể lực %1$d</string>
+    <string name="trends_form_fatigue">Mệt mỏi %1$d</string>
+    <string name="trends_form_very_fresh">Rất sung sức</string>
+    <string name="trends_form_fresh">Sung sức</string>
+    <string name="trends_form_neutral">Ổn định</string>
+    <string name="trends_form_building">Tải tăng cao</string>
+    <string name="trends_form_overreaching">Giai đoạn tập nặng</string>
+    <string name="trends_form_very_fresh_about">Tải tập gần đây thấp hơn nhiều so với trung bình 6 tuần của bạn.</string>
+    <string name="trends_form_fresh_about">Tải tập gần đây nhẹ hơn trung bình 6 tuần của bạn.</string>
+    <string name="trends_form_neutral_about">Tải tập gần đây tương đương trung bình 6 tuần của bạn.</string>
+    <string name="trends_form_building_about">Tải tập gần đây cao hơn trung bình 6 tuần của bạn.</string>
+    <string name="trends_form_overreaching_about">Tải tập gần đây cao hơn nhiều so với trung bình 6 tuần — điều này bình thường trong tuần tập nặng, hãy cân bằng nghỉ ngơi nếu thấy mệt.</string>
+    <plurals name="trends_form_pending">
+        <item quantity="other">%1$d ngày lịch sử · ổn định sau %2$d ngày</item>
+    </plurals>
+    <string name="trends_form_note">Chênh lệch giữa tải tập trung bình 6 tuần và 1 tuần</string>
+    <string name="trends_readiness_week">Trung bình 7 ngày %1$d</string>
+    <string name="trends_readiness_note">Tổng hợp HRV, giấc ngủ, nhịp tim nghỉ và tải tập gần đây so với mức nền của bạn</string>
+    <string name="trends_hrv_title">HRV qua đêm</string>
+    <string name="trends_hrv_unit">ms</string>
+    <string name="trends_hrv_within">Bình thường</string>
+    <string name="trends_hrv_below">Thấp hơn thường lệ</string>
+    <string name="trends_hrv_above">Cao hơn thường lệ</string>
+    <!-- "Monday night" -->
+    <string name="trends_hrv_night">Đêm %1$s</string>
+    <string name="trends_hrv_week">Trung bình 7 ngày %1$d ms</string>
+    <!-- "Your usual range 38–55 ms" -->
+    <string name="trends_hrv_range">Khoảng thường ngày %1$d–%2$d ms</string>
+    <!-- Shown until there are enough nights for a usual range: "9 nights so far; your usual range shows after 14" -->
+    <plurals name="trends_hrv_range_pending">
+        <item quantity="other">Hiện có %1$d đêm · khoảng thường ngày hiện sau %2$d đêm</item>
+    </plurals>
+    <string name="trends_hrv_note">Xu hướng cá nhân từ nhịp mạch cổ tay khi ngủ</string>
+
+    <!-- Metric info dialogs -->
+    <string name="info_about">Về %1$s</string>
+    <string name="info_heading_what">Đây là gì</string>
+    <string name="info_heading_how">Cách theo dõi</string>
+    <string name="info_hrv_what">HRV qua đêm (RMSSD, tính bằng mili giây) đo những biến thiên tự nhiên rất nhỏ giữa các nhịp tim khi bạn ngủ, ước tính từ cảm biến mạch cổ tay của vòng đeo.</string>
+    <string name="info_hrv_how">Không có con số “tốt” chung cho mọi người — HRV bình thường khác nhau rất nhiều tùy từng người (khoảng 20 đến hơn 100 ms) và thay đổi theo tuổi. Chỉ nên so sánh với khoảng thường ngày của chính bạn và xem xu hướng nhiều ngày thay vì một đêm đơn lẻ. Một đêm HRV thấp khá phổ biến sau bữa ăn muộn, ngủ kém, đi xa, uống rượu bia hoặc tập nặng, và thường tự hồi phục.</string>
+    <string name="info_form_what">Phong độ so sánh hai mức tải tập trung bình trượt: Thể lực (khoảng 6 tuần qua) trừ Mệt mỏi (khoảng 1 tuần qua).</string>
+    <string name="info_form_how">Con số âm không có nghĩa là xấu — nó chỉ cho thấy tuần này bạn tập nhiều hơn mức trung bình 6 tuần, rất bình thường khi bạn đang tăng khối lượng tập. Con số dương cho thấy giai đoạn nhẹ nhàng hoặc nghỉ ngơi. Hãy dùng nó như thông tin tham khảo cùng cảm nhận thực tế của cơ thể, không phải điểm đánh giá.</string>
+    <string name="info_readiness_what">Chỉ số từ 0–100 kết hợp HRV qua đêm, điểm giấc ngủ, nhịp tim nghỉ ngơi và tải tập gần đây, mỗi mục được so với mức nền gần đây của chính bạn.</string>
+    <string name="info_readiness_how">Hãy xem đây là bản tóm tắt nhanh chứ không phải quy tắc cứng nhắc. Cảm biến cổ tay có thể bị nhiễu và một buổi sáng điểm thấp không có nghĩa bạn phải nghỉ tập hoàn toàn — hãy luôn tin vào cảm nhận của cơ thể trước điểm số.</string>
+    <string name="info_load_what">Tổng tải tập trượt trong 7 ngày của vòng đeo, ước tính từ nhịp tim và thời lượng qua các buổi tập đã ghi nhận.</string>
+    <string name="info_load_how">Vòng đeo phân loại tổng tải so với các tuần gần đây của bạn. Cao hơn không đồng nghĩa tốt hơn — duy trì tải ổn định kèm ngày phục hồi thường bền vững hơn là tăng đột biến.</string>
+    <string name="info_vitality_what">Điểm vận động trượt trong 7 ngày của vòng đeo tích lũy từ vận động cường độ thấp, trung bình và cao, với mục tiêu hằng tuần là 100.</string>
+    <string name="info_vitality_how">Điểm đến từ cả sinh hoạt hằng ngày lẫn tập luyện, nên đi bộ và làm việc nhà cũng được tính. Đây là gợi ý nhẹ nhàng cho nhịp vận động trong tuần, không nhất thiết phải đạt tối đa mỗi ngày.</string>
+    <string name="info_recovery_what">Ước tính của vòng đeo về số giờ cần thiết để cơ thể trở về trạng thái nền sau các buổi tập gần đây.</string>
+    <string name="info_recovery_how">Đây chỉ là ước tính tương đối dựa trên nhịp tim khi tập. Bạn không cần nằm yên hoàn toàn cho đến khi về 0 — vận động nhẹ, giãn cơ hoặc tập nhẹ nhàng thường vẫn ổn.</string>
+    <string name="info_vo2_what">Ước tính của vòng đeo về sức bền hiếu khí (lượng oxy hấp thụ tối đa), cập nhật từ các buổi chạy bộ và đi bộ nhanh ngoài trời có nhịp tim và nhịp độ.</string>
+    <string name="info_vo2_how">Ước tính từ cổ tay có thể thay đổi theo trời nóng, địa hình dốc, mệt mỏi hoặc nhiễu GPS. Hãy theo dõi sự thay đổi theo nhiều tháng thay vì từng tuần, và nhớ rằng các mức theo độ tuổi chỉ là giá trị trung bình chung.</string>
+    <!-- Sleep screen: overnight HRV in ms -->
+    <string name="sleep_hrv_value">%1$d ms</string>
+    <string name="sleep_hrv">HRV qua đêm</string>
+    <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
+    <string name="sleep_no_beats_title">Không có HRV cho đêm này</string>
+    <string name="sleep_no_beats_sub">Vòng đeo không ghi nhận dữ liệu từng nhịp tim. Hãy kiểm tra Theo dõi giấc ngủ.</string>
+    <string name="sleep_no_beats_action">Cài đặt</string>
+    <string name="sleep_no_beats_close">Ẩn</string>
+
+    <!-- Durations -->
+    <string name="trends_dur_hm">%1$dg %2$02dp</string>
+    <string name="trends_dur_m">%1$dp</string>
+    <string name="trends_span_hmin">%1$d giờ %2$d phút</string>
+    <string name="trends_span_min">%1$d phút</string>
+
+    <!-- Sleep screen -->
+    <string name="sleep_title">Giấc ngủ</string>
+    <string name="sleep_last_night">Đêm qua</string>
+    <string name="sleep_night_of">Đêm %1$s → %2$s</string>
+    <string name="sleep_night_of_dated">Đêm %1$s → %2$s · %3$s</string>
+    <string name="sleep_naps">Giấc ngủ ngắn &amp; ngủ thêm</string>
+    <string name="sleep_nap">Giấc ngủ ngắn</string>
+    <string name="sleep_extra">Ngủ thêm</string>
+    <string name="sleep_nap_on">Giấc ngủ ngắn · %1$s</string>
+    <string name="sleep_nap_hr">TB %1$d bpm</string>
+    <string name="sleep_total_with_naps">Tổng gồm giấc ngủ ngắn: %1$s</string>
+    <string name="sleep_avg_per_night">Trung bình mỗi đêm</string>
+    <string name="sleep_avg_score">Điểm TB</string>
+    <string name="sleep_each_night">Từng đêm</string>
+    <string name="sleep_goal_label">Mục tiêu %1$d giờ</string>
+    <string name="sleep_per_night">Giấc ngủ mỗi đêm</string>
+    <string name="sleep_stage_avgs">Các giai đoạn trung bình</string>
+    <string name="sleep_avg_bedtime">Giờ đi ngủ TB</string>
+    <string name="sleep_avg_wake">Giờ thức dậy TB</string>
+    <plurals name="sleep_naps_count">
+        <item quantity="other">%1$d giấc ngủ ngắn · %2$s</item>
+    </plurals>
+    <string name="sleep_night_by_night">Chi tiết từng đêm</string>
+    <string name="sleep_row_score">Điểm %1$d</string>
+    <plurals name="sleep_row_naps">
+        <item quantity="other">+%d giấc ngủ ngắn</item>
+    </plurals>
+    <string name="sleep_no_data_week">Không có giấc ngủ nào được ghi nhận tuần này</string>
+    <string name="sleep_no_data_month">Không có giấc ngủ nào được ghi nhận tháng này</string>
+    <string name="sleep_short_of_goal">Thiếu %1$s so với mục tiêu %2$d giờ</string>
+    <string name="sleep_over_goal">Vượt %1$s so với mục tiêu %2$d giờ</string>
+    <string name="sleep_met_goal">Vừa đúng mục tiêu %1$d giờ</string>
+    <string name="sleep_score">điểm</string>
+    <string name="sleep_score_desc">Điểm giấc ngủ %1$d</string>
+    <string name="sleep_asleep">Đang ngủ</string>
+    <string name="sleep_in_bed">Trên giường %1$s → %2$s · %3$s</string>
+    <string name="sleep_stages_title">Các giai đoạn trong đêm</string>
+    <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
+    <string name="sleep_no_stages">Vòng đeo không ghi nhận các giai đoạn cho giấc ngủ này.</string>
+    <string name="sleep_deep">Ngủ sâu</string>
+    <string name="sleep_light">Ngủ nông</string>
+    <string name="sleep_rem">REM</string>
+    <string name="sleep_awake">Thức giấc</string>
+    <string name="sleep_pct_night">%1$d%% thời gian ngủ</string>
+    <string name="sleep_avg_hr">Nhịp tim TB</string>
+    <string name="sleep_avg_spo2">SpO₂ TB</string>
+    <string name="sleep_bpm">%1$d bpm</string>
+</resources>

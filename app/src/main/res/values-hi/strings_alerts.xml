@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, the app picker, app rules, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">अलर्ट और कॉल</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">बैंड पर नोटिफ़िकेशन भेजें</string>
+    <string name="alerts_access_ok">नोटिफ़िकेशन एक्सेस की अनुमति है</string>
+    <string name="alerts_access_missing">नोटिफ़िकेशन एक्सेस ज़रूरी है · अनुमति देने के लिए टैप करें</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d ऐप</item>
+        <item quantity="other">%1$d ऐप</item>
+    </plurals>
+    <string name="alerts_no_apps">अभी कोई ऐप नहीं</string>
+
+    <!-- Sections -->
+    <string name="alerts_when_to_buzz">कब वाइब्रेट करें</string>
+    <string name="alerts_screen_off">केवल स्क्रीन बंद होने पर</string>
+    <string name="alerts_screen_off_sub">फ़ोन इस्तेमाल करते समय न भेजें</string>
+    <string name="alerts_clear_phone">फ़ोन से भी हटाएं</string>
+    <string name="alerts_clear_phone_sub">बैंड पर हटाने से यह यहां भी हट जाता है</string>
+    <string name="alerts_quiet">शांत समय</string>
+    <string name="alerts_quiet_sub">%1$s – %2$s · प्राथमिकता वाले ऐप फिर भी आएंगे</string>
+    <string name="alerts_quiet_off_sub">प्राथमिकता वाले ऐप फिर भी आएंगे</string>
+    <string name="alerts_follow_dnd">डू नॉट डिस्टर्ब का पालन करें</string>
+    <string name="alerts_follow_dnd_sub">प्राथमिकता वाले ऐप फिर भी आएंगे</string>
+    <string name="alerts_light_up">नोटिफ़िकेशन आने पर स्क्रीन जलाएं</string>
+    <string name="alerts_light_up_sub">नोटिफ़िकेशन आने पर बैंड की स्क्रीन चालू हो जाती है</string>
+    <string name="alerts_from">शुरू</string>
+    <string name="alerts_until">समाप्त</string>
+    <string name="alerts_app_rules">ऐप नियम</string>
+    <string name="alerts_calls">कॉल</string>
+    <string name="alerts_calls_on">इनकमिंग कॉल दिखाएं</string>
+    <string name="alerts_calls_on_sub">बैंड पर कॉलर का नाम, काटने और म्यूट करने के साथ</string>
+    <string name="alerts_calls_no_log">कॉल लॉग एक्सेस के बिना बैंड कॉलर के बजाय “?” दिखाता है।</string>
+    <string name="alerts_calls_skip_in_use">फ़ोन इस्तेमाल करते समय कॉल छोड़ें</string>
+    <string name="alerts_calls_skip_in_use_sub">स्क्रीन बंद या लॉक होने पर फिर भी अलर्ट मिलेगा</string>
+    <string name="alerts_answer">बैंड से कॉल उठाएं</string>
+    <string name="alerts_answer_sub">ईयरबड्स कनेक्ट हों तो उनका इस्तेमाल करता है</string>
+    <string name="alerts_quick_replies">क्विक SMS रिप्लाई</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d रिप्लाई</item>
+        <item quantity="other">%1$d रिप्लाई</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · “कॉल उठाएं” सबसे पहले</string>
+    <string name="alerts_replies_not_read">कनेक्ट होने पर बैंड से पढ़ा जाएगा</string>
+    <string name="alerts_replies_unsupported">यह बैंड इसे सपोर्ट नहीं करता</string>
+    <string name="alerts_phone">फ़ोन</string>
+    <string name="alerts_find_phone">मेरा फ़ोन ढूंढें</string>
+    <string name="alerts_find_phone_sub">साइलेंट मोड पर भी घंटी बजाता है</string>
+    <string name="alerts_find_phone_hint">घंटी बजते समय “मिल गया” बटन देखने के लिए नोटिफ़िकेशन की अनुमति दें।</string>
+    <string name="alerts_mute">बैंड से फ़ोन म्यूट करें</string>
+    <string name="alerts_mute_dnd_ok">डू नॉट डिस्टर्ब एक्सेस की अनुमति है</string>
+    <string name="alerts_mute_dnd_missing">डू नॉट डिस्टर्ब एक्सेस के बिना म्यूट वाइब्रेट सेट करता है</string>
+    <string name="alerts_mute_hint">डू नॉट डिस्टर्ब एक्सेस की अनुमति दें ताकि म्यूट वास्तव में रिंगर बंद कर सके।</string>
+    <string name="alerts_calendar_contacts">कैलेंडर और कॉन्टैक्ट</string>
+    <string name="alerts_calendar">बैंड पर कैलेंडर</string>
+    <string name="alerts_calendar_sub">अगले दो सप्ताह, रिमाइंडर सहित</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">अगले दो सप्ताह में %1$d इवेंट</item>
+        <item quantity="other">अगले दो सप्ताह में %1$d इवेंट</item>
+    </plurals>
+    <string name="alerts_favourites">पसंदीदा कॉन्टैक्ट</string>
+    <string name="alerts_favourites_off">बंद</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">%1$d स्टार किया गया कॉन्टैक्ट भेजा गया</item>
+        <item quantity="other">%1$d स्टार किए गए कॉन्टैक्ट भेजे गए</item>
+    </plurals>
+    <string name="alerts_favourites_none">नंबर वाला कोई स्टार किया गया कॉन्टैक्ट नहीं</string>
+    <string name="alerts_allow">अनुमति दें</string>
+
+    <!-- App picker -->
+    <string name="alerts_picker_title">ऐप चुनें</string>
+    <string name="alerts_picker_chosen">%1$d चुने गए</string>
+    <string name="alerts_picker_done">हो गया</string>
+    <string name="alerts_picker_close">बंद करें</string>
+    <string name="alerts_picker_search">ऐप खोजें</string>
+    <string name="alerts_picker_selected">चुने हुए</string>
+    <string name="alerts_picker_recent">हाल में नोटिफ़िकेशन भेजने वाले</string>
+    <string name="alerts_picker_all">सभी ऐप</string>
+    <string name="alerts_picker_none">कोई ऐप मेल नहीं खाया।</string>
+    <string name="alerts_picker_rules">%1$s के लिए नियम</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_title">%1$s नियम</string>
+    <string name="alerts_rules_in_short">संक्षेप में</string>
+    <string name="alerts_rules_none">कोई नियम नहीं: इस ऐप का हर नोटिफ़िकेशन बैंड पर जाता है</string>
+    <string name="alerts_rules_only">केवल तभी भेजें जब इसमें हो</string>
+    <string name="alerts_rules_never">कभी न भेजें अगर इसमें हो</string>
+    <string name="alerts_rules_add_word">शब्द जोड़ें, अलग करने के लिए कॉमा लगाएं</string>
+    <string name="alerts_rules_remove_word">%1$s हटाएं</string>
+    <string name="alerts_rules_priority">प्राथमिकता</string>
+    <string name="alerts_rules_priority_sub">शांत समय, डू नॉट डिस्टर्ब और स्क्रीन-चालू स्किप के बावजूद आता है</string>
+    <string name="alerts_rules_title_only">केवल शीर्षक</string>
+    <string name="alerts_rules_title_only_sub">मैसेज नहीं, केवल भेजने वाले का नाम दिखाता है</string>
+    <string name="alerts_rules_cooldown">अधिकतम एक बार वाइब्रेट करें हर</string>
+    <string name="alerts_rules_repeat">अनपढ़ा रहने पर फिर से वाइब्रेट करें</string>
+    <string name="alerts_rules_every">हर</string>
+    <string name="alerts_rules_up_to">अधिकतम</string>
+    <string name="alerts_rules_minutes">%1$d मिनट</string>
+    <string name="alerts_rules_seconds">%1$d सेकंड</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d बार</item>
+        <item quantity="other">%1$d बार</item>
+    </plurals>
+    <string name="alerts_rules_decrease">कम</string>
+    <string name="alerts_rules_increase">ज़्यादा</string>
+    <string name="alerts_rules_clear">सभी नियम साफ़ करें</string>
+    <string name="alerts_rules_s_repeat">हर %2$d मिनट में %1$d× दोहराएं</string>
+    <string name="alerts_rules_s_only">केवल %1$d शब्दों पर</string>
+    <string name="alerts_rules_s_never">%1$d शब्दों पर कभी नहीं</string>
+    <string name="alerts_rules_s_cooldown">अधिकतम हर %1$s</string>
+    <string name="alerts_rules_s_title_only">केवल शीर्षक</string>
+    <string name="alerts_rules_s_priority">प्राथमिकता</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">कॉल के दौरान बैंड पर एक चुनें: कॉलर को यह SMS के रूप में जाता है और कॉल कट जाती है।</string>
+    <string name="alerts_qr_reply_n">रिप्लाई %1$d</string>
+    <string name="alerts_qr_save">बैंड पर सहेजें</string>
+    <string name="alerts_qr_answer_row">मैसेज भेजने के बजाय कॉल उठाता है। इसे “बैंड से कॉल उठाएं” में जाकर बंद करें।</string>
+    <string name="alerts_qr_sms_needed">बैंड पर क्विक रिप्लाई दिखाने के लिए SMS भेजने की अनुमति दें।</string>
+    <string name="alerts_qr_connect_sub">रिप्लाई बैंड पर सहेजे रहते हैं</string>
+    <string name="alerts_qr_reading_sub">आमतौर पर एक सेकंड लगता है</string>
+    <string name="alerts_qr_unsupported_sub">आपका बैंड क्विक रिप्लाई सपोर्ट नहीं करता</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">स्टार किए गए कॉन्टैक्ट भेजें</string>
+    <string name="alerts_fav_switch_sub">अधिकतम 10 बैंड के पसंदीदा बन जाते हैं</string>
+    <string name="alerts_fav_open_contacts">कॉन्टैक्ट खोलें</string>
+    <string name="alerts_fav_star_hint">अपने कॉन्टैक्ट ऐप में किसी को स्टार करें और बैंड अपने आप अपडेट हो जाएगा।</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">सेटिंग्स खोलें</string>
+    <string name="alerts_perms_calls_title">आपके बैंड पर कॉल</string>
+    <string name="alerts_perms_calls_body">कॉलर देखने के लिए फ़ोन अनुमति ज़रूरी है। कॉन्टैक्ट नाम दिखाते हैं, SMS क्विक रिप्लाई भेजता है। Android एक-एक करके हर अनुमति मांगेगा।</string>
+    <string name="alerts_perms_replies_title">अपनी कलाई से रिप्लाई करें</string>
+    <string name="alerts_perms_replies_body">SMS वह रिप्लाई भेजता है जिसे आप बैंड पर चुनते हैं। फ़ोन अनुमति से रिप्लाई करने के लिए कॉलर का नंबर मिलता है।</string>
+    <string name="alerts_perm_app_info">ऐप जानकारी</string>
+    <string name="alerts_perm_na_eyebrow">अलर्ट के लिए ज़रूरी</string>
+    <string name="alerts_perm_na_title">नोटिफ़िकेशन एक्सेस की अनुमति दें</string>
+    <string name="alerts_perm_na_body">ऐप को आपके चुने हुए ऐप्स के नोटिफ़िकेशन पढ़ने और उन्हें बैंड पर भेजने देता है।</string>
+    <string name="alerts_perm_na_why1">केवल आपके चुने हुए ऐप ही भेजे जाते हैं</string>
+    <string name="alerts_perm_na_why2">Google Maps के दिशा-निर्देश भी पढ़ता है</string>
+    <string name="alerts_perm_na_privacy">मैसेज की सामग्री कभी लॉग में नहीं जाती</string>
+    <string name="alerts_perm_na_restricted">स्विच बंद दिख रहा है? ऐप जानकारी खोलें, ⋮ पर टैप करें और प्रतिबंधित सेटिंग्स की अनुमति दें चुनें।</string>
+    <string name="alerts_perm_pn_eyebrow">फ़ोन ढूंढने के लिए ज़रूरी</string>
+    <string name="alerts_perm_pn_title">नोटिफ़िकेशन की अनुमति दें</string>
+    <string name="alerts_perm_pn_body">जब बैंड फ़ोन की घंटी बजाता है तब “मिल गया” बटन और कनेक्शन स्थिति दिखाता है।</string>
+    <string name="alerts_perm_pn_why1">एक टैप में घंटी बंद करें</string>
+    <string name="alerts_perm_pn_why2">वैकल्पिक कनेक्शन स्थिति</string>
+    <string name="alerts_perm_pn_privacy">आप कनेक्शन नोटिफ़िकेशन छिपा सकते हैं</string>
+    <string name="alerts_perm_calls_eyebrow">कॉल के लिए ज़रूरी</string>
+    <string name="alerts_perm_calls_privacy">कॉल इतिहास आपके फ़ोन पर ही रहता है</string>
+    <string name="alerts_perm_sms_eyebrow">क्विक रिप्लाई के लिए ज़रूरी</string>
+    <string name="alerts_perm_contacts_eyebrow">पसंदीदा के लिए</string>
+    <string name="alerts_perm_contacts_title">कॉन्टैक्ट की अनुमति दें</string>
+    <string name="alerts_perm_contacts_body">नंबर वाले आपके स्टार किए गए कॉन्टैक्ट बैंड पर पसंदीदा बन जाते हैं।</string>
+    <string name="alerts_perm_contacts_why1">अधिकतम 10 पसंदीदा</string>
+    <string name="alerts_perm_contacts_why2">किसी को स्टार करते ही अपडेट हो जाता है</string>
+    <string name="alerts_perm_contacts_privacy">केवल स्टार किए गए कॉन्टैक्ट भेजे जाते हैं</string>
+    <string name="alerts_perm_cal_eyebrow">बैंड पर कैलेंडर के लिए</string>
+    <string name="alerts_perm_cal_title">कैलेंडर की अनुमति दें</string>
+    <string name="alerts_perm_cal_body">अगले दो सप्ताह के इवेंट और उनके रिमाइंडर बैंड पर जाते हैं।</string>
+    <string name="alerts_perm_cal_why1">आपकी कलाई पर इवेंट रिमाइंडर</string>
+    <string name="alerts_perm_cal_why2">अपने आप अपडेट होता है</string>
+    <string name="alerts_perm_cal_privacy">कहीं भी कुछ अपलोड नहीं होता</string>
+    <string name="alerts_perm_dnd_eyebrow">बैंड से म्यूट करने के लिए</string>
+    <string name="alerts_perm_dnd_title">डू नॉट डिस्टर्ब एक्सेस की अनुमति दें</string>
+    <string name="alerts_perm_dnd_body">बैंड के म्यूट से आपका रिंगर बंद होने देता है। इसके बिना म्यूट फ़ोन को वाइब्रेट पर कर देता है।</string>
+    <string name="alerts_perm_dnd_why1">वाइब्रेट नहीं, असली साइलेंस</string>
+    <string name="alerts_perm_dnd_why2">शांत समय के साथ काम करता है</string>
+    <string name="alerts_perm_dnd_privacy">आपके डू नॉट डिस्टर्ब नियम नहीं बदले जाते</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">इसे बदलने के लिए कनेक्ट करें</string>
+    <string name="alerts_state_connect_sub">यह बैंड पर सहेजा रहता है</string>
+    <string name="alerts_state_reading">बैंड से पढ़ा जा रहा है…</string>
+    <string name="alerts_state_reading_sub">आमतौर पर एक सेकंड लगता है</string>
+    <string name="alerts_state_not_offered">यह बैंड इसे सपोर्ट नहीं करता</string>
+    <string name="alerts_state_no_answer">बैंड ने जवाब नहीं दिया</string>
+    <string name="alerts_state_no_answer_sub">व्यस्त या रेंज से बाहर</string>
+
+    <!-- Per-app rules -->
+    <string name="alerts_rules_row_title">प्रति-ऐप नियम</string>
+    <string name="alerts_rules_row_default">%1$s · सभी डिफ़ॉल्ट पर</string>
+    <string name="alerts_rules_row_custom">%1$s · %2$d कस्टम</string>
+    <string name="alerts_rules_list_custom">कस्टम नियम</string>
+    <string name="alerts_rules_list_default">डिफ़ॉल्ट का इस्तेमाल</string>
+    <string name="alerts_rules_list_empty">प्रति-ऐप नियम सेट करने के लिए पहले ऐप चुनें।</string>
+    <string name="alerts_rules_list_search">अनुमति वाले ऐप खोजें</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">कॉल उठाएं</string>
+    <string name="alerts_calendar_no_title">(कोई शीर्षक नहीं)</string>
+    <string name="alerts_toast_replies_saved">क्विक रिप्लाई बैंड पर सहेजे गए।</string>
+</resources>
