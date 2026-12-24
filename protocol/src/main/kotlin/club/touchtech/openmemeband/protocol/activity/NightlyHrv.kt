@@ -129,6 +129,7 @@ public object NightlyHrv {
         val s = values.sorted()
         val mean = s.average()
         val sd = if (s.size < 2) 0.0 else sqrt(s.sumOf { (it - mean) * (it - mean) } / (s.size - 1))
+
         // Linear between the two nearest values.
         fun quantile(q: Double): Double {
             val at = q * (s.size - 1)
