@@ -176,7 +176,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">How OpenMemeBand uses health data</string>
-    <string name="hc_privacy_body">OpenMemeBand copies the data your Xiaomi Smart Band records (steps, distance, calories, heart rate, blood oxygen, sleep and workouts, including workout routes, plus the overnight heart rate variability the app works out from your sleep) from the band to this phone, and, only if you turn it on, writes it into Health Connect so other apps you choose can use it.\n\nIt only writes to Health Connect; it never reads other apps\' health data. Nothing is uploaded to any server: the data stays in this app and in Health Connect on this phone. You can stop sharing at any time in Health Connect, and delete the app\'s copy from its Setup tab.</string>
+    <string name="hc_privacy_body">OpenMemeBand copies the data your Xiaomi Smart Band records (steps, distance, calories, heart rate, blood oxygen, sleep and workouts, including their routes, speed, cadence and climb, plus the overnight heart rate variability the app works out from your sleep) from the band to this phone, and, only if you turn it on, writes it into Health Connect so other apps you choose can use it.\n\nIt only writes to Health Connect; it never reads other apps\' health data. Nothing is uploaded to any server: the data stays in this app and in Health Connect on this phone. You can stop sharing at any time in Health Connect, and delete the app\'s copy from its Setup tab.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Today</string>
     <string name="h_yesterday">Yesterday</string>
@@ -225,7 +225,7 @@
     <string name="h_data_csv_note">A zip with one spreadsheet per kind of data: daily totals, every minute, sleep, workouts and routes.</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">Export to Health Connect</string>
-    <string name="h_hc_switch_sub">Steps, distance, calories, heart rate, SpO2, sleep and workouts, after each sync. Nothing is read back.</string>
+    <string name="h_hc_switch_sub">Steps, distance, calories, heart rate, SpO2, sleep and workouts with their speed, cadence and climb, after each sync. Nothing is read back.</string>
     <string name="h_hc_partial">%1$d of %2$d kinds allowed; the others are skipped.</string>
     <string name="h_hc_export">Export now</string>
     <string name="h_hc_export_all">Send all history</string>

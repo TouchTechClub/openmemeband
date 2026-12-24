@@ -34,6 +34,7 @@ object CsvExport {
         Table("sleep_stages", "session, start", "start", null, "stage" to { k: Int -> SleepStage.entries.getOrNull(k)?.name?.lowercase() ?: "" }),
         Table("workouts", "start", "start", "tz"),
         Table("workout_samples", "workout, ts", "ts", null),
+        Table("workout_segments", "workout, idx", "start", null),
         Table("route", "workout, ts", "ts", null),
         Table("vo2max", "ts", "ts", null),
         Table("hrv", "start", "start", "tz"),

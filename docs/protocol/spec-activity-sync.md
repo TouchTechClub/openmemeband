@@ -330,10 +330,10 @@ A dash means that version is not known.
 | Sport subtype | B by version |
 |---|---|
 | 1, 2, 4, 5, 15 outdoor | v1–2: 2 |
-| 3 treadmill | v1–4: 2, v5: 3, v6: 4, v7–8: 5, v9: 6 |
+| 3 treadmill | v1–4: 2, v5: 3, v6: 4, v7–8: 5, v9–10: 6 |
 | 6 outdoor cycling | v1–2: 2 |
 | 7 indoor cycling | v1: 1, v2–4: 2, v5: 3, v6: 4 |
-| 8, 12, 16 free training, yoga, HIIT | v1–2: 1, v3–4: 2 |
+| 8, 12, 16 free training, yoga, HIIT | v1–2: 1, v3–6: 2 |
 | 9, 10 swimming | v1–2: 2 |
 | 11 elliptical | v1–2: 1, v3: 2 |
 | 13 rowing | v1–4: 2 |
@@ -343,8 +343,8 @@ A dash means that version is not known.
 | 19 basketball | v1: 2 |
 | 20 golf | v1: 1 |
 | 21 ski | v1: 2, v2–3: 3 |
-| 22 outdoor with steps | v1: 2, v2–4: 3, v5: 5, v6–7: 6, v8: 7 |
-| 23 outdoor without steps | v1–2: 2, v3–5: 3 |
+| 22 outdoor with steps | v1: 2, v2–4: 3, v5: 5, v6–7: 6, v8–9: 7 |
+| 23 outdoor without steps | v1–2: 2, v3–6: 3, v7: 4 |
 | 24 rock climbing | v1: 2 |
 | 25 diving | v1–2: 2 |
 
@@ -355,11 +355,11 @@ A test Band 10 sends free-training details as v3 (**Confirmed on a Band 10**).
 | Sport subtype | B by version |
 |---|---|
 | 1, 2, 4, 5 outdoor | v1–3: 4, v4: 5 |
-| 3 treadmill | v1–3: 3, v4–5: 4, v6: 5, v7–9: 6, v10: 8, v11: 9, v12: 11, v13: 12 |
+| 3 treadmill | v1–3: 3, v4–5: 4, v6: 5, v7–9: 6, v10: 8, v11: 9, v12: 11, v13: 12, v14: 13 |
 | 6 outdoor cycling | v1–3: 4, v4: 5 |
 | 7 indoor cycling | v1–2: 2, v3–4: 3, v5–6: 5, v7: 6, v8: 7, v9: 8, v10: 9 |
-| 8 free training | v1–2: 2, v3–5: 3, v6: 4, v7: 5, v8–10: 6, v11–12: 7 |
-| 9, 10 swimming | v1: 2, v2–4: 3, v5–6: 4, v7: 5 |
+| 8 free training | v1–2: 2, v3–5: 3, v6: 4, v7: 5, v8–10: 6, v11–12: 7, v13–14: 8 |
+| 9, 10 swimming | v1: 2, v2–4: 3, v5–6: 4, v7: 5, v8: 8 |
 | 11 elliptical | v1–2: 3, v3–6: 4, v7: 6 |
 | 12 yoga | v1: 2, v2–3: 3, v4–6: 4, v7: 5 |
 | 13 rowing | v1: 3, v2–4: 4, v5–7: 5, v8: 6 |
@@ -372,13 +372,13 @@ A test Band 10 sends free-training details as v3 (**Confirmed on a Band 10**).
 | 20 golf | v1: 2, v2–4: 3 |
 | 21 ski | v1: 5, v2–4: 6, v5–6: 7 |
 | 22 outdoor with steps | v1: 5, v2–3: 6, v4: 7, v5–6: 9, v7–8: 12, v9: 13 |
-| 23 outdoor without steps | v1–2: 5, v3–5: 6, v6: 7, v7–8: 8 |
+| 23 outdoor without steps | v1–2: 5, v3–5: 6, v6: 7, v7–8: 8, v9: 9 |
 | 24 rock climbing | v1–2: 7 |
 | 25 diving | v1–2: 4 |
 
 A test Band 10 sends free-training summaries as v10 (**Confirmed on a Band 10**).
 
-**Sport, detail 2 (GPS):** v1–3: 1. An indoor workout or one with no fix may still produce a GPS file. It holds only the ID, the mode byte, the 1-byte bitmap and the CRC, 13 bytes in all: an empty placeholder.
+**Sport, detail 2 (GPS):** v1–4: 1, v5: 2. An indoor workout or one with no fix may still produce a GPS file. It holds only the ID, the mode byte, the 1-byte bitmap and the CRC, 13 bytes in all: an empty placeholder.
 
 **Sport, detail 3 (heart-rate recovery):** 0 for every version.
 

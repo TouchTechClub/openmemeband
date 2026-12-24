@@ -112,6 +112,7 @@ class ActivitySyncer(
         if (prefs.getInt("training_backfill", 0) < 1) trainingBackfill()
         if (prefs.getInt("subtype7_cleanup", 0) < 1) subtype7Cleanup()
         if (prefs.getInt("sleep_replay", 0) < SLEEP_REPLAY) sleepReplay()
+        if (prefs.getInt("workout_replay", 0) < WORKOUT_REPLAY) workoutReplay()
     }
 
     /**
@@ -201,6 +202,28 @@ class ActivitySyncer(
             } else {
                 LogBook.w("Activity: sleep replay: ${tally.failed} files failed; trying again next launch")
             }
+            if (tally.parsed > 0) store.notifyChanged()
+        }
+    }
+
+    /**
+     * Once per [WORKOUT_REPLAY] revision: every stored workout file is parsed again, so past workouts
+     * get their laps, height and power, and files an earlier build couldn't read yet show up. Like
+     * the sleep replay, it runs again on the next launch when a file failed for a reason that may pass.
+     */
+    private fun workoutReplay() {
+        val result = runCatching {
+            val tally = IngestTally()
+            store.workoutRawKeys().forEach { key ->
+                val file = store.rawFile(key)
+                if (file == null) tally.unreadable() else tally += ingest.ingest(file)
+            }
+            tally
+        }
+        result.onFailure { LogBook.w("Activity: workout replay failed; trying again next launch", it) }
+        result.onSuccess { tally ->
+            LogBook.i("Activity: workout replay: $tally")
+            if (tally.complete) prefs.edit { putInt("workout_replay", WORKOUT_REPLAY) }
             if (tally.parsed > 0) store.notifyChanged()
         }
     }
@@ -344,6 +367,9 @@ class ActivitySyncer(
 
         /** Raise when a parser fix makes more stored sleep files readable. */
         const val SLEEP_REPLAY = 1
+
+        /** Raise when a parser change makes more of the stored workout files readable, or reads more from them. */
+        const val WORKOUT_REPLAY = 1
         const val LIST_TIMEOUT_MS = 20_000L
         const val FILE_TIMEOUT_MS = 10_000L
         const val SUBTYPE_PROFILE = 5

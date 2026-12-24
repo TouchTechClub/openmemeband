@@ -275,11 +275,11 @@ The file subtype selects the **layout family**, not the exact sport. The exact s
 | Subtype | Family | Validity bytes by version |
 |---|---|---|
 | 1, 2, 4, 5 | OutdoorSport (old run / walk / trek / trail) | v1–3: 4, v4: 5 |
-| 3 | IndoorRun (treadmill) | v1–3: 3, v4–5: 4, v6: 5, v7–9: 6, v10: 8, v11: 9, v12: 11, v13: 12 |
+| 3 | IndoorRun (treadmill) | v1–3: 3, v4–5: 4, v6: 5, v7–9: 6, v10: 8, v11: 9, v12: 11, v13: 12, v14: 13 |
 | 6 | OutdoorBiking (old) | v1–3: 4, v4: 5 |
 | 7 | IndoorBiking | v1–2: 2, v3–4: 3, v5–6: 5, v7: 6, v8: 7, v9: 8, v10: 9 |
-| 8 | FreeTraining (container for most gym, dance, ball and leisure sports) | v1–2: 2, v3–5: 3, v6: 4, v7: 5, v8–10: 6, v11–12: 7 |
-| 9, 10 | Swimming (pool, open water) | v1: 2, v2–4: 3, v5–6: 4, v7: 5 |
+| 8 | FreeTraining (container for most gym, dance, ball and leisure sports) | v1–2: 2, v3–5: 3, v6: 4, v7: 5, v8–10: 6, v11–12: 7, v13–14: 8 |
+| 9, 10 | Swimming (pool, open water) | v1: 2, v2–4: 3, v5–6: 4, v7: 5, v8: 8 |
 | 11 | EllipticalMachine | v1–2: 3, v3–6: 4, v7: 6 |
 | 12 | Yoga | v1: 2, v2–3: 3, v4–6: 4, v7: 5 |
 | 13 | RowingMachine | v1: 3, v2–4: 4, v5–7: 5, v8: 6 |
@@ -292,7 +292,7 @@ The file subtype selects the **layout family**, not the exact sport. The exact s
 | 20 | Golf | not tabled |
 | 21 | Ski | not tabled |
 | **22** | **OutdoorStep** (run, walk, hike, trail run, …) | v1: 5, v2–3: 6, v4: 7, v5–6: 9, v7–8: 12, v9: 13 |
-| **23** | **OutdoorNoStep** (cycling and other wheel / water sports) | v1–2: 5, v3–5: 6, v6: 7, v7–8: 8 |
+| **23** | **OutdoorNoStep** (cycling and other wheel / water sports) | v1–2: 5, v3–5: 6, v6: 7, v7–8: 8, v9: 9 |
 | 24 | RockClimbing | not tabled |
 | 25 | Diving | not tabled |
 
@@ -374,24 +374,34 @@ Field IDs are fixed numbers; each family's list in §3.3 sets the order and size
 | 198 | algorithm data source | u8 | |
 | 199–205 | vertical ratio avg/min/max, vertical oscillation avg/min/max, max ground contact | u16 | 199–204 are in tenths |
 | 206 / 207 | training plan ID / time | u64 / u32 | |
+| 208–219 | swimming: freestyle time, breathing and pitch angles, breaststroke time, glides, breathing rate | mixed | |
+| 220–222 | total repetitions, total weight, total movements | u32, u32, u16 | |
+| 223–225 | target count, avg / best frequency | u16 | |
+| 301–303 | avg / max / min slope | u16 | |
+| 304 | power data source | u8 | |
+| 305 | functional threshold power | u16 | W |
+| 306 / 307 | goal: floors / floors climbed | u16 | stair climbing on a treadmill-family file |
+| 390–397 | reserved | none | One validity bit each and no bytes. |
+
+IDs from 301 up, and 390–397, are this document's own numbers for fields that have no known ID.
 
 The training fields (25–29, 107–117, 152, 163–165) are covered in more depth in [spec-hrv-vo2-load.md](spec-hrv-vo2-load.md).
 
 ### 3.3 Field order per family
 
-Notation: `id:size`. `f` = f32. `@v` = present from version v. `[c]` = conditional on field 90, no validity bit (see field 90 above). Each field without `[c]` takes one validity bit in this order. Field 16 is u8 in all families.
+Notation: `id:size`. `f` = f32. `@v` = present from version v, `@v–w` = present from version v up to w. `[c]` = conditional on field 90, no validity bit (see field 90 above). Each field without `[c]` takes one validity bit in this order. Field 16 is u8 in all families.
 
 | Family | Ordered fields |
 |---|---|
-| **OutdoorNoStep (23)** | 65:2 1:4 2:4 3:4 4:4 5:4 7:2 6:2 8:4 9:4 11:4f@5 12:4f 16:1 17:1 18:1 19:4f 20:4f 21:4f 22:4f 23:4f 25:4f 107:1@2 26:4f 108:1@2 163:4f@7 164:1@7 27:1 109:1@2 28:1 29:2 91:1 30:4 31:4 32:4 33:4 34:4 158–162:1@7 92:4 93:2 94:4 99:4f 90:1 [c course 8] 110:2@2 111:1@2 112:4f@3 113:1@3 114:1@3 153:2@6 154:2@6 156:2@6 155:2@6 117:1@4 115:2@4 116:2@4 152:1@6 165:2@7 198:1@8 |
+| **OutdoorNoStep (23)** | 65:2 1:4 2:4 3:4 4:4 5:4 7:2 6:2 8:4 9:4 11:4f@5 12:4f 16:1 17:1 18:1 19:4f 20:4f 21:4f 22:4f 23:4f 25:4f 107:1@2 26:4f 108:1@2 163:4f@7 164:1@7 27:1 109:1@2 28:1 29:2 91:1 30:4 31:4 32:4 33:4 34:4 158–162:1@7 92:4 93:2 94:4 99:4f 90:1 [c course 8] 110:2@2 111:1@2 112:4f@3–8 113:1@3–8 114:1@3 153:2@6–8 154:2@6–8 156:2@6–8 155:2@6–8 117:1@4 115:2@4 116:2@4 152:1@6 165:2@7 198:1@8 301–303:2@9 304:1@9 82:2@9 83:2@9 305:2@9 129–135:4@9 |
 | **OutdoorStep (22)** | 65:2 1:4 2:4 3:4 4:4 5:4 7:2 6:2 10:4@5 8:4 9:4 11:4f@5 12:4f 13:4 148:2@5 15:2@5 14:2 16:1 17:1 18:1 19–23:4f 25:4f 107:1@2 26:4f 108:1@2 163:4f@7 164:1@7 27:1 109:1@2 28:1 29:2 91:1 30–34:4 158–162:1@7 166–170:4@7 92:4 93:2 94:4 95:4 99:4f 96:2 90:1 [c course 8] [c lactate 1+4 @7] 110:2@2 111:1@2 112:4f@2 113:1@2 114:1@3 153,154,156,155:2@6 117:1@4 125:4@4 126:4@4 127:4@4 128:1@4 137–141:1@5 142–145:2@5 146:1@5 147:1@5 199–205:2@9 152:1@6 165:2@7 173:2@7 174:2@7 175:4@7 176:4@7 198:1@8 206:8@9 207:4@9 |
-| FreeTraining (8) | 1:4 2:4 3:4 6:2 16:1 17:1 18:1 101–106:1@6 25:4f 107:1@7 28:1 29:2 30–34:4 158–162:1@11 7:2@2 4:4@3 26:4f@3 108:1@7 163:4f@11 164:1@11 65:2@4 90:1@5 [c course 8] 91:1@5 92:4@5 93:2@5 110:2@7 111:1@7 117:1@8 118–121:2@8 122:4f@8 123:2@8 124:1@8 149–151:2@9 152:1@10 165:2@11 206:8@12 207:4@12 |
-| IndoorRun (3) | 1:4 2:4 3:4 5:4 6:2 10:4@10 8:4 9:4 13:4 148:2@10 15:2@10 14:2 16:1 17:1 18:1 25:4f 107:1@7 27:1 109:1@7 28:1 29:2 30–34:4 158–162:1@12 166–170:4@12 7:2@2 4:4@3 26:4f@3 108:1@7 163:4f@12 164:1@12 65:2@6 90:1@4 [c course 8] 91:1@4 92:4@4 93:2@4 94:4@4 95:4@4 99:4f@6 96:2@4 100:4@5 110:2@7 111:1@7 112:4f@7 113:1@7 114:1@8 153,154,156,155:2@11 117:1@9 125–127:4@9 128:1@9 137–141:1@10 142–145:2@10 146:1@10 147:1@10 199–205:2@13 152:1@11 165:2@12 173:2@12 174:2@12 206:8@13 207:4@13 |
+| FreeTraining (8) | 1:4 2:4 3:4 6:2 16:1 17:1 18:1 101–106:1@6 25:4f 107:1@7 28:1 29:2 30–34:4 158–162:1@11 7:2@2 4:4@3 26:4f@3 108:1@7 163:4f@11 164:1@11 65:2@4 90:1@5 [c course 8] 91:1@5 92:4@5 93:2@5 110:2@7 111:1@7 117:1@8 118–121:2@8 122:4f@8 123:2@8 124:1@8 149–151:2@9 152:1@10 165:2@11 206:8@12 207:4@12 220:4@13 221:4@13 222:2@13 223–225:2@14 |
+| IndoorRun (3) | 1:4 2:4 3:4 5:4 6:2 10:4@10 8:4 9:4 13:4 148:2@10 15:2@10 14:2 16:1 17:1 18:1 25:4f 107:1@7 27:1 109:1@7 28:1 29:2 30–34:4 158–162:1@12 166–170:4@12 7:2@2 4:4@3 26:4f@3 108:1@7 163:4f@12 164:1@12 65:2@6 90:1@4 [c course 8] 91:1@4 92:4@4 93:2@4 94:4@4 95:4@4 99:4f@6 96:2@4 306:2@14 100:4@5 110:2@7 111:1@7 112:4f@7 113:1@7 114:1@8 153,154,156,155:2@11 117:1@9 125–127:4@9 128:1@9 137–141:1@10 142–145:2@10 146:1@10 147:1@10 199–205:2@13 152:1@11 165:2@12 173:2@12 174:2@12 206:8@13 207:4@13 307:2@14 19–22:4f@14 390–397:0@14 |
 | HITraining (16) | 1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30–34:4 158–162:1@7 7:2 63:4 57:4f 64:1 4:4@2 26:4f@2 108:1@4 163:4f@7 164:1@7 90:1@3 [c course 8] 91:1@3 92:4@3 93:2@3 110:2@4 111:1@4 117:1@5 152:1@6 165:2@7 |
 | RowingMachine (13) | 1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@5 28:1 29:2 30–34:4 158–162:1@8 7:2 43–47:4 63:4 64:1 4:4@2 26:4f@2 108:1@5 163:4f@8 164:1@8 90:1@3 [c course 8] 91:1@3 92:4@3 93:2@3 98:2@4 110:2@5 111:1@5 117:1@6 152:1@7 165:2@8 |
 | EllipticalMachine (11) | 1:4 2:4 3:4 6:2 13:4 15:2@6 14:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30–34:4 158–162:1@7 7:2 63:4@7 64:1@7 4:4@2 26:4f@2 108:1@4 163:4f@7 164:1@7 90:1@3 [c course 8] 91:1@3 92:4@3 93:2@3 96:2@3 110:2@4 111:1@4 117:1@5 152:1@6 165:2@7 |
 | IndoorBiking (7) | 1:4 2:4 3:4 5:4@5 6:2 12:4f@5 16:1 17:1 18:1 25:4f 107:1@6 28:1 29:2 30–34:4 158–162:1@10 7:2@2 4:4@3 26:4f@3 108:1@6 163:4f@10 164:1@10 90:1@4 [c course 8] 91:1@4 92:4@4 93:2@4 94:4@5 115:2@5 116:2@5 82:2@5 83:2@5 84:1@5 85:1@5 86–89:4@5 110:2@6 111:1@6 112:4f@7 113:1@7 114:1@7 153,154,156,155:2@9 27:1@7 109:1@7 117:1@8 129–136:4@8 152:1@9 165:2@10 |
-| Swimming (9, 10) | 1:4 2:4 3:4 5:4 6:2 10:4@7 8:4 9:4 28:1 29:2 35:2 36:1 157:1@7 38:1 39:2 40:2 41:2 42:1 7:2@2 4:4@3 92:4@4 93:2@4 94:4@4 95:4@4 97:2@4 25:4f@5 107:1@5 26:4f@5 108:1@5 110:2@5 111:1@5 117:1@6 152:1@7 |
+| Swimming (9, 10) | 1:4 2:4 3:4 5:4 6:2 10:4@7 8:4 9:4 28:1 29:2 35:2 36:1 157:1@7 38:1 39:2 40:2 41:2 42:1 7:2@2 4:4@3 92:4@4 93:2@4 94:4@4 95:4@4 97:2@4 25:4f@5 107:1@5 26:4f@5 108:1@5 110:2@5 111:1@5 117:1@6 152:1@7 208:2@8 209–212:1@8 213:2@8 214:2@8 215:1@8 216:1@8 217:2@8 218:2@8 219:1@8 198:1@8 16–18:1@8 91:1@8 30–34:4@8 158–162:1@8 |
 | RopeSkipping (14) | 1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30–34:4 158–162:1@7 7:2 48:4 49:4 50:4 63:4 51–55:4 64:1 4:4@2 26:4f@2 108:1@4 163:4f@7 164:1@7 90:1@3 [c course 8] 91:1@3 92:4@3 93:2@3 98:2@3 56:2@3 110:2@4 111:1@4 117:1@5 152:1@6 165:2@7 |
 | Yoga (12) | 1:4 2:4 3:4 6:2 16:1 17:1 18:1 25:4f 107:1@4 28:1 29:2 30–34:4 158–162:1@7 7:2 4:4@2 26:4f@2 108:1@4 163:4f@7 164:1@7 90:1@3 [c course 8] 91:1@3 92:4@3 93:2@3 110:2@4 111:1@4 117:1@5 152:1@6 165:2@7 |
 | OutdoorSport (1, 2, 4, 5) | 1:4 2:4 3:4 5:4 6:2 8:4 9:4 12:4f 13:4 14:2 16:1 17:1 18:1 19–23:4f 25:4f 27:1 28:1 29:2 30–34:4 7:2@2 4:4@3 26:4f@3 90:1@4 [c course 8] 91:1@4 92:4@4 93:2@4 94:4@4 95:4@4 96:2@4 |
@@ -401,6 +411,9 @@ Notation: `id:size`. `f` = f32. `@v` = present from version v. `[c]` = condition
 
 Notes:
 
+- OutdoorNoStep v9 drops the running index and the race predictions, and IndoorRun v14 inserts a field in the middle. Don't read either with the previous version's list.
+- FreeTraining from v11 also has the course ID when field 90 is 251.
+- The newest versions (IndoorRun v14, FreeTraining v13–14, Swimming v8, OutdoorNoStep v9) are **Not yet confirmed on hardware**.
 - The OutdoorNoStep v6 field list has 52 bits, so the validity is 7 bytes. The example in §8.2 uses that layout.
 - Payload length check: 8 + validity + Σ sizes of the present fields (+ conditional fields) + 4 CRC = file length. Log any bytes left over.
 - The FreeTraining v10 list decodes a test Band 10's strength-training summaries with no bytes left over (**Confirmed on a Band 10**).
@@ -460,18 +473,19 @@ Details validity length (bytes) by family and version:
 
 | Family | Validity bytes by version |
 |---|---|
-| OutdoorStep (22) | v1: 2, v2–4: 3, v5: 5, v6–7: 6, v8: 7 |
-| OutdoorNoStep (23) | v1–2: 2, v3–5: 3 |
-| FreeTraining (8) | v1–2: 1 (one bit per field), v3–4: 2 |
-| IndoorRun (3) | v1–4: 2, v5: 3, v6: 4, v7–8: 5, v9: 6 |
+| OutdoorStep (22) | v1: 2, v2–4: 3, v5: 5, v6–7: 6, v8–9: 7 |
+| OutdoorNoStep (23) | v1–2: 2, v3–6: 3, v7: 4 |
+| FreeTraining (8) | v1–2: 1 (one bit per field), v3–6: 2 |
+| IndoorRun (3) | v1–4: 2, v5: 3, v6: 4, v7–8: 5, v9–10: 6 |
 | RowingMachine (13) | v1–4: 2 |
 | HITraining (16) | v1–2: 1 (one bit per field) |
+| Yoga (12) | v1: 1 (one bit per field) |
 | EllipticalMachine (11) | v1–2: 1, v3: 2 |
 | IndoorBiking (7) | v1: 1 (one bit per field), v2–4: 2, v5: 3, v6: 4 |
 
-As with summaries (§3.1), a version newer than the last one listed is not decoded: newer versions change group sizes and the segment summary. Keep the raw file.
+As with summaries (§3.1), a version newer than the last one listed is not decoded: newer versions change group sizes and the segment summary. Keep the raw file. OpenMemeBand doesn't decode EllipticalMachine v1–2 either: their record layout is not known.
 
-**Segments.** A new segment starts after each pause.
+**Segments.** A new segment starts after each pause and after each lap or interval.
 
 | +Off | Size | Field | Notes |
 |---|---|---|---|
@@ -488,8 +502,10 @@ Segment summary fields (in order):
 |---|---|
 | OutdoorStep | state u8, distance u32 m @v3, duration u32 s @v7, steps u32 @v6, pace u16 s/km @v6 |
 | OutdoorNoStep | state u8, distance u32 m @v2, duration u32 s @v5, speed u16 (0.1 km/h) @v4 |
-| IndoorRun | state u8 @v2, distance u32 @v4, duration u32 @v8, pace u16 @v7 |
-| FreeTraining | state u8 @v2, duration u32 @v4 |
+| IndoorRun | state u8 @v2, distance u32 @v4, duration u32 @v8, pace u16 @v7, floors u16 @v10, ascent u32 (0.1 m) @v10 |
+| FreeTraining | state u8 @v2, duration u32 @v4, then 6 bytes @v5 and 9 more @v6 that OpenMemeBand skips |
+| EllipticalMachine | state u8 @v3 |
+| Yoga | none |
 | HITraining | state u8 @v2 |
 | RowingMachine | state u8 @v2, stroke count u32 @v3 |
 | IndoorBiking | state u8 @v3, distance u32 @v4 |
@@ -507,7 +523,24 @@ The OutdoorNoStep v5 segment header is therefore 4 + 4 + 4 + 1 + 4 + 4 + 2 = **2
 
 A group can span several segments. Count the records of every segment since the last group end, this one included (*a*). When the group-end byte is set and *n* > *a*, then *g* = *n* − *a* rest records follow this segment's records, with no header of their own. Rest record *k* is at segment start + *r* + *k* seconds. Then start counting again from 0. OpenMemeBand returns the rest records as a segment of their own.
 
-The state byte: bit 7 = how the segment ended (0 pause, 1 end of a segment such as an interval or lap), bits 6..0 = segment type: 127 normal, 32 auto lap, 33 manual lap; small values are interval or plan phases. So 0x7F is a normal segment. Rowing sends 0x81 and 0x82 (likely the end of a training and of a rest interval; not confirmed). OpenMemeBand doesn't use the byte yet.
+The state byte: bit 7 = how the segment ended (0 pause, 1 end of a segment such as an interval or lap), bits 6..0 = segment type: 127 normal, 32 auto lap, 33 manual lap; small values are interval or plan phases:
+
+| Type | Phase |
+|---|---|
+| 0 | warm-up |
+| 1 | training |
+| 2 | rest |
+| 3 | cool-down |
+| 4–9 | brisk walk, jog, medium run, fast run, activity, extreme run (running courses) |
+| 10 / 11 / 12 | run / walk / rest (training plans) |
+
+So 0x7F is a normal segment that ended with a pause or with the workout, and 0x81 and 0x82 end a training and a rest interval. The phases and laps are **Not yet confirmed on hardware**.
+
+How OpenMemeBand uses it (`WorkoutLaps`):
+
+- A **pause** is a gap between two segments of more than 5 s, or of 2 s or more when the first one's bit 7 is 0.
+- A **lap** is every segment up to and including one with bit 7 set, so a pause doesn't split a lap. Two different phases are always two laps. A workout with fewer than two laps shows none.
+- A lap's distance is the segment's own when it has one segment, otherwise the sum of its records.
 
 ### 4.2 Per-second record groups
 
@@ -531,15 +564,20 @@ Each row is one group (one validity nibble), in order. A record holds only the g
 | 12 | 2 | vertical ratio (@v8) |
 | 13 | 2 | vertical oscillation (@v8) |
 
-That is 21 bytes per record at v8. A v9 record is 25 bytes; its extra groups are not mapped (**Not yet confirmed on hardware**).
+That is 21 bytes per record at v8. In v9 a record is 25 bytes, because two groups are wider (**Not yet confirmed on hardware**):
 
-**OutdoorNoStep (23):** calories u8; HR u8; altitude-change byte (as above); distance in this second u8, **metres** (not dm); speed u16 ÷10 km/h (@v3); cycling cadence u8 rpm (@v3). That is 7 bytes at v3+.
+| # | Size | Content from v9 |
+|---|---|---|
+| 3 | 4 | the altitude itself, i32 in 0.1 m; 655350 = none. Valid when nibble bit 2 is set. |
+| 4 | 2 | bit 15 = whole-km marker (nibble bit 2), bits 14..0 = distance in this second, decimetres (nibble bit 1) |
 
-**IndoorRun (3):** cal/steps nibbles; HR; distance dm; stride (@v3); packed u32 (@v5); ratio, cadence, pace (@v6); running power (@v7); vertical metrics (@v9). That is 12 bytes at v6.
+**OutdoorNoStep (23):** calories u8; HR u8; altitude-change byte (as above); distance in this second u8, **metres** (not dm); speed u16 ÷10 km/h (@v3); cycling cadence u8 rpm (@v3); power u16 W (@v7). That is 7 bytes at v3–5. From v6 altitude and distance are wide, as in OutdoorStep v9, with the distance still in **metres**: 11 bytes at v6, 13 at v7.
+
+**IndoorRun (3):** cal/steps nibbles; HR; distance dm; stride (@v3); packed u32 (@v5); ratio, cadence, pace (@v6); running power (@v7); vertical metrics (@v9); altitude i32 0.1 m (@v10). That is 12 bytes at v6.
 
 **Others:**
 
-FreeTraining v1–2, HITraining v1–2 and IndoorBiking v1 have a 1-byte bitmap with one bit per field (§1.3): bit 0 HR, bit 1 calories. Both bytes are in every record, HR first, even when a bit is 0.
+FreeTraining v1–2, HITraining v1–2, Yoga v1 and IndoorBiking v1 have a 1-byte bitmap with one bit per field (§1.3): bit 0 HR, bit 1 calories. Both bytes are in every record, HR first, even when a bit is 0.
 
 | Family | Groups |
 |---|---|
@@ -547,12 +585,12 @@ FreeTraining v1–2, HITraining v1–2 and IndoorBiking v1 have a 1-byte bitmap 
 | HITraining, Yoga, Triathlon | HR, calories |
 | IndoorBiking v1 | HR, calories, one bit each |
 | EllipticalMachine | cal/steps nibbles, HR, cadence (@v3) |
-| IndoorBiking (v2+) | cal/revolutions nibbles, HR, distance, resistance, power u16 (@v5), speed u16 (@v6), cadence (@v6) |
+| IndoorBiking (v2+) | cal/revolutions nibbles, HR, distance dm, resistance, power u16 (@v5), speed u16 (@v6), cadence (@v6) |
 | RowingMachine | v1–3: HR, calories, stroke byte. v4: HR, calories, stroke rate. 1 byte each. |
 
 Derived values:
 
-- Altitude at second *k* = segment starting altitude + Σ signed changes up to *k* (dm ÷ 10).
+- Altitude at second *k*, in the versions with a one-byte change = segment starting altitude + Σ signed changes up to *k* (dm ÷ 10).
 - Cumulative distance = Σ per-second distances. Divide by 10 for every family except OutdoorNoStep, which is already in metres.
 
 ---
@@ -562,8 +600,10 @@ Derived values:
 | Part | Size | Notes |
 |---|---|---|
 | File ID + mode byte | 8 | |
-| Validity | 1 (v1–3) | bits MSB-first: time, longitude, latitude, accuracy, speed, GPS-source (a flag with no bytes), altitude, HDOP |
+| Validity | 1 (v1–4), 2 (v5) | bits MSB-first: time, longitude, latitude, accuracy, speed, GPS-source (a flag with no bytes), altitude, HDOP |
+| Point count | 4 | u32, from v4 |
 | Points | n × size | |
+| Extra data | rest | from v4: u8 type, and unless that is 0 a u32 length and that many bytes. OpenMemeBand skips it. |
 | CRC | 4 | |
 
 Point layout (each field present only from the version shown):
@@ -577,8 +617,9 @@ Point layout (each field present only from the version shown):
 | +16 | u16 | bits 15..4: speed × 0.1 m/s. Bits 3..0: GPS source (0 = phone, probably). | v2 | source values not confirmed |
 | +18 | f32 | altitude, m | v3 | |
 | +22 | f32 | HDOP | v3 | |
+| +26 | u8 | running-track lane | v5 | |
 
-Point size: v1 12 bytes, v2 18 bytes, v3 26 bytes.
+Point size: v1 12 bytes, v2 18 bytes, v3–4 26 bytes, v5 27 bytes. v4 is known for OutdoorStep (22) and OutdoorNoStep (23), v5 for OutdoorStep only; both are **Not yet confirmed on hardware**. Other families in these versions stay raw.
 
 Rules:
 
@@ -857,9 +898,24 @@ The sleep HR series (§2.4) goes to a `HeartRateRecord` (samples) over the sleep
 - title and exercise type from the sport code (§3.4). OpenMemeBand's code-to-exercise-type table lives with its sport names ([sport-types-and-hr-zones.md](sport-types-and-hr-zones.md) §3); codes with no matching type use `EXERCISE_TYPE_OTHER_WORKOUT`.
 - `exerciseRoute` from the GPS file, only for sports that have a route: one location per valid point with time, latitude, longitude, altitude (v3) and horizontal accuracy (v2+).
 - Writing a route needs the extra `WRITE_EXERCISE_ROUTE` permission. Without it, write the session without the route.
-- Pauses (gaps between details segments) can go in as `ExerciseSegment`s of type pause, or be left out.
+- Pauses go in as `ExerciseSegment`s of type pause, laps as `ExerciseLap`s with their distance (§4.1). Both are clamped to the session, and neither may overlap its own kind.
+- A route point without an altitude takes the one from the details record at the same second, if there is one.
 
-Companion records over the same interval: `HeartRateRecord` (per-second HR from the details file, or at least avg/min/max), `DistanceRecord` (field 5), `ActiveCaloriesBurnedRecord` (field 6), `TotalCaloriesBurnedRecord` (field 7), `StepsRecord` (field 13, step sports), `ElevationGainedRecord` (field 19, only if non-zero), `SpeedRecord` and `CyclingPedalingCadenceRecord` / `StepsCadenceRecord` from the details, and `Vo2MaxRecord` (field 27, when valid).
+Companion records over the same interval:
+
+| Record | From |
+|---|---|
+| `HeartRateRecord` | per-second HR in the details |
+| `SpeedRecord` | per-second speed in the details, or 10-second averages of their distance. Only sports where distance means something. |
+| `StepsCadenceRecord` | details cadence, families 3, 11 and 22 |
+| `CyclingPedalingCadenceRecord` | details cadence, cycling sports |
+| `ElevationGainedRecord` | field 19, only if non-zero |
+| `Vo2MaxRecord` | field 27, when valid |
+
+- A series is split into records of at most 1,800 samples, and each insert is kept to about 20,000 samples, because Health Connect limits both.
+- `SpeedRecord` and `ElevationGainedRecord` need their own write permissions. Step cadence is covered by the steps permission, cycling cadence by the exercise one.
+- The workout's steps, distance and calories are not written again: they are already in the daily 15-minute buckets.
+- Power is stored and shown, not exported.
 
 ### 9.2 GPX 1.1 (route plus HR)
 
@@ -908,7 +964,7 @@ TCX works for indoor workouts with no GPS (HR and distance only). Prefer it to G
 1. Does the Band 10 ever send a night-sleep (subtype 3) or nap (subtype 2) file, for example on other firmware or with other sleep settings?
 2. All-day sleep: the v5 header fields (efficiency, time to fall asleep, time in bed, bed times) on a real night, and the v6 HRV summary on a real Band 11 file.
 3. The meaning of the type 0x10 flags byte, packet type 0x0B, and sleep state 6 ("sleep trace") in practice.
-4. Details files: what the validity hint bits 0–2 mean. The 25-byte OutdoorStep v9 record.
+4. Details files: what the validity hint bits 0–2 mean. Real files in the newest versions: OutdoorStep v9, OutdoorNoStep v6–7, IndoorRun v10, FreeTraining v5–6, GPS v4–5.
 5. GPS v2 speed/source word: the source values, and whether speed is really ×0.1 m/s.
 6. Whether the band uses an 8/26 reply (Health.21).
 7. Health.24 (8/29 reply): which layout the Band 10 uses, and the pause/resume order in it.
