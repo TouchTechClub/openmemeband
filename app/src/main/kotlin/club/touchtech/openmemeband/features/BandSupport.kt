@@ -216,6 +216,8 @@ class BandSupport(
         const val WORLD_CLOCKS = FeatureKeys.WORLD_CLOCKS
         const val TASKS = FeatureKeys.TASKS
         const val BAND_APPS = FeatureKeys.BAND_APPS
+        const val SLEEP_RESULTS = FeatureKeys.SLEEP_RESULTS
+        const val SLEEP_HRV = FeatureKeys.SLEEP_HRV
 
         fun setting(kind: SettingKind): String = FeatureKeys.setting(kind)
     }

@@ -103,6 +103,7 @@ public object DeviceRegistry {
         tier = SupportTier.COMMUNITY_TESTED,
         neverOffers = setOf(RAISE_TO_WAKE, SLEEP_MODE, NIGHT_MODE, FeatureKeys.SOS, FeatureKeys.CAMERA_REMOTE),
         faceTarget = "band-212x520",
+        ownNightlyHrv = true,
     )
 
     /** A user reported that installing a band app fails with an error. */

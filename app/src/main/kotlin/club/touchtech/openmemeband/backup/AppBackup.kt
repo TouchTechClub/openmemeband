@@ -40,6 +40,7 @@ object AppBackup {
         "files/face-previews/",
         "shared_prefs/activity_sync.xml",
         "shared_prefs/band_card.xml",
+        "shared_prefs/band_sleep.xml",
         "shared_prefs/band_support.xml",
         "shared_prefs/calendar_feed.xml",
         "shared_prefs/health_connect.xml",

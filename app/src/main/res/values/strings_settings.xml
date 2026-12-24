@@ -252,4 +252,18 @@
     <!-- Developer page -->
     <string name="settings_dev_section_troubleshooting">Troubleshooting</string>
     <string name="settings_dev_section_protocol">Protocol tools</string>
+
+    <!-- Sleep tracking page: sleep on the band's own screen -->
+    <string name="settings_band_sleep_title">Sleep on the band</string>
+    <string name="settings_band_sleep_switch">Send sleep score to the band</string>
+    <string name="settings_band_sleep_switch_sub">Recent sleep, score and HRV for the band’s sleep screen</string>
+    <string name="settings_band_sleep_footnote">New: not every band shows these. Each night is sent once, with the first sync at least half an hour after you wake up.</string>
+    <string name="settings_band_sleep_send">Send now</string>
+    <string name="settings_band_sleep_sending">Sending…</string>
+    <string name="settings_band_sleep_sent">The band accepted your latest sleep.</string>
+    <string name="settings_band_sleep_nothing">No recent sleep to send yet. It goes out after your next night.</string>
+    <string name="settings_band_sleep_no_answer">Sent, but the band didn’t confirm it. Check its sleep screen.</string>
+    <string name="settings_band_sleep_failed">The band didn’t accept your sleep, or the connection dropped. It tries again with your next night.</string>
+    <string name="settings_band_sleep_refused">This band doesn’t take sleep scores from the phone.</string>
+    <string name="settings_band_sleep_paused">Paused: the connection dropped twice right after sending. If the band restarted, switch this off.</string>
 </resources>

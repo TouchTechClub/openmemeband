@@ -13,6 +13,12 @@ public object FeatureKeys {
     public const val WORLD_CLOCKS: String = "world_clocks"
     public const val TASKS: String = "tasks"
 
+    /** Sleep results with a score, sent to the band's sleep screen (8/41). */
+    public const val SLEEP_RESULTS: String = "sleep_results"
+
+    /** Nightly HRV sent to the band (8/113). */
+    public const val SLEEP_HRV: String = "sleep_hrv"
+
     /** Quick apps (.rpk): the band's app list read (20/0). */
     public const val BAND_APPS: String = "band_apps"
 

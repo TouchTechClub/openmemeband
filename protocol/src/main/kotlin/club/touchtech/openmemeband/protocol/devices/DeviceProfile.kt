@@ -86,6 +86,11 @@ public data class DeviceProfile(
      * language setting, rather than `id` and `he` ([BandLanguage]).
      */
     val legacyLanguageCodes: Boolean = false,
+    /**
+     * True when the device works out a nightly HRV itself (all-day sleep v6). It has its own scale,
+     * so the app's RMSSD is never sent to it.
+     */
+    val ownNightlyHrv: Boolean = false,
 ) {
     /** Width over height of the screen: from [screen], or 1 for a round one of unknown size; null when unknown. */
     val screenAspect: Float? get() = screen?.aspect ?: if (screenShape == ScreenShape.ROUND) 1f else null
