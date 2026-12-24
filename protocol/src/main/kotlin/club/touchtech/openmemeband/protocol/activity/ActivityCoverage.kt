@@ -19,6 +19,8 @@ public object ActivityCoverage {
             ActivityKind.WORKOUT_SUMMARY -> WorkoutParsers.supportsSummary(id.subtype, v)
             ActivityKind.WORKOUT_DETAILS -> WorkoutParsers.supportsDetails(id.subtype, v)
             ActivityKind.WORKOUT_GPS -> WorkoutParsers.supportsGps(v)
+            ActivityKind.WORKOUT_HR_RECOVERY -> HrRecoveryParser.supports(v)
+            ActivityKind.HEALTH_ALERTS -> HealthAlertParser.supports(v)
             ActivityKind.OTHER -> false
         }
         return if (parsed) null else label(id)
@@ -30,6 +32,10 @@ public object ActivityCoverage {
      */
     public fun readableSleep(id: ActivityFileId): Boolean =
         id.kind in setOf(ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES, ActivityKind.SLEEP_NAP) && notParsedYet(id) == null
+
+    /** The same for the health alert and heart-rate recovery files, which earlier builds only kept raw. */
+    public fun readableAlert(id: ActivityFileId): Boolean =
+        id.kind in setOf(ActivityKind.HEALTH_ALERTS, ActivityKind.WORKOUT_HR_RECOVERY) && notParsedYet(id) == null
 
     /** "sleep details (type 0, subtype 8, v6)": enough to tell file kinds apart in the log. */
     public fun label(id: ActivityFileId): String = "${id.kind.label} (type ${id.type}, subtype ${id.subtype}, v${id.version})"

@@ -8,8 +8,11 @@ import android.database.sqlite.SQLiteOpenHelper
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.ActivityFile
 import club.touchtech.openmemeband.protocol.activity.ActivityFileId
+import club.touchtech.openmemeband.protocol.activity.AlertKind
+import club.touchtech.openmemeband.protocol.activity.AlertReading
 import club.touchtech.openmemeband.protocol.activity.DailySummary
 import club.touchtech.openmemeband.protocol.activity.DailyTotals
+import club.touchtech.openmemeband.protocol.activity.HealthAlert
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
@@ -138,6 +141,8 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         // The helper stamps its own version after onDowngrade.
         newerVersion?.let { db.version = it }
         newerVersion = null
+        // Tables of their own need no schema step: made when missing, whichever build opened the file before.
+        if (!db.isReadOnly) ALERT_TABLES.forEach { db.execSQL(it) }
     }
 
     // --- raw files ---
@@ -188,6 +193,18 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
 
     /** Raw night, nap and all-day sleep files whose file time is in [from, to), like [unparsedSleepRawFiles]. */
     fun sleepRawFiles(from: Long, to: Long): List<ActivityFile?> = sleepRawFiles("ts >= ? AND ts < ?", from.toString(), to.toString())
+
+    /** Raw health alert and heart-rate recovery files not parsed yet, oldest first. Null for one too short to be a file. */
+    fun unparsedAlertRawFiles(): List<ActivityFile?> = readableDatabase.rawQuery(
+        "SELECT bytes FROM raw_files WHERE parsed != 1 AND ((type = 0 AND subtype = 9) OR (type = 1 AND detail = 3)) ORDER BY ts",
+        null,
+    ).use { c -> c.map { runCatching { ActivityFile.parse(it.getBlob(0)) }.getOrNull() } }
+
+    /** The band's heart-rate recovery files by the start of their workout. */
+    fun recoveryFiles(): Map<Long, ActivityFile> =
+        readableDatabase.rawQuery("SELECT bytes FROM raw_files WHERE type = 1 AND detail = 3", null)
+            .use { c -> c.map { runCatching { ActivityFile.parse(it.getBlob(0)) }.getOrNull() } }
+            .filterNotNull().associateBy { it.id.timestamp }
 
     private fun sleepRawFiles(where: String, vararg args: String): List<ActivityFile?> =
         readableDatabase.rawQuery(
@@ -376,7 +393,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         null,
     ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
 
-    fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route", "vo2max", "hrv").associateWith { t ->
+    fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route", "vo2max", "hrv", "health_alerts").associateWith { t ->
         readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
     }
 
@@ -721,6 +738,65 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         listOfNotNull(fromMinutes, fromSummary).maxOrNull()
     }
 
+    // --- alerts ---
+
+    /**
+     * Stores the band's alerts. The band sends today's file again as it grows, so a copy that is
+     * already there is replaced, readings and all.
+     */
+    fun putAlerts(tz: Int, alerts: List<HealthAlert>, file: String) = tx { db ->
+        alerts.forEach { a ->
+            val key = arrayOf(a.start.toString(), a.kind.code.toString())
+            db.delete("health_alert_readings", "alert_start = ? AND kind = ?", key)
+            db.insertWithOnConflict(
+                "health_alerts",
+                null,
+                ContentValues().apply {
+                    put("start", a.start)
+                    put("kind", a.kind.code)
+                    put("end_ts", a.end)
+                    put("tz", tz)
+                    putOrNull("threshold", a.threshold)
+                    putOrNull("peak", a.peak)
+                    put("file", file)
+                },
+                SQLiteDatabase.CONFLICT_REPLACE,
+            )
+            a.readings.forEach { r ->
+                db.insertWithOnConflict(
+                    "health_alert_readings",
+                    null,
+                    ContentValues().apply {
+                        put("alert_start", a.start)
+                        put("kind", a.kind.code)
+                        put("ts", r.time)
+                        put("value", r.value)
+                    },
+                    SQLiteDatabase.CONFLICT_REPLACE,
+                )
+            }
+        }
+    }
+
+    /** Every alert the band recorded, with its readings, oldest first. */
+    fun alerts(): List<HealthAlert> {
+        val readings = readableDatabase.rawQuery("SELECT alert_start, kind, ts, value FROM health_alert_readings ORDER BY ts", null)
+            .use { c -> c.map { (it.getLong(0) to it.getInt(1)) to AlertReading(it.getLong(2), it.getInt(3)) } }
+            .groupBy({ it.first }, { it.second })
+        return readableDatabase.rawQuery("SELECT start, kind, end_ts, threshold FROM health_alerts ORDER BY start", null).use { c ->
+            c.map { row ->
+                val start = row.getLong(0)
+                val code = row.getInt(1)
+                AlertKind.of(code)?.let { HealthAlert(start, row.getLong(2), it, row.int(3), readings[start to code].orEmpty()) }
+            }
+        }.filterNotNull()
+    }
+
+    /** The minutes (time, bpm) whose heart rate the band flagged as abnormal, oldest first. */
+    fun flaggedHeartRates(): List<Pair<Long, Int>> =
+        readableDatabase.rawQuery("SELECT ts, hr FROM minutes WHERE abnormal = 1 AND hr IS NOT NULL ORDER BY ts", null)
+            .use { c -> c.map { it.getLong(0) to it.getInt(1) } }
+
     // --- sleep ---
 
     data class Sleep(
@@ -972,6 +1048,17 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         arrayOf(workout.toString()),
     ).use { c -> c.map { Sample(it.getLong(0), it.int(1), if (it.isNull(2)) null else it.getDouble(2), it.int(3)) } }
 
+    /** The workout's own heart rate (time, bpm) in [from, to]. */
+    fun workoutHeartRates(workout: Long, from: Long, to: Long): List<Pair<Long, Int>> = readableDatabase.rawQuery(
+        "SELECT ts, hr FROM workout_samples WHERE workout = ? AND ts >= ? AND ts <= ? AND hr > 0 ORDER BY ts",
+        arrayOf(workout.toString(), from.toString(), to.toString()),
+    ).use { c -> c.map { it.getLong(0) to it.getInt(1) } }
+
+    /** When the first workout after the one that started at [start] began. */
+    fun nextWorkoutStart(start: Long): Long? =
+        readableDatabase.rawQuery("SELECT MIN(start) FROM workouts WHERE start > ?", arrayOf(start.toString()))
+            .use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
+
     data class Point(val time: Long, val lat: Double, val lon: Double, val alt: Double?, val accuracy: Double?)
 
     /** [source] 0 = from the band's GPS file, 1 = recorded by this phone during the workout. */
@@ -1020,7 +1107,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     }
 
     fun clearDerived() = tx { db ->
-        listOf("minutes", "summaries", "manual", "sleep", "sleep_stages", "workout_samples", "hrv").forEach { db.delete(it, null, null) }
+        listOf("minutes", "summaries", "manual", "sleep", "sleep_stages", "workout_samples", "hrv", "health_alerts", "health_alert_readings").forEach { db.delete(it, null, null) }
         db.delete("route", "source = 0", null)
         db.execSQL("UPDATE raw_files SET parsed = 0, note = NULL")
     }
@@ -1062,12 +1149,27 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         /** Columns added in schema 4: pre-reset offsets and last raw band counters on daily summaries. */
         private const val SUMMARY_V4 = "steps_offset INTEGER, steps_band INTEGER, kcal_offset INTEGER, kcal_band INTEGER"
 
+        /**
+         * The band's health alerts, keyed by start and [AlertKind.code], and their readings. The index
+         * finds the few minutes with an abnormal heart rate without reading them all.
+         */
+        private val ALERT_TABLES = listOf(
+            "CREATE TABLE IF NOT EXISTS health_alerts (start INTEGER, kind INTEGER, end_ts INTEGER, tz INTEGER, threshold INTEGER, " +
+                "peak INTEGER, file TEXT, PRIMARY KEY (start, kind))",
+            "CREATE TABLE IF NOT EXISTS health_alert_readings (alert_start INTEGER, kind INTEGER, ts INTEGER, value INTEGER, " +
+                "PRIMARY KEY (alert_start, kind, ts))",
+            "CREATE INDEX IF NOT EXISTS minutes_abnormal ON minutes (ts) WHERE abnormal = 1",
+        )
+
         @Volatile private var instance: HealthStore? = null
 
         /** The `file` value on sleeps and workouts that came from a Mi Fitness export. */
         const val IMPORT_FILE = "mifitness-export"
 
-        val EXPORT_TABLES = setOf("summaries", "minutes", "manual", "sleep", "sleep_stages", "workouts", "workout_samples", "route", "vo2max", "hrv")
+        val EXPORT_TABLES = setOf(
+            "summaries", "minutes", "manual", "sleep", "sleep_stages", "workouts", "workout_samples", "route", "vo2max", "hrv",
+            "health_alerts", "health_alert_readings",
+        )
 
         fun get(context: Context): HealthStore = instance ?: synchronized(this) {
             instance ?: HealthStore(context.applicationContext).also { instance = it }

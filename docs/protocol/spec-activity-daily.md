@@ -1,12 +1,13 @@
-# Daily activity files: details, summary, manual samples (Band 10)
+# Daily activity files: details, summary, manual samples, health alerts (Band 10)
 
-The binary layout of the three "daily" activity files the band sends over the activity-file channel:
+The binary layout of the four "daily" activity files the band sends over the activity-file channel:
 
 - **Daily details**: one record per minute with steps, calories, distance, HR, SpO₂, stress, body energy and more.
 - **Daily summary**: one record per day with totals, HR, SpO₂ and stress stats, standing hours, training load and Vitality.
 - **Manual samples**: on-demand readings (HR, SpO₂, stress, temperature, blood pressure).
+- **Health alerts**: the high/low heart rate, low SpO₂ and stress warnings the band gave, with their readings.
 
-Listing, fetching and acknowledging files is in [spec-activity-sync.md](spec-activity-sync.md). Sleep and workout files are in [spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md). This document only goes as deep into the file ID as it takes to recognise these three files.
+Listing, fetching and acknowledging files is in [spec-activity-sync.md](spec-activity-sync.md). Sleep and workout files are in [spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md). This document only goes as deep into the file ID as it takes to recognise these four files.
 
 Notation: all multi-byte integers are **little-endian** and **unsigned** unless marked. Bit numbers count from the LSB (bit 0) of the little-endian integer. Facts are marked **Confirmed on a Band 10** or **Not yet confirmed on hardware** where it matters.
 
@@ -19,6 +20,7 @@ Notation: all multi-byte integers are **little-endian** and **unsigned** unless 
 | Daily details | `0x00` | 1–4 | v1 4, v2 4, v3 5, v4 6 | **v4** (**Confirmed on a Band 10**) |
 | Daily summary | `0x01` | 1–6 | v1 2, v2 2, v3 3, v4 3, v5 4, v6 5 | **v5** (**Confirmed on a Band 10**). v6 is possible on newer firmware. |
 | Manual samples | `0x18` | 1–2 | v1 1, v2 0 | Not yet confirmed on hardware |
+| Health alerts | `0x24` | 2 | v2 0 | Not yet confirmed on hardware. A test band never listed one. |
 
 A parser must key on the version byte and handle every listed version. On an unknown version, keep the raw bytes and log, and don't guess.
 
@@ -53,11 +55,11 @@ Daily subtypes (type bit 7 = 0):
 | 5 | user profile | No |
 | 6 | manual measurement | **Yes**: detail type 0 |
 | 7 / 8 | sleep / all-day sleep | Sleep spec |
-| 9 | abnormal record | Not covered: abnormal-HR / AFib event lists |
+| 9 | abnormal record | **Yes**: detail type 0 = health alerts (§4a) |
 | 10 | weight record | No |
 | 11 | ECG measurement | No (the Band 10 has no ECG) |
 
-Flags byte check: `(type << 7) | (subtype << 2) | detailType`, so details = `0x00`, summary = `0x01`, manual = `0x18`.
+Flags byte check: `(type << 7) | (subtype << 2) | detailType`, so details = `0x00`, summary = `0x01`, manual = `0x18`, health alerts = `0x24`.
 
 ---
 
@@ -265,6 +267,29 @@ The full type+length byte for the common cases is therefore `0x11` HR, `0x12` Sp
 
 ---
 
+## 4a. Health alerts (subtype 9, detail type 0)
+
+**Not yet confirmed on hardware.** The layout below is for version 2, the only one OpenMemeBand reads. There is no validity header. The body is a list of alerts until it runs out, each 12 bytes plus its readings:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| 0 | u32 | Start, Unix seconds |
+| 4 | u32 | End, Unix seconds |
+| 8 | u8 | Kind: 1 high heart rate, 2 low heart rate, 3 low SpO₂, 4 high stress, 5 irregular heartbeat |
+| 9 | u8 | The limit that was set: bpm, % or stress score by kind |
+| 10 | u16 | Number of readings n |
+| 12 | n × 5 | Readings: u32 time, u8 value (same unit as the limit) |
+
+What OpenMemeBand does with it:
+
+- An alert of an unknown kind or without a start is skipped, and the ones after it are still read. A file that stops in the middle of an alert keeps the readings that are whole.
+- A limit or reading that can't be real (0, 255, or over 100 for SpO₂ and stress) counts as missing.
+- Alerts are stored by start and kind, so a copy sent again later in the day replaces the earlier one.
+
+**Without this file**, the per-minute abnormal-HR flag (§2.5) still tells when the heart rate set off an alert. Flagged minutes up to 10 minutes apart are shown as one alert. The flag doesn't say high or low: 100 bpm and over (the lowest high limit the band offers) counts as high, 50 and under (the highest low limit) as low, and anything between is left out. The limit isn't known then. SpO₂ and stress have no such flag, so their alerts only come from the file.
+
+---
+
 ## 5. Worked examples (unit-test fixtures)
 
 Both files are made up to show the layouts. Their CRCs were checked with zlib CRC-32.
@@ -393,3 +418,4 @@ Use the record's own offset (zone byte × 900 s) for the `startZoneOffset`, `end
 5. The bit order of the standing bitmap (hour 0 = LSB of the first byte?).
 6. The G1.A activity-type codes and the G2.B sport type as a real band sends them.
 7. Whether 255 ever shows up as an HR, SpO₂ or body-energy sentinel.
+8. Which bands send a health alert file, whether its version is 2, and whether every alert the band gives ends up in it.

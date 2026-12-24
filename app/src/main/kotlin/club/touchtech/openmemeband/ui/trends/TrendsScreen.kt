@@ -73,6 +73,7 @@ import club.touchtech.openmemeband.ui.components.TabHeader
 import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.components.corners
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
+import club.touchtech.openmemeband.ui.health.HealthAlertsRow
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.Metric
 import club.touchtech.openmemeband.ui.nav.Route
@@ -168,6 +169,7 @@ private fun TrendsPage(
         val empty = t.days.all { it.steps == null && it.sleepMin == null && it.restingHr == null && it.avgStress == null && it.avgSpo2 == null && it.activeKcal == null }
         if (empty) {
             item(key = "empty") { EmptyCard() }
+            if (back <= 0) item(key = "alerts") { HealthAlertsRow() }
             return@LazyColumn
         }
         if (goals.isNotEmpty()) item(key = "goals") { GoalsCard(goalDays(goals, page, distanceGoalUnit), t.range) }
@@ -186,6 +188,8 @@ private fun TrendsPage(
             }
         }
         trainingSection(t, page.training) { info = it }
+        // The whole history, so only under the latest period.
+        if (back <= 0) item(key = "alerts") { HealthAlertsRow() }
     }
     info?.let { MetricInfoDialog(it) { info = null } }
 }
