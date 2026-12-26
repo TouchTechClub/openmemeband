@@ -176,9 +176,26 @@
     <string name="info_recovery_how">It is only a rough estimate based on workout heart rate. You don’t have to stay completely still until it hits zero — easy movement, stretching or light sessions are usually fine.</string>
     <string name="info_vo2_what">Your band’s estimate of aerobic capacity (maximum oxygen uptake), updated from outdoor runs and brisk walks with heart rate and pace.</string>
     <string name="info_vo2_how">Wrist-based estimates can shift with heat, hills, fatigue or GPS noise. Look at changes over months rather than week-to-week numbers, and remember the age bands are only broad averages.</string>
+    <string name="info_band_hrv_what">Your band’s own nightly heart rate variability summary and personal baseline range recorded while you slept.</string>
+    <string name="info_band_hrv_how">Values are calculated directly on the band and may differ from OpenMemeBand’s RMSSD estimate. Compare each night against your personal baseline rather than a fixed target — dips are common after poor sleep, stress or a hard workout.</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">Overnight HRV</string>
+    <string name="sleep_hrv_rmssd">Overnight HRV · RMSSD</string>
+    <!-- Sleep screen: band-reported nightly HRV summary and personal baseline (newer bands) -->
+    <string name="sleep_band_hrv">Band HRV</string>
+    <string name="sleep_band_hrv_no_baseline">No baseline from the band for this night</string>
+    <!-- Under an HRV figure on its own: where it comes from -->
+    <string name="sleep_hrv_app_source">RMSSD calculated by OpenMemeBand</string>
+    <!-- Under "Overnight HRV · RMSSD", when the band's own HRV is the main figure -->
+    <string name="sleep_hrv_app_estimate">App estimate</string>
+    <string name="sleep_hrv_app_estimate_usual">App estimate · Usual %1$d–%2$d ms</string>
+    <!-- Labels under the HRV scale: the night's lowest and highest reading, and the usual range ("38–56") between them -->
+    <string name="sleep_hrv_night_low">Night low</string>
+    <string name="sleep_hrv_night_high">Night high</string>
+    <string name="sleep_hrv_your_usual">Your usual</string>
+    <string name="sleep_hrv_span">%1$d–%2$d</string>
+    <string name="sleep_overnight_vitals">Overnight vitals</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">No HRV for this night</string>
     <string name="sleep_no_beats_sub">The band recorded no beat data. Check Sleep tracking.</string>
@@ -228,8 +245,27 @@
     <string name="sleep_score">score</string>
     <string name="sleep_score_desc">Sleep score %1$d</string>
     <string name="sleep_asleep">Asleep</string>
-    <string name="sleep_in_bed">In bed %1$s → %2$s · %3$s</string>
-    <string name="sleep_stages_title">Stages through the night</string>
+    <string name="sleep_window">%1$s → %2$s</string>
+    <string name="sleep_time_asleep">Time asleep</string>
+    <!-- Title of the stages chart: with and without the times in and out of bed -->
+    <string name="sleep_your_night_in_bed">Your night in bed</string>
+    <string name="sleep_your_night">Your night</string>
+    <!-- "8h 10m in bed" / "7h 43m in total" -->
+    <string name="sleep_total_in_bed">%1$s in bed</string>
+    <string name="sleep_total">%1$s in total</string>
+    <!-- "14m to fall asleep" -->
+    <string name="sleep_to_fall_asleep">%1$s to fall asleep</string>
+    <!-- "92% sleep efficiency" and "39m not asleep" (time in bed spent awake) -->
+    <string name="sleep_efficiency_line">%1$s sleep efficiency</string>
+    <string name="sleep_not_asleep">%1$s not asleep</string>
+    <string name="sleep_fell_asleep">Fell asleep</string>
+    <string name="sleep_woke_up">Woke up</string>
+    <string name="sleep_got_in_bed">In bed</string>
+    <string name="sleep_got_out_of_bed">Out of bed</string>
+    <string name="sleep_less_than_min">&lt; 1m</string>
+    <string name="sleep_avg_efficiency">Avg efficiency</string>
+    <string name="sleep_avg_in_bed">Avg in bed</string>
+    <string name="sleep_avg_fall_asleep">Avg fall asleep</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">The band didn’t record stages for this sleep.</string>
     <string name="sleep_deep">Deep</string>

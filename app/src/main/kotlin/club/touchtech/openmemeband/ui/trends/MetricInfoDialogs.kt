@@ -16,6 +16,7 @@ enum class MetricInfo(
     @StringRes val howToRead: Int,
 ) {
     HRV(R.drawable.ic_monitor_heart, R.string.trends_hrv_title, R.string.info_hrv_what, R.string.info_hrv_how),
+    BAND_HRV(R.drawable.ic_monitor_heart, R.string.sleep_band_hrv, R.string.info_band_hrv_what, R.string.info_band_hrv_how),
     FORM(R.drawable.ic_nav_trends, R.string.trends_form_title, R.string.info_form_what, R.string.info_form_how),
     READINESS(R.drawable.ic_self_improvement, R.string.readiness_title, R.string.info_readiness_what, R.string.info_readiness_how),
     LOAD(R.drawable.ic_fitness_center, R.string.trends_load_info_title, R.string.info_load_what, R.string.info_load_how),

@@ -11,24 +11,37 @@ import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
 import club.touchtech.openmemeband.protocol.activity.WorkoutSummary
 
 internal object SleepIngest {
+    fun SleepSession.toStore() = HealthStore.Sleep(
+        start = start,
+        end = end,
+        tz = zoneOffsetSeconds,
+        deepMin = deepMin,
+        lightMin = lightMin,
+        remMin = remMin,
+        awakeMin = awakeMin,
+        score = score,
+        avgHr = avgHr,
+        avgSpo2 = avgSpo2,
+        nap = nap,
+        source = source,
+        efficiencyPct = efficiencyPct,
+        fallAsleepSec = fallAsleepSec,
+        inBedSec = inBedSec,
+        bedTime = bedTime,
+        outOfBedTime = outOfBedTime,
+        bandHrvAvg = bandHrv?.average,
+        bandHrvMedian = bandHrv?.median,
+        bandHrvMin = bandHrv?.min,
+        bandHrvMax = bandHrv?.max,
+        bandHrvBaselineMin = bandHrv?.baselineMin,
+        bandHrvBaselineMax = bandHrv?.baselineMax,
+    )
+
     fun ingest(store: HealthStore, file: ActivityFile): Parsed<*>? {
         val parsed = SleepParsers.parse(file) ?: return null
         parsed.value.forEach { s ->
             store.putSleep(
-                HealthStore.Sleep(
-                    start = s.start,
-                    end = s.end,
-                    tz = s.zoneOffsetSeconds,
-                    deepMin = s.deepMin,
-                    lightMin = s.lightMin,
-                    remMin = s.remMin,
-                    awakeMin = s.awakeMin,
-                    score = s.score,
-                    avgHr = s.avgHr,
-                    avgSpo2 = s.avgSpo2,
-                    nap = s.nap,
-                    source = s.source,
-                ),
+                s.toStore(),
                 s.segments.map { HealthStore.Stage(it.start, it.end, it.stage) },
                 file.id.key(),
             )
