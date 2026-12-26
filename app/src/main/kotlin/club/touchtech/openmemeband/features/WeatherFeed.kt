@@ -1,6 +1,8 @@
 package club.touchtech.openmemeband.features
 
 import android.content.Context
+import androidx.annotation.StringRes
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.CurrentWeather
@@ -10,6 +12,7 @@ import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.Weather
 import club.touchtech.openmemeband.protocol.features.WeatherLocation
 import club.touchtech.openmemeband.protocol.features.WeatherMeta
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -17,6 +20,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +43,36 @@ data class WeatherSnapshot(
     val offset: ZoneOffset,
 )
 
+/** Why a weather or place request failed: no answer from the server, or [detail], a short technical reason. */
+data class WebError(val detail: String?) {
+    fun text(context: Context): String = detail ?: context.getString(R.string.web_unreachable)
+
+    override fun toString() = detail ?: "unreachable"
+
+    companion object {
+        fun of(e: Throwable) = WebError(
+            when (e) {
+                is HttpStatus -> "HTTP ${e.code}"
+                is IOException -> null
+                else -> e.javaClass.simpleName
+            },
+        )
+    }
+}
+
+private class HttpStatus(val code: Int) : IOException("HTTP $code")
+
+@StringRes
+fun aqiLabelRes(category: Weather.AqiCategory): Int = when (category) {
+    Weather.AqiCategory.UNKNOWN -> R.string.bandsettings_aqi_unknown
+    Weather.AqiCategory.GOOD -> R.string.bandsettings_aqi_good
+    Weather.AqiCategory.MODERATE -> R.string.bandsettings_aqi_moderate
+    Weather.AqiCategory.UNHEALTHY_SENSITIVE -> R.string.bandsettings_aqi_unhealthy_sensitive
+    Weather.AqiCategory.UNHEALTHY -> R.string.bandsettings_aqi_unhealthy
+    Weather.AqiCategory.VERY_UNHEALTHY -> R.string.bandsettings_aqi_very_unhealthy
+    Weather.AqiCategory.HAZARDOUS -> R.string.bandsettings_aqi_hazardous
+}
+
 /**
  * Weather for the band, from Open-Meteo (free, no key): forecast, current conditions and AQI.
  * One location, ours; leftovers from other apps are removed from the band so it stops asking for them.
@@ -50,12 +84,14 @@ class WeatherFeed(
     private val scope: CoroutineScope,
     private val settings: () -> FeatureState,
     private val update: ((FeatureState) -> FeatureState) -> Unit,
+    /** The band's language, for the air-quality words it shows. */
+    private val bandLocale: () -> Locale,
 ) {
     private val _snapshot = MutableStateFlow<WeatherSnapshot?>(null)
     val snapshot: StateFlow<WeatherSnapshot?> = _snapshot.asStateFlow()
 
-    private val _lastError = MutableStateFlow<String?>(null)
-    val lastError: StateFlow<String?> = _lastError.asStateFlow()
+    private val _lastError = MutableStateFlow<WebError?>(null)
+    val lastError: StateFlow<WebError?> = _lastError.asStateFlow()
 
     private val fetchLock = Mutex()
     private var pushes = 0
@@ -158,16 +194,20 @@ class WeatherFeed(
         if (!force && last != null && last.first === snap && now - last.second < REPEAT_GAP_MS) return
         lastPushed = snap to now
         val meta = WeatherMeta(OffsetDateTime.ofInstant(snap.fetchedAt, snap.offset), ours, isCurrentLocation = settings().weatherFollow)
-        val ok = connection.send(Weather.current(meta, snap.current), "weather now") &&
-            connection.send(Weather.daily(meta, snap.daily), "weather daily (${snap.daily.size})") &&
+        val words = AppLocales.forLocale(context, bandLocale())
+        fun aqiLabel(aqi: Int?) = words.getString(aqiLabelRes(Weather.aqiCategory(aqi)))
+        val current = snap.current.copy(aqiLabel = aqiLabel(snap.current.aqi))
+        val daily = snap.daily.map { it.copy(aqiLabel = aqiLabel(it.aqi)) }
+        val ok = connection.send(Weather.current(meta, current), "weather now") &&
+            connection.send(Weather.daily(meta, daily), "weather daily (${snap.daily.size})") &&
             connection.send(Weather.hourly(meta, snap.hourly), "weather hourly (${snap.hourly.size})")
         if (ok) pushes++
     }
 
     private suspend fun fetch(place: WeatherPlace): WeatherSnapshot? = withContext(Dispatchers.IO) {
         runCatching {
-            val lat = "%.4f".format(java.util.Locale.ROOT, place.latitude)
-            val lon = "%.4f".format(java.util.Locale.ROOT, place.longitude)
+            val lat = "%.4f".format(Locale.ROOT, place.latitude)
+            val lon = "%.4f".format(Locale.ROOT, place.longitude)
             val forecast = JSONObject(
                 get(
                     "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
@@ -185,7 +225,7 @@ class WeatherFeed(
             _lastError.value = null
             LogBook.i("Weather fetched: ${it.daily.size} days, ${it.hourly.size} hours, aqi ${it.current.aqi != null}")
         }.onFailure {
-            _lastError.value = it.message ?: it.javaClass.simpleName
+            _lastError.value = WebError.of(it)
             LogBook.w("Weather fetch failed", it)
         }.getOrNull()?.also { _snapshot.value = it }
     }
@@ -217,7 +257,7 @@ class WeatherFeed(
                 sunrise = d.optJSONArray("sunrise")?.optLong(i)?.takeIf { it > 0 }?.let { OffsetDateTime.ofInstant(Instant.ofEpochSecond(it), offset) },
                 sunset = d.optJSONArray("sunset")?.optLong(i)?.takeIf { it > 0 }?.let { OffsetDateTime.ofInstant(Instant.ofEpochSecond(it), offset) },
                 aqi = if (i == 0) aqi else null,
-                aqiLabel = if (i == 0) Weather.aqiLabel(aqi) else "Unknown",
+                aqiLabel = Weather.aqiLabel(if (i == 0) aqi else null),
             )
         }
 
@@ -250,7 +290,7 @@ class WeatherFeed(
          * instead of keeping it under the same key.
          */
         fun codeFor(place: WeatherPlace): String =
-            "omb:" + Integer.toHexString("%.3f,%.3f".format(java.util.Locale.ROOT, place.latitude, place.longitude).hashCode())
+            "omb:" + Integer.toHexString("%.3f,%.3f".format(Locale.ROOT, place.latitude, place.longitude).hashCode())
         private const val MAX_AGE_S = 30 * 60L
 
         /** City search for the settings screen. Returns at most 8 places. */
@@ -273,7 +313,7 @@ class WeatherFeed(
             conn.setRequestProperty("User-Agent", "OpenMemeBand")
             try {
                 val code = conn.responseCode
-                if (code != 200) error("HTTP $code")
+                if (code != 200) throw HttpStatus(code)
                 return conn.inputStream.bufferedReader().use { it.readText() }
             } finally {
                 conn.disconnect()

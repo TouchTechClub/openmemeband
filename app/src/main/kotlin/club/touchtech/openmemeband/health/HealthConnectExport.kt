@@ -2,6 +2,8 @@ package club.touchtech.openmemeband.health
 
 import android.content.Context
 import android.os.Build
+import androidx.annotation.StringRes
+import androidx.core.content.edit
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
@@ -22,6 +24,7 @@ import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Percentage
+import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.lastSeen
@@ -45,11 +48,82 @@ import kotlinx.coroutines.flow.first
 class HealthConnectExport(private val context: Context, private val store: HealthStore) {
     enum class Availability { AVAILABLE, NEEDS_UPDATE, UNAVAILABLE }
 
-    data class Status(val lastExportMillis: Long? = null, val lastResult: String? = null, val running: Boolean = false)
+    data class Status(
+        val lastExportMillis: Long? = null,
+        val lastResult: Result? = null,
+        val running: Boolean = false,
+        val lastFailed: Boolean = false,
+    )
+
+    /**
+     * What an export sent, and the [error] that ended it, if one did. Kept as numbers rather than
+     * text, so it reads in whatever language the app is in by then.
+     */
+    data class Result(val counts: Map<RecordKind, Int>, val error: String? = null) {
+        fun text(context: Context): String {
+            val sent = counts.entries.joinToString { context.getString(it.key.labelRes, it.value) }
+            return when {
+                error != null && counts.isEmpty() -> context.getString(R.string.hc_result_failed, error)
+                error != null -> context.getString(R.string.hc_result_failed_after, sent, error)
+                counts.isEmpty() -> context.getString(R.string.hc_result_nothing)
+                else -> context.getString(R.string.hc_result_exported, sent)
+            }
+        }
+
+        /** The same for the log and reports, always in English. */
+        override fun toString(): String {
+            val sent = counts.entries.joinToString { "${it.value} ${it.key.name.lowercase()}" }.ifEmpty { "nothing" }
+            return if (error == null) "exported $sent" else "failed ($error) after $sent"
+        }
+    }
+
+    enum class RecordKind(@StringRes val labelRes: Int) {
+        STEPS(R.string.hc_kind_steps),
+        DISTANCE(R.string.hc_kind_distance),
+        ACTIVE_KCAL(R.string.hc_kind_active_kcal),
+        HEART_RATE(R.string.hc_kind_heart_rate),
+        SPO2(R.string.hc_kind_spo2),
+        RESTING_HR(R.string.hc_kind_resting_hr),
+        SLEEP(R.string.hc_kind_sleep),
+        WORKOUT(R.string.hc_kind_workout),
+        VO2MAX(R.string.hc_kind_vo2max),
+        HRV(R.string.hc_kind_hrv),
+    }
 
     private val prefs = context.getSharedPreferences("health_connect", Context.MODE_PRIVATE)
-    private val _status = MutableStateFlow(Status(prefs.getLong("last", 0L).takeIf { it > 0 }, prefs.getString("result", null)))
+    private val _status = MutableStateFlow(
+        Status(
+            lastExportMillis = prefs.getLong("last", 0L).takeIf { it > 0 },
+            lastResult = savedResult(),
+            // Versions before the counts were kept saved only an English line.
+            lastFailed = savedResult()?.let { it.error != null } ?: (prefs.getString("result", null)?.startsWith("Failed") == true),
+        ),
+    )
     val status: StateFlow<Status> = _status.asStateFlow()
+
+    private fun savedResult(): Result? {
+        val counts = prefs.getString("counts", null) ?: return null
+        val kinds = counts.split(',').mapNotNull { entry ->
+            val (name, n) = entry.split('=').takeIf { it.size == 2 } ?: return@mapNotNull null
+            val kind = RecordKind.entries.firstOrNull { it.name == name } ?: return@mapNotNull null
+            n.toIntOrNull()?.let { kind to it }
+        }
+        return Result(kinds.toMap(), prefs.getString("error", null))
+    }
+
+    /** Saves and shows the end of an export, and returns its line for the toast. */
+    private fun finished(result: Result, what: String): String {
+        val stamp = System.currentTimeMillis()
+        prefs.edit {
+            putLong("last", stamp)
+            putString("counts", result.counts.entries.joinToString(",") { "${it.key.name}=${it.value}" })
+            putString("error", result.error)
+            remove("result")
+        }
+        _status.value = Status(stamp, result, running = false, lastFailed = result.error != null)
+        LogBook.i("$what: $result")
+        return result.text(context)
+    }
 
     var enabled: Boolean
         get() = prefs.getBoolean("enabled", false)
@@ -71,22 +145,18 @@ class HealthConnectExport(private val context: Context, private val store: Healt
 
     /** Exports everything since the last export (with a day of overlap), or the last 30 days the first time. */
     suspend fun export(full: Boolean = false): String {
-        if (availability() != Availability.AVAILABLE) return "Health Connect isn't available"
+        if (availability() != Availability.AVAILABLE) return context.getString(R.string.hc_result_unavailable)
         val granted = granted()
-        if (granted.isEmpty()) return "No Health Connect permissions"
+        if (granted.isEmpty()) return context.getString(R.string.hc_result_no_permissions)
         _status.value = _status.value.copy(running = true)
         val now = System.currentTimeMillis() / 1000
         val last = prefs.getLong("last", 0L) / 1000
         val from = if (full || last == 0L) now - FIRST_EXPORT_DAYS * 86_400 else last - 86_400
-        val result = runCatching { describe(write(granted, from, now + 3600)) }.getOrElse {
+        val result = runCatching { Result(write(granted, from, now + 3600)) }.getOrElse {
             LogBook.w("Health Connect export failed", it)
-            "Failed: ${it.javaClass.simpleName}"
+            Result(emptyMap(), it.javaClass.simpleName)
         }
-        val stamp = System.currentTimeMillis()
-        prefs.edit().putLong("last", stamp).putString("result", result).apply()
-        _status.value = Status(stamp, result, running = false)
-        LogBook.i("Health Connect: $result")
-        return result
+        return finished(result, "Health Connect")
     }
 
     /**
@@ -95,44 +165,36 @@ class HealthConnectExport(private val context: Context, private val store: Healt
      * so anything already in Health Connect is updated, not doubled.
      */
     suspend fun exportAll(): String {
-        if (availability() != Availability.AVAILABLE) return "Health Connect isn't available"
+        if (availability() != Availability.AVAILABLE) return context.getString(R.string.hc_result_unavailable)
         val granted = granted()
-        if (granted.isEmpty()) return "No Health Connect permissions"
+        if (granted.isEmpty()) return context.getString(R.string.hc_result_no_permissions)
         _status.value = _status.value.copy(running = true)
         val now = System.currentTimeMillis() / 1000
-        val total = linkedMapOf<String, Int>()
-        val result = runCatching {
+        val total = linkedMapOf<RecordKind, Int>()
+        val error = runCatching {
             var from = store.earliest() ?: now
             while (from < now + 3600) {
                 val to = from + WINDOW
                 write(granted, from, to).forEach { (k, v) -> total[k] = (total[k] ?: 0) + v }
                 from = to
             }
-            describe(total)
-        }.getOrElse {
+        }.exceptionOrNull()?.let {
             LogBook.w("Health Connect full export failed", it)
-            "Failed after ${describe(total)}: ${it.javaClass.simpleName}"
+            it.javaClass.simpleName
         }
-        val stamp = System.currentTimeMillis()
-        prefs.edit().putLong("last", stamp).putString("result", result).apply()
-        _status.value = Status(stamp, result, running = false)
-        LogBook.i("Health Connect (all history): $result")
-        return result
+        return finished(Result(total, error), "Health Connect (all history)")
     }
 
-    private fun describe(counts: Map<String, Int>) =
-        if (counts.isEmpty()) "Nothing to export" else "Exported " + counts.entries.joinToString { "${it.value} ${it.key}" }
-
-    private suspend fun write(granted: Set<String>, from: Long, to: Long): Map<String, Int> {
+    private suspend fun write(granted: Set<String>, from: Long, to: Long): Map<RecordKind, Int> {
         val version = System.currentTimeMillis()
         val device = device(context.lastSeen.value.value.model, context.bandManager.settings.settings.first().band?.name)
         fun meta(id: String) = Metadata.autoRecorded(device, "omb-$id", version)
         fun can(kind: kotlin.reflect.KClass<out Record>) = HealthPermission.getWritePermission(kind) in granted
         val records = ArrayList<Record>()
-        val counts = linkedMapOf<String, Int>()
-        fun add(label: String, r: Record) {
+        val counts = linkedMapOf<RecordKind, Int>()
+        fun add(kind: RecordKind, r: Record) {
             records += r
-            counts[label] = (counts[label] ?: 0) + 1
+            counts[kind] = (counts[kind] ?: 0) + 1
         }
 
         val minutes = store.minutes(from, to)
@@ -144,22 +206,22 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             val steps = mins.sumOf { it.steps ?: 0 }
             val dist = mins.sumOf { it.distance ?: 0 }
             val kcal = mins.sumOf { it.activeKcal ?: 0 }
-            if (steps > 0 && can(StepsRecord::class)) add("steps", StepsRecord(s, zone, e, zone, steps.toLong(), meta("steps-$start")))
-            if (dist > 0 && can(DistanceRecord::class)) add("distance", DistanceRecord(s, zone, e, zone, Length.meters(dist.toDouble()), meta("dist-$start")))
+            if (steps > 0 && can(StepsRecord::class)) add(RecordKind.STEPS, StepsRecord(s, zone, e, zone, steps.toLong(), meta("steps-$start")))
+            if (dist > 0 && can(DistanceRecord::class)) add(RecordKind.DISTANCE, DistanceRecord(s, zone, e, zone, Length.meters(dist.toDouble()), meta("dist-$start")))
             if (kcal > 0 && can(ActiveCaloriesBurnedRecord::class)) {
-                add("active kcal", ActiveCaloriesBurnedRecord(s, zone, e, zone, Energy.kilocalories(kcal.toDouble()), meta("kcal-$start")))
+                add(RecordKind.ACTIVE_KCAL, ActiveCaloriesBurnedRecord(s, zone, e, zone, Energy.kilocalories(kcal.toDouble()), meta("kcal-$start")))
             }
         }
         if (can(HeartRateRecord::class)) {
             minutes.filter { it.hr != null }.groupBy { it.time / 3600 * 3600 }.forEach { (hour, mins) ->
                 val zone = offset(mins.first().tz)
                 val samples = mins.map { HeartRateRecord.Sample(Instant.ofEpochSecond(it.time), it.hr!!.toLong()) }
-                add("heart rate", HeartRateRecord(Instant.ofEpochSecond(hour), zone, Instant.ofEpochSecond(mins.last().time + 1), zone, samples, meta("hr-$hour")))
+                add(RecordKind.HEART_RATE, HeartRateRecord(Instant.ofEpochSecond(hour), zone, Instant.ofEpochSecond(mins.last().time + 1), zone, samples, meta("hr-$hour")))
             }
         }
         if (can(OxygenSaturationRecord::class)) {
             minutes.filter { it.spo2 != null }.forEach {
-                add("SpO2", OxygenSaturationRecord(Instant.ofEpochSecond(it.time), offset(it.tz), Percentage(it.spo2!!.toDouble()), meta("spo2-${it.time}")))
+                add(RecordKind.SPO2, OxygenSaturationRecord(Instant.ofEpochSecond(it.time), offset(it.tz), Percentage(it.spo2!!.toDouble()), meta("spo2-${it.time}")))
             }
         }
         val manualZone = minutes.lastOrNull()?.tz
@@ -168,10 +230,10 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             val zone = offset(manualZone ?: currentOffset())
             when (m.kind) {
                 ManualKind.HEART_RATE -> if (can(HeartRateRecord::class)) {
-                    add("heart rate", HeartRateRecord(at, zone, at.plusSeconds(1), zone, listOf(HeartRateRecord.Sample(at, m.value.toLong())), meta("hrm-${m.time}")))
+                    add(RecordKind.HEART_RATE, HeartRateRecord(at, zone, at.plusSeconds(1), zone, listOf(HeartRateRecord.Sample(at, m.value.toLong())), meta("hrm-${m.time}")))
                 }
                 ManualKind.SPO2 -> if (can(OxygenSaturationRecord::class)) {
-                    add("SpO2", OxygenSaturationRecord(at, zone, Percentage(m.value.toDouble()), meta("spo2m-${m.time}")))
+                    add(RecordKind.SPO2, OxygenSaturationRecord(at, zone, Percentage(m.value.toDouble()), meta("spo2m-${m.time}")))
                 }
                 else -> Unit
             }
@@ -180,7 +242,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             var day = from / 86_400 * 86_400 - 86_400
             while (day < to) {
                 store.summary(day, day + 86_400)?.let { s ->
-                    s.restingHr?.let { add("resting HR", RestingHeartRateRecord(Instant.ofEpochSecond(s.time), offset(s.tz), it.toLong(), meta("rhr-${s.time}"))) }
+                    s.restingHr?.let { add(RecordKind.RESTING_HR, RestingHeartRateRecord(Instant.ofEpochSecond(s.time), offset(s.tz), it.toLong(), meta("rhr-${s.time}"))) }
                 }
                 day += 86_400
             }
@@ -193,7 +255,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                     SleepSessionRecord.Stage(Instant.ofEpochSecond(it.start), Instant.ofEpochSecond(it.end), it.stage.hc())
                 }
                 add(
-                    "sleep",
+                    RecordKind.SLEEP,
                     SleepSessionRecord(
                         Instant.ofEpochSecond(sl.start), zone, Instant.ofEpochSecond(sl.end), zone,
                         meta("sleep-${sl.start}"), if (sl.nap) "Nap" else null, null, stages,
@@ -226,14 +288,14 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                         Instant.ofEpochSecond(w.start), zone, Instant.ofEpochSecond(end), zone,
                         meta("workout-${w.start}"), sport.healthConnect, sport.name, null, emptyList(), emptyList(), route,
                     )
-                }.onSuccess { add("workout", it) }.onFailure { LogBook.w("Health Connect: skipped a workout", it) }
+                }.onSuccess { add(RecordKind.WORKOUT, it) }.onFailure { LogBook.w("Health Connect: skipped a workout", it) }
             }
         }
         if (can(Vo2MaxRecord::class)) {
             workouts.forEach { w ->
                 val vo2 = w.vo2max ?: return@forEach
                 add(
-                    "VO₂ max",
+                    RecordKind.VO2MAX,
                     Vo2MaxRecord(Instant.ofEpochSecond(w.end), offset(w.tz), meta("vo2-${w.start}"), vo2.toDouble(), Vo2MaxRecord.MEASUREMENT_METHOD_OTHER),
                 )
             }
@@ -242,7 +304,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             // One RMSSD per night, timed at the end of the sleep. Health Connect takes 1–200 ms.
             store.hrv(from, to).forEach { h ->
                 if (h.rmssd !in 1.0..200.0) return@forEach
-                add("HRV", HeartRateVariabilityRmssdRecord(Instant.ofEpochSecond(h.end), offset(h.tz), h.rmssd, meta("hrv-${h.start}")))
+                add(RecordKind.HRV, HeartRateVariabilityRmssdRecord(Instant.ofEpochSecond(h.end), offset(h.tz), h.rmssd, meta("hrv-${h.start}")))
             }
         }
         val client = client()

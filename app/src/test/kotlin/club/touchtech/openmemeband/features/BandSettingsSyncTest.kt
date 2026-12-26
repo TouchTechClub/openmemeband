@@ -4,6 +4,7 @@ import club.touchtech.openmemeband.data.BandLink
 import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.SettingKind
+import java.util.Locale
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
@@ -164,5 +165,19 @@ class BandSettingsSyncTest {
         settle()
 
         assertArrayEquals(on, sync.values.value[notifyKind])
+    }
+
+    @Test
+    fun `band language sync respects phone vs app language toggle`() = runTest {
+        val link = FakeLink(bandA)
+        val phoneLocale = Locale.Builder().setLanguage("en").setRegion("US").build()
+        val appLocale = Locale.Builder().setLanguage("pl").setRegion("PL").build()
+        val sync = BandSettingsSync(link, backgroundScope, FakeMemory()) { matchApp ->
+            if (matchApp) appLocale else phoneLocale
+        }
+
+        assertEquals("en_us", sync.matchBandLanguage(matchAppLanguage = false))
+        assertEquals("pl_pl", sync.matchBandLanguage(matchAppLanguage = true))
+        assertEquals(listOf("language en_us", "language pl_pl"), link.sent.map { it.second })
     }
 }

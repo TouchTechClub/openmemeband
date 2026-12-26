@@ -13,12 +13,14 @@ import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.health.HealthHub
 import club.touchtech.openmemeband.lastSeen
+import club.touchtech.openmemeband.protocol.devices.BandLanguage
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
 import club.touchtech.openmemeband.protocol.features.FaceEvent
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.WearMode
 import java.io.File
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -61,13 +63,19 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         { connection.owner },
     )
     val notifications = NotificationForwarder(context, connection, scope, current)
-    val calls = CallAlerts(context, connection, current)
+
+    /** The language the band was last sent, or the one it would be. */
+    private val bandLocale: () -> Locale = {
+        val s = state.value
+        BandLanguage.locale(s.bandLanguage) ?: AppLocales.bandLocale(context, s.matchAppLanguageOnBand)
+    }
+    val calls = CallAlerts(context, connection, current, bandLocale)
     val find = FindAndSilent(context, connection, scope, current)
-    val weather = WeatherFeed(context, connection, scope, current, ::update)
+    val weather = WeatherFeed(context, connection, scope, current, ::update, bandLocale)
     val music = MusicControl(context, connection, current)
     val alarms = BandAlarms(connection)
     val schedule = BandSchedule(connection, scope, { connection.capabilities.value?.tasks }) { support.never(BandSupport.WORLD_CLOCKS) }
-    val bandSettings = BandSettingsSync(connection, scope, support)
+    val bandSettings = BandSettingsSync(connection, scope, support) { matchApp -> AppLocales.bandLocale(context, matchApp) }
 
     /**
      * How the band is worn: the wear mode setting once the band has answered its read, else what
@@ -108,27 +116,43 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         }
     }
 
-    /** When the phone's language changes, the band follows. */
+    /** When the phone's language changes, the band follows. Android sends the app this for its own language too. */
     private val localeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (connection.isReady) syncLanguage()
         }
     }
 
-    /** Sends the phone's language if it differs from what we last sent to this band. */
+    /** Sends the chosen language (phone by default, or app when toggled on) if it differs from what we last sent to this band. */
     private fun syncLanguage() {
         val sent = state.value
         val to = (manager.link.value as? LinkState.Connected)?.address
-        if (bandSettings.phoneLanguage() == sent.bandLanguage && to != null && to.equals(sent.bandLanguageFor, ignoreCase = true)) return
-        matchPhoneLanguage()
+        if (bandSettings.bandLanguageCode(sent.matchAppLanguageOnBand) == sent.bandLanguage && to != null && to.equals(sent.bandLanguageFor, ignoreCase = true)) return
+        sendBandLanguage()
     }
 
-    /** Sends the phone's language and remembers which band got it; returns the code sent, or null when not connected. */
-    fun matchPhoneLanguage(): String? {
+    /**
+     * Sends the band its language (the phone's, or the app's with [matchApp]) and remembers which band
+     * got it; returns the code sent, or null when not connected.
+     */
+    fun sendBandLanguage(matchApp: Boolean = state.value.matchAppLanguageOnBand): String? {
         val to = (manager.link.value as? LinkState.Connected)?.address
-        val code = bandSettings.matchPhoneLanguage() ?: return null
+        val code = bandSettings.matchBandLanguage(matchApp) ?: return null
         update { it.copy(bandLanguage = code, bandLanguageFor = to) }
+        // The update above lands later, so the entry is told the new language instead of reading it.
+        BandLanguage.locale(code)?.let { calls.syncAnswerEntry(force = true, locale = it) }
         return code
+    }
+
+    /** Toggles whether the band follows the app's per-app language override instead of the phone's system language. */
+    fun setMatchAppLanguageOnBand(on: Boolean) {
+        update { it.copy(matchAppLanguageOnBand = on) }
+        if (connection.isReady) sendBandLanguage(on)
+    }
+
+    /** Called after the user picks a new in-app language. Re-syncs the band only if the toggle is on. */
+    fun onAppLanguageChanged() {
+        if (state.value.matchAppLanguageOnBand && connection.isReady) syncLanguage()
     }
 
     /** Sends the saved profile and goals (never anything before the user has saved one). */

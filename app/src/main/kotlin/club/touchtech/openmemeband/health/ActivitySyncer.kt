@@ -14,6 +14,9 @@ import club.touchtech.openmemeband.protocol.activity.SleepParsers
 import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.session.BandEvent
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -329,7 +332,7 @@ class ActivitySyncer(
     }
 
     fun report(): List<String> = listOf(
-        "Activity sync: last ${status.value.lastSyncMillis?.let { java.text.DateFormat.getDateTimeInstance().format(it) } ?: "never"} " +
+        "Activity sync: last ${status.value.lastSyncMillis?.let { DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())) } ?: "never"} " +
             "(${status.value.lastResult ?: "-"}); this run: $filesOk stored, $filesBad bad, $filesTimedOut timed out",
         "Activity files seen: ${versionsSeen.joinToString().ifEmpty { "none" }}",
         "Activity files not parsed yet (since app start): ${ingest.notParsedYet.joinToString().ifEmpty { "none" }}",

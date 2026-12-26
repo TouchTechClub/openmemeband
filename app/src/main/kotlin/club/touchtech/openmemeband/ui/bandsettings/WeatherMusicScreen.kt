@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -49,6 +50,8 @@ import club.touchtech.openmemeband.features.NotificationForwarder
 import club.touchtech.openmemeband.features.PhoneLocation
 import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.features.WeatherSnapshot
+import club.touchtech.openmemeband.features.WebError
+import club.touchtech.openmemeband.features.aqiLabelRes
 import club.touchtech.openmemeband.protocol.features.Weather
 import club.touchtech.openmemeband.ui.alerts.CardSwitch
 import club.touchtech.openmemeband.ui.alerts.Chevron
@@ -294,7 +297,7 @@ private fun FeatureState.shown(celsius: Int): Int = Units.temperatureInt(celsius
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WeatherHero(s: FeatureState, snapshot: WeatherSnapshot?, error: String?) {
+private fun WeatherHero(s: FeatureState, snapshot: WeatherSnapshot?, error: WebError?) {
     val c = Omb.colors
     val snap = snapshot?.takeIf { it.place == s.weatherPlace }
     Column(
@@ -337,7 +340,8 @@ private fun WeatherHero(s: FeatureState, snapshot: WeatherSnapshot?, error: Stri
         if (snap != null || error != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (aqi != null) {
-                    HeroChip(stringResource(R.string.bandsettings_weather_aqi, aqi, Weather.aqiLabel(aqi).lowercase()), c.sunContainer, c.onSunContainer, bold = true)
+                    val aqiText = stringResource(aqiLabelRes(Weather.aqiCategory(aqi))).lowercase(LocalConfiguration.current.locales[0])
+                    HeroChip(stringResource(R.string.bandsettings_weather_aqi, aqi, aqiText), c.sunContainer, c.onSunContainer, bold = true)
                 }
                 if (error != null) HeroChip(stringResource(R.string.bandsettings_weather_failed), c.roseContainer, c.onRoseContainer, bold = true)
             }
@@ -547,7 +551,7 @@ private fun PlaceSheet(
         when (val r = search) {
             PlaceSearch.Idle -> Unit
             PlaceSearch.Searching -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = c.primary) }
-            is PlaceSearch.Error -> Text(stringResource(R.string.feat_weather_search_failed, r.message), style = Omb.text.rowSub, color = c.error)
+            is PlaceSearch.Error -> Text(stringResource(R.string.feat_weather_search_failed, r.reason.text(LocalContext.current)), style = Omb.text.rowSub, color = c.error)
             is PlaceSearch.Results -> if (r.places.isEmpty()) {
                 Text(stringResource(R.string.feat_weather_no_results), style = Omb.text.rowSub, color = c.textSecondary)
             } else {

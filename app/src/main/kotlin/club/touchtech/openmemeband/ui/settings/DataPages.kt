@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,6 +54,7 @@ import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.SettingsPage
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
+import java.text.NumberFormat
 
 /** A card on the container colour with a title, as the sub-pages use. */
 @Composable
@@ -174,7 +176,7 @@ internal fun HealthConnectPage(health: HealthViewModel = viewModel()) {
                 SectionTitle(stringResource(R.string.settings_hc_section_export))
                 SettingsCard(null) {
                     Text(lastExportLine(status.lastExportMillis), style = Omb.text.rowTitle, color = Omb.colors.text)
-                    status.lastResult?.let { BodyNote(it) }
+                    status.lastResult?.let { BodyNote(it.text(LocalContext.current)) }
                     if (granted.isNotEmpty() && granted.size < all) BodyNote(stringResource(R.string.h_hc_partial, granted.size, all))
                     if (status.running) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Omb.colors.primary, trackColor = Omb.colors.surface)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -292,8 +294,9 @@ internal fun SyncedDataPage(health: HealthViewModel = viewModel()) {
 
 @Composable
 private fun CountTile(value: Int?, label: String, modifier: Modifier) {
+    val locale = LocalConfiguration.current.locales[0]
     Column(modifier.clip(OmbShapes.inner).background(Omb.colors.surface).padding(14.dp)) {
-        Text(value?.let { "%,d".format(it) } ?: "–", style = Omb.text.figureM, color = Omb.colors.text)
+        Text(value?.let { NumberFormat.getIntegerInstance(locale).format(it) } ?: "–", style = Omb.text.figureM, color = Omb.colors.text)
         Text(label, style = Omb.text.meta, color = Omb.colors.textSecondary)
     }
 }

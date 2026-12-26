@@ -12,6 +12,7 @@ import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.data.RawCommand
 import club.touchtech.openmemeband.data.SavedBand
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.auth.AuthKey
@@ -140,7 +141,8 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                ImportStatus.Error(e.message ?: e.javaClass.simpleName)
+                LogBook.w("Reading the Mi Fitness logs failed", e)
+                ImportStatus.Error(e.javaClass.simpleName)
             }
             // Another band was chosen while the file was read: these keys were looked at for the old one.
             if (!sameBand(repository.settings.first().band, band)) return@launch

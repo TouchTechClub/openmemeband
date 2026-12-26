@@ -34,20 +34,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.communityStore
+import club.touchtech.openmemeband.features.AppLocales
 import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.features.ThemeMode
 import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.HealthConnectExport
+import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbShapes
+import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
+import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.Route
@@ -74,6 +79,7 @@ fun SettingsScreen(
     val s by features.settings.collectAsStateWithLifecycle()
     val setupState by setup.state.collectAsStateWithLifecycle()
     var editGoals by remember { mutableStateOf(false) }
+    var pickLanguage by remember { mutableStateOf(false) }
 
     PushedScreen(stringResource(R.string.settings_title), onBack = { navigator.back() }) {
         settingsSection(R.string.settings_section_health) {
@@ -152,6 +158,25 @@ fun SettingsScreen(
         settingsSection(R.string.settings_section_app) {
             row { ThemeRow(s.themeMode) { mode -> features.update { it.copy(themeMode = mode) } } }
             row { UnitsRow(s.unitSystem, s.fahrenheit) { system -> features.update { it.withUnitSystem(system) } } }
+            if (AppLocales.canPickInApp) {
+                row {
+                    val context = LocalContext.current
+                    val configLocale = LocalConfiguration.current.locales[0]
+                    // Asked again after a pick too: one that keeps the same language doesn't change the configuration.
+                    val activeTag = remember(configLocale, pickLanguage) { AppLocales.selectedTag(context) }
+                    val label = activeTag?.let { tag ->
+                        AppLocales.SUPPORTED.firstOrNull { it.tag.equals(tag, ignoreCase = true) }?.nativeName
+                            ?: configLocale.getDisplayName(configLocale)
+                    } ?: stringResource(R.string.settings_language_system)
+                    SettingsNavRow(
+                        stringResource(R.string.settings_language),
+                        label,
+                        icon = R.drawable.ic_translate,
+                        iconContainer = Omb.colors.primaryContainer,
+                        iconContent = Omb.colors.onPrimaryContainer,
+                    ) { pickLanguage = true }
+                }
+            }
             if (updater.enabled) {
                 row {
                     val state by updater.state.collectAsStateWithLifecycle()
@@ -189,6 +214,53 @@ fun SettingsScreen(
     }
 
     if (editGoals) DailyGoalsSheet(viewModel<TodayViewModel>()) { editGoals = false }
+    if (pickLanguage) {
+        val context = LocalContext.current
+        LanguagePickerSheet(
+            onSelect = { tag ->
+                pickLanguage = false
+                AppLocales.setTag(context, tag)
+                features.onAppLanguageChanged()
+            },
+            onDismiss = { pickLanguage = false },
+        )
+    }
+}
+
+@Composable
+private fun LanguagePickerSheet(onSelect: (String?) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val currentTag = remember(LocalConfiguration.current.locales[0]) { AppLocales.selectedTag(context) }
+    OmbSheet(onDismiss = onDismiss) {
+        Text(stringResource(R.string.settings_language_sheet_title), style = Omb.text.sheetTitle, color = Omb.colors.text)
+        RowGroup {
+            row {
+                ListRow(
+                    title = stringResource(R.string.settings_language_system),
+                    onClick = { onSelect(null) },
+                    trailing = {
+                        if (currentTag == null) {
+                            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = Omb.colors.primary)
+                        }
+                    },
+                )
+            }
+            AppLocales.SUPPORTED.forEach { lang ->
+                val selected = currentTag != null && currentTag.equals(lang.tag, ignoreCase = true)
+                row {
+                    ListRow(
+                        title = lang.nativeName,
+                        onClick = { onSelect(lang.tag) },
+                        trailing = {
+                            if (selected) {
+                                Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = Omb.colors.primary)
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
 }
 
 // ------------------------------------------------------------------ Theme
@@ -220,12 +292,13 @@ private fun ThemeOption(@DrawableRes icon: Int, label: String, on: Boolean, modi
             .clip(OmbShapes.inner)
             .background(bg)
             .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 8.dp)
             .semantics { this.selected = on },
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(icon), null, Modifier.size(18.dp), tint = fg)
-        Text(label, style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = fg)
+        Text(label, style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -265,11 +338,12 @@ private fun UnitOption(label: String, on: Boolean, modifier: Modifier, onClick: 
             .clip(OmbShapes.inner)
             .background(bg)
             .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 8.dp)
             .semantics { this.selected = on },
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = fg)
+        Text(label, style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

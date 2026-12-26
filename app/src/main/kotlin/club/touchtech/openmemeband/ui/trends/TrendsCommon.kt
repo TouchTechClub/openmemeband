@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.trends
 
+import android.text.format.DateFormat
 import android.text.format.DateUtils
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -158,7 +159,7 @@ internal fun dayTip(t: Trends, index: Int, value: String?): String? {
     val name = if (t.range == TrendRange.WEEK) {
         day.date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, locale)
     } else {
-        DateTimeFormatter.ofPattern("d MMM", locale).format(day.date)
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale).format(day.date)
     }
     return stringResource(R.string.today_sub, name, value)
 }

@@ -8,6 +8,8 @@ import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.CommunityStore
 import club.touchtech.openmemeband.features.FileJob
+import club.touchtech.openmemeband.features.FileStep
+import club.touchtech.openmemeband.features.UiText
 import club.touchtech.openmemeband.protocol.features.FaceStore
 import club.touchtech.openmemeband.protocol.features.StoreInstall
 import java.util.concurrent.atomic.AtomicReference
@@ -122,13 +124,12 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
     }
 
     /** The same checks as [install], against the band connected once the file is in: why not, or null. */
-    private fun stillFits(request: StoreInstall): String? {
-        val app = getApplication<Application>()
-        if (!connected) return app.getString(R.string.store_not_connected)
+    private fun stillFits(request: StoreInstall): UiText? {
+        if (!connected) return UiText(R.string.store_not_connected)
         val (target, device) = faceTarget()
         return when {
-            target == null -> app.getString(R.string.store_no_build)
-            request.build != target -> app.getString(R.string.store_wrong_build, device).also {
+            target == null -> UiText(R.string.store_no_build)
+            request.build != target -> UiText(R.string.store_wrong_build, device.orEmpty()).also {
                 LogBook.w("Store: the band changed during the download; refused a ${request.build} face for a $target band")
             }
             else -> null
@@ -140,7 +141,7 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
         val versionId = request.versionId
         val event = when (job) {
             FileJob.Idle -> return
-            is FileJob.Working -> StoreInstallEvent(versionId, if (job.step == FileJob.DOWNLOADING) "downloading" else "sending", job.progress)
+            is FileJob.Working -> StoreInstallEvent(versionId, if (job.step == FileStep.DOWNLOADING) "downloading" else "sending", job.progress)
             is FileJob.Done -> StoreInstallEvent(versionId, "done")
             is FileJob.Failed -> StoreInstallEvent(versionId, FAILED, error = job.message)
         }

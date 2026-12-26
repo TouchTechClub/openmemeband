@@ -530,7 +530,10 @@ internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
                 }
                 Text(title, style = Omb.text.rowTitle, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val sub = when (job) {
-                    is FileJob.Working -> job.progress?.let { stringResource(R.string.band_step_percent, job.step, (it * 100).roundToInt()) } ?: job.step
+                    is FileJob.Working -> {
+                        val stepLabel = stringResource(job.step.labelRes)
+                        job.progress?.let { stringResource(R.string.band_step_percent, stepLabel, (it * 100).roundToInt()) } ?: stepLabel
+                    }
                     is FileJob.Done -> job.message
                     is FileJob.Failed -> job.message
                     FileJob.Idle -> ""

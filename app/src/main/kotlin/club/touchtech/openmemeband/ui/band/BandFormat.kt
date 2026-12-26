@@ -42,9 +42,16 @@ internal fun bandModelName(model: String?, name: String?): String? {
 /** "…7K2F": only the last four characters of a serial are ever shown. */
 internal fun serialTail(serial: String?): String? = serial?.trim()?.takeIf { it.length >= 4 }?.let { "…" + it.takeLast(4) }
 
-/** A clock time in the phone's 12/24-hour style: "06:30" or "6:30" plus the AM/PM marker. */
-data class ClockText(val time: String, val amPm: String?) {
-    override fun toString(): String = if (amPm == null) time else "$time $amPm"
+/**
+ * A clock time in the phone's 12/24-hour style: "06:30" or "6:30" plus the AM/PM marker, which some
+ * languages put first ([markerFirst]).
+ */
+data class ClockText(val time: String, val amPm: String?, val markerFirst: Boolean = false) {
+    override fun toString(): String = when {
+        amPm == null -> time
+        markerFirst -> "$amPm $time"
+        else -> "$time $amPm"
+    }
 }
 
 @Composable
@@ -55,12 +62,19 @@ internal fun is24Hour(): Boolean = DateFormat.is24HourFormat(LocalContext.curren
 @ReadOnlyComposable
 internal fun locale(): Locale = LocalConfiguration.current.locales[0]
 
+/** Languages that write 下午3:30, not 3:30 下午. */
+private val MARKER_FIRST = setOf("zh", "ja", "ko")
+
 internal fun clockText(hour: Int, minute: Int, is24: Boolean, locale: Locale): ClockText {
     val h = hour.coerceIn(0, 23)
     val m = minute.coerceIn(0, 59)
-    if (is24) return ClockText("%02d:%02d".format(h, m), null)
+    if (is24) return ClockText(String.format(locale, "%02d:%02d", h, m), null)
     val time = LocalTime.of(h, m)
-    return ClockText(time.format(DateTimeFormatter.ofPattern("h:mm", locale)), time.format(DateTimeFormatter.ofPattern("a", locale)))
+    return ClockText(
+        time.format(DateTimeFormatter.ofPattern("h:mm", locale)),
+        time.format(DateTimeFormatter.ofPattern("a", locale)),
+        markerFirst = locale.language in MARKER_FIRST,
+    )
 }
 
 /** "UTC +5:30", "UTC −8", "UTC +0". */
@@ -77,7 +91,7 @@ private fun signedHours(seconds: Int, zeroSign: String): String {
     }
     val h = abs(seconds) / 3600
     val m = abs(seconds) % 3600 / 60
-    return if (m == 0) "$sign$h" else "$sign$h:%02d".format(m)
+    return if (m == 0) "$sign$h" else String.format(Locale.ROOT, "%s%d:%02d", sign, h, m)
 }
 
 /** "3:30" style difference between two zones right now, without a sign; null when equal. */
@@ -86,7 +100,7 @@ internal fun zoneDifference(zone: ZoneId, home: ZoneId, at: Instant = Instant.no
     if (diff == 0) return null
     val h = abs(diff) / 3600
     val m = abs(diff) % 3600 / 60
-    return "$h:%02d".format(m) to (diff > 0)
+    return String.format(Locale.ROOT, "%d:%02d", h, m) to (diff > 0)
 }
 
 /** The city part of a zone id: "Asia/Kolkata" → "Kolkata". */

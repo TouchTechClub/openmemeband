@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.trends
 
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -142,7 +143,7 @@ private fun LevelChip(text: String, container: Color, content: Color) {
 private fun dayWord(date: LocalDate, locale: Locale, lower: Boolean = false): String = when {
     date == LocalDate.now() -> stringResource(if (lower) R.string.trends_today_lower else R.string.trends_today)
     date.isAfter(LocalDate.now().minusDays(7)) -> date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-    else -> DateTimeFormatter.ofPattern("d MMM", locale).format(date)
+    else -> DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale).format(date)
 }
 
 @Composable

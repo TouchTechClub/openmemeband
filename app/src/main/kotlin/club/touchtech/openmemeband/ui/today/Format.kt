@@ -1,5 +1,9 @@
 package club.touchtech.openmemeband.ui.today
 
+import android.icu.text.DateIntervalFormat
+import android.icu.util.DateInterval
+import android.icu.util.TimeZone
+import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
@@ -14,16 +18,20 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** 8412 → "8,412" in the phone's locale. */
-fun formatInt(value: Int): String = NumberFormat.getIntegerInstance().format(value)
+/** 8412 → "8,412" in the active UI locale. */
+@Composable
+fun formatInt(value: Int): String = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(value)
 
-/** 444 → "7h 24m"; under an hour "38m". */
-fun formatMinutes(minutes: Int): String = if (minutes >= 60) "${minutes / 60}h ${minutes % 60}m" else "${minutes}m"
+/** 444 → "7h 24m"; under an hour "38m", using localized duration strings. */
+@Composable
+fun formatMinutes(minutes: Int): String =
+    if (minutes >= 60) stringResource(R.string.trends_dur_hm, minutes / 60, minutes % 60) else stringResource(R.string.trends_dur_m, minutes)
 
 /** Metres as kilometres or miles with one decimal and unit: "6.1 km" or "3.8 mi". */
 @Composable
@@ -67,7 +75,7 @@ fun dayName(day: LocalDate): String {
     return when (day) {
         LocalDate.now() -> stringResource(R.string.h_today)
         LocalDate.now().minusDays(1) -> stringResource(R.string.h_yesterday)
-        else -> DateTimeFormatter.ofPattern("EEE d MMM", locale).format(day)
+        else -> DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(day)
     }
 }
 
@@ -82,18 +90,23 @@ fun readingTime(epochSeconds: Long, clock: Clock): String {
 @Composable
 fun weekdayLetter(day: LocalDate): String = day.dayOfWeek.getDisplayName(TextStyle.NARROW, LocalConfiguration.current.locales[0])
 
-/** "24–30 Nov", or "29 Sep – 5 Oct" across months, in the phone's language. */
+/**
+ * "24–30 Nov", or "29 Sep – 5 Oct" across months, the way the app's language writes it; with the
+ * year when it isn't this one.
+ */
 @Composable
 fun dateRange(first: LocalDate, last: LocalDate): String {
     val locale = LocalConfiguration.current.locales[0]
-    val dayMonth = DateTimeFormatter.ofPattern("d MMM", locale)
-    return if (first.month == last.month) {
-        stringResource(R.string.today_day_range, first.dayOfMonth.toString(), dayMonth.format(last))
-    } else {
-        stringResource(R.string.today_date_range, dayMonth.format(first), dayMonth.format(last))
-    }
+    val thisYear = LocalDate.now().year
+    val skeleton = if (first.year == thisYear && last.year == thisYear) "MMMd" else "yMMMd"
+    val format = remember(locale, skeleton) { DateIntervalFormat.getInstance(skeleton, locale).apply { timeZone = TimeZone.GMT_ZONE } }
+    fun millis(day: LocalDate) = day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    return format.format(DateInterval(millis(first), millis(last)))
 }
 
 /** "October 2026". */
 @Composable
-fun monthName(first: LocalDate): String = DateTimeFormatter.ofPattern("LLLL yyyy", LocalConfiguration.current.locales[0]).format(first)
+fun monthName(first: LocalDate): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "yLLLL"), locale).format(first)
+}

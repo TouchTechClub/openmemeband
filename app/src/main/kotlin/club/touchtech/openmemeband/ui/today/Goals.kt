@@ -16,6 +16,7 @@ import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
 import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.theme.Omb
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.ceil
@@ -146,7 +147,7 @@ fun GoalProgress.figure(locale: Locale = Locale.getDefault()): String = when (go
         "%d:%02d".format(locale, minutes / 60, minutes % 60)
     }
     GoalKind.DISTANCE -> "%.1f".format(locale, value)
-    else -> formatInt(value.toInt())
+    else -> NumberFormat.getIntegerInstance(locale).format(value.toInt())
 }
 
 /** "of 600 kcal", "of 8 h", "of 1 session" under the figure. */

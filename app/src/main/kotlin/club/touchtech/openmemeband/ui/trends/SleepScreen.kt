@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.trends
 
+import android.text.format.DateFormat
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -405,7 +406,7 @@ private fun sleepDaySubtitle(s: HealthStore.Sleep, isLatest: Boolean): String {
     val day = DateTimeFormatter.ofPattern("EEE", locale)
     return when {
         s.nap && isLatest -> stringResource(R.string.h_last_nap)
-        s.nap -> stringResource(R.string.sleep_nap_on, DateTimeFormatter.ofPattern("EEE d MMM", locale).format(s.nightDate()))
+        s.nap -> stringResource(R.string.sleep_nap_on, DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(s.nightDate()))
         isLatest -> stringResource(
             R.string.today_sub,
             stringResource(R.string.sleep_last_night),
@@ -415,7 +416,7 @@ private fun sleepDaySubtitle(s: HealthStore.Sleep, isLatest: Boolean): String {
             R.string.sleep_night_of_dated,
             day.format(s.nightDate()),
             day.format(zoned(s.end)),
-            DateTimeFormatter.ofPattern("d MMM", locale).format(s.nightDate()),
+            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale).format(s.nightDate()),
         )
     }
 }

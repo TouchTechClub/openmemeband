@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.trends
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -264,7 +265,7 @@ private fun SleepPeriodBars(
     val dim = c.primary.copy(alpha = if (c.isDark) 0.45f else 0.35f)
     val goalColor = c.textSecondary.copy(alpha = 0.7f)
     val locale = uiLocale()
-    val shortDay = remember(locale) { DateTimeFormatter.ofPattern("EEE d", locale) }
+    val shortDay = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEd"), locale) }
     fun opens(d: SleepPeriodDay) = !d.date.isAfter(today) && d.main != null
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChartScrub(

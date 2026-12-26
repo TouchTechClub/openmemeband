@@ -35,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.features.AppLocales
 import club.touchtech.openmemeband.protocol.features.AodSettings
 import club.touchtech.openmemeband.protocol.features.DayTime
 import club.touchtech.openmemeband.protocol.features.OffWristLock
@@ -63,6 +64,7 @@ import club.touchtech.openmemeband.ui.theme.Omb
 fun DisplayLockScreen() {
     val viewModel: FeaturesViewModel = viewModel()
     val setup: SetupViewModel = viewModel()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val values by viewModel.bandSettings.collectAsStateWithLifecycle()
     val unsupported by viewModel.unsupportedSettings.collectAsStateWithLifecycle()
     val noAnswer by viewModel.noAnswerSettings.collectAsStateWithLifecycle()
@@ -125,15 +127,34 @@ fun DisplayLockScreen() {
             }
         }
         item {
+            val targetLocale = AppLocales.bandLocale(context, settings.matchAppLanguageOnBand)
             RowGroup {
                 row {
                     ListRow(
                         title = stringResource(R.string.set_language),
-                        subtitle = stringResource(R.string.bandsettings_language_sub, locale.getDisplayName(locale)),
+                        subtitle = stringResource(
+                            if (settings.matchAppLanguageOnBand) R.string.bandsettings_language_sub_app else R.string.bandsettings_language_sub,
+                            targetLocale.getDisplayName(locale),
+                        ),
                         enabled = connected,
-                        onClick = viewModel::matchPhoneLanguage,
+                        onClick = viewModel::sendBandLanguage,
                         leading = { RowIcon(R.drawable.ic_translate) },
                     )
+                }
+                if (AppLocales.canPickInApp) {
+                    row {
+                        ListRow(
+                            title = stringResource(R.string.bandsettings_language_match_app_title),
+                            subtitle = stringResource(R.string.bandsettings_language_match_app_sub),
+                            onClick = { viewModel.setMatchAppLanguageOnBand(!settings.matchAppLanguageOnBand) },
+                            trailing = {
+                                OmbSwitch(
+                                    checked = settings.matchAppLanguageOnBand,
+                                    onChange = viewModel::setMatchAppLanguageOnBand,
+                                )
+                            },
+                        )
+                    }
                 }
                 // What the band reported on its own (2/42), while the wear mode setting itself isn't offered.
                 val w = wearing

@@ -171,4 +171,24 @@
     <string name="bandsettings_music_next">Next</string>
     <string name="bandsettings_music_play">Play</string>
     <string name="bandsettings_music_pause">Pause</string>
+
+    <!-- Band language sync & toasts -->
+    <string name="bandsettings_language_sub_app">Match app (%1$s) · changes with the app</string>
+    <string name="bandsettings_language_match_app_title">Match app language on band</string>
+    <string name="bandsettings_language_match_app_sub">Send this app’s language to the band instead of your phone’s language</string>
+    <string name="bandsettings_toast_weather_error">Couldn’t get weather: %1$s</string>
+    <string name="bandsettings_toast_weather_local">Weather updated here; not connected to the band.</string>
+    <string name="bandsettings_toast_weather_sent">Weather sent.</string>
+    <string name="bandsettings_toast_vibrate_failed">Couldn’t vibrate the band.</string>
+    <string name="bandsettings_toast_language_sent">Language sent to the band.</string>
+    <string name="bandsettings_toast_not_connected">Not connected.</string>
+
+    <!-- Air quality categories -->
+    <string name="bandsettings_aqi_unknown">Unknown</string>
+    <string name="bandsettings_aqi_good">Good</string>
+    <string name="bandsettings_aqi_moderate">Moderate</string>
+    <string name="bandsettings_aqi_unhealthy_sensitive">Unhealthy for sensitive groups</string>
+    <string name="bandsettings_aqi_unhealthy">Unhealthy</string>
+    <string name="bandsettings_aqi_very_unhealthy">Very unhealthy</string>
+    <string name="bandsettings_aqi_hazardous">Hazardous</string>
 </resources>

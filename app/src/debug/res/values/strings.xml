@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Debug builds (local and pull requests) are a separate app, installed next to OpenMemeBand. -->
-    <string name="app_name">OMB Dev</string>
+    <string name="app_name" translatable="false">OMB Dev</string>
 </resources>

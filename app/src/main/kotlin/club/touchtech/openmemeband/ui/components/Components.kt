@@ -363,7 +363,7 @@ fun PillButton(
     ) {
         val tint = fg.copy(alpha = if (enabled) 1f else 0.5f)
         if (icon != null) Icon(painterResource(icon), null, Modifier.size(18.dp), tint = tint)
-        Text(text, style = if (large) Omb.text.button else Omb.text.chip, color = tint, maxLines = 1)
+        Text(text, style = if (large) Omb.text.button else Omb.text.chip, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
