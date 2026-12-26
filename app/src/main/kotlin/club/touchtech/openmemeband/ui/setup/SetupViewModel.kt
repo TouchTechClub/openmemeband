@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.batteryHistory
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.data.LogImport
 import club.touchtech.openmemeband.data.PairedDevice
@@ -170,7 +171,11 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             // What was last seen (model, firmware, battery) belongs to the band being replaced.
             val old = repository.settings.first().band
-            if (old != null && !device.address.equals(old.address, ignoreCase = true)) getApplication<Application>().lastSeen.forget(device.address)
+            if (old != null && !device.address.equals(old.address, ignoreCase = true)) {
+                val app = getApplication<Application>()
+                app.lastSeen.forget(device.address)
+                app.batteryHistory.forget(device.address)
+            }
             if (repository.saveBand(SavedBand(device.address, device.name))) {
                 // The key typed, or found in a log, was for the band being replaced.
                 importing?.cancel()

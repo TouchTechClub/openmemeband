@@ -6,7 +6,7 @@ body:
     id: band
     attributes:
       label: Band model and firmware
-      description: The firmware version is shown on the Band tab.
+      description: The firmware version is shown in Settings → Band & connection.
       placeholder: Xiaomi Smart Band 10 (M2459B1), firmware 3.2.7
     validations:
       required: true
