@@ -48,11 +48,12 @@ object ReadinessCalc {
     fun dailyLoads(store: HealthStore, zone: ZoneId): Map<LocalDate, Int> {
         val loads = HashMap<LocalDate, Int>()
         store.dayLoads().forEach { (ts, load) ->
-            if (load != null) Instant.ofEpochSecond(ts + SUMMARY_SLACK_S).atZone(zone).toLocalDate().let { d -> loads[d] = maxOf(loads[d] ?: 0, load) }
+            if (load != null && load >= 0) Instant.ofEpochSecond(ts + SUMMARY_SLACK_S).atZone(zone).toLocalDate().let { d -> loads[d] = maxOf(loads[d] ?: 0, load) }
         }
         store.workoutLoads()
+            .filter { it.second > 0 }
             .groupBy({ Instant.ofEpochSecond(it.first).atZone(zone).toLocalDate() }, { it.second })
-            .forEach { (d, l) -> if (d !in loads) loads[d] = l.sum() }
+            .forEach { (d, l) -> loads[d] = maxOf(loads[d] ?: 0, l.sum()) }
         return loads
     }
 

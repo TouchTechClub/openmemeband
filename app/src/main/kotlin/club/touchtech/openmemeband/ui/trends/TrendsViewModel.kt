@@ -8,6 +8,8 @@ import club.touchtech.openmemeband.features.DailyGoal
 import club.touchtech.openmemeband.features.GoalKind
 import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.features.Units
+import club.touchtech.openmemeband.health.FitnessStateCalc
+import club.touchtech.openmemeband.health.FitnessStateSnapshot
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.NightScore
 import club.touchtech.openmemeband.health.ReadinessCalc
@@ -81,11 +83,12 @@ data class TrainingPage(
     val recovery: RecoverySnapshot? = null,
     val vo2: Vo2Snapshot? = null,
     val hrv: HrvSnapshot? = null,
+    val fitnessState: FitnessStateSnapshot? = null,
     val fitness: FitnessSnapshot? = null,
     val readiness: ReadinessSnapshot? = null,
 ) {
     val isEmpty: Boolean get() =
-        load == null && vitality == null && recovery == null && vo2 == null && hrv == null && fitness == null && readiness == null
+        load == null && vitality == null && recovery == null && vo2 == null && hrv == null && fitnessState == null && fitness == null && readiness == null
 }
 
 /**
@@ -209,7 +212,12 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         val loads = ReadinessCalc.dailyLoads(store, zone)
         val readiness = ReadinessCalc.days(store, days, zone, loads, sleepScores = days.zip(scores).toMap())
         val training = training(days, summaries, to, zone)
-            .copy(hrv = hrv(days, to, zone), fitness = fitness(days, loads), readiness = readinessSnapshot(readiness))
+            .copy(
+                hrv = hrv(days, to, zone),
+                fitnessState = FitnessStateCalc.evaluate(days, loads),
+                fitness = fitness(days, loads),
+                readiness = readinessSnapshot(readiness),
+            )
         return TrendPage(
             trends = Trends(range, end, trendDays),
             workouts = days.map { perDayWorkouts[it] ?: 0 },

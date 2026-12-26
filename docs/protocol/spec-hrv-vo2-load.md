@@ -26,6 +26,7 @@ Notation follows the other specs. `daily/0/1 v5` means type daily, subtype 0, de
 | **Vitality** (PAI-like) | Daily slots 24–29 (from v5); workout field 117 (points gained) | Band | Stored and shown | `vitality` |
 | **Form / fitness / fatigue (TSB, CTL, ATL, TSS)** | Daily slots 30–33, **v6 only** | Band | Parsed and stored if they ever arrive. The Band 10 sends v5, so they don't. | `physical_fitness_status` |
 | **Fitness / fatigue / form** | — | **OpenMemeBand** (Banister model, §8.3) | Shown in Trends | — |
+| **Fitness state** (7-day vs 28-day load) | — | **OpenMemeBand** (ACWR, §8.3) | Shown in Trends | — |
 | **HR recovery after a workout** | Sport detail type 3 file | Band | No parser | — |
 
 Every one of these numbers except HRV on the Band 10 (all-day sleep v5) and OpenMemeBand's fitness/fatigue/form is **computed on the band** and arrives in files the phone already fetches.
@@ -236,6 +237,11 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 - **Form** = fitness − fatigue.
 - **Zone**, from form as a share of fitness (so it does not depend on the scale of the band's load points): above +20 % fresh / detraining, above +5 % fresh, from −10 % neutral, from −30 % building, below that overreaching. No zone while fitness is below 1, or before 42 days of history.
 
+**Fitness state (7-day vs 28-day load).** OpenMemeBand also computes a rolling training state (`FitnessState`) from the same daily load series using the acute:chronic workload ratio (Gabbett 2016):
+
+- **Acute load** = sum of daily load over the last **7** days; **chronic weekly average** = sum of daily load over the last **28** days divided by 4.
+- **States**, from `acute ÷ chronic weekly average`: below **0.80** detraining, **0.80–1.05** maintaining, **1.05–1.30** productive, above **1.30** overreaching. No state is shown before 28 days of load history or when the 28-day total is below 28 load points, and the card stays hidden when no native band load is present.
+
 **Not computed:**
 
 - **Training effect, recovery time and Vitality.** The band sends them. OpenMemeBand only fills in a missing training-effect level (§6).
@@ -262,6 +268,7 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 - Schäfer A., Vagedes J. (2013). How accurate is pulse rate variability as an estimate of heart rate variability? *International Journal of Cardiology* 166(1):15–29.
 - Banister E. W., Calvert T. W., Savage M. V., Bach T. (1975). A systems model of training for athletic performance. *Australian Journal of Sports Medicine* 7(3):57–61.
 - Morton R. H., Fitz-Clarke J. R., Banister E. W. (1990). Modeling human performance in running. *Journal of Applied Physiology* 69(3):1171–1177.
+- Gabbett T. J. (2016). The training—injury prevention paradox: should athletes be training smarter *and* harder? *British Journal of Sports Medicine* 50(5):273–280.
 - American College of Sports Medicine. *ACSM's Guidelines for Exercise Testing and Prescription* (cardiorespiratory fitness norms from the Cooper Institute).
 - Nes B. M., Gutvik C. R., Lavie C. J., Nauman J., Wisløff U. (2017). Personalized Activity Intelligence (PAI) for prevention of cardiovascular disease and promotion of physical activity. *American Journal of Medicine* 130(3):328–336.
 - Cole C. R., Blackstone E. H., Pashkow F. J., Snader C. E., Lauer M. S. (1999). Heart-rate recovery immediately after exercise as a predictor of mortality. *New England Journal of Medicine* 341(18):1351–1357.
