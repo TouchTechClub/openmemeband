@@ -46,6 +46,7 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
     val noAnswerSettings = hub.bandSettings.noAnswer
+    val bandSleep = hub.bandSleep.state
 
     private val _apps = MutableStateFlow<List<AppEntry>?>(null)
 
@@ -138,6 +139,12 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
     fun writeSetting(kind: SettingKind, raw: ByteArray) {
         if (!hub.bandSettings.write(kind, raw)) _toast.value = "Not connected."
     }
+
+    fun setBandSleep(on: Boolean) {
+        hub.bandSleep.setEnabled(on)
+    }
+
+    fun sendBandSleep() = hub.bandSleep.sendNow()
 
     fun retrySetting(kind: SettingKind) = hub.bandSettings.retry(kind)
 

@@ -23,6 +23,9 @@ public data class BandCapabilities(val device: Long?, val v2: Long? = null, val 
     /** The task list has done state: it is "Tasks" instead of "Event reminders". Null without the first word. */
     public val tasks: Boolean? get() = has(TODO)
 
+    /** The band keeps a week of sleep results (8/41), not just last night's. Null without the first word. */
+    public val sleepWeek: Boolean? get() = has(SLEEP_WEEK)
+
     /** Vibration patterns (2/46 and friends) need this bit. Set on a test Band 10 (0xf7efff3f). */
     public val vibrationPatterns: Boolean? get() = has(VIBRATE_MODE)
 
@@ -75,6 +78,7 @@ public data class BandCapabilities(val device: Long?, val v2: Long? = null, val 
     private fun hex(word: Long) = "0x" + java.lang.Long.toUnsignedString(word, 16)
 
     public companion object {
+        public const val SLEEP_WEEK: Long = 0x20
         public const val WEAR_MODE: Long = 0x400
         public const val VIBRATE_MODE: Long = 0x800
         public const val VITALITY_REMIND: Long = 0x1000

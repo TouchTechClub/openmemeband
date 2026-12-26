@@ -15,11 +15,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** Health data: file sync, the local store, Health Connect export, live stats and phone GPS for workouts. */
-class HealthHub(context: Context, private val connection: BandConnection, private val scope: CoroutineScope) {
+class HealthHub(
+    context: Context,
+    private val connection: BandConnection,
+    private val scope: CoroutineScope,
+    /** Runs after every finished activity sync. */
+    private val onSynced: () -> Unit,
+) {
     val store = HealthStore.get(context)
     val healthConnect = HealthConnectExport(context, store)
     private var lastExportMillis = 0L
     val syncer = ActivitySyncer(context, connection, scope, store) { stored ->
+        onSynced()
         // Syncs run every minute while a screen watches; Health Connect (a day of overlap each time) needn't.
         val now = System.currentTimeMillis()
         if (healthConnect.enabled && stored > 0 && now - lastExportMillis >= EXPORT_GAP_MS) {

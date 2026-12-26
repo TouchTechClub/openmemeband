@@ -151,6 +151,7 @@ Bits that gate a setting or page:
 
 | Bit | Feature | Commands | Band 10 (`0xf7efff3f`) |
 |---|---|---|---|
+| `0x20` | The band keeps a week of sleep results, not one day | 8/41 ([spec-sleep-to-band.md](spec-sleep-to-band.md)) | set |
 | `0x400` | Wear mode | 2/14, 2/15 (§6) | set |
 | `0x800` | Vibration patterns | 2/46–2/61 ([spec-vibration.md](spec-vibration.md) §1) | set |
 | `0x1000` | Vitality reminders | 8/35, 8/36 (§7) | set |

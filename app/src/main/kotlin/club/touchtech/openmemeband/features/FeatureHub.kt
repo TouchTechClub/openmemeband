@@ -12,6 +12,7 @@ import club.touchtech.openmemeband.data.LinkOwner
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.health.HealthHub
+import club.touchtech.openmemeband.health.StoredBandSleep
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.features.DeviceSettings
 import club.touchtech.openmemeband.protocol.features.FaceEvent
@@ -90,7 +91,20 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val bandApps = BandAppLink(connection, scope, files.apps)
     val navigation = MapsNavigation(context, bandApps, connection, scope, current)
     val qrCodes = QrCodes(context, bandApps, scope)
-    val health = HealthHub(context, connection, scope)
+    val health = HealthHub(context, connection, scope, ::activitySynced)
+
+    /** Last nights' sleep, score and HRV on the band's own sleep screen; off until switched on. */
+    val bandSleep: BandSleepSync = BandSleepSync(
+        connection,
+        scope,
+        support,
+        StoredBandSleep(health.store),
+        BandSleepPrefs(context),
+        manager.settings.settings.map { it.band?.address },
+        keepsWeek = { connection.capabilities.value?.sleepWeek == true },
+        hasOwnHrv = { support.profile.value?.ownNightlyHrv == true },
+        busy = { files.busy },
+    )
     val calendar = CalendarFeed(context, connection, scope, current)
     val contacts = BandContacts(context, connection, scope, current)
     val sos = EmergencyContacts(connection, scope, support)
@@ -98,6 +112,8 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     val camera = CameraRemoteSwitch(connection, scope, support)
 
     private var holidayAsks = 0
+
+    private fun activitySynced() = bandSleep.onSynced()
 
     /** The band's 23/17 and 23/18 (phone-usage stats for sleep detection) are logged once per run. */
     @Volatile private var phoneUsageLogged = false
@@ -200,6 +216,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
                     bandSettings.onDisconnected()
                     icons.reset()
                     health.onDisconnected()
+                    bandSleep.onDisconnected()
                     calendar.onDisconnected()
                     contacts.onDisconnected()
                     sos.onDisconnected()
@@ -311,6 +328,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
             is Incoming.Ack -> {
                 bandSettings.onBand(event, from)
                 camera.onBand(event, from)
+                bandSleep.onBand(event, from)
                 if (event.status != null && event.status != 0) LogBook.w("Band answered ${event.type}/${event.subtype} with status ${event.status}")
             }
             is Incoming.HolidayCalendarRequest -> holidayAsks++ // deliberately unanswered, see the spec
@@ -344,7 +362,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
     }
 
     private fun report(): List<String> =
-        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + storage.report() + bandApps.report() + navigation.report() + qrCodes.report() + bandSettings.report() + health.report() +
+        notifications.report() + calls.report() + find.report() + weather.report() + music.report() + alarms.report() + schedule.report() + icons.report() + files.report() + storage.report() + bandApps.report() + navigation.report() + qrCodes.report() + bandSettings.report() + health.report() + bandSleep.report() +
             calendar.report() + contacts.report() + sos.report() + cycle.report() + camera.report() + support.report() +
             listOf(
                 "Holiday calendar requests (unanswered on purpose): $holidayAsks",

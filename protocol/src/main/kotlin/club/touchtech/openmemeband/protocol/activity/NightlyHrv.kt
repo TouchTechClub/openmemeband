@@ -18,7 +18,12 @@ public data class HrvNight(
     /** Beats during asleep time, and how many of them passed the filters. */
     val beats: Int,
     val clean: Int,
+    /** How the windows' RMSSD spread; null whenever [rmssdMs] is. */
+    val spread: HrvSpread? = null,
 )
+
+/** The clean windows' RMSSD in ms: mean, sample standard deviation and quartiles. */
+public data class HrvSpread(val mean: Double, val sd: Double, val lower: Double, val upper: Double)
 
 /**
  * Nightly RMSSD from the band's sleep RR intervals (spec-hrv-vo2-load.md §8.3). Written from the
@@ -109,8 +114,29 @@ public object NightlyHrv {
         val values = (0 until count).filter { w ->
             coverage[w] >= MIN_COVERAGE * WINDOW_S * 1000 && diffs[w] >= MIN_DIFFS
         }.map { w -> sqrt(sumSq[w] / diffs[w]) }
-        val rmssd = if (values.size >= MIN_WINDOWS) median(values) else null
-        return HrvNight(rmssd, any.count { it }, values.size, beats, clean)
+        val enough = values.size >= MIN_WINDOWS
+        return HrvNight(
+            if (enough) median(values) else null,
+            any.count { it },
+            values.size,
+            beats,
+            clean,
+            if (enough) spread(values) else null,
+        )
+    }
+
+    internal fun spread(values: List<Double>): HrvSpread {
+        val s = values.sorted()
+        val mean = s.average()
+        val sd = if (s.size < 2) 0.0 else sqrt(s.sumOf { (it - mean) * (it - mean) } / (s.size - 1))
+
+        // Linear between the two nearest values.
+        fun quantile(q: Double): Double {
+            val at = q * (s.size - 1)
+            val i = at.toInt()
+            return if (i + 1 < s.size) s[i] + (at - i) * (s[i + 1] - s[i]) else s[i]
+        }
+        return HrvSpread(mean, sd, quantile(0.25), quantile(0.75))
     }
 
     internal fun median(values: List<Double>): Double {

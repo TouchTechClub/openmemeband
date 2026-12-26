@@ -19,11 +19,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
+import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.features.BandSleepStatus
 import club.touchtech.openmemeband.protocol.features.HeartRateSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.SleepModeSettings
@@ -37,6 +41,8 @@ import club.touchtech.openmemeband.ui.components.BandStateRow
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
+import club.touchtech.openmemeband.ui.components.PillButton
+import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.Route
@@ -312,6 +318,50 @@ internal fun SleepTrackingPage(features: FeaturesViewModel = viewModel()) {
                 }
             }
         }
+        item { BandSleepCard(features) }
+    }
+}
+
+/** Sleep, score and HRV on the band's own sleep screen; hidden for a band that said it doesn't take them. */
+@Composable
+private fun BandSleepCard(features: FeaturesViewModel) {
+    val sleep by features.bandSleep.collectAsStateWithLifecycle()
+    val link by LocalContext.current.bandManager.link.collectAsStateWithLifecycle()
+    if (!sleep.offered) return
+    val connected = link is LinkState.Connected
+    val sending = sleep.status == BandSleepStatus.SENDING
+    SettingsCard(stringResource(R.string.settings_band_sleep_title)) {
+        InnerGroup {
+            InnerSwitch(
+                stringResource(R.string.settings_band_sleep_switch),
+                stringResource(if (connected) R.string.settings_band_sleep_switch_sub else R.string.settings_note_connect),
+                checked = sleep.enabled,
+                enabled = connected && sleep.status != BandSleepStatus.REFUSED,
+                onChange = features::setBandSleep,
+            )
+        }
+        val note = when (sleep.status) {
+            BandSleepStatus.REFUSED -> R.string.settings_band_sleep_refused
+            BandSleepStatus.IDLE -> null
+            BandSleepStatus.SENDING -> R.string.settings_band_sleep_sending
+            BandSleepStatus.SENT -> R.string.settings_band_sleep_sent
+            BandSleepStatus.NOTHING -> R.string.settings_band_sleep_nothing
+            BandSleepStatus.NO_ANSWER -> R.string.settings_band_sleep_no_answer
+            BandSleepStatus.FAILED -> R.string.settings_band_sleep_failed
+            BandSleepStatus.PAUSED -> R.string.settings_band_sleep_paused
+        }
+        if (note != null && (sleep.enabled || sleep.status == BandSleepStatus.REFUSED)) {
+            BodyNote(stringResource(note), error = sleep.status == BandSleepStatus.FAILED || sleep.status == BandSleepStatus.PAUSED)
+        }
+        if (sleep.enabled) {
+            PillButton(
+                stringResource(R.string.settings_band_sleep_send),
+                onClick = features::sendBandSleep,
+                style = PillStyle.TONAL,
+                enabled = connected && !sending,
+            )
+        }
+        Footnote(stringResource(R.string.settings_band_sleep_footnote))
     }
 }
 
