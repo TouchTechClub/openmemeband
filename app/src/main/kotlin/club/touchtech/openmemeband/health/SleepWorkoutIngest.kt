@@ -86,6 +86,9 @@ internal object WorkoutIngest {
         anaerobicLevel = anaerobicLevel,
         loadLevel = trainingLoadLevel,
         vitalityGain = vitalityGain,
+        floors = floors,
+        avgPower = avgPowerW,
+        maxPower = maxPowerW,
     )
 
     fun ingest(store: HealthStore, file: ActivityFile): Parsed<*>? {
@@ -100,8 +103,9 @@ internal object WorkoutIngest {
             ActivityKind.WORKOUT_DETAILS -> WorkoutParsers.details(file)?.also { (d, _) ->
                 store.putSamples(
                     key,
-                    d.segments.flatten().map { HealthStore.Sample(it.time, it.heartRate, it.speed, it.cadence) },
+                    d.segments.flatten().map { HealthStore.Sample(it.time, it.heartRate, it.speed, it.cadence, it.altitudeM, it.distanceM, it.powerW) },
                 )
+                store.putSegments(key, d.headers)
             }
             ActivityKind.WORKOUT_GPS -> WorkoutParsers.gps(file)?.also { (points, _) ->
                 store.putRoute(

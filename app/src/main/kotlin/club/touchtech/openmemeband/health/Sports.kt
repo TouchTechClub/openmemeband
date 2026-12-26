@@ -39,6 +39,9 @@ object Sports {
 
     fun of(w: HealthStore.Workout): Sport = SportCodes.byCode(w.sport) ?: SportCodes.byCode(w.fileSubtype) ?: OTHER
 
+    /** Whether [w] is a cycling workout, indoors or out: its cadence is pedal turns, not steps. */
+    fun cycling(w: HealthStore.Workout): Boolean = of(w).gpxType == "cycling"
+
     /** Whether the band's 8/30 for [sport] (a file subtype or sport code) needs the phone's location. */
     fun wantsGps(sport: Int): Boolean = sport in GPS_SUBTYPES || sport == OUTDOOR_ROCK_CLIMBING
 

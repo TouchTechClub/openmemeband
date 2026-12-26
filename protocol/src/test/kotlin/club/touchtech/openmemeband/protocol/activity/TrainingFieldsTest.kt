@@ -170,21 +170,21 @@ class TrainingFieldsTest {
     @Test
     fun `workout summaries and details newer than our tables are left raw`() {
         val values = mapOf<Int, Number>(1 to 1795246200L, 2 to 1795249800L, 3 to 3600)
-        // FreeTraining v12 is the newest layout we have; v13 adds fields and must not be read with v12's.
+        // FreeTraining v14 is the newest layout we have; a later one may add fields and must not be read with it.
         val v12 = workoutBody(freeTraining, 12, 7, values, values.keys)
         assertEquals(3600, WorkoutParsers.summary(file("78 48 01 6B 04 0C A1 00", v12))!!.value.durationS)
-        assertNull(WorkoutParsers.summary(file("78 48 01 6B 04 0D A1 00", v12 + ByteArray(10))))
+        assertNull(WorkoutParsers.summary(file("78 48 01 6B 04 0F A1 00", v12 + ByteArray(30))))
         assertNull(WorkoutParsers.summary(file("78 48 01 6B 04 00 A1 00", v12)))
-        assertTrue(WorkoutParsers.supportsSummary(8, 12))
-        assertFalse(WorkoutParsers.supportsSummary(8, 13))
-        assertFalse(WorkoutParsers.supportsSummary(23, 9))
-        assertFalse(WorkoutParsers.supportsSummary(3, 14))
-        assertFalse(WorkoutParsers.supportsSummary(9, 8))
-        // Details: outdoor run v8 and cycling v5 are the newest we read.
-        assertTrue(WorkoutParsers.supportsDetails(22, 8))
-        assertFalse(WorkoutParsers.supportsDetails(22, 9))
-        assertTrue(WorkoutParsers.supportsDetails(23, 5))
-        assertFalse(WorkoutParsers.supportsDetails(23, 6))
+        assertTrue(WorkoutParsers.supportsSummary(8, 14))
+        assertFalse(WorkoutParsers.supportsSummary(8, 15))
+        assertFalse(WorkoutParsers.supportsSummary(23, 10))
+        assertFalse(WorkoutParsers.supportsSummary(3, 15))
+        assertFalse(WorkoutParsers.supportsSummary(9, 9))
+        // Details: outdoor run v9 and cycling v7 are the newest we read.
+        assertTrue(WorkoutParsers.supportsDetails(22, 9))
+        assertFalse(WorkoutParsers.supportsDetails(22, 10))
+        assertTrue(WorkoutParsers.supportsDetails(23, 7))
+        assertFalse(WorkoutParsers.supportsDetails(23, 8))
         assertTrue(WorkoutParsers.supportsDetails(16, 2))
         assertFalse(WorkoutParsers.supportsDetails(16, 3))
         val details = ByteArrayOutputStream().apply {
@@ -192,7 +192,7 @@ class TrainingFieldsTest {
             le(100f.toRawBits().toLong(), 4); le(1, 4); le(1795246200, 4); write(0x7F); le(10, 4)
             write(1); write(120); le(1000, 4); le(50, 2); le(180, 2); write(80); le(0, 2)
         }.toByteArray()
-        assertNull(WorkoutParsers.details(file("78 48 01 6B 04 07 DC 00", details)))
+        assertNull(WorkoutParsers.details(file("78 48 01 6B 04 08 DC 00", details)))
     }
 
     // --- all-day sleep packets (spec-activity-sleep-workouts.md §2.5) ---

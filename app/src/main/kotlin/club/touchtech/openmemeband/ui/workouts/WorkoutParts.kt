@@ -217,23 +217,29 @@ internal fun ShareButtons(start: Long, hasRoute: Boolean, color: Color, onShare:
 }
 
 /** Which stats a grid shows, in order. */
-internal enum class Stat { PACE, CADENCE, ASCENT, STEPS, STRIDE, EFFECT, LOAD }
+internal enum class Stat { PACE, CADENCE, ASCENT, DESCENT, FLOORS, AVG_POWER, MAX_POWER, STEPS, STRIDE, EFFECT, LOAD }
 
 /** The [order]ed stats this workout has, as (label, value). */
 @Composable
 internal fun workoutStats(w: HealthStore.Workout, order: List<Stat>): List<Pair<String, String>> {
     val system = LocalUnits.current.system
     val imperial = system == UnitSystem.IMPERIAL
+
+    @Composable
+    fun height(metres: Int) = stringResource(if (imperial) R.string.workouts_value_ft else R.string.workouts_value_m, count(Units.elevation(metres, system)))
+    // Stair climbing counts height indoors too.
+    val climbs = Sports.of(w).outdoor || w.floors != null
     return order.mapNotNull { stat ->
         when (stat) {
             Stat.PACE -> w.shownPace()?.let { stringResource(R.string.h_pace) to paceWithUnit(it, system) }
-            Stat.CADENCE -> w.avgCadence?.takeIf { it > 0 }?.let { stringResource(R.string.h_cadence) to stringResource(R.string.workouts_value_spm, it) }
-            Stat.ASCENT -> w.ascentM?.takeIf { it > 0 && Sports.of(w).outdoor }?.let {
-                stringResource(R.string.h_ascent) to stringResource(
-                    if (imperial) R.string.workouts_value_ft else R.string.workouts_value_m,
-                    count(Units.elevation(it, system)),
-                )
+            Stat.CADENCE -> w.avgCadence?.takeIf { it > 0 }?.let {
+                stringResource(R.string.h_cadence) to stringResource(if (Sports.cycling(w)) R.string.workouts_value_rpm else R.string.workouts_value_spm, it)
             }
+            Stat.ASCENT -> w.ascentM?.takeIf { it > 0 && climbs }?.let { stringResource(R.string.h_ascent) to height(it) }
+            Stat.DESCENT -> w.descentM?.takeIf { it > 0 && climbs }?.let { stringResource(R.string.workouts_descent) to height(it) }
+            Stat.FLOORS -> w.floors?.let { stringResource(R.string.workouts_floors) to count(it) }
+            Stat.AVG_POWER -> w.avgPower?.let { stringResource(R.string.workouts_avg_power) to stringResource(R.string.workouts_value_watts, it) }
+            Stat.MAX_POWER -> w.maxPower?.let { stringResource(R.string.workouts_max_power) to stringResource(R.string.workouts_value_watts, it) }
             Stat.STEPS -> w.steps?.takeIf { it > 0 }?.let { stringResource(R.string.h_steps) to count(it) }
             Stat.STRIDE -> {
                 val d = w.shownDistance()
