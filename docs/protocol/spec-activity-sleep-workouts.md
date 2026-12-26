@@ -83,9 +83,9 @@ Some older details versions (§4.2) use the one-dimensional bitmap of §1.3 inst
 | 1 | sport (§3.1) | 0 | Workout details (per-second records) |
 | 1 | sport | 1 | Workout summary |
 | 1 | sport | 2 | Workout GPS track |
-| 1 | sport | 3 | Heart-rate recovery after the workout. No validity bytes. Not seen on a test Band 10. |
+| 1 | sport | 3 | Heart-rate recovery after the workout (§5a). No validity bytes. Not seen on a test Band 10. |
 
-Other activity subtypes (0 daily, 5 user profile, 6 manual measurements, 9 abnormal events, 10 weight, 11 ECG) are not in scope.
+Other activity subtypes (0 daily, 5 user profile, 6 manual measurements, 9 health alerts, 10 weight, 11 ECG) are not in scope.
 
 ---
 
@@ -587,6 +587,26 @@ Rules:
 - A 13-byte file (ID, mode byte, validity, CRC, no points) is normal for indoor sports or when there was never a fix.
 - An f32 has about 1–2 m of precision at typical latitudes. That is fine for display; do not use it to rebuild exact distances.
 - Triathlon (17) and skiing (21) split the points into blocks, in every version. Each block is: u8 block type, u32 point count, then that many points. Skiing block types: 1 run, 2 lift, 3 unknown; triathlon: the leg. OpenMemeBand reads the points of every block and drops the type. **Not yet confirmed on hardware.**
+
+---
+
+## 5a. Heart-rate recovery: sport / *subtype* / detailType 3
+
+**Not yet confirmed on hardware.** Version 1, no validity bytes. Body:
+
+| Offset | Type | Meaning |
+|---|---|---|
+| 0 | u32 | Start, Unix seconds: the end of the workout |
+| 4 | u8 | Recovery rate |
+| 5 | u8 | Ratio, in tenths |
+| 6 | u16 | Number of readings n |
+| 8 | n × u8 | Heart rate in bpm, one a second; 0 and 255 = no value |
+
+What the band's own rate and ratio are measured over isn't known, so OpenMemeBand doesn't use them. It shows the heart rate at the end of the workout, and one and two minutes later:
+
+1. **With this file:** the first reading, and the readings nearest 60 s and 120 s after it, at most 5 s off.
+2. **Without it:** the workout's last reading in its final minute (else the all-day reading from that minute), and the all-day per-minute readings nearest one and two minutes after the end, at most 30 s off. A per-minute reading stands for the middle of its minute. Readings after the start of the next workout don't count. The result is marked as approximate.
+3. If there is no reading at the end, or none at either later moment, no recovery is shown. That is usual when heart rate is measured less often than every minute, or the band came off right after the workout.
 
 ---
 

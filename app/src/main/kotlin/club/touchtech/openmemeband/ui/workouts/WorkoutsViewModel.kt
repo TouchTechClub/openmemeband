@@ -10,6 +10,8 @@ import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.HealthConnectExport
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.health.WorkoutRecovery
+import club.touchtech.openmemeband.protocol.activity.HrRecovery
 import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
 import kotlin.math.asin
 import kotlin.math.cos
@@ -34,6 +36,8 @@ data class WorkoutExtras(
     val zones: HeartZones?,
     val splits: List<Split>,
     val savedToHealthConnect: Boolean,
+    /** Null when no heart rate was measured right after the workout. */
+    val recovery: HrRecovery?,
 )
 
 /**
@@ -70,6 +74,7 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
             ),
             splits = if (Sports.of(w).distance) splits(route, system) else emptyList(),
             savedToHealthConnect = inHealthConnect(w),
+            recovery = WorkoutRecovery.of(health.store, w, health.store.recoveryFiles()),
         )
     }
 

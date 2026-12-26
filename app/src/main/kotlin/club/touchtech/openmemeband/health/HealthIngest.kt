@@ -7,6 +7,8 @@ import club.touchtech.openmemeband.protocol.activity.ActivityFileId
 import club.touchtech.openmemeband.protocol.activity.ActivityKind
 import club.touchtech.openmemeband.protocol.activity.DailyDetailsParser
 import club.touchtech.openmemeband.protocol.activity.DailySummaryParser
+import club.touchtech.openmemeband.protocol.activity.HealthAlertParser
+import club.touchtech.openmemeband.protocol.activity.HrRecoveryParser
 import club.touchtech.openmemeband.protocol.activity.ManualSamplesParser
 import club.touchtech.openmemeband.protocol.activity.Parsed
 
@@ -32,6 +34,9 @@ class HealthIngest(private val store: HealthStore) {
                 ActivityKind.MANUAL_SAMPLES -> ManualSamplesParser.parse(file)?.also { store.putManual(it.value) }
                 ActivityKind.SLEEP_DETAILS, ActivityKind.SLEEP_STAGES, ActivityKind.SLEEP_NAP -> SleepIngest.ingest(store, file)
                 ActivityKind.WORKOUT_SUMMARY, ActivityKind.WORKOUT_DETAILS, ActivityKind.WORKOUT_GPS -> WorkoutIngest.ingest(store, file)
+                // Read again from the raw file when it's shown (see WorkoutRecovery); parsed here to log what it held.
+                ActivityKind.WORKOUT_HR_RECOVERY -> HrRecoveryParser.parse(file)
+                ActivityKind.HEALTH_ALERTS -> HealthAlertParser.parse(file)?.also { store.putAlerts(id.zoneOffsetSeconds, it.value, id.key()) }
                 ActivityKind.OTHER -> null
             }
         }.getOrElse {

@@ -39,6 +39,9 @@ sealed interface Route {
     data class MetricDetail(val metric: Metric) : Route
     data class Workout(val start: Long) : Route
 
+    /** The band's past alerts, starting on those of [metric] if given. */
+    data class HealthAlerts(val metric: Metric? = null) : Route
+
     // Band
     data object Alarms : Route
     data object Tasks : Route

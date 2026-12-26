@@ -75,6 +75,8 @@ public enum class ActivityKind(public val label: String) {
     WORKOUT_SUMMARY("workout summary"),
     WORKOUT_DETAILS("workout details"),
     WORKOUT_GPS("workout GPS"),
+    WORKOUT_HR_RECOVERY("workout HR recovery"),
+    HEALTH_ALERTS("health alerts"),
     OTHER("other"),
     ;
 
@@ -89,6 +91,8 @@ public enum class ActivityKind(public val label: String) {
             type == 1 && detail == 1 -> WORKOUT_SUMMARY
             type == 1 && detail == 0 -> WORKOUT_DETAILS
             type == 1 && detail == 2 -> WORKOUT_GPS
+            type == 1 && detail == 3 -> WORKOUT_HR_RECOVERY
+            type == 0 && subtype == 9 -> HEALTH_ALERTS
             else -> OTHER
         }
     }

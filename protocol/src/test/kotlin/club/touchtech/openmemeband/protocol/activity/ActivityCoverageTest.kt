@@ -20,6 +20,8 @@ class ActivityCoverageTest {
         assertNull(ActivityCoverage.notParsedYet(id(12, 1, 8, 1)))
         assertNull(ActivityCoverage.notParsedYet(id(4, 1, 8, 0)))
         assertNull(ActivityCoverage.notParsedYet(id(1, 1, 15, 1)))
+        assertNull(ActivityCoverage.notParsedYet(id(2, 0, 9, 0)))
+        assertNull(ActivityCoverage.notParsedYet(id(1, 1, 22, 3)))
     }
 
     @Test
@@ -34,7 +36,9 @@ class ActivityCoverageTest {
         assertEquals("workout summary (type 1, subtype 18, v5)", ActivityCoverage.notParsedYet(id(5, 1, 18, 1)))
         assertEquals("workout details (type 1, subtype 22, v9)", ActivityCoverage.notParsedYet(id(9, 1, 22, 0)))
         assertEquals("workout details (type 1, subtype 8, v5)", ActivityCoverage.notParsedYet(id(5, 1, 8, 0)))
-        assertEquals("other (type 0, subtype 9, v1)", ActivityCoverage.notParsedYet(id(1, 0, 9, 0)))
+        assertEquals("health alerts (type 0, subtype 9, v1)", ActivityCoverage.notParsedYet(id(1, 0, 9, 0)))
+        assertEquals("workout HR recovery (type 1, subtype 22, v2)", ActivityCoverage.notParsedYet(id(2, 1, 22, 3)))
+        assertEquals("other (type 0, subtype 10, v1)", ActivityCoverage.notParsedYet(id(1, 0, 10, 0)))
     }
 
     @Test
@@ -57,6 +61,14 @@ class ActivityCoverageTest {
         assertFalse(ActivityCoverage.readableSleep(id(7, 0, 8, 0)))
         assertFalse(ActivityCoverage.readableSleep(id(4, 0, 0, 0)))
         assertFalse(ActivityCoverage.readableSleep(id(4, 1, 8, 0)))
+    }
+
+    @Test
+    fun `stored alert and recovery files worth parsing again`() {
+        assertTrue(ActivityCoverage.readableAlert(id(2, 0, 9, 0)))
+        assertTrue(ActivityCoverage.readableAlert(id(1, 1, 8, 3)))
+        assertFalse(ActivityCoverage.readableAlert(id(1, 0, 9, 0)))
+        assertFalse(ActivityCoverage.readableAlert(id(2, 0, 8, 1)))
     }
 
     @Test

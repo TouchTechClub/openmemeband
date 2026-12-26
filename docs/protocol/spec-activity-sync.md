@@ -83,7 +83,7 @@ The same 7 bytes identify a file in ID lists, in requests, at the start of every
 | 6 | manual measurement | 0 | On-demand SpO₂, stress, HR and similar readings |
 | 7 | sleep (alternative algorithm) | 0 | Probably not produced by the Band 10 |
 | 8 | all-day sleep | any | HR, SpO₂ and snore series during sleep, plus raw sleep-algorithm packets. **Confirmed on a Band 10** (v5, detail type 1). |
-| 9 | abnormal-event record | 0 | For example HR alerts. Not seen on a test Band 10. |
+| 9 | abnormal-event record | 0 | Health alerts with their readings, see [spec-activity-daily.md](spec-activity-daily.md) §4a. Not seen on a test Band 10. |
 | 10 | weight record | 0 | For scales |
 | 11 | ECG measurement | 0 | Not a Band 10 feature |
 | 31 | ECG | 0, 1 | Not a Band 10 feature |
@@ -129,7 +129,7 @@ Many band workouts have no subtype of their own: the band files them under one o
 | 0 | Time series (per-minute or per-second records) | 2nd |
 | 1 | Totals and summary | **1st** |
 | 2 | GPS track (sport only) | 3rd |
-| 3 | Post-workout heart-rate recovery (sport only). No header bitmap. | last |
+| 3 | Post-workout heart-rate recovery (sport only). No header bitmap. See [spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md) §5a. | last |
 
 For daily subtype 8 the Band 10 uses detail type 1 for a file that holds per-sample series (§2.3). Do not rely on the detail type alone to choose a daily parser: use the subtype.
 
