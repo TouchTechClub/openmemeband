@@ -267,8 +267,10 @@ async function preparePreviewBlock(
   let img = await load(key || 'preview')
   const previewOpts = options.preview
   if (previewOpts) {
-    const targetW = previewOpts.width ?? img.width
-    const targetH = previewOpts.height ?? img.height
+    const { width, height } = previewOpts
+    // With only one side given, the other keeps the proportions.
+    const targetW = width ?? (height === undefined ? img.width : Math.max(1, Math.round((img.width * height) / img.height)))
+    const targetH = height ?? (width === undefined ? img.height : Math.max(1, Math.round((img.height * width) / img.width)))
     const resized = targetW !== img.width || targetH !== img.height
     if (resized) img = resizeRgba(img, targetW, targetH)
     if (previewOpts.colors !== undefined) {
