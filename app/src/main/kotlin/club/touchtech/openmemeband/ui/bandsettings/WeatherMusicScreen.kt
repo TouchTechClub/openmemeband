@@ -274,20 +274,17 @@ private fun backgroundPermissionSpec() = PermissionSpec(
     reasons = listOf(stringResource(R.string.bandsettings_perm_bg_why1), stringResource(R.string.bandsettings_perm_bg_why2)),
     privacy = stringResource(R.string.bandsettings_perm_loc_privacy),
     allowLabel = stringResource(R.string.bandsettings_perm_bg_allow),
-    laterLabel = stringResource(R.string.perm_not_now),
 )
 
 /** The location sheet, worded for weather; same layout as the workout GPS one. */
 @Composable
 private fun locationPermissionSpec() = PermissionSpec(
-    icon = R.drawable.ic_shield_check,
     eyebrow = stringResource(R.string.bandsettings_perm_loc_eyebrow),
     title = stringResource(R.string.bandsettings_perm_loc_title),
     body = stringResource(R.string.bandsettings_perm_loc_body),
     reasons = listOf(stringResource(R.string.bandsettings_perm_loc_why1), stringResource(R.string.bandsettings_perm_loc_why2)),
     privacy = stringResource(R.string.bandsettings_perm_loc_privacy),
     allowLabel = stringResource(R.string.alerts_allow),
-    laterLabel = stringResource(R.string.perm_not_now),
 )
 
 private fun FeatureState.shown(celsius: Int): Int = Units.temperatureInt(celsius, fahrenheit)
@@ -354,7 +351,6 @@ private fun HeroChip(text: String, container: Color, content: Color, bold: Boole
 
 /** The band's condition codes (from WMO) grouped into a few glyphs. */
 private fun conditionIcon(condition: Int?): Int = when (condition) {
-    null -> R.drawable.ic_cloud
     0 -> R.drawable.ic_sunny
     4, 5, 6 -> R.drawable.ic_bolt
     in 13..17 -> R.drawable.ic_ac_unit

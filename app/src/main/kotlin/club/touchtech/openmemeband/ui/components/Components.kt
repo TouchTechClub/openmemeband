@@ -92,14 +92,9 @@ object OmbShapes {
  * designs' 16 dp side gutter. The tab's own header is the first item.
  */
 @Composable
-fun TabScreen(
-    modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListState(),
-    content: LazyListScope.() -> Unit,
-) {
+fun TabScreen(content: LazyListScope.() -> Unit) {
     LazyColumn(
-        modifier = modifier.fillMaxSize().background(Omb.colors.surface).windowInsetsPadding(WindowInsets.statusBars),
-        state = state,
+        modifier = Modifier.fillMaxSize().background(Omb.colors.surface).windowInsetsPadding(WindowInsets.statusBars),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
@@ -108,13 +103,13 @@ fun TabScreen(
 
 /** The header of a tab root: big title, optional sync line, optional trailing control. */
 @Composable
-fun TabHeader(title: String, subtitle: String? = null, subtitleIcon: Int? = R.drawable.ic_sync, trailing: @Composable RowScope.() -> Unit = {}) {
+fun TabHeader(title: String, subtitle: String? = null, trailing: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = Omb.text.screenTitle, color = Omb.colors.text, modifier = Modifier.semantics { heading() })
             if (subtitle != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (subtitleIcon != null) Icon(painterResource(subtitleIcon), null, Modifier.size(14.dp), tint = Omb.colors.textSecondary)
+                    Icon(painterResource(R.drawable.ic_sync), null, Modifier.size(14.dp), tint = Omb.colors.textSecondary)
                     Text(subtitle, style = Omb.text.rowSub, color = Omb.colors.textSecondary)
                 }
             }
@@ -125,21 +120,17 @@ fun TabHeader(title: String, subtitle: String? = null, subtitleIcon: Int? = R.dr
 
 /** A 64 dp top bar with a back arrow, title (and optional subtitle) and trailing actions. */
 @Composable
-fun OmbTopBar(title: String, onBack: (() -> Unit)?, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun OmbTopBar(title: String, onBack: () -> Unit, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (onBack != null) {
-            Box(
-                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.nav_back), tint = Omb.colors.text)
-            }
-        } else {
-            Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.nav_back), tint = Omb.colors.text)
         }
         Column(Modifier.weight(1f).padding(start = 4.dp)) {
             Text(title, style = Omb.text.barTitle, color = Omb.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })

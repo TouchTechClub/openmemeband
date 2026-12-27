@@ -79,8 +79,6 @@ fun bannerFor(state: SetupUiState, now: Long): BannerContent? {
         is LinkState.Waiting -> when {
             link.lastError == LinkError.BLUETOOTH_OFF ->
                 BannerContent(Tone.WARN, Indicator.DOT, stringResource(R.string.bn_bluetooth_off), stringResource(R.string.bn_bluetooth_off_sub), stringResource(R.string.bn_turn_on), BannerAction.TURN_ON_BLUETOOTH)
-            link.lastError == LinkError.NO_PERMISSION ->
-                BannerContent(Tone.WARN, Indicator.DOT, stringResource(R.string.bn_allow_nearby), stringResource(R.string.bn_allow_nearby_sub), stringResource(R.string.band_grant_permission), BannerAction.ALLOW_NEARBY)
             link.retryAtMillis != null && link.retryAtMillis > now -> {
                 val seconds = ((link.retryAtMillis - now + 999) / 1000).toInt()
                 BannerContent(
@@ -99,8 +97,6 @@ fun bannerFor(state: SetupUiState, now: Long): BannerContent? {
                 BannerContent(Tone.ERROR, Indicator.DIAMOND, stringResource(R.string.bn_wrong_key), stringResource(R.string.bn_wrong_key_sub), stringResource(R.string.bn_fix_key), BannerAction.FIX_KEY)
             LinkError.NO_PERMISSION ->
                 BannerContent(Tone.WARN, Indicator.DOT, stringResource(R.string.bn_allow_nearby), stringResource(R.string.bn_allow_nearby_sub), stringResource(R.string.band_grant_permission), BannerAction.ALLOW_NEARBY)
-            LinkError.BLUETOOTH_OFF ->
-                BannerContent(Tone.WARN, Indicator.DOT, stringResource(R.string.bn_bluetooth_off), stringResource(R.string.bn_bluetooth_off_sub), stringResource(R.string.bn_turn_on), BannerAction.TURN_ON_BLUETOOTH)
             LinkError.CANT_REACH ->
                 BannerContent(Tone.ERROR, Indicator.DIAMOND, stringResource(R.string.bn_cant_reach), stringResource(R.string.bn_cant_reach_sub), stringResource(R.string.conn_retry), BannerAction.TRY_AGAIN)
             LinkError.NOT_BOUND ->
@@ -173,12 +169,10 @@ fun ConnectionBanner(modifier: Modifier = Modifier, onOpenDetails: (() -> Unit)?
 /** The Nearby devices permission sheet's text. */
 @Composable
 fun nearbyPermissionSpec() = PermissionSpec(
-    icon = R.drawable.ic_shield_check,
     eyebrow = stringResource(R.string.perm_nearby_eyebrow),
     title = stringResource(R.string.perm_nearby_title),
     body = stringResource(R.string.perm_nearby_body),
     reasons = listOf(stringResource(R.string.perm_nearby_why1), stringResource(R.string.perm_nearby_why2)),
     privacy = stringResource(R.string.perm_nearby_privacy),
     allowLabel = stringResource(R.string.band_grant_permission),
-    laterLabel = stringResource(R.string.perm_not_now),
 )

@@ -105,13 +105,6 @@ internal fun Context.findActivity(): ComponentActivity? {
 }
 
 @Composable
-internal fun bandConnected(): Boolean {
-    val context = LocalContext.current
-    val link by context.bandManager.link.collectAsStateWithLifecycle()
-    return link is LinkState.Connected
-}
-
-@Composable
 internal fun formatDayTime(t: DayTime): String = formatClockTime(LocalTime.of(t.hour, t.minute))
 
 // ------------------------------------------------------------------ Rows
