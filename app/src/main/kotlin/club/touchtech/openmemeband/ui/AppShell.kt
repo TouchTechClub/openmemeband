@@ -105,6 +105,7 @@ import club.touchtech.openmemeband.ui.workouts.WorkoutDetailScreen
 import club.touchtech.openmemeband.ui.workouts.WorkoutsTab
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 
 /** Shows a short message at the bottom of the app (the designs' snackbar). */
 val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("No snackbar host") }
@@ -457,17 +458,18 @@ private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
 private fun SnackbarBridge(host: SnackbarHostState) {
     val features: FeaturesViewModel = viewModel()
     val health: HealthViewModel = viewModel()
-    // Collected rather than used as effect keys: clearing a message must not cancel showing it.
+    // Collected rather than used as effect keys: clearing a message must not cancel showing it, and
+    // showing one must not hold up the next, or a repeat of the same text is missed.
     LaunchedEffect(features) {
         features.toast.filterNotNull().collect {
             features.toastShown()
-            host.showSnackbar(it)
+            launch { host.showSnackbar(it) }
         }
     }
     LaunchedEffect(health) {
         health.toast.filterNotNull().collect {
             health.toastShown()
-            host.showSnackbar(it)
+            launch { host.showSnackbar(it) }
         }
     }
 }
