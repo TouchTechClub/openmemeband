@@ -48,7 +48,6 @@
     <string name="trends_goal_count">%1$d/%2$d</string>
     <string name="trends_goal_unknown">—</string>
     <string name="trends_goal_row_desc">%1$s: met on %2$d of %3$d days</string>
-    <string name="trends_goal_row_unknown_desc">%1$s: not measured yet</string>
 
     <!-- Trends: tiles -->
     <string name="trends_sleep_avg">Sleep · avg per night</string>

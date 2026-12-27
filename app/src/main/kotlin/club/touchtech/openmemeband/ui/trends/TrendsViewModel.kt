@@ -299,9 +299,9 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
 }
 
-/** One goal across the period: [met] per day, or null when the app can't measure that kind. */
-data class GoalDays(val goal: DailyGoal, val met: List<Boolean>?, val hasData: List<Boolean>) {
-    val count: Int get() = met?.count { it } ?: 0
+/** One goal across the period: [met] per day. */
+data class GoalDays(val goal: DailyGoal, val met: List<Boolean>, val hasData: List<Boolean>) {
+    val count: Int get() = met.count { it }
 }
 
 /** Met / not met per day for each goal, from what the store has. */
@@ -337,8 +337,7 @@ enum class GoalVerdict { ON_TRACK, SHORT, MIXED, UNKNOWN }
  * fewer. Workouts count every day of the period (no workout is a real "no").
  */
 fun GoalDays.verdict(): GoalVerdict {
-    val m = met ?: return GoalVerdict.UNKNOWN
-    val counted = if (goal.kind == GoalKind.WORKOUT) m.size else hasData.count { it }
+    val counted = if (goal.kind == GoalKind.WORKOUT) met.size else hasData.count { it }
     if (counted == 0) return GoalVerdict.UNKNOWN
     val ratio = count / counted.toFloat()
     return when {

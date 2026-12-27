@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -52,8 +51,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
-import club.touchtech.openmemeband.bandManager
-import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.health.ActivitySyncer
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.PhoneGps
@@ -76,6 +73,7 @@ import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
+import club.touchtech.openmemeband.ui.trends.bandConnected
 import kotlinx.coroutines.delay
 
 /** No card open (the user closed it). */
@@ -87,12 +85,10 @@ private const val NEWEST = 0L
 @Composable
 fun WorkoutsTab(health: HealthViewModel = viewModel(), vm: WorkoutsViewModel = viewModel()) {
     val n = nav
-    val context = LocalContext.current
     val workouts by health.workouts.collectAsStateWithLifecycle()
     val gps by health.gps.collectAsStateWithLifecycle()
     val sync by health.sync.collectAsStateWithLifecycle()
-    val link by context.bandManager.link.collectAsStateWithLifecycle()
-    val connected = link is LinkState.Connected
+    val connected = bandConnected()
     LaunchedEffect(connected) { if (connected) health.syncIfStale() }
 
     var filter by rememberSaveable { mutableStateOf<String?>(null) }
@@ -489,7 +485,7 @@ private fun EmptyCard() {
         Modifier.fillMaxWidth().clip(OmbShapes.group).background(c.surfaceContainer).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        IconTile(R.drawable.ic_nav_workouts, size = 48.dp)
+        IconTile(R.drawable.ic_directions_run, size = 48.dp)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.h_no_workouts_title), style = Omb.text.cardTitle, color = c.text)
             Text(stringResource(R.string.h_no_workouts_body), style = Omb.text.body, color = c.textSecondary)
