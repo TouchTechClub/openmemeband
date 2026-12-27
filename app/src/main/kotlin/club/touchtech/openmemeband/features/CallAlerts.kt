@@ -119,6 +119,11 @@ class CallAlerts(
     /** Reads the band's quick replies; called after every login. */
     fun onReady() {
         answerEntryWritten = false
+        refresh()
+    }
+
+    /** Asks the band for its quick replies. */
+    fun refresh() {
         connection.send(Alerts.cannedRepliesRequest(), "read quick replies")
     }
 

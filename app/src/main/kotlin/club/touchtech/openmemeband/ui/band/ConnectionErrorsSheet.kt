@@ -1,9 +1,7 @@
 package club.touchtech.openmemeband.ui.band
 
-import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -41,6 +39,7 @@ import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.diagnostics.LogExport
 import club.touchtech.openmemeband.ui.components.Indicator
@@ -57,12 +56,6 @@ import club.touchtech.openmemeband.ui.theme.Omb
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.launch
-
-/** Every way a connection can fail, in the order the sheet lists them. */
-private val ALL_ERRORS = listOf(
-    LinkError.CANT_REACH, LinkError.TIMEOUT, LinkError.WRONG_KEY, LinkError.NOT_BOUND, LinkError.UNSUPPORTED,
-    LinkError.REJECTED, LinkError.PROTOCOL, LinkError.DISCONNECTED, LinkError.BLUETOOTH_OFF, LinkError.NO_PERMISSION,
-)
 
 @StringRes
 internal fun errorTitle(e: LinkError): Int = when (e) {
@@ -103,9 +96,7 @@ internal fun errorNote(e: LinkError): Int = when (e) {
     LinkError.UNSUPPORTED -> R.string.err_unsupported
     LinkError.REJECTED -> R.string.err_rejected
     LinkError.PROTOCOL -> R.string.err_protocol
-    LinkError.DISCONNECTED -> R.string.band_err_disconnected_sub
-    LinkError.BLUETOOTH_OFF -> R.string.band_err_bluetooth_off_sub
-    LinkError.NO_PERMISSION -> R.string.band_err_no_permission_sub
+    LinkError.DISCONNECTED, LinkError.BLUETOOTH_OFF, LinkError.NO_PERMISSION -> errorSub(e)
 }
 
 /**
@@ -142,8 +133,7 @@ internal fun rememberFixAction(setup: SetupViewModel, connect: () -> Unit): (Lin
         when (error) {
             LinkError.WRONG_KEY, LinkError.NOT_BOUND -> navigator.push(Route.Setup)
             LinkError.BLUETOOTH_OFF -> {
-                val allowed = context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
-                if (allowed) runCatching { bluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) } else connect()
+                if (PairedDevices.hasPermission(context)) runCatching { bluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) } else connect()
             }
             else -> if (setup.state.value.link is LinkState.Waiting) setup.retryNow() else connect()
         }
@@ -196,18 +186,15 @@ internal fun ConnectionErrorsSheet(link: LinkState, attempts: Attempts, onFix: (
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(stringResource(if (current != null) R.string.band_err_other else R.string.band_err_all), Modifier.padding(top = 0.dp))
             RowGroup {
-                ALL_ERRORS.filter { it != current }.forEach { e ->
+                LinkError.entries.filter { it != current }.forEach { e ->
                     row {
-                        ErrorRow(
-                            e,
-                            expanded = expanded == e,
-                            onAction = when (e) {
-                                LinkError.DISCONNECTED -> null
-                                LinkError.PROTOCOL -> shareLogs
-                                LinkError.UNSUPPORTED -> ({ expanded = if (expanded == e) null else e })
-                                else -> ({ onFix(e) })
-                            },
-                        )
+                        val open = expanded == e
+                        when (e) {
+                            LinkError.DISCONNECTED -> ErrorRow(e, open, null) {}
+                            LinkError.PROTOCOL -> ErrorRow(e, open, R.string.share_logs, shareLogs)
+                            LinkError.UNSUPPORTED -> ErrorRow(e, open, R.string.band_details) { expanded = if (open) null else e }
+                            else -> ErrorRow(e, open, fixLabel(e)) { onFix(e) }
+                        }
                     }
                 }
             }
@@ -216,18 +203,12 @@ internal fun ConnectionErrorsSheet(link: LinkState, attempts: Attempts, onFix: (
 }
 
 @Composable
-private fun ErrorRow(e: LinkError, expanded: Boolean, onAction: (() -> Unit)?) {
+private fun ErrorRow(e: LinkError, expanded: Boolean, @StringRes action: Int?, onAction: () -> Unit) {
     val c = Omb.colors
-    val action = when (e) {
-        LinkError.DISCONNECTED -> null
-        LinkError.PROTOCOL -> stringResource(R.string.share_logs)
-        LinkError.UNSUPPORTED -> stringResource(R.string.band_details)
-        else -> stringResource(fixLabel(e))
-    }
     Row(
         Modifier
             .fillMaxWidth()
-            .then(if (onAction != null) Modifier.clickable(role = Role.Button, onClick = onAction) else Modifier)
+            .then(if (action != null) Modifier.clickable(role = Role.Button, onClick = onAction) else Modifier)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -238,6 +219,6 @@ private fun ErrorRow(e: LinkError, expanded: Boolean, onAction: (() -> Unit)?) {
             Text(stringResource(errorSub(e)), style = Omb.text.rowSub.copy(lineHeight = 1.38.em), color = c.textSecondary)
             if (expanded) Text(errorNoteText(e), style = Omb.text.rowSub.copy(lineHeight = 1.38.em), color = c.text, modifier = Modifier.padding(top = 4.dp))
         }
-        if (action != null) Text(action, style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = c.primary, maxLines = 1)
+        if (action != null) Text(stringResource(action), style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = c.primary, maxLines = 1)
     }
 }

@@ -1,11 +1,8 @@
 package club.touchtech.openmemeband.ui.settings
 
 import android.Manifest
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
@@ -40,8 +37,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import club.touchtech.openmemeband.R
-import club.touchtech.openmemeband.features.BandNotificationListener
 import club.touchtech.openmemeband.features.NotificationForwarder
+import club.touchtech.openmemeband.ui.alerts.openListenerSettings
+import club.touchtech.openmemeband.ui.components.IconNote
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
@@ -153,10 +151,7 @@ fun MultiPermissionSheet(
                 }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(painterResource(R.drawable.ic_shield), null, Modifier.size(14.dp), tint = c.textSecondary)
-            Text(privacy, style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
-        }
+        IconNote(R.drawable.ic_shield, privacy, iconSize = 14.dp)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (toAsk.isNotEmpty()) {
                 PillButton(
@@ -286,17 +281,4 @@ internal fun firstRunPermissionItems(): List<MultiPermissionItem> = buildList {
             openSystem = { it.openListenerSettings() },
         ),
     )
-}
-
-private fun Context.openListenerSettings() {
-    val component = ComponentName(this, BandNotificationListener::class.java)
-    val detail = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-            .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())
-    } else {
-        null
-    }
-    if (detail == null || runCatching { startActivity(detail) }.isFailure) {
-        openSafely(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-    }
 }

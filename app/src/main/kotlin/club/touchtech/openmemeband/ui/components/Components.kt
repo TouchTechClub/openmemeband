@@ -526,3 +526,12 @@ fun BandCard(title: String, modifier: Modifier = Modifier, where: String? = stri
 fun Footnote(text: String, modifier: Modifier = Modifier) {
     Text(text, style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = Omb.colors.textSecondary, modifier = modifier.padding(horizontal = 4.dp))
 }
+
+/** A small icon with a line of secondary text beside it. */
+@Composable
+fun IconNote(@DrawableRes icon: Int, text: String, modifier: Modifier = Modifier, iconSize: Dp = 16.dp) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(painterResource(icon), null, Modifier.size(iconSize), tint = Omb.colors.textSecondary)
+        Text(text, style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = Omb.colors.textSecondary)
+    }
+}
