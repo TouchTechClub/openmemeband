@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -47,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -183,16 +185,17 @@ fun MetricDetailScreen(
                 if (period == Period.DAY) {
                     val d = dayDataOf(health, start)
                     val ex = dayExtrasOf(vm, start)
+                    val week = if (metric == Metric.STEPS || metric == Metric.CALORIES) weekOf(vm, start, firstDay) else null
                     DetailList {
                         if (d == null) return@DetailList
                         val isToday = start == today
                         val ctx = DetailContext(start, isToday, d, ex, live.takeIf { isToday }, vm, bandSettings)
                         when (metric) {
-                            Metric.STEPS -> stepsDetail(ctx)
+                            Metric.STEPS -> stepsDetail(ctx, week)
                             Metric.HEART_RATE -> heartDetail(ctx)
                             Metric.STRESS -> stressDetail(ctx)
                             Metric.SPO2 -> spo2Detail(ctx)
-                            Metric.CALORIES -> caloriesDetail(ctx, onEditGoals = { editing = true })
+                            Metric.CALORIES -> caloriesDetail(ctx, week, onEditGoals = { editing = true })
                         }
                     }
                 } else {
@@ -256,7 +259,7 @@ private fun periodSubtitle(metric: Metric, period: Period, start: LocalDate, con
 
 // ------------------------------------------------------------------ Steps
 
-private fun LazyListScope.stepsDetail(x: DetailContext) {
+private fun LazyListScope.stepsDetail(x: DetailContext, week: List<WeekDay>?) {
     val d = x.d
     val steps = d.activity.withLive(x.live.takeIf { x.isToday }).steps
     if (steps == null) {
@@ -320,7 +323,7 @@ private fun LazyListScope.stepsDetail(x: DetailContext) {
             }
         }
     }
-    weekCard(x, GoalKind.STEPS) { it.steps }
+    weekCard(x, week, GoalKind.STEPS) { it.steps }
 }
 
 /** "14:00 · 1,520 steps": what a touched hour of a day chart says. */
@@ -340,10 +343,10 @@ internal fun FigureOf(figure: String, of: String, color: Color, size: Int = 56) 
     }
 }
 
-/** "This week" with the goal tally, for steps and calories. */
-private fun LazyListScope.weekCard(x: DetailContext, kind: GoalKind, value: (WeekDay) -> Int?) {
-    val week = x.extras?.week ?: return
+/** "This week" with the goal tally, for steps and calories. Until [loaded] is there, the card keeps its height with the chart left blank. */
+private fun LazyListScope.weekCard(x: DetailContext, loaded: List<WeekDay>?, kind: GoalKind, value: (WeekDay) -> Int?) {
     item(key = "week") {
+        val week = loaded ?: List(7) { WeekDay(x.day, null, null) }
         val c = Omb.colors
         val goal = x.vm.target(kind)
         val today = LocalDate.now()
@@ -362,19 +365,21 @@ private fun LazyListScope.weekCard(x: DetailContext, kind: GoalKind, value: (Wee
         }
         DetailCard {
             CardHeader(stringResource(R.string.today_this_week), if (counted.isNotEmpty()) stringResource(R.string.today_goal_met_days, met, counted.size) else null)
-            WeekBars(
-                bars, x.day,
-                height = if (steps) 76.dp else 120.dp,
-                description = stringResource(R.string.today_this_week),
-                goal = goal,
-                goalColor = if (steps) null else c.textSecondary.copy(alpha = 0.7f),
-            ) { bar ->
-                val v = bar.value
-                when {
-                    v != null -> stringResource(R.string.today_sub, dayName(bar.date), if (steps) stepsText(v) else stringResource(R.string.today_kcal, formatInt(v)))
-                    // Days still to come have nothing to say; past ones without a sync say so.
-                    !bar.date.isAfter(today) -> stringResource(R.string.today_sub, dayName(bar.date), stringResource(R.string.today_nothing_recorded))
-                    else -> null
+            Box(if (loaded == null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier) {
+                WeekBars(
+                    bars, x.day,
+                    height = if (steps) 76.dp else 120.dp,
+                    description = stringResource(R.string.today_this_week),
+                    goal = goal,
+                    goalColor = if (steps) null else c.textSecondary.copy(alpha = 0.7f),
+                ) { bar ->
+                    val v = bar.value
+                    when {
+                        v != null -> stringResource(R.string.today_sub, dayName(bar.date), if (steps) stepsText(v) else stringResource(R.string.today_kcal, formatInt(v)))
+                        // Days still to come have nothing to say; past ones without a sync say so.
+                        !bar.date.isAfter(today) -> stringResource(R.string.today_sub, dayName(bar.date), stringResource(R.string.today_nothing_recorded))
+                        else -> null
+                    }
                 }
             }
         }
@@ -843,7 +848,7 @@ private fun Spo2HoursCard(d: DayData, nowHour: Int?, sleepSpan: Pair<Int, Int>?)
 
 // ------------------------------------------------------------------ Calories
 
-private fun LazyListScope.caloriesDetail(x: DetailContext, onEditGoals: () -> Unit) {
+private fun LazyListScope.caloriesDetail(x: DetailContext, week: List<WeekDay>?, onEditGoals: () -> Unit) {
     val d = x.d
     val inputs = x.extras?.inputs?.let { if (x.isToday) it.withLive(x.live) else it }
     val active = inputs?.activeKcal ?: d.activity.withLive(x.live.takeIf { x.isToday }).activeKcal
@@ -855,8 +860,8 @@ private fun LazyListScope.caloriesDetail(x: DetailContext, onEditGoals: () -> Un
         if (ex != null) {
             item(key = "hours") { CaloriesHoursCard(ex, x) }
             item(key = "sources") { SourcesCard(ex, active) }
+            weekCard(x, week, GoalKind.CALORIES) { it.activeKcal }
         }
-        weekCard(x, GoalKind.CALORIES) { it.activeKcal }
     }
     item(key = "goal") {
         SettingsLink(

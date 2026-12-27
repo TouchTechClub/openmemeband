@@ -26,9 +26,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import java.time.temporal.TemporalAdjusters
-import java.time.temporal.WeekFields
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -54,8 +51,6 @@ data class DayExtras(
     val night: SleepNight?,
     /** [night]'s score: the band's, or the app's estimate. */
     val nightScore: club.touchtech.openmemeband.health.NightScore? = null,
-    /** The calendar week holding [date], first day per the phone's locale. */
-    val week: List<WeekDay>,
     /** That morning's readiness, or how far the HRV baseline has got. */
     val readiness: ReadinessDay? = null,
 )
@@ -113,6 +108,14 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
 
     /** One day's extras for a pager page, reloaded when the store changes. */
     fun extras(date: LocalDate): Flow<DayExtras> = extrasByDay.flow(date)
+
+    private val weeks = DayCache(store.changes, ::loadWeek, holdsToday = { ChronoUnit.DAYS.between(it, LocalDate.now()) in 0..6 })
+
+    /** What's already known about the week starting on [start], to show before [week] has loaded it afresh. */
+    fun cachedWeek(start: LocalDate): List<WeekDay>? = weeks.cached(start)
+
+    /** The seven days from [start] for a detail screen's week chart, reloaded when the store changes. */
+    fun week(start: LocalDate): Flow<List<WeekDay>> = weeks.flow(start)
 
     /** Reads the days next to [date] ahead of time, so stepping to one shows it without a wait. */
     fun warmAround(date: LocalDate) {
@@ -237,6 +240,23 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
     private fun nightsEnding(date: LocalDate, sleeps: List<HealthStore.Sleep>) =
         sleeps.filter { !it.nap && Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
 
+    private fun loadWeek(weekStart: LocalDate): List<WeekDay> {
+        val today = LocalDate.now()
+        return (0L..6L).map { i ->
+            val d = weekStart.plusDays(i)
+            if (d.isAfter(today)) {
+                WeekDay(d, null, null)
+            } else {
+                val ds = start(d)
+                val a = store.aggregate(ds, ds + 86_400)
+                val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
+                val totals = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, summary?.toSummaryCounters())
+                // Null, not 0, for a day with nothing synced, so the chart can say "nothing recorded".
+                WeekDay(d, totals.steps, totals.activeKcal)
+            }
+        }
+    }
+
     private fun loadExtras(date: LocalDate): DayExtras {
         val s = start(date)
         val e = start(date.plusDays(1))
@@ -252,22 +272,6 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         }
         val endingToday = sleeps.filter { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
         val night = (endingToday.filter { !it.nap }.ifEmpty { endingToday }).maxByOrNull { it.end - it.start }
-        val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
-        val weekStart = date.with(TemporalAdjusters.previousOrSame(firstDay))
-        val today = LocalDate.now()
-        val week = (0L..6L).map { i ->
-            val d = weekStart.plusDays(i)
-            if (d.isAfter(today)) {
-                WeekDay(d, null, null)
-            } else {
-                val ds = start(d)
-                val a = store.aggregate(ds, ds + 86_400)
-                val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
-                val totals = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, summary?.toSummaryCounters())
-                // Null, not 0, for a day with nothing synced, so the chart can say "nothing recorded".
-                WeekDay(d, totals.steps, totals.activeKcal)
-            }
-        }
         val nightData = night?.let { SleepNight(it, store.stages(it.start)) }
         return DayExtras(
             date = date,
@@ -276,7 +280,6 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
             workouts = allWorkouts.filter { it.start in s until e }.sortedBy { it.start },
             night = nightData,
             nightScore = nightData?.let { club.touchtech.openmemeband.health.SleepScores.of(store, it.session, it.stages) },
-            week = week,
             readiness = ReadinessCalc.days(store, listOf(date), zone).firstOrNull(),
         )
     }
