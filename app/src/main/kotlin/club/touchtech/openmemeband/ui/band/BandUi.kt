@@ -287,16 +287,22 @@ internal fun DayCircles(mask: Int, locale: Locale, onToggle: (Int) -> Unit) {
     }
 }
 
-/** An editor sheet's bottom row: Delete on the left (when editing), Cancel and "Save to band". */
+/** An editor sheet's bottom row: Delete on the left (when editing), Cancel and [saveLabel]. */
 @Composable
-internal fun SheetActions(onDelete: (() -> Unit)?, onCancel: () -> Unit, onSave: () -> Unit, saveEnabled: Boolean) {
+internal fun SheetActions(
+    onDelete: (() -> Unit)?,
+    onCancel: () -> Unit,
+    onSave: () -> Unit,
+    saveEnabled: Boolean,
+    saveLabel: String = stringResource(R.string.band_save_to_band),
+) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onDelete != null) {
             PillButton(stringResource(R.string.alarms_delete), onDelete, large = true, style = PillStyle.TEXT, content = Omb.colors.onRoseContainer)
         }
         Spacer(Modifier.weight(1f))
         PillButton(stringResource(R.string.cancel), onCancel, large = true, style = PillStyle.TEXT)
-        PillButton(stringResource(R.string.band_save_to_band), onSave, large = true, enabled = saveEnabled)
+        PillButton(saveLabel, onSave, large = true, enabled = saveEnabled)
     }
 }
 
