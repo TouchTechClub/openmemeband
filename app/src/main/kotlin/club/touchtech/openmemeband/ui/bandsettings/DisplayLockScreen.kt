@@ -6,20 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,21 +23,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.protocol.features.AodSettings
-import club.touchtech.openmemeband.protocol.features.DayTime
 import club.touchtech.openmemeband.protocol.features.OffWristLock
 import club.touchtech.openmemeband.protocol.features.RaiseToWakeSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.WearMode
-import club.touchtech.openmemeband.ui.alerts.TimeField
-import club.touchtech.openmemeband.ui.alerts.TimePickerDialog
-import club.touchtech.openmemeband.ui.alerts.clockText
 import club.touchtech.openmemeband.ui.components.BandCard
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
@@ -73,7 +62,6 @@ fun DisplayLockScreen() {
     val connected = link is LinkState.Connected
     val navigator = nav
     val locale = LocalConfiguration.current.locales[0]
-    var picking by remember { mutableStateOf<Boolean?>(null) }
 
     // Wear mode is read for the first time only from here (spec-band-settings-extra.md §6).
     AskOnOpen(viewModel, SettingKind.WEAR_MODE)
@@ -106,10 +94,18 @@ fun DisplayLockScreen() {
         if (SettingKind.RAISE_TO_WAKE !in unsupported) item {
             val raw = values[SettingKind.RAISE_TO_WAKE]
             if (connected && raw != null) {
-                RaiseCard(
-                    wake = RaiseToWakeSettings.read(raw),
-                    onSave = { viewModel.writeSetting(SettingKind.RAISE_TO_WAKE, it.applyTo(raw)) },
-                    onPick = { picking = it },
+                val wake = RaiseToWakeSettings.read(raw)
+                fun save(v: RaiseToWakeSettings) = viewModel.writeSetting(SettingKind.RAISE_TO_WAKE, v.applyTo(raw))
+                TimedModeCard(
+                    title = stringResource(R.string.set_raise_title),
+                    subtitle = stringResource(R.string.bandsettings_raise_sub),
+                    modes = listOf(0 to R.string.set_raise_always, 1 to R.string.set_raise_scheduled, 2 to R.string.set_raise_off),
+                    mode = wake.mode,
+                    scheduled = 1,
+                    start = wake.start,
+                    end = wake.end,
+                    onMode = { save(wake.copy(mode = it)) },
+                    onTime = { first, time -> save(if (first) wake.copy(start = time) else wake.copy(end = time)) },
                 )
             } else {
                 BandCard(stringResource(R.string.set_raise_title)) { StateRow(SettingKind.RAISE_TO_WAKE) }
@@ -119,7 +115,28 @@ fun DisplayLockScreen() {
         if (SettingKind.ALWAYS_ON_DISPLAY !in unsupported) item {
             val raw = values[SettingKind.ALWAYS_ON_DISPLAY]
             if (connected && raw != null) {
-                AodCard(AodSettings.read(raw)) { viewModel.writeSetting(SettingKind.ALWAYS_ON_DISPLAY, it.applyTo(raw)) }
+                val aod = AodSettings.read(raw)
+                fun save(v: AodSettings) = viewModel.writeSetting(SettingKind.ALWAYS_ON_DISPLAY, v.applyTo(raw))
+                TimedModeCard(
+                    title = stringResource(R.string.bandsettings_aod_title),
+                    subtitle = stringResource(R.string.bandsettings_aod_sub),
+                    modes = listOf(
+                        AodSettings.OFF to R.string.bandsettings_aod_off,
+                        AodSettings.SMART to R.string.bandsettings_aod_smart,
+                        AodSettings.SCHEDULED to R.string.bandsettings_aod_scheduled,
+                    ),
+                    mode = aod.mode,
+                    scheduled = AodSettings.SCHEDULED,
+                    start = aod.start,
+                    end = aod.end,
+                    onMode = { save(aod.copy(mode = it)) },
+                    onTime = { first, time -> save(if (first) aod.withStart(time) else aod.withEnd(time)) },
+                    note = when (aod.mode) {
+                        AodSettings.SCHEDULED, AodSettings.OFF -> null
+                        AodSettings.SMART -> stringResource(R.string.bandsettings_aod_smart_note)
+                        else -> stringResource(R.string.bandsettings_aod_unknown, aod.mode)
+                    },
+                )
             } else {
                 BandCard(stringResource(R.string.bandsettings_aod_title)) { StateRow(SettingKind.ALWAYS_ON_DISPLAY) }
             }
@@ -187,66 +204,6 @@ fun DisplayLockScreen() {
                 LockCard(OffWristLock.read(raw)) { on -> viewModel.writeSetting(SettingKind.OFF_WRIST_LOCK, OffWristLock.read(raw).withEnabled(on)) }
             } else {
                 BandCard(stringResource(R.string.set_lock)) { StateRow(SettingKind.OFF_WRIST_LOCK) }
-            }
-        }
-    }
-
-    val start = picking
-    val raw = values[SettingKind.RAISE_TO_WAKE]
-    if (start != null && raw != null) {
-        val wake = RaiseToWakeSettings.read(raw)
-        val t = if (start) wake.start else wake.end
-        TimePickerDialog(
-            minute = t.hour * 60 + t.minute,
-            onPick = { m ->
-                picking = null
-                val picked = DayTime(m / 60, m % 60)
-                if (picked != t) {
-                    val next = if (start) wake.copy(start = picked) else wake.copy(end = picked)
-                    viewModel.writeSetting(SettingKind.RAISE_TO_WAKE, next.applyTo(raw))
-                }
-            },
-            onDismiss = { picking = null },
-        )
-    }
-}
-
-@Composable
-private fun RaiseCard(wake: RaiseToWakeSettings, onSave: (RaiseToWakeSettings) -> Unit, onPick: (Boolean) -> Unit) {
-    val c = Omb.colors
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(c.primaryContainer).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Column {
-            Text(stringResource(R.string.set_raise_title), style = Omb.text.cardTitle.copy(fontSize = 18.sp), color = c.onPrimaryContainer)
-            Text(stringResource(R.string.bandsettings_raise_sub), style = Omb.text.rowSub, color = c.onPrimaryContainer)
-        }
-        val options = listOf(0 to R.string.set_raise_always, 1 to R.string.set_raise_scheduled, 2 to R.string.set_raise_off)
-        Row(Modifier.fillMaxWidth().height(44.dp).clip(CircleShape).background(c.surface).padding(4.dp)) {
-            options.forEach { (mode, label) ->
-                val on = mode == wake.mode
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(if (on) c.primary else c.surface)
-                        .clickable(role = Role.RadioButton) { if (!on) onSave(wake.copy(mode = mode)) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        stringResource(label),
-                        style = if (on) Omb.text.chip else Omb.text.chip.copy(fontWeight = Omb.text.meta.fontWeight),
-                        color = if (on) c.onPrimary else c.onPrimaryContainer,
-                    )
-                }
-            }
-        }
-        if (wake.mode == 1) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TimeField(stringResource(R.string.set_from), clockText(wake.start.hour * 60 + wake.start.minute), Modifier.weight(1f)) { onPick(true) }
-                TimeField(stringResource(R.string.set_until), clockText(wake.end.hour * 60 + wake.end.minute), Modifier.weight(1f)) { onPick(false) }
             }
         }
     }
