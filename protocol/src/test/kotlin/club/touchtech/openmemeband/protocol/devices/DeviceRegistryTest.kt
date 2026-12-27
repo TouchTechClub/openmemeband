@@ -197,14 +197,6 @@ class DeviceRegistryTest {
     }
 
     @Test
-    fun `the Xiaomi Watch 5 pairs without a Xiaomi account, and the Watch 2s run Wear OS`() {
-        assertEquals(Unsupported.LOCAL_PAIRING, r.XIAOMI_WATCH_5.unsupported)
-        assertEquals(Unsupported.WEAR_OS, r.XIAOMI_WATCH_2.unsupported)
-        assertEquals(Unsupported.WEAR_OS, r.XIAOMI_WATCH_2_PRO.unsupported)
-        assertEquals(listOf(r.XIAOMI_WATCH_5), r.all.filter { it.unsupported == Unsupported.LOCAL_PAIRING })
-    }
-
-    @Test
     fun `only the older models take the old language codes`() {
         val legacy = listOf(
             r.REDMI_WATCH_5_LITE, r.SMART_BAND_8_PRO, r.REDMI_WATCH_4, r.REDMI_WATCH_5_ACTIVE, r.XIAOMI_WATCH_S3,

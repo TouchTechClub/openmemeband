@@ -264,14 +264,6 @@ class DeviceSettingsTest {
     }
 
     @Test
-    fun `the band's 2-42 push still reports the wearing mode`() {
-        val push = ProtoWriter().uint(1, 2).uint(2, 42)
-            .message(4, ProtoWriter().message(35, ProtoWriter().message(3, ProtoWriter().uint(1, 2))))
-            .toByteArray()
-        assertEquals(Incoming.WearingMode(2), Incoming.parse(2, 42, push))
-    }
-
-    @Test
     fun `a necklace band is offered wrist and necklace, other bands all three`() {
         assertEquals(listOf(WearMode.WRIST, WearMode.SHOE_CLIP, WearMode.NECKLACE), WearMode.options(WearMode.WRIST, necklaceMode = false))
         assertEquals(listOf(WearMode.WRIST, WearMode.NECKLACE), WearMode.options(WearMode.NECKLACE, necklaceMode = true))

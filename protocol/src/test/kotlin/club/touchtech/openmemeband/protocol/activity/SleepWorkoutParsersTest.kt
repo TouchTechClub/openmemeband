@@ -5,7 +5,6 @@ import club.touchtech.openmemeband.protocol.wire.ProtoWriter
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -291,6 +290,5 @@ class SleepWorkoutParsersTest {
         val done = (Incoming.parse(8, 26, fin) as Incoming.Workout).message as WorkoutMessage.Status
         assertTrue(done.finished)
         assertEquals(2, done.fileIds.size)
-        assertFailsWith<IllegalStateException> { check(false) }
     }
 }

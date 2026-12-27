@@ -117,7 +117,8 @@ class FacePreviewTest {
     /** Third-party sample faces, read in place and only when present (never copied into the repo). */
     @Test
     fun `sample faces decode to the expected pictures`() {
-        val dir = File(System.getenv("OMB_SAMPLE_FACES") ?: return)
+        val dir = System.getenv("OMB_SAMPLE_FACES")
+        assumeTrue(dir != null, "OMB_SAMPLE_FACES is not set")
         val present = samples.filter { File(dir, it.path).isFile }
         assumeTrue(present.isNotEmpty(), "sample faces not on this machine")
         for (s in present) {
