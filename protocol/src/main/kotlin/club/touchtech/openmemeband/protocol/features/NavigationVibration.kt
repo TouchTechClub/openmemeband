@@ -561,61 +561,18 @@ public class NavigationVibrationTracker(
         // the same street/direction never triggers repeated buzzes.
         val stepKey = if (normInstr.isNotEmpty()) "$normInstr|${cue.code}" else "${iconKey.orEmpty()}|${cue.code}"
 
-        if (!started) {
-            return StepVibrationDecision(
-                cue = null,
-                deferred = false,
-                stepKey = stepKey,
-                classifiedCue = cue,
-                close = close,
-                progress = progress,
-                nowMs = nowMs,
-                marksCloseBuzzed = close,
-                marksArrivalBuzzed = false,
-            )
+        fun decide(play: NavCue?, deferred: Boolean = false, marksClose: Boolean = false, marksArrival: Boolean = false) =
+            StepVibrationDecision(play, deferred, stepKey, cue, close, progress, nowMs, marksClose, marksArrival)
+
+        if (!started) return decide(null, marksClose = close)
+        // The same step buzzes once more, upon entering close range.
+        if (stepKey == lastStepKey && (!close || closeBuzzed)) return decide(null, marksClose = closeBuzzed, marksArrival = arrivalBuzzed)
+        if (cue == NavCue.ARRIVAL && (close || distance.isBlank())) {
+            return decide(NavCue.ARRIVAL.takeUnless { arrivalBuzzed }, marksClose = close, marksArrival = true)
         }
-
-        val elapsed = if (lastVibratedAtMs == Long.MIN_VALUE) Long.MAX_VALUE else nowMs - lastVibratedAtMs
-
-        if (stepKey != lastStepKey) {
-            if (cue == NavCue.ARRIVAL) {
-                return if (close || distance.isBlank()) {
-                    if (arrivalBuzzed) {
-                        StepVibrationDecision(null, false, stepKey, cue, close, progress, nowMs, marksCloseBuzzed = close, marksArrivalBuzzed = true)
-                    } else {
-                        StepVibrationDecision(NavCue.ARRIVAL, false, stepKey, cue, close, progress, nowMs, marksCloseBuzzed = close, marksArrivalBuzzed = true)
-                    }
-                } else {
-                    if (elapsed < minGapMs) {
-                        StepVibrationDecision(null, deferred = true, stepKey, cue, close, progress, nowMs, marksCloseBuzzed = false, marksArrivalBuzzed = false)
-                    } else {
-                        StepVibrationDecision(NavCue.STRAIGHT, false, stepKey, cue, close, progress, nowMs, marksCloseBuzzed = false, marksArrivalBuzzed = false)
-                    }
-                }
-            }
-            if (elapsed < minGapMs) {
-                return StepVibrationDecision(null, deferred = true, stepKey, cue, close, progress, nowMs, marksCloseBuzzed = false, marksArrivalBuzzed = false)
-            }
-            return StepVibrationDecision(cue, false, stepKey, cue, close, progress, nowMs, marksCloseBuzzed = close, marksArrivalBuzzed = false)
-        }
-
-        // Same step: buzz once upon entering close range.
-        if (close && !closeBuzzed) {
-            val activeCue = lastCue ?: cue
-            if (activeCue == NavCue.ARRIVAL) {
-                return if (arrivalBuzzed) {
-                    StepVibrationDecision(null, false, stepKey, activeCue, close, progress, nowMs, marksCloseBuzzed = true, marksArrivalBuzzed = true)
-                } else {
-                    StepVibrationDecision(NavCue.ARRIVAL, false, stepKey, activeCue, close, progress, nowMs, marksCloseBuzzed = true, marksArrivalBuzzed = true)
-                }
-            }
-            if (elapsed < minGapMs) {
-                return StepVibrationDecision(null, deferred = true, stepKey, activeCue, close, progress, nowMs, marksCloseBuzzed = false, marksArrivalBuzzed = false)
-            }
-            return StepVibrationDecision(activeCue, false, stepKey, activeCue, close, progress, nowMs, marksCloseBuzzed = true, marksArrivalBuzzed = false)
-        }
-
-        return StepVibrationDecision(null, false, stepKey, lastCue ?: cue, close, progress, nowMs, marksCloseBuzzed = closeBuzzed, marksArrivalBuzzed = arrivalBuzzed)
+        if (lastVibratedAtMs != Long.MIN_VALUE && nowMs - lastVibratedAtMs < minGapMs) return decide(null, deferred = true)
+        // An arrival step that's still far away is one more turn to follow.
+        return decide(if (cue == NavCue.ARRIVAL) NavCue.STRAIGHT else cue, marksClose = close)
     }
 
     /**
@@ -624,16 +581,12 @@ public class NavigationVibrationTracker(
      * Pass [vibrated] = true when [StepVibrationDecision.cue] was actually played on the band.
      */
     public fun commitStep(decision: StepVibrationDecision, vibrated: Boolean = decision.cue != null) {
-        if (decision.deferred) {
-            lastClose = decision.close
-            lastProgress = decision.progress
-            return
-        }
+        lastClose = decision.close
+        lastProgress = decision.progress
+        if (decision.deferred) return
         started = true
         lastStepKey = decision.stepKey
         lastCue = decision.classifiedCue
-        lastClose = decision.close
-        lastProgress = decision.progress
         closeBuzzed = decision.marksCloseBuzzed
         if (decision.marksArrivalBuzzed && (vibrated || arrivalBuzzed)) {
             arrivalBuzzed = true
@@ -685,12 +638,8 @@ public class NavigationVibrationTracker(
         lastVibratedAtMs = Long.MIN_VALUE
     }
 
-    private fun looksLikeArrival(): Boolean = when {
-        lastCue == NavCue.ARRIVAL -> true
-        lastProgress >= ARRIVAL_PROGRESS_THRESHOLD -> true
-        lastProgress < 0 && lastClose -> true
-        else -> false
-    }
+    private fun looksLikeArrival(): Boolean =
+        lastCue == NavCue.ARRIVAL || lastProgress >= ARRIVAL_PROGRESS_THRESHOLD || (lastProgress < 0 && lastClose)
 
     public companion object {
         /** Minimum spacing between back-to-back turn buzzes so patterns don't collide on the motor. */
