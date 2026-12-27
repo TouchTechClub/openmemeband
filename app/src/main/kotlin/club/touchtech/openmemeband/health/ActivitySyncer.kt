@@ -92,10 +92,13 @@ class ActivitySyncer(
     /** Re-parses every stored raw file, e.g. after a parser fix. */
     fun reparseAll() = scope.launch {
         store.clearDerived()
-        val files = store.rawFiles()
-        files.forEach(ingest::ingest)
+        var files = 0
+        store.rawFiles().forEach {
+            ingest.ingest(it)
+            files++
+        }
         store.notifyChanged()
-        LogBook.i("Activity: re-parsed ${files.size} files")
+        LogBook.i("Activity: re-parsed $files files")
     }
 
     /**

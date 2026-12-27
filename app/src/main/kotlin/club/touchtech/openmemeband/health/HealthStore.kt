@@ -156,10 +156,18 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         )
     }
 
-    /** Raw files, oldest first. */
-    fun rawFiles(): List<ActivityFile> =
-        readableDatabase.rawQuery("SELECT bytes FROM raw_files ORDER BY ts, detail DESC", null)
-            .use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+    /**
+     * Raw files, oldest first, each loaded only when it is reached. Which files is settled by the
+     * call: one replaced since then comes with its new bytes, one removed since then is left out.
+     */
+    fun rawFiles(): Sequence<ActivityFile> {
+        val keys = readableDatabase.rawQuery("SELECT key FROM raw_files ORDER BY ts, detail DESC", null).use { c -> c.map { it.getString(0) } }
+        return keys.asSequence().mapNotNull { key ->
+            readableDatabase.rawQuery("SELECT bytes FROM raw_files WHERE key = ?", arrayOf(key)).use { c ->
+                if (c.moveToFirst()) ActivityFile.parse(c.getBlob(0)) else null
+            }
+        }
+    }
 
     /**
      * Raw night, nap and all-day sleep files not parsed yet, oldest first, picked in the query so
@@ -341,12 +349,37 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
-    /** Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty. */
+    /**
+     * Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty.
+     *
+     * A cursor starts its query over each time its 2 MB window runs out, so the rows are read in pages that fit one
+     * window, each picking up after the last key. [orderBy] is completed with the primary key, so no two rows tie.
+     */
     fun dump(table: String, orderBy: String, header: (columns: Array<String>) -> Unit, row: (Cursor) -> Unit) {
         require(table in EXPORT_TABLES)
-        readableDatabase.rawQuery("SELECT * FROM $table ORDER BY $orderBy", null).use { c ->
-            header(c.columnNames)
-            while (c.moveToNext()) row(c)
+        val pageRows = 2000
+        val primary = readableDatabase.rawQuery("PRAGMA table_info($table)", null).use { c -> c.map { it.getInt(5) to it.getString(1) } }
+            .filter { (position, _) -> position > 0 }.sortedBy { it.first }.map { it.second }
+        val key = (orderBy.split(", ") + primary).distinct()
+        val order = key.joinToString()
+        var after = ""
+        var args = emptyArray<String>()
+        var skip = 0
+        var read = 0
+        while (true) {
+            readableDatabase.rawQuery("SELECT * FROM $table $after ORDER BY $order LIMIT $pageRows OFFSET $skip", args).use { c ->
+                if (read == 0) header(c.columnNames)
+                while (c.moveToNext()) row(c)
+                if (c.count < pageRows) return
+                read += c.count
+                c.moveToLast()
+                val last = key.mapNotNull { c.getString(c.getColumnIndexOrThrow(it)) }
+                // Nothing compares as after a NULL, which composite keys allow: go on by position then.
+                val comparable = last.size == key.size
+                after = if (comparable) "WHERE ($order) > (${key.joinToString { "?" }})" else ""
+                args = if (comparable) last.toTypedArray() else emptyArray()
+                skip = if (comparable) 0 else read
+            }
         }
     }
 
