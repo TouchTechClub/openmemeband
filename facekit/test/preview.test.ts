@@ -69,7 +69,7 @@ describe('preview page', () => {
     const data = JSON.parse(line!) as { name: string; targets: { styles: { name: string }[] }[] }
     expect(data.name).toBe(name)
     expect(data.targets[0]!.styles[0]!.name).toBe('%NAME%')
-    expect(html).toContain('<title>a"%NAME%&lt;/script&gt;&lt;!--/*DATA*/null · preview</title>')
+    expect(html).toContain('<title>a&quot;%NAME%&lt;/script&gt;&lt;!--/*DATA*/null · preview</title>')
     expect(html.match(/<\/script>/g)).toHaveLength(1)
   })
 })

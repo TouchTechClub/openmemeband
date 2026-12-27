@@ -6,6 +6,7 @@ import { DEFAULT_SIMULATION, EXTRA_DEFAULTS, WEATHER } from '../format/sources.t
 import { toPng } from '../compile/colours.ts'
 import type { DrawElement } from './draw.ts'
 import type { DecodedFace } from './decode.ts'
+import { escapeHtml } from './sheets.ts'
 import { cornerRadius, DEFAULT_TARGET_ID, targetById, type ScreenGeometry } from '../targets.ts'
 
 /** One built target to show: its face file, decoded, and the screen it is for. */
@@ -89,10 +90,6 @@ export async function previewHtml(input: DecodedFace | PreviewTarget[]): Promise
   // `<` only occurs inside JSON strings, where \u003c keeps "</script>" or "<!--" in a name from ending the script.
   const [head, tail] = TEMPLATE.split('/*DATA*/null') as [string, string]
   return head.replaceAll('%NAME%', () => escapeHtml(face.name)) + data.replaceAll('<', '\\u003c') + tail
-}
-
-function escapeHtml(s: string): string {
-  return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
 const TEMPLATE = `<!doctype html>
