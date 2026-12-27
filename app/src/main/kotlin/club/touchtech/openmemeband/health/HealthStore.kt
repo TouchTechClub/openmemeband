@@ -585,6 +585,40 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
+    /**
+     * The per-minute data in [from, to) added up, with sums and counts apart so other readings can
+     * still join an average. Totals, minimums and maximums are null where nothing was recorded.
+     */
+    data class MinuteSums(
+        val steps: Int?,
+        val activeKcal: Int?,
+        val activeKcalFloor: Int?,
+        val distance: Int?,
+        val hrSum: Long,
+        val hrCount: Int,
+        val hrMin: Int?,
+        val hrMax: Int?,
+        val stressSum: Long,
+        val stressCount: Int,
+        val spo2Sum: Long,
+        val spo2Count: Int,
+        val spo2Min: Int?,
+    )
+
+    // In SQL, SUM, MIN and MAX of only NULLs are NULL, and so is MAX(NULL - 1, 0).
+    fun minuteSums(from: Long, to: Long): MinuteSums = readableDatabase.rawQuery(
+        "SELECT SUM(steps), SUM(active_kcal), SUM(MAX(active_kcal - 1, 0)), SUM(distance), " +
+            "SUM(hr), COUNT(hr), MIN(hr), MAX(hr), SUM(stress), COUNT(stress), SUM(spo2), COUNT(spo2), MIN(spo2) " +
+            "FROM minutes WHERE ts >= ? AND ts < ?",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c ->
+        c.moveToFirst()
+        MinuteSums(
+            c.int(0), c.int(1), c.int(2), c.int(3),
+            c.getLong(4), c.getInt(5), c.int(6), c.int(7), c.getLong(8), c.getInt(9), c.getLong(10), c.getInt(11), c.int(12),
+        )
+    }
+
     data class Summary(
         val time: Long,
         val tz: Int,
