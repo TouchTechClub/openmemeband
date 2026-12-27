@@ -220,7 +220,7 @@ private class ScreenSlide(start: PushedEntry?) {
 private val tabs = listOf(
     Triple(Tab.TODAY, R.string.tab_today, R.drawable.ic_nav_today),
     Triple(Tab.TRENDS, R.string.tab_trends, R.drawable.ic_nav_trends),
-    Triple(Tab.WORKOUTS, R.string.tab_workouts, R.drawable.ic_nav_workouts),
+    Triple(Tab.WORKOUTS, R.string.tab_workouts, R.drawable.ic_directions_run),
     Triple(Tab.BAND, R.string.tab_band, R.drawable.ic_nav_band),
 )
 

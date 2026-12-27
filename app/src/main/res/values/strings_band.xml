@@ -241,7 +241,6 @@
     <string name="fa_view_list">Show as list</string>
     <string name="fa_app_settings">Settings</string>
     <string name="fa_app_codes">Your codes</string>
-    <string name="fa_app_update_to">Update to %1$s</string>
     <string name="fa_update_available">%1$s, update available</string>
     <string name="fa_ai_title">Design your own face</string>
     <string name="fa_ai_sub">Describe it and an AI assistant builds it</string>
@@ -266,7 +265,6 @@
     <string name="band_suggested">Suggested</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Google Maps turn-by-turn directions on your band</string>
-    <string name="band_nav_app_settings">Directions from Google Maps · Settings</string>
     <string name="band_nav_app_update">Update available: %1$s</string>
     <string name="band_install">Install</string>
     <string name="band_update">Update</string>
