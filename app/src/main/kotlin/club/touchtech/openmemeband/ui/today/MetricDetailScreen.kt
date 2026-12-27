@@ -544,11 +544,12 @@ private fun heartSettingsLine(s: HeartRateSettings?): String {
 
 // ------------------------------------------------------------------ Stress
 
-internal enum class StressBand(val label: Int) {
-    RELAXED(R.string.today_stress_relaxed_cap),
-    NORMAL(R.string.today_stress_normal_cap),
-    MEDIUM(R.string.today_stress_medium_cap),
-    HIGH(R.string.today_stress_high_cap),
+/** Stress bands: 0–39 relaxed, 40–59 normal, 60–79 medium, 80+ high. [inSentence] is the name in lower case. */
+internal enum class StressBand(val label: Int, val inSentence: Int) {
+    RELAXED(R.string.today_stress_relaxed_cap, R.string.today_stress_relaxed),
+    NORMAL(R.string.today_stress_normal_cap, R.string.today_stress_normal),
+    MEDIUM(R.string.today_stress_medium_cap, R.string.today_stress_medium),
+    HIGH(R.string.today_stress_high_cap, R.string.today_stress_high),
     ;
 
     companion object {
@@ -699,6 +700,40 @@ private fun ZonesCard(values: List<Int>) {
 
 // ------------------------------------------------------------------ Blood oxygen
 
+/** The big average of a day or a period, with its lowest reading and [note] saying when that was. */
+@Composable
+internal fun Spo2Hero(label: String, avg: Int?, lowest: Int?, note: String?) {
+    val c = Omb.colors
+    Row(
+        Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.primaryContainer).padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(painterResource(R.drawable.ic_water_drop), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
+                Text(label, style = Omb.text.chip.copy(fontWeight = FontWeight.Bold), color = c.onPrimaryContainer)
+            }
+            Text(
+                avg?.let { stringResource(R.string.today_percent, it) } ?: "—",
+                style = OmbType.figureXL.copy(fontSize = 64.sp, letterSpacing = (-2).sp),
+                color = c.onPrimaryContainer,
+                maxLines = 1,
+            )
+        }
+        if (lowest != null && note != null) {
+            Column(
+                Modifier.clip(RoundedCornerShape(20.dp)).background(c.surface).padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.End,
+            ) {
+                Text(stringResource(R.string.h_lowest), style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
+                Text(stringResource(R.string.today_percent, lowest), style = OmbType.figureM.copy(fontSize = 22.sp), color = c.onRoseContainer)
+                Text(note, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
+            }
+        }
+    }
+}
+
 private fun LazyListScope.spo2Detail(x: DetailContext) {
     val d = x.d
     val spot = d.manual.lastOrNull { it.kind == ManualKind.SPO2 }
@@ -714,39 +749,16 @@ private fun LazyListScope.spo2Detail(x: DetailContext) {
     } else {
         if (d.spo2.isNotEmpty()) {
             item(key = "hero") {
-                val c = Omb.colors
-                val clock = rememberClock()
                 val avg = d.avgSpo2 ?: d.spo2.map { it.second }.average().roundToInt()
-                val lowest = d.spo2.minByOrNull { it.second }
-                Row(
-                    Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.primaryContainer).padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Icon(painterResource(R.drawable.ic_water_drop), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
-                            Text(
-                                stringResource(if (x.isToday) R.string.today_average_today else R.string.h_average),
-                                style = Omb.text.chip.copy(fontWeight = FontWeight.Bold),
-                                color = c.onPrimaryContainer,
-                            )
-                        }
-                        Text(stringResource(R.string.today_percent, avg), style = OmbType.figureXL.copy(fontSize = 64.sp, letterSpacing = (-2).sp), color = c.onPrimaryContainer, maxLines = 1)
-                    }
-                    if (lowest != null) {
-                        val time = clock.ofDay(d.date, lowest.first)
-                        val asleep = sleepSpan != null && lowest.first in sleepSpan.first..sleepSpan.second
-                        Column(
-                            Modifier.clip(RoundedCornerShape(20.dp)).background(c.surface).padding(horizontal = 14.dp, vertical = 10.dp),
-                            horizontalAlignment = Alignment.End,
-                        ) {
-                            Text(stringResource(R.string.h_lowest), style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
-                            Text(stringResource(R.string.today_percent, lowest.second), style = OmbType.figureM.copy(fontSize = 22.sp), color = c.onRoseContainer)
-                            Text(if (asleep) stringResource(R.string.today_time_asleep, time) else time, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
-                        }
-                    }
-                }
+                val lowest = d.spo2.minBy { it.second }
+                val time = rememberClock().ofDay(d.date, lowest.first)
+                val asleep = sleepSpan != null && lowest.first in sleepSpan.first..sleepSpan.second
+                Spo2Hero(
+                    stringResource(if (x.isToday) R.string.today_average_today else R.string.h_average),
+                    avg,
+                    lowest.second,
+                    if (asleep) stringResource(R.string.today_time_asleep, time) else time,
+                )
             }
             item(key = "hours") { Spo2HoursCard(d, x.nowHour, sleepSpan) }
         }
