@@ -537,10 +537,6 @@ export default {
     })
   },
 
-  send(obj) {
-    if (link) link.send(obj)
-  },
-
   onMessage(msg) {
     if (msg.t === 'nav') this.showStep(msg)
     else if (msg.t === 'end') this.showEnd(msg)
@@ -580,7 +576,7 @@ export default {
     if (phoneControlsVib && m.v) playVibration(m.v)
 
     if (m.k && m.k !== lastKey) {
-      if (!m.g) { this.send({ t: 'need' }); return }
+      if (!m.g) { if (link) link.send({ t: 'need' }); return }
       if (!phoneControlsVib && lastKey !== null && vibrator) { try { vibrator.vibrate({ mode: 'short' }) } catch (err) {} }
       lastKey = m.k
       this.rows = gridRuns(m.g)
