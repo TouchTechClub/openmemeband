@@ -46,8 +46,6 @@ import kotlinx.coroutines.launch
 data class DayExtras(
     val date: LocalDate,
     val inputs: GoalInputs,
-    /** Active kcal per hour of the day; null for an hour with no reading at all. */
-    val hourlyKcal: List<Int?>,
     /** Workouts that started that day, oldest first. */
     val workouts: List<HealthStore.Workout>,
     /** The night that ended that morning (naps only when there was no night). */
@@ -208,32 +206,24 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val sleeps = store.sleeps(from - 86_400, to)
         return (0L..6L).map { i ->
             val d = first.plusDays(i)
-            val a = store.aggregate(start(d), start(d.plusDays(1)))
-            StripDay(d, inputs(d, MinuteTotals(a.steps, a.activeKcal, a.activeKcalFloor, a.distance), workouts, sleeps))
+            StripDay(d, inputs(d, workouts, sleeps))
         }
     }
 
-    /** One day's totals over its per-minute data; null where nothing was recorded. */
-    private class MinuteTotals(val steps: Int?, val activeKcal: Int?, val activeKcalFloor: Int?, val distance: Int?)
-
-    private fun totalsOf(minutes: List<HealthStore.Minute>): MinuteTotals {
-        fun sumOf(pick: (HealthStore.Minute) -> Int?) = minutes.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
-        return MinuteTotals(sumOf { it.steps }, sumOf { it.activeKcal }, DailyTotals.kcalFloor(minutes.map { it.activeKcal }), sumOf { it.distance })
-    }
-
-    private fun inputs(date: LocalDate, minutes: MinuteTotals, workouts: List<HealthStore.Workout>, sleeps: List<HealthStore.Sleep>): GoalInputs {
+    private fun inputs(date: LocalDate, workouts: List<HealthStore.Workout>, sleeps: List<HealthStore.Sleep>): GoalInputs {
         val s = start(date)
         val e = start(date.plusDays(1))
+        val totals = store.aggregate(s, e)
         val summary = store.summary(s - 3 * 3600, s + 3 * 3600)
         val nights = nightsEnding(date, sleeps)
-        val activity = DailyTotals.resolve(minutes.steps, minutes.activeKcal, minutes.activeKcalFloor, summary?.toSummaryCounters())
+        val activity = DailyTotals.resolve(totals.steps, totals.activeKcal, totals.activeKcalFloor, summary?.toSummaryCounters())
         return GoalInputs(
             activeKcal = activity.activeKcal,
             sleepMin = nights.takeIf { it.isNotEmpty() }?.sumOf { asleep(it) },
             workouts = workouts.count { it.start in s until e },
             steps = activity.steps,
             standingHours = summary?.standingHours,
-            distanceM = minutes.distance,
+            distanceM = totals.distance,
             activity = activity,
         )
     }
@@ -245,16 +235,8 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
     private fun loadExtras(date: LocalDate): DayExtras {
         val s = start(date)
         val e = start(date.plusDays(1))
-        val minutes = store.minutes(s, e)
         val allWorkouts = store.workouts(200)
         val sleeps = store.sleeps(s - 86_400, e)
-        val hourly = MutableList<Int?>(24) { null }
-        minutes.forEach { m ->
-            m.activeKcal?.let {
-                val h = ((m.time - s) / 3600).toInt().coerceIn(0, 23)
-                hourly[h] = (hourly[h] ?: 0) + it
-            }
-        }
         val endingToday = sleeps.filter { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
         val night = (endingToday.filter { !it.nap }.ifEmpty { endingToday }).maxByOrNull { it.end - it.start }
         val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
@@ -276,8 +258,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val nightData = night?.let { SleepNight(it, store.stages(it.start)) }
         return DayExtras(
             date = date,
-            inputs = inputs(date, totalsOf(minutes), allWorkouts, sleeps),
-            hourlyKcal = hourly,
+            inputs = inputs(date, allWorkouts, sleeps),
             workouts = allWorkouts.filter { it.start in s until e }.sortedBy { it.start },
             night = nightData,
             nightScore = nightData?.let { club.touchtech.openmemeband.health.SleepScores.of(store, it.session, it.stages) },

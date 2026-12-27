@@ -923,8 +923,8 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
         val hs = x.dayStart + h * 3600
         ex.workouts.firstOrNull { it.start < hs + 3600 && it.end > hs }
     }
-    val max = ex.hourlyKcal.filterNotNull().maxOrNull()?.coerceAtLeast(1) ?: 1
-    val bars = ex.hourlyKcal.mapIndexed { h, v ->
+    val max = x.d.hourlyKcal.filterNotNull().maxOrNull()?.coerceAtLeast(1) ?: 1
+    val bars = x.d.hourlyKcal.mapIndexed { h, v ->
         when {
             now != null && h > now -> Bar(null, c.textSecondary.copy(alpha = 0.2f))
             v == null || v <= 0 -> Bar(null, c.primary)
@@ -932,7 +932,7 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
             else -> Bar(v / max.toFloat(), c.primary)
         }
     }
-    val peak = ex.hourlyKcal.withIndex().maxByOrNull { it.value ?: 0 }?.takeIf { (it.value ?: 0) > 0 }
+    val peak = x.d.hourlyKcal.withIndex().maxByOrNull { it.value ?: 0 }?.takeIf { (it.value ?: 0) > 0 }
     val note = peak?.let { p ->
         val w = workoutHours[p.index]
         if (w != null) stringResource(R.string.today_sub, clock.hour(p.index), Sports.of(w).name) else stringResource(R.string.today_peak_hour, clock.hour(p.index))
@@ -944,7 +944,7 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
                 if (now != null && h > now) {
                     null
                 } else {
-                    val kcal = ex.hourlyKcal[h]?.let { stringResource(R.string.today_kcal, formatInt(it)) } ?: stringResource(R.string.today_nothing_recorded)
+                    val kcal = x.d.hourlyKcal[h]?.let { stringResource(R.string.today_kcal, formatInt(it)) } ?: stringResource(R.string.today_nothing_recorded)
                     hourTip(clock, h, workoutHours[h]?.let { stringResource(R.string.today_sub, kcal, Sports.of(it).name) } ?: kcal)
                 }
             }

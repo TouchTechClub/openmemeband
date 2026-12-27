@@ -46,6 +46,8 @@ data class DayData(
     val vitalityToday: Int?,
     /** Steps per hour of the day; null for an hour with no reading at all (not worn, not synced). */
     val hourlySteps: List<Int?>,
+    /** Active kcal per hour of the day; null for an hour with no reading at all. */
+    val hourlyKcal: List<Int?>,
     /** (seconds since local midnight, value) */
     val heartRate: List<Pair<Int, Int>>,
     val stress: List<Pair<Int, Int>>,
@@ -196,12 +198,12 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         val summary = store.summary(start - 3 * 3600, start + 3 * 3600)
         val manual = store.manual(start, end)
         fun rel(t: Long) = (t - start).toInt()
-        val hourly = MutableList<Int?>(24) { null }
+        val hourlySteps = MutableList<Int?>(24) { null }
+        val hourlyKcal = MutableList<Int?>(24) { null }
         minutes.forEach { m ->
-            m.steps?.let {
-                val h = (rel(m.time) / 3600).coerceIn(0, 23)
-                hourly[h] = (hourly[h] ?: 0) + it
-            }
+            val h = (rel(m.time) / 3600).coerceIn(0, 23)
+            m.steps?.let { hourlySteps[h] = (hourlySteps[h] ?: 0) + it }
+            m.activeKcal?.let { hourlyKcal[h] = (hourlyKcal[h] ?: 0) + it }
         }
         val minuteSteps = minutes.mapNotNull { it.steps }.takeIf { it.isNotEmpty() }?.sum()
         val hrs = minutes.mapNotNull { m -> m.hr?.let { rel(m.time) to it } } +
@@ -232,7 +234,8 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             avgSpo2 = summary?.avgSpo2 ?: avg(spo2),
             vitality = summary?.vitalityTotal,
             vitalityToday = summary?.vitalityToday,
-            hourlySteps = hourly,
+            hourlySteps = hourlySteps,
+            hourlyKcal = hourlyKcal,
             heartRate = hrs.sortedBy { it.first },
             stress = stress.sortedBy { it.first },
             spo2 = spo2.sortedBy { it.first },
