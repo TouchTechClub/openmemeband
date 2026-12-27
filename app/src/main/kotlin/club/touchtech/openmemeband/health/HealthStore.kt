@@ -993,7 +993,11 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             "UPDATE OR REPLACE route SET workout = ? WHERE workout = 0 AND source = 1 AND ts >= ? AND ts <= ?",
             arrayOf(workout, workout - 60, end + 60),
         )
-        if (route(workout).isNotEmpty()) markPhoneGps(workout)
+        val hasRoute = writableDatabase.rawQuery(
+            "SELECT 1 FROM route WHERE workout = ? AND source IN (0, 1) LIMIT 1",
+            arrayOf(workout.toString()),
+        ).use { it.moveToFirst() }
+        if (hasRoute) markPhoneGps(workout)
     }
 
     fun markPhoneGps(start: Long) {
