@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -58,7 +59,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.rememberLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.SharedToApp
@@ -106,6 +110,8 @@ import club.touchtech.openmemeband.ui.update.UpdateHost
 import club.touchtech.openmemeband.ui.workouts.WorkoutDetailScreen
 import club.touchtech.openmemeband.ui.workouts.WorkoutsTab
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 
 /** Shows a short message at the bottom of the app (the designs' snackbar). */
 val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("No snackbar host") }
@@ -171,6 +177,9 @@ private class ScreenSlide(start: PushedEntry?) {
             to == null -> 1f - progress.value
             else -> 1f
         }
+
+    /** Pushed screens hide the tabs completely: one at rest, or two moving, which never leave a gap. */
+    val hidesTabs get() = to != null && (!moving || from != null)
 
     /** Where the screen stood when a back swipe took hold of it: not 0 if it was still coming in. */
     private var swipeFrom = 0f
@@ -314,7 +323,7 @@ fun AppShell(startOnSetup: Boolean) {
                         val tab = navigator.tab
                         saveable.SaveableStateProvider("tab:${tab.name}") {
                             when (tab) {
-                                Tab.TODAY -> TodayTab()
+                                Tab.TODAY -> PausedWhile(hidden = entry != null && slide.hidesTabs) { TodayTab() }
                                 Tab.TRENDS -> TrendsTab()
                                 Tab.WORKOUTS -> WorkoutsTab()
                                 Tab.BAND -> BandTab()
@@ -384,6 +393,26 @@ fun AppShell(startOnSetup: Boolean) {
             ) { OmbSnackbar(it) }
         }
     }
+}
+
+/**
+ * Today, with its live stats, minute syncs and reloads stopped while it is [hidden]. [content] only
+ * gets a paused lifecycle: it stays composed, so its scroll position and last data are still there
+ * when it shows again.
+ */
+@Composable
+private fun PausedWhile(hidden: Boolean, health: HealthViewModel = viewModel(), content: @Composable () -> Unit) {
+    // A detail screen can step to another day, which Today follows. It then runs on as it is, so
+    // Back finds it already on that day.
+    val dayMoved by produceState(false, hidden) {
+        value = false
+        if (hidden) {
+            health.day.drop(1).first()
+            value = true
+        }
+    }
+    val owner = rememberLifecycleOwner(if (hidden && !dayMoved) Lifecycle.State.CREATED else Lifecycle.State.RESUMED)
+    CompositionLocalProvider(LocalLifecycleOwner provides owner, content = content)
 }
 
 @Composable
