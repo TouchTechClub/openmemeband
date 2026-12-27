@@ -176,7 +176,9 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         _toast.value = "Re-reading stored files"
     }
 
-    suspend fun counts(): Map<String, Int> = withContext(Dispatchers.IO) { store.counts() }
+    suspend fun summaryCounts(): Map<String, Int> = withContext(Dispatchers.IO) { store.summaryCounts() }
+
+    suspend fun syncedDataCounts(): Map<String, Int> = withContext(Dispatchers.IO) { store.syncedDataCounts() }
 
     private val _phoneGpsEnabled = MutableStateFlow(hub.gps.enabled)
     val phoneGpsEnabledFlow: StateFlow<Boolean> = _phoneGpsEnabled.asStateFlow()
