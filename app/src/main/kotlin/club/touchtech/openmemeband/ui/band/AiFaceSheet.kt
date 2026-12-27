@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -140,6 +139,7 @@ private fun openAgent(context: Context, agent: AiAgent, prompt: String) {
  * The "design your own face" sheet, its prompt for the saved band's [device] (null when not known).
  * Plain text and intents: no band needed, and the network only for icons while the store is on.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AiFaceSheet(device: DeviceProfile?, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -154,85 +154,64 @@ internal fun AiFaceSheet(device: DeviceProfile?, onDismiss: () -> Unit) {
             copied = true
         }
     }
+    val open: (AiAgent) -> Unit = { agent ->
+        copy()
+        openAgent(context, agent, prompt)
+    }
     val shareTitle = stringResource(R.string.fa_ai_share_title)
+    val share: () -> Unit = {
+        copy()
+        context.tryStart(Intent.createChooser(promptIntent(prompt), shareTitle))
+    }
     val storeOn by context.communityStore.enabled.collectAsStateWithLifecycle()
-    OmbSheet(onDismiss) {
-        AiFaceSheetContent(
-            prompt = prompt,
-            copied = copied,
-            storeOn = storeOn,
-            onCopy = copy,
-            onOpen = { agent ->
-                copy()
-                openAgent(context, agent, prompt)
-            },
-            onShare = {
-                copy()
-                context.tryStart(Intent.createChooser(promptIntent(prompt), shareTitle))
-            },
-            onClose = onDismiss,
-        )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun ColumnScope.AiFaceSheetContent(
-    prompt: String,
-    copied: Boolean,
-    storeOn: Boolean,
-    onCopy: () -> Unit,
-    onOpen: (AiAgent) -> Unit,
-    onShare: () -> Unit,
-    onClose: () -> Unit,
-) {
     val c = Omb.colors
-
-    Box(Modifier.size(64.dp).clip(RoundedCornerShape(22.dp)).background(c.sunContainer), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_auto_awesome), null, Modifier.size(32.dp), tint = c.onSunContainer)
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.fa_ai_title), style = BandType.sheetTitle, color = c.text)
-        Text(stringResource(R.string.fa_ai_body), style = Omb.text.body, color = c.textSecondary)
-    }
-
-    AgentGroup(stringResource(R.string.fa_ai_agents), AGENTS, storeOn, onOpen) { tile ->
-        AppTile(stringResource(R.string.fa_ai_more), tile, onClick = onShare) {
-            Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainer), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_ios_share), null, Modifier.size(24.dp), tint = c.text)
-            }
+    OmbSheet(onDismiss) {
+        Box(Modifier.size(64.dp).clip(RoundedCornerShape(22.dp)).background(c.sunContainer), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_auto_awesome), null, Modifier.size(32.dp), tint = c.onSunContainer)
         }
-    }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.fa_ai_title), style = BandType.sheetTitle, color = c.text)
+            Text(stringResource(R.string.fa_ai_body), style = Omb.text.body, color = c.textSecondary)
+        }
 
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainer).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.fa_ai_coding), style = Omb.text.rowSub, color = c.textSecondary)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                CODING_AGENTS.forEach { name ->
-                    Text(
-                        name,
-                        style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight),
-                        color = c.text,
-                        modifier = Modifier.clip(CircleShape).background(c.surface).padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
+        AgentGroup(stringResource(R.string.fa_ai_agents), AGENTS, storeOn, open) { tile ->
+            AppTile(stringResource(R.string.fa_ai_more), tile, onClick = share) {
+                Box(Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(c.surfaceContainer), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.ic_ios_share), null, Modifier.size(24.dp), tint = c.text)
                 }
             }
         }
-        SelectionContainer { Text(prompt, style = Omb.text.body, color = c.text) }
-    }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PillButton(
-            stringResource(if (copied) R.string.fa_ai_copied else R.string.fa_ai_copy),
-            onCopy,
-            Modifier.fillMaxWidth(),
-            large = true,
-            icon = R.drawable.ic_content_copy,
-        )
-        PillButton(stringResource(R.string.fa_ai_close), onClose, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainer).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.fa_ai_coding), style = Omb.text.rowSub, color = c.textSecondary)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CODING_AGENTS.forEach { name ->
+                        Text(
+                            name,
+                            style = Omb.text.meta.copy(fontWeight = Omb.text.chip.fontWeight),
+                            color = c.text,
+                            modifier = Modifier.clip(CircleShape).background(c.surface).padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+            SelectionContainer { Text(prompt, style = Omb.text.body, color = c.text) }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton(
+                stringResource(if (copied) R.string.fa_ai_copied else R.string.fa_ai_copy),
+                copy,
+                Modifier.fillMaxWidth(),
+                large = true,
+                icon = R.drawable.ic_content_copy,
+            )
+            PillButton(stringResource(R.string.fa_ai_close), onDismiss, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
+        }
     }
 }
 
