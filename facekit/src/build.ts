@@ -189,22 +189,21 @@ async function packScreen(layers: Layer[], prefix: string, screen: ScreenGeometr
         draw: { kind: 'group', ...box, children: items.map((i) => i.draw) },
       }
     }
-    if (layer.kind === 'list') {
+    if (layer.kind === 'list' || layer.kind === 'animation') {
       const smooth = layer.smooth ?? (await reduceForBand(layer.frames[Math.floor(layer.frames.length / 2)]!, 'part')).smooth
       const frames = await Promise.all(layer.frames.map(async (f) => (await reduceForBand(f, isFullScreen(f, screen) ? 'full' : 'part', { smooth, screen })).image))
-      const names = frames.map(named)
-      return {
-        element: { type: 'list', x: layer.x, y: layer.y, dataSrc: layer.source.code, imageList: names, imageIndexList: layer.values },
-        draw: { kind: 'list', x: layer.x, y: layer.y, source: layer.source.name, values: layer.values, frames },
+      const at = { x: layer.x, y: layer.y }
+      const imageList = frames.map(named)
+      if (layer.kind === 'animation') {
+        // Every frame is kept, even one identical to the one before: each one is a beat of the timing.
+        return {
+          element: { type: 'animation', ...at, imageList, animInterval: layer.intervalMs, animRepeat: layer.repeat },
+          draw: { kind: 'animation', ...at, frames, intervalMs: layer.intervalMs, repeat: layer.repeat },
+        }
       }
-    }
-    if (layer.kind === 'animation') {
-      // Every frame is kept, even one identical to the one before: each one is a beat of the timing.
-      const smooth = layer.smooth ?? (await reduceForBand(layer.frames[Math.floor(layer.frames.length / 2)]!, 'part')).smooth
-      const frames = await Promise.all(layer.frames.map(async (f) => (await reduceForBand(f, isFullScreen(f, screen) ? 'full' : 'part', { smooth, screen })).image))
       return {
-        element: { type: 'animation', x: layer.x, y: layer.y, imageList: frames.map(named), animInterval: layer.intervalMs, animRepeat: layer.repeat },
-        draw: { kind: 'animation', x: layer.x, y: layer.y, frames, intervalMs: layer.intervalMs, repeat: layer.repeat },
+        element: { type: 'list', ...at, dataSrc: layer.source.code, imageList, imageIndexList: layer.values },
+        draw: { kind: 'list', ...at, source: layer.source.name, values: layer.values, frames },
       }
     }
     const smooth = layer.smooth ?? (await reduceForBand(layer.glyphs[8]!, 'part')).smooth

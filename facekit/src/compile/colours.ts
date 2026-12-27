@@ -9,10 +9,6 @@ import sharp from 'sharp'
 import type { RgbaImage } from '../format/image.ts'
 import { cornerRadius, DESIGN_SCREEN, type ScreenGeometry } from '../targets.ts'
 
-export const WIDTH = DESIGN_SCREEN.width
-export const HEIGHT = DESIGN_SCREEN.height
-export const PILL_RADIUS = DESIGN_SCREEN.radius
-
 const maskCache = new Map<string, Uint8Array>()
 /** Alpha of the display shape, 0–255 per pixel. */
 export async function displayMask(screen: ScreenGeometry = DESIGN_SCREEN): Promise<Uint8Array> {
@@ -73,33 +69,25 @@ async function raw(img: RgbaImage): Promise<sharp.Sharp> {
   return sharp(Buffer.from(img.rgba.buffer, img.rgba.byteOffset, img.rgba.byteLength), { raw: { width: img.width, height: img.height, channels: 4 } })
 }
 
-async function fromPng(png: Buffer): Promise<RgbaImage> {
-  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  return { rgba: new Uint8Array(data), width: info.width, height: info.height }
-}
-
 /** Reduces an image to at most `colours` colours (so it is stored as a palette image). */
 export async function quantize(img: RgbaImage, colours: number, dither: boolean): Promise<RgbaImage> {
   // Palettes under 17 colours are packed several pixels per byte, and the encoder copies the last pixel of a row
   // into the padding of a width that doesn't fill whole bytes: an odd-width digit came back with its last column
   // doubled, which the band drew as a thin vertical line after the number. Quantise a copy padded with transparent
   // columns to a multiple of 8 pixels, then cut the padding off again.
-  const w = Math.ceil(img.width / 8) * 8
-  const padded = w === img.width ? img : padRight(img, w)
+  const padded = withWidth(img, Math.ceil(img.width / 8) * 8)
   const png = await (await raw(padded)).png({ palette: true, colours, dither: dither ? 1 : 0 }).toBuffer()
-  const out = await fromPng(png)
-  return w === img.width ? out : cropWidth(out, img.width)
+  return withWidth(await readPng(png), img.width)
 }
 
-function padRight(img: RgbaImage, width: number): RgbaImage {
+/** The image cut or padded (with transparent columns) on the right to `width`. */
+function withWidth(img: RgbaImage, width: number): RgbaImage {
+  if (img.width === width) return img
   const rgba = new Uint8Array(width * img.height * 4)
-  for (let y = 0; y < img.height; y++) rgba.set(img.rgba.subarray(y * img.width * 4, (y + 1) * img.width * 4), y * width * 4)
-  return { rgba, width, height: img.height }
-}
-
-function cropWidth(img: RgbaImage, width: number): RgbaImage {
-  const rgba = new Uint8Array(width * img.height * 4)
-  for (let y = 0; y < img.height; y++) rgba.set(img.rgba.subarray(y * img.width * 4, y * img.width * 4 + width * 4), y * width * 4)
+  for (let y = 0; y < img.height; y++) {
+    const row = y * img.width * 4
+    rgba.set(img.rgba.subarray(row, row + Math.min(img.width, width) * 4), y * width * 4)
+  }
   return { rgba, width, height: img.height }
 }
 
@@ -137,8 +125,6 @@ export type ImageRole = 'preview' | 'full' | 'part'
 export interface ReduceOptions {
   /** true/false forces 16-bit dithering; undefined decides from gradientScore. */
   smooth?: boolean
-  /** Colours for parts (default 64). */
-  partColours?: number
   /** The screen full-screen layers and previews are masked to (default: the Band 10's). */
   screen?: ScreenGeometry
 }
@@ -150,7 +136,7 @@ export async function reduceForBand(img: RgbaImage, role: ImageRole, options: Re
   const smooth = options.smooth ?? gradientScore(masked) >= SMOOTH_THRESHOLD
   if (smooth) return { image: await smooth256(masked), smooth }
   if (role === 'full') return { image: await quantize(masked, 256, true), smooth }
-  return { image: await quantize(masked, options.partColours ?? 64, false), smooth }
+  return { image: await quantize(masked, 64, false), smooth }
 }
 
 export async function readPng(file: string | Buffer): Promise<RgbaImage> {
@@ -158,10 +144,10 @@ export async function readPng(file: string | Buffer): Promise<RgbaImage> {
   return { rgba: new Uint8Array(data), width: info.width, height: info.height }
 }
 
-/** High-quality resize (alpha-aware), for scaling a 212×520 layout's pictures to another screen. */
-export async function resizeImage(img: RgbaImage, width: number, height: number): Promise<RgbaImage> {
+/** High-quality resize (alpha-aware) into a width×height box, the way CSS object-fit does it; centred, clear around it. */
+export async function resizeImage(img: RgbaImage, width: number, height: number, fit: 'fill' | 'contain' | 'cover' = 'fill'): Promise<RgbaImage> {
   if (img.width === width && img.height === height) return img
-  const { data } = await (await raw(img)).resize({ width, height, fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true })
+  const { data } = await (await raw(img)).resize({ width, height, fit, kernel: 'lanczos3', background: { r: 0, g: 0, b: 0, alpha: 0 } }).raw().toBuffer({ resolveWithObject: true })
   return { rgba: new Uint8Array(data), width, height }
 }
 
