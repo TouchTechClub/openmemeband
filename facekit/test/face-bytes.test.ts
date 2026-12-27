@@ -103,7 +103,7 @@ const pack = (target: Target, looks: Look[], { compress = true, smallPreview = t
     ...(share ? { dedupeAcrossRecords: true } : {}),
     ...(target.paletteOnly ? { image: { paletteOnly: true } } : {}),
   }
-  const named = { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true } as const
+  const named = { oneBasedSingles: true, indexedPreviews: true } as const
   if (target.records === 'named') return packMultiStyle(ID, NAME, looks.map((l) => style(target, l)), compress, { ...named, records: 'device', ...options })
   if (looks.length === 1 && !looks[0]!.normal.some((e) => e.type === 'slot')) {
     const { definition, images } = style(target, looks[0]!)

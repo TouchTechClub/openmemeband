@@ -599,12 +599,12 @@ async function buildTarget(ctx: BuildContext, target: Target, rendered: Rendered
     let binary: Uint8Array
     if (target.records === 'named') {
       // Every face in named records, as the device's own faces are.
-      binary = await packMultiStyle(id, face.name, inputs, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, records: 'device', ...packExtras })
+      binary = await packMultiStyle(id, face.name, inputs, true, { oneBasedSingles: true, indexedPreviews: true, records: 'device', ...packExtras })
     } else {
       // Several styles, or editable slots: the named-record layout, which the band needs to offer its face editor.
       const editable = inputs.some((i) => i.definition.elementsNormal.some((e) => e.type === 'slot'))
       binary = inputs.length > 1 || editable
-        ? await packMultiStyle(id, face.name, inputs, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, ...packExtras })
+        ? await packMultiStyle(id, face.name, inputs, true, { oneBasedSingles: true, indexedPreviews: true, ...packExtras })
         : await packFace(inputs[0]!.definition, inputs[0]!.images, true, packExtras)
     }
     const maxBytes = ctx.options.maxFaceBytes ?? MAX_FACE_BYTES
