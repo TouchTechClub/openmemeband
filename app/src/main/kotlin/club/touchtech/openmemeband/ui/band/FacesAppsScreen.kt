@@ -69,6 +69,7 @@ import club.touchtech.openmemeband.protocol.features.FaceStore
 import club.touchtech.openmemeband.protocol.features.StorageSpace
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
+import club.touchtech.openmemeband.ui.components.IconNote
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.ListRow
@@ -320,10 +321,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         storage?.let { space -> item(key = "storage") { StorageLine(space) } }
         // Only when the band is low: big files need it above about 20 %.
         if ((lastBattery ?: 100) < 30) item(key = "battery") {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-                Icon(painterResource(R.drawable.ic_battery_charging), null, Modifier.size(16.dp), tint = Omb.colors.textSecondary)
-                Text(stringResource(R.string.band_battery_note), style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = Omb.colors.textSecondary)
-            }
+            IconNote(R.drawable.ic_battery_charging, stringResource(R.string.band_battery_note), Modifier.padding(horizontal = 4.dp))
         }
     }
 
@@ -427,14 +425,7 @@ private fun StorageLine(space: StorageSpace) {
     val context = LocalContext.current
     val free = Formatter.formatShortFileSize(context, space.free)
     val total = Formatter.formatShortFileSize(context, space.total)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-        Icon(painterResource(R.drawable.ic_sd_storage), null, Modifier.size(16.dp), tint = Omb.colors.textSecondary)
-        Text(
-            stringResource(R.string.band_storage_free, free, total),
-            style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight),
-            color = Omb.colors.textSecondary,
-        )
-    }
+    IconNote(R.drawable.ic_sd_storage, stringResource(R.string.band_storage_free, free, total), Modifier.padding(horizontal = 4.dp))
 }
 
 /**
