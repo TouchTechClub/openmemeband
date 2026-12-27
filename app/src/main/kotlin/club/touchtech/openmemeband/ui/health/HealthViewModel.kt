@@ -51,8 +51,6 @@ data class DayData(
     val stress: List<Pair<Int, Int>>,
     val spo2: List<Pair<Int, Int>>,
     val manual: List<HealthStore.Manual>,
-    /** Steps for the 7 days ending on [date], oldest first. */
-    val week: List<Int?>,
 )
 
 /** [hrv] is the night's overnight RMSSD in ms, when one could be worked out (never for naps). */
@@ -210,7 +208,6 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             manual.filter { it.kind == ManualKind.STRESS }.map { rel(it.time) to it.value }
         val spo2 = minutes.mapNotNull { m -> m.spo2?.let { rel(m.time) to it } } +
             manual.filter { it.kind == ManualKind.SPO2 }.map { rel(it.time) to it.value }
-        val dayStarts = (6 downTo 0).map { date.minusDays(it.toLong()).atStartOfDay(zone).toEpochSecond() }
         fun avg(list: List<Pair<Int, Int>>) = list.takeIf { it.isNotEmpty() }?.map { it.second }?.average()?.toInt()
         val minuteKcal = minutes.mapNotNull { it.activeKcal }.takeIf { it.isNotEmpty() }?.sum()
         val minuteKcalFloor = DailyTotals.kcalFloor(minutes.map { it.activeKcal })
@@ -237,7 +234,6 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             stress = stress.sortedBy { it.first },
             spo2 = spo2.sortedBy { it.first },
             manual = manual,
-            week = store.dailySteps(dayStarts),
         )
     }
 }
