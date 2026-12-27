@@ -24,10 +24,28 @@ class BandSettingsRepository(private val context: Context) {
 
     val settings: Flow<BandSettings> = context.bandDataStore.data.map { prefs ->
         val band = prefs[ADDRESS]?.let { SavedBand(it, prefs[NAME]) }
-        val key = prefs[SEALED_KEY]
-            ?.let(KeyVault::open)
-            ?.let { (AuthKey.parse(it) as? AuthKey.ParseResult.Valid)?.key }
-        BandSettings(band, key, prefs[KEEP_CONNECTED] == true)
+        BandSettings(band, openKey(prefs[SEALED_KEY]), prefs[KEEP_CONNECTED] == true)
+    }
+
+    /** A key and the sealed text it was opened from. Not a data class, so it can't be printed by accident. */
+    private class OpenedKey(val sealed: String, val key: AuthKey)
+
+    /** The last key opened; only [openKey] touches it. */
+    private var opened: OpenedKey? = null
+
+    /**
+     * The key in [sealed], opened once however many collectors [settings] has: each open is a call
+     * into the Keystore. Locked, so collectors on several threads share one open. A failed open
+     * isn't remembered, so the next read tries again.
+     */
+    @Synchronized
+    private fun openKey(sealed: String?): AuthKey? {
+        opened?.let { if (it.sealed == sealed) return it.key }
+        opened = null
+        if (sealed == null) return null
+        val key = KeyVault.open(sealed)?.let { (AuthKey.parse(it) as? AuthKey.ParseResult.Valid)?.key }
+        if (key != null) opened = OpenedKey(sealed, key)
+        return key
     }
 
     /**
