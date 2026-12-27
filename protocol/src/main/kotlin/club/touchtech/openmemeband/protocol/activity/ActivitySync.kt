@@ -94,7 +94,12 @@ public class ActivityFileAssembler {
         last = index
         parts += chunk.copyOfRange(4, chunk.size)
         if (index < total) return Result.Progress(index, total)
-        val bytes = parts.fold(ByteArray(0)) { acc, p -> acc + p }
+        val bytes = ByteArray(parts.sumOf { it.size })
+        var at = 0
+        for (p in parts) {
+            p.copyInto(bytes, at)
+            at += p.size
+        }
         reset()
         if (bytes.size < ActivityFile.SIZE_PREFIX + 4) return Result.Error("file of ${bytes.size} bytes")
         if (!ActivityFile.checkCrc(bytes)) return Result.Error("bad CRC on ${bytes.size}-byte file")
