@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
-import android.content.pm.Signature
 import android.os.Build
 import club.touchtech.openmemeband.BuildConfig
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -274,7 +273,6 @@ class AppUpdater(private val context: Context) {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 30_000
-        conn.instanceFollowRedirects = true
         conn.setRequestProperty("User-Agent", "OpenMemeBand")
         val code = conn.responseCode
         if (code == 404) {
@@ -304,14 +302,10 @@ class AppUpdater(private val context: Context) {
         if (archive.packageName != context.packageName) throw BadFile("package")
         if (archive.longVersionCode != info.versionCode) throw BadFile("version")
         val installed = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-        val theirs = archive.signingInfo?.apkContentsSigners?.fingerprints()
-        val ours = installed.signingInfo?.apkContentsSigners?.fingerprints()
+        val theirs = archive.signingInfo?.apkContentsSigners?.toSet()
+        val ours = installed.signingInfo?.apkContentsSigners?.toSet()
         // Android refuses a differently signed update anyway; this just says so before the prompt.
         if (theirs != null && ours != null && theirs != ours) throw BadFile("signature")
-    }
-
-    private fun Array<Signature>.fingerprints(): Set<String> = mapTo(mutableSetOf()) { sig ->
-        MessageDigest.getInstance("SHA-256").digest(sig.toByteArray()).joinToString("") { "%02x".format(it) }
     }
 
     // ------------------------------------------------------------------ Install

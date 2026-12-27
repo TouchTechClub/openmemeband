@@ -455,17 +455,13 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
             }
             is BandEvent.Unhandled -> {
                 val decoded = Incoming.parse(event.type, event.subtype, event.command)
-                // Once-a-second streams: delivered, not logged. Phone-usage requests are logged once by the feature hub.
-                if (decoded is Incoming.Realtime ||
-                    (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
-                    decoded is Incoming.PhoneUsageRequest
-                ) {
-                    _incoming.tryEmit(FromBand(owner, decoded))
-                    return
-                }
                 if (decoded != null) {
+                    // Once-a-second streams: delivered, not logged. Phone-usage requests are logged once by the feature hub.
+                    val quiet = decoded is Incoming.Realtime ||
+                        (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
+                        decoded is Incoming.PhoneUsageRequest
                     // Class name only: the decoded value can hold message text or phone numbers.
-                    note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
+                    if (!quiet) note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
                     _incoming.tryEmit(FromBand(owner, decoded))
                     return
                 }

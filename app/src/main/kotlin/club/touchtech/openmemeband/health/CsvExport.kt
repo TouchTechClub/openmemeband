@@ -70,13 +70,9 @@ object CsvExport {
         RouteExport.shareFile(context, file, "application/zip")
     }
 
-    private fun Cursor.cell(i: Int): String = when (getType(i)) {
-        Cursor.FIELD_TYPE_NULL -> ""
-        Cursor.FIELD_TYPE_INTEGER -> getLong(i).toString()
-        Cursor.FIELD_TYPE_FLOAT -> getDouble(i).toString()
-        Cursor.FIELD_TYPE_BLOB -> ""
-        else -> getString(i)
-    }
+    /** Read as a string, a fraction would lose digits. */
+    private fun Cursor.cell(i: Int): String =
+        if (getType(i) == Cursor.FIELD_TYPE_FLOAT) getDouble(i).toString() else getString(i).orEmpty()
 
     private fun Writer.line(cells: List<String>) {
         write(cells.joinToString(",") { if (it.any { ch -> ch == ',' || ch == '"' || ch == '\n' }) "\"" + it.replace("\"", "\"\"") + "\"" else it })
