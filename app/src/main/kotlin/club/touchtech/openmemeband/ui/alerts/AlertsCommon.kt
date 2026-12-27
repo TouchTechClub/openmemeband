@@ -374,14 +374,12 @@ private fun permissionSpec(perm: Perm): PermissionSpec {
         )
     }
     return PermissionSpec(
-        icon = R.drawable.ic_shield_check,
         eyebrow = stringResource(ids[0]),
         title = stringResource(ids[1]),
         body = stringResource(ids[2]),
         reasons = listOf(stringResource(ids[3]), stringResource(ids[4])),
         privacy = stringResource(ids[5]),
         allowLabel = stringResource(if (perm == Perm.DND) R.string.alerts_perm_open_settings else R.string.alerts_allow),
-        laterLabel = stringResource(R.string.perm_not_now),
     )
 }
 

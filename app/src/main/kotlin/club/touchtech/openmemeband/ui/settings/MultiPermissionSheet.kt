@@ -75,7 +75,7 @@ fun MultiPermissionSheet(
     eyebrow: String,
     title: String,
     body: String,
-    privacy: String?,
+    privacy: String,
     items: List<MultiPermissionItem>,
     onResult: (Map<String, Boolean>) -> Unit = {},
     onDone: () -> Unit,
@@ -153,11 +153,9 @@ fun MultiPermissionSheet(
                 }
             }
         }
-        if (privacy != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(painterResource(R.drawable.ic_shield), null, Modifier.size(14.dp), tint = c.textSecondary)
-                Text(privacy, style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
-            }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(painterResource(R.drawable.ic_shield), null, Modifier.size(14.dp), tint = c.textSecondary)
+            Text(privacy, style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (toAsk.isNotEmpty()) {

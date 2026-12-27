@@ -20,8 +20,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -29,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -67,7 +66,7 @@ fun OmbSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit)
 
 /** What a permission sheet says. */
 data class PermissionSpec(
-    @DrawableRes val icon: Int,
+    @DrawableRes val icon: Int = R.drawable.ic_shield_check,
     /** Small upper-case line above the title ("Needed to connect"). */
     val eyebrow: String,
     val title: String,
@@ -75,9 +74,10 @@ data class PermissionSpec(
     /** What allowing it makes possible; each gets a check mark. */
     val reasons: List<String>,
     /** A privacy reassurance under the list, with a shield. */
-    val privacy: String?,
+    val privacy: String,
     val allowLabel: String,
-    val laterLabel: String,
+    /** The button that closes the sheet; null for "Not now". */
+    val laterLabel: String? = null,
 )
 
 /** The body of a permission sheet; put it in an [OmbSheet]. */
@@ -105,15 +105,13 @@ fun PermissionSheetContent(spec: PermissionSpec, onAllow: () -> Unit, onLater: (
             }
         }
     }
-    if (spec.privacy != null) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(painterResource(R.drawable.ic_shield), null, Modifier.size(14.dp), tint = c.textSecondary)
-            Text(spec.privacy, style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
-        }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(painterResource(R.drawable.ic_shield), null, Modifier.size(14.dp), tint = c.textSecondary)
+        Text(spec.privacy, style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PillButton(spec.allowLabel, onAllow, Modifier.fillMaxWidth(), large = true)
-        PillButton(spec.laterLabel, onLater, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
+        PillButton(spec.laterLabel ?: stringResource(R.string.perm_not_now), onLater, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
     }
 }
 

@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -50,23 +49,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Setup. First run ([asRoot], shown instead of the tabs): a welcome, then the band from the
- * phone's paired devices, then its key, then the connection result; leaves with `finishSetup()`.
- * From Settings: the band and key screens only, leaving once the key is saved.
- */
-@Composable
-fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settingsVm: SettingsViewModel = viewModel()) {
-    val navigator = nav
-    val flow = remember(setup, settingsVm) { SetupFlow(setup, settingsVm) }
-    SetupFlowContent(
-        asRoot = asRoot,
-        flow = flow,
-        leave = { if (asRoot) navigator.finishSetup() else navigator.back() },
-        finish = { navigator.finishSetup() },
-    )
-}
-
-/**
  * Setup's screens, in order. [RESULT] (the connection check) is first-run only. [UNSUPPORTED]
  * stands in for the key and result screens when the chosen band is known not to work.
  */
@@ -75,9 +57,17 @@ private enum class SetupScreen { START, BAND, KEY, RESULT, UNSUPPORTED }
 /** How long a new attempt hides the previous attempt's result, at most, if the link never changes. */
 private const val STALE_RESULT_MILLIS = 4_000L
 
-/** Setup's screens, driven by [flow]. [leave]: back out of setup; [finish]: Skip or the last screen's button. */
+/**
+ * Setup. First run ([asRoot], shown instead of the tabs): a welcome, then the band from the
+ * phone's paired devices, then its key, then the connection result; leaves with `finishSetup()`.
+ * From Settings: the band and key screens only, leaving once the key is saved.
+ */
 @Composable
-private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit, finish: () -> Unit) {
+fun SetupFlowScreen(asRoot: Boolean, setup: SetupViewModel = viewModel(), settingsVm: SettingsViewModel = viewModel()) {
+    val navigator = nav
+    val flow = remember(setup, settingsVm) { SetupFlow(setup, settingsVm) }
+    val leave: () -> Unit = { if (asRoot) navigator.finishSetup() else navigator.back() }
+    val finish = { navigator.finishSetup() }
     val saved by flow.saved.collectAsStateWithLifecycle()
     val state by flow.state.collectAsStateWithLifecycle()
     val profile by flow.profile.collectAsStateWithLifecycle()
@@ -180,12 +170,8 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
         }
     }
     val connectSaved = {
-        if (hasNearby()) {
-            connectNow()
-            proceed()
-        } else {
-            askNearby = true
-        }
+        connectNow()
+        if (hasNearby()) proceed()
     }
 
     // One key from the log file (found alone, or picked from several) is saved and connected straight away.
@@ -215,7 +201,7 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
     // On the welcome, Back is the system's (it closes the app).
     BackHandler(enabled = current != SetupScreen.START) { goBack() }
 
-    Column(
+    Box(
         Modifier
             .fillMaxSize()
             .background(Omb.colors.surface)
@@ -223,56 +209,54 @@ private fun SetupFlowContent(asRoot: Boolean, flow: SetupFlow, leave: () -> Unit
             .windowInsetsPadding(WindowInsets.navigationBars)
             .imePadding(),
     ) {
-        Box(Modifier.weight(1f)) {
-            AnimatedContent(current, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "setup") { shown ->
-                when (shown) {
-                    SetupScreen.START -> SetupStartScreen(
-                        onFind = {
-                            if (hasNearby()) screen = SetupScreen.BAND else startPermission.launch(Manifest.permission.BLUETOOTH_CONNECT)
-                        },
-                        onSkip = finish,
-                    )
-                    SetupScreen.BAND -> SetupBandScreen(state, flow, onBack = goBack, onPicked = { screen = SetupScreen.KEY })
-                    SetupScreen.KEY -> SetupKeyScreen(
-                        state = state,
-                        flow = flow,
+        AnimatedContent(current, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "setup") { shown ->
+            when (shown) {
+                SetupScreen.START -> SetupStartScreen(
+                    onFind = {
+                        if (hasNearby()) screen = SetupScreen.BAND else startPermission.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                    },
+                    onSkip = finish,
+                )
+                SetupScreen.BAND -> SetupBandScreen(state, flow, onBack = goBack, onPicked = { screen = SetupScreen.KEY })
+                SetupScreen.KEY -> SetupKeyScreen(
+                    state = state,
+                    flow = flow,
+                    onBack = goBack,
+                    onChangeBand = { screen = SetupScreen.BAND },
+                    onPickLogs = launchPickLogs,
+                    onPaste = { pasting = true },
+                    onConnectSaved = connectSaved,
+                )
+                SetupScreen.UNSUPPORTED -> UnsupportedPage(
+                    name = state.band?.name ?: stringResource(R.string.band_your_band),
+                    tier = profile?.tier,
+                    reason = profile?.unsupported,
+                    refusal = refusal,
+                    morph = rememberBadgeMorph(running = false),
+                    onBack = goBack,
+                    onPickBand = { screen = SetupScreen.BAND },
+                    leave = if (asRoot) stringResource(R.string.settings_setup_skip) to finish else stringResource(R.string.setup_close) to leave,
+                )
+                SetupScreen.RESULT -> SetupStepThree(
+                    state = state,
+                    flow = flow,
+                    connecting = stale != null && state.link == stale,
+                    actions = ResultActions(
                         onBack = goBack,
-                        onChangeBand = { screen = SetupScreen.BAND },
-                        onPickLogs = launchPickLogs,
-                        onPaste = { pasting = true },
-                        onConnectSaved = connectSaved,
-                    )
-                    SetupScreen.UNSUPPORTED -> UnsupportedPage(
-                        name = state.band?.name ?: stringResource(R.string.band_your_band),
-                        tier = profile?.tier,
-                        reason = profile?.unsupported,
-                        refusal = refusal,
-                        morph = rememberBadgeMorph(running = false),
-                        onBack = goBack,
+                        onRetry = { if (state.link is LinkState.Waiting) flow.retryNow() else connectNow() },
+                        onConnect = connectNow,
+                        onEditKey = { screen = SetupScreen.KEY },
                         onPickBand = { screen = SetupScreen.BAND },
-                        leave = if (asRoot) stringResource(R.string.settings_setup_skip) to finish else stringResource(R.string.setup_close) to leave,
-                    )
-                    SetupScreen.RESULT -> SetupStepThree(
-                        state = state,
-                        flow = flow,
-                        connecting = stale != null && state.link == stale,
-                        actions = ResultActions(
-                            onBack = goBack,
-                            onRetry = { if (state.link is LinkState.Waiting) flow.retryNow() else connectNow() },
-                            onConnect = connectNow,
-                            onEditKey = { screen = SetupScreen.KEY },
-                            onPickBand = { screen = SetupScreen.BAND },
-                            onPickLogs = launchPickLogs,
-                            onPaste = {
-                                screen = SetupScreen.KEY
-                                pasting = true
-                            },
-                            onBluetooth = { runCatching { bluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) } },
-                            onAllowNearby = { askNearby = true },
-                            onFinish = finish,
-                        ),
-                    )
-                }
+                        onPickLogs = launchPickLogs,
+                        onPaste = {
+                            screen = SetupScreen.KEY
+                            pasting = true
+                        },
+                        onBluetooth = { runCatching { bluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) } },
+                        onAllowNearby = { askNearby = true },
+                        onFinish = finish,
+                    ),
+                )
             }
         }
     }

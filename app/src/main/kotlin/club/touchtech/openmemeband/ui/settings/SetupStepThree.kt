@@ -114,6 +114,13 @@ internal fun SetupStepThree(state: SetupUiState, flow: SetupFlow, connecting: Bo
     val bandBar: @Composable () -> Unit = {
         SetupTopBar(onBack = actions.onBack) { BandChip(name, keyTail) }
     }
+    val newKeyFooter: @Composable ColumnScope.() -> Unit = {
+        MainButton(stringResource(R.string.setup_wrong_key_pick), actions.onPickLogs, R.drawable.ic_upload_file)
+        SetupLinks(
+            first = stringResource(R.string.setup_wrong_key_paste) to actions.onPaste,
+            second = stringResource(R.string.setup_pick_band) to actions.onPickBand,
+        )
+    }
 
     when (result) {
         SetupResult.CONNECTED -> ResultPage(
@@ -161,20 +168,17 @@ internal fun SetupStepThree(state: SetupUiState, flow: SetupFlow, connecting: Bo
                 },
             )
         }
-        SetupResult.CANT_REACH -> ResultPage(
+        SetupResult.CANT_REACH -> ProblemPage(
             topBar = bandBar,
-            badge = { ProblemBadge(BadgeTone.SUN, morph) },
-            pill = { StatusPill(PillTone.SUN, stringResource(R.string.setup_cant_reach_pill)) },
+            morph = morph,
+            tone = PillTone.SUN,
+            pill = stringResource(R.string.setup_cant_reach_pill),
             title = stringResource(R.string.setup_cant_reach_title),
             lead = stringResource(R.string.setup_cant_reach_body),
-            body = {
-                FixCard(
-                    listOf(
-                        Fix(stringResource(R.string.setup_cant_reach_fix1_title), stringResource(R.string.setup_cant_reach_fix1_body)),
-                        Fix(stringResource(R.string.setup_cant_reach_fix2_title), stringResource(R.string.setup_cant_reach_fix2_body)),
-                    ),
-                )
-            },
+            fixes = listOf(
+                Fix(stringResource(R.string.setup_cant_reach_fix1_title), stringResource(R.string.setup_cant_reach_fix1_body)),
+                Fix(stringResource(R.string.setup_cant_reach_fix2_title), stringResource(R.string.setup_cant_reach_fix2_body)),
+            ),
             footer = {
                 MainButton(stringResource(R.string.settings_setup_conn_retry), actions.onRetry, R.drawable.ic_refresh)
                 SetupLinks(
@@ -183,65 +187,44 @@ internal fun SetupStepThree(state: SetupUiState, flow: SetupFlow, connecting: Bo
                 )
             },
         )
-        SetupResult.WRONG_KEY -> ResultPage(
+        SetupResult.WRONG_KEY -> ProblemPage(
             topBar = bandBar,
-            badge = { ProblemBadge(BadgeTone.SUN, morph) },
-            pill = { StatusPill(PillTone.ROSE, stringResource(R.string.setup_wrong_key_pill)) },
+            morph = morph,
+            tone = PillTone.ROSE,
+            pill = stringResource(R.string.setup_wrong_key_pill),
             title = stringResource(R.string.setup_wrong_key_title),
             lead = stringResource(R.string.setup_wrong_key_body),
-            body = {
-                FixCard(
-                    listOf(
-                        Fix(stringResource(R.string.setup_wrong_key_fix1_title), stringResource(R.string.setup_wrong_key_fix1_body)),
-                        Fix(stringResource(R.string.setup_wrong_key_fix2_title), stringResource(R.string.setup_wrong_key_fix2_body)),
-                    ),
-                )
-            },
-            footer = {
-                MainButton(stringResource(R.string.setup_wrong_key_pick), actions.onPickLogs, R.drawable.ic_upload_file)
-                SetupLinks(
-                    first = stringResource(R.string.setup_wrong_key_paste) to actions.onPaste,
-                    second = stringResource(R.string.setup_pick_band) to actions.onPickBand,
-                )
-            },
+            fixes = listOf(
+                Fix(stringResource(R.string.setup_wrong_key_fix1_title), stringResource(R.string.setup_wrong_key_fix1_body)),
+                Fix(stringResource(R.string.setup_wrong_key_fix2_title), stringResource(R.string.setup_wrong_key_fix2_body)),
+            ),
+            footer = newKeyFooter,
         )
         // The band was reset or unpaired: its old key can't work again, so retrying won't help.
-        SetupResult.NOT_BOUND -> ResultPage(
+        SetupResult.NOT_BOUND -> ProblemPage(
             topBar = bandBar,
-            badge = { ProblemBadge(BadgeTone.SUN, morph) },
-            pill = { StatusPill(PillTone.ROSE, stringResource(R.string.bn_not_bound)) },
+            morph = morph,
+            tone = PillTone.ROSE,
+            pill = stringResource(R.string.bn_not_bound),
             title = stringResource(R.string.setup_not_bound_title),
             lead = stringResource(R.string.err_not_bound),
-            body = {
-                FixCard(
-                    listOf(
-                        Fix(stringResource(R.string.why_not_bound), stringResource(R.string.setup_not_bound_fix1_body)),
-                        Fix(stringResource(R.string.setup_wrong_key_fix1_title), stringResource(R.string.setup_wrong_key_fix1_body)),
-                    ),
-                )
-            },
-            footer = {
-                MainButton(stringResource(R.string.setup_wrong_key_pick), actions.onPickLogs, R.drawable.ic_upload_file)
-                SetupLinks(
-                    first = stringResource(R.string.setup_wrong_key_paste) to actions.onPaste,
-                    second = stringResource(R.string.setup_pick_band) to actions.onPickBand,
-                )
-            },
+            fixes = listOf(
+                Fix(stringResource(R.string.why_not_bound), stringResource(R.string.setup_not_bound_fix1_body)),
+                Fix(stringResource(R.string.setup_wrong_key_fix1_title), stringResource(R.string.setup_wrong_key_fix1_body)),
+            ),
+            footer = newKeyFooter,
         )
-        SetupResult.BLUETOOTH_OFF -> ResultPage(
+        SetupResult.BLUETOOTH_OFF -> ProblemPage(
             topBar = bandBar,
-            badge = { ProblemBadge(BadgeTone.SUN, morph) },
-            pill = { StatusPill(PillTone.SUN, stringResource(R.string.settings_setup_conn_bt_off)) },
+            morph = morph,
+            tone = PillTone.SUN,
+            pill = stringResource(R.string.settings_setup_conn_bt_off),
             title = stringResource(R.string.setup_bt_off_title),
             lead = stringResource(R.string.setup_bt_off_body),
-            body = {
-                FixCard(
-                    listOf(
-                        Fix(stringResource(R.string.setup_bt_off_fix1_title), stringResource(R.string.setup_bt_off_fix1_body)),
-                        Fix(stringResource(R.string.setup_bt_off_fix2_title), stringResource(R.string.setup_bt_off_fix2_body)),
-                    ),
-                )
-            },
+            fixes = listOf(
+                Fix(stringResource(R.string.setup_bt_off_fix1_title), stringResource(R.string.setup_bt_off_fix1_body)),
+                Fix(stringResource(R.string.setup_bt_off_fix2_title), stringResource(R.string.setup_bt_off_fix2_body)),
+            ),
             footer = {
                 MainButton(stringResource(R.string.setup_bt_off_fix1_title), actions.onBluetooth, R.drawable.ic_bluetooth)
                 SetupLinks(
@@ -250,15 +233,14 @@ internal fun SetupStepThree(state: SetupUiState, flow: SetupFlow, connecting: Bo
                 )
             },
         )
-        SetupResult.NO_PERMISSION -> ResultPage(
+        SetupResult.NO_PERMISSION -> ProblemPage(
             topBar = bandBar,
-            badge = { ProblemBadge(BadgeTone.SUN, morph) },
-            pill = { StatusPill(PillTone.SUN, stringResource(R.string.settings_setup_conn_nearby)) },
+            morph = morph,
+            tone = PillTone.SUN,
+            pill = stringResource(R.string.settings_setup_conn_nearby),
             title = stringResource(R.string.perm_nearby_title),
             lead = stringResource(R.string.settings_setup_conn_nearby_sub),
-            body = {
-                FixCard(listOf(Fix(stringResource(R.string.setup_nearby_fix_title), stringResource(R.string.setup_nearby_fix_body))))
-            },
+            fixes = listOf(Fix(stringResource(R.string.setup_nearby_fix_title), stringResource(R.string.setup_nearby_fix_body))),
             footer = {
                 MainButton(stringResource(R.string.band_grant_permission), actions.onAllowNearby, R.drawable.ic_shield_check)
                 SetupLinks(first = stringResource(R.string.setup_pick_band) to actions.onPickBand, firstMuted = true)
@@ -358,9 +340,26 @@ private fun ResultPage(
     }
 }
 
-/** The band looking for its phone, on the loading shape where the wait ended, in [tone]. */
+/** A result the user can do something about: the band looking for its phone, what went wrong and the [fixes] to try. */
 @Composable
-private fun ProblemBadge(tone: BadgeTone, morph: BadgeMorph) = BandBadge(tone, BandFace.Searching, Modifier.size(156.dp), morph = morph)
+private fun ProblemPage(
+    topBar: @Composable () -> Unit,
+    morph: BadgeMorph,
+    tone: PillTone,
+    pill: String,
+    title: String,
+    lead: String,
+    fixes: List<Fix>,
+    footer: @Composable ColumnScope.() -> Unit,
+) = ResultPage(
+    topBar = topBar,
+    badge = { BandBadge(BadgeTone.SUN, BandFace.Searching, Modifier.size(156.dp), morph = morph) },
+    pill = { StatusPill(tone, pill) },
+    title = title,
+    lead = lead,
+    body = { FixCard(fixes) },
+    footer = footer,
+)
 
 @Composable
 private fun MainButton(text: String, onClick: () -> Unit, @DrawableRes icon: Int? = null) {
