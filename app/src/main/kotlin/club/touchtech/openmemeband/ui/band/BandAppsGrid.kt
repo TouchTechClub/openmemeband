@@ -40,7 +40,6 @@ import club.touchtech.openmemeband.ui.theme.Omb
 
 /** One icon in the band apps grid. */
 internal class AppCell(
-    val key: String,
     val name: String,
     val icon: Picture?,
     @param:DrawableRes val fallback: Int?,

@@ -80,21 +80,19 @@ fun aiFacePrompt(device: DeviceProfile?): String {
  * An AI agent the sheet can hand the prompt to. Its icon is the installed app's own, or the store's
  * copy at `/app-icons/[key].webp` (see [AgentIcons]); none ship with the app. [link] opens the
  * agent itself, in its app unless [inBrowser]; `{prompt}` in it becomes the URL-encoded prompt.
- * [web] says the link also works in a browser when the app isn't installed.
  */
 internal class AiAgent(
     val name: String,
     val key: String,
     val packageName: String,
     val link: String? = null,
-    val web: Boolean = false,
     val inBrowser: Boolean = false,
 )
 
 /** Agents with a computer of their own (or yours), so they can run Facekit. */
 internal val AGENTS = listOf(
     // lmt3tfy.com types the prompt out, then opens T3 Code with it drafted.
-    AiAgent("T3 Code", "t3-code", "com.t3tools.t3code", "https://lmt3tfy.com/?prompt={prompt}", web = true, inBrowser = true),
+    AiAgent("T3 Code", "t3-code", "com.t3tools.t3code", "https://lmt3tfy.com/?prompt={prompt}", inBrowser = true),
     AiAgent("Dots", "dots", "com.openai.chatgpt", "https://chatgpt.com/dots"),
     AiAgent("Duet", "duet", "com.anthropic.aibo", "https://claude.ai/duet"),
     // Spark is now Tasks inside the Gemini app.
@@ -121,8 +119,7 @@ private fun Context.tryStart(intent: Intent): Boolean = try {
 
 /**
  * Opens [agent] as directly as it allows: its own link (with [prompt] where the link takes one),
- * else a text share into the app, else the app itself, else the link in a browser or the app's
- * Play Store page.
+ * else a text share into the app, else the app itself, else the app's Play Store page.
  */
 private fun openAgent(context: Context, agent: AiAgent, prompt: String) {
     val link = agent.link?.replace("{prompt}", Uri.encode(prompt))?.toUri()
@@ -135,7 +132,6 @@ private fun openAgent(context: Context, agent: AiAgent, prompt: String) {
         if (link == null && pm.queryIntentActivities(share, 0).isNotEmpty() && context.tryStart(share)) return
         if (context.tryStart(launch)) return
     }
-    if (link != null && agent.web && context.tryStart(Intent(Intent.ACTION_VIEW, link))) return
     if (context.tryStart(Intent(Intent.ACTION_VIEW, "market://details?id=${agent.packageName}".toUri()))) return
     context.tryStart(Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=${agent.packageName}".toUri()))
 }

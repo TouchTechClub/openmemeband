@@ -119,16 +119,14 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         _toast.value = null
     }
 
-    private val _healthConnectEnabled = MutableStateFlow(hub.healthConnect.enabled)
-    val healthConnectEnabledFlow: StateFlow<Boolean> = _healthConnectEnabled.asStateFlow()
+    private val _healthConnectEnabledFlow = MutableStateFlow(hub.healthConnect.enabled)
+    val healthConnectEnabledFlow: StateFlow<Boolean> = _healthConnectEnabledFlow.asStateFlow()
 
     fun setHealthConnect(on: Boolean) {
         hub.healthConnect.enabled = on
-        _healthConnectEnabled.value = on
+        _healthConnectEnabledFlow.value = on
         if (on) exportNow()
     }
-
-    val healthConnectEnabled: Boolean get() = hub.healthConnect.enabled
 
     fun healthConnectAvailability() = hub.healthConnect.availability()
 
@@ -178,15 +176,13 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun counts(): Map<String, Int> = withContext(Dispatchers.IO) { store.counts() }
 
-    private val _phoneGpsEnabled = MutableStateFlow(hub.gps.enabled)
-    val phoneGpsEnabledFlow: StateFlow<Boolean> = _phoneGpsEnabled.asStateFlow()
+    private val _phoneGpsEnabledFlow = MutableStateFlow(hub.gps.enabled)
+    val phoneGpsEnabledFlow: StateFlow<Boolean> = _phoneGpsEnabledFlow.asStateFlow()
 
     fun setPhoneGps(on: Boolean) {
         hub.gps.setEnabled(on)
-        _phoneGpsEnabled.value = on
+        _phoneGpsEnabledFlow.value = on
     }
-
-    val phoneGpsEnabled: Boolean get() = hub.gps.enabled
 
     private fun load(date: LocalDate): DayData {
         val start = date.atStartOfDay(zone).toEpochSecond()

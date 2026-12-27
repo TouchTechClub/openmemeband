@@ -71,7 +71,7 @@ class BandMessage(
 )
 
 /** "Deleted" with an Undo that runs [undo]. */
-private fun undoable(@StringRes text: Int, args: List<Any> = emptyList(), undo: () -> Unit) =
+internal fun undoable(@StringRes text: Int, args: List<Any> = emptyList(), undo: () -> Unit) =
     BandMessage(text, args, action = R.string.band_undo, long = true, onAction = undo)
 
 /** Shared plumbing for the band screens: the hub, one-off messages, and "send, then wait for the band". */
@@ -88,6 +88,8 @@ abstract class BandScreenViewModel(application: Application) : AndroidViewModel(
     }
 
     protected fun say(@StringRes text: Int) = say(BandMessage(text))
+
+    fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
 
     /**
      * Runs [send]; if it went out, waits for [watch] to change (the band re-sends its list after
@@ -133,9 +135,6 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     val weather = hub.weather.snapshot
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
-
-    /** The saved band's device profile (by model code once it has connected, else by name). */
-    val profile = hub.support.profile
 
     /** Feature key → what the saved band answered before; see [club.touchtech.openmemeband.features.BandSupport]. */
     val support = hub.support.known
@@ -228,8 +227,6 @@ class AlarmsViewModel(application: Application) : BandScreenViewModel(applicatio
 
     private fun restore(alarm: BandAlarm) =
         sendAndConfirm(book, R.string.band_alarm_restored, R.string.band_restore_no_answer) { hub.alarms.save(alarm.copy(id = null)) }
-
-    fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
 }
 
 /**
@@ -257,8 +254,6 @@ class TasksViewModel(application: Application) : BandScreenViewModel(application
     fun setDone(task: BandTask, done: Boolean) {
         if (!hub.schedule.setDone(task, done)) say(R.string.band_not_connected)
     }
-
-    fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
 
     private val _cleaning = MutableStateFlow(false)
 
@@ -298,7 +293,6 @@ class TasksViewModel(application: Application) : BandScreenViewModel(application
                 val removed = ids.size - left
                 LogBook.i("Duplicate tasks: asked to delete ${ids.size}, $removed gone")
                 when {
-                    after == null -> say(BandMessage(R.string.band_dupes_failed, action = R.string.band_retry, onAction = ::removeDuplicates))
                     left == 0 -> say(BandMessage(R.plurals.band_dupes_removed, listOf(removed), quantity = removed))
                     removed > 0 -> say(BandMessage(R.string.band_dupes_partial, listOf(removed, ids.size), action = R.string.band_retry, onAction = ::removeDuplicates))
                     else -> say(BandMessage(R.string.band_dupes_failed, action = R.string.band_retry, onAction = ::removeDuplicates))
@@ -329,7 +323,7 @@ class WorldClocksViewModel(application: Application) : BandScreenViewModel(appli
 
     fun refresh() = hub.schedule.refresh()
 
-    fun full() = say(BandMessage(R.string.band_full, listOf(max)))
+    fun full() = full(max)
 
     fun add(city: City) {
         if ((codes.value?.size ?: 0) >= max) return full()

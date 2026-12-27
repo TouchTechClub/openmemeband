@@ -131,7 +131,6 @@ fun AlarmsScreen(vm: AlarmsViewModel = viewModel(), setup: SetupViewModel = view
     }
 }
 
-/** The hour the time picker opens on for a new alarm. */
 private const val NEW_ALARM_HOUR = 7
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -210,7 +209,6 @@ private fun AlarmEditorSheet(alarm: BandAlarm, onSave: (BandAlarm) -> Unit, onDe
         hour = hour,
         minute = minute,
         repeat = repeat,
-        rawRepeat = alarm.rawRepeat, // only used for OTHER
         days = when (repeat) {
             AlarmRepeat.OTHER -> alarm.days
             AlarmRepeat.CUSTOM -> mask

@@ -249,7 +249,6 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                             null -> null
                         }
                         AppCell(
-                            key = app.packageName,
                             name = appName(app, ours),
                             icon = appIcons[app.packageName],
                             fallback = ours?.icon,
