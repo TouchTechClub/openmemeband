@@ -123,13 +123,15 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val working = job is FileJob.Working
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    // The progress card is at the top; bring it into view when an install starts from further down.
-    val installNav: () -> Unit = {
-        vm.installBundled(bundledNav, Route.FacesApps)
-        scope.launch { list.animateScrollToItem(0) }
+    fun shipped(ours: OurApp?) = when (ours) {
+        OurApp.NAV -> bundledNav
+        OurApp.QR -> bundledQr
+        null -> null
     }
-    val installQr: () -> Unit = {
-        vm.installBundled(bundledQr, Route.FacesApps)
+
+    // The progress card is at the top; bring it into view when an install starts from further down.
+    fun install(ours: OurApp) {
+        vm.installBundled(shipped(ours), Route.FacesApps)
         scope.launch { list.animateScrollToItem(0) }
     }
     CollectBandMessages(vm.messages)
@@ -243,29 +245,21 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 AppGrid(
                     a.map { app ->
                         val ours = ourApp(app.packageName)
-                        val bundled = when (ours) {
-                            OurApp.NAV -> bundledNav.takeUnless { appsUnavailable }
-                            OurApp.QR -> bundledQr.takeUnless { appsUnavailable }
-                            null -> null
-                        }
                         AppCell(
                             name = appName(app, ours),
                             icon = appIcons[app.packageName],
                             fallback = ours?.icon,
-                            update = navUpdateAvailable(app, bundled),
+                            update = !appsUnavailable && navUpdateAvailable(app, shipped(ours)),
                         ) { tappedApp = app.packageName }
                     },
                 )
             }
         }
         // Our own apps the band doesn't have yet, as plain rows with Install.
-        val suggested = if (a == null) {
+        val suggested = if (a == null || appsUnavailable) {
             emptyList()
         } else {
-            listOfNotNull(
-                OurApp.NAV.takeIf { !appsUnavailable && bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP } },
-                OurApp.QR.takeIf { !appsUnavailable && bundledQr != null && a.none { it.packageName == QrCodes.APP } },
-            )
+            OurApp.entries.filter { ours -> shipped(ours) != null && a.none { it.packageName == ours.packageName } }
         }
         if (appsUnavailable) {
             item(key = "apps-unavailable") {
@@ -291,7 +285,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                 appIcons[ours.packageName],
                                 ours.icon,
                                 enabled = !working,
-                                onInstall = if (ours == OurApp.NAV) installNav else installQr,
+                                onInstall = { install(ours) },
                             )
                         }
                     }
@@ -355,11 +349,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             return@let
         }
         val ours = ourApp(pkg)
-        val bundled = when (ours) {
-            OurApp.NAV -> bundledNav
-            OurApp.QR -> bundledQr
-            null -> null
-        }
+        val bundled = shipped(ours)
         val close = { tappedApp = null }
         val update = navUpdateAvailable(app, bundled)
         AppSheet(
@@ -373,10 +363,10 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             fallback = ours?.icon,
             enabled = !working,
             builtIn = !app.canRemove,
-            update = if (update) {
+            update = if (update && ours != null) {
                 {
                     close()
-                    if (ours == OurApp.NAV) installNav() else installQr()
+                    install(ours)
                 }
             } else {
                 null
