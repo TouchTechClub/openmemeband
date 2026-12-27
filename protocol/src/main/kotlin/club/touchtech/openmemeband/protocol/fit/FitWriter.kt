@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.fit
 
+import club.touchtech.openmemeband.protocol.transport.Crc16
 import java.io.ByteArrayOutputStream
 
 /**
@@ -69,14 +70,7 @@ public class FitWriter {
         public const val EPOCH_OFFSET: Long = 631_065_600L
 
         /** CRC-16 with the reflected 0xA001 polynomial and zero start, as FIT uses. */
-        public fun crc(bytes: ByteArray, from: Int, to: Int): Int {
-            var crc = 0
-            for (i in from until to) {
-                crc = crc xor (bytes[i].toInt() and 0xFF)
-                repeat(8) { crc = if (crc and 1 != 0) (crc ushr 1) xor 0xA001 else crc ushr 1 }
-            }
-            return crc
-        }
+        public fun crc(bytes: ByteArray, from: Int, to: Int): Int = Crc16.arc(bytes.copyOfRange(from, to))
     }
 }
 
