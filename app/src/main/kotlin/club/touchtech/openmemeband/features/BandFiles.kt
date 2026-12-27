@@ -166,9 +166,6 @@ class BandFiles(
         val conclusive: List<WatchFace>? get() = faces?.takeIf { current }
     }
 
-    /** A 20/0 answer: [apps] is null when the band answered with an error. */
-    private class AppRead(val apps: List<BandApp>?)
-
     fun refresh() {
         requestFaceList()
         refreshAppList()
@@ -782,12 +779,9 @@ class BandFiles(
 
     /** Sends [bytes] and waits up to [timeoutMs] for the first reply [pick] accepts. */
     private suspend fun <T> request(bytes: ByteArray, label: String, timeoutMs: Long, pick: (Incoming) -> T?): T? =
-        request({ connection.send(bytes, label) }, timeoutMs, pick)
+        await(replies, { connection.send(bytes, label) }, timeoutMs, pick)
 
-    /** Runs [send] and waits up to [timeoutMs] for the first reply [pick] accepts; [send] returns false when not connected. */
-    private suspend fun <T> request(send: () -> Boolean, timeoutMs: Long, pick: (Incoming) -> T?): T? = await(replies, send, timeoutMs, pick)
-
-    /** Runs [send] and waits up to [timeoutMs] for the first of [events] that [pick] accepts. */
+    /** Runs [send] and waits up to [timeoutMs] for the first of [events] that [pick] accepts; [send] returns false when not connected. */
     private suspend fun <E, T> await(events: Flow<E>, send: () -> Boolean, timeoutMs: Long, pick: (E) -> T?): T? = coroutineScope {
         val answer = async(start = CoroutineStart.UNDISPATCHED) { withTimeoutOrNull(timeoutMs) { events.mapNotNull(pick).first() } }
         if (!send()) {
@@ -848,7 +842,7 @@ class BandFiles(
 
     /** Reads the app list; null without one (no answer, or an error). */
     private suspend fun refreshApps(): List<BandApp>? =
-        request(QuickApps.listRequest(), "band app list request", SHORT_MS) { (it as? Incoming.AppList)?.let { l -> AppRead(l.apps.takeUnless { l.failed }) } }?.apps
+        request(QuickApps.listRequest(), "band app list request", SHORT_MS) { it as? Incoming.AppList }?.takeUnless { it.failed }?.apps
 
     /**
      * Uploads [data] (see [upload]), then waits up to [timeoutMs] for the first reply [pick] accepts.
