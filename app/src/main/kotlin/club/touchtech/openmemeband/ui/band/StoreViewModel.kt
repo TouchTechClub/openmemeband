@@ -14,10 +14,8 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -56,14 +54,6 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
 
     private val claimed = AtomicReference<String?>(null)
     private var installing: StoreInstall? = null
-
-    /** A note for after an install, shown once as a snackbar. */
-    private val _note = MutableStateFlow<String?>(null)
-    val note: StateFlow<String?> = _note.asStateFlow()
-
-    fun noteShown() {
-        _note.value = null
-    }
 
     init {
         viewModelScope.launch {
@@ -162,7 +152,7 @@ class StoreViewModel(application: Application) : BandScreenViewModel(application
         val left = request.previousBandIds.count { it != request.bandId && it in onBand }
         if (left == 0) return
         LogBook.i("Store update: $left older version${if (left == 1) "" else "s"} still on the band")
-        _note.value = getApplication<Application>().getString(R.string.store_old_version_kept)
+        say(BandMessage(R.string.store_old_version_kept, long = true))
     }
 
     private companion object {

@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,15 +60,14 @@ import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.OmbDialog
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
+import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.SwitchListRow
-import club.touchtech.openmemeband.ui.lists.FilledField
 import club.touchtech.openmemeband.ui.lists.PickDateDialog
-import club.touchtech.openmemeband.ui.lists.PickTimeDialog
 import club.touchtech.openmemeband.ui.lists.PickerField
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
@@ -385,7 +385,7 @@ private fun TaskEditorSheet(
     OmbSheet(onDismiss) {
         Text(stringResource(if (task == null) R.string.band_task_new else R.string.band_task_edit), style = BandType.sheetTitle, color = c.text)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilledField(stringResource(R.string.band_task_field), title, { title = it.take(titleMax) })
+            CodeField(stringResource(R.string.band_task_field), title, { title = it.take(titleMax) }, capitalization = KeyboardCapitalization.Sentences)
             Text(
                 "${title.length} / $titleMax",
                 style = Omb.text.meta,
@@ -450,7 +450,18 @@ private fun TaskEditorSheet(
     }
 
     if (pickingDate) PickDateDialog(date, { date = it }, { pickingDate = false })
-    if (pickingTime) PickTimeDialog(time, is24, { time = it }, { pickingTime = false })
+    if (pickingTime) {
+        OmbTimePickerDialog(
+            hour = time.hour,
+            minute = time.minute,
+            is24Hour = is24,
+            onPick = { h, m ->
+                time = LocalTime.of(h, m)
+                pickingTime = false
+            },
+            onDismiss = { pickingTime = false },
+        )
+    }
 
     if (confirmDelete && task != null) {
         ConfirmDialog(
