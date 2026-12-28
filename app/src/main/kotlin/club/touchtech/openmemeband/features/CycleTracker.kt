@@ -68,8 +68,6 @@ class CycleTracker(
     private var keepsHistory: Boolean? = null
     private var awaiting = false
     private var timeout: Job? = null
-    private var sends = 0
-    private var imports = 0
 
     fun onReady() {
         keepsHistory = null
@@ -175,7 +173,6 @@ class CycleTracker(
         when (val decision = CycleMerge.decide(band, d.modified, today, now())) {
             CycleMerge.SendPhone -> sendHistory(d)
             is CycleMerge.TakeBand -> {
-                imports++
                 val kept = d.periods.filter { it.start.isBefore(decision.since) }
                 val merged = (kept + decision.periods).distinctBy { it.start }.sortedBy { it.start }
                 val bandModified = band.maxOf { it.updated }
@@ -188,25 +185,22 @@ class CycleTracker(
         }
     }
 
-    /** Checked right before every send: it may have been switched off since the send was decided. */
-    private fun maySend() = _data.value.enabled && allowed()
-
-    private fun sendHistory(d: CycleData) {
-        if (!maySend()) return
-        if (connection.send(CycleSync.configWithHistory(d.periods, d.settings, reminders(d), LocalDate.now()), "cycle settings and history")) {
-            sends++
-            _status.value = CycleBandStatus.SENT_HISTORY
-        }
+    /** Sends only while it's on and allowed: it may have been switched off since the send was decided. */
+    private fun send(message: ByteArray, label: String, sent: CycleBandStatus) {
+        if (_data.value.enabled && allowed() && connection.send(message, label)) _status.value = sent
     }
 
-    private fun sendTable(d: CycleData) {
-        if (!maySend()) return
-        val msg = CycleSync.configWithTable(d.periods, d.settings, reminders(d), LocalDate.now(), ZoneId.systemDefault())
-        if (connection.send(msg, "cycle day table")) {
-            sends++
-            _status.value = CycleBandStatus.SENT_TABLE
-        }
-    }
+    private fun sendHistory(d: CycleData) = send(
+        CycleSync.configWithHistory(d.periods, d.settings, reminders(d), LocalDate.now()),
+        "cycle settings and history",
+        CycleBandStatus.SENT_HISTORY,
+    )
+
+    private fun sendTable(d: CycleData) = send(
+        CycleSync.configWithTable(d.periods, d.settings, reminders(d), LocalDate.now(), ZoneId.systemDefault()),
+        "cycle day table",
+        CycleBandStatus.SENT_TABLE,
+    )
 
     private fun reminders(d: CycleData) = if (d.bandReminders) CycleReminders() else null
 

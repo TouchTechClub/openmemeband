@@ -1,11 +1,10 @@
 package club.touchtech.openmemeband.diagnostics
 
 import android.content.Context
-import android.content.Intent
 import android.os.Build
-import androidx.core.content.FileProvider
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.health.RouteExport
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -24,20 +23,13 @@ object LogExport {
 
     suspend fun share(context: Context) {
         val file = withContext(Dispatchers.IO) { write(context) }
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-        val send = Intent(Intent.ACTION_SEND)
-            .setType("text/plain")
-            .putExtra(Intent.EXTRA_STREAM, uri)
-            .putExtra(Intent.EXTRA_SUBJECT, file.name)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        RouteExport.shareFile(context, file, "text/plain")
     }
 
     private suspend fun write(context: Context): File {
         val manager = context.bandManager
         val stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT).format(LocalDateTime.now())
-        val dir = File(context.cacheDir, "shared").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-        val file = File(dir, "openmemeband-log-$stamp.txt")
+        val file = File(RouteExport.sharedDir(context), "openmemeband-log-$stamp.txt")
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         val features = manager.featureReport()
         val bandName = runCatching { manager.settings.settings.first().band?.name }.getOrNull()

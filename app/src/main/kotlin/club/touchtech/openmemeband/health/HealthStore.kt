@@ -606,15 +606,14 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         val hr: Int?,
         val spo2: Int?,
         val stress: Int?,
-        val energy: Int?,
     )
 
     fun minutes(from: Long, to: Long): List<Minute> = readableDatabase.rawQuery(
-        "SELECT ts, tz, steps, distance, active_kcal, total_kcal, hr, spo2, stress, energy FROM minutes WHERE ts >= ? AND ts < ? ORDER BY ts",
+        "SELECT ts, tz, steps, distance, active_kcal, total_kcal, hr, spo2, stress FROM minutes WHERE ts >= ? AND ts < ? ORDER BY ts",
         arrayOf(from.toString(), to.toString()),
     ).use { c ->
         c.map {
-            Minute(it.getLong(0), it.getInt(1), it.int(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8), it.int(9))
+            Minute(it.getLong(0), it.getInt(1), it.int(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8))
         }
     }
 

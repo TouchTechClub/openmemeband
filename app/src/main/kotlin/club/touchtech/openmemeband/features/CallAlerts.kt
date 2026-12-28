@@ -11,12 +11,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
-import android.provider.ContactsContract
 import android.telecom.TelecomManager
 import android.telephony.SmsManager
 import android.telephony.TelephonyManager
@@ -209,7 +207,7 @@ class CallAlerts(
                     }
                     is CallRingingAction.Alert -> {
                         if (action.first) calls++
-                        val name = action.number?.let(::contactName)
+                        val name = action.number?.let { contactName(context, it) }
                         connection.send(
                             Alerts.incomingCall(
                                 name,
@@ -354,16 +352,6 @@ class CallAlerts(
         runCatching {
             context.getSystemService(AudioManager::class.java).adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_UNMUTE, 0)
         }
-    }
-
-    private fun contactName(number: String): String? {
-        if (!granted(Manifest.permission.READ_CONTACTS)) return null
-        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
-        return runCatching {
-            context.contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)?.use {
-                if (it.moveToFirst()) it.getString(0) else null
-            }
-        }.getOrNull()
     }
 
     private fun granted(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
