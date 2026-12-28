@@ -206,7 +206,8 @@ function widthOf(e) {
   if (e.k === 'm') return imgs[e.imgs[0]].width;
   if (e.k === 'l') return imgs[e.imgs[pick(e.values, value(e.src))]].width;
   if (e.k === 'g') return e.w;
-  const g = digitsOf(e); return g.reduce((t, i) => t + i.width, 0) + Math.max(0, g.length - 1) * e.spacing + (e.unit !== null ? imgs[e.unit].width : 0);
+  const g = digitsOf(e), w = g.reduce((t, i) => t + i.width, 0);
+  return e.unit === null ? w + Math.max(0, g.length - 1) * e.spacing : w + g.length * e.spacing + imgs[e.unit].width;
 }
 function heightOf(e) {
   if (e.k === 'l' || e.k === 'n' || e.k === 'm') return imgs[e.imgs[0]].height;

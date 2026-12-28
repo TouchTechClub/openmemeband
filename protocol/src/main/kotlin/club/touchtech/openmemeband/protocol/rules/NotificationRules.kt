@@ -28,6 +28,9 @@ public data class AppRule(
     val repeatTimes: Int = 0,
 ) {
     val isDefault: Boolean get() = this == AppRule()
+
+    /** Whether it buzzes again for the [round]th time, counted from 1. */
+    public fun repeats(round: Int): Boolean = repeatEveryMinutes > 0 && round <= repeatTimes
 }
 
 /** The phone's state when a notification arrives. */

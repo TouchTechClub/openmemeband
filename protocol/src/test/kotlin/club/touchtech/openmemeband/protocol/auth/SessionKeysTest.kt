@@ -1,5 +1,8 @@
 package club.touchtech.openmemeband.protocol.auth
 
+import club.touchtech.openmemeband.protocol.bcCcm
+import club.touchtech.openmemeband.protocol.bcHkdf
+import club.touchtech.openmemeband.protocol.bcHmac
 import club.touchtech.openmemeband.protocol.toHex
 import kotlin.random.Random
 import kotlin.test.Test
@@ -7,14 +10,6 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.bouncycastle.crypto.digests.SHA256Digest
-import org.bouncycastle.crypto.engines.AESEngine
-import org.bouncycastle.crypto.generators.HKDFBytesGenerator
-import org.bouncycastle.crypto.macs.HMac
-import org.bouncycastle.crypto.modes.CCMBlockCipher
-import org.bouncycastle.crypto.params.AEADParameters
-import org.bouncycastle.crypto.params.HKDFParameters
-import org.bouncycastle.crypto.params.KeyParameter
 
 /**
  * Plays the band's side of the handshake with an independent implementation (BouncyCastle)
@@ -28,12 +23,7 @@ class SessionKeysTest {
     private val session = SessionKeys.derive(authKey, phoneNonce, bandNonce)
 
     /** The band's view of the 64-byte HKDF output. */
-    private val okm = ByteArray(64).also {
-        HKDFBytesGenerator(SHA256Digest()).apply {
-            init(HKDFParameters(authKey.toByteArray(), phoneNonce + bandNonce, "miwear-auth".toByteArray()))
-            generateBytes(it, 0, 64)
-        }
-    }
+    private val okm = bcHkdf(authKey.toByteArray(), phoneNonce + bandNonce, "miwear-auth".toByteArray(), 64)
     private val phoneDecKey = okm.copyOfRange(0, 16)
     private val phoneEncKey = okm.copyOfRange(16, 32)
 
@@ -64,21 +54,5 @@ class SessionKeysTest {
         val bandNonceBytes = okm.copyOfRange(32, 36) + ByteArray(8)
         val fromBand = bcCcm(phoneDecKey, bandNonceBytes, payload, encrypt = true)
         assertContentEquals(payload, session.decrypt(fromBand))
-    }
-
-    private fun bcHmac(key: ByteArray, data: ByteArray): ByteArray {
-        val mac = HMac(SHA256Digest())
-        mac.init(KeyParameter(key))
-        mac.update(data, 0, data.size)
-        return ByteArray(32).also { mac.doFinal(it, 0) }
-    }
-
-    private fun bcCcm(key: ByteArray, nonce: ByteArray, input: ByteArray, encrypt: Boolean): ByteArray {
-        val cipher = CCMBlockCipher.newInstance(AESEngine.newInstance())
-        cipher.init(encrypt, AEADParameters(KeyParameter(key), 32, nonce))
-        val out = ByteArray(cipher.getOutputSize(input.size))
-        val n = cipher.processBytes(input, 0, input.size, out, 0)
-        cipher.doFinal(out, n)
-        return out
     }
 }

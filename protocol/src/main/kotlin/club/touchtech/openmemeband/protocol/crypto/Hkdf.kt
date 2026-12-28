@@ -39,14 +39,13 @@ public object Hkdf {
         return out
     }
 
-    private fun mac(key: ByteArray): Mac =
+    internal fun mac(key: ByteArray): Mac =
         Mac.getInstance(ALGORITHM).apply { init(SecretKeySpec(key, ALGORITHM)) }
 }
 
 /** HMAC-SHA256 of the concatenation of [parts]. */
 public fun hmacSha256(key: ByteArray, vararg parts: ByteArray): ByteArray {
-    val mac = Mac.getInstance("HmacSHA256")
-    mac.init(SecretKeySpec(key, "HmacSHA256"))
+    val mac = Hkdf.mac(key)
     parts.forEach(mac::update)
     return mac.doFinal()
 }

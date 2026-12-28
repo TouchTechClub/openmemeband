@@ -202,7 +202,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val first = end.minusDays(6)
         val from = start(first)
         val to = start(end.plusDays(1))
-        val workouts = store.workouts(200).filter { it.start in from until to }
+        val workouts = store.workoutsBetween(from, to)
         val sleeps = store.sleeps(from - 86_400, to)
         return (0L..6L).map { i ->
             val d = first.plusDays(i)
@@ -235,7 +235,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
     private fun loadExtras(date: LocalDate): DayExtras {
         val s = start(date)
         val e = start(date.plusDays(1))
-        val allWorkouts = store.workouts(200)
+        val allWorkouts = store.workoutsBetween(s, e)
         val sleeps = store.sleeps(s - 86_400, e)
         val endingToday = sleeps.filter { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
         val night = (endingToday.filter { !it.nap }.ifEmpty { endingToday }).maxByOrNull { it.end - it.start }
@@ -248,7 +248,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
                 WeekDay(d, null, null)
             } else {
                 val ds = start(d)
-                val a = store.aggregate(ds, ds + 86_400)
+                val a = store.aggregate(ds, start(d.plusDays(1)))
                 val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
                 val totals = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, summary?.toSummaryCounters())
                 // Null, not 0, for a day with nothing synced, so the chart can say "nothing recorded".

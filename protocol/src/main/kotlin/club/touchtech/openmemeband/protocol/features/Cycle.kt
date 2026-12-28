@@ -92,11 +92,10 @@ public object CycleSync {
             table.message(3, ProtoWriter().uint(1, kind.wire()).bool(2, predicted))
             day = day.plusDays(1)
         }
-        val latest = periods.maxByOrNull { it.start }
-        if (latest != null) {
-            table.uint(4, localMidnight(latest.start, zone))
-            val end = forecast.latestEnd ?: latest.start
-            table.uint(5, (ChronoUnit.DAYS.between(latest.start, end) + 1).toInt())
+        forecast.latestStart?.let { start ->
+            table.uint(4, localMidnight(start, zone))
+            val end = forecast.latestEnd ?: start
+            table.uint(5, (ChronoUnit.DAYS.between(start, end) + 1).toInt())
         }
         if (settings.predictions) {
             forecast.nextEventAfter(last)?.let { (date, type) ->
@@ -153,8 +152,7 @@ public object CycleSync {
         }
     }
 
-    private inline fun fitness(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, ActivitySync.TYPE).uint(2, subtype).message(ActivitySync.F_HEALTH, ProtoWriter().apply(body)).toByteArray()
+    private inline fun fitness(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray = command(ActivitySync.TYPE, subtype, ActivitySync.F_HEALTH, body)
 
     private const val F_RECORDS = 12
     private const val F_CONFIG = 34

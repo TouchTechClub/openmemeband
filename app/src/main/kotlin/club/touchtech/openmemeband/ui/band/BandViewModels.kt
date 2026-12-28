@@ -10,7 +10,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.batteryHistory
 import club.touchtech.openmemeband.communityStore
+import club.touchtech.openmemeband.data.BatteryCharges
 import club.touchtech.openmemeband.data.LastSeen
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.diagnostics.LogBook
@@ -46,13 +48,17 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -71,7 +77,7 @@ class BandMessage(
 )
 
 /** "Deleted" with an Undo that runs [undo]. */
-private fun undoable(@StringRes text: Int, args: List<Any> = emptyList(), undo: () -> Unit) =
+internal fun undoable(@StringRes text: Int, args: List<Any> = emptyList(), undo: () -> Unit) =
     BandMessage(text, args, action = R.string.band_undo, long = true, onAction = undo)
 
 /** Shared plumbing for the band screens: the hub, one-off messages, and "send, then wait for the band". */
@@ -88,6 +94,8 @@ abstract class BandScreenViewModel(application: Application) : AndroidViewModel(
     }
 
     protected fun say(@StringRes text: Int) = say(BandMessage(text))
+
+    fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
 
     /**
      * Runs [send]; if it went out, waits for [watch] to change (the band re-sends its list after
@@ -134,14 +142,17 @@ class BandTabViewModel(application: Application) : BandScreenViewModel(applicati
     val bandSettings = hub.bandSettings.values
     val unsupportedSettings = hub.bandSettings.unsupported
 
-    /** The saved band's device profile (by model code once it has connected, else by name). */
-    val profile = hub.support.profile
-
     /** Feature key → what the saved band answered before; see [club.touchtech.openmemeband.features.BandSupport]. */
     val support = hub.support.known
 
     /** The last model, firmware and battery seen, kept across restarts (app-wide store). */
     val lastSeen: StateFlow<LastSeen> = application.lastSeen.value
+
+    /** The battery readings and the last charge they show; null until they have been read from storage. */
+    val batteryLife: StateFlow<BatteryLife?> = combine(application.batteryHistory.samples, manager.link, lastSeen) { samples, link, seen ->
+        val chargingNow = (link as? LinkState.Connected)?.battery?.charging == true
+        samples?.let { BatteryLife(it, BatteryCharges.last(it, seen.lastChargeAt, chargingNow, System.currentTimeMillis() / 1000), chargingNow) }
+    }.distinctUntilChanged().flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _attempts = MutableStateFlow(Attempts())
     val attempts: StateFlow<Attempts> = _attempts.asStateFlow()
@@ -228,8 +239,6 @@ class AlarmsViewModel(application: Application) : BandScreenViewModel(applicatio
 
     private fun restore(alarm: BandAlarm) =
         sendAndConfirm(book, R.string.band_alarm_restored, R.string.band_restore_no_answer) { hub.alarms.save(alarm.copy(id = null)) }
-
-    fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
 }
 
 /**
@@ -257,8 +266,6 @@ class TasksViewModel(application: Application) : BandScreenViewModel(application
     fun setDone(task: BandTask, done: Boolean) {
         if (!hub.schedule.setDone(task, done)) say(R.string.band_not_connected)
     }
-
-    fun full(max: Int) = say(BandMessage(R.string.band_full, listOf(max)))
 
     private val _cleaning = MutableStateFlow(false)
 
@@ -298,7 +305,6 @@ class TasksViewModel(application: Application) : BandScreenViewModel(application
                 val removed = ids.size - left
                 LogBook.i("Duplicate tasks: asked to delete ${ids.size}, $removed gone")
                 when {
-                    after == null -> say(BandMessage(R.string.band_dupes_failed, action = R.string.band_retry, onAction = ::removeDuplicates))
                     left == 0 -> say(BandMessage(R.plurals.band_dupes_removed, listOf(removed), quantity = removed))
                     removed > 0 -> say(BandMessage(R.string.band_dupes_partial, listOf(removed, ids.size), action = R.string.band_retry, onAction = ::removeDuplicates))
                     else -> say(BandMessage(R.string.band_dupes_failed, action = R.string.band_retry, onAction = ::removeDuplicates))
@@ -329,7 +335,7 @@ class WorldClocksViewModel(application: Application) : BandScreenViewModel(appli
 
     fun refresh() = hub.schedule.refresh()
 
-    fun full() = say(BandMessage(R.string.band_full, listOf(max)))
+    fun full() = full(max)
 
     fun add(city: City) {
         if ((codes.value?.size ?: 0) >= max) return full()

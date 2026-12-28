@@ -132,22 +132,14 @@ class MapsNavigation(
             navKey = sbn.key
             if (next == step) return true
             step = next
-            if (!installed) {
-                shouldOpen = false
-            } else {
+            shouldOpen = installed && starting && settings().navAutoOpen
+            if (installed) {
                 if (starting) {
                     iconSentKey = null
                     lastSentJson = null
                     vibrationTracker.reset()
-                    shouldOpen = settings().navAutoOpen
-                    if (shouldOpen) {
-                        opens++
-                        LogBook.i("Navigation started: opening the band app")
-                    } else {
-                        LogBook.i("Navigation started")
-                    }
-                } else {
-                    shouldOpen = false
+                    if (shouldOpen) opens++
+                    LogBook.i("Navigation started" + if (shouldOpen) ": opening the band app" else "")
                 }
                 scheduleLocked()
             }
@@ -164,6 +156,7 @@ class MapsNavigation(
             if (sbn.key != navKey) return
             navKey = null
             step = null
+            icon = null
             dirty = false
             pending?.cancel()
             pending = null
@@ -180,13 +173,7 @@ class MapsNavigation(
                 val endMsg = JSONObject().put("t", "end")
                 if (canControlBandVib) endMsg.put("v", if (cue != null && !usePhoneVib) cue.code else "")
                 if (link.send(NAV_APP, endMsg.toString()) && cue != null) {
-                    if (usePhoneVib) {
-                        if (connection.send(Vibration.play(cue.durationsMs), "navigation arrival vibration", quiet = true)) {
-                            vibrations++
-                        }
-                    } else {
-                        vibrations++
-                    }
+                    if (!usePhoneVib || connection.send(Vibration.play(cue.durationsMs), "navigation arrival vibration", quiet = true)) vibrations++
                 }
             }
         }
@@ -216,14 +203,7 @@ class MapsNavigation(
         // Navigate only sends its own state, never the directions back.
         val json = runCatching { JSONObject(payload.decodeToString()) }.getOrNull() ?: return
         when (json.optString("t")) {
-            "hello" -> {
-                synchronized(lock) {
-                    iconSentKey = null
-                    lastSentJson = null
-                }
-                sendClock()
-                sendNow(allowVibration = false)
-            }
+            "hello" -> onConnected()
             "need" -> {
                 synchronized(lock) {
                     iconSentKey = null
@@ -323,18 +303,11 @@ class MapsNavigation(
                 }
             }
 
-            if (cue != null) {
-                if (usePhoneVib) {
-                    if (connection.send(Vibration.play(cue.durationsMs), "navigation vibration", quiet = true)) {
-                        vibrations++
-                        vibrationTracker.commitStep(decision, vibrated = true)
-                    }
-                } else {
-                    vibrations++
-                    vibrationTracker.commitStep(decision, vibrated = true)
-                }
-            } else {
+            if (cue == null) {
                 vibrationTracker.commitStep(decision, vibrated = false)
+            } else if (!usePhoneVib || connection.send(Vibration.play(cue.durationsMs), "navigation vibration", quiet = true)) {
+                vibrations++
+                vibrationTracker.commitStep(decision, vibrated = true)
             }
         }
     }

@@ -44,6 +44,7 @@ import club.touchtech.openmemeband.protocol.features.WearMode
 import club.touchtech.openmemeband.ui.alerts.TimeField
 import club.touchtech.openmemeband.ui.alerts.TimePickerDialog
 import club.touchtech.openmemeband.ui.alerts.clockText
+import club.touchtech.openmemeband.ui.band.rememberConnectAction
 import club.touchtech.openmemeband.ui.components.BandCard
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
@@ -71,6 +72,7 @@ fun DisplayLockScreen() {
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
+    val connect = rememberConnectAction(setup)
     val navigator = nav
     val locale = LocalConfiguration.current.locales[0]
     var picking by remember { mutableStateOf<Boolean?>(null) }
@@ -90,7 +92,8 @@ fun DisplayLockScreen() {
                 stringResource(R.string.alerts_state_connect),
                 stringResource(R.string.alerts_state_connect_sub),
                 stringResource(R.string.conn_connect),
-            ) { setup.connect() }
+                connect,
+            )
             // Answered in an earlier session, quiet in this one: the band is probably busy.
             kind in noAnswer -> BandStateRow(
                 BandState.DIDNT_ANSWER,

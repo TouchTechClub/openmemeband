@@ -197,9 +197,6 @@ class DeviceSettingsTest {
         assertEquals(1, written.int(1))
         assertEquals(21, written.message(2)!!.int(1))
         assertEquals(5, written.int(7), "unknown field survives")
-        assertEquals(Incoming.Ack(2, 11, 0), Incoming.parse(2, 11, ProtoWriter().uint(1, 2).uint(2, 11).toByteArray()))
-        // A band without night mode refuses the read.
-        assertEquals(Incoming.Ack(2, 10, 1), Incoming.parse(2, 10, ProtoWriter().uint(1, 2).uint(2, 10).uint(100, 1).toByteArray()))
     }
 
     @Test
@@ -249,7 +246,6 @@ class DeviceSettingsTest {
         val misc = set.message(4)!!.message(35)!!
         assertEquals(setOf(3), misc.fieldNumbers)
         assertEquals(2, misc.message(3)!!.int(1))
-        assertEquals(Incoming.Ack(2, 15, 0), Incoming.parse(2, 15, ProtoWriter().uint(1, 2).uint(2, 15).toByteArray()))
     }
 
     @Test
@@ -259,16 +255,6 @@ class DeviceSettingsTest {
             .toByteArray()
         assertNull(Incoming.parse(2, 14, dndOnly))
         assertNull(WearMode.read(ByteArray(0)))
-        // A refusal is a status-only ack, as for the other reads.
-        assertEquals(Incoming.Ack(2, 14, 1), Incoming.parse(2, 14, ProtoWriter().uint(1, 2).uint(2, 14).uint(100, 1).toByteArray()))
-    }
-
-    @Test
-    fun `the band's 2-42 push still reports the wearing mode`() {
-        val push = ProtoWriter().uint(1, 2).uint(2, 42)
-            .message(4, ProtoWriter().message(35, ProtoWriter().message(3, ProtoWriter().uint(1, 2))))
-            .toByteArray()
-        assertEquals(Incoming.WearingMode(2), Incoming.parse(2, 42, push))
     }
 
     @Test
@@ -365,7 +351,6 @@ class DeviceSettingsTest {
         assertEquals(7, set.int(2))
         assertEquals(false, set.message(9)!!.bool(7), "the bool sits directly at field 7, not wrapped")
         assertNull(set.message(9)!!.bytes(7))
-        assertEquals(Incoming.Ack(7, 7, 0), Incoming.parse(7, 7, ProtoWriter().uint(1, 7).uint(2, 7).toByteArray()))
     }
 
     @Test
@@ -378,6 +363,16 @@ class DeviceSettingsTest {
             // An empty body inside the envelope, likewise.
             val emptyBody = head.message(kind.commandField, ProtoWriter().bytes(kind.bodyField, ByteArray(0))).uint(100, 2).toByteArray()
             assertEquals(Incoming.Ack(kind.type, kind.getSubtype, 2), Incoming.parse(kind.type, kind.getSubtype, emptyBody), "$kind, empty body")
+            val statusOnly = ProtoWriter().uint(1, kind.type).uint(2, kind.getSubtype).uint(100, 1).toByteArray()
+            assertEquals(Incoming.Ack(kind.type, kind.getSubtype, 1), Incoming.parse(kind.type, kind.getSubtype, statusOnly), "$kind, status only")
+        }
+    }
+
+    @Test
+    fun `every setting write is acked`() {
+        for (kind in SettingKind.entries) {
+            val bare = ProtoWriter().uint(1, kind.type).uint(2, kind.setSubtype).toByteArray()
+            assertEquals(Incoming.Ack(kind.type, kind.setSubtype, 0), Incoming.parse(kind.type, kind.setSubtype, bare), "$kind")
         }
     }
 
@@ -390,8 +385,5 @@ class DeviceSettingsTest {
         val setting = Incoming.parse(8, 35, vitality) as Incoming.Setting
         assertEquals(SettingKind.VITALITY_REMINDER, setting.kind)
         assertEquals(true, ProtoMessage.parse(setting.raw).bool(1))
-        // Without any status, as Band 10 answers.
-        val plain = ProtoWriter().uint(1, 2).uint(2, 10).message(4, ProtoWriter().message(23, ProtoWriter().bool(1, true))).toByteArray()
-        assertEquals(SettingKind.NIGHT_MODE, (Incoming.parse(2, 10, plain) as Incoming.Setting).kind)
     }
 }

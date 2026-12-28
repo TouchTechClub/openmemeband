@@ -38,11 +38,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,8 +68,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.BandNotificationListener
+import club.touchtech.openmemeband.features.localMidnight
 import club.touchtech.openmemeband.protocol.features.CalendarSync
-import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PermissionSpec
@@ -144,8 +147,7 @@ suspend fun countUpcomingEvents(context: Context): Int = withContext(Dispatchers
             while (c.moveToNext()) {
                 if (c.getInt(2) == 0) continue
                 if (c.getInt(3) == CalendarContract.Instances.STATUS_CANCELED) continue
-                // All-day ends are UTC midnights; a day's slack is close enough for a count.
-                val end = c.getLong(0) + if (c.getInt(1) == 1) 86_400_000L else 0L
+                val end = if (c.getInt(1) == 1) localMidnight(c.getLong(0)) * 1000 else c.getLong(0)
                 if (end < now) continue
                 n++
             }
@@ -172,8 +174,11 @@ private object AppIconCache {
 @Composable
 fun AppIcon(packageName: String, size: Dp, shape: Shape, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val bitmap by produceState(AppIconCache.get(packageName), packageName) {
-        if (value == null) value = withContext(Dispatchers.IO) { AppIconCache.load(context.applicationContext, packageName) }
+    // produceState keeps its value when only its keys change, so another app starts a new one.
+    val bitmap by key(packageName) {
+        produceState(AppIconCache.get(packageName)) {
+            if (value == null) value = withContext(Dispatchers.IO) { AppIconCache.load(context.applicationContext, packageName) }
+        }
     }
     Box(modifier.size(size).clip(shape).background(Omb.colors.surface), contentAlignment = Alignment.Center) {
         bitmap?.let { Image(it, null, Modifier.fillMaxSize()) }
@@ -301,10 +306,18 @@ class PermissionFlow {
     fun ask(perm: Perm) {
         showing = perm
     }
+
+    companion object {
+        /** Keeps [pending] across a rotation: the system prompt's answer goes to the new activity. */
+        val Saver: Saver<PermissionFlow, Perm> = Saver(
+            save = { it.pending },
+            restore = { asked -> PermissionFlow().apply { pending = asked } },
+        )
+    }
 }
 
 @Composable
-fun rememberPermissionFlow(): PermissionFlow = remember { PermissionFlow() }
+fun rememberPermissionFlow(): PermissionFlow = rememberSaveable(saver = PermissionFlow.Saver) { PermissionFlow() }
 
 /**
  * Shows the open permission sheet and, on Allow, the system prompt or settings page.
@@ -320,17 +333,6 @@ fun PermissionSheets(flow: PermissionFlow, onResult: (Perm, Boolean) -> Unit = {
     }
     val perm = flow.showing ?: return
     val close = { flow.showing = null }
-    if (perm == Perm.NOTIFICATION_ACCESS) {
-        NotificationAccessSheet(
-            onOpen = {
-                close()
-                context.openListenerSettings()
-            },
-            onAppInfo = { context.openAppInfo() },
-            onDismiss = close,
-        )
-        return
-    }
     PermissionSheet(
         spec = permissionSpec(perm),
         onAllow = {
@@ -346,10 +348,14 @@ fun PermissionSheets(flow: PermissionFlow, onResult: (Perm, Boolean) -> Unit = {
                     flow.pending = null
                     context.openSafely(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
                 }
-                Perm.NOTIFICATION_ACCESS -> Unit
+                Perm.NOTIFICATION_ACCESS -> {
+                    flow.pending = null
+                    context.openListenerSettings()
+                }
             }
         },
         onDismiss = close,
+        extra = { if (perm == Perm.NOTIFICATION_ACCESS) RestrictedSettingsHint(context::openAppInfo) },
     )
 }
 
@@ -368,7 +374,11 @@ private fun permissionSpec(perm: Perm): PermissionSpec {
             R.string.alerts_perm_cal_eyebrow, R.string.alerts_perm_cal_title, R.string.alerts_perm_cal_body,
             R.string.alerts_perm_cal_why1, R.string.alerts_perm_cal_why2, R.string.alerts_perm_cal_privacy,
         )
-        Perm.DND, Perm.NOTIFICATION_ACCESS -> listOf(
+        Perm.NOTIFICATION_ACCESS -> listOf(
+            R.string.alerts_perm_na_eyebrow, R.string.alerts_perm_na_title, R.string.alerts_perm_na_body,
+            R.string.alerts_perm_na_why1, R.string.alerts_perm_na_why2, R.string.alerts_perm_na_privacy,
+        )
+        Perm.DND -> listOf(
             R.string.alerts_perm_dnd_eyebrow, R.string.alerts_perm_dnd_title, R.string.alerts_perm_dnd_body,
             R.string.alerts_perm_dnd_why1, R.string.alerts_perm_dnd_why2, R.string.alerts_perm_dnd_privacy,
         )
@@ -380,7 +390,7 @@ private fun permissionSpec(perm: Perm): PermissionSpec {
         body = stringResource(ids[2]),
         reasons = listOf(stringResource(ids[3]), stringResource(ids[4])),
         privacy = stringResource(ids[5]),
-        allowLabel = stringResource(if (perm == Perm.DND) R.string.alerts_perm_open_settings else R.string.alerts_allow),
+        allowLabel = stringResource(if (perm == Perm.DND || perm == Perm.NOTIFICATION_ACCESS) R.string.alerts_perm_open_settings else R.string.alerts_allow),
         laterLabel = stringResource(R.string.perm_not_now),
     )
 }
@@ -424,64 +434,26 @@ fun CallPermissionSheet(purpose: CallPerms, onPhoneAllowed: () -> Unit, onDone: 
     )
 }
 
-/** The notification access sheet: the shared layout plus the "restricted settings" hint for sideloaded installs. */
+/** For sideloaded installs, where Android first wants "restricted settings" allowed on the app's info page. */
 @Composable
-private fun NotificationAccessSheet(onOpen: () -> Unit, onAppInfo: () -> Unit, onDismiss: () -> Unit) {
+private fun RestrictedSettingsHint(onAppInfo: () -> Unit) {
     val c = Omb.colors
-    OmbSheet(onDismiss) {
-        Box(Modifier.size(64.dp).clip(RoundedCornerShape(22.dp)).background(c.primaryContainer), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_shield_check), null, Modifier.size(30.dp), tint = c.onPrimaryContainer)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                stringResource(R.string.alerts_perm_na_eyebrow).uppercase(),
-                style = Omb.text.meta.copy(fontWeight = Omb.text.eyebrow.fontWeight, letterSpacing = Omb.text.eyebrow.letterSpacing),
-                color = c.primary,
-            )
-            Text(stringResource(R.string.alerts_perm_na_title), style = Omb.text.sheetTitle, color = c.text)
-            Text(stringResource(R.string.alerts_perm_na_body), style = Omb.text.body, color = c.textSecondary)
-        }
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainer).padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            listOf(R.string.alerts_perm_na_why1, R.string.alerts_perm_na_why2).forEach { reason ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp), tint = c.primary)
-                    Text(
-                        stringResource(reason),
-                        style = Omb.text.chip.copy(fontWeight = Omb.text.rowTitle.fontWeight),
-                        color = c.text,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(painterResource(R.drawable.ic_shield), null, Modifier.size(14.dp), tint = c.textSecondary)
-            Text(stringResource(R.string.alerts_perm_na_privacy), style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
-        }
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.sunContainer).padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                stringResource(R.string.alerts_perm_na_restricted),
-                style = Omb.text.rowSub.copy(fontWeight = Omb.text.meta.fontWeight, lineHeight = 18.sp),
-                color = c.onSunContainer,
-                modifier = Modifier.weight(1f),
-            )
-            PillButton(
-                stringResource(R.string.alerts_perm_app_info),
-                onAppInfo,
-                container = c.onSunContainer,
-                content = c.sunContainer,
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PillButton(stringResource(R.string.alerts_perm_open_settings), onOpen, Modifier.fillMaxWidth(), large = true)
-            PillButton(stringResource(R.string.perm_not_now), onDismiss, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
-        }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.sunContainer).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            stringResource(R.string.alerts_perm_na_restricted),
+            style = Omb.text.rowSub.copy(fontWeight = Omb.text.meta.fontWeight, lineHeight = 18.sp),
+            color = c.onSunContainer,
+            modifier = Modifier.weight(1f),
+        )
+        PillButton(
+            stringResource(R.string.alerts_perm_app_info),
+            onAppInfo,
+            container = c.onSunContainer,
+            content = c.sunContainer,
+        )
     }
 }

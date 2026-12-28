@@ -1064,7 +1064,7 @@ export function lintHtml(html: string, file: string): { errors: string[]; warnin
   if (/<script\b/i.test(html)) errors.push(`${file}: scripts aren't allowed; faces are static HTML and CSS`)
   if (/\son[a-z]+\s*=/i.test(html)) errors.push(`${file}: event handler attributes (onclick=…) aren't allowed`)
   if (/(?:src|href)\s*=\s*["']?\s*(?:https?:)?\/\//i.test(html) || /url\(\s*["']?\s*(?:https?:)?\/\//i.test(html)) errors.push(`${file}: everything must come from the project folder; remote URLs (http://, https://, //) are blocked`)
-  if (/@import\s+url\(\s*["']?https?:/i.test(html)) errors.push(`${file}: remote @import isn't allowed`)
+  if (/@import\s*["']\s*(?:https?:)?\/\//i.test(html)) errors.push(`${file}: remote @import isn't allowed`)
   if (/<(iframe|object|embed|video|audio|canvas)\b/i.test(html)) errors.push(`${file}: <iframe>, <object>, <embed>, <video>, <audio> and <canvas> aren't supported`)
   if (!/data-omb\s*=/.test(html)) warnings.push(`${file}: nothing is marked data-omb, so nothing on it changes (no time)`)
   if (hasPlaceholder(html.replace(/<style[\s\S]*?<\/style>/gi, '')) && !/data-omb\s*=/.test(html)) warnings.push(`${file}: {…} placeholders only work inside data-omb elements`)

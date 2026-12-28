@@ -12,8 +12,6 @@ class WeatherMusicTest {
     private val place = WeatherLocation("omb:1", "Testville")
     private val meta = WeatherMeta(OffsetDateTime.of(2026, 11, 13, 14, 0, 0, 0, ZoneOffset.ofHoursMinutes(5, 30)), place, isCurrentLocation = false)
 
-    private fun sint(m: ProtoMessage, field: Int) = m.sint(field)
-
     @Test
     fun `current weather carries the location key and signed temperatures`() {
         val cmd = ProtoMessage.parse(
@@ -28,9 +26,9 @@ class WeatherMusicTest {
         assertEquals(false, m.bool(5))
         assertEquals(7, cur.int(2))
         assertEquals("℃", cur.message(3)!!.string(1))
-        assertEquals(-3, sint(cur.message(3)!!, 2))
+        assertEquals(-3, cur.message(3)!!.sint(2))
         assertEquals("225", cur.message(5)!!.string(1))
-        assertEquals(4, sint(cur.message(5)!!, 2))
+        assertEquals(4, cur.message(5)!!.sint(2))
         assertEquals("Moderate", cur.message(7)!!.string(1))
     }
 
@@ -59,10 +57,14 @@ class WeatherMusicTest {
     }
 
     @Test
-    fun `condition codes never exceed 33`() {
+    fun `condition codes map onto the band icons and never exceed 33`() {
         val cur = ProtoMessage.parse(Weather.current(meta, CurrentWeather(99, 0, 0, 0, 0, 0, null, "Unknown", null))).message(12)!!.message(1)!!
         assertEquals(33, cur.int(2))
-        (0..99).forEach { assert(Weather.conditionFromWmo(it) in 0..33) }
+        val bandCodes = mapOf(
+            0 to 0, 2 to 1, 3 to 2, 48 to 18, 61 to 7, 63 to 8, 65 to 9, 67 to 19, 71 to 14, 73 to 15,
+            75 to 16, 81 to 3, 82 to 10, 86 to 13, 95 to 4, 99 to 5, 42 to 1,
+        )
+        bandCodes.forEach { (wmo, code) -> assertEquals(code, Weather.conditionFromWmo(wmo), "WMO $wmo") }
         assertEquals(0, Weather.beaufort(0.2))
         assertEquals(3, Weather.beaufort(4.0))
         assertEquals(12, Weather.beaufort(40.0))

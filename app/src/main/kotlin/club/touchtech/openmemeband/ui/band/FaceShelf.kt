@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -250,50 +249,47 @@ internal fun FaceSheet(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    OmbSheet(onDismiss) { FaceSheetContent(face, index, preview, frame, enabled, onUse, onDelete) }
-}
-
-@Composable
-internal fun ColumnScope.FaceSheetContent(face: WatchFace, index: Int, preview: Picture?, frame: FaceFrame, enabled: Boolean, onUse: () -> Unit, onDelete: () -> Unit) {
     val c = Omb.colors
-    val name = faceName(face)
-    Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-        FaceThumb(
-            picture = preview,
-            current = face.current,
-            swatch = faceSwatch(index, face.current),
-            screenWidth = 84.dp,
-            contentDescription = stringResource(R.string.band_preview_of, name),
-            frame = frame,
-        )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column {
-                Text(name, style = BandType.sheetTitle, color = c.text, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                val status = when {
-                    face.current -> stringResource(R.string.band_in_use)
-                    !face.canRemove -> stringResource(R.string.band_built_in)
-                    else -> stringResource(R.string.fa_face_on_band)
+    OmbSheet(onDismiss) {
+        val name = faceName(face)
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            FaceThumb(
+                picture = preview,
+                current = face.current,
+                swatch = faceSwatch(index, face.current),
+                screenWidth = 84.dp,
+                contentDescription = stringResource(R.string.band_preview_of, name),
+                frame = frame,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column {
+                    Text(name, style = BandType.sheetTitle, color = c.text, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    val status = when {
+                        face.current -> stringResource(R.string.band_in_use)
+                        !face.canRemove -> stringResource(R.string.band_built_in)
+                        else -> stringResource(R.string.fa_face_on_band)
+                    }
+                    Text(status, style = Omb.text.rowSub, color = if (face.current) c.primary else c.textSecondary)
                 }
-                Text(status, style = Omb.text.rowSub, color = if (face.current) c.primary else c.textSecondary)
-            }
-            if (!face.current) {
-                PillButton(stringResource(R.string.fa_use_face), onUse, Modifier.fillMaxWidth(), large = true, enabled = enabled, icon = R.drawable.ic_check)
-            }
-            if (face.canRemove && !face.current) {
-                PillButton(
-                    stringResource(R.string.alarms_delete),
-                    onDelete,
-                    Modifier.fillMaxWidth(),
-                    style = PillStyle.OUTLINED,
-                    large = true,
-                    enabled = enabled,
-                    icon = R.drawable.ic_delete_outline,
-                    content = c.error,
-                )
+                if (!face.current) {
+                    PillButton(stringResource(R.string.fa_use_face), onUse, Modifier.fillMaxWidth(), large = true, enabled = enabled, icon = R.drawable.ic_check)
+                }
+                if (face.canRemove && !face.current) {
+                    PillButton(
+                        stringResource(R.string.alarms_delete),
+                        onDelete,
+                        Modifier.fillMaxWidth(),
+                        style = PillStyle.OUTLINED,
+                        large = true,
+                        enabled = enabled,
+                        icon = R.drawable.ic_delete_outline,
+                        content = c.error,
+                    )
+                }
             }
         }
+        Footnote(stringResource(R.string.band_styles_note))
     }
-    Footnote(stringResource(R.string.band_styles_note))
 }
 
 /** The sheet for a tapped face and the delete question ([confirm]), shared by both face screens. */

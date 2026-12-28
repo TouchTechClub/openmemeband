@@ -7,9 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CameraRemoteTest {
-    private fun systemCmd(subtype: Int, body: ProtoWriter?) = ProtoWriter().uint(1, 2).uint(2, subtype)
-        .apply { if (body != null) message(4, body) }
-        .toByteArray()
+    private fun systemCmd(subtype: Int, body: ProtoWriter?) = fromBand(2, subtype, 4, body)
 
     @Test
     fun `read is a bare 2 slash 7`() {

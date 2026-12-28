@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -127,7 +128,6 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
     val state by setup.state.collectAsStateWithLifecycle()
     val s by vm.settings.collectAsStateWithLifecycle()
     val lastSeen by vm.lastSeen.collectAsStateWithLifecycle()
-    val wearing by vm.wearingMode.collectAsStateWithLifecycle()
     val finding by vm.findingBand.collectAsStateWithLifecycle()
     val ringing by vm.phoneRinging.collectAsStateWithLifecycle()
     val alarms by vm.alarms.collectAsStateWithLifecycle()
@@ -146,7 +146,9 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
     val tasksShown = known[BandSupport.TASKS] != false
     val clocksShown = known[BandSupport.WORLD_CLOCKS] != false
     val now = rememberNow()
+    val batteryLife by vm.batteryLife.collectAsStateWithLifecycle()
     var showErrors by rememberSaveable { mutableStateOf(false) }
+    var showBattery by rememberSaveable { mutableStateOf(false) }
     CollectBandMessages(vm.messages)
 
     val mode = cardMode(state)
@@ -173,12 +175,12 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
                 mode = mode,
                 state = state,
                 lastSeen = lastSeen,
-                wearing = wearing,
+                batteryLife = batteryLife,
                 now = now,
                 finding = finding,
                 onSettings = { navigator.push(Route.Settings) },
                 onFind = { vm.findBand(!finding) },
-                onRefresh = setup::refreshBattery,
+                onBattery = { showBattery = true },
                 onDisconnect = setup::disconnect,
                 onConnect = connect,
                 onFix = fix,
@@ -261,6 +263,17 @@ fun BandTab(vm: BandTabViewModel = viewModel(), setup: SetupViewModel = viewMode
             onDismiss = { showErrors = false },
         )
     }
+    if (showBattery) {
+        BatterySheet(
+            life = batteryLife,
+            level = (state.link as? LinkState.Connected)?.battery?.levelPercent ?: lastSeen.battery,
+            connected = connected,
+            readAt = lastSeen.batteryAt,
+            now = now.toEpochSecond(),
+            onRefresh = setup::refreshBattery,
+            onDismiss = { showBattery = false },
+        )
+    }
 }
 
 // ------------------------------------------------------------------ Device card
@@ -270,12 +283,12 @@ private fun DeviceCard(
     mode: CardMode,
     state: SetupUiState,
     lastSeen: LastSeen,
-    wearing: Int?,
+    batteryLife: BatteryLife?,
     now: ZonedDateTime,
     finding: Boolean,
     onSettings: () -> Unit,
     onFind: () -> Unit,
-    onRefresh: () -> Unit,
+    onBattery: () -> Unit,
     onDisconnect: () -> Unit,
     onConnect: () -> Unit,
     onFix: (LinkError) -> Unit,
@@ -299,42 +312,46 @@ private fun DeviceCard(
                     // The chip's line stays clear of the Settings button in the corner.
                     Box(Modifier.padding(end = 40.dp)) { StatusChip(mode, state) }
                     Text(name, style = Omb.text.cardTitle.copy(fontSize = 20.sp, lineHeight = 1.2.em), color = c.onPrimaryContainer)
-                    // Connected with no reading yet, the line is still there to ask for one.
+                    // The battery and when it was last charged, as one button that opens the battery sheet.
                     if (battery != null || link != null) {
-                        val refreshLabel = stringResource(R.string.conn_refresh)
-                        Row(
-                            // While connected, the battery line is also how you ask the band for a fresh reading.
+                        Column(
                             Modifier
-                                .clip(CircleShape)
-                                .then(if (link != null) Modifier.clickable(role = Role.Button, onClickLabel = refreshLabel, onClick = onRefresh) else Modifier)
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                .clip(OmbShapes.small)
+                                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.band_batt_open), onClick = onBattery)
+                                .heightIn(min = 48.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
                         ) {
-                            Box(Modifier.width(64.dp).height(12.dp).clip(CircleShape).background(c.surface)) {
-                                if (battery != null) Box(Modifier.fillMaxWidth(battery.coerceIn(0, 100) / 100f).fillMaxHeight().clip(CircleShape).background(c.primary))
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Box(Modifier.width(64.dp).height(12.dp).clip(CircleShape).background(c.surface)) {
+                                    if (battery != null) Box(Modifier.fillMaxWidth(battery.coerceIn(0, 100) / 100f).fillMaxHeight().clip(CircleShape).background(c.primary))
+                                }
+                                val ago = if (link == null) lastSeen.batteryAt?.let { at ->
+                                    DateUtils.getRelativeTimeSpanString(at, now.toInstant().toEpochMilli(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
+                                } else null
+                                Text(
+                                    (battery?.let { stringResource(R.string.conn_battery_value, it) } ?: "– –") + (ago?.let { " · $it" } ?: ""),
+                                    style = Omb.text.figureS.copy(fontSize = 15.sp, letterSpacing = 0.sp),
+                                    color = c.onPrimaryContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                if (charging) Icon(painterResource(R.drawable.ic_bolt), stringResource(R.string.band_charging), Modifier.size(16.dp), tint = c.onPrimaryContainer)
                             }
-                            val ago = if (link == null) lastSeen.batteryAt?.let { at ->
-                                DateUtils.getRelativeTimeSpanString(at, now.toInstant().toEpochMilli(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()
-                            } else null
-                            Text(
-                                (battery?.let { stringResource(R.string.conn_battery_value, it) } ?: "– –") + (ago?.let { " · $it" } ?: ""),
-                                style = Omb.text.figureS.copy(fontSize = 15.sp, letterSpacing = 0.sp),
-                                color = c.onPrimaryContainer,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            if (charging) Icon(painterResource(R.drawable.ic_bolt), stringResource(R.string.band_charging), Modifier.size(16.dp), tint = c.onPrimaryContainer)
-                            if (link != null) Icon(painterResource(R.drawable.ic_refresh), null, Modifier.size(16.dp), tint = c.onPrimaryContainer.copy(alpha = 0.7f))
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    // Blank for the moment it takes to read the history, so the card doesn't jump.
+                                    if (batteryLife == null) " " else lastChargedText(batteryLife, now.toEpochSecond()),
+                                    style = Omb.text.meta,
+                                    color = c.onPrimaryContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(16.dp), tint = c.onPrimaryContainer)
+                            }
                         }
                     }
-                    val meta = listOfNotNull(
-                        (info?.firmware ?: lastSeen.firmware)?.let { stringResource(R.string.band_firmware, it) },
-                        info?.serialNumber?.let(::serialTail) ?: lastSeen.serialTail,
-                        wearing?.let { stringResource(wornAs(it)) },
-                    )
-                    if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = Omb.text.meta, color = c.onPrimaryContainer)
                 }
             }
             // App settings, tucked into the card's top corner.

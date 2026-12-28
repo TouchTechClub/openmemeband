@@ -166,8 +166,7 @@ public object Weather {
 
     private fun locationList(list: List<WeatherLocation>) = ProtoWriter().apply { list.forEach { message(1, location(it)) } }
 
-    private inline fun weatherCommand(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
+    private inline fun weatherCommand(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray = command(TYPE, subtype, F_COMMAND, body)
 
     private const val MAX_DAYS = 7
     private const val MAX_HOURS = 23
