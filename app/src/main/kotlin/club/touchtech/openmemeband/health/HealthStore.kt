@@ -121,6 +121,25 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
+    /** Version of a database last opened by a newer build, until [onOpen] puts it back. */
+    private var newerVersion: Int? = null
+
+    /**
+     * Going back to an older build (say, from a test build) must not crash or lose data. Schema changes only
+     * add columns and tables, so a newer database works as it is. Its version is kept, so the newer build
+     * doesn't try to add the same columns again.
+     */
+    override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        LogBook.w("Health: database is version $oldVersion, this build uses $newVersion; keeping it as it is")
+        newerVersion = oldVersion
+    }
+
+    override fun onOpen(db: SQLiteDatabase) {
+        // The helper stamps its own version after onDowngrade.
+        newerVersion?.let { db.version = it }
+        newerVersion = null
+    }
+
     // --- raw files ---
 
     fun putRaw(file: ActivityFile) {
@@ -156,10 +175,18 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         )
     }
 
-    /** Raw files, oldest first. */
-    fun rawFiles(): List<ActivityFile> =
-        readableDatabase.rawQuery("SELECT bytes FROM raw_files ORDER BY ts, detail DESC", null)
-            .use { c -> c.map { ActivityFile.parse(it.getBlob(0)) } }
+    /**
+     * Raw files, oldest first, each loaded only when it is reached. Which files is settled by the
+     * call: one replaced since then comes with its new bytes, one removed since then is left out.
+     */
+    fun rawFiles(): Sequence<ActivityFile> {
+        val keys = readableDatabase.rawQuery("SELECT key FROM raw_files ORDER BY ts, detail DESC", null).use { c -> c.map { it.getString(0) } }
+        return keys.asSequence().mapNotNull { key ->
+            readableDatabase.rawQuery("SELECT bytes FROM raw_files WHERE key = ?", arrayOf(key)).use { c ->
+                if (c.moveToFirst()) ActivityFile.parse(c.getBlob(0)) else null
+            }
+        }
+    }
 
     /**
      * Raw night, nap and all-day sleep files not parsed yet, oldest first, picked in the query so
@@ -221,6 +248,19 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             if (c.moveToFirst()) c.getLong(0) / 1000 else null
         }
 
+    /**
+     * Raw files stored but not read into the tables yet, oldest first, each loaded only when it is
+     * reached: what's left of a re-read or a sync when the app was stopped partway.
+     */
+    fun unreadRawFiles(): Sequence<ActivityFile> {
+        val keys = readableDatabase.rawQuery("SELECT key FROM raw_files WHERE parsed = 0 ORDER BY ts, detail DESC", null)
+            .use { c -> c.map { it.getString(0) } }
+        return keys.asSequence().mapNotNull { key ->
+            readableDatabase.rawQuery("SELECT bytes FROM raw_files WHERE key = ?", arrayOf(key))
+                .use { c -> if (c.moveToFirst()) runCatching { ActivityFile.parse(c.getBlob(0)) }.getOrNull() else null }
+        }
+    }
+
     /** The raw file a stored sleep came from, if the band sent it (not a Mi Fitness import). */
     fun sleepRawFile(start: Long): ActivityFile? = readableDatabase.rawQuery(
         "SELECT r.bytes FROM sleep s JOIN raw_files r ON r.key = s.file WHERE s.start = ?",
@@ -239,6 +279,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
      */
     fun importBatch(block: (ImportWriter) -> Unit) = tx { db -> block(ImportWriter(db)) }
 
+    /** A field filled in here belongs in [KeptValues] too, or a re-read loses it. */
     inner class ImportWriter internal constructor(private val db: SQLiteDatabase) {
         private val minuteInsert = db.compileStatement("INSERT OR IGNORE INTO minutes (ts, tz) VALUES (?, ?)")
         private val minuteUpdate = db.compileStatement(
@@ -341,12 +382,37 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         }
     }
 
-    /** Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty. */
+    /**
+     * Streams every row of a derived table, oldest first, for the CSV export. [header] runs even when the table is empty.
+     *
+     * A cursor starts its query over each time its 2 MB window runs out, so the rows are read in pages that fit one
+     * window, each picking up after the last key. [orderBy] is completed with the primary key, so no two rows tie.
+     */
     fun dump(table: String, orderBy: String, header: (columns: Array<String>) -> Unit, row: (Cursor) -> Unit) {
         require(table in EXPORT_TABLES)
-        readableDatabase.rawQuery("SELECT * FROM $table ORDER BY $orderBy", null).use { c ->
-            header(c.columnNames)
-            while (c.moveToNext()) row(c)
+        val pageRows = 2000
+        val primary = readableDatabase.rawQuery("PRAGMA table_info($table)", null).use { c -> c.map { it.getInt(5) to it.getString(1) } }
+            .filter { (position, _) -> position > 0 }.sortedBy { it.first }.map { it.second }
+        val key = (orderBy.split(", ") + primary).distinct()
+        val order = key.joinToString()
+        var after = ""
+        var args = emptyArray<String>()
+        var skip = 0
+        var read = 0
+        while (true) {
+            readableDatabase.rawQuery("SELECT * FROM $table $after ORDER BY $order LIMIT $pageRows OFFSET $skip", args).use { c ->
+                if (read == 0) header(c.columnNames)
+                while (c.moveToNext()) row(c)
+                if (c.count < pageRows) return
+                read += c.count
+                c.moveToLast()
+                val last = key.mapNotNull { c.getString(c.getColumnIndexOrThrow(it)) }
+                // Nothing compares as after a NULL, which composite keys allow: go on by position then.
+                val comparable = last.size == key.size
+                after = if (comparable) "WHERE ($order) > (${key.joinToString { "?" }})" else ""
+                args = if (comparable) last.toTypedArray() else emptyArray()
+                skip = if (comparable) 0 else read
+            }
         }
     }
 
@@ -358,6 +424,17 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     ).use { c -> if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null }
 
     fun counts(): Map<String, Int> = listOf("raw_files", "minutes", "summaries", "manual", "sleep", "workouts", "route", "vo2max", "hrv").associateWith { t ->
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
+    }
+
+    /** The row counts in the Settings summary line. [counts] reads every table, which is slow with a long history. */
+    fun summaryCounts(): Map<String, Int> = countRows("raw_files", "sleep", "workouts")
+
+    /** The row counts on the Synced data page. */
+    fun syncedDataCounts(): Map<String, Int> = countRows("raw_files", "minutes", "sleep", "workouts")
+
+    /** Table names go straight into the SQL, so only pass fixed ones. */
+    private fun countRows(vararg tables: String): Map<String, Int> = tables.associateWith { t ->
         readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
     }
 
@@ -573,16 +650,49 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         val hr: Int?,
         val spo2: Int?,
         val stress: Int?,
-        val energy: Int?,
     )
 
     fun minutes(from: Long, to: Long): List<Minute> = readableDatabase.rawQuery(
-        "SELECT ts, tz, steps, distance, active_kcal, total_kcal, hr, spo2, stress, energy FROM minutes WHERE ts >= ? AND ts < ? ORDER BY ts",
+        "SELECT ts, tz, steps, distance, active_kcal, total_kcal, hr, spo2, stress FROM minutes WHERE ts >= ? AND ts < ? ORDER BY ts",
         arrayOf(from.toString(), to.toString()),
     ).use { c ->
         c.map {
-            Minute(it.getLong(0), it.getInt(1), it.int(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8), it.int(9))
+            Minute(it.getLong(0), it.getInt(1), it.int(2), it.int(3), it.int(4), it.int(5), it.int(6), it.int(7), it.int(8))
         }
+    }
+
+    /**
+     * The per-minute data in [from, to) added up, with sums and counts apart so other readings can
+     * still join an average. Totals, minimums and maximums are null where nothing was recorded.
+     */
+    data class MinuteSums(
+        val steps: Int?,
+        val activeKcal: Int?,
+        val activeKcalFloor: Int?,
+        val distance: Int?,
+        val hrSum: Long,
+        val hrCount: Int,
+        val hrMin: Int?,
+        val hrMax: Int?,
+        val stressSum: Long,
+        val stressCount: Int,
+        val spo2Sum: Long,
+        val spo2Count: Int,
+        val spo2Min: Int?,
+    )
+
+    // In SQL, SUM, MIN and MAX of only NULLs are NULL, and so is MAX(NULL - 1, 0).
+    fun minuteSums(from: Long, to: Long): MinuteSums = readableDatabase.rawQuery(
+        "SELECT SUM(steps), SUM(active_kcal), SUM(MAX(active_kcal - 1, 0)), SUM(distance), " +
+            "SUM(hr), COUNT(hr), MIN(hr), MAX(hr), SUM(stress), COUNT(stress), SUM(spo2), COUNT(spo2), MIN(spo2) " +
+            "FROM minutes WHERE ts >= ? AND ts < ?",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c ->
+        c.moveToFirst()
+        MinuteSums(
+            c.int(0), c.int(1), c.int(2), c.int(3),
+            c.getLong(4), c.getInt(5), c.int(6), c.int(7), c.getLong(8), c.getInt(9), c.getLong(10), c.getInt(11), c.int(12),
+        )
     }
 
     data class Summary(
@@ -650,6 +760,12 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     fun workoutLoads(): List<Pair<Long, Int>> = readableDatabase.rawQuery("SELECT start, load FROM workouts WHERE load IS NOT NULL", null)
         .use { c -> c.map { it.getLong(0) to it.getInt(1) } }
 
+    /** Start times from [from] (inclusive) to [to] (exclusive), among the newest [limit] workouts. In no set order. */
+    fun workoutStarts(from: Long, to: Long, limit: Int): List<Long> = readableDatabase.rawQuery(
+        "SELECT start FROM (SELECT start FROM workouts ORDER BY start DESC LIMIT $limit) WHERE start >= ? AND start < ?",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c -> c.map { it.getLong(0) } }
+
     data class Vo2(val time: Long, val value: Int)
 
     /** The latest VO₂ max at or before [before]: from a band workout or an imported estimate. */
@@ -691,17 +807,6 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         Aggregate(sum(0), sum(2), kcalFloor, sum(5), avg(7), avg(8), avg(9))
     }
 
-    /** Daily step totals for the last days, from per-minute data (falls back to summaries). */
-    fun dailySteps(dayStarts: List<Long>): List<Int?> = dayStarts.map { start ->
-        val end = start + 86_400
-        val fromMinutes = readableDatabase.rawQuery(
-            "SELECT SUM(steps), COUNT(steps) FROM minutes WHERE ts >= ? AND ts < ?",
-            arrayOf(start.toString(), end.toString()),
-        ).use { c -> c.moveToFirst(); if (c.getInt(1) > 0) c.getInt(0) else null }
-        val fromSummary = summary(start - 3 * 3600, start + 3 * 3600)?.steps
-        listOfNotNull(fromMinutes, fromSummary).maxOrNull()
-    }
-
     // --- sleep ---
 
     data class Sleep(
@@ -738,7 +843,10 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             db.delete("sleep", "start = ?", arrayOf(old.toString()))
             db.delete("sleep_stages", "session = ?", arrayOf(old.toString()))
         }
-        db.insert(
+        // A sleep without length, which a database may still hold, overlaps nothing but takes this start.
+        db.delete("sleep", "start = ?", arrayOf(s.start.toString()))
+        db.delete("sleep_stages", "session = ?", arrayOf(s.start.toString()))
+        db.insertOrThrow(
             "sleep",
             null,
             ContentValues().apply {
@@ -999,17 +1107,49 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             "UPDATE OR REPLACE route SET workout = ? WHERE workout = 0 AND source = 1 AND ts >= ? AND ts <= ?",
             arrayOf(workout, workout - 60, end + 60),
         )
-        if (route(workout).isNotEmpty()) markPhoneGps(workout)
+        val hasRoute = writableDatabase.rawQuery(
+            "SELECT 1 FROM route WHERE workout = ? AND source IN (0, 1) LIMIT 1",
+            arrayOf(workout.toString()),
+        ).use { it.moveToFirst() }
+        if (hasRoute) markPhoneGps(workout)
     }
 
+    /** Marks the workout's route as the phone's, if the phone recorded one: the band may have its own GPS. */
     fun markPhoneGps(start: Long) {
-        writableDatabase.execSQL("UPDATE workouts SET phone_gps = 1 WHERE start = ?", arrayOf(start))
+        writableDatabase.execSQL(
+            "UPDATE workouts SET phone_gps = 1 WHERE start = ? AND EXISTS (SELECT 1 FROM route WHERE workout = workouts.start AND source = 1)",
+            arrayOf(start),
+        )
     }
 
+    /**
+     * Removes what the band's files produced and marks the files unread, so they can be read again.
+     * History imported from Mi Fitness has no raw file to come back from, so it stays: sleeps name
+     * their source, and other rows go only when an import can't have written them (it never fills
+     * these columns) or a manual file covers their time. What it filled in elsewhere is set aside
+     * for [putBackKept].
+     */
     fun clearDerived() = tx { db ->
-        listOf("minutes", "summaries", "manual", "sleep", "sleep_stages", "workout_samples", "hrv").forEach { db.delete(it, null, null) }
+        if (db.isTrue(KeptValues.IMPORTED)) KeptValues.setAside.forEach { db.execSQL(it) }
+        listOf("workout_samples", "hrv").forEach { db.delete(it, null, null) }
+        db.delete("minutes", "total_kcal IS NOT NULL OR energy IS NOT NULL OR intensity IS NOT NULL OR abnormal IS NOT NULL", null)
+        db.delete("summaries", "updated_at IS NOT NULL", null)
+        db.delete("manual", "kind IN (${ManualKind.TEMPERATURE.ordinal}, ${ManualKind.BLOOD_PRESSURE.ordinal})", null)
+        db.rawQuery("SELECT bytes FROM raw_files WHERE type = 0 AND subtype = 6 AND detail = 0", null)
+            .use { c -> c.map { manualCover(it.getBlob(0)) } }
+            .filterNotNull()
+            .forEach { db.delete("manual", "ts BETWEEN ? AND ?", arrayOf(it.first.toString(), it.last.toString())) }
+        db.delete("sleep", "file IS NOT ?", arrayOf(IMPORT_FILE))
+        db.delete("sleep_stages", "session NOT IN (SELECT start FROM sleep)", null)
         db.delete("route", "source = 0", null)
         db.execSQL("UPDATE raw_files SET parsed = 0, note = NULL")
+    }
+
+    /** Puts back what [clearDerived] set aside, once every file is read again. False when there was nothing. */
+    fun putBackKept(): Boolean {
+        if (!readableDatabase.isTrue(KeptValues.PENDING)) return false
+        tx { db -> KeptValues.putBack.forEach { db.execSQL(it) } }
+        return true
     }
 
     private inline fun tx(block: (SQLiteDatabase) -> Unit) {
@@ -1067,6 +1207,8 @@ private fun ContentValues.putOrNull(key: String, value: Int?) = if (value == nul
 private fun Cursor.int(i: Int): Int? = if (isNull(i)) null else getInt(i)
 
 private fun Cursor.dbl(i: Int): Double? = if (isNull(i)) null else getDouble(i)
+
+private fun SQLiteDatabase.isTrue(query: String): Boolean = rawQuery(query, null).use { it.moveToFirst() && it.getInt(0) != 0 }
 
 private inline fun <T> Cursor.map(read: (Cursor) -> T): List<T> {
     val out = ArrayList<T>(count.coerceAtLeast(0))

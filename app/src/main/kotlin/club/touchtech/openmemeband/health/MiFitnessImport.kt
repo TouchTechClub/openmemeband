@@ -11,7 +11,6 @@ import java.io.BufferedInputStream
 import java.io.FilterInputStream
 import java.io.InputStream
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
@@ -169,7 +168,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
         } else {
             Instant.ofEpochSecond(anchor).atZone(zone).toLocalDate()
         }
-        return LocalDate.from(date).atStartOfDay(zone).toEpochSecond()
+        return date.atStartOfDay(zone).toEpochSecond()
     }
 
     private fun write(w: HealthStore.ImportWriter, r: ExportRecord, zone: ZoneId, counts: Counts) {

@@ -79,18 +79,24 @@ object RouteExport {
 
     private fun f(value: Double, digits: Int) = String.format(Locale.ROOT, "%.${digits}f", value)
 
-    /** The heart rate at or just before [t], if a sample is within a minute. */
-    private fun hrAt(samples: List<HealthStore.Sample>, t: Long): Int? {
-        var best: HealthStore.Sample? = null
-        for (s in samples) {
-            if (s.time > t) break
-            if (s.hr != null) best = s
+    /** Heart rate for one export, read forward once: [samples] and the times asked for must both be oldest first. */
+    private class HrCursor(private val samples: List<HealthStore.Sample>) {
+        private var next = 0
+        private var latest: HealthStore.Sample? = null
+
+        /** The heart rate at or just before [t], if a sample is within a minute. */
+        fun at(t: Long): Int? {
+            while (next < samples.size && samples[next].time <= t) {
+                val s = samples[next++]
+                if (s.hr != null) latest = s
+            }
+            return latest?.takeIf { t - it.time <= 60 }?.hr
         }
-        return best?.takeIf { t - it.time <= 60 }?.hr
     }
 
     internal fun gpx(w: HealthStore.Workout, route: List<HealthStore.Point>, samples: List<HealthStore.Sample>): String = buildString {
         val sport = Sports.of(w)
+        val hr = HrCursor(samples)
         appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
         appendLine(
             """<gpx version="1.1" creator="OpenMemeBand" xmlns="http://www.topografix.com/GPX/1/1" """ +
@@ -105,7 +111,7 @@ object RouteExport {
             append("""      <trkpt lat="${f(p.lat, 7)}" lon="${f(p.lon, 7)}">""")
             p.alt?.let { append("<ele>${f(it, 1)}</ele>") }
             append("<time>${time(p.time)}</time>")
-            hrAt(samples, p.time)?.let { append("<extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>$it</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions>") }
+            hr.at(p.time)?.let { append("<extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>$it</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions>") }
             appendLine("</trkpt>")
         }
         appendLine("    </trkseg>")
@@ -148,6 +154,7 @@ object RouteExport {
         // Points from the route, with heart rate filled in; with no route, heart rate alone.
         val times = (route.map { it.time } + samples.filter { it.hr != null }.map { it.time }).distinct().sorted()
         val byTime = route.associateBy { it.time }
+        val hr = HrCursor(samples)
         var distance = 0.0
         var previous: HealthStore.Point? = null
         times.forEach { t ->
@@ -160,7 +167,7 @@ object RouteExport {
                 p.alt?.let { append("<AltitudeMeters>${f(it, 1)}</AltitudeMeters>") }
                 append("<DistanceMeters>${f(distance, 1)}</DistanceMeters>")
             }
-            hrAt(samples, t)?.let { append("<HeartRateBpm><Value>$it</Value></HeartRateBpm>") }
+            hr.at(t)?.let { append("<HeartRateBpm><Value>$it</Value></HeartRateBpm>") }
             appendLine("</Trackpoint>")
         }
         appendLine("        </Track>")
@@ -187,6 +194,7 @@ object RouteExport {
         val byTime = route.associateBy { it.time }
         val sampleAt = samples.associateBy { it.time }
         val times = (route.map { it.time } + samples.map { it.time }).distinct().sorted()
+        val hr = HrCursor(samples)
         var distance = 0.0
         var previous: HealthStore.Point? = null
         val points = times.map { t ->
@@ -201,7 +209,7 @@ object RouteExport {
                 lat = p?.lat,
                 lon = p?.lon,
                 altitudeM = p?.alt,
-                heartRate = s?.hr ?: hrAt(samples, t),
+                heartRate = s?.hr ?: hr.at(t),
                 distanceM = if (route.isNotEmpty()) distance else null,
                 speedMs = s?.speed,
                 cadence = s?.cadence,

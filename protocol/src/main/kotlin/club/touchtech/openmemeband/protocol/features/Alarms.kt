@@ -42,22 +42,22 @@ public object Alarms {
     public const val SUNDAY: Int = 1 shl 6
 
     /** 17/0 */
-    public fun listRequest(): ByteArray = command(SUB_LIST) {}
+    public fun listRequest(): ByteArray = schedule(SUB_LIST) {}
 
     /** 17/1: the band answers with the new id; re-read the list afterwards. */
-    public fun create(alarm: BandAlarm): ByteArray = command(SUB_CREATE) { message(F_DETAILS, details(alarm)) }
+    public fun create(alarm: BandAlarm): ByteArray = schedule(SUB_CREATE) { message(F_DETAILS, details(alarm)) }
 
     /** 17/2 */
     public fun edit(alarm: BandAlarm): ByteArray =
-        command(SUB_EDIT) { message(F_INFO, info(requireNotNull(alarm.id) { "Editing needs the band's id" }, alarm)) }
+        schedule(SUB_EDIT) { message(F_INFO, info(requireNotNull(alarm.id) { "Editing needs the band's id" }, alarm)) }
 
     /** 17/5: switches an alarm on or off; carries the whole alarm. */
     public fun setEnabled(alarm: BandAlarm, enabled: Boolean): ByteArray =
-        command(SUB_TOGGLE) { message(F_INFO, info(requireNotNull(alarm.id), alarm.copy(enabled = enabled))) }
+        schedule(SUB_TOGGLE) { message(F_INFO, info(requireNotNull(alarm.id), alarm.copy(enabled = enabled))) }
 
     /** 17/4 */
     public fun delete(ids: List<Int>): ByteArray =
-        command(SUB_DELETE) { message(F_DELETE, ProtoWriter().apply { ids.forEach { uint(1, it) } }) }
+        schedule(SUB_DELETE) { message(F_DELETE, ProtoWriter().apply { ids.forEach { uint(1, it) } }) }
 
     internal fun parseList(schedule: ProtoMessage): Pair<List<BandAlarm>, Int> {
         val list = schedule.message(F_LIST) ?: return emptyList<BandAlarm>() to 0
@@ -87,9 +87,6 @@ public object Alarms {
         if (a.repeat == AlarmRepeat.CUSTOM || (a.repeat == AlarmRepeat.OTHER && a.days != 0)) w.uint(4, a.days)
         return w.bool(5, a.enabled).uint(7, if (a.smart) 1 else 2)
     }
-
-    private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
 
     internal const val TYPE = 17
     internal const val F_COMMAND = 19

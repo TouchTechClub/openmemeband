@@ -121,7 +121,7 @@ public object Tasks {
         val f = whenFields(draft, zone, stamp, TaskRepeat.ONCE.wire)
         w.bytes(1, f.date).bytes(2, f.time).uint(3, f.mode)
         if (f.mask != 0) w.uint(4, f.mask)
-        val title = draft.title.trim().take(if (asTask) TITLE_MAX else REMINDER_TITLE_MAX)
+        val title = draft.title.trim().cut(if (asTask) TITLE_MAX else REMINDER_TITLE_MAX)
         if (title.isNotEmpty()) w.string(5, title)
         if (asTask) w.uint(F_SOURCE, SOURCE_MI_FITNESS).uint(F_STATUS, STATUS_OPEN).uint(F_MODIFIED, stamp)
         message(F_DETAILS, w)
@@ -140,7 +140,7 @@ public object Tasks {
         val patch = ProtoPatch(task.raw)
         val title = draft.title.trim()
         if (title != task.title.trim()) {
-            val cut = title.take(TITLE_MAX)
+            val cut = title.cut(TITLE_MAX)
             if (cut.isEmpty()) patch.remove(5) else patch.string(5, cut)
             patch.remove(F_TRUNCATED)
         }
@@ -275,6 +275,3 @@ public object Tasks {
     private const val F_MODIFIED = 9
     private const val F_CHECKLIST = 10
 }
-
-private inline fun schedule(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-    ProtoWriter().uint(1, Alarms.TYPE).uint(2, subtype).message(Alarms.F_COMMAND, ProtoWriter().apply(body)).toByteArray()

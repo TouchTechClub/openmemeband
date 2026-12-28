@@ -1,6 +1,9 @@
 package club.touchtech.openmemeband.protocol.session
 
 import club.touchtech.openmemeband.protocol.auth.AuthKey
+import club.touchtech.openmemeband.protocol.bcCcm
+import club.touchtech.openmemeband.protocol.bcHkdf
+import club.touchtech.openmemeband.protocol.bcHmac
 import club.touchtech.openmemeband.protocol.hex
 import club.touchtech.openmemeband.protocol.messages.BatteryStatus
 import club.touchtech.openmemeband.protocol.messages.DeviceInfo
@@ -17,15 +20,8 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import org.bouncycastle.crypto.digests.SHA256Digest
 import org.bouncycastle.crypto.engines.AESEngine
-import org.bouncycastle.crypto.generators.HKDFBytesGenerator
-import org.bouncycastle.crypto.macs.HMac
-import org.bouncycastle.crypto.modes.CCMBlockCipher
 import org.bouncycastle.crypto.modes.SICBlockCipher
-import org.bouncycastle.crypto.params.AEADParameters
-import org.bouncycastle.crypto.params.HKDFParameters
 import org.bouncycastle.crypto.params.KeyParameter
 import org.bouncycastle.crypto.params.ParametersWithIV
 
@@ -57,6 +53,35 @@ class BandSessionTest {
         )
         // Every data frame the band sent was acknowledged.
         assertEquals(h.band.dataSent, h.band.acksReceived)
+    }
+
+    @Test
+    fun `reads when the band was last charged, unless it wasn't since pairing`() {
+        fun lastCharge(state: Int, at: Int): Long? {
+            val h = Harness(bandKey = key)
+            h.band.lastCharge = state to at
+            h.session.start()
+            h.pump()
+            h.session.requestBattery()
+            h.pump()
+            return h.events.filterIsInstance<BandEvent.Battery>().single().status.lastChargeAt
+        }
+        assertEquals(1_777_888_800L, lastCharge(state = 2, at = 1_777_888_800))
+        assertEquals(1_777_888_800L, lastCharge(state = 3, at = 1_777_888_800))
+        assertEquals(null, lastCharge(state = 1, at = 1_777_888_800))
+        assertEquals(null, lastCharge(state = 2, at = 0))
+    }
+
+    @Test
+    fun `passes on the band going on and off the charger`() {
+        val h = Harness(bandKey = key)
+        h.session.start()
+        h.pump()
+        listOf(1, 2, 3, null).forEach { h.band.sendState(charging = it) }
+        h.pump()
+        assertEquals(listOf(true, false, false), h.events.filterIsInstance<BandEvent.Charging>().map { it.charging })
+        // A state that says nothing about charging stays unhandled, for the inspector.
+        assertEquals(1, h.events.filterIsInstance<BandEvent.Unhandled>().count { it.type == 2 && it.subtype == 79 })
     }
 
     @Test
@@ -188,6 +213,12 @@ private class FakeBand(
     var dataSent = 0
     var acksReceived = 0
     var dropNextFromPhone = false
+    var lastCharge: Pair<Int, Int>? = null
+
+    /** The state the band sends on its own; without [charging] it only says how it's worn. */
+    fun sendState(charging: Int?) = reply(2, 79, encrypt = true) {
+        message(4, ProtoWriter().message(49, ProtoWriter().apply { if (charging != null) uint(1, charging) }.uint(2, 1)))
+    }
 
     fun takeOutput(): ByteArray? = out.removeFirstOrNull()
 
@@ -238,22 +269,17 @@ private class FakeBand(
             1 to 26 -> {
                 phoneNonce = cmd.message(3)!!.message(30)!!.bytes(1)!!
                 if (!bound) return reply(1, 26, encrypt = false) { message(3, ProtoWriter().uint(8, 4)) }
-                okm = ByteArray(64).also {
-                    HKDFBytesGenerator(SHA256Digest()).apply {
-                        init(HKDFParameters(authKey, phoneNonce + bandNonce, "miwear-auth".toByteArray()))
-                        generateBytes(it, 0, 64)
-                    }
-                }
-                val proof = hmac(phoneDecKey(), bandNonce + phoneNonce)
+                okm = bcHkdf(authKey, phoneNonce + bandNonce, "miwear-auth".toByteArray(), 64)
+                val proof = bcHmac(phoneDecKey(), bandNonce + phoneNonce)
                 reply(1, 26, encrypt = false) {
                     message(3, ProtoWriter().message(31, ProtoWriter().bytes(1, bandNonce).bytes(2, proof)))
                 }
             }
             1 to 27 -> {
                 val confirm = cmd.message(3)!!.message(32)!!
-                assertContentEquals(hmac(phoneEncKey(), phoneNonce + bandNonce), confirm.bytes(1))
+                assertContentEquals(bcHmac(phoneEncKey(), phoneNonce + bandNonce), confirm.bytes(1))
                 val nonce = okm.copyOfRange(36, 40) + ByteArray(8)
-                val info = ProtoMessage.parse(ccmDecrypt(phoneEncKey(), nonce, confirm.bytes(2)!!))
+                val info = ProtoMessage.parse(bcCcm(phoneEncKey(), nonce, confirm.bytes(2)!!, encrypt = false))
                 assertEquals(0, info.int(1), "device type must be sent explicitly")
                 phoneSeen = PhoneInfo(
                     apiLevel = Float.fromBits(info.bytes(2)!!.leInt()).toInt(),
@@ -278,7 +304,9 @@ private class FakeBand(
                 )
             }
             2 to 1 -> reply(2, 1, encrypt = true) {
-                message(4, ProtoWriter().message(2, ProtoWriter().message(1, ProtoWriter().uint(1, 87).uint(2, 1))))
+                val battery = ProtoWriter().uint(1, 87).uint(2, 1)
+                lastCharge?.let { (state, at) -> battery.message(3, ProtoWriter().uint(1, state).uint(2, at)) }
+                message(4, ProtoWriter().message(2, ProtoWriter().message(1, battery)))
             }
             2 to 2 -> reply(2, 2, encrypt = true) {
                 message(
@@ -305,27 +333,10 @@ private class FakeBand(
     private fun phoneDecKey() = okm.copyOfRange(0, 16)
     private fun phoneEncKey() = okm.copyOfRange(16, 32)
 
-    private fun hmac(key: ByteArray, data: ByteArray): ByteArray {
-        val mac = HMac(SHA256Digest())
-        mac.init(KeyParameter(key))
-        mac.update(data, 0, data.size)
-        return ByteArray(32).also { mac.doFinal(it, 0) }
-    }
-
     private fun ctr(key: ByteArray, data: ByteArray): ByteArray {
         val cipher = SICBlockCipher.newInstance(AESEngine.newInstance())
         cipher.init(true, ParametersWithIV(KeyParameter(key), key))
         return ByteArray(data.size).also { cipher.processBytes(data, 0, data.size, it, 0) }
-    }
-
-    private fun ccmDecrypt(key: ByteArray, nonce: ByteArray, data: ByteArray): ByteArray {
-        val cipher = CCMBlockCipher.newInstance(AESEngine.newInstance())
-        cipher.init(false, AEADParameters(KeyParameter(key), 32, nonce))
-        val outBuf = ByteArray(cipher.getOutputSize(data.size))
-        val n = cipher.processBytes(data, 0, data.size, outBuf, 0)
-        cipher.doFinal(outBuf, n)
-        assertTrue(outBuf.isNotEmpty())
-        return outBuf
     }
 }
 

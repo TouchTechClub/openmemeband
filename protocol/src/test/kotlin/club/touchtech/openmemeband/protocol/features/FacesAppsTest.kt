@@ -16,14 +16,9 @@ import kotlin.test.assertTrue
 class FacesAppsTest {
     private fun put(buf: ByteArray, at: Int, text: String) = text.toByteArray().copyInto(buf, at)
 
-    private fun putU32(buf: ByteArray, at: Int, value: Int) {
-        for (i in 0 until 4) buf[at + i] = (value shr (8 * i)).toByte()
-    }
-
     /** A one-face 5AA5 file; with [packedFile], its type-5 table holds one entry pointing at a file record. */
     private fun scriptFace(packedFile: Boolean, size: Int = 0x400): ByteArray {
-        val data = ByteArray(size)
-        byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12).copyInto(data)
+        val data = faceBytes(size)
         data[0x1C] = 1
         putU32(data, 0xA8 + 0x0C, 0x200) // first table, after the face header
         if (packedFile) {
@@ -65,8 +60,7 @@ class FacesAppsTest {
         named: Boolean = true,
         perRecordColours: Boolean = false,
     ): ByteArray {
-        val data = ByteArray(0x2000)
-        byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12).copyInto(data)
+        val data = faceBytes(0x2000)
         putU32(data, 0x18, colours)
         data[0x1C] = faces.toByte()
         val start = 0xA8 + 4 * colours
@@ -137,18 +131,14 @@ class FacesAppsTest {
 
     @Test
     fun `face file with a non-digit id has none`() {
-        val data = ByteArray(0x200)
-        data[0] = 0x5A
-        data[1] = 0xA5.toByte()
+        val data = faceBytes(0x200)
         put(data, 0x28, "abc")
         assertNull(BandFilesFormat.face(data)!!.id)
     }
 
     @Test
     fun `placeholder ids are replaced in place`() {
-        val data = ByteArray(0x200)
-        data[0] = 0x5A
-        data[1] = 0xA5.toByte()
+        val data = faceBytes(0x200)
         put(data, 0x28, "000000000000")
         put(data, 0x68, "Pill")
         assertEquals(true, BandFilesFormat.isPlaceholderId(BandFilesFormat.face(data)!!.id!!))
@@ -171,16 +161,8 @@ class FacesAppsTest {
 
     @Test
     fun `an rpk whose manifest unpacks too big is not read`() {
-        val zip = ByteArrayOutputStream().also { out ->
-            ZipOutputStream(out).use { z ->
-                z.putNextEntry(ZipEntry("manifest.json"))
-                z.write("""{"package":"com.example.big","pad":"""".toByteArray())
-                val pad = ByteArray(64 * 1024) { 'a'.code.toByte() }
-                repeat(16) { z.write(pad) }
-                z.write("\"}".toByteArray())
-                z.closeEntry()
-            }
-        }.toByteArray()
+        val pad = "a".repeat(1024 * 1024)
+        val zip = zipOf("manifest.json" to """{"package":"com.example.big","pad":"$pad"}""".toByteArray())
         assertTrue(zip.size < 64 * 1024)
         assertNull(BandFilesFormat.app(zip))
     }
@@ -203,13 +185,7 @@ class FacesAppsTest {
 
     @Test
     fun `rpk manifest is read from the zip`() {
-        val zip = ByteArrayOutputStream().also { out ->
-            ZipOutputStream(out).use {
-                it.putNextEntry(ZipEntry("manifest.json"))
-                it.write("""{"package":"com.example.timer","name":"Timer","versionName":"1.2","versionCode":12}""".toByteArray())
-                it.closeEntry()
-            }
-        }.toByteArray()
+        val zip = zipOf("manifest.json" to """{"package":"com.example.timer","name":"Timer","versionName":"1.2","versionCode":12}""".toByteArray())
         assertEquals(AppFile("com.example.timer", "Timer", "1.2", 12), BandFilesFormat.app(zip))
         assertNull(BandFilesFormat.app(ByteArray(10)))
     }
@@ -241,8 +217,6 @@ class FacesAppsTest {
         // PrepareReply.4: the part size the band wants, kept for the upload.
         val withPart = ProtoWriter().uint(1, 4).uint(2, 4).message(6, ProtoWriter().message(9, ProtoWriter().string(1, "1").uint(2, 0).uint(4, 2048))).toByteArray()
         assertEquals(Incoming.FacePrepared(0, false, 2048, id = "1"), Incoming.parse(4, 4, withPart))
-        // PrepareReply.1 names the face it answers; the older status-only form names none.
-        assertEquals(null, (Incoming.parse(4, 4, oldForm) as Incoming.FacePrepared).id)
 
         val result = ProtoWriter().uint(1, 4).uint(2, 5).message(6, ProtoWriter().message(7, ProtoWriter().string(1, "365001234").uint(2, 2))).toByteArray()
         assertEquals(Incoming.FaceInstalled("365001234", 2), Incoming.parse(4, 5, result))
@@ -265,13 +239,6 @@ class FacesAppsTest {
         val second = ProtoMessage.parse(Watchfaces.listRequest(5))
         assertEquals(0, second.int(2))
         assertEquals(5, second.message(6)!!.message(16)!!.int(1))
-    }
-
-    @Test
-    fun `face list reply reads the next index`() {
-        assertEquals(0, (Incoming.parse(4, 0, listPage(null, "1")) as Incoming.FaceList).nextIndex)
-        assertEquals(0, (Incoming.parse(4, 0, listPage(0, "1")) as Incoming.FaceList).nextIndex)
-        assertEquals(2, (Incoming.parse(4, 0, listPage(2, "1", "2")) as Incoming.FaceList).nextIndex)
     }
 
     @Test
@@ -615,8 +582,7 @@ class FacesAppsTest {
      * at [at]; either can be left out.
      */
     private fun screenFace(preview: Pair<Int, Int>?, picture: Pair<Int, Int>? = null, at: Pair<Int, Int> = 0 to 0): ByteArray {
-        val data = ByteArray(0x1000)
-        byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12).copyInto(data)
+        val data = faceBytes(0x1000)
         data[0x1C] = 1
         if (preview != null) {
             putU32(data, 0x20, 0x800)

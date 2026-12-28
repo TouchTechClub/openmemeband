@@ -68,6 +68,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.BandNotificationListener
+import club.touchtech.openmemeband.features.localMidnight
 import club.touchtech.openmemeband.protocol.features.CalendarSync
 import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PermissionSheet
@@ -146,8 +147,7 @@ suspend fun countUpcomingEvents(context: Context): Int = withContext(Dispatchers
             while (c.moveToNext()) {
                 if (c.getInt(2) == 0) continue
                 if (c.getInt(3) == CalendarContract.Instances.STATUS_CANCELED) continue
-                // All-day ends are UTC midnights; a day's slack is close enough for a count.
-                val end = c.getLong(0) + if (c.getInt(1) == 1) 86_400_000L else 0L
+                val end = if (c.getInt(1) == 1) localMidnight(c.getLong(0)) * 1000 else c.getLong(0)
                 if (end < now) continue
                 n++
             }
