@@ -128,7 +128,8 @@ class CalendarFeed(
         )
         val out = ArrayList<Pair<Long, CalendarEntry>>()
         context.contentResolver.query(uri, cols, null, null, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
-            while (c.moveToNext()) {
+            // Rows come in time order, so once the list is full the rest can't be on it.
+            while (out.size < CalendarSync.MAX_EVENTS && c.moveToNext()) {
                 if (c.getInt(6) == 0) continue
                 if (c.getInt(7) == CalendarContract.Instances.STATUS_CANCELED) continue
                 val allDay = c.getInt(5) == 1
@@ -148,7 +149,7 @@ class CalendarFeed(
             }
         }
         val reminders = reminderMinutes(out.map { it.first }.distinct())
-        return out.take(CalendarSync.MAX_EVENTS).map { (id, e) -> e.copy(notifyMinutesBefore = reminders[id] ?: 0) }
+        return out.map { (id, e) -> e.copy(notifyMinutesBefore = reminders[id] ?: 0) }
     }
 
     private fun localMidnight(utcMillis: Long): Long {
