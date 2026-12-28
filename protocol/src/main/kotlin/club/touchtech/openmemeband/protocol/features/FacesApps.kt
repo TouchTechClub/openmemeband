@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.features
 
+import club.touchtech.openmemeband.protocol.activity.Bytes
 import club.touchtech.openmemeband.protocol.devices.DeviceRegistry
 import club.touchtech.openmemeband.protocol.devices.ScreenSize
 import club.touchtech.openmemeband.protocol.mifitness.Json
@@ -101,31 +102,18 @@ public object Watchfaces {
     /** `WatchfaceList.2`: where the next page starts; 0 or absent when this was the last page. */
     internal fun parseNextIndex(face: ProtoMessage?): Int = face?.message(F_LIST)?.int(F_LIST_NEXT_INDEX)?.takeIf { it > 0 } ?: 0
 
-    private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
+    private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray = command(TYPE, subtype, F_COMMAND, body)
 
     internal const val TYPE = 4
     internal const val F_COMMAND = 6
     internal const val SUB_LIST = 0
     public const val SUB_SET: Int = 1
     public const val SUB_DELETE: Int = 2
-
-    /** Remove a photo from a photo face. Not used. */
-    internal const val SUB_REMOVE_PHOTO = 3
     internal const val SUB_PREPARE = 4
     internal const val SUB_RESULT = 5
-    internal const val SUB_DELETE_MANY = 6
 
     /** Ask for the current face; the reply carries it in [F_FACE]. */
     public const val SUB_GET_CURRENT: Int = 7
-    internal const val SUB_DATA_LIST = 10
-    internal const val SUB_EDIT = 11
-
-    /** B→P after a background-image upload (type 48). Not used. */
-    internal const val SUB_IMAGE_RESULT = 12
-
-    /** B→P after a font upload (type 53). Not used. */
-    internal const val SUB_FONT_RESULT = 13
 
     /** Ask for one face by ID; the reply carries it in [F_FACE]. */
     public const val SUB_GET_ONE: Int = 14
@@ -135,9 +123,6 @@ public object Watchfaces {
 
     internal const val F_LIST = 1
     internal const val F_ID = 2
-
-    /** A file path (string). Not used. */
-    internal const val F_PATH = 3
     internal const val F_OK = 4
     internal const val F_STATUS = 5
     internal const val F_INSTALL_START = 6
@@ -444,8 +429,7 @@ public object QuickApps {
             BandApp(pkg, a.string(5).orEmpty().ifBlank { pkg }, a.int(3), a.bool(4) ?: true, a.bytes(2))
         }
 
-    private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
+    private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray = command(TYPE, subtype, F_COMMAND, body)
 
     /** `Rpk.4.1`, the result code in 20/2 after an install. */
     public const val INSTALL_OK: Int = 0
@@ -522,8 +506,8 @@ public object BandFilesFormat {
      */
     private fun recordLayouts(data: ByteArray): List<List<Map<Int, Table>>> {
         if (data.size < MAIN_HEADER + FACE_HEADER || !data.copyOfRange(0, 4).contentEquals(FACE_MAGIC)) return emptyList()
-        val faces = maxOf(1, u16(data, 0x1C))
-        val colours = u32(data, 0x18) * 4
+        val faces = maxOf(1, Bytes.u16(data, 0x1C))
+        val colours = Bytes.u32(data, 0x18) * 4
         if (faces > MAX_FACES || colours > MAX_COLOUR_BYTES) return emptyList()
         val table = colours.toInt()
         val out = mutableListOf<List<Map<Int, Table>>>()
@@ -548,13 +532,13 @@ public object BandFilesFormat {
             val at = start + i * stride
             val tables = mutableMapOf<Int, Table>()
             for (type in 0 until header / 8 - 1) {
-                val count = u32(data, at + 8 + 8 * type)
+                val count = Bytes.u32(data, at + 8 + 8 * type)
                 if (count == 0L) continue
-                val table = u32(data, at + 12 + 8 * type)
+                val table = Bytes.u32(data, at + 12 + 8 * type)
                 if (count > MAX_ENTRIES || table < end || table + count * 16 > data.size) return null
                 // Each entry says its type and points at its record inside the file.
                 val entry = table.toInt()
-                if (data[entry + 3].toInt() != type || u32(data, entry + 8) + u32(data, entry + 12) > data.size) return null
+                if (data[entry + 3].toInt() != type || Bytes.u32(data, entry + 8) + Bytes.u32(data, entry + 12) > data.size) return null
                 tables[type] = Table(count.toInt(), entry)
             }
             tables
@@ -577,7 +561,7 @@ public object BandFilesFormat {
         val sw = screen.widthPx
         val sh = screen.heightPx
         val size = "${sw}x$sh"
-        imageSize(data, le32(data, 0x20))?.let { (w, h) ->
+        imageSize(data, Bytes.i32(data, 0x20))?.let { (w, h) ->
             if (w > sw + SLACK_PX || h > sh + SLACK_PX) return "its preview (${w}x$h) is bigger than the $size screen"
             val shape = (w.toFloat() / h) / screen.aspect
             if (shape > SHAPE_TOLERANCE || shape < 1 / SHAPE_TOLERANCE) return "its preview (${w}x$h) has another shape from the $size screen"
@@ -609,15 +593,15 @@ public object BandFilesFormat {
             val sizes = HashMap<Int, Pair<Int, Int>>()
             for (k in 0 until images.count) {
                 val entry = images.at + 16 * k
-                imageSize(data, u32(data, entry + 8).toInt())?.let { sizes[u16(data, entry)] = it }
+                imageSize(data, Bytes.u32(data, entry + 8).toInt())?.let { sizes[Bytes.u16(data, entry)] = it }
             }
             for (k in 0 until elements.count) {
-                val at = u32(data, elements.at + 16 * k + 8).toInt()
+                val at = Bytes.u32(data, elements.at + 16 * k + 8).toInt()
                 if (at < 0 || at > data.size - BASE_ELEMENT) continue
                 if (data[at + 3].toInt() != 2) continue
-                val (w, h) = sizes[u16(data, at) or ((data[at + 2].toInt() and 0xFF) shl 16)] ?: continue
-                val x = u16(data, at + 4)
-                val y = u16(data, at + 6)
+                val (w, h) = sizes[Bytes.u16(data, at) or ((data[at + 2].toInt() and 0xFF) shl 16)] ?: continue
+                val x = Bytes.u16(data, at + 4)
+                val y = Bytes.u16(data, at + 6)
                 right = maxOf(right, x + w)
                 bottom = maxOf(bottom, y + h)
                 if (x == 0 && y == 0) atOrigin += ScreenSize(w, h)
@@ -629,8 +613,8 @@ public object BandFilesFormat {
     /** Width and height from the image block at [at], or null when there's no sane one there. */
     private fun imageSize(data: ByteArray, at: Int): Pair<Int, Int>? {
         if (at < 0 || at > data.size - IMAGE_HEADER) return null
-        val w = u16(data, at + 4)
-        val h = u16(data, at + 6)
+        val w = Bytes.u16(data, at + 4)
+        val h = Bytes.u16(data, at + 6)
         return if (w in 1..MAX_SIDE && h in 1..MAX_SIDE) w to h else null
     }
 
@@ -657,8 +641,7 @@ public object BandFilesFormat {
      * the manifest unpacks to more than [MAX_ICON_BYTES], so a small file can't fill memory.
      */
     public fun app(data: ByteArray): AppFile? = runCatching {
-        val manifest = zipEntry(data, "manifest.json") ?: return null
-        val json = Json.obj(manifest.toString(Charsets.UTF_8).trimStart('\uFEFF')) ?: return null
+        val json = manifest(data) ?: return null
         val pkg = json["package"] as? String ?: return null
         AppFile(
             packageName = pkg,
@@ -673,11 +656,13 @@ public object BandFilesFormat {
      * none, it isn't a PNG, or it's bigger than [MAX_ICON_BYTES].
      */
     public fun appIcon(data: ByteArray): ByteArray? = runCatching {
-        val manifest = zipEntry(data, "manifest.json") ?: return null
-        val json = Json.obj(manifest.toString(Charsets.UTF_8).trimStart('﻿')) ?: return null
+        val json = manifest(data) ?: return null
         val path = (json["icon"] as? String)?.trim()?.trimStart('/')?.takeIf { it.isNotEmpty() && ".." !in it } ?: return null
         zipEntry(data, path)?.takeIf { it.size >= 8 && it.copyOfRange(0, 8).contentEquals(PNG_MAGIC) }
     }.getOrNull()
+
+    private fun manifest(data: ByteArray): Map<String, Any?>? =
+        zipEntry(data, "manifest.json")?.let { Json.obj(it.toString(Charsets.UTF_8).trimStart('\uFEFF')) }
 
     /** Cap on an app icon (and on the manifest read to find it). */
     public const val MAX_ICON_BYTES: Int = 512 * 1024
@@ -728,19 +713,15 @@ public object BandFilesFormat {
 
     /** The en_US name (bit 0) from the localised-name table, else the first one. */
     private fun localisedName(data: ByteArray): String? = runCatching {
-        val at = le32(data, 0x74)
-        val size = le32(data, 0x78)
+        val at = Bytes.i32(data, 0x74)
+        val size = Bytes.i32(data, 0x78)
         if (size <= 8 || at + size > data.size) return null
         val bitmap = (0 until 8).fold(0L) { acc, i -> acc or ((data[at + i].toLong() and 0xFF) shl (8 * i)) }
         val count = java.lang.Long.bitCount(bitmap)
         if (count == 0) return null
-        val lengths = (0 until count).map { le32(data, at + 8 + 4 * it) }
         val start = at + 8 + 4 * count
-        String(data, start, lengths[0], Charsets.UTF_8)
+        String(data, start, Bytes.i32(data, at + 8), Charsets.UTF_8)
     }.getOrNull()
-
-    private fun le32(d: ByteArray, at: Int): Int =
-        (d[at].toInt() and 0xFF) or ((d[at + 1].toInt() and 0xFF) shl 8) or ((d[at + 2].toInt() and 0xFF) shl 16) or ((d[at + 3].toInt() and 0xFF) shl 24)
 
     private val V3_MAGIC = byteArrayOf(0, 0, 6, 7, 0, 2, 0, 1)
     private val PNG_MAGIC = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
@@ -771,8 +752,4 @@ public object BandFilesFormat {
 
     /** The screens faces are built for, one build each. */
     private val FACE_SCREENS: Set<ScreenSize> by lazy { DeviceRegistry.all.filter { it.faceTarget != null }.mapNotNullTo(mutableSetOf()) { it.screen } }
-
-    private fun u16(b: ByteArray, at: Int): Int = (b[at].toInt() and 0xFF) or ((b[at + 1].toInt() and 0xFF) shl 8)
-
-    private fun u32(b: ByteArray, at: Int): Long = (u16(b, at) or (u16(b, at + 2) shl 16)).toLong() and 0xFFFFFFFFL
 }
