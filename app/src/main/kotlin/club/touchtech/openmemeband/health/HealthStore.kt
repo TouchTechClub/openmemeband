@@ -361,6 +361,17 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
     }
 
+    /** The row counts in the Settings summary line. [counts] reads every table, which is slow with a long history. */
+    fun summaryCounts(): Map<String, Int> = countRows("raw_files", "sleep", "workouts")
+
+    /** The row counts on the Synced data page. */
+    fun syncedDataCounts(): Map<String, Int> = countRows("raw_files", "minutes", "sleep", "workouts")
+
+    /** Table names go straight into the SQL, so only pass fixed ones. */
+    private fun countRows(vararg tables: String): Map<String, Int> = tables.associateWith { t ->
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM $t", null).use { it.moveToFirst(); it.getInt(0) }
+    }
+
     // --- daily ---
 
     fun putMinutes(tz: Int, samples: List<MinuteSample>) = tx { db ->
