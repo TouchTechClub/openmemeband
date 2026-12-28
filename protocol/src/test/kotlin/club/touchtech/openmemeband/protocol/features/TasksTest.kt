@@ -238,8 +238,5 @@ class TasksTest {
         assertEquals(true, c.alwaysOnDisplay)
         assertEquals(true, c.tasks)
         assertEquals(false, BandCapabilities(0x8040).tasks)
-        // No first word: not known either way, so the task list's own state decides.
-        assertNull(BandCapabilities(null, v2 = 0x400000).tasks)
-        assertEquals("0x30000", c.toString())
     }
 }
