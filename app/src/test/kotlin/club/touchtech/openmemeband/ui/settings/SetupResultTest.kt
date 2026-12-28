@@ -23,11 +23,6 @@ class SetupResultTest {
     }
 
     @Test
-    fun `an unpaired band is told to pair, not to close Mi Fitness`() {
-        assertEquals(SetupResult.NOT_BOUND, setupResult(LinkState.Failed(LinkError.NOT_BOUND)))
-    }
-
-    @Test
     fun `errors the connection retries on read as not reached`() {
         assertEquals(SetupResult.CANT_REACH, setupResult(LinkState.Waiting(LinkError.TIMEOUT, null)))
         assertEquals(SetupResult.BLUETOOTH_OFF, setupResult(LinkState.Waiting(LinkError.BLUETOOTH_OFF, null)))

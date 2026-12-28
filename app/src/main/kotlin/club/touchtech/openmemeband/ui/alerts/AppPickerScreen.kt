@@ -45,6 +45,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -126,17 +128,19 @@ fun AppPickerScreen() {
     }
 }
 
-/** The designs' 56 dp pill search field on the container colour. */
+/** The designs' 56 dp pill search field on the container colour; [clearable] adds an X while there's text. */
 @Composable
 internal fun SearchField(
     value: String,
     onChange: (String) -> Unit,
     placeholder: String = stringResource(R.string.alerts_picker_search),
     onSearch: (() -> Unit)? = null,
+    label: String? = null,
+    clearable: Boolean = false,
 ) {
     val c = Omb.colors
     Row(
-        Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(c.surfaceContainer).padding(horizontal = 16.dp),
+        Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(c.surfaceContainer).padding(start = 16.dp, end = if (clearable) 6.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -150,7 +154,7 @@ internal fun SearchField(
             cursorBrush = SolidColor(c.primary),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             onKeyboardAction = onSearch?.let { search -> KeyboardActionHandler { search() } },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics { if (label != null) contentDescription = label },
             decorator = { inner ->
                 Box {
                     if (state.text.isEmpty()) Text(placeholder, style = style, color = c.textSecondary)
@@ -158,6 +162,15 @@ internal fun SearchField(
                 }
             },
         )
+        if (clearable && value.isNotEmpty()) {
+            val clear = stringResource(R.string.band_clear)
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) { onChange("") }.semantics { contentDescription = clear },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_close), null, Modifier.size(22.dp), tint = c.text)
+            }
+        }
     }
 }
 

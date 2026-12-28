@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -31,6 +33,12 @@ internal class DayCache<T : Any>(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<LocalDate, Entry<T>>?) = size > KEPT
     }
 
+    /**
+     * Held while a day loads, so two screens on the same day share one load. Days next to each other
+     * never share a lock, so they still load side by side.
+     */
+    private val loading = Array(LOCKS) { Mutex() }
+
     /** What's cached for [date], possibly from before the last sync; null if never loaded. */
     fun cached(date: LocalDate): T? = synchronized(cache) { cache[date]?.value }
 
@@ -51,7 +59,8 @@ internal class DayCache<T : Any>(
         withContext(Dispatchers.IO) { at(date, versions.value) }
     }
 
-    private fun at(date: LocalDate, version: Long): T {
+    private suspend fun at(date: LocalDate, version: Long): T = loading[date.toEpochDay().mod(LOCKS)].withLock {
+        // Read once the lock is held: whoever had it may have just loaded this day.
         val now = SystemClock.elapsedRealtime()
         synchronized(cache) { cache[date] }?.takeIf { it.version == version && now - it.loadedAt < FRESH_MS }?.let { return it.value }
         val loaded = load(date)
@@ -60,11 +69,12 @@ internal class DayCache<T : Any>(
             val have = cache[date]
             if (have == null || have.version <= version) cache[date] = Entry(version, now, loaded)
         }
-        return loaded
+        loaded
     }
 
     private companion object {
         const val KEPT = 24
+        const val LOCKS = 8
         const val FRESH_MS = 60_000L
     }
 }

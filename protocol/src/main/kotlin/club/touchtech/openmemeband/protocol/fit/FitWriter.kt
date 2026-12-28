@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.fit
 
+import club.touchtech.openmemeband.protocol.transport.Crc16
 import java.io.ByteArrayOutputStream
 
 /**
@@ -69,14 +70,7 @@ public class FitWriter {
         public const val EPOCH_OFFSET: Long = 631_065_600L
 
         /** CRC-16 with the reflected 0xA001 polynomial and zero start, as FIT uses. */
-        public fun crc(bytes: ByteArray, from: Int, to: Int): Int {
-            var crc = 0
-            for (i in from until to) {
-                crc = crc xor (bytes[i].toInt() and 0xFF)
-                repeat(8) { crc = if (crc and 1 != 0) (crc ushr 1) xor 0xA001 else crc ushr 1 }
-            }
-            return crc
-        }
+        public fun crc(bytes: ByteArray, from: Int, to: Int): Int = Crc16.arc(bytes.copyOfRange(from, to))
     }
 }
 
@@ -90,6 +84,7 @@ public object FitActivity {
         val heartRate: Int? = null,
         val distanceM: Double? = null,
         val speedMs: Double? = null,
+        /** Steps a minute on foot, revolutions a minute otherwise. */
         val cadence: Int? = null,
     )
 
@@ -108,6 +103,9 @@ public object FitActivity {
         val ascentM: Int? = null,
         val descentM: Int? = null,
     )
+
+    /** Running, walking and hiking: FIT counts their cadence in strides, two steps each. */
+    private val ON_FOOT = setOf(1, 11, 17)
 
     // Global message numbers and enum values from the FIT profile.
     private const val FILE_ID = 0
@@ -154,7 +152,7 @@ public object FitActivity {
                 if (hasFix) semicircles(p.lon) else null,
                 p.altitudeM?.let { Math.round((it + 500) * 5).coerceIn(0, 0xFFFE) },
                 p.heartRate?.toLong()?.coerceIn(0, 254),
-                p.cadence?.toLong()?.coerceIn(0, 254),
+                p.cadence?.let { if (s.sport in ON_FOOT) it / 2 else it }?.toLong()?.coerceIn(0, 254),
                 p.distanceM?.let { Math.round(it * 100) },
                 p.speedMs?.let { Math.round(it * 1000).coerceIn(0, 0xFFFE) },
             )

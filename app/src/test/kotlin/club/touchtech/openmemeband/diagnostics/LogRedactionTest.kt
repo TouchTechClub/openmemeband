@@ -2,7 +2,6 @@ package club.touchtech.openmemeband.diagnostics
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 
 class LogRedactionTest {
     @Test
@@ -30,7 +29,6 @@ class LogRedactionTest {
     fun `a renamed band becomes band`() {
         val text = "Band chosen: true (Alex's tracker)\nI Opening serial link to Alex's tracker\nW Lost Alex's tracker after login\n"
         val out = LogRedaction.redact(text, listOf("Alex's tracker"))
-        assertFalse("Alex" in out)
         assertEquals("Band chosen: true (band)\nI Opening serial link to band\nW Lost band after login\n", out)
     }
 

@@ -6,6 +6,7 @@ import type { RgbaImage } from '../format/image.ts'
 import { decodeLvglImage } from '../format/lvgl.ts'
 import type { PackedFile } from '../format/pack.ts'
 import type { Simulation } from '../format/sources.ts'
+import { escapeHtml } from '../render/sheets.ts'
 import { LUA_ROOT, runLua, type LuaNode, type LuaRun } from './run.ts'
 
 /** Lua drawing for previews: the layer a face-mode script adds, or the full screen of an app-mode script. */
@@ -33,8 +34,6 @@ function rgba(v: unknown, opa: number, fallback: string): string {
   const n = parseInt(full, 16)
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${(Math.max(0, Math.min(255, opa)) / 255).toFixed(3)})`
 }
-
-const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 /** Size in pixels, or 'auto' for lvgl.SIZE_CONTENT, or a percentage of the parent. */
 function size(v: unknown, fallback: string): string {
@@ -114,7 +113,7 @@ export function makeLuaPreview(browser: Browser, files: PackedFile[], warnings: 
     if (!r) {
       r = runLua(files, script, sim, mode, { allowedTopics: options.allowedTopics }).then((result) => {
         if (result.error != null) {
-          const text = `lua: ${result.error.trim() || 'the script stopped with an error that has no message'} (while previewing at ${sim.time.replace('T', ' ')})`
+          const text = `lua: ${result.error.trim()} (while previewing at ${sim.time.replace('T', ' ')})`
           if (!options.errors) warn(text)
           else if (!options.errors.includes(text)) options.errors.push(text)
         }

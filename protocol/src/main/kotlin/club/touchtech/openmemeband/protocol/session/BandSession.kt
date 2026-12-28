@@ -63,6 +63,9 @@ public sealed interface BandEvent {
     public data class Battery(val status: BatteryStatus) : BandEvent
     public data class Info(val info: DeviceInfo) : BandEvent
 
+    /** The band said, without being asked, that it went on or off the charger. */
+    public data class Charging(val charging: Boolean) : BandEvent
+
     /**
      * The capability words from the band's login confirmation (account field 33): [device] is
      * field 2, [v2] field 3 and [v3] field 4 (a uint64, so it can come out negative as a Long).
@@ -272,6 +275,8 @@ public class BandSession(
                 cmd.battery()?.let { onEvent(BandEvent.Battery(it)) } ?: onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype, raw))
             cmd.type == Cmd.TYPE_SYSTEM && cmd.subtype == Cmd.SYSTEM_DEVICE_INFO ->
                 cmd.deviceInfo()?.let { onEvent(BandEvent.Info(it)) } ?: onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype, raw))
+            cmd.type == Cmd.TYPE_SYSTEM && cmd.subtype == Cmd.SYSTEM_DEVICE_STATE ->
+                cmd.charging()?.let { onEvent(BandEvent.Charging(it)) } ?: onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype, raw))
             else -> onEvent(BandEvent.Unhandled(cmd.type, cmd.subtype, raw))
         }
     }

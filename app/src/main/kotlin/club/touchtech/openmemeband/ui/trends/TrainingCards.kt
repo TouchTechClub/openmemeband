@@ -125,16 +125,71 @@ private fun Card(container: Color, modifier: Modifier = Modifier, content: @Comp
     ) { content() }
 }
 
+/** The small print under a tile or card. */
 @Composable
-private fun Meta(text: String, color: Color, end: Boolean = false) {
+internal fun Meta(text: String, color: Color, end: Boolean = false) {
     Text(text, style = Omb.text.meta, color = color, textAlign = if (end) TextAlign.End else TextAlign.Start)
 }
 
+/** A level or a figure in a small pill. */
 @Composable
-private fun LevelChip(text: String, container: Color, content: Color) {
+internal fun LevelChip(text: String, container: Color, content: Color) {
     Box(Modifier.height(28.dp).clip(CircleShape).background(container).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
         Text(text, style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold), color = content, maxLines = 1)
     }
+}
+
+/**
+ * A card's title and figure (with its [unit]), then the level [chip] and the info button. [on]: one
+ * colour for all of it, on a tinted card.
+ */
+@Composable
+private fun TrainingHead(
+    icon: Int,
+    title: String,
+    figure: String,
+    onInfo: () -> Unit,
+    about: String = title,
+    unit: String? = null,
+    on: Color? = null,
+    chip: @Composable () -> Unit = {},
+) {
+    val c = Omb.colors
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            TileTitle(icon, title, iconTint = on ?: c.primary, labelColor = on ?: c.text)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(figure, style = tileFigure, color = on ?: c.text, modifier = Modifier.alignByBaseline())
+                if (unit != null) Text(unit, style = Omb.text.meta.copy(fontWeight = FontWeight.Bold), color = c.textSecondary, modifier = Modifier.alignByBaseline())
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            chip()
+            InfoButton(stringResource(R.string.info_about, about), on ?: c.textSecondary, onInfo)
+        }
+    }
+}
+
+/** A card's bars, one per day, as high as their share of [max]. */
+@Composable
+private fun TrainingBars(
+    t: Trends,
+    values: List<Int?>,
+    max: Float,
+    on: Color = Omb.colors.primary,
+    color: (Int) -> Color = { on },
+    format: @Composable (Int) -> String = { it.toString() },
+) {
+    val week = t.range == TrendRange.WEEK
+    DayBars(
+        values = values,
+        height = 48.dp,
+        gap = if (week) 6.dp else 2.dp,
+        corner = if (week) 6.dp else 2.dp,
+        scale = { it / max },
+        color = color,
+        stub = on.copy(alpha = 0.15f),
+    ) { i -> dayTip(t, i, values.getOrNull(i)?.let { format(it) }) }
 }
 
 /** "Today" (or "today" mid-sentence) or the day's name: a weekday within the week, else a date. */
@@ -149,32 +204,11 @@ private fun dayWord(date: LocalDate, locale: Locale, lower: Boolean = false): St
 private fun ReadinessTrendCard(t: Trends, r: ReadinessSnapshot, onInfo: () -> Unit) {
     val c = Omb.colors
     val locale = uiLocale()
-    val week = t.range == TrendRange.WEEK
     val score = r.latest.score ?: return
-    val title = stringResource(R.string.readiness_title)
     Card(c.surfaceContainer) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                TileTitle(R.drawable.ic_self_improvement, title, iconTint = c.primary, labelColor = c.text)
-                Text(score.value.toString(), style = tileFigure, color = c.text)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                ReadinessLevelChip(score.level)
-                InfoButton(stringResource(R.string.info_about, title), c.textSecondary, onInfo)
-            }
-        }
+        TrainingHead(R.drawable.ic_self_improvement, stringResource(R.string.readiness_title), score.value.toString(), onInfo) { ReadinessLevelChip(score.level) }
         val colors = Readiness.Level.entries.associateWith { readinessColor(it) }
-        if (r.days.count { it != null } > 1) {
-            DayBars(
-                values = r.days,
-                height = 48.dp,
-                gap = if (week) 6.dp else 2.dp,
-                corner = if (week) 6.dp else 2.dp,
-                scale = { it / 100f },
-                color = { colors.getValue(Readiness.level(it)) },
-                stub = c.primary.copy(alpha = 0.15f),
-            ) { i -> dayTip(t, i, r.days.getOrNull(i)?.toString()) }
-        }
+        if (r.days.count { it != null } > 1) TrainingBars(t, r.days, 100f, color = { colors.getValue(Readiness.level(it)) })
         Meta(dayWord(r.latest.date, locale) + (r.weekAvg?.let { " · " + stringResource(R.string.trends_readiness_week, it) } ?: ""), c.textSecondary)
         Meta(readinessReason(score.reason), c.text)
         Meta(stringResource(R.string.trends_readiness_note), c.textSecondary)
@@ -185,31 +219,16 @@ private fun ReadinessTrendCard(t: Trends, r: ReadinessSnapshot, onInfo: () -> Un
 private fun LoadCard(t: Trends, days: List<Int?>, load: LoadSnapshot, onInfo: () -> Unit) {
     val c = Omb.colors
     val locale = uiLocale()
-    val week = t.range == TrendRange.WEEK
     val max = (days.filterNotNull().maxOrNull() ?: 0).coerceAtLeast(1).toFloat()
-    val infoTitle = stringResource(R.string.trends_load_info_title)
     Card(c.surfaceContainer) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                TileTitle(R.drawable.ic_fitness_center, stringResource(R.string.trends_load_title), iconTint = c.primary, labelColor = c.text)
-                Text(load.week?.toString() ?: stringResource(R.string.trends_none), style = tileFigure, color = c.text)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                loadLevelLabel(load.level)?.let { LevelChip(stringResource(it), c.primaryContainer, c.onPrimaryContainer) }
-                InfoButton(stringResource(R.string.info_about, infoTitle), c.textSecondary, onInfo)
-            }
-        }
-        if (days.any { it != null }) {
-            DayBars(
-                values = days,
-                height = 48.dp,
-                gap = if (week) 6.dp else 2.dp,
-                corner = if (week) 6.dp else 2.dp,
-                scale = { it / max },
-                color = { c.primary },
-                stub = c.primary.copy(alpha = 0.15f),
-            ) { i -> dayTip(t, i, days.getOrNull(i)?.toString()) }
-        }
+        TrainingHead(
+            R.drawable.ic_fitness_center,
+            stringResource(R.string.trends_load_title),
+            load.week?.toString() ?: stringResource(R.string.trends_none),
+            onInfo,
+            about = stringResource(R.string.trends_load_info_title),
+        ) { loadLevelLabel(load.level)?.let { LevelChip(stringResource(it), c.primaryContainer, c.onPrimaryContainer) } }
+        if (days.any { it != null }) TrainingBars(t, days, max)
         load.day?.let { Meta(stringResource(R.string.trends_load_day, dayWord(load.date, locale), it), c.textSecondary) }
     }
 }
@@ -218,25 +237,17 @@ private fun LoadCard(t: Trends, days: List<Int?>, load: LoadSnapshot, onInfo: ()
 private fun FitnessCard(t: Trends, f: FitnessSnapshot, onInfo: () -> Unit) {
     val c = Omb.colors
     val fatigueColor = c.onSunContainer
-    val title = stringResource(R.string.trends_form_title)
     Card(c.surfaceContainer) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                TileTitle(R.drawable.ic_nav_trends, title, iconTint = c.primary, labelColor = c.text)
-                Text(if (f.form > 0) "+${f.form}" else f.form.toString(), style = tileFigure, color = c.text)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                f.zone?.let { z ->
-                    val (label, container, content) = when (z) {
-                        FitnessFatigue.Zone.FRESH_DETRAINING -> Triple(R.string.trends_form_very_fresh, c.surface, c.text)
-                        FitnessFatigue.Zone.FRESH -> Triple(R.string.trends_form_fresh, c.mintContainer, c.onMintContainer)
-                        FitnessFatigue.Zone.NEUTRAL -> Triple(R.string.trends_form_neutral, c.primaryContainer, c.onPrimaryContainer)
-                        FitnessFatigue.Zone.BUILDING -> Triple(R.string.trends_form_building, c.primaryContainer, c.onPrimaryContainer)
-                        FitnessFatigue.Zone.OVERREACHING -> Triple(R.string.trends_form_overreaching, c.sunContainer, c.onSunContainer)
-                    }
-                    LevelChip(stringResource(label), container, content)
+        TrainingHead(R.drawable.ic_nav_trends, stringResource(R.string.trends_form_title), if (f.form > 0) "+${f.form}" else f.form.toString(), onInfo) {
+            f.zone?.let { z ->
+                val (label, container, content) = when (z) {
+                    FitnessFatigue.Zone.FRESH_DETRAINING -> Triple(R.string.trends_form_very_fresh, c.surface, c.text)
+                    FitnessFatigue.Zone.FRESH -> Triple(R.string.trends_form_fresh, c.mintContainer, c.onMintContainer)
+                    FitnessFatigue.Zone.NEUTRAL -> Triple(R.string.trends_form_neutral, c.primaryContainer, c.onPrimaryContainer)
+                    FitnessFatigue.Zone.BUILDING -> Triple(R.string.trends_form_building, c.primaryContainer, c.onPrimaryContainer)
+                    FitnessFatigue.Zone.OVERREACHING -> Triple(R.string.trends_form_overreaching, c.sunContainer, c.onSunContainer)
                 }
-                InfoButton(stringResource(R.string.info_about, title), c.textSecondary, onInfo)
+                LevelChip(stringResource(label), container, content)
             }
         }
         if (f.fitnessDays.count { it != null } > 1) {
@@ -323,29 +334,18 @@ private fun VitalityCard(t: Trends, days: List<Int?>, v: VitalitySnapshot, onInf
     val c = Omb.colors
     val on = c.onMintContainer
     val locale = uiLocale()
-    val week = t.range == TrendRange.WEEK
     // The band's goal is 100 over 7 days.
     val max = maxOf(100, days.filterNotNull().maxOrNull() ?: 0).toFloat()
-    val infoTitle = stringResource(R.string.trends_vitality_info_title)
     Card(c.mintContainer) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                TileTitle(R.drawable.ic_bolt, stringResource(R.string.trends_vitality_title), on)
-                Text(v.total?.toString() ?: stringResource(R.string.trends_none), style = tileFigure, color = on)
-            }
-            InfoButton(stringResource(R.string.info_about, infoTitle), on, onInfo)
-        }
-        if (days.any { it != null }) {
-            DayBars(
-                values = days,
-                height = 48.dp,
-                gap = if (week) 6.dp else 2.dp,
-                corner = if (week) 6.dp else 2.dp,
-                scale = { it / max },
-                color = { if (it >= 100) on else on.copy(alpha = 0.55f) },
-                stub = on.copy(alpha = 0.15f),
-            ) { i -> dayTip(t, i, days.getOrNull(i)?.toString()) }
-        }
+        TrainingHead(
+            R.drawable.ic_bolt,
+            stringResource(R.string.trends_vitality_title),
+            v.total?.toString() ?: stringResource(R.string.trends_none),
+            onInfo,
+            about = stringResource(R.string.trends_vitality_info_title),
+            on = on,
+        )
+        if (days.any { it != null }) TrainingBars(t, days, max, on, color = { if (it >= 100) on else on.copy(alpha = 0.55f) })
         v.today?.let { Meta(pluralStringResource(R.plurals.trends_vitality_day, it, dayWord(v.date, locale), it), on) }
         if (v.low != null || v.medium != null || v.high != null) {
             Meta(stringResource(R.string.trends_vitality_split, v.low ?: 0, v.medium ?: 0, v.high ?: 0), on)
@@ -357,44 +357,17 @@ private fun VitalityCard(t: Trends, days: List<Int?>, v: VitalitySnapshot, onInf
 private fun HrvCard(t: Trends, h: HrvSnapshot, onInfo: () -> Unit) {
     val c = Omb.colors
     val locale = uiLocale()
-    val week = t.range == TrendRange.WEEK
     val max = (h.days.filterNotNull().maxOrNull() ?: 0).coerceAtLeast(1).toFloat()
-    val title = stringResource(R.string.trends_hrv_title)
     Card(c.surfaceContainer) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                TileTitle(R.drawable.ic_monitor_heart, title, iconTint = c.primary, labelColor = c.text)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(h.last.toString(), style = tileFigure, color = c.text, modifier = Modifier.alignByBaseline())
-                    Text(
-                        stringResource(R.string.trends_hrv_unit),
-                        style = Omb.text.meta.copy(fontWeight = FontWeight.Bold),
-                        color = c.textSecondary,
-                        modifier = Modifier.alignByBaseline(),
-                    )
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                when (h.position) {
-                    NightlyHrv.Position.WITHIN -> LevelChip(stringResource(R.string.trends_hrv_within), c.primaryContainer, c.onPrimaryContainer)
-                    NightlyHrv.Position.BELOW -> LevelChip(stringResource(R.string.trends_hrv_below), c.sunContainer, c.onSunContainer)
-                    NightlyHrv.Position.ABOVE -> LevelChip(stringResource(R.string.trends_hrv_above), c.mintContainer, c.onMintContainer)
-                    null -> Unit
-                }
-                InfoButton(stringResource(R.string.info_about, title), c.textSecondary, onInfo)
+        TrainingHead(R.drawable.ic_monitor_heart, stringResource(R.string.trends_hrv_title), h.last.toString(), onInfo, unit = stringResource(R.string.trends_hrv_unit)) {
+            when (h.position) {
+                NightlyHrv.Position.WITHIN -> LevelChip(stringResource(R.string.trends_hrv_within), c.primaryContainer, c.onPrimaryContainer)
+                NightlyHrv.Position.BELOW -> LevelChip(stringResource(R.string.trends_hrv_below), c.sunContainer, c.onSunContainer)
+                NightlyHrv.Position.ABOVE -> LevelChip(stringResource(R.string.trends_hrv_above), c.mintContainer, c.onMintContainer)
+                null -> Unit
             }
         }
-        if (h.days.count { it != null } > 1) {
-            DayBars(
-                values = h.days,
-                height = 48.dp,
-                gap = if (week) 6.dp else 2.dp,
-                corner = if (week) 6.dp else 2.dp,
-                scale = { it / max },
-                color = { c.primary },
-                stub = c.primary.copy(alpha = 0.15f),
-            ) { i -> dayTip(t, i, h.days.getOrNull(i)?.let { "$it " + stringResource(R.string.trends_hrv_unit) }) }
-        }
+        if (h.days.count { it != null } > 1) TrainingBars(t, h.days, max) { "$it " + stringResource(R.string.trends_hrv_unit) }
         val night = if (h.date == LocalDate.now()) {
             stringResource(R.string.sleep_last_night)
         } else {

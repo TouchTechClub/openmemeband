@@ -25,6 +25,14 @@ class CalendarContactsTest {
     }
 
     @Test
+    fun `calendar text is never cut inside an emoji`() {
+        val long = "a".repeat(127) + "😀"
+        val entry = CalendarEntry(long, 1, 2, allDay = false, notifyMinutesBefore = 0, location = long, description = long)
+        val event = ProtoMessage.parse(CalendarSync.set(listOf(entry))).message(14)!!.message(2)!!.message(1)!!
+        for (field in 1..3) assertEquals("a".repeat(127), event.string(field))
+    }
+
+    @Test
     fun `calendar disable sets the flag and no events`() {
         val list = ProtoMessage.parse(CalendarSync.disable()).message(14)!!.message(2)!!
         assertEquals(true, list.bool(2))
