@@ -102,8 +102,8 @@ data class PeriodData(val period: Period, val start: LocalDate, val days: List<P
 }
 
 /**
- * Loads weeks and months for the metric detail screens straight from the health store: one minutes
- * query and one manual-readings query per period, plus the band's daily summary for each day.
+ * Loads weeks and months for the metric detail screens straight from the health store: one manual-readings
+ * query per period, plus each day's minutes added up by the database and the band's daily summary.
  * Results are cached per period and reloaded only when the store changes.
  */
 class PeriodViewModel(application: Application) : AndroidViewModel(application) {
@@ -131,24 +131,17 @@ class PeriodViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun start(d: LocalDate) = d.atStartOfDay(zone).toEpochSecond()
 
-    /** Running totals for one day while the period's minutes stream past. */
-    private class Acc {
-        var steps = 0
-        var stepsN = 0
-        var kcal = 0
-        var kcalN = 0
-        var kcalFloor = 0
-        var distance = 0
-        var distanceN = 0
-        var hr = 0L
-        var hrN = 0
-        var hrMin = Int.MAX_VALUE
-        var hrMax = Int.MIN_VALUE
-        var stress = 0L
-        var stressN = 0
-        var spo2 = 0L
-        var spo2N = 0
-        var spo2Min = Int.MAX_VALUE
+    /** One day's running totals: its [minutes], then the manual readings as they are added. */
+    private class Acc(val minutes: HealthStore.MinuteSums) {
+        var hr = minutes.hrSum
+        var hrN = minutes.hrCount
+        var hrMin = minutes.hrMin ?: Int.MAX_VALUE
+        var hrMax = minutes.hrMax ?: Int.MIN_VALUE
+        var stress = minutes.stressSum
+        var stressN = minutes.stressCount
+        var spo2 = minutes.spo2Sum
+        var spo2N = minutes.spo2Count
+        var spo2Min = minutes.spo2Min ?: Int.MAX_VALUE
 
         fun hr(v: Int) {
             hr += v
@@ -174,39 +167,15 @@ class PeriodViewModel(application: Application) : AndroidViewModel(application) 
         val today = LocalDate.now()
         val count = ChronoUnit.DAYS.between(first, last).toInt() + 1
         val starts = LongArray(count + 1) { start(first.plusDays(it.toLong())) }
-        val accs = Array(count) { Acc() }
         val known = if (first.isAfter(today)) 0 else (ChronoUnit.DAYS.between(first, minOf(last, today)).toInt() + 1)
+        val accs = Array(known) { Acc(store.minuteSums(starts[it], starts[it + 1])) }
         if (known > 0) {
-            val from = starts[0]
-            val to = starts[known]
             fun dayOf(t: Long): Int {
                 var i = 0
                 while (i < known - 1 && t >= starts[i + 1]) i++
                 return i
             }
-            var i = 0
-            store.minutes(from, to).forEach { m ->
-                // Minutes come sorted, so the day index only moves forward.
-                while (i < known - 1 && m.time >= starts[i + 1]) i++
-                val a = accs[i]
-                m.steps?.let {
-                    a.steps += it
-                    a.stepsN++
-                }
-                m.activeKcal?.let {
-                    a.kcal += it
-                    a.kcalN++
-                    if (it > 1) a.kcalFloor += it - 1
-                }
-                m.distance?.let {
-                    a.distance += it
-                    a.distanceN++
-                }
-                m.hr?.let(a::hr)
-                m.stress?.let(a::stress)
-                m.spo2?.let(a::spo2)
-            }
-            store.manual(from, to).forEach { r ->
+            store.manual(starts[0], starts[known]).forEach { r ->
                 val a = accs[dayOf(r.time)]
                 when (r.kind) {
                     ManualKind.HEART_RATE -> a.hr(r.value)
@@ -223,16 +192,14 @@ class PeriodViewModel(application: Application) : AndroidViewModel(application) 
             val ds = starts[i]
             // The band dates its summary at local midnight in its own zone; allow some slack.
             val s: HealthStore.Summary? = store.summary(ds - 3 * 3600, ds + 3 * 3600)
-            val minuteSteps = a.steps.takeIf { a.stepsN > 0 }
-            val minuteKcal = a.kcal.takeIf { a.kcalN > 0 }
-            val minuteKcalFloor = a.kcalFloor.takeIf { a.kcalN > 0 }
-            val activity = DailyTotals.resolve(minuteSteps, minuteKcal, minuteKcalFloor, s?.toSummaryCounters())
+            val m = a.minutes
+            val activity = DailyTotals.resolve(m.steps, m.activeKcal, m.activeKcalFloor, s?.toSummaryCounters())
             PeriodDay(
                 date = date,
                 future = false,
                 steps = activity.steps,
                 activeKcal = activity.activeKcal,
-                distanceM = a.distance.takeIf { a.distanceN > 0 },
+                distanceM = m.distance,
                 restingHr = s?.restingHr,
                 avgHr = s?.avgHr ?: avg(a.hr, a.hrN),
                 minHr = s?.minHr ?: a.hrMin.takeIf { a.hrN > 0 },
