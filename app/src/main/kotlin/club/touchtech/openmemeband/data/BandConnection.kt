@@ -339,8 +339,9 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     fun sendBulk(parts: List<ByteArray>, label: String): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
         writer.execute {
-            runCatching { parts.forEach { if (s.stage == Stage.READY) s.sendBulk(it) } }
-                .onSuccess { note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)") }
+            var bytes = 0
+            runCatching { parts.forEach { bytes += it.size; if (s.stage == Stage.READY) s.sendBulk(it) } }
+                .onSuccess { note("Sent $label (${parts.size} parts, $bytes bytes)") }
                 .onFailure { note("Sending $label failed: ${it.message}") }
         }
         return true
@@ -366,6 +367,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         // The link is up while this login's session is still the current one.
         fun up() = s.stage == Stage.READY && session === s
         uploader.execute {
+            var bytes = 0
             val error = runCatching {
                 parts.forEachIndexed { i, part ->
                     check(!cancelled()) { "the band cancelled the upload" }
@@ -384,10 +386,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                     // Checked again right before each part, so a cancel during the wait doesn't let one more (maybe the last) go.
                     check(!cancelled()) { "the band cancelled the upload" }
                     s.sendBulk(part)
+                    bytes += part.size
                     if (active()) onProgress(i + 1, parts.size)
                 }
             }.exceptionOrNull()
-            if (error == null) note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)")
+            if (error == null) note("Sent $label (${parts.size} parts, $bytes bytes)")
             else note("Sending $label failed: ${error.message}")
             onDone(error?.let { it.message ?: it.javaClass.simpleName })
         }
