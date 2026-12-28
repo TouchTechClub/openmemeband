@@ -141,6 +141,8 @@ class FeaturesViewModel(application: Application) : AndroidViewModel(application
 
     fun retrySetting(kind: SettingKind) = hub.bandSettings.retry(kind)
 
+    fun retryQuickReplies() = hub.calls.refresh()
+
     /** A page showing [kinds] opened: settings the band hasn't answered yet may be asked for now. */
     fun pageOpened(vararg kinds: SettingKind) = hub.bandSettings.askOnOpen(kinds.toList())
 

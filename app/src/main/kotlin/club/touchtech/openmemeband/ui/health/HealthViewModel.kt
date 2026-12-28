@@ -12,6 +12,7 @@ import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -51,8 +52,6 @@ data class DayData(
     val stress: List<Pair<Int, Int>>,
     val spo2: List<Pair<Int, Int>>,
     val manual: List<HealthStore.Manual>,
-    /** Steps for the 7 days ending on [date], oldest first. */
-    val week: List<Int?>,
 )
 
 /** [hrv] is the night's overnight RMSSD in ms, when one could be worked out (never for naps). */
@@ -119,16 +118,14 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         _toast.value = null
     }
 
-    private val _healthConnectEnabled = MutableStateFlow(hub.healthConnect.enabled)
-    val healthConnectEnabledFlow: StateFlow<Boolean> = _healthConnectEnabled.asStateFlow()
+    private val _healthConnectEnabledFlow = MutableStateFlow(hub.healthConnect.enabled)
+    val healthConnectEnabledFlow: StateFlow<Boolean> = _healthConnectEnabledFlow.asStateFlow()
 
     fun setHealthConnect(on: Boolean) {
         hub.healthConnect.enabled = on
-        _healthConnectEnabled.value = on
+        _healthConnectEnabledFlow.value = on
         if (on) exportNow()
     }
-
-    val healthConnectEnabled: Boolean get() = hub.healthConnect.enabled
 
     fun healthConnectAvailability() = hub.healthConnect.availability()
 
@@ -176,17 +173,17 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         _toast.value = "Re-reading stored files"
     }
 
-    suspend fun counts(): Map<String, Int> = withContext(Dispatchers.IO) { store.counts() }
+    suspend fun summaryCounts(): Map<String, Int> = withContext(Dispatchers.IO) { store.summaryCounts() }
 
-    private val _phoneGpsEnabled = MutableStateFlow(hub.gps.enabled)
-    val phoneGpsEnabledFlow: StateFlow<Boolean> = _phoneGpsEnabled.asStateFlow()
+    suspend fun syncedDataCounts(): Map<String, Int> = withContext(Dispatchers.IO) { store.syncedDataCounts() }
+
+    private val _phoneGpsEnabledFlow = MutableStateFlow(hub.gps.enabled)
+    val phoneGpsEnabledFlow: StateFlow<Boolean> = _phoneGpsEnabledFlow.asStateFlow()
 
     fun setPhoneGps(on: Boolean) {
         hub.gps.setEnabled(on)
-        _phoneGpsEnabled.value = on
+        _phoneGpsEnabledFlow.value = on
     }
-
-    val phoneGpsEnabled: Boolean get() = hub.gps.enabled
 
     private fun load(date: LocalDate): DayData {
         val start = date.atStartOfDay(zone).toEpochSecond()
@@ -210,8 +207,7 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             manual.filter { it.kind == ManualKind.STRESS }.map { rel(it.time) to it.value }
         val spo2 = minutes.mapNotNull { m -> m.spo2?.let { rel(m.time) to it } } +
             manual.filter { it.kind == ManualKind.SPO2 }.map { rel(it.time) to it.value }
-        val dayStarts = (6 downTo 0).map { date.minusDays(it.toLong()).atStartOfDay(zone).toEpochSecond() }
-        fun avg(list: List<Pair<Int, Int>>) = list.takeIf { it.isNotEmpty() }?.map { it.second }?.average()?.toInt()
+        fun avg(list: List<Pair<Int, Int>>) = list.takeIf { it.isNotEmpty() }?.map { it.second }?.average()?.roundToInt()
         val minuteKcal = minutes.mapNotNull { it.activeKcal }.takeIf { it.isNotEmpty() }?.sum()
         val minuteKcalFloor = DailyTotals.kcalFloor(minutes.map { it.activeKcal })
         val activity = DailyTotals.resolve(minuteSteps, minuteKcal, minuteKcalFloor, summary?.toSummaryCounters())
@@ -237,7 +233,6 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             stress = stress.sortedBy { it.first },
             spo2 = spo2.sortedBy { it.first },
             manual = manual,
-            week = store.dailySteps(dayStarts),
         )
     }
 }

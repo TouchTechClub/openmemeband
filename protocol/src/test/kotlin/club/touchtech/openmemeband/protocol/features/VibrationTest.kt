@@ -10,10 +10,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class VibrationTest {
-    private fun systemCmd(subtype: Int, system: ProtoWriter?, status: Int? = null) = ProtoWriter().uint(1, 2).uint(2, subtype)
-        .apply { if (system != null) message(4, system) }
-        .apply { if (status != null) uint(100, status) }
-        .toByteArray()
+    private fun systemCmd(subtype: Int, system: ProtoWriter?, status: Int? = null) = fromBand(2, subtype, 4, system, status)
 
     @Test
     fun `read is a bare 2 slash 46`() {

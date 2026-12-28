@@ -3,7 +3,6 @@ package club.touchtech.openmemeband.ui.components
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.LinkError
 import club.touchtech.openmemeband.data.LinkState
+import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupUiState
@@ -120,8 +120,9 @@ fun ConnectionBanner(modifier: Modifier = Modifier, onOpenDetails: (() -> Unit)?
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val navigator = nav
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val waiting = (state.link as? LinkState.Waiting)?.retryAtMillis
+    // Read again for each wait: the clock below only ticks during one.
+    var now by remember(waiting) { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(waiting) {
         while (waiting != null && now < waiting) {
             delay(1000)
@@ -150,8 +151,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier, onOpenDetails: (() -> Unit)?
                 BannerAction.STOP -> vm.disconnect()
                 BannerAction.RETRY_NOW -> vm.retryNow()
                 BannerAction.TURN_ON_BLUETOOTH -> {
-                    val allowed = context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
-                    if (allowed) runCatching { bluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) } else askNearby = true
+                    if (PairedDevices.hasPermission(context)) runCatching { bluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)) } else askNearby = true
                 }
                 BannerAction.ALLOW_NEARBY -> askNearby = true
                 null -> Unit

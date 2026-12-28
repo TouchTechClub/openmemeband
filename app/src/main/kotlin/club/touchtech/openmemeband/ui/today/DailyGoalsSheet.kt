@@ -280,7 +280,7 @@ private fun GoalRow(goal: DailyGoal, unitSystem: UnitSystem, canRemove: Boolean,
     }
 }
 
-/** A 40×44 stepper button; holding it repeats. */
+/** A 40×44 stepper button; holding it repeats. A scroll that starts on it changes nothing. */
 @Composable
 private fun StepButton(icon: Int, description: String, enabled: Boolean = true, repeat: Boolean = true, onStep: () -> Unit) {
     val c = Omb.colors
@@ -304,10 +304,11 @@ private fun StepButton(icon: Int, description: String, enabled: Boolean = true, 
                 awaitEachGesture {
                     awaitFirstDown()
                     if (!on) return@awaitEachGesture
-                    step()
+                    var held = false
                     val job = if (repeat) {
                         scope.launch {
                             delay(450)
+                            held = true
                             while (on) {
                                 step()
                                 delay(70)
@@ -316,8 +317,9 @@ private fun StepButton(icon: Int, description: String, enabled: Boolean = true, 
                     } else {
                         null
                     }
-                    waitForUpOrCancellation()
+                    val tapped = waitForUpOrCancellation() != null
                     job?.cancel()
+                    if (tapped && !held && on) step()
                 }
             },
         contentAlignment = Alignment.Center,

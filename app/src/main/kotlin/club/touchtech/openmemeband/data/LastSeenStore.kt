@@ -19,6 +19,8 @@ data class LastSeen(
     val battery: Int? = null,
     val charging: Boolean? = null,
     val batteryAt: Long? = null,
+    /** When the band says it was last charged, in seconds since 1970. */
+    val lastChargeAt: Long? = null,
 )
 
 /**
@@ -39,6 +41,9 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
 
     /** The band the values are kept for; a link to any other band is ignored. Null for no band yet. Guarded by [lock]. */
     private var owner: String? = prefs.getString(K_OWNER, null)
+
+    /** Whether another band was chosen at some point, so anything older may not be about this one. */
+    val switchedBands: Boolean get() = synchronized(lock) { owner != null }
 
     init {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
@@ -76,6 +81,7 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
             battery = state.battery?.levelPercent ?: old.battery,
             charging = state.battery?.charging ?: old.charging,
             batteryAt = if (state.battery != null) System.currentTimeMillis() else old.batteryAt,
+            lastChargeAt = state.battery?.lastChargeAt ?: old.lastChargeAt,
         )
         if (new == old) return
         _value.value = new
@@ -86,6 +92,7 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
             .putInt(K_BATTERY, new.battery ?: -1)
             .putInt(K_CHARGING, when (new.charging) { true -> 1; false -> 0; null -> -1 })
             .putLong(K_BATTERY_AT, new.batteryAt ?: 0L)
+            .putLong(K_LAST_CHARGE_AT, new.lastChargeAt ?: 0L)
             .apply()
     }
 
@@ -96,6 +103,7 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
         battery = prefs.getInt(K_BATTERY, -1).takeIf { it >= 0 },
         charging = when (prefs.getInt(K_CHARGING, -1)) { 1 -> true; 0 -> false; else -> null },
         batteryAt = prefs.getLong(K_BATTERY_AT, 0L).takeIf { it > 0 },
+        lastChargeAt = prefs.getLong(K_LAST_CHARGE_AT, 0L).takeIf { it > 0 },
     )
 
     private companion object {
@@ -105,6 +113,7 @@ class LastSeenStore(context: Context, link: StateFlow<LinkState>) {
         const val K_BATTERY = "battery"
         const val K_CHARGING = "charging"
         const val K_BATTERY_AT = "battery_at"
+        const val K_LAST_CHARGE_AT = "last_charge_at"
         const val K_OWNER = "address"
 
         fun serialTail(serial: String?): String? = serial?.trim()?.takeIf { it.length >= 4 }?.let { "…" + it.takeLast(4) }

@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.crypto
 
+import club.touchtech.openmemeband.protocol.bcCcm
 import club.touchtech.openmemeband.protocol.hex
 import club.touchtech.openmemeband.protocol.toHex
 import kotlin.random.Random
@@ -7,10 +8,6 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import org.bouncycastle.crypto.engines.AESEngine
-import org.bouncycastle.crypto.modes.CCMBlockCipher
-import org.bouncycastle.crypto.params.AEADParameters
-import org.bouncycastle.crypto.params.KeyParameter
 
 class AesCcmTest {
     private val nistKey = hex("404142434445464748494a4b4c4d4e4f")
@@ -43,7 +40,7 @@ class AesCcmTest {
             val aad = if (random.nextBoolean()) random.nextBytes(random.nextInt(1, 40)) else ByteArray(0)
 
             val ours = AesCcm(key, tagLength = 4).encrypt(nonce, plaintext, aad)
-            assertEquals(bouncyCastle(key, nonce, plaintext, aad, encrypt = true).toHex(), ours.toHex())
+            assertEquals(bcCcm(key, nonce, plaintext, encrypt = true, aad).toHex(), ours.toHex())
             assertContentEquals(plaintext, AesCcm(key, tagLength = 4).decrypt(nonce, ours, aad))
         }
     }
@@ -55,14 +52,5 @@ class AesCcmTest {
         val sealed = ccm.encrypt(nonce, "hello band".toByteArray())
         sealed[0] = (sealed[0].toInt() xor 1).toByte()
         assertFailsWith<AuthenticationFailedException> { ccm.decrypt(nonce, sealed) }
-    }
-
-    private fun bouncyCastle(key: ByteArray, nonce: ByteArray, input: ByteArray, aad: ByteArray, encrypt: Boolean): ByteArray {
-        val cipher = CCMBlockCipher.newInstance(AESEngine.newInstance())
-        cipher.init(encrypt, AEADParameters(KeyParameter(key), 32, nonce, aad))
-        val out = ByteArray(cipher.getOutputSize(input.size))
-        val n = cipher.processBytes(input, 0, input.size, out, 0)
-        cipher.doFinal(out, n)
-        return out
     }
 }

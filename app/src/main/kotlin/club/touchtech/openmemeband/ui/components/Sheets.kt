@@ -80,9 +80,9 @@ data class PermissionSpec(
     val laterLabel: String,
 )
 
-/** The body of a permission sheet; put it in an [OmbSheet]. */
+/** The body of a permission sheet, with an [extra] row above the buttons; put it in an [OmbSheet]. */
 @Composable
-fun PermissionSheetContent(spec: PermissionSpec, onAllow: () -> Unit, onLater: () -> Unit) {
+fun PermissionSheetContent(spec: PermissionSpec, onAllow: () -> Unit, onLater: () -> Unit, extra: @Composable () -> Unit = {}) {
     val c = Omb.colors
     Box(Modifier.size(64.dp).clip(RoundedCornerShape(22.dp)).background(c.primaryContainer), contentAlignment = Alignment.Center) {
         Icon(painterResource(spec.icon), null, Modifier.size(30.dp), tint = c.onPrimaryContainer)
@@ -106,11 +106,9 @@ fun PermissionSheetContent(spec: PermissionSpec, onAllow: () -> Unit, onLater: (
         }
     }
     if (spec.privacy != null) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(painterResource(R.drawable.ic_shield), null, Modifier.size(14.dp), tint = c.textSecondary)
-            Text(spec.privacy, style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = c.textSecondary)
-        }
+        IconNote(R.drawable.ic_shield, spec.privacy, iconSize = 14.dp)
     }
+    extra()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PillButton(spec.allowLabel, onAllow, Modifier.fillMaxWidth(), large = true)
         PillButton(spec.laterLabel, onLater, Modifier.fillMaxWidth(), style = PillStyle.TEXT)
@@ -119,6 +117,6 @@ fun PermissionSheetContent(spec: PermissionSpec, onAllow: () -> Unit, onLater: (
 
 /** A permission sheet: explains why, then hands over to the system prompt on Allow. */
 @Composable
-fun PermissionSheet(spec: PermissionSpec, onAllow: () -> Unit, onDismiss: () -> Unit) {
-    OmbSheet(onDismiss) { PermissionSheetContent(spec, onAllow = onAllow, onLater = onDismiss) }
+fun PermissionSheet(spec: PermissionSpec, onAllow: () -> Unit, onDismiss: () -> Unit, extra: @Composable () -> Unit = {}) {
+    OmbSheet(onDismiss) { PermissionSheetContent(spec, onAllow = onAllow, onLater = onDismiss, extra = extra) }
 }

@@ -209,7 +209,7 @@ internal fun HealthConnectPage(health: HealthViewModel = viewModel()) {
 @Composable
 internal fun DataBackupsPage(health: HealthViewModel = viewModel()) {
     val navigator = nav
-    val counts by produceState<Map<String, Int>?>(null) { value = health.counts() }
+    val counts by produceState<Map<String, Int>?>(null) { value = health.summaryCounts() }
     val importState by health.importState.collectAsStateWithLifecycle()
     PushedScreen(stringResource(R.string.settings_data_hub_title), onBack = { navigator.back() }) {
         settingsSection(R.string.settings_data_section_phone) {
@@ -256,7 +256,7 @@ internal fun DataBackupsPage(health: HealthViewModel = viewModel()) {
 @Composable
 internal fun SyncedDataPage(health: HealthViewModel = viewModel()) {
     val navigator = nav
-    val counts by produceState<Map<String, Int>?>(null) { value = health.counts() }
+    val counts by produceState<Map<String, Int>?>(null) { value = health.syncedDataCounts() }
     PushedScreen(stringResource(R.string.h_data_title), onBack = { navigator.back() }) {
         item {
             SettingsCard(null) {

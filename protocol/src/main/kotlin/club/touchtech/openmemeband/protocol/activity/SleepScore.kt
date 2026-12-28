@@ -148,13 +148,7 @@ public object SleepScore {
         if (total <= 0) return Triple(0, 0, 0)
         val exact = listOf(deep, light, rem).map { it * 100.0 / total }
         val whole = exact.map { it.toInt() }.toIntArray()
-        var spare = 100 - whole.sum()
-        exact.indices.sortedByDescending { exact[it] - whole[it] }.forEach { i ->
-            if (spare > 0) {
-                whole[i]++
-                spare--
-            }
-        }
+        exact.indices.sortedByDescending { exact[it] - whole[it] }.take(100 - whole.sum()).forEach { whole[it]++ }
         return Triple(whole[0], whole[1], whole[2])
     }
 }

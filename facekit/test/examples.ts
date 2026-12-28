@@ -17,6 +17,13 @@ import { targetById, type ScreenGeometry } from '../src/targets.ts'
 export const ROOT = path.resolve(import.meta.dirname, '..')
 export const haveChromium = !!process.env.FACEKIT_CHROMIUM || existsSync(chromium.executablePath())
 
+/** A browser and a folder for one test file's builds; `stopBuilds` closes and removes them. */
+export const startBuilds = async () => ({ browser: await launchBrowser(), tmp: await mkdtemp(path.join(os.tmpdir(), 'facekit-test-')) })
+export const stopBuilds = async (browser: Browser | undefined, tmp: string | undefined) => {
+  await browser?.close()
+  if (tmp) await rm(tmp, { recursive: true, force: true })
+}
+
 const alpha = (img: RgbaImage, x: number, y: number) => img.rgba[(y * img.width + x) * 4 + 3]!
 /** The pill shape at full size (212×520), or at the small embedded preview's 106×260. */
 const pillMasked = (img: RgbaImage, size: [number, number] = [212, 520]) => {
@@ -140,14 +147,10 @@ export const testExample = (c: Example) => {
     let built: BuildResult
 
     beforeAll(async () => {
-      browser = await launchBrowser()
-      tmp = await mkdtemp(path.join(os.tmpdir(), 'facekit-test-'))
+      ({ browser, tmp } = await startBuilds())
       built = await buildProject(path.join(ROOT, c.dir), { id: c.id, out: path.join(tmp, 'out'), browser })
     })
-    afterAll(async () => {
-      await browser?.close()
-      if (tmp) await rm(tmp, { recursive: true, force: true })
-    })
+    afterAll(() => stopBuilds(browser, tmp))
 
     checkExample(c, () => built)
   })

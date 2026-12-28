@@ -204,31 +204,36 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val first = end.minusDays(6)
         val from = start(first)
         val to = start(end.plusDays(1))
-        val workouts = store.workouts(200).filter { it.start in from until to }
+        val workouts = store.workoutsBetween(from, to)
         val sleeps = store.sleeps(from - 86_400, to)
         return (0L..6L).map { i ->
             val d = first.plusDays(i)
-            StripDay(d, inputs(d, store.minutes(start(d), start(d.plusDays(1))), workouts, sleeps))
+            val a = store.aggregate(start(d), start(d.plusDays(1)))
+            StripDay(d, inputs(d, MinuteTotals(a.steps, a.activeKcal, a.activeKcalFloor, a.distance), workouts, sleeps))
         }
     }
 
-    private fun inputs(date: LocalDate, minutes: List<HealthStore.Minute>, workouts: List<HealthStore.Workout>, sleeps: List<HealthStore.Sleep>): GoalInputs {
+    /** One day's totals over its per-minute data; null where nothing was recorded. */
+    private class MinuteTotals(val steps: Int?, val activeKcal: Int?, val activeKcalFloor: Int?, val distance: Int?)
+
+    private fun totalsOf(minutes: List<HealthStore.Minute>): MinuteTotals {
+        fun sumOf(pick: (HealthStore.Minute) -> Int?) = minutes.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
+        return MinuteTotals(sumOf { it.steps }, sumOf { it.activeKcal }, DailyTotals.kcalFloor(minutes.map { it.activeKcal }), sumOf { it.distance })
+    }
+
+    private fun inputs(date: LocalDate, minutes: MinuteTotals, workouts: List<HealthStore.Workout>, sleeps: List<HealthStore.Sleep>): GoalInputs {
         val s = start(date)
         val e = start(date.plusDays(1))
         val summary = store.summary(s - 3 * 3600, s + 3 * 3600)
-        fun sumOf(pick: (HealthStore.Minute) -> Int?) = minutes.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
         val nights = nightsEnding(date, sleeps)
-        val minuteSteps = sumOf { it.steps }
-        val minuteKcal = sumOf { it.activeKcal }
-        val minuteKcalFloor = DailyTotals.kcalFloor(minutes.map { it.activeKcal })
-        val activity = DailyTotals.resolve(minuteSteps, minuteKcal, minuteKcalFloor, summary?.toSummaryCounters())
+        val activity = DailyTotals.resolve(minutes.steps, minutes.activeKcal, minutes.activeKcalFloor, summary?.toSummaryCounters())
         return GoalInputs(
             activeKcal = activity.activeKcal,
             sleepMin = nights.takeIf { it.isNotEmpty() }?.sumOf { asleep(it) },
             workouts = workouts.count { it.start in s until e },
             steps = activity.steps,
             standingHours = summary?.standingHours,
-            distanceM = sumOf { it.distance },
+            distanceM = minutes.distance,
             activity = activity,
         )
     }
@@ -241,7 +246,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val s = start(date)
         val e = start(date.plusDays(1))
         val minutes = store.minutes(s, e)
-        val allWorkouts = store.workouts(200)
+        val allWorkouts = store.workoutsBetween(s, e)
         val sleeps = store.sleeps(s - 86_400, e)
         val hourly = MutableList<Int?>(24) { null }
         minutes.forEach { m ->
@@ -261,7 +266,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
                 WeekDay(d, null, null)
             } else {
                 val ds = start(d)
-                val a = store.aggregate(ds, ds + 86_400)
+                val a = store.aggregate(ds, start(d.plusDays(1)))
                 val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
                 val totals = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, summary?.toSummaryCounters())
                 // Null, not 0, for a day with nothing synced, so the chart can say "nothing recorded".
@@ -271,7 +276,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val nightData = night?.let { SleepNight(it, store.stages(it.start)) }
         return DayExtras(
             date = date,
-            inputs = inputs(date, minutes, allWorkouts, sleeps),
+            inputs = inputs(date, totalsOf(minutes), allWorkouts, sleeps),
             hourlyKcal = hourly,
             workouts = allWorkouts.filter { it.start in s until e }.sortedBy { it.start },
             night = nightData,
