@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync 
 import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { AnimationTooBig, facePageFile, readAnimatedImage } from '../src/compile/html.ts'
+import { AnimationTooBig, facePageFile, lintHtml, readAnimatedImage } from '../src/compile/html.ts'
 import { safeFileName } from '../src/unpack.ts'
 
 describe('face page files', () => {
@@ -44,6 +44,16 @@ describe('face page files', () => {
     } finally {
       rmSync(tmp, { recursive: true, force: true })
     }
+  })
+})
+
+describe('HTML checks', () => {
+  it('refuses a remote stylesheet however it is imported, with one error each', () => {
+    const errors = (css: string) => lintHtml(`<style>${css}</style><div data-omb="hour">{v}</div>`, 'main.html').errors
+    for (const css of ['@import "https://example.com/x.css";', "@import '//example.com/x.css';", '@import"http://example.com/x.css" screen;', '@import url("https://example.com/x.css");']) {
+      expect([css, errors(css).length]).toEqual([css, 1])
+    }
+    expect(errors('@import "assets/x.css"; @import url(assets/y.css);')).toEqual([])
   })
 })
 

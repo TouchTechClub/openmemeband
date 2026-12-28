@@ -48,7 +48,8 @@ program.command('init')
   .description('start a new face from the template')
   .action(async (dir: string, opts: { name?: string }) => {
     if (await exists(dir) && (await stat(dir)).isDirectory() && await exists(path.join(dir, 'face.json'))) throw new Error(`${dir} already has a face.json`)
-    await cp(assetPath('templates/basic'), dir, { recursive: true, filter: (src) => !src.includes(`${path.sep}dist`) })
+    const template = assetPath('templates/basic')
+    await cp(template, dir, { recursive: true, filter: (src) => src !== path.join(template, 'dist') })
     if (opts.name) {
       const file = path.join(dir, 'face.json')
       const face = JSON.parse(await readFile(file, 'utf8'))
