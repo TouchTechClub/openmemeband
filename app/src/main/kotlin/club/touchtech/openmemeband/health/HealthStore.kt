@@ -650,6 +650,12 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     fun workoutLoads(): List<Pair<Long, Int>> = readableDatabase.rawQuery("SELECT start, load FROM workouts WHERE load IS NOT NULL", null)
         .use { c -> c.map { it.getLong(0) to it.getInt(1) } }
 
+    /** Start times from [from] (inclusive) to [to] (exclusive), among the newest [limit] workouts. In no set order. */
+    fun workoutStarts(from: Long, to: Long, limit: Int): List<Long> = readableDatabase.rawQuery(
+        "SELECT start FROM (SELECT start FROM workouts ORDER BY start DESC LIMIT $limit) WHERE start >= ? AND start < ?",
+        arrayOf(from.toString(), to.toString()),
+    ).use { c -> c.map { it.getLong(0) } }
+
     data class Vo2(val time: Long, val value: Int)
 
     /** The latest VO₂ max at or before [before]: from a band workout or an imported estimate. */
