@@ -3,7 +3,6 @@ package club.touchtech.openmemeband.data
 import android.annotation.SuppressLint
 import android.content.Context
 import android.text.format.DateFormat
-import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.auth.AuthKey
 import club.touchtech.openmemeband.service.BandService
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +30,6 @@ class BandManager(private val context: Context) {
     val settings = BandSettingsRepository(context)
     val connection = BandConnection(context) { DateFormat.is24HourFormat(context) }
     val link: StateFlow<LinkState> = connection.state
-    val log: StateFlow<List<String>> = LogBook.tail
 
     fun setKeepConnected(on: Boolean) {
         scope.launch {

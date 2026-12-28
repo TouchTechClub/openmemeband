@@ -58,7 +58,6 @@ data class SetupUiState(
     /** Non-null while the paired-device picker is open. */
     val picker: List<PairedDevice>? = null,
     val link: LinkState = LinkState.Idle,
-    val log: List<String> = emptyList(),
     val keepConnected: Boolean = false,
     val inbox: List<RawCommand> = emptyList(),
     val import: ImportStatus = ImportStatus.None,
@@ -75,9 +74,8 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         repository.settings,
         local,
         manager.link,
-        manager.log,
         manager.connection.inbox,
-    ) { saved, ui, link, log, inbox ->
+    ) { saved, ui, link, inbox ->
         SetupUiState(
             band = saved.band,
             savedKey = saved.authKey,
@@ -85,7 +83,6 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             keyValidation = validate(ui.keyInput),
             picker = ui.picker,
             link = link,
-            log = log,
             keepConnected = saved.keepConnected,
             inbox = inbox,
             import = ui.import,
