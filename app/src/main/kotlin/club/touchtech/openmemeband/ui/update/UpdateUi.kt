@@ -91,7 +91,6 @@ fun rememberStartUpdate(): () -> Unit {
                 reasons = listOf(stringResource(R.string.upd_perm_why1), stringResource(R.string.upd_perm_why2)),
                 privacy = stringResource(R.string.upd_perm_privacy),
                 allowLabel = stringResource(R.string.upd_perm_allow),
-                laterLabel = stringResource(R.string.perm_not_now),
             ),
             onAllow = {
                 ask = false
@@ -107,9 +106,9 @@ fun rememberStartUpdate(): () -> Unit {
     }
 }
 
-/** The line describing where an update stands, or null when there's nothing to say. */
+/** The line describing where an update stands. */
 @Composable
-private fun statusLine(state: UpdateState): String? {
+internal fun updateStatus(state: UpdateState): String {
     val name = state.info?.versionName.orEmpty()
     return when (state) {
         UpdateState.Idle -> stringResource(R.string.upd_not_checked)
@@ -201,24 +200,18 @@ private fun UpdatePromptDialog(
             )
         }
         when (state) {
-            is UpdateState.Downloading -> {
+            is UpdateState.Downloading, is UpdateState.Installing -> {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val p = state.progress
+                    val p = (state as? UpdateState.Downloading)?.progress
                     if (p != null) {
                         LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth(), color = c.primary, trackColor = c.surfaceContainer)
                     } else {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = c.primary, trackColor = c.surfaceContainer)
                     }
-                    statusLine(state)?.let { Text(it, style = Omb.text.rowSub, color = c.textSecondary) }
+                    Text(updateStatus(state), style = Omb.text.rowSub, color = c.textSecondary)
                 }
             }
-            is UpdateState.Installing -> {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = c.primary, trackColor = c.surfaceContainer)
-                statusLine(state)?.let { Text(it, style = Omb.text.rowSub, color = c.textSecondary) }
-            }
-            is UpdateState.Failed -> {
-                statusLine(state)?.let { Text(it, style = Omb.text.rowSub, color = c.error) }
-            }
+            is UpdateState.Failed -> Text(updateStatus(state), style = Omb.text.rowSub, color = c.error)
             else -> Unit
         }
     }
@@ -239,7 +232,7 @@ fun UpdateCard(modifier: Modifier = Modifier) {
     NudgeCard(
         icon = R.drawable.ic_download,
         title = stringResource(R.string.upd_card_title),
-        subtitle = statusLine(state),
+        subtitle = updateStatus(state),
         action = actionLabel(state),
         onAction = { showDialog = true },
         closeLabel = stringResource(R.string.upd_card_close),
@@ -266,7 +259,7 @@ fun UpdateStatusRow() {
     val info = state.info
     ListRow(
         title = stringResource(R.string.upd_row_title, BuildConfig.VERSION_NAME),
-        subtitle = if (waitingForStable) stringResource(R.string.upd_waiting_for_stable) else statusLine(state),
+        subtitle = if (waitingForStable) stringResource(R.string.upd_waiting_for_stable) else updateStatus(state),
         onClick = if (info != null) ({ showDialog = true }) else null,
         trailing = {
             val label = actionLabel(state)

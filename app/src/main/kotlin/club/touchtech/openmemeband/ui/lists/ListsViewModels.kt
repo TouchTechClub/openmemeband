@@ -15,14 +15,12 @@ import club.touchtech.openmemeband.protocol.features.BandContact
 import club.touchtech.openmemeband.protocol.features.EmergencySos
 import club.touchtech.openmemeband.ui.band.BandMessage
 import club.touchtech.openmemeband.ui.band.BandScreenViewModel
+import club.touchtech.openmemeband.ui.band.undoable
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-private fun undo(text: Int, args: List<Any> = emptyList(), onUndo: () -> Unit) =
-    BandMessage(text, args, action = R.string.band_undo, long = true, onAction = onUndo)
 
 /** Emergency SOS: the band's switch and up to three contacts. Never logs names or numbers. */
 class SosViewModel(application: Application) : BandScreenViewModel(application) {
@@ -62,7 +60,7 @@ class SosViewModel(application: Application) : BandScreenViewModel(application) 
         val list = contacts()
         val index = list.indexOf(contact).takeIf { it >= 0 } ?: return
         val rest = list - contact
-        sendAndConfirm(state, undo(R.string.sos_contact_removed) { putBack(contact, index) }, R.string.band_save_no_answer) {
+        sendAndConfirm(state, undoable(R.string.sos_contact_removed) { putBack(contact, index) }, R.string.band_save_no_answer) {
             hub.sos.save(setup.sosOn, rest)
         }
     }
@@ -109,7 +107,7 @@ class CycleViewModel(application: Application) : BandScreenViewModel(application
 
     fun delete(p: Period) {
         hub.cycle.deletePeriod(p)
-        say(undo(R.string.cycle_period_deleted) { hub.cycle.restorePeriod(p) })
+        say(undoable(R.string.cycle_period_deleted) { hub.cycle.restorePeriod(p) })
     }
 
     fun settings(change: (CycleSettings) -> CycleSettings) = hub.cycle.setSettings(change(data.value.settings))

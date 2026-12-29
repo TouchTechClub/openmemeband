@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Health alerts</string>
+    <string name="health_alerts_tab_alerts">Alerts</string>
+    <string name="health_alerts_tab_recovery">Recovery</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Alert history</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d alert</item>
+        <item quantity="other">%1$d alerts</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d in the last 30 days</item>
+        <item quantity="other">%1$d in the last 30 days</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">None in the last 30 days</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">All</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">High heart rate</string>
+    <string name="health_alerts_low_hr">Low heart rate</string>
+    <string name="health_alerts_low_spo2">Low blood oxygen</string>
+    <string name="health_alerts_high_stress">High stress</string>
+    <string name="health_alerts_irregular">Irregular heartbeat</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_time_range">%1$s–%2$s</string>
+    <string name="health_alerts_limit_value">limit %1$s</string>
+    <string name="health_alerts_highest">Highest</string>
+    <string name="health_alerts_lowest">Lowest</string>
+    <string name="health_alerts_limit">Limit</string>
+    <string name="health_alerts_no_limit">The band didn\'t send the limit for this alert.</string>
+    <string name="health_alerts_readings">Readings</string>
+    <string name="health_alerts_no_readings">The band sent no readings with this alert.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">And %1$d more reading</item>
+        <item quantity="other">And %1$d more readings</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">No alerts yet</string>
+    <string name="health_alerts_empty_body">When the band warns you about your heart rate, blood oxygen or stress, the alert and its readings show up here after the next sync. Not every band keeps a record of its alerts.</string>
+    <string name="health_alerts_empty_off">Alerts are off on the band. Turn on the ones you want in the alert settings, and they show up here with their readings.</string>
+    <string name="health_alerts_empty_filter">No alerts of this kind</string>
+    <string name="health_alerts_settings">Alert settings</string>
+    <string name="health_alerts_settings_sub">What the band warns about, and at which limit</string>
+    <string name="health_alerts_footnote">The band can misread, for example when it sits loosely. Its alerts are not a diagnosis.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Heart-rate recovery</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <string name="health_recovery_no_drop">No drop</string>
+    <string name="health_recovery_after_1">after 1 min</string>
+    <string name="health_recovery_after_2">after 2 min</string>
+    <string name="health_recovery_at_end">At the end</string>
+    <string name="health_recovery_at_1">1 min later</string>
+    <string name="health_recovery_at_2">2 min later</string>
+    <string name="health_recovery_approximate">From readings about a minute apart, so approximate.</string>
+    <string name="health_recovery_missing">There is no heart rate from right after this workout. Next time, keep the band on when you stop, with heart rate measured every minute.</string>
+    <string name="health_recovery_settings">Heart rate settings</string>
+    <string name="health_recovery_empty_title">No recovery readings yet</string>
+    <string name="health_recovery_empty_body">This shows how far your heart rate falls in the first two minutes after a workout. Keep the band on when you stop, with heart rate measured every minute.</string>
+    <string name="health_recovery_footnote">The drop from the end of a workout to a minute or two later. A bigger drop usually goes with better fitness.</string>
+</resources>

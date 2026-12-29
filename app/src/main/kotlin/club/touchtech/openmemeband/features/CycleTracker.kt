@@ -1,7 +1,7 @@
 package club.touchtech.openmemeband.features
 
 import android.content.Context
-import club.touchtech.openmemeband.data.BandConnection
+import club.touchtech.openmemeband.data.BandLink
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.cycle.CycleSettings
 import club.touchtech.openmemeband.protocol.cycle.Period
@@ -52,7 +52,7 @@ enum class CycleBandStatus { NOT_SENT, READING, SENT_HISTORY, SENT_TABLE, TOOK_B
  */
 class CycleTracker(
     context: Context,
-    private val connection: BandConnection,
+    private val connection: BandLink,
     private val scope: CoroutineScope,
     private val allowed: () -> Boolean,
 ) {
@@ -68,8 +68,6 @@ class CycleTracker(
     private var keepsHistory: Boolean? = null
     private var awaiting = false
     private var timeout: Job? = null
-    private var sends = 0
-    private var imports = 0
 
     fun onReady() {
         keepsHistory = null
@@ -79,9 +77,14 @@ class CycleTracker(
 
     fun onDisconnected() {
         keepsHistory = null
+        stopWaiting()
+        _status.value = CycleBandStatus.NOT_SENT
+    }
+
+    /** Forgets the 8/20 request under way: neither its answer nor its timer sends anything any more. */
+    private fun stopWaiting() {
         awaiting = false
         timeout?.cancel()
-        _status.value = CycleBandStatus.NOT_SENT
     }
 
     fun setEnabled(on: Boolean) = change(touchHistory = false) { it.copy(enabled = on) }
@@ -115,7 +118,11 @@ class CycleTracker(
         val after = _data.value
         if (after == before) return
         save(after)
-        if (!after.enabled || !allowed()) return
+        if (!after.enabled || !allowed()) {
+            stopWaiting()
+            _status.update { if (it == CycleBandStatus.READING) CycleBandStatus.NOT_SENT else it }
+            return
+        }
         if (before.enabled && after.settings.predictions != before.settings.predictions && connection.isReady) {
             connection.send(CycleSync.setPredictions(after.settings.predictions), "cycle predictions ${if (after.settings.predictions) "on" else "off"}")
         }
@@ -166,7 +173,6 @@ class CycleTracker(
         when (val decision = CycleMerge.decide(band, d.modified, today, now())) {
             CycleMerge.SendPhone -> sendHistory(d)
             is CycleMerge.TakeBand -> {
-                imports++
                 val kept = d.periods.filter { it.start.isBefore(decision.since) }
                 val merged = (kept + decision.periods).distinctBy { it.start }.sortedBy { it.start }
                 val bandModified = band.maxOf { it.updated }
@@ -179,22 +185,22 @@ class CycleTracker(
         }
     }
 
-    private fun sendHistory(d: CycleData) {
-        if (!allowed()) return
-        if (connection.send(CycleSync.configWithHistory(d.periods, d.settings, reminders(d), LocalDate.now()), "cycle settings and history")) {
-            sends++
-            _status.value = CycleBandStatus.SENT_HISTORY
-        }
+    /** Sends only while it's on and allowed: it may have been switched off since the send was decided. */
+    private fun send(message: ByteArray, label: String, sent: CycleBandStatus) {
+        if (_data.value.enabled && allowed() && connection.send(message, label)) _status.value = sent
     }
 
-    private fun sendTable(d: CycleData) {
-        if (!allowed()) return
-        val msg = CycleSync.configWithTable(d.periods, d.settings, reminders(d), LocalDate.now(), ZoneId.systemDefault())
-        if (connection.send(msg, "cycle day table")) {
-            sends++
-            _status.value = CycleBandStatus.SENT_TABLE
-        }
-    }
+    private fun sendHistory(d: CycleData) = send(
+        CycleSync.configWithHistory(d.periods, d.settings, reminders(d), LocalDate.now()),
+        "cycle settings and history",
+        CycleBandStatus.SENT_HISTORY,
+    )
+
+    private fun sendTable(d: CycleData) = send(
+        CycleSync.configWithTable(d.periods, d.settings, reminders(d), LocalDate.now(), ZoneId.systemDefault()),
+        "cycle day table",
+        CycleBandStatus.SENT_TABLE,
+    )
 
     private fun reminders(d: CycleData) = if (d.bandReminders) CycleReminders() else null
 
@@ -227,7 +233,13 @@ class CycleTracker(
         CycleData()
     }
 
-    private fun save(d: CycleData) {
+    private fun save(d: CycleData) = runCatching { write(d) }.onFailure { LogBook.w("Saving cycle data failed", it) }
+
+    private fun write(d: CycleData) {
+        if (d == CycleData()) {
+            file.delete()
+            return
+        }
         val list = JSONArray()
         d.periods.forEach { p ->
             list.put(JSONObject().put("start", p.start.toString()).apply { p.end?.let { put("end", it.toString()) } }.put("updated", p.updated))
@@ -240,15 +252,9 @@ class CycleTracker(
             .put("predictions", d.settings.predictions)
             .put("bandReminders", d.bandReminders)
             .put("modified", d.modified)
-        runCatching {
-            if (d == CycleData()) {
-                file.delete()
-                return
-            }
-            val tmp = File(file.parentFile, file.name + ".tmp")
-            tmp.writeText(o.toString())
-            if (!tmp.renameTo(file)) file.writeText(o.toString())
-        }.onFailure { LogBook.w("Saving cycle data failed", it) }
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        tmp.writeText(o.toString())
+        if (!tmp.renameTo(file)) file.writeText(o.toString())
     }
 
     fun report(): List<String> = listOf(

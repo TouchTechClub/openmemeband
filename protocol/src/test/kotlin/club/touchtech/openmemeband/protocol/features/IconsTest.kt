@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.features
 
+import club.touchtech.openmemeband.protocol.toHex
 import club.touchtech.openmemeband.protocol.wire.ProtoMessage
 import club.touchtech.openmemeband.protocol.wire.ProtoWriter
 import java.util.zip.CRC32
@@ -12,18 +13,16 @@ class IconsTest {
     private val red = 0xFFFF0000.toInt()
     private val ghost = 0x80FFFFFF.toInt()
 
-    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
-
     @Test
     fun `pixel formats`() {
-        assertEquals("00f8", hex(Icons.encode(intArrayOf(red), Icons.FORMAT_RGB565_LE)))
-        assertEquals("f800", hex(Icons.encode(intArrayOf(red), Icons.FORMAT_RGB565_BE)))
-        assertEquals("0000ffff", hex(Icons.encode(intArrayOf(red), Icons.FORMAT_XRGB8888_LE)))
-        assertEquals("ffffff80", hex(Icons.encode(intArrayOf(ghost), Icons.FORMAT_ARGB8888_LE)))
-        assertEquals("00f8ff", hex(Icons.encode(intArrayOf(red), Icons.FORMAT_ARGB8565_LE)))
-        assertEquals("1f00ff", hex(Icons.encode(intArrayOf(red), Icons.FORMAT_ABGR8565_LE)), "red lands in the blue bits")
+        assertEquals("00f8", Icons.encode(intArrayOf(red), Icons.FORMAT_RGB565_LE).toHex())
+        assertEquals("f800", Icons.encode(intArrayOf(red), Icons.FORMAT_RGB565_BE).toHex())
+        assertEquals("0000ffff", Icons.encode(intArrayOf(red), Icons.FORMAT_XRGB8888_LE).toHex())
+        assertEquals("ffffff80", Icons.encode(intArrayOf(ghost), Icons.FORMAT_ARGB8888_LE).toHex())
+        assertEquals("00f8ff", Icons.encode(intArrayOf(red), Icons.FORMAT_ARGB8565_LE).toHex())
+        assertEquals("1f00ff", Icons.encode(intArrayOf(red), Icons.FORMAT_ABGR8565_LE).toHex(), "red lands in the blue bits")
         // No alpha channel: composited onto black.
-        assertEquals("8410", hex(Icons.encode(intArrayOf(ghost), Icons.FORMAT_RGB565_BE)), "50% grey")
+        assertEquals("8410", Icons.encode(intArrayOf(ghost), Icons.FORMAT_RGB565_BE).toHex(), "50% grey")
     }
 
     @Test
@@ -55,7 +54,7 @@ class IconsTest {
         assertEquals(0, blob[0].toInt())
         assertEquals(50, blob[1].toInt())
         assertContentEquals(DataUpload.md5(data), blob.copyOfRange(2, 18))
-        assertEquals("88130000", hex(blob.copyOfRange(18, 22)), "total length 5000, little-endian")
+        assertEquals("88130000", blob.copyOfRange(18, 22).toHex(), "total length 5000, little-endian")
         assertContentEquals(data, blob.copyOfRange(22, 22 + data.size))
         val crc = CRC32().apply { update(blob, 0, blob.size - 4) }.value
         val written = blob.copyOfRange(blob.size - 4, blob.size).foldIndexed(0L) { i, acc, b -> acc or ((b.toLong() and 0xFF) shl (8 * i)) }

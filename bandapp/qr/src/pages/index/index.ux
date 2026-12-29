@@ -491,10 +491,6 @@ export default {
     })
   },
 
-  send(obj) {
-    if (link) link.send(obj)
-  },
-
   onMessage(msg) {
     if (msg.t === 'list') this.onList(msg)
     else if (msg.t === 'code') this.onCode(msg)
@@ -542,7 +538,7 @@ export default {
     })
     if (!needIds.length || needTries >= NEED_TRIES) return
     needTries++
-    this.send({ t: 'need', i: needIds })
+    if (link) link.send({ t: 'need', i: needIds })
     needTimer = setTimeout(() => {
       needTimer = null
       this.askNeeded()

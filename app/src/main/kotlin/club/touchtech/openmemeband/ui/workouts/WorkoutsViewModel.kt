@@ -10,7 +10,9 @@ import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.HealthConnectExport
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.health.WorkoutRecovery
 import club.touchtech.openmemeband.health.toWorkoutSamples
+import club.touchtech.openmemeband.protocol.activity.HrRecovery
 import club.touchtech.openmemeband.protocol.activity.WorkoutLap
 import club.touchtech.openmemeband.protocol.activity.WorkoutLaps
 import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
@@ -41,6 +43,8 @@ data class WorkoutExtras(
     val laps: List<WorkoutLap>,
     val pauses: List<WorkoutPause>,
     val savedToHealthConnect: Boolean,
+    /** Null when no heart rate was measured right after the workout. */
+    val recovery: HrRecovery?,
 )
 
 /**
@@ -80,6 +84,7 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
             laps = WorkoutLaps.laps(segments, samples.toWorkoutSamples()),
             pauses = WorkoutLaps.pauses(segments),
             savedToHealthConnect = inHealthConnect(w),
+            recovery = WorkoutRecovery.of(health.store, w, health.store.recoveryFiles()),
         )
     }
 

@@ -82,7 +82,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         if (granted.isEmpty()) return "No Health Connect permissions"
         _status.value = _status.value.copy(running = true)
         val now = System.currentTimeMillis() / 1000
-        val last = prefs.getLong("last", 0L) / 1000
+        val last = sentUntil(prefs.getLong("sent", -1L).takeIf { it >= 0 }, prefs.getLong("last", 0L), prefs.getString("result", null)) / 1000
         val from = if (full || last == 0L) now - FIRST_EXPORT_DAYS * 86_400 else last - 86_400
         val result = runCatching { describe(write(granted, from, now + 3600)) }.getOrElse {
             LogBook.w("Health Connect export failed", it)
@@ -202,7 +202,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                     "sleep",
                     SleepSessionRecord(
                         Instant.ofEpochSecond(sl.start), zone, Instant.ofEpochSecond(sl.end), zone,
-                        meta("sleep-${sl.start}"), if (sl.nap) "Nap" else null, null, stages,
+                        meta("sleep-${sl.start}"), if (SleepScores.isNap(sl)) "Nap" else null, null, stages,
                     ),
                 )
             }
@@ -265,6 +265,8 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         }
         val client = client()
         batches(records, CHUNK, SAMPLES_PER_BATCH, ::samplesIn).forEach { client.insertRecords(it) }
+        // All sent, up to now: the next export starts here. A failed one never gets this far.
+        if (to * 1000 > version) prefs.edit().putLong("sent", version).apply()
         return counts
     }
 
@@ -353,3 +355,10 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         val builtIn: Boolean get() = Build.VERSION.SDK_INT >= 34
     }
 }
+
+/**
+ * Up to when everything is in Health Connect (ms), 0 for never: [sent] when it's stored. An install without
+ * it has only the time of the [lastTry], which counts unless that one failed.
+ */
+internal fun sentUntil(sent: Long?, lastTry: Long, lastResult: String?): Long =
+    sent ?: if (lastResult?.startsWith("Failed") == true) 0L else lastTry

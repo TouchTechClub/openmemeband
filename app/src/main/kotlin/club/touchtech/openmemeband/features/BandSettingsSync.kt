@@ -343,7 +343,10 @@ class BandSettingsSync(
             is Incoming.Setting -> {
                 // Only keep bytes the screens can read; a malformed setting would crash them.
                 waiting.remove(event.kind)?.cancel()
-                if (!readable(event.kind, event.raw)) return LogBook.w("Band sent an unreadable ${event.kind.name.lowercase()} setting")
+                if (!readable(event.kind, event.raw)) {
+                    LogBook.w("Band sent an unreadable ${event.kind.name.lowercase()} setting")
+                    return rollBack(event.kind, "unreadable read-back")
+                }
                 if (event.kind in ASK_FIRST && !answeredBefore(event.kind)) LogBook.i("Band answered ${event.kind.name.lowercase()} for the first time")
                 confirmed[event.kind] = event.raw
                 _values.update { it + (event.kind to event.raw) }

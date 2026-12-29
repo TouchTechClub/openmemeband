@@ -17,7 +17,7 @@ Notation follows the other specs. `daily/0/1 v5` means type daily, subtype 0, de
 
 | Metric | Where the band puts it | Computed by | OpenMemeBand | Mi Fitness export key |
 |---|---|---|---|---|
-| **HRV** | Up to all-day sleep v5 (the Band 10): no HRV number in any file, only raw **RR intervals** (sleep-algorithm packet `0x01`) inside `daily/8/1 v5`. All-day sleep **v6** (Band 11) adds the band's own night HRV summary and an HRV series (§2.1). | **OpenMemeBand** (nightly RMSSD, §8.3); band on v6 | RMSSD stored per night, shown, exported to Health Connect. The v6 summary is parsed, not stored yet. | none |
+| **HRV** | Up to all-day sleep v5 (the Band 10): no HRV number in any file, only raw **RR intervals** (sleep-algorithm packet `0x01`) inside `daily/8/1 v5`. All-day sleep **v6** (Band 11) adds the band's own night HRV summary and an HRV series (§2.1). | **OpenMemeBand** (nightly RMSSD, §8.3); band on v6 | RMSSD stored per night, shown, exported to Health Connect. The v6 summary and baseline are stored on the sleep row and shown in the Sleep view. | none |
 | **VO₂ max** | Workout summary field 27 (u8, mL/kg/min) and field 109 (level), only in the run, walk, cycling and treadmill families. Also slot 4 of the user-profile file `daily/5`, which the band does not list. | Band (per workout) | Stored and shown when valid, with a level (§3.2) | `vo2_max`; `vo2_max`, `vo2_max_level` in sport rows |
 | **Training load (day / 7-day)** | Daily summary slots 21 (day), 22 (7 days), 23 (level 0–4), from v4 | Band | Stored and shown | `training_load` |
 | **Training load (per workout)** | Workout field 110 (u16), 111 (level) | Band | Stored and shown | `train_load`, `train_load_level` in sport rows |
@@ -26,7 +26,8 @@ Notation follows the other specs. `daily/0/1 v5` means type daily, subtype 0, de
 | **Vitality** (PAI-like) | Daily slots 24–29 (from v5); workout field 117 (points gained) | Band | Stored and shown | `vitality` |
 | **Form / fitness / fatigue (TSB, CTL, ATL, TSS)** | Daily slots 30–33, **v6 only** | Band | Parsed and stored if they ever arrive. The Band 10 sends v5, so they don't. | `physical_fitness_status` |
 | **Fitness / fatigue / form** | — | **OpenMemeBand** (Banister model, §8.3) | Shown in Trends | — |
-| **HR recovery after a workout** | Sport detail type 3 file | Band | No parser | — |
+| **Fitness state** (7-day vs 28-day load) | — | **OpenMemeBand** (ACWR, §8.3) | Shown in Trends | — |
+| **HR recovery after a workout** | Sport detail type 3 file, else the readings around the end of the workout | Band / phone | Shown on the workout and under Health alerts | — |
 
 Every one of these numbers except HRV on the Band 10 (all-day sleep v5) and OpenMemeBand's fitness/fatigue/form is **computed on the band** and arrives in files the phone already fetches.
 
@@ -54,7 +55,7 @@ From OpenMemeBand's logs over many syncs:
 ### 2.1 What the band records
 
 - **Up to all-day sleep v5, no file carries an HRV value** (RMSSD, SDNN or a score): not the daily details, daily summary, manual samples, sleep or workout files. This is the Band 10's case.
-- **All-day sleep v6** (sent by the Band 11) carries the band's own HRV for the night: a header summary with average, standard deviation, median, lower, middle and upper percentiles, min, max, the time it was computed and a **baseline range** (baseline min and max), plus an HRV series (u16 per sample) ([spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md) §2.4). How the band computes it is not known, so it should be labelled as the band's HRV, not as RMSSD; the unit is probably ms. The layout is **Not yet confirmed on hardware**. OpenMemeBand parses the summary but doesn't store or show it yet.
+- **All-day sleep v6** (sent by the Band 11) carries the band's own HRV for the night: a header summary with average, standard deviation, median, lower, middle and upper percentiles, min, max, the time it was computed and a **baseline range** (baseline min and max), plus an HRV series (u16 per sample) ([spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md) §2.4). How the band computes it is not known, so it is labelled as the band's HRV, not as RMSSD; the unit is probably ms. The layout is **Not yet confirmed on hardware**. OpenMemeBand stores the summary and personal baseline on the sleep row (schema 6, backfilled from stored raw files) and displays them in the Sleep view.
 - **The all-day sleep file carries raw RR intervals.** Inside `daily/8` (v5 on the Band 10), after the HR, SpO₂ and snore series, the band appends raw sleep-algorithm packets ([spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md) §2.5). Packet type **`0x01`** holds RR intervals:
   - The payload is a list of **u8, one per beat, in 10 ms units**, so 0–2.55 s at 10 ms resolution.
   - The packet header's u64 timestamp is in **nanoseconds** for this type. It marks roughly the start of a group of beats.
@@ -160,7 +161,7 @@ The Mi Fitness export has no HRV key. Imported history cannot fill HRV.
 - **Workout field 29** (u16) is in every family, including FreeTraining v1+ (present in the Band 10's v10 layout). Unit: **hours**. It is the band's recommended recovery after that workout.
 - **Daily summary slot 14** (u16, from v2). Hours. Most likely the **remaining** recovery time when the band wrote the summary (**Not yet confirmed on hardware**). For display, pair it with the time of the newest summary copy: "as of HH:MM".
 - Export: sport `recover_time` (hours). There is no daily recovery key in the export.
-- **Not the same thing:** the sport detail type 3 file is **heart-rate recovery** after a workout. Its body is a u32 time, a u8 recovery rate, a u8 ratio (in tenths), a u16 count, then that many u8 HR samples, with no validity bitmap. Workout field 57 (f32, "HR recovery rate", HIIT family) is related. A test Band 10 has not listed a detail-3 file.
+- **Not the same thing:** the sport detail type 3 file is **heart-rate recovery** after a workout. Its layout, and what is shown without one, are in [spec-activity-sleep-workouts.md](spec-activity-sleep-workouts.md) §5a. Workout field 57 (f32, "HR recovery rate", HIIT family) is related. A test Band 10 has not listed a detail-3 file.
 
 ---
 
@@ -236,11 +237,18 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 - **Form** = fitness − fatigue.
 - **Zone**, from form as a share of fitness (so it does not depend on the scale of the band's load points): above +20 % fresh / detraining, above +5 % fresh, from −10 % neutral, from −30 % building, below that overreaching. No zone while fitness is below 1, or before 42 days of history.
 
+**Fitness state (7-day vs 28-day load).** OpenMemeBand also computes a rolling training state (`FitnessState`) from the same daily load series using the acute:chronic workload ratio (Gabbett 2016):
+
+- **Acute load** = sum of daily load over the last **7** days; **chronic weekly average** = sum of daily load over the last **28** days divided by 4.
+- **States**, from `acute ÷ chronic weekly average`: below **0.80** detraining, **0.80–1.05** maintaining, **1.05–1.30** productive, above **1.30** overreaching. No state is shown before 28 days of load history or when the 28-day total is below 28 load points, and the card stays hidden when no native band load is present.
+- **Today is unfinished**, so it can raise the state but not lower it: while counting today would give a lower ratio, both windows end yesterday.
+
+**HR recovery.** Shown as the drop in bpm one and two minutes after a workout, without a rating. The usual reference is the 1-minute HR drop after exercise (Cole et al. 1999).
+
 **Not computed:**
 
 - **Training effect, recovery time and Vitality.** The band sends them. OpenMemeBand only fills in a missing training-effect level (§6).
 - **VO₂ max.** Only the band's value (or an imported one) is shown.
-- **HR recovery** (detail-3 file). If the band ever sends one, it can be shown. The usual reference is the 1-minute HR drop after exercise (Cole et al. 1999).
 
 ---
 
@@ -262,6 +270,7 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 - Schäfer A., Vagedes J. (2013). How accurate is pulse rate variability as an estimate of heart rate variability? *International Journal of Cardiology* 166(1):15–29.
 - Banister E. W., Calvert T. W., Savage M. V., Bach T. (1975). A systems model of training for athletic performance. *Australian Journal of Sports Medicine* 7(3):57–61.
 - Morton R. H., Fitz-Clarke J. R., Banister E. W. (1990). Modeling human performance in running. *Journal of Applied Physiology* 69(3):1171–1177.
+- Gabbett T. J. (2016). The training—injury prevention paradox: should athletes be training smarter *and* harder? *British Journal of Sports Medicine* 50(5):273–280.
 - American College of Sports Medicine. *ACSM's Guidelines for Exercise Testing and Prescription* (cardiorespiratory fitness norms from the Cooper Institute).
 - Nes B. M., Gutvik C. R., Lavie C. J., Nauman J., Wisløff U. (2017). Personalized Activity Intelligence (PAI) for prevention of cardiovascular disease and promotion of physical activity. *American Journal of Medicine* 130(3):328–336.
 - Cole C. R., Blackstone E. H., Pashkow F. J., Snader C. E., Lauer M. S. (1999). Heart-rate recovery immediately after exercise as a predictor of mortality. *New England Journal of Medicine* 341(18):1351–1357.

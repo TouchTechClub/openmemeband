@@ -76,7 +76,7 @@ img{display:block;width:${w}px;height:${h}px;outline:1px solid #2b2d33;border-ra
   }
 }
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }
 
@@ -90,19 +90,18 @@ export async function framesPng(images: RgbaImage[]): Promise<Buffer> {
     seen.add(key)
     unique.push(img)
   }
-  const maxWidth = 1280
+  const width = 1280
   const gap = 6
   let x = gap
   let y = gap
   let rowH = 0
   const placed: { img: RgbaImage; left: number; top: number }[] = []
   for (const img of unique) {
-    if (x + img.width + gap > maxWidth && x > gap) { x = gap; y += rowH + gap; rowH = 0 }
+    if (x + img.width + gap > width && x > gap) { x = gap; y += rowH + gap; rowH = 0 }
     placed.push({ img, left: x, top: y })
     x += img.width + gap
     rowH = Math.max(rowH, img.height)
   }
-  const width = maxWidth
   const height = Math.max(1, y + rowH + gap)
   const composites = await Promise.all(placed.map(async (p) => ({ input: await toPng(p.img), left: p.left, top: p.top })))
   let out = sharp({ create: { width, height, channels: 4, background: { r: 110, g: 112, b: 118, alpha: 1 } } }).composite(composites).png()

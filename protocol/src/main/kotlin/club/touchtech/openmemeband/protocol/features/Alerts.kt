@@ -150,10 +150,10 @@ public object Alerts {
 
     /** `Command{type 7, subtype, 9: Notification{body}}`. The Notification field is always present. */
     private inline fun notificationCommand(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, TYPE_NOTIFICATION).uint(2, subtype).message(F_COMMAND_NOTIFICATION, ProtoWriter().apply(body)).toByteArray()
+        command(TYPE_NOTIFICATION, subtype, F_COMMAND_NOTIFICATION, body)
 
     private inline fun systemCommand(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, TYPE_SYSTEM).uint(2, subtype).message(F_COMMAND_SYSTEM, ProtoWriter().apply(body)).toByteArray()
+        command(TYPE_SYSTEM, subtype, F_COMMAND_SYSTEM, body)
 
     internal const val TYPE_SYSTEM = 2
     internal const val TYPE_NOTIFICATION = 7
@@ -168,7 +168,6 @@ public object Alerts {
     /** Band → phone: mute was tapped on the call screen (confirmed on a Band 10). OpenMemeBand never sends 7/5 (spec §2.3). */
     internal const val SUB_CALL_MUTE = 5
 
-    internal const val SUB_SCREEN_ON_GET = 6
     internal const val SUB_OPEN_ON_PHONE = 8
     internal const val SUB_CANNED_GET = 9
     internal const val SUB_CANNED_SET = 12
@@ -181,7 +180,6 @@ public object Alerts {
     internal const val F_OPEN_ON_PHONE = 2
     internal const val F_NOTIFICATION2 = 3
     internal const val F_DISMISS = 4
-    internal const val F_SCREEN_ON = 7
     internal const val F_CANNED_REQUEST = 8
     internal const val F_CANNED = 9
     internal const val F_SMS_REPLY = 12
@@ -200,6 +198,5 @@ public object Alerts {
     internal const val SYS_SILENT_FROM_PHONE = 44
     internal const val SYS_SILENT_FROM_BAND = 45
     internal const val SYS_FIND_DEVICE = 5
-    internal const val SYS_SILENT_GET = 36
     internal const val SYS_SILENT_SET = 37
 }

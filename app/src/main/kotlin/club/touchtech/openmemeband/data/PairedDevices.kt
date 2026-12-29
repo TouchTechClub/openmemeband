@@ -15,9 +15,6 @@ data class PairedDevice(val address: String, val name: String?) {
      * [DeviceRegistry.UNRECOGNISED] for another Xiaomi-looking name, null for anything else.
      */
     val profile: DeviceProfile? get() = DeviceRegistry.identify(null, name)
-
-    /** Tested or reported to work: offered first when picking a band. */
-    val isRecognised: Boolean get() = profile?.isRecognised == true
 }
 
 /** Reads the phone's bonded Bluetooth devices, which is how we find a band paired by another app. */

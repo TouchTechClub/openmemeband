@@ -38,8 +38,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -58,7 +58,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.rememberLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.SharedToApp
@@ -87,6 +89,7 @@ import club.touchtech.openmemeband.ui.components.LocalChartFocus
 import club.touchtech.openmemeband.ui.components.LocalChartLayer
 import club.touchtech.openmemeband.ui.components.OmbSnackbar
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
+import club.touchtech.openmemeband.ui.health.HealthAlertsScreen
 import club.touchtech.openmemeband.ui.health.HealthViewModel
 import club.touchtech.openmemeband.ui.lists.CycleScreen
 import club.touchtech.openmemeband.ui.lists.SosContactsScreen
@@ -106,6 +109,10 @@ import club.touchtech.openmemeband.ui.update.UpdateHost
 import club.touchtech.openmemeband.ui.workouts.WorkoutDetailScreen
 import club.touchtech.openmemeband.ui.workouts.WorkoutsTab
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /** Shows a short message at the bottom of the app (the designs' snackbar). */
 val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("No snackbar host") }
@@ -172,6 +179,9 @@ private class ScreenSlide(start: PushedEntry?) {
             else -> 1f
         }
 
+    /** Pushed screens hide the tabs completely: one at rest, or two moving, which never leave a gap. */
+    val hidesTabs get() = to != null && (!moving || from != null)
+
     /** Where the screen stood when a back swipe took hold of it: not 0 if it was still coming in. */
     private var swipeFrom = 0f
 
@@ -221,7 +231,7 @@ private class ScreenSlide(start: PushedEntry?) {
 private val tabs = listOf(
     Triple(Tab.TODAY, R.string.tab_today, R.drawable.ic_nav_today),
     Triple(Tab.TRENDS, R.string.tab_trends, R.drawable.ic_nav_trends),
-    Triple(Tab.WORKOUTS, R.string.tab_workouts, R.drawable.ic_nav_workouts),
+    Triple(Tab.WORKOUTS, R.string.tab_workouts, R.drawable.ic_directions_run),
     Triple(Tab.BAND, R.string.tab_band, R.drawable.ic_nav_band),
 )
 
@@ -232,11 +242,7 @@ private val tabs = listOf(
 @Composable
 fun AppShell(startOnSetup: Boolean) {
     val navigator: Navigator = viewModel()
-    val initialised = rememberSaveable { booleanArrayOf(false) }
-    if (!initialised[0]) {
-        navigator.setupRoot = startOnSetup
-        initialised[0] = true
-    }
+    navigator.start(startOnSetup)
     val snackbar = remember { SnackbarHostState() }
     val fabs = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val saveable = rememberSaveableStateHolder()
@@ -314,7 +320,7 @@ fun AppShell(startOnSetup: Boolean) {
                         val tab = navigator.tab
                         saveable.SaveableStateProvider("tab:${tab.name}") {
                             when (tab) {
-                                Tab.TODAY -> TodayTab()
+                                Tab.TODAY -> PausedWhile(hidden = entry != null && slide.hidesTabs) { TodayTab() }
                                 Tab.TRENDS -> TrendsTab()
                                 Tab.WORKOUTS -> WorkoutsTab()
                                 Tab.BAND -> BandTab()
@@ -386,12 +392,33 @@ fun AppShell(startOnSetup: Boolean) {
     }
 }
 
+/**
+ * Today, with its live stats, minute syncs and reloads stopped while it is [hidden]. [content] only
+ * gets a paused lifecycle: it stays composed, so its scroll position and last data are still there
+ * when it shows again.
+ */
+@Composable
+private fun PausedWhile(hidden: Boolean, health: HealthViewModel = viewModel(), content: @Composable () -> Unit) {
+    // A detail screen can step to another day, which Today follows. It then runs on as it is, so
+    // Back finds it already on that day.
+    val dayMoved by produceState(false, hidden) {
+        value = false
+        if (hidden) {
+            health.day.drop(1).first()
+            value = true
+        }
+    }
+    val owner = rememberLifecycleOwner(if (hidden && !dayMoved) Lifecycle.State.CREATED else Lifecycle.State.RESUMED)
+    CompositionLocalProvider(LocalLifecycleOwner provides owner, content = content)
+}
+
 @Composable
 private fun RouteScreen(route: Route) {
     when (route) {
         Route.Sleep -> SleepScreen()
         is Route.MetricDetail -> MetricDetailScreen(route.metric)
         is Route.Workout -> WorkoutDetailScreen(route.start)
+        is Route.HealthAlerts -> HealthAlertsScreen(route.metric)
         Route.Alarms -> AlarmsScreen()
         Route.Tasks -> TasksScreen()
         Route.WorldClocks -> WorldClocksScreen()
@@ -462,18 +489,18 @@ private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
 private fun SnackbarBridge(host: SnackbarHostState) {
     val features: FeaturesViewModel = viewModel()
     val health: HealthViewModel = viewModel()
-    val a by features.toast.collectAsStateWithLifecycle()
-    val b by health.toast.collectAsStateWithLifecycle()
-    LaunchedEffect(a) {
-        a?.let {
+    // Collected rather than used as effect keys: clearing a message must not cancel showing it, and
+    // showing one must not hold up the next, or a repeat of the same text is missed.
+    LaunchedEffect(features) {
+        features.toast.filterNotNull().collect {
             features.toastShown()
-            host.showSnackbar(it)
+            launch { host.showSnackbar(it) }
         }
     }
-    LaunchedEffect(b) {
-        b?.let {
+    LaunchedEffect(health) {
+        health.toast.filterNotNull().collect {
             health.toastShown()
-            host.showSnackbar(it)
+            launch { host.showSnackbar(it) }
         }
     }
 }

@@ -21,6 +21,9 @@ import club.touchtech.openmemeband.protocol.features.NowPlaying
 import club.touchtech.openmemeband.protocol.features.PlayState
 import kotlin.math.roundToInt
 
+/** Whether a session in [state] plays, so the play/pause button means pause. A track that is still buffering counts. */
+internal fun isPlaying(state: Int?): Boolean = state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING
+
 /**
  * Now playing on the band and its media buttons, through Android media sessions. Needs
  * notification access (the system only shows other apps' sessions to a notification listener).
@@ -106,7 +109,7 @@ class MusicControl(
         when (event.key) {
             Music.KEY_PLAY -> controls?.play()
             Music.KEY_PAUSE -> controls?.pause()
-            Music.KEY_TOGGLE -> if (controller?.playbackState?.state == PlaybackState.STATE_PLAYING) controls?.pause() else controls?.play()
+            Music.KEY_TOGGLE -> if (isPlaying(controller?.playbackState?.state)) controls?.pause() else controls?.play()
             Music.KEY_PREVIOUS -> controls?.skipToPrevious()
             Music.KEY_NEXT -> controls?.skipToNext()
             Music.KEY_VOLUME -> event.volume?.let(::setVolume)

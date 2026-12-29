@@ -101,11 +101,9 @@ class AlertsTest {
 
     // --- band → phone ---
 
-    private fun notificationCmd(subtype: Int, body: ProtoWriter) =
-        ProtoWriter().uint(1, 7).uint(2, subtype).message(9, body).toByteArray()
+    private fun notificationCmd(subtype: Int, body: ProtoWriter) = fromBand(7, subtype, 9, body)
 
-    private fun systemCmd(subtype: Int, body: ProtoWriter) =
-        ProtoWriter().uint(1, 2).uint(2, subtype).message(4, body).toByteArray()
+    private fun systemCmd(subtype: Int, body: ProtoWriter) = fromBand(2, subtype, 4, body)
 
     @Test
     fun `parses dismissals from the band`() {

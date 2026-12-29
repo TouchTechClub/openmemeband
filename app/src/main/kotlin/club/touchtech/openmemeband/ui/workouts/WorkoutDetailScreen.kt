@@ -43,6 +43,7 @@ import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.protocol.activity.HrRecovery
 import club.touchtech.openmemeband.protocol.activity.LapKind
 import club.touchtech.openmemeband.protocol.activity.Training
 import club.touchtech.openmemeband.protocol.activity.WorkoutLap
@@ -50,9 +51,14 @@ import club.touchtech.openmemeband.protocol.activity.WorkoutPause
 import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
+import club.touchtech.openmemeband.ui.components.PillButton
+import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.health.HealthViewModel
+import club.touchtech.openmemeband.ui.health.recoveryDrop
+import club.touchtech.openmemeband.ui.nav.Route
+import club.touchtech.openmemeband.ui.nav.SettingsPage
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Bricolage
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -93,6 +99,8 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
         if (route.size > 1) item(key = "route") { RouteCard(w, route) }
         val hr = extras?.heartRate.orEmpty()
         if (hr.size > 1) item(key = "heart") { HeartCard(w, hr, extras?.zones) }
+        // Without any heart rate there is nothing to recover from, so no card at all.
+        if (extras != null && (hr.isNotEmpty() || extras.recovery != null)) item(key = "recovery") { RecoveryCard(extras.recovery) }
         val splits = extras?.splits.orEmpty()
         if (splits.isNotEmpty()) item(key = "splits") { SplitsCard(splits) }
         val laps = extras?.laps.orEmpty()
@@ -207,7 +215,7 @@ private fun RouteCard(w: HealthStore.Workout, route: List<HealthStore.Point>) {
 private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: HeartZones?) {
     val c = Omb.colors
     val label = stringResource(R.string.h_heart_rate)
-    val avg = w.avgHr ?: hr.map { it.second }.average().toInt()
+    val avg = w.avgHr ?: hr.map { it.second }.average().roundToInt()
     val max = w.maxHr ?: hr.maxOf { it.second }
     val colors = zoneColors()
     Column(
@@ -227,6 +235,33 @@ private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: 
             workoutStart = w.start,
         )
         if (zones != null) ZoneRows(zones, colors, w.seconds())
+    }
+}
+
+/** How far the heart rate fell in the two minutes after the workout, or why that isn't known. */
+@Composable
+private fun RecoveryCard(recovery: HrRecovery?) {
+    val c = Omb.colors
+    val title = stringResource(R.string.health_recovery_title)
+    if (recovery == null) {
+        val n = nav
+        Card {
+            CardHead(title, null, R.drawable.ic_monitor_heart, c.onRoseContainer)
+            Text(stringResource(R.string.health_recovery_missing), style = Omb.text.rowSub, color = c.textSecondary)
+            PillButton(stringResource(R.string.health_recovery_settings), { n.push(Route.SettingsSub(SettingsPage.HEART_RATE)) }, style = PillStyle.TONAL)
+        }
+        return
+    }
+    val (drop, after) = recoveryDrop(recovery)
+    val cells = listOfNotNull(
+        stringResource(R.string.health_recovery_at_end) to recovery.endHr,
+        recovery.after1Min?.let { stringResource(R.string.health_recovery_at_1) to it },
+        recovery.after2Min?.let { stringResource(R.string.health_recovery_at_2) to it },
+    ).map { (label, bpm) -> label to stringResource(R.string.workouts_value_bpm, bpm) }
+    Card {
+        CardHead(title, stringResource(R.string.workouts_value_level, drop, after), R.drawable.ic_monitor_heart, c.onRoseContainer)
+        StatGrid(cells, columns = 3, labelColor = c.textSecondary, valueColor = c.text, rowGap = 14.dp)
+        if (!recovery.exact) Text(stringResource(R.string.health_recovery_approximate), style = Omb.text.meta, color = c.textSecondary)
     }
 }
 

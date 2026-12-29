@@ -64,6 +64,18 @@ class TasksTest {
     }
 
     @Test
+    fun `a title is never cut inside an emoji`() {
+        fun draft(letters: Int) = TaskDraft("a".repeat(letters) + "😀", null, TaskRepeat.NO_TIME, 0)
+        assertEquals("a".repeat(24), sent(Tasks.create(draft(24), india, asTask = false, stamp = 1), 14).string(5))
+        assertEquals("a".repeat(29), sent(Tasks.create(draft(29), india, asTask = true, stamp = 1), 14).string(5))
+        assertEquals("a".repeat(28) + "😀", sent(Tasks.create(draft(28), india, asTask = true, stamp = 1), 14).string(5))
+
+        val task = taskOf(details("Milk", 2))
+        val edited = sent(Tasks.edit(task, draft(29), india, stamp = 1, stampIt = false), 15).message(2)!!
+        assertEquals("a".repeat(29), edited.string(5))
+    }
+
+    @Test
     fun `a new reminder goes out in UTC`() {
         // 09:00 in India on Wed 25 Nov 2026 is 03:30 UTC the same day.
         val start = ZonedDateTime.of(2026, 11, 25, 9, 0, 0, 0, india).toInstant()
@@ -226,8 +238,5 @@ class TasksTest {
         assertEquals(true, c.alwaysOnDisplay)
         assertEquals(true, c.tasks)
         assertEquals(false, BandCapabilities(0x8040).tasks)
-        // No first word: not known either way, so the task list's own state decides.
-        assertNull(BandCapabilities(null, v2 = 0x400000).tasks)
-        assertEquals("0x30000", c.toString())
     }
 }

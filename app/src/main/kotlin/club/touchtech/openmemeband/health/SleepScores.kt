@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.health
 
+import club.touchtech.openmemeband.protocol.activity.SleepDays
 import club.touchtech.openmemeband.protocol.activity.SleepScore
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import java.time.Instant
@@ -13,13 +14,20 @@ data class NightScore(val value: Int, val estimated: Boolean)
  * otherwise [SleepScore]'s estimate. Naps and sleeps under 3 h get none.
  */
 object SleepScores {
+    /** Asleep minutes (deep + light + REM when available, else total span). */
+    fun asleepMin(s: HealthStore.Sleep): Int =
+        listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
+
+    /** True when the session is flagged as a nap or has fewer than 3 hours asleep (matching Mi Fitness). */
+    fun isNap(s: HealthStore.Sleep): Boolean = SleepDays.isNap(s.nap, asleepMin(s))
+
     /**
      * [earlier] are other stored sessions (any order, may include [sleep] itself); the previous
      * night among them sets the regularity points.
      */
     fun of(sleep: HealthStore.Sleep, stages: List<HealthStore.Stage>, earlier: List<HealthStore.Sleep>): NightScore? {
+        if (isNap(sleep)) return null
         sleep.score?.let { return NightScore(it, estimated = false) }
-        if (sleep.nap) return null
         fun fromStages(stage: SleepStage) = stages.filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
         val hasStages = stages.isNotEmpty()
         val deep = sleep.deepMin ?: if (hasStages) fromStages(SleepStage.DEEP) else return null
@@ -42,7 +50,7 @@ object SleepScores {
 
     /** The same, reading the night before from [store]. Call off the main thread. */
     fun of(store: HealthStore, sleep: HealthStore.Sleep, stages: List<HealthStore.Stage>): NightScore? =
-        if (sleep.score != null || sleep.nap) of(sleep, stages, emptyList()) else of(sleep, stages, store.sleeps(sleep.start - 2 * 86_400L, sleep.start))
+        if (sleep.score != null || isNap(sleep)) of(sleep, stages, emptyList()) else of(sleep, stages, store.sleeps(sleep.start - 2 * 86_400L, sleep.start))
 
     /** Times awake between the first and the last stretch asleep. */
     internal fun wakeUps(stages: List<HealthStore.Stage>): Int {
@@ -61,10 +69,7 @@ object SleepScores {
         fun endDay(s: HealthStore.Sleep) = Instant.ofEpochSecond(s.end).atZone(zone).toLocalDate()
         val dayBefore = endDay(sleep).minusDays(1)
         return earlier
-            .filter { !it.nap && it.start < sleep.start && endDay(it) == dayBefore && asleepMin(it) >= SleepScore.MIN_ASLEEP_MIN }
+            .filter { !isNap(it) && it.start < sleep.start && endDay(it) == dayBefore }
             .minOfOrNull { it.start }
     }
-
-    private fun asleepMin(s: HealthStore.Sleep): Int =
-        listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
 }

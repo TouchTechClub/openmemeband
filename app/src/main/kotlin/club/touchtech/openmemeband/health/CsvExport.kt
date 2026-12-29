@@ -2,6 +2,7 @@ package club.touchtech.openmemeband.health
 
 import android.content.Context
 import android.database.Cursor
+import club.touchtech.openmemeband.protocol.activity.AlertKind
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import java.io.File
@@ -26,6 +27,8 @@ object CsvExport {
      */
     private data class Table(val name: String, val order: String, val time: String, val zone: String?, val named: Pair<String, (Int) -> String>? = null)
 
+    private val ALERT_KIND = "kind" to { k: Int -> AlertKind.of(k)?.name?.lowercase() ?: "" }
+
     private val TABLES = listOf(
         Table("summaries", "ts", "ts", "tz"),
         Table("minutes", "ts", "ts", "tz"),
@@ -38,6 +41,8 @@ object CsvExport {
         Table("route", "workout, ts", "ts", null),
         Table("vo2max", "ts", "ts", null),
         Table("hrv", "start", "start", "tz"),
+        Table("health_alerts", "start, kind", "start", "tz", ALERT_KIND),
+        Table("health_alert_readings", "ts, kind", "ts", null, ALERT_KIND),
     )
 
     private val iso = DateTimeFormatter.ISO_OFFSET_DATE_TIME
@@ -71,13 +76,9 @@ object CsvExport {
         RouteExport.shareFile(context, file, "application/zip")
     }
 
-    private fun Cursor.cell(i: Int): String = when (getType(i)) {
-        Cursor.FIELD_TYPE_NULL -> ""
-        Cursor.FIELD_TYPE_INTEGER -> getLong(i).toString()
-        Cursor.FIELD_TYPE_FLOAT -> getDouble(i).toString()
-        Cursor.FIELD_TYPE_BLOB -> ""
-        else -> getString(i)
-    }
+    /** Read as a string, a fraction would lose digits. */
+    private fun Cursor.cell(i: Int): String =
+        if (getType(i) == Cursor.FIELD_TYPE_FLOAT) getDouble(i).toString() else getString(i).orEmpty()
 
     private fun Writer.line(cells: List<String>) {
         write(cells.joinToString(",") { if (it.any { ch -> ch == ',' || ch == '"' || ch == '\n' }) "\"" + it.replace("\"", "\"\"") + "\"" else it })
