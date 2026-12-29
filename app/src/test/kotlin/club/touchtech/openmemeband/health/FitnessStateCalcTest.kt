@@ -59,4 +59,45 @@ class FitnessStateCalcTest {
         val bandLoads = (6L downTo 0L).associate { today.minusDays(it) to 60 }
         assertNull(FitnessStateCalc.evaluate(weekEnding(pastEnd), bandLoads, today = today))
     }
+
+    // 2026-12-22 is a Tuesday: trains Tuesday, Thursday and Saturday.
+    private fun threeDaysAWeek(todayLoad: Int?): Map<LocalDate, Int> =
+        (1L..41L).map { today.minusDays(it) }
+            .filter { it.dayOfWeek.value in setOf(2, 4, 6) }
+            .associateWith { 100 } + listOfNotNull(todayLoad?.let { today to it })
+
+    @Test
+    fun trainingDayMorningIsNotDetraining() {
+        listOf(null, 0, 5).forEach { sofar ->
+            val snap = assertNotNull(FitnessStateCalc.evaluate(weekEnding(today), threeDaysAWeek(sofar), today = today))
+            assertEquals(FitnessState.State.MAINTAINING, snap.result.state, "load so far: $sofar")
+            assertEquals(today.minusDays(1), snap.date)
+            assertEquals(300, snap.result.acuteLoad)
+        }
+    }
+
+    @Test
+    fun todayCountsOnceItsSessionIsDone() {
+        val snap = assertNotNull(FitnessStateCalc.evaluate(weekEnding(today), threeDaysAWeek(250), today = today))
+        assertEquals(today, snap.date)
+        assertEquals(450, snap.result.acuteLoad)
+        assertEquals(FitnessState.State.OVERREACHING, snap.result.state)
+    }
+
+    @Test
+    fun aRealBreakStillReadsAsDetraining() {
+        val loads = threeDaysAWeek(null).filterKeys { it.isBefore(today.minusDays(6)) }
+        val snap = assertNotNull(FitnessStateCalc.evaluate(weekEnding(today), loads, today = today))
+        assertEquals(FitnessState.State.DETRAINING, snap.result.state)
+    }
+
+    @Test
+    fun aPastDayIsComplete() {
+        // Looking back at a week that ended on a missed training day counts that day as it was.
+        val loads = threeDaysAWeek(null)
+        val later = today.plusDays(7)
+        val snap = assertNotNull(FitnessStateCalc.evaluate(weekEnding(today), loads, today = later))
+        assertEquals(today, snap.date)
+        assertEquals(200, snap.result.acuteLoad)
+    }
 }

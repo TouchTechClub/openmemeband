@@ -241,6 +241,7 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 
 - **Acute load** = sum of daily load over the last **7** days; **chronic weekly average** = sum of daily load over the last **28** days divided by 4.
 - **States**, from `acute ÷ chronic weekly average`: below **0.80** detraining, **0.80–1.05** maintaining, **1.05–1.30** productive, above **1.30** overreaching. No state is shown before 28 days of load history or when the 28-day total is below 28 load points, and the card stays hidden when no native band load is present.
+- **Today is unfinished**, so it can raise the state but not lower it: while counting today would give a lower ratio, both windows end yesterday.
 
 **Not computed:**
 
