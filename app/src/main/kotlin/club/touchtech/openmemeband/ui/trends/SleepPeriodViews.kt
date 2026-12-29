@@ -367,28 +367,17 @@ private fun BestScoreRow(date: LocalDate, score: Int, scoreDelta: Int?, month: B
     }
 }
 
-/** Past this many nights the dots would run together, so only the average and the usual stretch are drawn. */
-private const val MAX_NIGHT_DOTS = 9
-
-/** The average time as a marker over the usual stretch (wide zone) and each night (dots), from earliest to latest. */
+/** The average time as a marker over the usual stretch (wide zone), from earliest to latest. */
 @Composable
 private fun TimeScale(range: SleepInsights.ClockRange, marker: Color) {
     val c = Omb.colors
     val zone = c.primary.copy(alpha = if (c.isDark) 0.3f else 0.24f)
     val line = c.textSecondary.copy(alpha = if (c.isDark) 0.6f else 0.5f)
-    val dot = c.primary
     val halo = c.surfaceContainer
     val average = range.fraction(range.avgMin)
-    val nights = if (range.hasRange && range.timesMin.size <= MAX_NIGHT_DOTS) range.timesMin.map(range::fraction) else emptyList()
     Canvas(Modifier.fillMaxWidth().padding(top = 8.dp).height(22.dp)) {
         scaleBar(0f, 1f, 4.dp, 2.dp, line)
         range.usual?.let { (from, to) -> scaleBar(from, to, 16.dp, 6.dp, zone) }
-        val radius = 4.5.dp.toPx()
-        nights.forEach { at ->
-            val centre = Offset((size.width * at).coerceIn(radius, size.width - radius), size.height / 2)
-            drawCircle(halo, radius + 1.5.dp.toPx(), centre)
-            drawCircle(dot, radius, centre)
-        }
         scaleMarker(average, marker, halo)
     }
     val avgTime = formatClockMinute(range.avgMin)
