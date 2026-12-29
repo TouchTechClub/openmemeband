@@ -244,7 +244,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
                 WeekDay(d, null, null)
             } else {
                 val ds = start(d)
-                val a = store.aggregate(ds, ds + 86_400)
+                val a = store.aggregate(ds, start(d.plusDays(1)))
                 val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
                 val totals = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, summary?.toSummaryCounters())
                 // Null, not 0, for a day with nothing synced, so the chart can say "nothing recorded".
