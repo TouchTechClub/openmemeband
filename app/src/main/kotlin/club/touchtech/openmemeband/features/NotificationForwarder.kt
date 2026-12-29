@@ -17,7 +17,6 @@ import club.touchtech.openmemeband.protocol.features.Alerts
 import club.touchtech.openmemeband.protocol.features.BandNotification
 import club.touchtech.openmemeband.protocol.features.Incoming
 import club.touchtech.openmemeband.protocol.features.NotificationRef
-import club.touchtech.openmemeband.protocol.rules.AppRule
 import club.touchtech.openmemeband.protocol.rules.Moment
 import club.touchtech.openmemeband.protocol.rules.NotificationRules
 import club.touchtech.openmemeband.protocol.rules.Verdict
@@ -51,6 +50,8 @@ class NotificationForwarder(
         val hash: Int,
         val open: PendingIntent?,
         val note: BandNotification,
+        /** The whole text, also when [note] leaves it out for a title-only app. */
+        val body: String,
     )
 
     private val byKey = LinkedHashMap<String, Sent>()
@@ -119,12 +120,12 @@ class NotificationForwarder(
             openOnPhone = n.contentIntent != null,
         )
         if (!connection.send(Alerts.notify(note), "notification $id from $pkg (${note.body.length} chars)")) return
-        val sent = Sent(id, sbn.key, pkg, hash, n.contentIntent, note)
+        val sent = Sent(id, sbn.key, pkg, hash, n.contentIntent, note, content.body)
         remember(sent)
         forwarded++
         lastForwardAt = Instant.now()
         lastSentByApp[pkg] = System.currentTimeMillis()
-        scheduleRepeats(sbn.key, rule)
+        scheduleRepeats(sbn.key, pkg)
     }
 
     private fun moment(pkg: String): Moment {
@@ -140,14 +141,20 @@ class NotificationForwarder(
         )
     }
 
-    /** Buzzes again every few minutes while the notification is still on the phone, if the app's rule says so. */
-    private fun scheduleRepeats(key: String, rule: AppRule) {
+    /**
+     * Buzzes again every few minutes while the notification is still on the phone, if [pkg]'s rule
+     * says so. The rule is read again each round: it may change while this waits.
+     */
+    private fun scheduleRepeats(key: String, pkg: String) {
         repeats.remove(key)?.cancel()
-        if (rule.repeatEveryMinutes <= 0 || rule.repeatTimes <= 0) return
+        if (!settings().ruleFor(pkg).repeats(1)) return
         repeats[key] = scope.launch {
-            for (round in 1..rule.repeatTimes) {
+            var round = 1
+            while (true) {
+                val rule = settings().ruleFor(pkg)
+                if (!rule.repeats(round)) break
                 delay(rule.repeatEveryMinutes * 60_000L)
-                if (!realert(key, round)) break
+                if (!realert(key, round++)) break
             }
             synchronized(this@NotificationForwarder) {
                 if (repeats[key] === coroutineContext[Job]) repeats.remove(key)
@@ -155,17 +162,18 @@ class NotificationForwarder(
         }
     }
 
-    /** Sends the notification again under a new id so the band buzzes. False once it's gone. */
+    /** Sends the notification again under a new id so the band buzzes. False once it's gone or the rule has no more repeats. */
     @Synchronized
     private fun realert(key: String, round: Int): Boolean {
         val sent = byKey[key] ?: return false
         val s = settings()
         if (!s.notificationsOn || sent.packageName !in s.allowedApps) return false
         val rule = s.ruleFor(sent.packageName)
-        val verdict = NotificationRules.decide(rule, s.globalRules, sent.note.title, sent.note.body, moment(sent.packageName), checkCooldown = false)
+        if (!rule.repeats(round)) return false
+        val verdict = NotificationRules.decide(rule, s.globalRules, sent.note.title, sent.body, moment(sent.packageName), checkCooldown = false)
         if (verdict != Verdict.SEND || !connection.isReady) return true // try again next round
         val id = nextId.getAndIncrement()
-        val note = sent.note.copy(id = id)
+        val note = sent.note.copy(id = id, body = if (rule.titleOnly) "" else sent.body)
         connection.send(Alerts.dismiss(listOf(NotificationRef(sent.id, sent.packageName, sent.sbnKey))), "dismiss ${sent.id} before repeat", quiet = true)
         if (!connection.send(Alerts.notify(note), "repeat $round of notification from ${sent.packageName} as $id")) return true
         byId.remove(sent.id)

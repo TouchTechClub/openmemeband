@@ -252,9 +252,6 @@ public sealed interface Incoming {
         private fun ack(type: Int, subtype: Int, cmd: ProtoMessage): Incoming? {
             val fields = cmd.fieldNumbers
             if (fields - setOf(1, 2, STATUS) == emptySet<Int>() && cmd.has(STATUS)) return Ack(type, subtype, cmd.int(STATUS))
-            // A setting read answered with an error, even next to an (empty) envelope, is a refusal, not a value.
-            val status = cmd.int(STATUS)
-            if (SettingKind.forGet(type, subtype) != null && status != null && status != 0) return Ack(type, subtype, status)
             // Setting writes and the quick-reply write are answered with an (often empty) echo of the body.
             if (SettingKind.forSet(type, subtype) != null ||
                 (type == Alerts.TYPE_NOTIFICATION && subtype == Alerts.SUB_CANNED_SET)
@@ -350,20 +347,20 @@ public sealed interface Incoming {
                     SUB_UNREGISTER_PHONE_USAGE -> PhoneUsageRequest(start = false)
                     else -> null
                 }
-                TYPE_SCHEDULE -> when (subtype) {
-                    SUB_HOLIDAY -> cmd.message(F_SCHEDULE)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
-                    Alarms.SUB_LIST -> Alarms.parseList(cmd.message(F_SCHEDULE) ?: return@run AlarmList(emptyList(), 0, cmd.int(STATUS)))
+                Alarms.TYPE -> when (subtype) {
+                    SUB_HOLIDAY -> cmd.message(Alarms.F_COMMAND)?.message(F_HOLIDAY)?.int(1)?.let(::HolidayCalendarRequest)
+                    Alarms.SUB_LIST -> Alarms.parseList(cmd.message(Alarms.F_COMMAND) ?: return@run AlarmList(emptyList(), 0, cmd.int(STATUS)))
                         .let { (alarms, max) -> AlarmList(alarms, max, cmd.int(STATUS)) }
                     in ALARM_CHANGES -> AlarmsChanged(subtype, cmd.int(STATUS))
-                    WorldClocks.SUB_LIST -> WorldClockList(WorldClocks.parseList(cmd.message(F_SCHEDULE)), cmd.int(STATUS))
+                    WorldClocks.SUB_LIST -> WorldClockList(WorldClocks.parseList(cmd.message(Alarms.F_COMMAND)), cmd.int(STATUS))
                     WorldClocks.SUB_ADD, WorldClocks.SUB_REMOVE ->
-                        WorldClocksChanged(subtype, cmd.message(F_SCHEDULE)?.int(WorldClocks.F_STATUS) ?: cmd.int(STATUS))
-                    Tasks.SUB_LIST -> Tasks.parseList(cmd.message(F_SCHEDULE), java.time.ZoneId.systemDefault())
+                        WorldClocksChanged(subtype, cmd.message(Alarms.F_COMMAND)?.int(WorldClocks.F_STATUS) ?: cmd.int(STATUS))
+                    Tasks.SUB_LIST -> Tasks.parseList(cmd.message(Alarms.F_COMMAND), java.time.ZoneId.systemDefault())
                         .let { (list, max) -> TaskList(list, max, cmd.int(STATUS)) }
-                    Tasks.SUB_CREATE, Tasks.SUB_EDIT, Tasks.SUB_DELETE -> cmd.message(F_SCHEDULE).let {
+                    Tasks.SUB_CREATE, Tasks.SUB_EDIT, Tasks.SUB_DELETE -> cmd.message(Alarms.F_COMMAND).let {
                         TasksChanged(subtype, it?.int(Tasks.F_ACK_ID), it?.int(Tasks.F_ERROR) ?: cmd.int(STATUS))
                     }
-                    Tasks.SUB_MARK -> Tasks.parseMark(cmd.message(F_SCHEDULE))?.let(::TaskMarked) ?: Ignored(type, subtype)
+                    Tasks.SUB_MARK -> Tasks.parseMark(cmd.message(Alarms.F_COMMAND))?.let(::TaskMarked) ?: Ignored(type, subtype)
                     SUB_TODO_REQUEST -> Ignored(type, subtype)
                     else -> null
                 }
@@ -437,14 +434,12 @@ public sealed interface Incoming {
         private fun location(m: ProtoMessage) = WeatherLocation(code = m.string(1).orEmpty(), name = m.string(2).orEmpty())
 
         private const val STATUS = 100
-        private const val TYPE_SCHEDULE = 17
         private const val TYPE_INTERCONNECTION = 23
         private const val SUB_REGISTER_PHONE_USAGE = 17
         private const val SUB_UNREGISTER_PHONE_USAGE = 18
         private val ALARM_CHANGES = setOf(Alarms.SUB_CREATE, Alarms.SUB_EDIT, 3, Alarms.SUB_DELETE, Alarms.SUB_TOGGLE)
         private const val SUB_HOLIDAY = 7
         private const val SUB_TODO_REQUEST = 21
-        private const val F_SCHEDULE = 19
         private const val F_HOLIDAY = 7
         private const val SYS_MISC_FROM_BAND = 42
         private const val SYS_MISC = 35

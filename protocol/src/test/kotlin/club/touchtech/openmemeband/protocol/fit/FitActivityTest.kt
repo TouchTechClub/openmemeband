@@ -80,4 +80,15 @@ class FitActivityTest {
         assertEquals(130L, lap[15])
         assertEquals(1L, lap[25])
     }
+
+    @Test
+    fun `cadence is strides per minute on foot and unchanged on a bike`() {
+        fun cadence(sport: Int): Long {
+            val file = FitActivity.encode(FitActivity.Summary(0, 60, 0, sport), listOf(FitActivity.Point(0, cadence = 170)))
+            return decode(file).first { it.first == 20 }.second.getValue(4)
+        }
+        for (onFoot in listOf(1, 11, 17)) assertEquals(85L, cadence(onFoot), "sport $onFoot")
+        assertEquals(170L, cadence(2))
+        assertEquals(170L, cadence(0))
+    }
 }

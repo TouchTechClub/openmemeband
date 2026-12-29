@@ -50,7 +50,7 @@ public object LiveWorkout {
     public fun pickVersion(offered: List<Int>): Int = if (offered.isEmpty() || 2 in offered) 2 else offered.max()
 
     /** 8/30 answer. */
-    public fun openReply(code: Int, version: Int, accuracy: Int): ByteArray = health(
+    public fun openReply(code: Int, version: Int, accuracy: Int): ByteArray = ActivitySync.health(
         SUB_OPEN,
         ProtoWriter().message(26, ProtoWriter().uint(1, code).uint(2, version).uint(3, accuracy)),
     )
@@ -63,11 +63,8 @@ public object LiveWorkout {
         fix.bearing?.let { w.float(7, it) }
         fix.accuracyM?.let { w.float(8, it) }
         fix.verticalAccuracyM?.let { w.float(9, it) }
-        return health(SUB_LOCATION, ProtoWriter().message(40, w))
+        return ActivitySync.health(SUB_LOCATION, ProtoWriter().message(40, w))
     }
-
-    private fun health(subtype: Int, body: ProtoWriter) =
-        ProtoWriter().uint(1, ActivitySync.TYPE).uint(2, subtype).message(ActivitySync.F_HEALTH, body).toByteArray()
 
     internal fun parse(subtype: Int, cmd: ProtoMessage): WorkoutMessage? {
         val h = cmd.message(ActivitySync.F_HEALTH) ?: return null

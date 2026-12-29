@@ -2,7 +2,6 @@ package club.touchtech.openmemeband.health
 
 import android.content.Context
 import club.touchtech.openmemeband.data.BandConnection
-import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.activity.ActivitySync
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
 import club.touchtech.openmemeband.protocol.features.Incoming
@@ -43,7 +42,6 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
         syncer.start()
         syncer.backfillOnce()
         syncer.hrvBackfillOnce()
-        gps.start()
         scope.launch {
             while (true) {
                 delay(BACKGROUND_SYNC_MS)
@@ -106,8 +104,6 @@ class HealthHub(context: Context, private val connection: BandConnection, privat
 
     fun report(): List<String> = syncer.report() + gps.report() +
         listOf("Health Connect: ${if (healthConnect.enabled) "on" else "off"}, last ${healthConnect.status.value.lastResult ?: "never"}")
-
-    fun log(line: String) = LogBook.i(line)
 
     private companion object {
         const val SYNC_AFTER_LOGIN_MS = 8_000L

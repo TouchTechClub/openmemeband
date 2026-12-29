@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -184,16 +183,13 @@ internal fun AddCodeSheet(initial: String?, vm: QrCodesViewModel, onPicture: () 
             },
             capitalization = KeyboardCapitalization.Sentences,
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Spacer(Modifier.weight(1f))
-            PillButton(stringResource(R.string.cancel), onDone, large = true, style = PillStyle.TEXT)
-            PillButton(
-                stringResource(R.string.qrc_save),
-                { if (vm.save(CodeDraft(content, format, shownName))) onDone() },
-                large = true,
-                enabled = ok,
-            )
-        }
+        SheetActions(
+            onDelete = null,
+            onCancel = onDone,
+            onSave = { if (vm.save(CodeDraft(content, format, shownName))) onDone() },
+            saveEnabled = ok,
+            saveLabel = stringResource(R.string.qrc_save),
+        )
     }
 }
 
@@ -243,8 +239,8 @@ private fun ProtocolMenu(protocol: String, onPick: (String) -> Unit) {
 }
 
 /**
- * The designs' filled field (as FilledField) with what typing a code needs: a placeholder, a
- * leading slot (the protocol menu), several lines, a hint or an error under it.
+ * The designs' filled text field: container colour, rounded top, underline. It can have a
+ * placeholder, a leading slot (the protocol menu), several lines, a hint or an error under it.
  */
 @Composable
 internal fun CodeField(

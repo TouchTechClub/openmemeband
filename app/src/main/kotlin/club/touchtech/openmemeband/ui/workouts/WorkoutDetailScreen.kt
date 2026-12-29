@@ -205,7 +205,7 @@ private fun RouteCard(w: HealthStore.Workout, route: List<HealthStore.Point>) {
 private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: HeartZones?) {
     val c = Omb.colors
     val label = stringResource(R.string.h_heart_rate)
-    val avg = w.avgHr ?: hr.map { it.second }.average().toInt()
+    val avg = w.avgHr ?: hr.map { it.second }.average().roundToInt()
     val max = w.maxHr ?: hr.maxOf { it.second }
     val colors = zoneColors()
     Column(

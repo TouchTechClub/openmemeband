@@ -121,8 +121,6 @@ const REPLY_MARK = '\n\u0000omb-reply\u0000'
 const chunkName = (script: string) => script.slice(script.lastIndexOf('/') + 1)
 
 export interface RunOptions {
-  /** Simulated time to let timers run after the script loads, in ms. Default 1000. */
-  settleMs?: number
   /**
    * Topics a face-mode script may subscribe to; subscribing to any other is a runtime error. Default: the confirmed
    * ones (CONFIRMED_TOPICS). App-mode scripts get dataman's "null dataman" instead.
@@ -154,7 +152,7 @@ export async function runLua(files: PackedFile[], script: string, sim: Simulatio
     runtime,
     source: new TextDecoder().decode(source.body),
     chunk: `@${chunkName(script)}`,
-    settle: options.settleMs ?? 1000,
+    settle: 1000,
     budget: LUA_STEP_BUDGET,
     app: mode === 'app',
     topics: Object.fromEntries(Object.entries(TOPICS).map(([k, f]) => [k, f(sim)])),
@@ -163,12 +161,10 @@ export async function runLua(files: PackedFile[], script: string, sim: Simulatio
     imageSizes: sizes,
     scriptPath: `${RUN_DIR}${script.slice(0, script.lastIndexOf('/') + 1)}`,
   }
-  // The run's file system needs the script's folder even when nothing is packed beside it.
-  const mounted = files.length ? files : [{ name: `${LUA_ROOT}.keep`, body: new Uint8Array() }]
   const limit = options.timeLimitMs ?? LUA_TIME_LIMIT_MS
   const stopped = (error: string): LuaRun => ({ roots: [], notes: [], topics: [], timers: 0, screenCallback: false, error })
   const request = JSON.stringify({
-    files: mounted.map((f) => ({ name: f.name, base64: Buffer.from(f.body).toString('base64') })), dir: RUN_DIR, sandbox, config, memoryMax: LUA_MEMORY_MAX,
+    files: files.map((f) => ({ name: f.name, base64: Buffer.from(f.body).toString('base64') })), dir: RUN_DIR, sandbox, config, memoryMax: LUA_MEMORY_MAX,
   })
   type Reply = { json?: string; failure?: string; memoryRefused?: boolean }
   const reply = await new Promise<Reply | 'timeout'>((resolve) => {

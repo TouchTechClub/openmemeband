@@ -232,7 +232,15 @@ class NavigationVibrationTest {
         assertTrue(NavigationVibration.isCloseDistance("0.05 km"))
         assertFalse(NavigationVibration.isCloseDistance("0.1 km"))
         assertFalse(NavigationVibration.isCloseDistance("1.4 km"))
+        assertTrue(NavigationVibration.isCloseDistance("0,05 km"))
+        assertTrue(NavigationVibration.isCloseDistance("0.050 km"))
+        assertFalse(NavigationVibration.isCloseDistance("1,5 km"))
         assertFalse(NavigationVibration.isCloseDistance(""))
+
+        // Three digits after the separator are grouped thousands in the small units.
+        assertFalse(NavigationVibration.isCloseDistance("1,000 ft"))
+        assertFalse(NavigationVibration.isCloseDistance("1.200 m"))
+        assertFalse(NavigationVibration.isCloseDistance("1,000 yd"))
     }
 
     // ------------------------------------------------------------------ Deduplication tracker

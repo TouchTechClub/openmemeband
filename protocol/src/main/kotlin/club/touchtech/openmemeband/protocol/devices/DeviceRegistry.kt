@@ -561,7 +561,7 @@ public object DeviceRegistry {
         retailName: String,
         kind: DeviceKind,
         screen: ScreenSize?,
-        shape: ScreenShape,
+        shape: ScreenShape?,
         hasGps: Boolean?,
         names: List<String> = listOf(retailName),
         notNames: List<String> = emptyList(),
@@ -597,19 +597,8 @@ public object DeviceRegistry {
         notNames: List<String> = emptyList(),
         legacyLanguage: Boolean = false,
         models: List<String> = emptyList(),
-    ) = DeviceProfile(
-        id = id,
-        retailName = retailName,
-        bluetoothNamePrefixes = names,
-        notNamePrefixes = notNames,
-        miFitnessModels = models,
-        screen = screen,
-        screenShape = shape,
-        kind = kind,
-        tier = SupportTier.UNKNOWN,
-        unsupported = reason,
-        legacyLanguageCodes = legacyLanguage,
-    )
+    ) = untested(id, retailName, kind, screen, shape, hasGps = null, names, notNames, legacyLanguage = legacyLanguage, models = models)
+        .copy(unsupported = reason)
 
     private fun longest(
         text: String,

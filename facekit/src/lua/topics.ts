@@ -17,7 +17,6 @@
 /** A subscription whose topic is written out in the source. */
 export interface LiteralTopic {
   name: string
-  file: string
   line: number
 }
 
@@ -314,7 +313,7 @@ export function checkScript(file: string, src: string): ScriptCheck {
     handled.add(topicIndex - 2) // subscribe
     handled.add(topicIndex)
     if (arg.escaped) problem(arg, 'write the topic name without escapes, like "timeSecond"')
-    else topics.push({ name: arg.v, file, line: arg.line })
+    else topics.push({ name: arg.v, line: arg.line })
   }
 
   // Names that hold dataman or topic: their own, and locals set from require("dataman") / require("topic").
@@ -339,9 +338,12 @@ export function checkScript(file: string, src: string): ScriptCheck {
       continue
     }
     if (tok.t !== 'name') continue
+    if (tok.v === 'subscribe') {
+      if (!handled.has(i)) problem(tok, 'subscribe is used other than as dataman.subscribe("topicName", …) with the topic written out in quotes, so the topic can\'t be checked')
+      continue
+    }
     if (isField(tokens, i)) {
       if (tok.v === 'dump') error(tok, 'string.dump isn\'t allowed: it turns functions into code to load')
-      else if (tok.v === 'subscribe' && !handled.has(i)) problem(tok, 'subscribe is used other than as dataman.subscribe("topicName", …) with the topic written out in quotes, so the topic can\'t be checked')
       continue
     }
     const banned = BANNED.get(tok.v)
@@ -365,10 +367,6 @@ export function checkScript(file: string, src: string): ScriptCheck {
       const topic = subscribeCall(tokens, call.end + 1)
       if (topic !== null) { accept(topic); continue }
       problem(tok, `require("${call.module}") is used in a way Facekit can't follow; write local ${call.module} = require("${call.module}") and call ${call.module}.subscribe("topicName", …)`)
-      continue
-    }
-    if (tok.v === 'subscribe') {
-      if (!handled.has(i)) problem(tok, 'subscribe is used other than as dataman.subscribe("topicName", …) with the topic written out in quotes, so the topic can\'t be checked')
       continue
     }
     if (modules.has(tok.v) && !handled.has(i)) {

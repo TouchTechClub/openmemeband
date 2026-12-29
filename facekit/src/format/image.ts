@@ -1,6 +1,6 @@
 // Image blocks inside a face file: see docs/protocol/face-previews.md §1.2–1.3.
 import { assertRange, readU16LE, readU32LE, writeU16LE, writeU32LE } from './bytes.ts'
-import { decodeRleV1, decodeRleV2, encodeRleV1, encodeRleV2 } from './rle.ts'
+import { decodeRle, encodeRle } from './rle.ts'
 
 export const COMPRESSED_IMAGE_MAGIC = Uint8Array.of(0xe0, 0x21, 0xa5, 0x5a)
 export const IMAGE_HEADER_SIZE = 12
@@ -22,14 +22,6 @@ export interface RgbaImage {
 }
 
 export interface EncodeImageOptions {
-  /** Use optimal shortest-path RLE instead of the legacy greedy encoder (default: true). */
-  optimalRle?: boolean
-  /** Normalise fully transparent pixels (alpha === 0) to RGBA (0,0,0,0) so they share one palette index and form RLE runs (default: true). */
-  normalizeTransparent?: boolean
-  /** Order palette entries to maximise RLE runs in the 1024-byte palette header and across byte 1023→1024 (default: true). */
-  optimizePaletteOrder?: boolean
-  /** When compressing, pick the smallest lossless representation among palette/32-bit and compressed/uncompressed (default: true). */
-  autoFormat?: boolean
   /**
    * Store every image as a 256-colour palette image (sign 0x10), never as 32-bit pixels, for devices whose own faces
    * only use palettes. An image with more colours is reduced to 256 (dithered) first.
@@ -49,9 +41,10 @@ export interface CroppedImageList {
   offsetY: number
 }
 
-function colorKey(data: Uint8Array, offset: number, normalizeTransparent: boolean): number {
+/** A pixel as one number. Fully transparent pixels all count as 0,0,0,0, so they share one palette entry and form RLE runs. */
+function colorKey(data: Uint8Array, offset: number): number {
   const alpha = data[offset + 3] ?? 0
-  if (normalizeTransparent && alpha === 0) return 0
+  if (alpha === 0) return 0
   return (
     (alpha << 24)
     | ((data[offset] ?? 0) << 16)
@@ -60,11 +53,11 @@ function colorKey(data: Uint8Array, offset: number, normalizeTransparent: boolea
   ) >>> 0
 }
 
-function rgbaToBgra(rgba: Uint8Array, normalizeTransparent: boolean): Uint8Array {
+function rgbaToBgra(rgba: Uint8Array): Uint8Array {
   const output = new Uint8Array(rgba.length)
   for (let offset = 0; offset < rgba.length; offset += 4) {
     const alpha = rgba[offset + 3] ?? 0
-    if (normalizeTransparent && alpha === 0) continue
+    if (alpha === 0) continue
     output[offset] = rgba[offset + 2] ?? 0
     output[offset + 1] = rgba[offset + 1] ?? 0
     output[offset + 2] = rgba[offset] ?? 0
@@ -148,18 +141,13 @@ function writePaletteHeader(target: Uint8Array, keys: number[]): void {
   }
 }
 
-function indexedPixels(
-  rgba: Uint8Array,
-  normalizeTransparent: boolean,
-  optimizePaletteOrder: boolean,
-  optimalRle: boolean,
-): { data: Uint8Array; colors: number } | undefined {
+function indexedPixels(rgba: Uint8Array): { data: Uint8Array; colors: number } | undefined {
   const palette = new Map<number, number>()
   const keys: number[] = []
   const indices = new Uint8Array(rgba.length / 4)
 
   for (let offset = 0, pixel = 0; offset < rgba.length; offset += 4, pixel += 1) {
-    const key = colorKey(rgba, offset, normalizeTransparent)
+    const key = colorKey(rgba, offset)
     let index = palette.get(key)
     if (index === undefined) {
       if (palette.size === 256) return undefined
@@ -171,7 +159,7 @@ function indexedPixels(
   }
 
   let finalKeys = keys
-  if (optimizePaletteOrder && keys.length > 2) {
+  if (keys.length > 2) {
     const candidateKeys = orderPaletteKeys(keys)
     // Compare RLE size of the 1024-byte palette header (plus leading pixel run, which stays index 0 in both)
     // so palette reordering never regresses output size.
@@ -179,7 +167,7 @@ function indexedPixels(
     const candHeader = new Uint8Array(PALETTE_BYTES)
     writePaletteHeader(origHeader, keys)
     writePaletteHeader(candHeader, candidateKeys)
-    if (encodeRleV2(candHeader, optimalRle).length < encodeRleV2(origHeader, optimalRle).length) {
+    if (encodeRle(candHeader, 1).length < encodeRle(origHeader, 1).length) {
       finalKeys = candidateKeys
       const remap = new Uint8Array(keys.length)
       const newIndex = new Map<number, number>()
@@ -195,13 +183,62 @@ function indexedPixels(
   return { data: output, colors: palette.size }
 }
 
-function compressedPayload(raw: Uint8Array, bytesPerPixel: number, palette: boolean, optimalRle: boolean): Uint8Array {
-  const encoded = palette ? encodeRleV2(raw, optimalRle) : encodeRleV1(raw, bytesPerPixel, optimalRle)
+function compressedPayload(raw: Uint8Array, bytesPerPixel: number): Uint8Array {
+  const encoded = encodeRle(raw, bytesPerPixel)
   const payload = new Uint8Array(8 + encoded.length)
   payload.set(COMPRESSED_IMAGE_MAGIC)
   writeU32LE(payload, 4, (raw.length << 4) | bytesPerPixel)
   payload.set(encoded, 8)
   return payload
+}
+
+interface Encoding {
+  /** 0x10: palette pixels, 0: 32-bit pixels. */
+  sign: number
+  compressed: boolean
+  /** One per image. */
+  payloads: Uint8Array[]
+  colors: number
+}
+
+/**
+ * The smallest lossless form of images of one size: palette pixels (when none has over 256 colours) or 32-bit ones,
+ * each RLE-compressed or raw. Without `compress` they are stored raw. `tableBytes` is what a compressed image takes
+ * besides its payload.
+ */
+function smallestEncoding(images: RgbaImage[], compress: boolean, trueColor: boolean, paletteOnly: boolean, tableBytes: number): Encoding {
+  const palettes = trueColor ? [] : images.flatMap((image) =>
+    indexedPixels(image.rgba) ?? (paletteOnly ? indexedPixels(quantizeRgba(image, 256, true).rgba) : undefined) ?? [])
+  const indexed = palettes.length === images.length
+  const colors = indexed ? Math.max(...palettes.map((palette) => palette.colors)) : 257
+  const paletteData = palettes.map((palette) => palette.data)
+  if (!compress) return { sign: indexed ? 0x10 : 0, compressed: false, payloads: indexed ? paletteData : images.map(({ rgba }) => rgbaToBgra(rgba)), colors }
+
+  let best: Encoding | undefined
+  let bestLength = Infinity
+  const consider = (encoding: Encoding): void => {
+    const length = encoding.payloads.reduce((total, payload) => total + payload.length, encoding.compressed ? images.length * tableBytes : 0)
+    if (length < bestLength) {
+      best = encoding
+      bestLength = length
+    }
+  }
+  if (indexed) {
+    consider({ sign: 0x10, compressed: true, payloads: paletteData.map((data) => compressedPayload(data, 1)), colors })
+    // Palette-only devices' own faces store every palette image RLE-compressed, so they get RLE even when raw is smaller.
+    if (!paletteOnly) consider({ sign: 0x10, compressed: false, payloads: paletteData, colors })
+  }
+
+  // Exact lower bounds avoid allocating/encoding 32-bit BGRA when it cannot beat the best palette payload.
+  const pixelCount = images[0]!.width * images[0]!.height
+  const minBgraRleLength = images.length * (tableBytes + 8 + Math.ceil(pixelCount / 127) * 5)
+  const bgraRawLength = images.length * pixelCount * 4
+  if (!paletteOnly && Math.min(minBgraRleLength, bgraRawLength) < bestLength) {
+    const bgra = images.map(({ rgba }) => rgbaToBgra(rgba))
+    if (minBgraRleLength < bestLength) consider({ sign: 0, compressed: true, payloads: bgra.map((data) => compressedPayload(data, 4)), colors: 257 })
+    consider({ sign: 0, compressed: false, payloads: bgra, colors: 257 })
+  }
+  return best!
 }
 
 function makeSingleBlock(width: number, height: number, sign: number, compressed: boolean, payload: Uint8Array): Uint8Array {
@@ -222,77 +259,10 @@ export function encodeRgbaBlock(
   trueColor = false,
   options: EncodeImageOptions = {},
 ): EncodedImage {
+  const { width, height } = image
   const paletteOnly = options.paletteOnly ?? false
-  if (paletteOnly) trueColor = false
-  const optimalRle = options.optimalRle ?? true
-  const normalizeTransparent = options.normalizeTransparent ?? true
-  const optimizePaletteOrder = options.optimizePaletteOrder ?? true
-  const autoFormat = options.autoFormat ?? true
-
-  let indexed = trueColor ? undefined : indexedPixels(image.rgba, normalizeTransparent, optimizePaletteOrder, optimalRle)
-  if (paletteOnly && !indexed) {
-    image = quantizeRgba(image, 256, true)
-    indexed = indexedPixels(image.rgba, normalizeTransparent, optimizePaletteOrder, optimalRle)
-    if (!indexed) throw new Error('internal: an image reduced to 256 colours still has more')
-  }
-  const { rgba, width, height } = image
-  if (!compress || !autoFormat) {
-    const sign = indexed ? 0x10 : 0
-    const bytesPerPixel = indexed ? 1 : 4
-    const raw = indexed?.data ?? rgbaToBgra(rgba, normalizeTransparent)
-    const payload = compress ? compressedPayload(raw, bytesPerPixel, Boolean(indexed), optimalRle) : raw
-    return {
-      block: makeSingleBlock(width, height, sign, compress, payload),
-      width,
-      height,
-      sign,
-      compressed: compress,
-      colors: indexed?.colors ?? 257,
-    }
-  }
-
-  const pixelCount = width * height
-  let bestSign = 0
-  let bestCompressed = true
-  let bestPayload: Uint8Array | undefined
-  let bestColors = indexed?.colors ?? 257
-
-  const consider = (sign: number, isCompressed: boolean, payload: Uint8Array, colors: number): void => {
-    if (!bestPayload || payload.length < bestPayload.length) {
-      bestSign = sign
-      bestCompressed = isCompressed
-      bestPayload = payload
-      bestColors = colors
-    }
-  }
-
-  if (indexed) {
-    consider(0x10, true, compressedPayload(indexed.data, 1, true, optimalRle), indexed.colors)
-    // Palette-only devices' own faces store every palette image RLE-compressed, so they get RLE even when raw is smaller.
-    if (!paletteOnly && indexed.data.length < bestPayload!.length) consider(0x10, false, indexed.data, indexed.colors)
-  }
-
-  // Exact lower bounds avoid allocating/encoding 32-bit BGRA when it cannot beat the best palette payload.
-  const minBgraRleLength = 8 + Math.ceil(pixelCount / 127) * 5
-  const bgraRawLength = pixelCount * 4
-  if (!paletteOnly && (!bestPayload || minBgraRleLength < bestPayload.length || bgraRawLength < bestPayload.length)) {
-    const bgra = rgbaToBgra(rgba, normalizeTransparent)
-    if (!bestPayload || minBgraRleLength < bestPayload.length) {
-      consider(0, true, compressedPayload(bgra, 4, false, optimalRle), 257)
-    }
-    if (bgra.length < bestPayload!.length) {
-      consider(0, false, bgra, 257)
-    }
-  }
-
-  return {
-    block: makeSingleBlock(width, height, bestSign, bestCompressed, bestPayload!),
-    width,
-    height,
-    sign: bestSign,
-    compressed: bestCompressed,
-    colors: bestColors,
-  }
+  const { sign, compressed, payloads, colors } = smallestEncoding([image], compress, trueColor && !paletteOnly, paletteOnly, 0)
+  return { block: makeSingleBlock(width, height, sign, compressed, payloads[0]!), width, height, sign, compressed, colors }
 }
 
 function makeListBlock(width: number, height: number, sign: number, compressed: boolean, payloads: Uint8Array[]): Uint8Array {
@@ -315,91 +285,15 @@ function makeListBlock(width: number, height: number, sign: number, compressed: 
 }
 
 export function encodeRgbaList(images: RgbaImage[], compress: boolean, options: EncodeImageOptions = {}): EncodedImage {
-  const paletteOnly = options.paletteOnly ?? false
   if (images.length === 0 || images.length > 255) throw new Error('Image lists must contain 1–255 images')
-  const first = images[0]
-  if (!first) throw new Error('Image list is empty')
+  const { width, height } = images[0]!
   for (const [index, image] of images.entries()) {
-    if (image.width !== first.width || image.height !== first.height) {
-      throw new Error(`Image list item ${index} is ${image.width}×${image.height}; expected ${first.width}×${first.height}`)
+    if (image.width !== width || image.height !== height) {
+      throw new Error(`Image list item ${index} is ${image.width}×${image.height}; expected ${width}×${height}`)
     }
   }
-
-  const optimalRle = options.optimalRle ?? true
-  const normalizeTransparent = options.normalizeTransparent ?? true
-  const optimizePaletteOrder = options.optimizePaletteOrder ?? true
-  const autoFormat = options.autoFormat ?? true
-
-  if (paletteOnly) images = images.map((image) => indexedPixels(image.rgba, normalizeTransparent, optimizePaletteOrder, optimalRle) ? image : quantizeRgba(image, 256, true))
-  const palettes = images.map((image) => indexedPixels(image.rgba, normalizeTransparent, optimizePaletteOrder, optimalRle))
-  const indexed = palettes.every((palette) => palette !== undefined)
-  const maxPaletteColors = indexed ? Math.max(...palettes.map((palette) => palette?.colors ?? 0)) : 257
-
-  if (!compress || !autoFormat) {
-    const sign = indexed ? 0x10 : 0
-    const payloads = images.map((image, index) => {
-      const raw = indexed ? palettes[index]!.data : rgbaToBgra(image.rgba, normalizeTransparent)
-      return compress ? compressedPayload(raw, indexed ? 1 : 4, indexed, optimalRle) : raw
-    })
-    return {
-      block: makeListBlock(first.width, first.height, sign, compress, payloads),
-      width: first.width,
-      height: first.height,
-      sign,
-      compressed: compress,
-      colors: maxPaletteColors,
-    }
-  }
-
-  const pixelCount = first.width * first.height
-  const frameCount = images.length
-  let bestSign = 0
-  let bestCompressed = true
-  let bestPayloads: Uint8Array[] | undefined
-  let bestTotalLength = Infinity
-  let bestColors = maxPaletteColors
-
-  const considerList = (sign: number, isCompressed: boolean, payloads: Uint8Array[], colors: number): void => {
-    const tableLength = isCompressed ? payloads.length * 4 : 0
-    const totalLength = payloads.reduce((sum, p) => sum + p.length, tableLength)
-    if (totalLength < bestTotalLength) {
-      bestSign = sign
-      bestCompressed = isCompressed
-      bestPayloads = payloads
-      bestTotalLength = totalLength
-      bestColors = colors
-    }
-  }
-
-  if (indexed) {
-    const rawPayloads = palettes.map((palette) => palette!.data)
-    const rlePayloads = rawPayloads.map((raw) => compressedPayload(raw, 1, true, optimalRle))
-    considerList(0x10, true, rlePayloads, maxPaletteColors)
-    const rawTotal = frameCount * (PALETTE_BYTES + pixelCount)
-    if (!paletteOnly && rawTotal < bestTotalLength) considerList(0x10, false, rawPayloads, maxPaletteColors)
-  }
-
-  const minBgraRleTotal = frameCount * (4 + 8 + Math.ceil(pixelCount / 127) * 5)
-  const bgraRawTotal = frameCount * pixelCount * 4
-  if (!paletteOnly && (!bestPayloads || minBgraRleTotal < bestTotalLength || bgraRawTotal < bestTotalLength)) {
-    const bgras = images.map((image) => rgbaToBgra(image.rgba, normalizeTransparent))
-    if (!bestPayloads || minBgraRleTotal < bestTotalLength) {
-      const rlePayloads = bgras.map((raw) => compressedPayload(raw, 4, false, optimalRle))
-      considerList(0, true, rlePayloads, 257)
-    }
-    if (bgraRawTotal < bestTotalLength) {
-      considerList(0, false, bgras, 257)
-    }
-  }
-
-  return {
-    block: makeListBlock(first.width, first.height, bestSign, bestCompressed, bestPayloads!),
-    width: first.width,
-    height: first.height,
-    sign: bestSign,
-    compressed: bestCompressed,
-    colors: bestColors,
-  }
+  const { sign, compressed, payloads, colors } = smallestEncoding(images, compress, false, options.paletteOnly ?? false, 4)
+  return { block: makeListBlock(width, height, sign, compressed, payloads), width, height, sign, compressed, colors }
 }
 
 function nonTransparentBounds(image: RgbaImage): { minX: number; minY: number; maxX: number; maxY: number } {
@@ -433,19 +327,8 @@ function sliceRgba(image: RgbaImage, x: number, y: number, width: number, height
 
 /** Crops fully transparent outer rows and columns from a single image, returning the cropped image and x/y offset delta. */
 export function cropTransparentBorder(image: RgbaImage): CroppedImage {
-  const { minX, minY, maxX, maxY } = nonTransparentBounds(image)
-  if (maxX < minX) {
-    if (image.width === 1 && image.height === 1) return { image, offsetX: 0, offsetY: 0 }
-    return { image: { rgba: new Uint8Array(4), width: 1, height: 1 }, offsetX: 0, offsetY: 0 }
-  }
-  if (minX === 0 && minY === 0 && maxX === image.width - 1 && maxY === image.height - 1) {
-    return { image, offsetX: 0, offsetY: 0 }
-  }
-  return {
-    image: sliceRgba(image, minX, minY, maxX - minX + 1, maxY - minY + 1),
-    offsetX: minX,
-    offsetY: minY,
-  }
+  const { images, offsetX, offsetY } = cropTransparentBorderList([image])
+  return { image: images[0]!, offsetX, offsetY }
 }
 
 /** Crops the shared transparent border across all frames of an image list (keeping uniform dimensions). */
@@ -466,7 +349,6 @@ export function cropTransparentBorderList(images: RgbaImage[]): CroppedImageList
     }
   }
   if (maxX < minX) {
-    if (first.width === 1 && first.height === 1) return { images, offsetX: 0, offsetY: 0 }
     return { images: images.map(() => ({ rgba: new Uint8Array(4), width: 1, height: 1 })), offsetX: 0, offsetY: 0 }
   }
   if (minX === 0 && minY === 0 && maxX === first.width - 1 && maxY === first.height - 1) {
@@ -817,9 +699,7 @@ function decodePayload(buffer: Uint8Array, offset: number, length: number, sign:
     bytesPerPixel = info & 0x0f
     const expectedLength = info >>> 4
     const encoded = buffer.subarray(offset + 8, offset + length)
-    raw = sign === 0x10 || bytesPerPixel === 1
-      ? decodeRleV2(encoded, expectedLength)
-      : decodeRleV1(encoded, expectedLength, bytesPerPixel)
+    raw = decodeRle(encoded, expectedLength, sign === 0x10 ? 1 : bytesPerPixel)
     compressed = true
   } else {
     raw = buffer.subarray(offset, offset + length)

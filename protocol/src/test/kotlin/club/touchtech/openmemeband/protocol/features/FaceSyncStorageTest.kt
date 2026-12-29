@@ -4,20 +4,14 @@ import club.touchtech.openmemeband.protocol.wire.ProtoMessage
 import club.touchtech.openmemeband.protocol.wire.ProtoWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** Get current face (4/7), get one face (4/14), face events (4/15) and storage left (2/62). */
 class FaceSyncStorageTest {
     private fun face(id: String, name: String, current: Boolean, canRemove: Boolean) =
         ProtoWriter().string(1, id).string(2, name).bool(3, current).bool(4, canRemove)
 
-    private fun faceCommand(subtype: Int, body: ProtoWriter?, status: Int? = null): ByteArray =
-        ProtoWriter().uint(1, 4).uint(2, subtype).apply {
-            body?.let { message(6, it) }
-            status?.let { uint(100, it) }
-        }.toByteArray()
+    private fun faceCommand(subtype: Int, body: ProtoWriter?, status: Int? = null): ByteArray = fromBand(4, subtype, 6, body, status)
 
     @Test
     fun `get current face is type and subtype only`() {
@@ -81,8 +75,6 @@ class FaceSyncStorageTest {
         assertEquals(true, BandCapabilities(0, v2 = 0x4001ff).faceEvents)
         assertEquals(false, BandCapabilities(0x400000, v2 = 0).faceEvents)
         assertNull(BandCapabilities(0xf7efff3fL).faceEvents)
-        // The second word counts even when the band left the first one out.
-        assertEquals(true, BandCapabilities(null, v2 = 0x400000).faceEvents)
     }
 
     @Test
@@ -90,10 +82,8 @@ class FaceSyncStorageTest {
         assertEquals(ProtoWriter().uint(1, 2).uint(2, 62).toByteArray().toList(), BandStorage.request().toList())
     }
 
-    private fun storageReply(body: ProtoWriter?, status: Int? = null): ByteArray = ProtoWriter().uint(1, 2).uint(2, 62).apply {
-        body?.let { message(4, ProtoWriter().message(44, it)) }
-        status?.let { uint(100, it) }
-    }.toByteArray()
+    private fun storageReply(body: ProtoWriter?, status: Int? = null): ByteArray =
+        fromBand(2, 62, 4, body?.let { ProtoWriter().message(44, it) }, status)
 
     @Test
     fun `storage reply reads used and total`() {

@@ -82,6 +82,18 @@ class Navigator : ViewModel() {
 
     /** Setup is the root (no tabs) until a band and key are saved. */
     var setupRoot by mutableStateOf(false)
+        private set
+    private var started = false
+
+    /**
+     * Chooses the root, once per Navigator: a rotation keeps the current one, a process the system
+     * killed and restored decides afresh.
+     */
+    fun start(onSetup: Boolean) {
+        if (started) return
+        started = true
+        setupRoot = onSetup
+    }
 
     val top: Route? get() = stack.lastOrNull()
 

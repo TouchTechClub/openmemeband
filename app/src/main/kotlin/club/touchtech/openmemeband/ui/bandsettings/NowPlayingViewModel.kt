@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.AndroidViewModel
 import club.touchtech.openmemeband.features.BandNotificationListener
+import club.touchtech.openmemeband.features.isPlaying
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,7 +60,7 @@ class NowPlayingViewModel(application: Application) : AndroidViewModel(applicati
 
     fun playPause() {
         val c = controller ?: return
-        if (c.playbackState?.state == PlaybackState.STATE_PLAYING) c.transportControls.pause() else c.transportControls.play()
+        if (isPlaying(c.playbackState?.state)) c.transportControls.pause() else c.transportControls.play()
     }
 
     fun previous() {
@@ -93,7 +94,7 @@ class NowPlayingViewModel(application: Application) : AndroidViewModel(applicati
         _now.value = NowPlayingUi(
             title = meta?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty(),
             artist = (meta?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: meta?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)).orEmpty(),
-            playing = state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING,
+            playing = isPlaying(state),
             volumePercent = (100.0 * audio.getStreamVolume(AudioManager.STREAM_MUSIC) / max).roundToInt(),
         )
     }

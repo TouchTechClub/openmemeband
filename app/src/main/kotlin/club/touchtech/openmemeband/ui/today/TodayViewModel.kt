@@ -14,6 +14,7 @@ import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.ReadinessCalc
 import club.touchtech.openmemeband.health.ReadinessDay
+import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
@@ -26,9 +27,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import java.time.temporal.TemporalAdjusters
-import java.time.temporal.WeekFields
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -46,16 +44,12 @@ import kotlinx.coroutines.launch
 data class DayExtras(
     val date: LocalDate,
     val inputs: GoalInputs,
-    /** Active kcal per hour of the day; null for an hour with no reading at all. */
-    val hourlyKcal: List<Int?>,
     /** Workouts that started that day, oldest first. */
     val workouts: List<HealthStore.Workout>,
     /** The night that ended that morning (naps only when there was no night). */
     val night: SleepNight?,
     /** [night]'s score: the band's, or the app's estimate. */
     val nightScore: club.touchtech.openmemeband.health.NightScore? = null,
-    /** The calendar week holding [date], first day per the phone's locale. */
-    val week: List<WeekDay>,
     /** That morning's readiness, or how far the HRV baseline has got. */
     val readiness: ReadinessDay? = null,
 )
@@ -113,6 +107,14 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
 
     /** One day's extras for a pager page, reloaded when the store changes. */
     fun extras(date: LocalDate): Flow<DayExtras> = extrasByDay.flow(date)
+
+    private val weeks = DayCache(store.changes, ::loadWeek, holdsToday = { ChronoUnit.DAYS.between(it, LocalDate.now()) in 0..6 })
+
+    /** What's already known about the week starting on [start], to show before [week] has loaded it afresh. */
+    fun cachedWeek(start: LocalDate): List<WeekDay>? = weeks.cached(start)
+
+    /** The seven days from [start] for a detail screen's week chart, reloaded when the store changes. */
+    fun week(start: LocalDate): Flow<List<WeekDay>> = weeks.flow(start)
 
     /** Reads the days next to [date] ahead of time, so stepping to one shows it without a wait. */
     fun warmAround(date: LocalDate) {
@@ -204,79 +206,67 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         val first = end.minusDays(6)
         val from = start(first)
         val to = start(end.plusDays(1))
-        val workouts = store.workouts(200).filter { it.start in from until to }
+        val workouts = store.workoutsBetween(from, to)
         val sleeps = store.sleeps(from - 86_400, to)
         return (0L..6L).map { i ->
             val d = first.plusDays(i)
-            StripDay(d, inputs(d, store.minutes(start(d), start(d.plusDays(1))), workouts, sleeps))
+            StripDay(d, inputs(d, workouts, sleeps))
         }
     }
 
-    private fun inputs(date: LocalDate, minutes: List<HealthStore.Minute>, workouts: List<HealthStore.Workout>, sleeps: List<HealthStore.Sleep>): GoalInputs {
+    private fun inputs(date: LocalDate, workouts: List<HealthStore.Workout>, sleeps: List<HealthStore.Sleep>): GoalInputs {
         val s = start(date)
         val e = start(date.plusDays(1))
+        val totals = store.aggregate(s, e)
         val summary = store.summary(s - 3 * 3600, s + 3 * 3600)
-        fun sumOf(pick: (HealthStore.Minute) -> Int?) = minutes.mapNotNull(pick).takeIf { it.isNotEmpty() }?.sum()
         val nights = nightsEnding(date, sleeps)
-        val minuteSteps = sumOf { it.steps }
-        val minuteKcal = sumOf { it.activeKcal }
-        val minuteKcalFloor = DailyTotals.kcalFloor(minutes.map { it.activeKcal })
-        val activity = DailyTotals.resolve(minuteSteps, minuteKcal, minuteKcalFloor, summary?.toSummaryCounters())
+        val activity = DailyTotals.resolve(totals.steps, totals.activeKcal, totals.activeKcalFloor, summary?.toSummaryCounters())
         return GoalInputs(
             activeKcal = activity.activeKcal,
             sleepMin = nights.takeIf { it.isNotEmpty() }?.sumOf { asleep(it) },
             workouts = workouts.count { it.start in s until e },
             steps = activity.steps,
             standingHours = summary?.standingHours,
-            distanceM = sumOf { it.distance },
+            distanceM = totals.distance,
             activity = activity,
         )
     }
 
-    /** Nights are filed under the day they end on; naps don't count towards the sleep goal. */
+    /** Nights are filed under the day they end on; naps (including sleeps under 3 h) don't count towards the sleep goal. */
     private fun nightsEnding(date: LocalDate, sleeps: List<HealthStore.Sleep>) =
-        sleeps.filter { !it.nap && Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
+        sleeps.filter { !SleepScores.isNap(it) && Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
 
-    private fun loadExtras(date: LocalDate): DayExtras {
-        val s = start(date)
-        val e = start(date.plusDays(1))
-        val minutes = store.minutes(s, e)
-        val allWorkouts = store.workouts(200)
-        val sleeps = store.sleeps(s - 86_400, e)
-        val hourly = MutableList<Int?>(24) { null }
-        minutes.forEach { m ->
-            m.activeKcal?.let {
-                val h = ((m.time - s) / 3600).toInt().coerceIn(0, 23)
-                hourly[h] = (hourly[h] ?: 0) + it
-            }
-        }
-        val endingToday = sleeps.filter { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
-        val night = (endingToday.filter { !it.nap }.ifEmpty { endingToday }).maxByOrNull { it.end - it.start }
-        val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
-        val weekStart = date.with(TemporalAdjusters.previousOrSame(firstDay))
+    private fun loadWeek(weekStart: LocalDate): List<WeekDay> {
         val today = LocalDate.now()
-        val week = (0L..6L).map { i ->
+        return (0L..6L).map { i ->
             val d = weekStart.plusDays(i)
             if (d.isAfter(today)) {
                 WeekDay(d, null, null)
             } else {
                 val ds = start(d)
-                val a = store.aggregate(ds, ds + 86_400)
+                val a = store.aggregate(ds, start(d.plusDays(1)))
                 val summary = store.summary(ds - 3 * 3600, ds + 3 * 3600)
                 val totals = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, summary?.toSummaryCounters())
                 // Null, not 0, for a day with nothing synced, so the chart can say "nothing recorded".
                 WeekDay(d, totals.steps, totals.activeKcal)
             }
         }
+    }
+
+    private fun loadExtras(date: LocalDate): DayExtras {
+        val s = start(date)
+        val e = start(date.plusDays(1))
+        val allWorkouts = store.workoutsBetween(s, e)
+        val sleeps = store.sleeps(s - 86_400, e)
+        val endingToday = sleeps.filter { Instant.ofEpochSecond(it.end).atZone(zone).toLocalDate() == date }
+        val night = (endingToday.filter { !SleepScores.isNap(it) }.ifEmpty { endingToday }).maxByOrNull { it.end - it.start }
         val nightData = night?.let { SleepNight(it, store.stages(it.start)) }
         return DayExtras(
             date = date,
-            inputs = inputs(date, minutes, allWorkouts, sleeps),
-            hourlyKcal = hourly,
+            inputs = inputs(date, allWorkouts, sleeps),
             workouts = allWorkouts.filter { it.start in s until e }.sortedBy { it.start },
             night = nightData,
-            nightScore = nightData?.let { club.touchtech.openmemeband.health.SleepScores.of(store, it.session, it.stages) },
-            week = week,
+            nightScore = nightData?.let { SleepScores.of(store, it.session, it.stages) },
             readiness = ReadinessCalc.days(store, listOf(date), zone).firstOrNull(),
         )
     }
