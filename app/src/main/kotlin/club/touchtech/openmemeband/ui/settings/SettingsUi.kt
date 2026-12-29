@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,7 +36,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,6 +55,7 @@ import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.protocol.features.DayTime
 import club.touchtech.openmemeband.protocol.features.SettingKind
+import club.touchtech.openmemeband.ui.alerts.SectionBlock
 import club.touchtech.openmemeband.ui.components.BandCard
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
@@ -68,7 +67,6 @@ import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.RowGroupScope
-import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.formatClockTime
 import club.touchtech.openmemeband.ui.components.nearbyPermissionSpec
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
@@ -104,13 +102,6 @@ internal fun Context.findActivity(): ComponentActivity? {
         c = c.baseContext
     }
     return null
-}
-
-@Composable
-internal fun bandConnected(): Boolean {
-    val context = LocalContext.current
-    val link by context.bandManager.link.collectAsStateWithLifecycle()
-    return link is LinkState.Connected
 }
 
 @Composable
@@ -171,26 +162,19 @@ internal fun SettingsSwitchRow(
 
 /** A titled group: eyebrow, then the rounded rows, 8 dp apart as in the design. */
 internal fun LazyListScope.settingsSection(@StringRes title: Int, build: RowGroupScope.() -> Unit) {
-    item {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle(stringResource(title))
-            RowGroup(build = build)
-        }
-    }
+    item { SectionBlock(stringResource(title), build) }
 }
 
-/** Rows inside a card, on the surface colour with hairlines between them. */
+/** Rows inside a card, on the surface colour with hairlines between them; on a sheet ([onSheet]) the two colours swap. */
 @Composable
-internal fun InnerGroup(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(OmbShapes.inner).background(Omb.colors.surface), content = content)
-}
-
-/** The hairline colour between inner rows; null means the container colour. */
-internal val LocalInnerDivider = staticCompositionLocalOf<Color?> { null }
-
-@Composable
-internal fun InnerDivider() {
-    Box(Modifier.fillMaxWidth().height(1.dp).background(LocalInnerDivider.current ?: Omb.colors.surfaceContainer))
+internal fun InnerGroup(onSheet: Boolean = false, build: RowGroupScope.() -> Unit) {
+    val c = Omb.colors
+    RowGroup(
+        container = if (onSheet) c.surfaceContainer else c.surface,
+        divider = if (onSheet) c.surface else c.surfaceContainer,
+        shape = OmbShapes.inner,
+        build = build,
+    )
 }
 
 /** A compact switch row for inside a card's [InnerGroup]. */
@@ -220,10 +204,10 @@ internal fun ChoiceLabel(text: String) {
     Text(text, style = Omb.text.chip, color = Omb.colors.text, modifier = Modifier.padding(horizontal = 4.dp))
 }
 
-/** A wrapping row of pill choices: the selected one filled in primary. */
+/** A wrapping row of pill choices: the selected one filled in primary, the others in [off]. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun <T> ChoicePills(options: List<Pair<T, String>>, selected: T, enabled: Boolean = true, onSelect: (T) -> Unit) {
+internal fun <T> ChoicePills(options: List<Pair<T, String>>, selected: T, enabled: Boolean = true, off: Color = Omb.colors.surface, onSelect: (T) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (value, label) ->
             val on = value == selected
@@ -231,7 +215,7 @@ internal fun <T> ChoicePills(options: List<Pair<T, String>>, selected: T, enable
                 Modifier
                     .heightIn(min = 36.dp)
                     .clip(CircleShape)
-                    .background(if (on) Omb.colors.primary else Omb.colors.surface)
+                    .background(if (on) Omb.colors.primary else off)
                     .clickable(enabled = enabled, role = Role.RadioButton) { if (!on) onSelect(value) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
@@ -333,19 +317,23 @@ internal fun BandSettingCard(
     content: @Composable ColumnScope.(raw: ByteArray) -> Unit,
 ) {
     val (state, raw) = rememberBandSetting(kind, features)
-    BandCard(title) {
-        when (state) {
-            BandValueState.NOT_CONNECTED -> ConnectFirstRow()
-            BandValueState.CONNECTING -> BandStateRow(BandState.LOADING, stringResource(R.string.bn_connecting), stringResource(R.string.settings_state_connecting_sub), null) {}
-            BandValueState.NO_ANSWER -> BandStateRow(
-                BandState.DIDNT_ANSWER,
-                stringResource(R.string.settings_state_no_answer),
-                stringResource(R.string.settings_state_no_answer_sub),
-                stringResource(R.string.set_try_again),
-            ) { features.retrySetting(kind) }
-            BandValueState.READING -> BandStateRow(BandState.LOADING, stringResource(R.string.set_reading), null, null) {}
-            BandValueState.READY -> content(raw!!)
-        }
+    BandCard(title) { if (raw != null) content(raw) else BandSettingState(state, kind, features) }
+}
+
+/** Why a band setting isn't there yet: connecting, still reading, no answer (with "Try again"), or not connected. */
+@Composable
+internal fun BandSettingState(state: BandValueState, kind: SettingKind, features: FeaturesViewModel) {
+    when (state) {
+        BandValueState.NOT_CONNECTED -> ConnectFirstRow()
+        BandValueState.CONNECTING -> BandStateRow(BandState.LOADING, stringResource(R.string.bn_connecting), stringResource(R.string.settings_state_connecting_sub), null) {}
+        BandValueState.NO_ANSWER -> BandStateRow(
+            BandState.DIDNT_ANSWER,
+            stringResource(R.string.settings_state_no_answer),
+            stringResource(R.string.settings_state_no_answer_sub),
+            stringResource(R.string.set_try_again),
+        ) { features.retrySetting(kind) }
+        BandValueState.READING -> BandStateRow(BandState.LOADING, stringResource(R.string.set_reading), null, null) {}
+        BandValueState.READY -> Unit
     }
 }
 

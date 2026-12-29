@@ -37,6 +37,7 @@ object AppBackup {
         "files/datastore/features.preferences_pb",
         "files/qr_codes.json",
         "files/cycle.json",
+        "files/battery.csv",
         "files/face-previews/",
         "shared_prefs/activity_sync.xml",
         "shared_prefs/band_card.xml",
@@ -100,12 +101,14 @@ object AppBackup {
         }
         var manifest: JSONObject? = null
         var count = 0
+        var entries = 0
         try {
             val input = context.contentResolver.openInputStream(uri) ?: return RestoreResult.NotABackup
             ZipInputStream(input.buffered()).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     val name = entry.name
+                    if (!entry.isDirectory && name != MANIFEST) entries++
                     when {
                         entry.isDirectory -> Unit
                         name == MANIFEST -> manifest = runCatching { JSONObject(zip.readBytes().toString(Charsets.UTF_8)) }.getOrNull()
@@ -125,7 +128,10 @@ object AppBackup {
             return RestoreResult.NotABackup
         }
         val m = manifest
-        if (m == null || m.optString("app") != "OpenMemeBand" || m.optInt("format") != FORMAT || count == 0) {
+        if (m == null || m.optString("app") != "OpenMemeBand" || m.optInt("format") != FORMAT ||
+            // Every backup holds the database, last; fewer files than it says means the end is missing.
+            !File(staging, StagedRestore.DATABASE).isFile || entries < m.optInt("files")
+        ) {
             staging.deleteRecursively()
             return RestoreResult.NotABackup
         }
@@ -140,25 +146,13 @@ object AppBackup {
     /** Puts a staged restore in place. Call first thing at startup, before any data is opened. */
     fun applyPending(context: Context) {
         val staging = staging(context)
-        if (!File(staging, READY).isFile) {
+        val restore = StagedRestore(staging, context.dataDir, PATHS)
+        if (!restore.confirmed) {
             if (staging.exists()) staging.deleteRecursively()
             return
         }
-        val base = context.dataDir
-        // Everything a backup covers is replaced, so data the backup didn't have doesn't linger.
-        for (path in PATHS) File(base, path.trimEnd('/')).deleteRecursively()
-        File(base, "databases/health.db-shm").delete()
-        File(base, "databases/health.db-journal").delete()
-        var moved = 0
-        staging.walkTopDown().filter { it.isFile && it.name != READY }.forEach { file ->
-            val path = file.relativeTo(staging).invariantSeparatorsPath
-            if (!covered(path)) return@forEach
-            val target = File(base, path)
-            target.parentFile?.mkdirs()
-            if (file.renameTo(target) || runCatching { file.copyTo(target, overwrite = true) }.isSuccess) moved++
-        }
-        staging.deleteRecursively()
-        LogBook.i("Restore applied: $moved files")
+        val moved = restore.apply()
+        if (moved == null) LogBook.w("Restore: a file couldn't be moved; trying again next start") else LogBook.i("Restore applied: $moved files")
     }
 
     /** Drops a staged restore the user decided against. */
@@ -170,13 +164,11 @@ object AppBackup {
     fun confirmAndRestart(context: Context) {
         val staging = staging(context)
         if (!staging.isDirectory) return
-        File(staging, READY).writeText("1")
+        StagedRestore(staging, context.dataDir, PATHS).confirm()
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
         context.startActivity(Intent.makeRestartActivityTask(launch.component))
         Runtime.getRuntime().exit(0)
     }
-
-    private const val READY = ".ready"
 
     private fun staging(context: Context) = File(context.noBackupFilesDir, "restore")
 

@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -54,8 +56,16 @@ class ActivitySyncer(
 
     @Volatile
     private var job: Job? = null
+
+    @Volatile
     private var lastAuto = 0L
     private val ingest = HealthIngest(store)
+
+    /**
+     * Held while files are read into the tables, by a sync or from the store: an older sleep read
+     * after a newer one it overlaps would replace it.
+     */
+    private val reading = Mutex()
 
     // Counters for the diagnostics report.
     private var filesOk = 0
@@ -79,7 +89,7 @@ class ActivitySyncer(
         val now = System.currentTimeMillis()
         if (minGapMillis > 0 && now - maxOf(lastAuto, status.value.lastSyncMillis ?: 0L) < minGapMillis) return false
         lastAuto = now
-        job = scope.launch { run(background) }
+        job = scope.launch { reading.withLock { run(background) } }
         return true
     }
 
@@ -91,11 +101,11 @@ class ActivitySyncer(
 
     /** Re-parses every stored raw file, e.g. after a parser fix. */
     fun reparseAll() = scope.launch {
-        store.clearDerived()
-        val files = store.rawFiles()
-        files.forEach(ingest::ingest)
-        store.notifyChanged()
-        LogBook.i("Activity: re-parsed ${files.size} files")
+        reading.withLock {
+            store.clearDerived()
+            readUnread()
+            store.notifyChanged()
+        }
     }
 
     /**
@@ -108,11 +118,32 @@ class ActivitySyncer(
      * now, so those nights show without a sync. The band has usually dropped them after the
      * acknowledgement.
      */
-    fun backfillOnce() = scope.launch(Dispatchers.IO) {
+    fun backfillOnce() = scope.launch(Dispatchers.IO) { reading.withLock { backfill() } }
+
+    private fun backfill() {
+        if (readUnread()) store.notifyChanged()
         if (prefs.getInt("training_backfill", 0) < 1) trainingBackfill()
         if (prefs.getInt("subtype7_cleanup", 0) < 1) subtype7Cleanup()
         if (prefs.getInt("sleep_replay", 0) < SLEEP_REPLAY) sleepReplay()
         if (prefs.getInt("sleep_details_backfill", 0) < SLEEP_DETAILS_BACKFILL) sleepDetailsBackfill()
+    }
+
+    /**
+     * Reads the stored files still marked unread: all of them for a re-read, or what one, or a sync,
+     * left when the app stopped partway. Returns whether anything changed.
+     */
+    private fun readUnread(): Boolean {
+        var files = 0
+        var keptBack = false
+        runCatching {
+            store.unreadRawFiles().forEach {
+                ingest.ingest(it)
+                files++
+            }
+            keptBack = store.putBackKept()
+        }.onFailure { LogBook.w("Activity: reading stored files failed; trying again next launch", it) }
+        if (files > 0) LogBook.i("Activity: read $files stored files")
+        return files > 0 || keptBack
     }
 
     /**
@@ -258,9 +289,8 @@ class ActivitySyncer(
     private suspend fun run(background: Boolean) {
         while (inbox.tryReceive().isSuccess) Unit
         _status.update { it.copy(running = true, step = "Listing files", done = 0, total = 0) }
-        var stored = 0
+        val progress = SyncProgress()
         var notified = false
-        var result = "Nothing new"
         try {
             val ids = LinkedHashSet<ActivityFileId>()
             for (today in listOf(true, false)) {
@@ -271,26 +301,37 @@ class ActivitySyncer(
                     LogBook.w("Activity: no ${if (today) "today" else "earlier"} list from the band")
                     continue
                 }
+                progress.lists++
                 LogBook.i("Activity: ${if (today) "today" else "earlier"} list: ${list.size} files ${list.joinToString { "${it.kind.label} v${it.version}" }}")
                 ids += list.filter { it.type != 0 || it.subtype != SUBTYPE_PROFILE }
             }
             val queue = ids.sortedWith(FETCH_ORDER)
+            progress.queued = queue.size
             _status.update { it.copy(step = "Fetching", total = queue.size) }
             for ((i, id) in queue.withIndex()) {
-                stored += fetch(id)
+                progress.stored += fetch(id)
                 _status.update { it.copy(done = i + 1) }
             }
-            if (stored > 0) store.notifyChanged()
+            if (progress.stored > 0) store.notifyChanged()
             notified = true
-            result = if (queue.isEmpty()) "Nothing new" else "$stored of ${queue.size} files"
-            LogBook.i("Activity: sync done, $result")
-            runCatching { afterSync(stored) }.onFailure { LogBook.w("After-sync step failed", it) }
+            // Without the link the last requests went nowhere.
+            progress.finished = connection.isReady
+            LogBook.i("Activity: sync done, ${progress.result}")
+            runCatching { afterSync(progress.stored) }.onFailure { LogBook.w("After-sync step failed", it) }
         } finally {
             // Cut short (the link dropped, or an error): what was stored before that still has to show.
-            if (!notified && stored > 0) store.notifyChanged()
-            val now = System.currentTimeMillis()
-            prefs.edit().putLong("last", now).putString("result", result).apply()
-            _status.update { it.copy(running = false, step = null, lastSyncMillis = now, lastResult = result) }
+            if (!notified && progress.stored > 0) store.notifyChanged()
+            val result = progress.result
+            if (progress.complete) {
+                val now = System.currentTimeMillis()
+                prefs.edit { putLong("last", now).putString("result", result) }
+                _status.update { it.copy(running = false, step = null, lastSyncMillis = now, lastResult = result) }
+            } else {
+                // It doesn't count as a sync, so the next one needn't wait.
+                lastAuto = 0L
+                prefs.edit { putString("result", result) }
+                _status.update { it.copy(running = false, step = null, lastResult = result) }
+            }
         }
     }
 

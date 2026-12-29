@@ -83,6 +83,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         scope,
         screen = { support.profile.value?.screen },
         iconUploadBusy = { icons.busy },
+        giveUpIconUpload = { icons.giveUp() },
         // A store face's note goes once the face is deleted or another file replaces it.
         faceChanged = { id -> context.communityStore.forgetInstalled((manager.link.value as? LinkState.Connected)?.address, id) },
     )
@@ -267,7 +268,7 @@ class FeatureHub(private val context: Context, private val manager: BandManager)
         rememberListAnswer(event, from)
         when (event) {
             is Incoming.DismissedOnBand, is Incoming.OpenOnPhone -> notifications.onBand(event)
-            is Incoming.UploadAnswer -> if (files.awaitingUploadAnswer) files.onBand(event, from) else icons.onBand(event)
+            is Incoming.UploadAnswer -> if (files.awaitingUploadAnswer && !icons.isLate(event.ack)) files.onBand(event, from) else icons.onBand(event)
             is Incoming.IconRequest -> if (files.busy) LogBook.i("Skipped an icon request during a face/app upload") else icons.onBand(event)
             is Incoming.IconQuery -> icons.onBand(event)
             Incoming.UploadCancelled, is Incoming.FaceList, is Incoming.FaceAnswer, is Incoming.FacePrepared, is Incoming.FaceInstalled,

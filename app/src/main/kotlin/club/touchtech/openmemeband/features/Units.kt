@@ -82,7 +82,6 @@ object Units {
 
     /** Converts a whole-unit daily distance goal to the nearest integer in [to] (used to seed the stepper). */
     fun convertDistanceGoal(target: Int, from: UnitSystem, to: UnitSystem, min: Int, max: Int): Int {
-        if (from == to) return target.coerceIn(min, max)
         return distanceGoalTarget(target, from, to).roundToInt().coerceIn(min, max)
     }
 
@@ -90,7 +89,6 @@ object Units {
     fun splitLengthMetres(system: UnitSystem): Double =
         if (system == UnitSystem.IMPERIAL) METRES_PER_MILE else 1000.0
 
-    /** Converts metres to feet. */
     fun metresToFeet(metres: Double): Double = metres / METRES_PER_FOOT
 
     /** Converts elevation in metres to rounded metres or feet. */
@@ -117,7 +115,6 @@ object Units {
     fun formatPaceFromKm(secondsPerKm: Int, system: UnitSystem, locale: Locale = Locale.getDefault()): String =
         formatPace(paceSeconds(secondsPerKm, system), locale)
 
-    /** Converts Celsius to Fahrenheit. */
     fun celsiusToFahrenheit(celsius: Double): Double = celsius * 9.0 / 5.0 + 32.0
 
     /** Converts an integer Celsius temperature to rounded °C or °F. */
@@ -141,10 +138,8 @@ object Units {
     fun feetInchesToCm(feet: Int, inches: Int): Int =
         ((feet * INCHES_PER_FOOT + inches) * CM_PER_INCH).roundToInt()
 
-    /** Converts weight in kilograms to pounds. */
     fun kgToLb(kg: Float): Double = kg.toDouble() * LB_PER_KG
 
-    /** Converts weight in pounds to kilograms. */
     fun lbToKg(lb: Double): Float = (lb * KG_PER_LB).toFloat()
 
     /** Formats a canonical kg weight as kg or lb, dropping a trailing ".0". */

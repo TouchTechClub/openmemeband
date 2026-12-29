@@ -20,9 +20,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.data.CompanionLink
+import club.touchtech.openmemeband.features
+import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.service.BandService
 import club.touchtech.openmemeband.ui.LocalSnackbar
+import club.touchtech.openmemeband.ui.band.bandModelName
+import club.touchtech.openmemeband.ui.band.wornAs
 import club.touchtech.openmemeband.ui.components.Footnote
+import club.touchtech.openmemeband.ui.components.IconTile
+import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.PermissionSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.nav.Route
@@ -49,9 +55,25 @@ internal fun bandConnectionSummary(state: SetupUiState): String {
 internal fun ConnectionPage(setup: SetupViewModel = viewModel()) {
     val navigator = nav
     val setupState by setup.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val lastSeen by context.lastSeen.value.collectAsStateWithLifecycle()
+    val wearing by context.features.wearingMode.collectAsStateWithLifecycle()
 
     PushedScreen(stringResource(R.string.settings_connection_hub_title), onBack = { navigator.back() }) {
         settingsSection(R.string.settings_conn_section_pairing) {
+            if (setupState.band != null && lastSeen.firmware != null) {
+                row {
+                    ListRow(
+                        title = bandModelName(lastSeen.model, setupState.band?.name) ?: stringResource(R.string.band_your_band),
+                        subtitle = listOfNotNull(
+                            lastSeen.firmware?.let { stringResource(R.string.band_firmware, it) },
+                            lastSeen.serialTail,
+                            wearing?.let { stringResource(wornAs(it)) },
+                        ).joinToString(" · "),
+                        leading = { IconTile(R.drawable.ic_watch, container = Omb.colors.mintContainer, content = Omb.colors.onMintContainer) },
+                    )
+                }
+            }
             row {
                 SettingsNavRow(
                     stringResource(R.string.settings_band_and_key),

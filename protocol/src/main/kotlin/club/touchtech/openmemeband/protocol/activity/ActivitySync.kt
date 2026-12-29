@@ -35,7 +35,7 @@ public object ActivitySync {
     public fun realtime(start: Boolean): ByteArray =
         ProtoWriter().uint(1, TYPE).uint(2, if (start) SUB_REALTIME_START else SUB_REALTIME_STOP).toByteArray()
 
-    private fun health(subtype: Int, body: ProtoWriter) = ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_HEALTH, body).toByteArray()
+    internal fun health(subtype: Int, body: ProtoWriter) = ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_HEALTH, body).toByteArray()
 
     /**
      * The IDs in an 8/1 or 8/2 reply: a packed list in Health.2, or a single ID in Health.3. Returns
@@ -94,7 +94,12 @@ public class ActivityFileAssembler {
         last = index
         parts += chunk.copyOfRange(4, chunk.size)
         if (index < total) return Result.Progress(index, total)
-        val bytes = parts.fold(ByteArray(0)) { acc, p -> acc + p }
+        val bytes = ByteArray(parts.sumOf { it.size })
+        var at = 0
+        for (p in parts) {
+            p.copyInto(bytes, at)
+            at += p.size
+        }
         reset()
         if (bytes.size < ActivityFile.SIZE_PREFIX + 4) return Result.Error("file of ${bytes.size} bytes")
         if (!ActivityFile.checkCrc(bytes)) return Result.Error("bad CRC on ${bytes.size}-byte file")

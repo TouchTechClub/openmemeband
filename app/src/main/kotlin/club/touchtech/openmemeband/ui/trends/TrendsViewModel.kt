@@ -178,14 +178,13 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         // first night's predecessor (sleep score regularity).
         val sleeps = store.sleeps(from - 2 * 86_400L, to)
         val nights = sleeps.filter { !it.nap }.groupBy(::endDay)
-        val perDayWorkouts = store.workouts(limit = 5_000)
-            .filter { it.start in from until to }
-            .groupingBy { Instant.ofEpochSecond(it.start).atZone(zone).toLocalDate() }
+        val perDayWorkouts = store.workoutStarts(from, to, limit = 5_000)
+            .groupingBy { Instant.ofEpochSecond(it).atZone(zone).toLocalDate() }
             .eachCount()
         val summaries = days.associateWith(::summary)
         val trendDays = days.map { date ->
-            val start = startOf(date)
-            val a = store.aggregate(start, start + 86_400)
+            // Up to the next midnight: a day the clocks change isn't 24 hours long.
+            val a = store.aggregate(startOf(date), startOf(date.plusDays(1)))
             val sm = summaries[date]
             val sleep = nights[date].orEmpty()
             val activity = DailyTotals.resolve(a.steps, a.activeKcal, a.activeKcalFloor, sm?.toSummaryCounters())
@@ -299,9 +298,9 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         listOfNotNull(s.deepMin, s.lightMin, s.remMin).takeIf { it.isNotEmpty() }?.sum() ?: ((s.end - s.start) / 60).toInt()
 }
 
-/** One goal across the period: [met] per day, or null when the app can't measure that kind. */
-data class GoalDays(val goal: DailyGoal, val met: List<Boolean>?, val hasData: List<Boolean>) {
-    val count: Int get() = met?.count { it } ?: 0
+/** One goal across the period: [met] per day. */
+data class GoalDays(val goal: DailyGoal, val met: List<Boolean>, val hasData: List<Boolean>) {
+    val count: Int get() = met.count { it }
 }
 
 /** Met / not met per day for each goal, from what the store has. */
@@ -337,8 +336,7 @@ enum class GoalVerdict { ON_TRACK, SHORT, MIXED, UNKNOWN }
  * fewer. Workouts count every day of the period (no workout is a real "no").
  */
 fun GoalDays.verdict(): GoalVerdict {
-    val m = met ?: return GoalVerdict.UNKNOWN
-    val counted = if (goal.kind == GoalKind.WORKOUT) m.size else hasData.count { it }
+    val counted = if (goal.kind == GoalKind.WORKOUT) met.size else hasData.count { it }
     if (counted == 0) return GoalVerdict.UNKNOWN
     val ratio = count / counted.toFloat()
     return when {

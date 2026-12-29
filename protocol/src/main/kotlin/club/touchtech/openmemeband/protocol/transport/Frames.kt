@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.transport
 
+import club.touchtech.openmemeband.protocol.activity.Bytes
 import java.io.ByteArrayOutputStream
 
 /**
@@ -31,12 +32,9 @@ public object SppV1 {
      * Throws [FrameException] if the start of the buffer is not a v1 frame.
      */
     public fun read(buffer: ByteArray): Read? {
-        if (buffer.size < HEADER + 1) {
-            if (!buffer.startsWithPartial(PREAMBLE)) throw FrameException("Not a v1 frame")
-            return null
-        }
         if (!buffer.startsWithPartial(PREAMBLE)) throw FrameException("Not a v1 frame")
-        val length = (buffer[5].toInt() and 0xFF) or ((buffer[6].toInt() and 0xFF) shl 8)
+        if (buffer.size < HEADER + 1) return null
+        val length = Bytes.u16(buffer, 5)
         if (length < 3) throw FrameException("v1 length too short: $length")
         val total = 7 + length + 1
         if (buffer.size < total) return null
@@ -152,7 +150,7 @@ public class SppV2Reader {
             while (pos < buf.size && !(buf[pos] == SppV2Frame.MAGIC && (pos + 1 >= buf.size || buf[pos + 1] == SppV2Frame.MAGIC))) pos++
             if (buf.size - pos < SppV2Frame.HEADER) break
             val type = FrameType.of(buf[pos + 2].toInt() and 0x0F)
-            val length = buf.u16(pos + 4)
+            val length = Bytes.u16(buf, pos + 4)
             // Reject a false start before waiting for its body, or a stray A5 A5 could stall the stream.
             if (type == null || length > MAX_PAYLOAD) {
                 dropped++
@@ -162,7 +160,7 @@ public class SppV2Reader {
             val end = pos + SppV2Frame.HEADER + length
             if (end > buf.size) break
             val payload = buf.copyOfRange(pos + SppV2Frame.HEADER, end)
-            if (Crc16.arc(payload) != buf.u16(pos + 6)) {
+            if (Crc16.arc(payload) != Bytes.u16(buf, pos + 6)) {
                 dropped++
                 pos += 1 // skip this magic and look for the next one
                 continue
@@ -197,8 +195,6 @@ private fun ByteArray.putU16(offset: Int, value: Int) {
     this[offset] = value.toByte()
     this[offset + 1] = (value ushr 8).toByte()
 }
-
-private fun ByteArray.u16(offset: Int): Int = (this[offset].toInt() and 0xFF) or ((this[offset + 1].toInt() and 0xFF) shl 8)
 
 private fun ByteArray.startsWithPartial(prefix: ByteArray): Boolean {
     val n = minOf(size, prefix.size)

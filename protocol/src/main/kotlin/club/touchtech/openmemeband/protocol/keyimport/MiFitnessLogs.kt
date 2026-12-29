@@ -66,7 +66,7 @@ public class MiFitnessLogs {
     private fun read(line: String, nesting: Nesting, at: Int, json: Boolean, key: AuthKey): FoundKey? {
         val own = nesting.innermost(at)?.takeIf { it.isObject } ?: return null
         // In the JSON form the key sits in the device's `detail`, and the device's name and model next to it.
-        val device = if (json && DETAIL.containsMatchIn(line.substring(0, own.open))) nesting.parent(own) else own
+        val device = if (json && DETAIL.containsMatchIn(line.substring(0, own.open))) own.parent else own
         if (device == null || !device.isObject) return null
         val texts = listOf(device, own).distinct().map { nesting.ownText(line, it) }
         var certain = true
@@ -113,8 +113,6 @@ public class MiFitnessLogs {
         }
 
         fun innermost(at: Int): Span? = spans.filter { at > it.open && at < it.close }.maxByOrNull { it.open }
-
-        fun parent(span: Span): Span? = span.parent
 
         /** [span]'s own text: what it holds, with the objects and lists inside it blanked out. */
         fun ownText(line: String, span: Span): String {

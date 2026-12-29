@@ -13,7 +13,6 @@ import com.google.zxing.DecodeHintType
 import com.google.zxing.EncodeHintType
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.MultiFormatWriter
-import com.google.zxing.NotFoundException
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.common.GlobalHistogramBinarizer
@@ -111,7 +110,6 @@ object CodeImages {
             try {
                 val r = reader.decode(t(), hints)
                 return FoundCode(r.text, r.barcodeFormat.name)
-            } catch (_: NotFoundException) {
             } catch (_: Exception) {
             } finally {
                 reader.reset()

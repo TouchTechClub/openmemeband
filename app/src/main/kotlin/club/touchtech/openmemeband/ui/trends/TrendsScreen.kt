@@ -7,13 +7,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -245,7 +242,7 @@ private fun EmptyCard() {
 
 @DrawableRes
 internal fun GoalKind.icon(): Int = when (this) {
-    GoalKind.CALORIES -> R.drawable.ic_local_fire_department
+    GoalKind.CALORIES -> R.drawable.ic_local_fire
     GoalKind.SLEEP -> R.drawable.ic_bedtime
     GoalKind.WORKOUT -> R.drawable.ic_directions_run
     GoalKind.STEPS -> R.drawable.ic_directions_walk
@@ -332,11 +329,7 @@ private fun GoalRow(row: GoalDays, range: TrendRange) {
     val hit = if (c.isDark) c.onPrimary else c.sunContainer
     val name = stringResource(row.goal.kind.label())
     val days = row.hasData.size
-    val description = if (row.met == null) {
-        stringResource(R.string.trends_goal_row_unknown_desc, name)
-    } else {
-        stringResource(R.string.trends_goal_row_desc, name, row.count, days)
-    }
+    val description = stringResource(R.string.trends_goal_row_desc, name, row.count, days)
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
@@ -346,18 +339,17 @@ private fun GoalRow(row: GoalDays, range: TrendRange) {
             Icon(painterResource(row.goal.kind.icon()), null, Modifier.size(18.dp), tint = c.onPrimary)
         }
         Text(name, style = Omb.text.chip, color = c.onPrimary, maxLines = 1, modifier = Modifier.width(72.dp))
-        val met = row.met ?: List(days) { false }
         if (range == TrendRange.WEEK) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) {
-                met.forEach { Box(Modifier.size(22.dp).clip(RoundedCornerShape(8.dp)).background(if (it) hit else faint)) }
+                row.met.forEach { Box(Modifier.size(22.dp).clip(RoundedCornerShape(8.dp)).background(if (it) hit else faint)) }
             }
         } else {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                met.forEach { Box(Modifier.weight(1f).height(22.dp).clip(RoundedCornerShape(3.dp)).background(if (it) hit else faint)) }
+                row.met.forEach { Box(Modifier.weight(1f).height(22.dp).clip(RoundedCornerShape(3.dp)).background(if (it) hit else faint)) }
             }
         }
         Text(
-            if (row.met == null) stringResource(R.string.trends_goal_unknown) else stringResource(R.string.trends_goal_count, row.count, days),
+            stringResource(R.string.trends_goal_count, row.count, days),
             style = Omb.text.figureS.copy(fontSize = 18.sp),
             color = c.onPrimary,
             textAlign = TextAlign.End,
@@ -407,12 +399,7 @@ private fun SleepTrendCard(t: Trends, scores: List<NightScore?>, goalHours: Int,
 @Composable
 private fun SmallChip(text: String) {
     val c = Omb.colors
-    Box(
-        Modifier.height(28.dp).clip(CircleShape).background(if (c.isDark) c.surface.copy(alpha = 0.4f) else c.surface).padding(horizontal = 10.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, style = Omb.text.meta.copy(fontWeight = FontWeight.ExtraBold), color = c.onPrimaryContainer, maxLines = 1)
-    }
+    LevelChip(text, if (c.isDark) c.surface.copy(alpha = 0.4f) else c.surface, c.onPrimaryContainer)
 }
 
 /** Bars per night against a dashed goal line; nights that met the goal are in primary. */
@@ -486,21 +473,6 @@ private fun AxisLabels(t: Trends, week: Boolean, locale: Locale, style: androidx
 
 // ------------------------------------------------------------------ Tiles
 
-@Composable
-private fun Tile(shape: Shape, container: Color, end: Boolean, modifier: Modifier, onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.fillMaxHeight().chartCard(shape).clip(shape).background(container).clickable(onClick = onClick).padding(16.dp),
-        horizontalAlignment = if (end) Alignment.End else Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        content = content,
-    )
-}
-
-@Composable
-private fun TileMeta(text: String, color: Color, end: Boolean = false) {
-    Text(text, style = Omb.text.meta, color = color, textAlign = if (end) TextAlign.End else TextAlign.Start)
-}
-
 private fun dayName(d: TrendDay, range: TrendRange, locale: Locale): String =
     if (range == TrendRange.WEEK) d.date.dayOfWeek.getDisplayName(TextStyle.FULL, locale) else DateTimeFormatter.ofPattern("d MMM", locale).format(d.date)
 
@@ -512,7 +484,7 @@ private fun StepsTile(t: Trends, goal: Int, modifier: Modifier, onClick: () -> U
     val numbers = NumberFormat.getIntegerInstance(locale)
     val week = t.range == TrendRange.WEEK
     val max = maxOf(goal, t.days.mapNotNull { it.steps }.maxOrNull() ?: 0).toFloat()
-    Tile(corners(32.dp, 32.dp, 64.dp, 32.dp), c.mintContainer, end = false, modifier, onClick) {
+    Tile(c.mintContainer, corners(32.dp, 32.dp, 64.dp, 32.dp), modifier, chart = true, onClick = onClick) {
         TileTitle(R.drawable.ic_directions_walk, stringResource(R.string.trends_steps), on)
         Text(t.average { it.steps }?.let { numbers.format(it) } ?: stringResource(R.string.trends_none), style = tileFigure, color = on)
         DayBars(
@@ -532,13 +504,13 @@ private fun StepsTile(t: Trends, goal: Int, modifier: Modifier, onClick: () -> U
                 val formatted = Units.formatDistance(it, units.system, decimals = 1, locale = locale)
                 stringResource(if (units.imperial) R.string.trends_mi else R.string.trends_km, formatted)
             }
-            TileMeta(
+            Meta(
                 if (distance != null) stringResource(R.string.trends_steps_meta, numbers.format(total), distance) else stringResource(R.string.trends_steps_total, numbers.format(total)),
                 on,
             )
-            TileMeta(stringResource(R.string.trends_goal_met_days, t.days.count { (it.steps ?: 0) >= goal }, t.days.size), on)
+            Meta(stringResource(R.string.trends_goal_met_days, t.days.count { (it.steps ?: 0) >= goal }, t.days.size), on)
         } else {
-            TileMeta(stringResource(R.string.trends_no_data), on)
+            Meta(stringResource(R.string.trends_no_data), on)
         }
     }
 }
@@ -549,7 +521,7 @@ private fun RestingTile(t: Trends, previous: Int?, modifier: Modifier, onClick: 
     val on = c.onRoseContainer
     val locale = uiLocale()
     val avg = t.average { it.restingHr }
-    Tile(corners(32.dp, 32.dp, 32.dp, 64.dp), c.roseContainer, end = true, modifier, onClick) {
+    Tile(c.roseContainer, corners(32.dp, 32.dp, 32.dp, 64.dp), modifier, end = true, chart = true, onClick = onClick) {
         TileTitle(R.drawable.ic_favorite, stringResource(R.string.trends_resting_hr), on)
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(avg?.toString() ?: stringResource(R.string.trends_none), style = tileFigure, color = on, modifier = Modifier.alignByBaseline())
@@ -566,13 +538,13 @@ private fun RestingTile(t: Trends, previous: Int?, modifier: Modifier, onClick: 
         ) { Sparkline(resting, on, Modifier.fillMaxWidth().height(56.dp)) }
         val lowest = t.days.filter { it.restingHr != null }.minByOrNull { it.restingHr!! }
         if (lowest == null || avg == null) {
-            TileMeta(stringResource(R.string.trends_no_data), on, end = true)
+            Meta(stringResource(R.string.trends_no_data), on, end = true)
         } else {
-            TileMeta(stringResource(R.string.trends_lowest_on, lowest.restingHr!!, dayName(lowest, t.range, locale)), on, end = true)
+            Meta(stringResource(R.string.trends_lowest_on, lowest.restingHr!!, dayName(lowest, t.range, locale)), on, end = true)
             if (previous != null) {
                 val diff = avg - previous
                 val week = t.range == TrendRange.WEEK
-                TileMeta(
+                Meta(
                     when {
                         diff < 0 -> stringResource(if (week) R.string.trends_below_last_week else R.string.trends_below_last_month, -diff)
                         diff > 0 -> stringResource(if (week) R.string.trends_above_last_week else R.string.trends_above_last_month, diff)
@@ -614,7 +586,7 @@ private fun StressTile(t: Trends, modifier: Modifier, onClick: () -> Unit) {
     val locale = uiLocale()
     val week = t.range == TrendRange.WEEK
     val max = maxOf(1, t.days.mapNotNull { it.avgStress }.maxOrNull() ?: 0).toFloat()
-    Tile(corners(32.dp, 64.dp, 32.dp, 32.dp), c.sunContainer, end = false, modifier, onClick) {
+    Tile(c.sunContainer, corners(32.dp, 64.dp, 32.dp, 32.dp), modifier, chart = true, onClick = onClick) {
         TileTitle(R.drawable.ic_bolt, stringResource(R.string.trends_stress), on)
         Text(t.average { it.avgStress }?.toString() ?: stringResource(R.string.trends_none), style = tileFigure, color = on)
         DayBars(
@@ -629,7 +601,7 @@ private fun StressTile(t: Trends, modifier: Modifier, onClick: () -> Unit) {
         ) { i -> dayTip(t, i, t.days.getOrNull(i)?.avgStress?.toString()) }
         Spacer(Modifier.weight(1f))
         val highest = t.days.filter { it.avgStress != null }.maxByOrNull { it.avgStress!! }
-        TileMeta(highest?.let { stringResource(R.string.trends_highest_on, dayName(it, t.range, locale)) } ?: stringResource(R.string.trends_no_data), on)
+        Meta(highest?.let { stringResource(R.string.trends_highest_on, dayName(it, t.range, locale)) } ?: stringResource(R.string.trends_no_data), on)
     }
 }
 
@@ -640,7 +612,7 @@ private fun Spo2Tile(t: Trends, modifier: Modifier, onClick: () -> Unit) {
     val values = t.days.map { it.avgSpo2 }
     val present = values.filterNotNull()
     val lo = minOf(90, present.minOrNull() ?: 90)
-    Tile(corners(64.dp, 32.dp, 32.dp, 32.dp), c.surfaceContainer, end = true, modifier, onClick) {
+    Tile(c.surfaceContainer, corners(64.dp, 32.dp, 32.dp, 32.dp), modifier, end = true, chart = true, onClick = onClick) {
         TileTitle(R.drawable.ic_water_drop, stringResource(R.string.trends_spo2), iconTint = c.primary, labelColor = c.text)
         Text(t.average { it.avgSpo2 }?.let { stringResource(R.string.trends_percent, it) } ?: stringResource(R.string.trends_none), style = tileFigure, color = c.text)
         DayBars(
@@ -660,6 +632,6 @@ private fun Spo2Tile(t: Trends, modifier: Modifier, onClick: () -> Unit) {
             present.max() - present.min() <= 2 -> stringResource(if (week) R.string.trends_steady_week else R.string.trends_steady_month)
             else -> stringResource(R.string.trends_spo2_range, present.min(), present.max())
         }
-        TileMeta(text, c.textSecondary, end = true)
+        Meta(text, c.textSecondary, end = true)
     }
 }

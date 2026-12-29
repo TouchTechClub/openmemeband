@@ -1,5 +1,6 @@
 // Writes Band 10 face files. Layout: docs/protocol/spec-face-rpk-formats.md §1 (single style) and §1.6 (multi-style).
-import { FACE_HEADER_SIZE, MAIN_HEADER_SIZE, inspectFace } from './binary.ts'
+import { createHash } from 'node:crypto'
+import { DEFINITION_SIZE, FACE_HEADER_SIZE, MAIN_HEADER_SIZE, NAMED_FACE_BLOCK_SIZE, inspectFace } from './binary.ts'
 import { writeFixedString, writeI32LE, writeU16LE, writeU24LE, writeU32LE } from './bytes.ts'
 import {
   cropTransparentBorder,
@@ -27,7 +28,7 @@ export interface PreviewOptions {
 }
 
 export interface PackOptions {
-  /** Per-image encoding options (optimal RLE, transparent normalisation, palette ordering, auto format). */
+  /** Per-image encoding options. */
   image?: EncodeImageOptions
   /** Deduplicate byte-identical single images and image lists within each face record (default: true). */
   dedupeWithinFace?: boolean
@@ -60,7 +61,7 @@ export interface PackedFile {
 }
 
 export interface FaceElement {
-  type: 'image' | 'animation' | 'number' | 'list' | 'progress' | 'pointer' | 'arc' | 'bar' | 'group' | 'slot' | 'lua'
+  type: 'image' | 'animation' | 'number' | 'list' | 'pointer' | 'arc' | 'bar' | 'group' | 'slot' | 'lua'
   x: number
   y: number
   image?: string
@@ -71,7 +72,6 @@ export interface FaceElement {
   align?: number
   spacing?: number
   showZero?: boolean
-  maximum?: number
   animInterval?: number
   animRepeat?: number
   /** Pointer (analog hand): rotation centre inside `image`, in pixels. */
@@ -129,7 +129,6 @@ export const APP_IDS: Record<string, number> = {
 }
 
 interface BinaryResource {
-  key: string
   index: number
   block: Uint8Array
 }
@@ -164,7 +163,7 @@ interface PreparedAnimation {
 
 interface PreparedWidget {
   source: FaceElement
-  type: 'number' | 'image-list' | 'progress' | 'pointer' | 'arc' | 'bar'
+  type: 'number' | 'image-list' | 'pointer' | 'arc' | 'bar'
   listIndex?: number
   singleIndex?: number
   /** Arc/bar: the background image. */
@@ -187,7 +186,6 @@ interface PreparedFace {
   propertySize: number
 }
 
-const DEFINITION_SIZE = 16
 /** Number and pointer widgets carry a refresh period; the band redraws them every 1000 ms. */
 const NUMBER_REFRESH_MS = 1000
 /** Image-list thresholds are signed 32-bit values. */
@@ -200,7 +198,6 @@ function imageListKey(names: string[]): string {
 
 function widgetPropertySize(widget: PreparedWidget): number {
   if (widget.type === 'image-list') return 16 + (widget.source.imageIndexList?.length ?? 0) * 4
-  if (widget.type === 'progress') return 40
   if (widget.type === 'pointer') return 32
   if (widget.type === 'arc' || widget.type === 'bar') return 40
   return 20
@@ -234,57 +231,30 @@ function flexWord(flex: { justify: 'start' | 'center' | 'end'; gap: number }): n
   return a | (((Math.abs(gap) << 3) | 1) << 8) | ((gap < 0 ? 0x10 : 0) << 16)
 }
 
-function bytesEqual(left: Uint8Array, right: Uint8Array): boolean {
-  if (left.length !== right.length) return false
-  for (let i = 0; i < left.length; i += 1) {
-    if (left[i] !== right[i]) return false
-  }
-  return true
-}
-
-function hashBytes(bytes: Uint8Array): string {
-  let h1 = 0x811c9dc5
-  let h2 = 0x01000193
-  for (let i = 0; i < bytes.length; i += 1) {
-    const value = bytes[i]!
-    h1 = Math.imul(h1 ^ value, 0x01000193) >>> 0
-    h2 = Math.imul(h2 ^ (value + (i & 0xff)), 0x85ebca6b) >>> 0
-  }
-  return `${bytes.length}:${h1}:${h2}`
-}
-
-interface ByteBucketEntry<T> {
-  bytes: Uint8Array
-  value: T
-}
-
+/** A map keyed by the content of byte arrays. */
 function createByteMap<T>() {
-  const buckets = new Map<string, ByteBucketEntry<T>[]>()
+  const values = new Map<string, T>()
+  const keyOf = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
   return {
-    get(bytes: Uint8Array): T | undefined {
-      const bucket = buckets.get(hashBytes(bytes))
-      if (!bucket) return undefined
-      for (const entry of bucket) {
-        if (bytesEqual(entry.bytes, bytes)) return entry.value
-      }
-      return undefined
-    },
-    set(bytes: Uint8Array, value: T): void {
-      const key = hashBytes(bytes)
-      const bucket = buckets.get(key)
-      if (bucket) {
-        for (const entry of bucket) {
-          if (bytesEqual(entry.bytes, bytes)) {
-            entry.value = value
-            return
-          }
-        }
-        bucket.push({ bytes, value })
-      } else {
-        buckets.set(key, [{ bytes, value }])
-      }
-    },
+    get: (bytes: Uint8Array): T | undefined => values.get(keyOf(bytes)),
+    set: (bytes: Uint8Array, value: T): void => { values.set(keyOf(bytes), value) },
   }
+}
+
+/** Keeps one of each set of identical resources; `remap` gives an old index its new one. */
+function dedupe(resources: BinaryResource[]): { unique: BinaryResource[]; remap: number[] } {
+  const indexes = createByteMap<number>()
+  const unique: BinaryResource[] = []
+  const remap = resources.map(({ block }) => {
+    let index = indexes.get(block)
+    if (index === undefined) {
+      index = unique.length
+      indexes.set(block, index)
+      unique.push({ index, block })
+    }
+    return index
+  })
+  return { unique, remap }
 }
 
 async function preparePreviewBlock(
@@ -297,18 +267,10 @@ async function preparePreviewBlock(
   let img = await load(key || 'preview')
   const previewOpts = options.preview
   if (previewOpts) {
-    let targetW = img.width
-    let targetH = img.height
-    if (previewOpts.width !== undefined && previewOpts.height !== undefined) {
-      targetW = previewOpts.width
-      targetH = previewOpts.height
-    } else if (previewOpts.width !== undefined) {
-      targetW = previewOpts.width
-      targetH = Math.max(1, Math.round((img.height * targetW) / img.width))
-    } else if (previewOpts.height !== undefined) {
-      targetH = previewOpts.height
-      targetW = Math.max(1, Math.round((img.width * targetH) / img.height))
-    }
+    const { width, height } = previewOpts
+    // With only one side given, the other keeps the proportions.
+    const targetW = width ?? (height === undefined ? img.width : Math.max(1, Math.round((img.width * height) / img.height)))
+    const targetH = height ?? (width === undefined ? img.height : Math.max(1, Math.round((img.height * width) / img.width)))
     const resized = targetW !== img.width || targetH !== img.height
     if (resized) img = resizeRgba(img, targetW, targetH)
     if (previewOpts.colors !== undefined) {
@@ -325,7 +287,7 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
   const files: BinaryResource[] = packedFiles.map((file, index) => {
     if (fileIndex.has(file.name)) throw new Error(`Two packed files are named "${file.name}"`)
     fileIndex.set(file.name, index)
-    return { key: file.name, index, block: fileRecord(file) }
+    return { index, block: fileRecord(file) }
   })
   const useFile = (name: string | undefined): number => {
     const index = name === undefined ? undefined : fileIndex.get(name)
@@ -461,10 +423,7 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
       nonCroppableSingles.add(backgroundIdx)
       widgets.push({ source: element, type: element.type, singleIndex: singleIdx, backgroundIndex: backgroundIdx })
     } else {
-      if (!element.image) throw new Error('Progress widget is missing its foreground image')
-      const singleIdx = useSingle(element.image)
-      nonCroppableSingles.add(singleIdx)
-      widgets.push({ source: element, type: 'progress', singleIndex: singleIdx })
+      throw new Error(`Unknown element type "${element.type}"`)
     }
     return { referenceType: 7, referenceIndex: widgetIndex }
   }
@@ -488,7 +447,6 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
     }
     singleOffsets[index] = { x: offsetX, y: offsetY }
     return {
-      key: name,
       index,
       block: encodeRgbaBlock(img, compress, false, options.image).block,
     }
@@ -507,7 +465,6 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
     }
     listOffsets[index] = { x: offsetX, y: offsetY }
     return {
-      key: imageListKey(names),
       index,
       block: encodeRgbaList(frames, compress, options.image).block,
     }
@@ -532,36 +489,9 @@ async function prepareFace(elements: FaceElement[], load: ImageLoader, compress:
   }
 
   if (options.dedupeWithinFace ?? true) {
-    const singleMap = createByteMap<number>()
-    const singleRemap: number[] = []
-    const uniqueSingles: BinaryResource[] = []
-    for (const resource of singles) {
-      const existing = singleMap.get(resource.block)
-      if (existing !== undefined) {
-        singleRemap[resource.index] = existing
-      } else {
-        const nextIndex = uniqueSingles.length
-        singleMap.set(resource.block, nextIndex)
-        singleRemap[resource.index] = nextIndex
-        uniqueSingles.push({ key: resource.key, index: nextIndex, block: resource.block })
-      }
-    }
+    const { unique: uniqueSingles, remap: singleRemap } = dedupe(singles)
+    const { unique: uniqueLists, remap: listRemap } = dedupe(lists)
     singles = uniqueSingles
-
-    const listMap = createByteMap<number>()
-    const listRemap: number[] = []
-    const uniqueLists: BinaryResource[] = []
-    for (const resource of lists) {
-      const existing = listMap.get(resource.block)
-      if (existing !== undefined) {
-        listRemap[resource.index] = existing
-      } else {
-        const nextIndex = uniqueLists.length
-        listMap.set(resource.block, nextIndex)
-        listRemap[resource.index] = nextIndex
-        uniqueLists.push({ key: resource.key, index: nextIndex, block: resource.block })
-      }
-    }
     lists = uniqueLists
 
     for (const element of preparedElements) {
@@ -708,28 +638,21 @@ function makeWidgetProperty(widget: PreparedWidget): Uint8Array {
     return property
   }
 
-  if (widget.type === 'pointer') {
-    // 32 bytes: values in 24.8 fixed point, angles in tenths of a degree.
-    property[3] = 0x30
-    writeU16LE(property, 6, NUMBER_REFRESH_MS)
-    writeU24LE(property, 8, widget.singleIndex ?? 0)
-    property[11] = 2
-    const v0 = source.valueStart ?? 0
-    const v1 = source.valueEnd ?? 60
-    const a0 = source.angleStart ?? 0
-    const a1 = source.angleEnd ?? 360
-    writeU32LE(property, 12, Math.round(v0 * 256) >>> 0)
-    writeU32LE(property, 16, Math.round((v1 - v0) * 256) >>> 0)
-    writeU16LE(property, 20, source.pivotX ?? 0)
-    writeU16LE(property, 22, source.pivotY ?? 0)
-    writeU16LE(property, 24, Math.round(a0 * 10) & 0xffff)
-    writeU16LE(property, 26, Math.round((a1 - a0) * 10) & 0xffff)
-    return property
-  }
-
-  property[3] = 0x40
+  // 32 bytes: values in 24.8 fixed point, angles in tenths of a degree.
+  property[3] = 0x30
+  writeU16LE(property, 6, NUMBER_REFRESH_MS)
   writeU24LE(property, 8, widget.singleIndex ?? 0)
   property[11] = 2
+  const v0 = source.valueStart ?? 0
+  const v1 = source.valueEnd ?? 60
+  const a0 = source.angleStart ?? 0
+  const a1 = source.angleEnd ?? 360
+  writeU32LE(property, 12, Math.round(v0 * 256) >>> 0)
+  writeU32LE(property, 16, Math.round((v1 - v0) * 256) >>> 0)
+  writeU16LE(property, 20, source.pivotX ?? 0)
+  writeU16LE(property, 22, source.pivotY ?? 0)
+  writeU16LE(property, 24, Math.round(a0 * 10) & 0xffff)
+  writeU16LE(property, 26, Math.round((a1 - a0) * 10) & 0xffff)
   return property
 }
 
@@ -742,51 +665,21 @@ interface AllocatedResources {
   nextOffset: number
 }
 
-function allocateFaceResources(
-  face: PreparedFace,
-  start: number,
-  pool: OffsetPool | undefined,
-  oneBasedSingles: boolean,
-): AllocatedResources {
-  const singles: number[] = oneBasedSingles ? [0] : []
-  const lists: number[] = []
+function allocateFaceResources(face: PreparedFace, start: number, pool: OffsetPool | undefined): AllocatedResources {
   const emitted: Uint8Array[] = []
-  let offset = start
-  for (const resource of face.singles) {
-    const existing = pool?.get(resource.block)
-    if (existing !== undefined) {
-      singles[resource.index] = existing
-    } else {
-      singles[resource.index] = offset
-      pool?.set(resource.block, offset)
-      emitted.push(resource.block)
-      offset += resource.block.length
+  let nextOffset = start
+  const place = (resources: BinaryResource[]): number[] => {
+    const offsets: number[] = []
+    for (const { index, block } of resources) {
+      const allocated = allocateBlock(block, nextOffset, pool)
+      offsets[index] = allocated.offset
+      if (allocated.emitted) emitted.push(allocated.emitted)
+      nextOffset = allocated.nextOffset
     }
+    return offsets
   }
-  for (const resource of face.lists) {
-    const existing = pool?.get(resource.block)
-    if (existing !== undefined) {
-      lists[resource.index] = existing
-    } else {
-      lists[resource.index] = offset
-      pool?.set(resource.block, offset)
-      emitted.push(resource.block)
-      offset += resource.block.length
-    }
-  }
-  const files: number[] = []
-  for (const resource of face.files) {
-    const existing = pool?.get(resource.block)
-    if (existing !== undefined) {
-      files[resource.index] = existing
-    } else {
-      files[resource.index] = offset
-      pool?.set(resource.block, offset)
-      emitted.push(resource.block)
-      offset += resource.block.length
-    }
-  }
-  return { offsets: { singles, lists, files }, emitted, nextOffset: offset }
+  const offsets = { singles: place(face.singles), lists: place(face.lists), files: place(face.files) }
+  return { offsets, emitted, nextOffset }
 }
 
 function allocateBlock(block: Uint8Array, start: number, pool: OffsetPool | undefined): { offset: number; emitted: Uint8Array | undefined; nextOffset: number } {
@@ -810,31 +703,21 @@ function faceSignature(face: PreparedFace, resolvedOffsets: ResourceOffsets): Ui
   return concatenate([header, canonicalData])
 }
 
-function findReusableFace(
-  face: PreparedFace,
-  blockPool: OffsetPool,
-  facePool: OffsetPool,
-  oneBasedSingles: boolean,
-): number | undefined {
-  const singles: number[] = oneBasedSingles ? [0] : []
-  const lists: number[] = []
-  for (const resource of face.singles) {
-    const existing = blockPool.get(resource.block)
-    if (existing === undefined) return undefined
-    singles[resource.index] = existing
+/** The offset of a record already written that is identical to `face`, resources included. */
+function findReusableFace(face: PreparedFace, blockPool: OffsetPool, facePool: OffsetPool): number | undefined {
+  const find = (resources: BinaryResource[]): number[] | undefined => {
+    const offsets: number[] = []
+    for (const { index, block } of resources) {
+      const offset = blockPool.get(block)
+      if (offset === undefined) return undefined
+      offsets[index] = offset
+    }
+    return offsets
   }
-  for (const resource of face.lists) {
-    const existing = blockPool.get(resource.block)
-    if (existing === undefined) return undefined
-    lists[resource.index] = existing
-  }
-  const files: number[] = []
-  for (const resource of face.files) {
-    const existing = blockPool.get(resource.block)
-    if (existing === undefined) return undefined
-    files[resource.index] = existing
-  }
-  return facePool.get(faceSignature(face, { singles, lists, files }))
+  const singles = find(face.singles)
+  const lists = find(face.lists)
+  const files = find(face.files)
+  return singles && lists && files ? facePool.get(faceSignature(face, { singles, lists, files })) : undefined
 }
 
 function makeFaceData(face: PreparedFace, propertyStart: number, resources: ResourceOffsets): Uint8Array {
@@ -994,21 +877,21 @@ export async function packFace(
   const preview = await preparePreviewBlock(images.normal, definition.previewImg || 'preview', compress, false, options)
   const previewAlloc = allocateBlock(preview, normalPropertyStart + normal.propertySize, blockPool)
   const previewOffset = previewAlloc.offset
-  const normalResources = allocateFaceResources(normal, previewAlloc.nextOffset, blockPool, false)
+  const normalResources = allocateFaceResources(normal, previewAlloc.nextOffset, blockPool)
   const normalData = makeFaceData(normal, normalPropertyStart, normalResources.offsets)
   facePool?.set(faceSignature(normal, normalResources.offsets), normalDefinitionStart)
 
   let aodDefinitionStart = 0
   const aodParts: Uint8Array[] = []
   if (aod) {
-    const reused = blockPool && facePool ? findReusableFace(aod, blockPool, facePool, false) : undefined
+    const reused = blockPool && facePool ? findReusableFace(aod, blockPool, facePool) : undefined
     if (reused !== undefined) {
       aodDefinitionStart = reused
     } else {
       aodDefinitionStart = normalResources.nextOffset
       const aodPropertyStart = aodDefinitionStart + aod.definitionSize
       const aodResourceStart = aodPropertyStart + aod.propertySize
-      const aodResources = allocateFaceResources(aod, aodResourceStart, blockPool, false)
+      const aodResources = allocateFaceResources(aod, aodResourceStart, blockPool)
       const aodData = makeFaceData(aod, aodPropertyStart, aodResources.offsets)
       facePool?.set(faceSignature(aod, aodResources.offsets), aodDefinitionStart)
       aodParts.push(aodData, ...aodResources.emitted)
@@ -1039,20 +922,15 @@ export interface StyleInput {
   images: FaceImages
 }
 
-const STYLE_NAME_SIZE = 0x48
-
 function styleNameBlock(name: string, kind: 0 | 1): Uint8Array {
-  const block = new Uint8Array(STYLE_NAME_SIZE)
+  const block = new Uint8Array(NAMED_FACE_BLOCK_SIZE)
   const bytes = new TextEncoder().encode(name)
-  block.set(bytes.slice(0, STYLE_NAME_SIZE - 5))
+  block.set(bytes.slice(0, NAMED_FACE_BLOCK_SIZE - 5))
   writeU32LE(block, 0x44, kind)
   return block
 }
 
 export interface MultiStyleOptions extends PackOptions {
-  /** 'interleaved': per style [defs][resources][properties][preview], AOD likewise. 'grouped': [defs][properties][preview][resources].
-   * Both install; Facekit uses 'interleaved', the order of the builds checked on a band. */
-  order?: 'grouped' | 'interleaved'
   /** Number single-image definitions from 1 instead of 0 (as in the builds checked on a band). */
   oneBasedSingles?: boolean
   /** Let previews use the indexed (256-colour) encoding when they fit it, instead of forcing true colour. */
@@ -1083,19 +961,18 @@ function shiftSingles(face: PreparedFace): void {
 export async function packMultiStyle(id: string, name: string, styles: StyleInput[], compress = true, options: MultiStyleOptions = {}): Promise<Uint8Array> {
   if (!/^\d{9}$/.test(id)) throw new Error('Face IDs must be exactly 9 digits')
   if (styles.length < 1) throw new Error('A face needs at least one style')
-  const oneBasedSingles = Boolean(options.oneBasedSingles)
   const prepared: { style: StyleInput; normal: PreparedFace; aod: PreparedFace; preview: Uint8Array }[] = []
   for (const style of styles) {
     const normal = await prepareFace(style.definition.elementsNormal, style.images.normal, compress, options, style.definition.files)
     const aod = await prepareFace(style.definition.elementsAod, style.images.aod, compress, options)
-    if (oneBasedSingles) { shiftSingles(normal); shiftSingles(aod) }
+    if (options.oneBasedSingles) { shiftSingles(normal); shiftSingles(aod) }
     const preview = await preparePreviewBlock(style.images.normal, style.definition.previewImg || 'preview', compress, !options.indexedPreviews, options)
     prepared.push({ style, normal, aod, preview })
   }
   const device = options.records === 'device'
   const withAod = (p: { style: StyleInput }) => !device || p.style.definition.elementsAod.length > 0
   const recordCount = prepared.reduce((n, p) => n + (withAod(p) ? 2 : 1), 0)
-  const recordSize = FACE_HEADER_SIZE + STYLE_NAME_SIZE
+  const recordSize = FACE_HEADER_SIZE + NAMED_FACE_BLOCK_SIZE
   let offset = MAIN_HEADER_SIZE + recordCount * recordSize
   const records: Uint8Array[] = []
   const body: Uint8Array[] = []
@@ -1103,84 +980,33 @@ export async function packMultiStyle(id: string, name: string, styles: StyleInpu
   const facePool = options.dedupeAcrossRecords ? createByteMap<number>() : undefined
   let firstPreview = 0
 
+  /** Writes a record's definitions, resources and properties, or finds an identical record; returns its offset. */
+  const place = (face: PreparedFace): number => {
+    const reused = blockPool && facePool ? findReusableFace(face, blockPool, facePool) : undefined
+    if (reused !== undefined) return reused
+    const start = offset
+    const resources = allocateFaceResources(face, start + face.definitionSize, blockPool)
+    const data = makeFaceData(face, resources.nextOffset, resources.offsets)
+    facePool?.set(faceSignature(face, resources.offsets), start)
+    body.push(data.slice(0, face.definitionSize), ...resources.emitted, data.slice(face.definitionSize))
+    offset = resources.nextOffset + face.propertySize
+    return start
+  }
+
+  // Per style: the normal record's [definitions][resources][properties], [preview], then the always-on record's three
+  // parts: the order of the builds checked on a band.
   for (const p of prepared) {
-    const { style, normal, aod, preview } = p
-    const hasAod = withAod(p)
-    let normalDefinitionStart: number
-    let previewOffset: number
-    let aodDefinitionStart: number
-    const reusedNormal = blockPool && facePool ? findReusableFace(normal, blockPool, facePool, oneBasedSingles) : undefined
-
-    if (options.order === 'interleaved') {
-      if (reusedNormal !== undefined) {
-        normalDefinitionStart = reusedNormal
-      } else {
-        normalDefinitionStart = offset
-        const normalRes = allocateFaceResources(normal, normalDefinitionStart + normal.definitionSize, blockPool, oneBasedSingles)
-        const normalPropertyStart = normalRes.nextOffset
-        const nd = makeFaceData(normal, normalPropertyStart, normalRes.offsets)
-        facePool?.set(faceSignature(normal, normalRes.offsets), normalDefinitionStart)
-        body.push(nd.slice(0, normal.definitionSize), ...normalRes.emitted, nd.slice(normal.definitionSize))
-        offset = normalPropertyStart + normal.propertySize
-      }
-      const prevAlloc = allocateBlock(preview, offset, blockPool)
-      previewOffset = prevAlloc.offset
-      if (prevAlloc.emitted) body.push(prevAlloc.emitted)
-      offset = prevAlloc.nextOffset
-
-      const reusedAod = !hasAod ? -1 : blockPool && facePool ? findReusableFace(aod, blockPool, facePool, oneBasedSingles) : undefined
-      if (reusedAod !== undefined) {
-        aodDefinitionStart = reusedAod
-      } else {
-        aodDefinitionStart = offset
-        const aodRes = allocateFaceResources(aod, aodDefinitionStart + aod.definitionSize, blockPool, oneBasedSingles)
-        const aodPropertyStart = aodRes.nextOffset
-        const ad = makeFaceData(aod, aodPropertyStart, aodRes.offsets)
-        facePool?.set(faceSignature(aod, aodRes.offsets), aodDefinitionStart)
-        body.push(ad.slice(0, aod.definitionSize), ...aodRes.emitted, ad.slice(aod.definitionSize))
-        offset = aodPropertyStart + aod.propertySize
-      }
-    } else {
-      if (reusedNormal !== undefined) {
-        normalDefinitionStart = reusedNormal
-        const prevAlloc = allocateBlock(preview, offset, blockPool)
-        previewOffset = prevAlloc.offset
-        if (prevAlloc.emitted) body.push(prevAlloc.emitted)
-        offset = prevAlloc.nextOffset
-      } else {
-        normalDefinitionStart = offset
-        const normalPropertyStart = normalDefinitionStart + normal.definitionSize
-        const prevAlloc = allocateBlock(preview, normalPropertyStart + normal.propertySize, blockPool)
-        previewOffset = prevAlloc.offset
-        const normalRes = allocateFaceResources(normal, prevAlloc.nextOffset, blockPool, oneBasedSingles)
-        const normalData = makeFaceData(normal, normalPropertyStart, normalRes.offsets)
-        facePool?.set(faceSignature(normal, normalRes.offsets), normalDefinitionStart)
-        body.push(normalData)
-        if (prevAlloc.emitted) body.push(prevAlloc.emitted)
-        body.push(...normalRes.emitted)
-        offset = normalRes.nextOffset
-      }
-
-      const reusedAod = !hasAod ? -1 : blockPool && facePool ? findReusableFace(aod, blockPool, facePool, oneBasedSingles) : undefined
-      if (reusedAod !== undefined) {
-        aodDefinitionStart = reusedAod
-      } else {
-        aodDefinitionStart = offset
-        const aodPropertyStart = aodDefinitionStart + aod.definitionSize
-        const aodRes = allocateFaceResources(aod, aodPropertyStart + aod.propertySize, blockPool, oneBasedSingles)
-        const aodData = makeFaceData(aod, aodPropertyStart, aodRes.offsets)
-        facePool?.set(faceSignature(aod, aodRes.offsets), aodDefinitionStart)
-        body.push(aodData, ...aodRes.emitted)
-        offset = aodRes.nextOffset
-      }
-    }
-
-    if (!firstPreview) firstPreview = previewOffset
-    const normalHeader = makeFaceHeader(normal, normalDefinitionStart, previewOffset)
+    const { style, normal, aod } = p
+    const normalStart = place(normal)
+    const preview = allocateBlock(p.preview, offset, blockPool)
+    if (preview.emitted) body.push(preview.emitted)
+    offset = preview.nextOffset
+    if (!firstPreview) firstPreview = preview.offset
+    const normalHeader = makeFaceHeader(normal, normalStart, preview.offset)
     writeU32LE(normalHeader, 0, 0x80000000)
     records.push(normalHeader, styleNameBlock(style.name, 0))
-    if (hasAod) {
-      const aodHeader = makeFaceHeader(aod, aodDefinitionStart, 0)
+    if (withAod(p)) {
+      const aodHeader = makeFaceHeader(aod, place(aod), 0)
       writeU32LE(aodHeader, 0, 0x80000000)
       records.push(aodHeader, styleNameBlock(style.name, 1))
     }

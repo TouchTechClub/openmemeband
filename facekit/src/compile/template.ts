@@ -1,5 +1,6 @@
 // Text templates inside live elements: `{v}`, `{v:02}`, `{(v+59)%60:02}`, `{v|wkd}`, `{v%12|h12}`.
 // Expressions: v, whole numbers, + - * / % ( ). `/` rounds down; `%` is always 0 or positive.
+import { MAX_THRESHOLD, MIN_THRESHOLD } from '../format/pack.ts'
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -155,16 +156,13 @@ export function compileWhen(src: string): ((v: number) => boolean) | 'else' {
 
 /** The most values data-omb-values may list (the band's lists hold far fewer frames; this only stops runaway ranges). */
 export const MAX_VALUES = 10_000
-/** Frame values are stored as signed 32-bit numbers. */
-const MIN_VALUE = -0x8000_0000
-const MAX_VALUE = 0x7fff_ffff
 
 /** `data-omb-values`: "0..59", "0..100/10", "0,1,2,3". */
 export function parseValues(src: string): number[] {
   const out: number[] = []
   const number = (text: string) => {
     const n = Number(text)
-    if (n < MIN_VALUE || n > MAX_VALUE) throw new TemplateError(`${text} in data-omb-values="${src}" is out of range; values go from ${MIN_VALUE} to ${MAX_VALUE}`)
+    if (n < MIN_THRESHOLD || n > MAX_THRESHOLD) throw new TemplateError(`${text} in data-omb-values="${src}" is out of range; values go from ${MIN_THRESHOLD} to ${MAX_THRESHOLD}`)
     return n
   }
   for (const part of src.split(',').map((p) => p.trim()).filter(Boolean)) {

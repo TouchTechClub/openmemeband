@@ -36,7 +36,10 @@ data class SavedCode(val id: String, val name: String, val text: String, val for
  */
 class QrCodes(context: Context, private val link: BandAppLink, private val scope: CoroutineScope) : BandAppLink.Handler {
     private val file = AtomicFile(File(context.filesDir, "qr_codes.json"))
+
+    /** The file is read once and written one save at a time, under this. */
     private val lock = Mutex()
+    private var loaded = false
 
     private val _codes = MutableStateFlow<List<SavedCode>>(emptyList())
     val codes: StateFlow<List<SavedCode>> = _codes.asStateFlow()
@@ -55,7 +58,7 @@ class QrCodes(context: Context, private val link: BandAppLink, private val scope
 
     init {
         link.register(APP, this)
-        scope.launch(Dispatchers.IO) { _codes.value = load() }
+        scope.launch(Dispatchers.IO) { lock.withLock { loadOnce() } }
     }
 
     fun installed(): BandApp? = link.installed(APP)
@@ -157,10 +160,23 @@ class QrCodes(context: Context, private val link: BandAppLink, private val scope
 
     private fun change(edit: (List<SavedCode>) -> List<SavedCode>) {
         _codes.update(edit)
-        val snapshot = _codes.value
-        scope.launch(Dispatchers.IO) { lock.withLock { save(snapshot) } }
+        scope.launch(Dispatchers.IO) {
+            lock.withLock {
+                loadOnce()
+                // The list as it is by now: saves can get here in another order than their edits.
+                save(_codes.value)
+            }
+        }
         // The band app is probably still open: send it the change now rather than at its next start.
         if (System.currentTimeMillis() - lastHello < LIVE_MS) sendList()
+    }
+
+    /** Puts the saved codes before any added while they were still being read. Call holding [lock]. */
+    private fun loadOnce() {
+        if (loaded) return
+        val saved = load()
+        _codes.update { added -> saved + added }
+        loaded = true
     }
 
     private fun load(): List<SavedCode> = runCatching {

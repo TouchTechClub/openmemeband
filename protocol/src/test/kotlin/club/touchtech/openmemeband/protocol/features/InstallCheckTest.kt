@@ -3,6 +3,8 @@ package club.touchtech.openmemeband.protocol.features
 import club.touchtech.openmemeband.protocol.features.InstallCheck.Verdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class InstallCheckTest {
     private fun face(id: String) = WatchFace(id, "", false, true)
@@ -37,6 +39,16 @@ class InstallCheckTest {
         assertEquals(Verdict.UNCONFIRMED, InstallCheck.face("42", null, withNew, withNew), "it was there already")
         assertEquals(Verdict.UNCONFIRMED, InstallCheck.face("42", null, old, null))
         assertEquals(Verdict.NOT_KEPT, InstallCheck.face("42", null, old, old))
+    }
+
+    @Test
+    fun `a face is current when the list read after the switch says so, or without one when the band does`() {
+        val switched = listOf(face("1"), face("42").copy(current = true))
+        assertTrue(InstallCheck.isCurrent("42", confirmed = false, after = switched), "the list decides over a lost answer")
+        assertFalse(InstallCheck.isCurrent("42", confirmed = true, after = withNew), "and over the band's yes")
+        assertFalse(InstallCheck.isCurrent("1", confirmed = true, after = switched))
+        assertTrue(InstallCheck.isCurrent("42", confirmed = true, after = null))
+        assertFalse(InstallCheck.isCurrent("42", confirmed = false, after = null))
     }
 
     private fun app(version: Int?) = BandApp("com.example.timer", "Timer", version, true, null)
