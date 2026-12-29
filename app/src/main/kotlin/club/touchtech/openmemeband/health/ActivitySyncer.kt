@@ -238,7 +238,7 @@ class ActivitySyncer(
     }
 
     /**
-     * Once after the schema-6 upgrade: fills the new sleep timing/efficiency details and v6 band
+     * Once per [SLEEP_DETAILS_BACKFILL] revision: fills the new sleep timing/efficiency details and v6 band
      * HRV columns from stored all-day sleep raw files without needing a sync.
      */
     private fun sleepDetailsBackfill() {
@@ -411,7 +411,9 @@ class ActivitySyncer(
 
         /** Raise when a parser fix makes more stored sleep files readable. */
         const val SLEEP_REPLAY = 1
-        const val SLEEP_DETAILS_BACKFILL = 1
+
+        /** 2: also fills nights that a build without the detail columns stored after an earlier backfill. */
+        const val SLEEP_DETAILS_BACKFILL = 2
         const val LIST_TIMEOUT_MS = 20_000L
         const val FILE_TIMEOUT_MS = 10_000L
         const val SUBTYPE_PROFILE = 5
