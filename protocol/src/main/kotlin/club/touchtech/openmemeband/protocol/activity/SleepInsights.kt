@@ -102,6 +102,8 @@ public object SleepInsights {
         val latestMin: Int,
         /** Population standard deviation (minutes), when there are >= [MIN_REGULARITY_NIGHTS] times. */
         val spreadMin: Int?,
+        /** Every time, in the order it was given. */
+        val timesMin: List<Int>,
     ) {
         /** True when there is more than one distinct time, so a scale has two ends. */
         public val hasRange: Boolean get() = earliestMin != latestMin
@@ -180,6 +182,7 @@ public object SleepInsights {
             earliestMin = minutesOfDay.minBy { signedMinuteDiff(it, avg) },
             latestMin = minutesOfDay.maxBy { signedMinuteDiff(it, avg) },
             spreadMin = if (minutesOfDay.size >= MIN_REGULARITY_NIGHTS) circularSpreadMin(minutesOfDay, avg) else null,
+            timesMin = minutesOfDay,
         )
     }
 
