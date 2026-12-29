@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -181,21 +182,24 @@ fun QrCodesScreen(vm: QrCodesViewModel = viewModel(), files: FacesAppsViewModel 
     }
 
     if (adding) {
-        AddCodeSheet(
-            initial = sharedText,
-            vm = vm,
-            onPicture = {
-                adding = false
-                sharedText = null
-                pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            },
-            onDone = {
-                adding = false
-                sharedText = null
-            },
-        )
+        // Another share starts the sheet over instead of leaving the old fields in it.
+        key(sharedText) {
+            AddCodeSheet(
+                initial = sharedText,
+                vm = vm,
+                onPicture = {
+                    adding = false
+                    sharedText = null
+                    pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                },
+                onDone = {
+                    adding = false
+                    sharedText = null
+                },
+            )
+        }
     }
-    found?.let { draft -> FoundSheet(draft, vm, onDone = { vm.dismissFound() }) }
+    found?.let { draft -> key(draft) { FoundSheet(draft, vm, onDone = { vm.dismissFound() }) } }
     editing?.let { code ->
         EditSheet(
             code = code,
@@ -393,20 +397,16 @@ private fun EditSheet(code: SavedCode, canShow: Boolean, onShow: () -> Unit, onS
             icon = R.drawable.ic_watch,
             content = c.primary,
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PillButton(stringResource(R.string.alarms_delete), { confirmDelete = true }, large = true, style = PillStyle.TEXT, content = c.onRoseContainer)
-            Spacer(Modifier.weight(1f))
-            PillButton(stringResource(R.string.cancel), onDismiss, large = true, style = PillStyle.TEXT)
-            PillButton(
-                stringResource(R.string.qrc_save),
-                {
-                    onSave(name)
-                    onDismiss()
-                },
-                large = true,
-                enabled = name.isNotBlank(),
-            )
-        }
+        SheetActions(
+            onDelete = { confirmDelete = true },
+            onCancel = onDismiss,
+            onSave = {
+                onSave(name)
+                onDismiss()
+            },
+            saveEnabled = name.isNotBlank(),
+            saveLabel = stringResource(R.string.qrc_save),
+        )
     }
     if (confirmDelete) {
         ConfirmDialog(
@@ -459,10 +459,12 @@ private fun FoundSheet(draft: CodeDraft, vm: QrCodesViewModel, onDone: () -> Uni
         PreviewToggle(showPreview) { showPreview = it }
         preview?.let { PreviewPanel(it) }
         CodeField(stringResource(R.string.qrc_field_name), name, { name = it.take(BandCodes.NAME_MAX) }, capitalization = KeyboardCapitalization.Sentences)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Spacer(Modifier.weight(1f))
-            PillButton(stringResource(R.string.cancel), onDone, large = true, style = PillStyle.TEXT)
-            PillButton(stringResource(R.string.qrc_save), { if (vm.save(draft.copy(name = name))) onDone() }, large = true)
-        }
+        SheetActions(
+            onDelete = null,
+            onCancel = onDone,
+            onSave = { if (vm.save(draft.copy(name = name))) onDone() },
+            saveEnabled = true,
+            saveLabel = stringResource(R.string.qrc_save),
+        )
     }
 }

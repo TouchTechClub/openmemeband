@@ -184,25 +184,25 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
         val nightByDay = days.associateWith { date ->
             grouped[date]?.main?.takeIf { !SleepScores.isNap(it) }
         }
-        val stagesByDay = nightByDay.mapValues { (_, n) -> n?.let { store.stages(it.start) }.orEmpty() }
+        val stagesByStart = HashMap<Long, List<HealthStore.Stage>>()
+        fun stagesOf(s: HealthStore.Sleep) = stagesByStart.getOrPut(s.start) { store.stages(s.start) }
         val scoresByDay = days.associateWith { date ->
-            nightByDay[date]?.let { SleepScores.of(it, stagesByDay[date].orEmpty(), sleeps) }
+            nightByDay[date]?.let { SleepScores.of(it, stagesOf(it), sleeps) }
         }
-        val perDayWorkouts = store.workouts(limit = 5_000)
-            .filter { it.start in from until to }
-            .groupingBy { Instant.ofEpochSecond(it.start).atZone(zone).toLocalDate() }
+        val perDayWorkouts = store.workoutStarts(from, to, limit = 5_000)
+            .groupingBy { Instant.ofEpochSecond(it).atZone(zone).toLocalDate() }
             .eachCount()
         val summaries = days.associateWith(::summary)
         val insightNights = ArrayList<SleepInsights.Night>()
         val trendDays = days.map { date ->
-            val start = startOf(date)
-            val a = store.aggregate(start, start + 86_400)
+            // Up to the next midnight: a day the clocks change isn't 24 hours long.
+            val a = store.aggregate(startOf(date), startOf(date.plusDays(1)))
             val sm = summaries[date]
             val night = nightByDay[date]
-            val stages = stagesByDay[date].orEmpty()
-            val sleepMin = night?.let(SleepScores::asleepMin)
-            val deepMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.DEEP) }
-            val remMin = night?.let { SleepViewModel.stageMin(it, stages, SleepStage.REM) }
+            val stretches = SleepViewModel.nightStretches(grouped[date])
+            val sleepMin = SleepViewModel.nightMin(stretches)
+            val deepMin = SleepViewModel.nightStageMin(stretches, ::stagesOf, SleepStage.DEEP)
+            val remMin = SleepViewModel.nightStageMin(stretches, ::stagesOf, SleepStage.REM)
             if (night != null && sleepMin != null) {
                 insightNights += SleepInsights.Night(
                     wakeDate = date,
@@ -324,9 +324,9 @@ class TrendsViewModel(application: Application) : AndroidViewModel(application) 
     }
 }
 
-/** One goal across the period: [met] per day, or null when the app can't measure that kind. */
-data class GoalDays(val goal: DailyGoal, val met: List<Boolean>?, val hasData: List<Boolean>) {
-    val count: Int get() = met?.count { it } ?: 0
+/** One goal across the period: [met] per day. */
+data class GoalDays(val goal: DailyGoal, val met: List<Boolean>, val hasData: List<Boolean>) {
+    val count: Int get() = met.count { it }
 }
 
 /** Met / not met per day for each goal, from what the store has. */
@@ -362,8 +362,7 @@ enum class GoalVerdict { ON_TRACK, SHORT, MIXED, UNKNOWN }
  * fewer. Workouts count every day of the period (no workout is a real "no").
  */
 fun GoalDays.verdict(): GoalVerdict {
-    val m = met ?: return GoalVerdict.UNKNOWN
-    val counted = if (goal.kind == GoalKind.WORKOUT) m.size else hasData.count { it }
+    val counted = if (goal.kind == GoalKind.WORKOUT) met.size else hasData.count { it }
     if (counted == 0) return GoalVerdict.UNKNOWN
     val ratio = count / counted.toFloat()
     return when {

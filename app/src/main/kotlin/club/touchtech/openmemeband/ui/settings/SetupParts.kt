@@ -160,16 +160,22 @@ internal fun htmlString(@StringRes id: Int, vararg args: Any): AnnotatedString {
 /** The colour family of a status pill. */
 internal enum class PillTone { NEUTRAL, MINT, SUN, ROSE }
 
-/** The small rounded status above a result's title: a dot (a spinner, a diamond) and a word or two. */
+/** The tone's container and content colours. */
 @Composable
-internal fun StatusPill(tone: PillTone, label: String, mark: PillMark = PillMark.DOT) {
+private fun PillTone.colors(): Pair<Color, Color> {
     val c = Omb.colors
-    val (container, content) = when (tone) {
+    return when (this) {
         PillTone.NEUTRAL -> c.primaryContainer to c.onPrimaryContainer
         PillTone.MINT -> c.mintContainer to c.onMintContainer
         PillTone.SUN -> c.sunContainer to c.onSunContainer
         PillTone.ROSE -> c.roseContainer to c.onRoseContainer
     }
+}
+
+/** The small rounded status above a result's title: a dot (a spinner, a diamond) and a word or two. */
+@Composable
+internal fun StatusPill(tone: PillTone, label: String, mark: PillMark = PillMark.DOT) {
+    val (container, content) = tone.colors()
     Row(
         Modifier.clip(CircleShape).background(container).padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -300,12 +306,7 @@ internal fun SetupNotice(
     tone: PillTone = PillTone.SUN,
 ) {
     val c = Omb.colors
-    val (container, content) = when (tone) {
-        PillTone.SUN -> c.sunContainer to c.onSunContainer
-        PillTone.ROSE -> c.roseContainer to c.onRoseContainer
-        PillTone.MINT -> c.mintContainer to c.onMintContainer
-        PillTone.NEUTRAL -> c.primaryContainer to c.onPrimaryContainer
-    }
+    val (container, content) = tone.colors()
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainer).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),

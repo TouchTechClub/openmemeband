@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** A code about to be saved: read from a picture, typed, or a Wi-Fi network. */
-data class CodeDraft(val text: String, val format: String, val name: String, val fromPicture: Boolean = false)
+data class CodeDraft(val text: String, val format: String, val name: String)
 
 class QrCodesViewModel(application: Application) : BandScreenViewModel(application) {
     private val qr = hub.qrCodes
@@ -42,12 +42,12 @@ class QrCodesViewModel(application: Application) : BandScreenViewModel(applicati
                 return@launch
             }
             // Check it fits the band before asking for a name.
-            val problem = (CodeImages.encode(code.text, code.format).exceptionOrNull() as? CodeError)?.problem
-            if (problem != null) {
-                say(BandMessage(problemText(problem), long = true))
+            val draft = CodeDraft(code.text, code.format, "")
+            problem(draft)?.let {
+                say(BandMessage(it, long = true))
                 return@launch
             }
-            _found.value = CodeDraft(code.text, code.format, "", fromPicture = true)
+            _found.value = draft
         }
     }
 

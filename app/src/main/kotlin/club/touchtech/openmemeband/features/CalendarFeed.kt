@@ -11,6 +11,9 @@ import club.touchtech.openmemeband.data.BandConnection
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.protocol.features.CalendarEntry
 import club.touchtech.openmemeband.protocol.features.CalendarSync
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -128,7 +131,8 @@ class CalendarFeed(
         )
         val out = ArrayList<Pair<Long, CalendarEntry>>()
         context.contentResolver.query(uri, cols, null, null, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
-            while (c.moveToNext()) {
+            // Rows come in time order, so once the list is full the rest can't be on it.
+            while (out.size < CalendarSync.MAX_EVENTS && c.moveToNext()) {
                 if (c.getInt(6) == 0) continue
                 if (c.getInt(7) == CalendarContract.Instances.STATUS_CANCELED) continue
                 val allDay = c.getInt(5) == 1
@@ -148,12 +152,7 @@ class CalendarFeed(
             }
         }
         val reminders = reminderMinutes(out.map { it.first }.distinct())
-        return out.take(CalendarSync.MAX_EVENTS).map { (id, e) -> e.copy(notifyMinutesBefore = reminders[id] ?: 0) }
-    }
-
-    private fun localMidnight(utcMillis: Long): Long {
-        val date = java.time.Instant.ofEpochMilli(utcMillis).atZone(java.time.ZoneOffset.UTC).toLocalDate()
-        return date.atStartOfDay(java.time.ZoneId.systemDefault()).toEpochSecond()
+        return out.map { (id, e) -> e.copy(notifyMinutesBefore = reminders[id] ?: 0) }
     }
 
     /** The earliest alert reminder per event, in minutes before the start. */
@@ -190,3 +189,7 @@ class CalendarFeed(
         const val HOURLY_MS = 60 * 60_000L
     }
 }
+
+/** An all-day event's start or end, stored as a UTC midnight, as that day's midnight in [zone], in Unix seconds. */
+internal fun localMidnight(utcMillis: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
+    Instant.ofEpochMilli(utcMillis).atZone(ZoneOffset.UTC).toLocalDate().atStartOfDay(zone).toEpochSecond()

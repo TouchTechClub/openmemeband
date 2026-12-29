@@ -136,8 +136,7 @@ public class CycleForecast(periods: List<Period>, private val settings: CycleSet
     /** The next predicted period start after [from], or null with nothing logged. */
     public fun nextPeriod(from: LocalDate = today): LocalDate? {
         if (latestStart == null) return null
-        val cs = cycleStart(from)
-        return if (cs.isAfter(from)) cs else cs.plusDays(cycleDays.toLong())
+        return cycleStart(from).plusDays(cycleDays.toLong())
     }
 
     /** The ovulation day of the cycle containing [date], if the cycle has one. */

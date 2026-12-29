@@ -16,7 +16,6 @@ import club.touchtech.openmemeband.protocol.rules.NotificationRules
 import club.touchtech.openmemeband.protocol.rules.QuietHours
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Where the weather comes from. */
@@ -98,8 +97,6 @@ private val Context.featureStore: DataStore<Preferences> by preferencesDataStore
 class FeatureSettings(private val context: Context) {
 
     val state: Flow<FeatureState> = context.featureStore.data.map(::read)
-
-    suspend fun current(): FeatureState = state.first()
 
     suspend fun update(change: (FeatureState) -> FeatureState) {
         context.featureStore.edit { p ->

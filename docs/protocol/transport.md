@@ -81,9 +81,11 @@ There is no MAC on these packets.
 | deviceVerify | 1 nonce, 2 hmac |
 | appConfirm | 1 confirmation HMAC, 2 encrypted CompanionDevice |
 | deviceConfirm | 1 ok (bool), 2 and 3 capability words (uint32), 4 third capability word (uint64) |
-| System | 2 Power, 3 DeviceInfo |
+| System | 2 Power, 3 DeviceInfo, 49 DeviceState |
 | Power | 1 Battery |
-| Battery | 1 level %, 2 state (1 charging, 2 or 3 not charging) |
+| Battery | 1 level %, 2 state (1 charging, 2 or 3 not charging), 3 LastCharge |
+| LastCharge | 1 state (1 not since pairing, 2 last charge, 3 last full charge), 2 time (seconds since 1970). Not yet confirmed on hardware |
+| DeviceState | 1 charging state, as in Battery |
 | DeviceInfo | 1 serial, 2 firmware, 3 string (not used), 4 model, 5 product device (string), 6 version channel (uint32), 7 device id (string). Fields 5–7 are not yet confirmed on hardware and OpenMemeBand doesn't read them |
 | System (clock) | 4 Clock |
 | Clock | 1 Date{1 year, 2 month, 3 day}, 2 Time{1 h, 2 min, 3 s, 4 ms}, 3 TimeZone{1 zone offset, 2 DST offset (both `sint32`, in 15-minute blocks), 3 IANA name}, 4 isNot24hour |
@@ -92,6 +94,7 @@ There is no MAC on these packets.
 - `type 2 / subtype 1` returns battery.
 - `type 2 / subtype 2` returns device info.
 - Both are sent with no body.
+- The band sends `type 2 / subtype 79` with `System.deviceState` on its own when it goes on or off the charger. OpenMemeBand then asks for the battery again.
 - `type 2 / subtype 3` with `System.clock` sets the band's clock. Send local date and time. The zone offset excludes DST (so London in summer is zone 0, DST 4).
 
 ## 5. Checked on hardware (2026-11-13)

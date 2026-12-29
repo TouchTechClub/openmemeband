@@ -1,0 +1,58 @@
+# Baseline profile rules for the app's own code. The build merges them with the libraries' rules into
+# assets/dexopt/baseline.prof, and Android compiles the listed methods ahead of time.
+#
+# Written by hand, by package: start-up, the four tabs, syncing and notifications. Settings, setup,
+# editor and import screens are left out on purpose, since compiled code takes several times the space
+# of the original. A profile recorded on a phone would be better and can replace this file.
+#
+# H = hot, S = used while starting, P = used afterwards. A line without flags lists classes to load at
+# start, so only start-up classes have one. A rule that matches nothing is ignored without a warning:
+# when you rename or move a package, update it here.
+
+# Start-up: the process, the band connection, the app shell and Today.
+HSPLclub/touchtech/openmemeband/*;->**(**)**
+HSPLclub/touchtech/openmemeband/data/**->**(**)**
+HSPLclub/touchtech/openmemeband/diagnostics/LogBook**->**(**)**
+HSPLclub/touchtech/openmemeband/features/**->**(**)**
+HSPLclub/touchtech/openmemeband/health/Health**->**(**)**
+HSPLclub/touchtech/openmemeband/service/**->**(**)**
+HSPLclub/touchtech/openmemeband/update/**->**(**)**
+HSPLclub/touchtech/openmemeband/ui/*;->**(**)**
+HSPLclub/touchtech/openmemeband/ui/components/**->**(**)**
+HSPLclub/touchtech/openmemeband/ui/features/**->**(**)**
+HSPLclub/touchtech/openmemeband/ui/health/**->**(**)**
+HSPLclub/touchtech/openmemeband/ui/nav/**->**(**)**
+HSPLclub/touchtech/openmemeband/ui/theme/**->**(**)**
+HSPLclub/touchtech/openmemeband/ui/today/Today**->**(**)**
+HSPLclub/touchtech/openmemeband/ui/update/**->**(**)**
+HSPLclub/touchtech/openmemeband/protocol/auth/**->**(**)**
+HSPLclub/touchtech/openmemeband/protocol/crypto/**->**(**)**
+HSPLclub/touchtech/openmemeband/protocol/devices/**->**(**)**
+HSPLclub/touchtech/openmemeband/protocol/messages/**->**(**)**
+HSPLclub/touchtech/openmemeband/protocol/session/**->**(**)**
+HSPLclub/touchtech/openmemeband/protocol/transport/**->**(**)**
+HSPLclub/touchtech/openmemeband/protocol/wire/**->**(**)**
+Lclub/touchtech/openmemeband/*;
+Lclub/touchtech/openmemeband/data/**;
+Lclub/touchtech/openmemeband/diagnostics/LogBook**;
+Lclub/touchtech/openmemeband/features/**;
+Lclub/touchtech/openmemeband/health/Health**;
+Lclub/touchtech/openmemeband/service/**;
+Lclub/touchtech/openmemeband/ui/*;
+Lclub/touchtech/openmemeband/ui/components/**;
+Lclub/touchtech/openmemeband/ui/features/**;
+Lclub/touchtech/openmemeband/ui/health/**;
+Lclub/touchtech/openmemeband/ui/nav/**;
+Lclub/touchtech/openmemeband/ui/theme/**;
+Lclub/touchtech/openmemeband/ui/today/Today**;
+
+# After start-up: the rest of Today, the other tabs, syncing and what the band sends.
+HPLclub/touchtech/openmemeband/health/**->**(**)**
+HPLclub/touchtech/openmemeband/ui/band/Band**->**(**)**
+HPLclub/touchtech/openmemeband/ui/band/FaceShelf**->**(**)**
+HPLclub/touchtech/openmemeband/ui/today/**->**(**)**
+HPLclub/touchtech/openmemeband/ui/trends/**->**(**)**
+HPLclub/touchtech/openmemeband/ui/workouts/**->**(**)**
+HPLclub/touchtech/openmemeband/protocol/activity/**->**(**)**
+HPLclub/touchtech/openmemeband/protocol/features/**->**(**)**
+HPLclub/touchtech/openmemeband/protocol/rules/**->**(**)**

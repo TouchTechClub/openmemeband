@@ -1,5 +1,7 @@
 package club.touchtech.openmemeband.protocol.features
 
+import club.touchtech.openmemeband.protocol.activity.Bytes
+
 /** A decoded image: [argb] holds [width] × [height] pixels, row by row, as straight (not premultiplied) ARGB. */
 public class FaceImage(public val width: Int, public val height: Int, public val argb: IntArray)
 
@@ -20,7 +22,7 @@ public object FacePreview {
     /** The preview of a face file, or null when it has none we can read. Never throws. */
     public fun decode(face: ByteArray): FaceImage? = runCatching {
         if (face.size < 0x24 || face[0] != 0x5A.toByte() || face[1] != 0xA5.toByte()) return null
-        val at = le32(face, 0x20)
+        val at = Bytes.i32(face, 0x20)
         if (at <= 0 || at > face.size - BLOCK_HEADER) return null
         decodeBlock(face, at)
     }.getOrNull()
@@ -30,9 +32,9 @@ public object FacePreview {
         if (at < 0 || at > data.size - BLOCK_HEADER) return null
         val sign = data[at].toInt() and 0xFF
         val packed = (data[at + 1].toInt() and 0xFF) != 0
-        val width = le16(data, at + 4)
-        val height = le16(data, at + 6)
-        val length = le32(data, at + 8)
+        val width = Bytes.u16(data, at + 4)
+        val height = Bytes.u16(data, at + 6)
+        val length = Bytes.i32(data, at + 8)
         val start = at + BLOCK_HEADER
         if (width !in 1..MAX_SIDE || height !in 1..MAX_SIDE || length <= 0 || length > data.size - start) return null
         val pixels = width * height
@@ -40,13 +42,13 @@ public object FacePreview {
             SIGN_BGRA -> {
                 val raw = payload(data, start, length, packed, 4) ?: return null
                 if (raw.size < pixels * 4) return null
-                FaceImage(width, height, IntArray(pixels) { bgra(raw, it * 4) })
+                FaceImage(width, height, IntArray(pixels) { Bytes.i32(raw, it * 4) })
             }
             SIGN_PALETTE -> {
                 val raw = payload(data, start, length, packed, 1) ?: return null
                 val paletteBytes = raw.size - pixels
                 if (paletteBytes < 4 || paletteBytes > 1024 || paletteBytes % 4 != 0) return null
-                val colours = IntArray(paletteBytes / 4) { bgra(raw, it * 4) }
+                val colours = IntArray(paletteBytes / 4) { Bytes.i32(raw, it * 4) }
                 FaceImage(width, height, IntArray(pixels) { colours.getOrElse(raw[paletteBytes + it].toInt() and 0xFF) { 0 } })
             }
             else -> null
@@ -61,7 +63,7 @@ public object FacePreview {
         if (!packed || length < 8 || !(data[start] == M0 && data[start + 1] == M1 && data[start + 2] == M2 && data[start + 3] == M3)) {
             return data.copyOfRange(start, start + length)
         }
-        val word = le32(data, start + 4)
+        val word = Bytes.i32(data, start + 4)
         val rawLength = word ushr 4
         if ((word and 0xF) != unit || rawLength <= 0 || rawLength > MAX_RAW) return null
         return unpack(data, start + 8, start + length, unit, rawLength)
@@ -91,14 +93,6 @@ public object FacePreview {
         }
         return if (o == rawLength) out else null
     }
-
-    private fun bgra(b: ByteArray, at: Int): Int =
-        ((b[at + 3].toInt() and 0xFF) shl 24) or ((b[at + 2].toInt() and 0xFF) shl 16) or ((b[at + 1].toInt() and 0xFF) shl 8) or (b[at].toInt() and 0xFF)
-
-    private fun le16(d: ByteArray, at: Int): Int = (d[at].toInt() and 0xFF) or ((d[at + 1].toInt() and 0xFF) shl 8)
-
-    private fun le32(d: ByteArray, at: Int): Int =
-        (d[at].toInt() and 0xFF) or ((d[at + 1].toInt() and 0xFF) shl 8) or ((d[at + 2].toInt() and 0xFF) shl 16) or ((d[at + 3].toInt() and 0xFF) shl 24)
 
     private const val BLOCK_HEADER = 12
     private const val SIGN_BGRA = 0x00

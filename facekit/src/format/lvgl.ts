@@ -6,7 +6,7 @@
 // header, then the RLE stream over palette + rows + one zero byte.
 import { readU16LE, readU32LE, writeU16LE, writeU32LE } from './bytes.ts'
 import type { RgbaImage } from './image.ts'
-import { decodeRleV1, encodeRleV1 } from './rle.ts'
+import { decodeRle, encodeRle } from './rle.ts'
 
 export type LvglFormat = 'I1' | 'I4' | 'I8' | 'ARGB8888'
 
@@ -101,7 +101,7 @@ export function encodeLvglImage(image: RgbaImage, options: LvglEncodeOptions = {
     // The band's own images compress palette + rows + a trailing zero byte.
     const padded = new Uint8Array(data.length + block)
     padded.set(data)
-    const stream = encodeRleV1(padded, block)
+    const stream = encodeRle(padded, block)
     if (options.rle === true || stream.length + RLE_HEADER_SIZE <= data.length * 0.75) {
       compressed = new Uint8Array(HEADER_SIZE + RLE_HEADER_SIZE + stream.length)
       compressed.set(header)
@@ -133,7 +133,7 @@ export function decodeLvglImage(bytes: Uint8Array): RgbaImage {
   if (flags & FLAG_COMPRESSED) {
     if (readU32LE(bytes, 12) !== 1) throw new Error('Only RLE-compressed LVGL images are supported')
     const size = readU32LE(bytes, 16)
-    data = decodeRleV1(bytes.subarray(24, 24 + size), readU32LE(bytes, 20), format === 'ARGB8888' ? 4 : 1)
+    data = decodeRle(bytes.subarray(24, 24 + size), readU32LE(bytes, 20), format === 'ARGB8888' ? 4 : 1)
   } else {
     data = bytes.subarray(HEADER_SIZE)
   }

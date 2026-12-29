@@ -32,18 +32,16 @@ object SharedToApp {
     private val _storeLink = MutableStateFlow<String?>(null)
     val storeLink: StateFlow<String?> = _storeLink.asStateFlow()
 
-    /** Reads a share or open intent; false when [intent] isn't one. */
-    fun take(intent: Intent?): Boolean {
-        if (takeStoreLink(intent) || takeFaceFile(intent)) return true
-        if (intent?.action != Intent.ACTION_SEND) return false
+    /** Reads a share or open intent; any other changes nothing. */
+    fun take(intent: Intent?) {
+        if (takeStoreLink(intent) || takeFaceFile(intent)) return
+        if (intent?.action != Intent.ACTION_SEND) return
         val type = intent.type.orEmpty()
-        val shared = when {
+        _pending.value = when {
             type.startsWith("image/") -> stream(intent)?.let { Shared.Picture(it) }
             type == "text/plain" -> intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.takeIf { it.isNotEmpty() }?.let { Shared.Text(it) }
             else -> null
-        } ?: return false
-        _pending.value = shared
-        return true
+        } ?: return
     }
 
     fun consume(): Shared? = _pending.value.also { _pending.value = null }

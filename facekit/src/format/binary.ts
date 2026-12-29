@@ -78,13 +78,11 @@ const SECTION_HEADER_OFFSETS: Record<DefinitionType, number> = {
 }
 
 const FACE_MAGIC = '5aa53412'
-const sourceById = new Map([...SOURCE_BY_CODE.values()].map((source) => [source.code.toUpperCase(), source.name]))
 
 function detectNamedFaces(buffer: Uint8Array, faceCount: number): boolean {
   const firstDefinitionOffset = readU32LE(buffer, MAIN_HEADER_SIZE + 0x0c)
-  const legacyHeadersEnd = MAIN_HEADER_SIZE + faceCount * FACE_HEADER_SIZE
   const namedHeadersEnd = MAIN_HEADER_SIZE + faceCount * (FACE_HEADER_SIZE + NAMED_FACE_BLOCK_SIZE)
-  return faceCount > 0 && namedHeadersEnd <= buffer.length && firstDefinitionOffset >= namedHeadersEnd && firstDefinitionOffset > legacyHeadersEnd
+  return faceCount > 0 && namedHeadersEnd <= buffer.length && firstDefinitionOffset >= namedHeadersEnd
 }
 
 function faceOffset(index: number, namedFaces: boolean): number {
@@ -135,7 +133,7 @@ function sourceIdAt(buffer: Uint8Array, offset: number): string {
   const bytes = buffer.subarray(offset, offset + 3)
   const short = toHex(bytes.subarray(0, 2)).toUpperCase()
   const extended = toHex(bytes).toUpperCase()
-  if (sourceById.has(short) || bytes[2] === 0) return short
+  if (SOURCE_BY_CODE.has(short) || bytes[2] === 0) return short
   return extended
 }
 
@@ -143,7 +141,7 @@ function parseWidget(buffer: Uint8Array, definition: Definition): Pick<ParsedEle
   assertRange(buffer, definition.offset, Math.min(definition.length, 4), 'widget property')
   const widgetType = (buffer[definition.offset + 3] ?? 0) & 0xf0
   const dataSource = sourceIdAt(buffer, definition.offset)
-  const dataSourceName = sourceById.get(dataSource)
+  const dataSourceName = SOURCE_BY_CODE.get(dataSource)?.name
 
   if (widgetType === 0x10) {
     return {
@@ -198,7 +196,6 @@ function parseElements(buffer: Uint8Array, definitions: Definition[], warnings: 
     if (referenceType === 4 && referenced && referenced.offset + 10 <= buffer.length) {
       return [{
         ...base,
-        kind: 'animation',
         details: {
           imageListIndex: readU24LE(buffer, referenced.offset),
           intervalMs: readU16LE(buffer, referenced.offset + 6),

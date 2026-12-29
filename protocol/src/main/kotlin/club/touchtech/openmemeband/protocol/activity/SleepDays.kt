@@ -52,7 +52,6 @@ public object SleepDays {
      *    on that day — whether a nap or a second sleep stretch — becomes an entry in [Day.extras].
      */
     public fun <T> group(entries: List<Entry<T>>, zone: ZoneId): List<Day<T>> {
-        if (entries.isEmpty()) return emptyList()
         val sorted = entries.sortedBy { it.start }
         val endDates = sorted.map { Instant.ofEpochSecond(it.end).atZone(zone) }
         val assigned = endDates.map { it.toLocalDate() }.toMutableList()
@@ -74,12 +73,7 @@ public object SleepDays {
             if (followingMain) assigned[i] = nextDate
         }
 
-        val byDay = linkedMapOf<LocalDate, MutableList<Entry<T>>>()
-        for (i in sorted.indices) {
-            byDay.getOrPut(assigned[i]) { mutableListOf() }.add(sorted[i])
-        }
-
-        return byDay.entries
+        return sorted.indices.groupBy({ assigned[it] }, { sorted[it] }).entries
             .sortedBy { it.key }
             .map { (date, list) ->
                 val pool = list.filter { !it.isNap }.ifEmpty { list }

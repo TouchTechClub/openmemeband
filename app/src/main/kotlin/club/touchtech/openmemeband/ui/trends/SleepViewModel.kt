@@ -59,7 +59,7 @@ data class SleepPeriodDay(
     val main: HealthStore.Sleep?,
     val isNight: Boolean,
     val extras: List<HealthStore.Sleep>,
-    /** All naps and extra stretches on this day (includes [main] on a nap-only day). */
+    /** All naps on this day (includes [main] on a nap-only day). */
     val naps: List<HealthStore.Sleep>,
     val napMin: Int?,
     /** Nightly sleep metrics (null on days with no main night >= 3 h). */
@@ -74,6 +74,8 @@ data class SleepPeriodDay(
     val efficiencyPct: Int? = null,
     val fallAsleepSec: Int? = null,
     val bandHrv: Int? = null,
+    /** Every stretch of 3 h or more, in order: a night with a long break in it has two. The minutes above add them up. */
+    val stretches: List<HealthStore.Sleep> = emptyList(),
 )
 
 /** A week or month of sleep data and insights for [SleepScreen]. */
@@ -247,16 +249,18 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
             val main = day?.main
             val extras = day?.extras.orEmpty()
             val isNight = main != null && !SleepScores.isNap(main)
-            val naps = if (main != null && !isNight) listOf(main) + extras else extras
+            val stretches = nightStretches(day)
+            val naps = if (main != null && !isNight) listOf(main) + extras else extras.filter(SleepScores::isNap)
             val napMin = naps.takeIf { it.isNotEmpty() }?.sumOf(::asleepMinutes)
             val night = if (isNight) main else null
             val stages = night?.let { store.stages(it.start) }.orEmpty()
             val score = night?.let { SleepScores.of(it, stages, rawSleeps) }
-            val deep = night?.let { stageMin(it, stages, SleepStage.DEEP) }
-            val light = night?.let { stageMin(it, stages, SleepStage.LIGHT) }
-            val rem = night?.let { stageMin(it, stages, SleepStage.REM) }
-            val asleep = night?.let(::asleepMinutes)
-            val details = if (night != null && asleep != null) SleepDetails.resolve(night, asleep) else null
+            fun stagesOf(s: HealthStore.Sleep) = if (s === night) stages else store.stages(s.start)
+            val deep = nightStageMin(stretches, ::stagesOf, SleepStage.DEEP)
+            val light = nightStageMin(stretches, ::stagesOf, SleepStage.LIGHT)
+            val rem = nightStageMin(stretches, ::stagesOf, SleepStage.REM)
+            val asleep = nightMin(stretches)
+            val details = night?.let { SleepDetails.resolve(it, asleepMinutes(it)) }
             SleepPeriodDay(
                 date = date,
                 future = false,
@@ -276,6 +280,7 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
                 efficiencyPct = details?.efficiencyPct,
                 fallAsleepSec = details?.fallAsleepSec,
                 bandHrv = details?.bandHrv?.value,
+                stretches = stretches,
             )
         }
     }
@@ -319,6 +324,17 @@ class SleepViewModel(application: Application) : AndroidViewModel(application) {
             if (stages.isEmpty()) return null
             return stages.filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60
         }
+
+        /** The day's sleeps that count as night sleep (3 h or more, not naps), in order. */
+        fun nightStretches(day: SleepDays.Day<HealthStore.Sleep>?): List<HealthStore.Sleep> =
+            day?.let { listOf(it.main) + it.extras }.orEmpty().filterNot(SleepScores::isNap).sortedBy { it.start }
+
+        /** Minutes asleep over a night's [stretches]; null without any. */
+        fun nightMin(stretches: List<HealthStore.Sleep>): Int? = stretches.takeIf { it.isNotEmpty() }?.sumOf(::asleepMinutes)
+
+        /** Minutes in [stage] over a night's [stretches]; null when none of them was staged. */
+        fun nightStageMin(stretches: List<HealthStore.Sleep>, stages: (HealthStore.Sleep) -> List<HealthStore.Stage>, stage: SleepStage): Int? =
+            stretches.mapNotNull { stageMin(it, stages(it), stage) }.takeIf { it.isNotEmpty() }?.sum()
 
         fun groupSleeps(sleeps: List<HealthStore.Sleep>, zone: ZoneId): List<SleepDays.Day<HealthStore.Sleep>> =
             SleepDays.group(

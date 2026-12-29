@@ -226,7 +226,7 @@ private fun LazyListScope.sleepWeekList(past: List<SleepPeriodDay>, onOpenDay: (
                     val main = d.main
                     val sub = if (d.isNight && main != null) {
                         buildList {
-                            add("${clock(main.start)} → ${clock(main.end)}")
+                            add(d.stretches.joinToString(", ") { "${clock(it.start)} → ${clock(it.end)}" })
                             d.score?.let { add(stringResource(R.string.sleep_row_score, it.value)) }
                             if (d.naps.isNotEmpty()) add(pluralStringResource(R.plurals.sleep_row_naps, d.naps.size, d.naps.size))
                         }.joinToString(" · ")

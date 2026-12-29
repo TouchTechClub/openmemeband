@@ -5,12 +5,14 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import club.touchtech.openmemeband.ui.health.DayData
 import club.touchtech.openmemeband.ui.health.HealthViewModel
+import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -55,13 +57,26 @@ fun dayDataOf(health: HealthViewModel, date: LocalDate): DayData? {
     return data
 }
 
-/** The same for a day's extras (sleep, workouts, the week's bars, readiness). */
+/** The same for a day's extras (sleep, workouts, readiness). */
 @Composable
 fun dayExtrasOf(vm: TodayViewModel, date: LocalDate): DayExtras? {
     val flow = remember(vm, date) { vm.extras(date) }
     val initial = remember(vm, date) { vm.cachedExtras(date) }
     val extras by flow.collectAsStateWithLifecycle(initial)
     return extras
+}
+
+/** The calendar week holding [date], for the "This week" card; null until it has loaded once. */
+@Composable
+fun weekOf(vm: TodayViewModel, date: LocalDate, firstDay: DayOfWeek): List<WeekDay>? {
+    val start = Period.WEEK.startOf(date, firstDay)
+    // Collected per week, so one week's values never stand in for another's while those load.
+    return key(vm, start) {
+        val flow = remember { vm.week(start) }
+        val initial = remember { vm.cachedWeek(start) }
+        val week by flow.collectAsStateWithLifecycle(initial)
+        week
+    }
 }
 
 /** Reads the days either side of [day] ahead, so a swipe or an arrow lands on a page that is already filled in. */

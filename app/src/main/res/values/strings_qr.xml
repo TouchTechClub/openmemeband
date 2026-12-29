@@ -7,7 +7,6 @@
         <item quantity="other">%1$d codes</item>
     </plurals>
     <string name="qrc_app_desc">Show tickets, payment codes and Wi-Fi from your wrist</string>
-    <string name="qrc_app_open">Your codes · Manage</string>
 
     <string name="qrc_install_title">Put QR codes on your band</string>
     <string name="qrc_install_body">The band keeps a copy of your codes, so they show even when your phone is away.</string>

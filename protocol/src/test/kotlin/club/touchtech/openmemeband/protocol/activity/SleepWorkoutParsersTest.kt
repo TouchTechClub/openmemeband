@@ -1,17 +1,15 @@
 package club.touchtech.openmemeband.protocol.activity
 
 import club.touchtech.openmemeband.protocol.features.Incoming
+import club.touchtech.openmemeband.protocol.hex
 import club.touchtech.openmemeband.protocol.wire.ProtoWriter
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SleepWorkoutParsersTest {
-    private fun hex(s: String) = s.split(Regex("\\s+")).filter { it.isNotEmpty() }.map { it.toInt(16).toByte() }.toByteArray()
-
     private val night = hex(
         """
         38 C5 00 6B 04 02 0C 00 FF FF 52 50 55 01 02 B3
@@ -65,7 +63,6 @@ class SleepWorkoutParsersTest {
     fun `all-day sleep stage packets`() {
         // v4: validity (HR flag only), finished, bed, wake, quality, one HR series of 3, then a 0x11 stage packet.
         val body = java.io.ByteArrayOutputStream().apply {
-            fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
             write(0b1111_0000) // bed, wake, quality, HR series
             write(1)
             le(1795212600, 4); le(1795239000, 4); write(80)
@@ -73,12 +70,9 @@ class SleepWorkoutParsersTest {
             // a "fell asleep" marker: its length field is flags, and no payload follows
             write(hex("FB FA FC FF 11")); le(1795212600, 8); write(0); write(0x02); write(0x01); write(0x05)
             // packet: magic, header 17, u64 ts, parity, type 0x11, BE length 4: light 30 min, deep 60 min
-            write(hex("FB FA FC FF 11")); le(1795212600, 8); write(0); write(0x11); write(0); write(4)
-            write(hex("10 1E 20 3C"))
+            packet(0x11, 1795212600, hex("10 1E 20 3C"))
         }.toByteArray()
-        val raw = hex("38 C5 00 6B 04 04 20 00") + body
-        val crc = java.util.zip.CRC32().apply { update(raw) }.value
-        val file = ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+        val file = activityFile("38 C5 00 6B 04 04 20 00", body)
         assertEquals(8, file.id.subtype)
         val (sessions, _) = SleepParsers.parse(file)!!
         val s = sessions.single()
@@ -94,7 +88,6 @@ class SleepWorkoutParsersTest {
      */
     private fun allDayV6(sdValid: Boolean, sd: Long): ActivityFile {
         val body = java.io.ByteArrayOutputStream().apply {
-            fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
             write(0xFF); write(if (sdValid) 0b1111_1111 else 0b1011_1111); write(0b1111_0110)
             write(1)
             le(1795212600, 4); le(1795239000, 4); write(80)
@@ -104,12 +97,9 @@ class SleepWorkoutParsersTest {
             le(60, 2); le(3, 2); le(1795212600, 4); write(60); write(58); write(0)
             le(300, 2); le(2, 2); le(1795212600, 4); le(40, 2); le(44, 2)
             le(60, 2); le(0, 2)
-            write(hex("FB FA FC FF 11")); le(1795212600, 8); write(0); write(0x11); write(0); write(4)
-            write(hex("10 1E 20 3C"))
+            packet(0x11, 1795212600, hex("10 1E 20 3C"))
         }.toByteArray()
-        val raw = hex("38 C5 00 6B 04 06 20 00") + body
-        val crc = java.util.zip.CRC32().apply { update(raw) }.value
-        return ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+        return activityFile("38 C5 00 6B 04 06 20 00", body)
     }
 
     @Test
@@ -152,7 +142,6 @@ class SleepWorkoutParsersTest {
         // v5: 2-byte validity. Bits 0-7: bed, wake, quality, efficiency, time to fall asleep (clear),
         // time in bed, into bed, out of bed; bit 8 HR series; SpO2 and snore clear.
         val body = java.io.ByteArrayOutputStream().apply {
-            fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
             write(0b1111_0111); write(0b1000_0000)
             write(1)
             le(1795212600, 4); le(1795239000, 4)
@@ -160,14 +149,10 @@ class SleepWorkoutParsersTest {
             write(0); write(88); le(900, 4); le(27000, 4); le(1795211700, 4); le(1795239300, 4)
             le(60, 2); le(2, 2); le(1795212600, 4); write(60); write(58)
             // an earlier short sleep (20 min light), then the night (light 30 min, deep 60 min)
-            write(hex("FB FA FC FF 11")); le(1795190000, 8); write(0); write(0x11); write(0); write(2)
-            write(hex("10 14"))
-            write(hex("FB FA FC FF 11")); le(1795212600, 8); write(0); write(0x11); write(0); write(4)
-            write(hex("10 1E 20 3C"))
+            packet(0x11, 1795190000, hex("10 14"))
+            packet(0x11, 1795212600, hex("10 1E 20 3C"))
         }.toByteArray()
-        val raw = hex("38 C5 00 6B 04 05 21 00") + body
-        val crc = java.util.zip.CRC32().apply { update(raw) }.value
-        val file = ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+        val file = activityFile("38 C5 00 6B 04 05 21 00", body)
         assertEquals(5, file.id.version)
         val parsed = SleepParsers.parse(file)!!
         assertEquals(emptyList(), parsed.notes)
@@ -220,8 +205,7 @@ class SleepWorkoutParsersTest {
     @Test
     fun `workout summary rejects a wrong version`() {
         val v5 = cycling.copyOfRange(0, cycling.size - 4).also { it[5] = 5 }
-        val crc = java.util.zip.CRC32().apply { update(v5) }.value
-        val file = ActivityFile.parse(v5 + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+        val file = ActivityFile.parse(withCrc(v5))
         // v5 has a 6-byte validity: the file decodes to the wrong length and says so.
         val parsed = WorkoutParsers.summary(file)!!
         assertTrue(parsed.notes.isNotEmpty())
@@ -230,15 +214,12 @@ class SleepWorkoutParsersTest {
     @Test
     fun `gps track and details`() {
         val body = java.io.ByteArrayOutputStream().apply {
-            fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
             fun f(v: Float) = le(v.toRawBits().toLong(), 4)
             write(0xF8) // time, lon, lat, accuracy, speed valid
             le(1795246200, 4); f(13.405f); f(52.52f); f(4f); le((56 shl 4).toLong(), 2)
             le(1795246201, 4); f(0f); f(0f); f(4f); le(0, 2) // no fix: skipped
         }.toByteArray()
-        val raw = hex("78 48 01 6B 04 02 DE 00") + body
-        val crc = java.util.zip.CRC32().apply { update(raw) }.value
-        val file = ActivityFile.parse(raw + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte()))
+        val file = activityFile("78 48 01 6B 04 02 DE 00", body)
         assertEquals(ActivityKind.WORKOUT_GPS, file.id.kind)
         val points = WorkoutParsers.gps(file)!!.value
         assertEquals(1, points.size)
@@ -249,15 +230,12 @@ class SleepWorkoutParsersTest {
         // Cycling details v3: groups cal, HR, altitude, distance, speed, cadence; one segment of 2 records.
         // The altitude nibble is F: its direction and change bits are set too.
         val details = java.io.ByteArrayOutputStream().apply {
-            fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
             write(hex("CC FC CC"))
             le(100f.toRawBits().toLong(), 4); le(2, 4); le(1795246200, 4); write(0x7F); le(10, 4)
             write(1); write(120); write(0x45); write(5); le(180, 2); write(80)
             write(1); write(122); write(0x05); write(6); le(190, 2); write(82)
         }.toByteArray()
-        val rawD = hex("78 48 01 6B 04 03 DC 00") + details
-        val crcD = java.util.zip.CRC32().apply { update(rawD) }.value
-        val d = WorkoutParsers.details(ActivityFile.parse(rawD + byteArrayOf(crcD.toByte(), (crcD shr 8).toByte(), (crcD shr 16).toByte(), (crcD shr 24).toByte())))!!
+        val d = WorkoutParsers.details(activityFile("78 48 01 6B 04 03 DC 00", details))!!
         assertEquals(emptyList(), d.notes)
         val samples = d.value.segments.single()
         assertEquals(listOf(120, 122), samples.map { it.heartRate })
@@ -291,6 +269,5 @@ class SleepWorkoutParsersTest {
         val done = (Incoming.parse(8, 26, fin) as Incoming.Workout).message as WorkoutMessage.Status
         assertTrue(done.finished)
         assertEquals(2, done.fileIds.size)
-        assertFailsWith<IllegalStateException> { check(false) }
     }
 }
