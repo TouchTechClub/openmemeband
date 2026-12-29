@@ -55,6 +55,10 @@
     <string name="band_no_alarms_on">No alarms on</string>
     <string name="band_reading">Reading…</string>
     <string name="band_connect_to_read">Connect to see</string>
+    <string name="band_more_options">More options</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Expanded</string>
+    <string name="band_more_hidden">Collapsed</string>
     <string name="band_erase_row">Erase and unpair band</string>
     <string name="band_erase_row_sub">Factory reset. You’ll need Mi Fitness to pair it again.</string>
     <string name="band_connect_to_erase">Connect to erase</string>
