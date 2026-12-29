@@ -2,22 +2,17 @@ package club.touchtech.openmemeband.ui.settings
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,7 +30,6 @@ import club.touchtech.openmemeband.protocol.features.VitalityReminders
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
 import club.touchtech.openmemeband.ui.components.Footnote
-import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
@@ -246,7 +240,7 @@ internal fun HeartRatePage(features: FeaturesViewModel = viewModel()) {
                 val hr = HeartRateSettings.read(raw)
                 fun save(v: HeartRateSettings) = features.writeSetting(SettingKind.HEART_RATE, v.applyTo(raw))
                 InnerGroup {
-                    InnerSwitch(stringResource(R.string.set_hr_on), null, checked = hr.enabled) { save(hr.copy(enabled = it)) }
+                    row { InnerSwitch(stringResource(R.string.set_hr_on), null, checked = hr.enabled) { save(hr.copy(enabled = it)) } }
                 }
                 if (hr.enabled) {
                     ChoiceLabel(stringResource(R.string.set_hr_interval))
@@ -263,14 +257,14 @@ internal fun HeartRatePage(features: FeaturesViewModel = viewModel()) {
                 val hr = HeartRateSettings.read(raw)
                 fun save(v: HeartRateSettings) = features.writeSetting(SettingKind.HEART_RATE, v.applyTo(raw))
                 InnerGroup {
-                    InnerSwitch(stringResource(R.string.set_hr_high), stringResource(R.string.set_hr_high_sub), checked = hr.highAlert) { save(hr.copy(highAlert = it)) }
+                    row { InnerSwitch(stringResource(R.string.set_hr_high), stringResource(R.string.set_hr_high_sub), checked = hr.highAlert) { save(hr.copy(highAlert = it)) } }
                 }
                 if (hr.highAlert) {
                     val options = (HeartRateSettings.HIGH_THRESHOLDS + hr.highThreshold).distinct().sorted()
                     ChoicePills(options.map { it to stringResource(R.string.set_bpm, it) }, hr.highThreshold) { save(hr.copy(highThreshold = it)) }
                 }
                 InnerGroup {
-                    InnerSwitch(stringResource(R.string.set_hr_low), null, checked = hr.lowAlert) { save(hr.copy(lowAlert = it)) }
+                    row { InnerSwitch(stringResource(R.string.set_hr_low), null, checked = hr.lowAlert) { save(hr.copy(lowAlert = it)) } }
                 }
                 if (hr.lowAlert) {
                     val options = (HeartRateSettings.LOW_THRESHOLDS + hr.lowThreshold).distinct().sorted()
@@ -294,19 +288,14 @@ internal fun SleepTrackingPage(features: FeaturesViewModel = viewModel()) {
                     BandStateRow(BandState.NOT_OFFERED, stringResource(R.string.set_unsupported_plain), stringResource(R.string.settings_state_not_offered_sub), null) {}
                 } else {
                     InnerGroup {
-                        var first = true
                         sleep.advanced?.let { on ->
-                            first = false
-                            InnerSwitch(stringResource(R.string.set_sleep_advanced), stringResource(R.string.set_sleep_advanced_sub), checked = on) { save(sleep.copy(advanced = it)) }
+                            row { InnerSwitch(stringResource(R.string.set_sleep_advanced), stringResource(R.string.set_sleep_advanced_sub), checked = on) { save(sleep.copy(advanced = it)) } }
                         }
                         sleep.breathingQuality?.let { on ->
-                            if (!first) InnerDivider()
-                            first = false
-                            InnerSwitch(stringResource(R.string.set_sleep_breathing), stringResource(R.string.set_sleep_breathing_sub), checked = on) { save(sleep.copy(breathingQuality = it)) }
+                            row { InnerSwitch(stringResource(R.string.set_sleep_breathing), stringResource(R.string.set_sleep_breathing_sub), checked = on) { save(sleep.copy(breathingQuality = it)) } }
                         }
                         sleep.respiratoryRate?.let { on ->
-                            if (!first) InnerDivider()
-                            InnerSwitch(stringResource(R.string.set_sleep_resp_rate), null, checked = on) { save(sleep.copy(respiratoryRate = it)) }
+                            row { InnerSwitch(stringResource(R.string.set_sleep_resp_rate), null, checked = on) { save(sleep.copy(respiratoryRate = it)) } }
                         }
                     }
                 }
@@ -326,7 +315,7 @@ internal fun BloodOxygenPage(features: FeaturesViewModel = viewModel()) {
                 ChoiceLabel(stringResource(R.string.settings_spo2_when))
                 ChoicePills(listOf(0, 1, 2).map { it to stringResource(spo2ModeLabel(it)) }, spo2.mode) { save(spo2.copy(mode = it)) }
                 InnerGroup {
-                    InnerSwitch(stringResource(R.string.set_spo2_low), null, checked = spo2.lowAlert) { save(spo2.copy(lowAlert = it)) }
+                    row { InnerSwitch(stringResource(R.string.set_spo2_low), null, checked = spo2.lowAlert) { save(spo2.copy(lowAlert = it)) } }
                 }
                 if (spo2.lowAlert) {
                     val options = (SpO2Settings.LOW_THRESHOLDS + spo2.lowThreshold).distinct().sorted()
@@ -346,14 +335,15 @@ internal fun StressPage(features: FeaturesViewModel = viewModel()) {
                 val stress = StressSettings.read(raw)
                 fun save(v: StressSettings) = features.writeSetting(SettingKind.STRESS, v.applyTo(raw))
                 InnerGroup {
-                    InnerSwitch(stringResource(R.string.set_stress_all_day), null, checked = stress.allDay) { save(stress.copy(allDay = it)) }
-                    InnerDivider()
-                    InnerSwitch(
-                        stringResource(R.string.set_stress_relax),
-                        stringResource(R.string.set_stress_relax_sub),
-                        checked = stress.relaxReminder,
-                        enabled = stress.allDay,
-                    ) { save(stress.copy(relaxReminder = it)) }
+                    row { InnerSwitch(stringResource(R.string.set_stress_all_day), null, checked = stress.allDay) { save(stress.copy(allDay = it)) } }
+                    row {
+                        InnerSwitch(
+                            stringResource(R.string.set_stress_relax),
+                            stringResource(R.string.set_stress_relax_sub),
+                            checked = stress.relaxReminder,
+                            enabled = stress.allDay,
+                        ) { save(stress.copy(relaxReminder = it)) }
+                    }
                 }
             }
         }
@@ -384,26 +374,22 @@ internal fun ScheduleTimesSheet(which: ScheduleSheet, features: FeaturesViewMode
             )
         }
         if (raw == null) {
-            SheetStateRow(state, kind, features)
+            BandSettingState(state, kind, features)
         } else if (which == ScheduleSheet.STANDING) {
             val stand = StandingSettings.read(raw)
             fun save(v: StandingSettings) = features.writeSetting(kind, v.applyTo(raw))
-            InnerGroupOnSheet {
-                InnerSwitch(stringResource(R.string.set_stand_on), null, checked = stand.enabled) { save(stand.copy(enabled = it)) }
-                InnerDivider()
-                TimePickRow(stringResource(R.string.set_from), stand.start, enabled = stand.enabled) { save(stand.copy(start = it)) }
-                InnerDivider()
-                TimePickRow(stringResource(R.string.set_until), stand.end, enabled = stand.enabled) { save(stand.copy(end = it)) }
+            InnerGroup(onSheet = true) {
+                row { InnerSwitch(stringResource(R.string.set_stand_on), null, checked = stand.enabled) { save(stand.copy(enabled = it)) } }
+                row { TimePickRow(stringResource(R.string.set_from), stand.start, enabled = stand.enabled) { save(stand.copy(start = it)) } }
+                row { TimePickRow(stringResource(R.string.set_until), stand.end, enabled = stand.enabled) { save(stand.copy(end = it)) } }
             }
         } else {
             val sleep = SleepModeSettings.read(raw)
             fun save(v: SleepModeSettings) = features.writeSetting(kind, v.applyTo(raw))
-            InnerGroupOnSheet {
-                InnerSwitch(stringResource(R.string.set_sleep_on), null, checked = sleep.enabled) { save(sleep.copy(enabled = it)) }
-                InnerDivider()
-                TimePickRow(stringResource(R.string.set_from), sleep.start, enabled = sleep.enabled) { save(sleep.copy(start = it)) }
-                InnerDivider()
-                TimePickRow(stringResource(R.string.set_until), sleep.end, enabled = sleep.enabled) { save(sleep.copy(end = it)) }
+            InnerGroup(onSheet = true) {
+                row { InnerSwitch(stringResource(R.string.set_sleep_on), null, checked = sleep.enabled) { save(sleep.copy(enabled = it)) } }
+                row { TimePickRow(stringResource(R.string.set_from), sleep.start, enabled = sleep.enabled) { save(sleep.copy(start = it)) } }
+                row { TimePickRow(stringResource(R.string.set_until), sleep.end, enabled = sleep.enabled) { save(sleep.copy(end = it)) } }
             }
         }
         Spacer(Modifier.height(4.dp))
@@ -421,43 +407,23 @@ private fun VitalitySheet(features: FeaturesViewModel, onDismiss: () -> Unit) {
             Text(stringResource(R.string.settings_vitality_sub), style = Omb.text.body, color = Omb.colors.textSecondary)
         }
         if (raw == null) {
-            SheetStateRow(state, kind, features)
+            BandSettingState(state, kind, features)
         } else {
             val v = VitalityReminders.read(raw)
             fun save(next: VitalityReminders) = features.writeSetting(kind, next.applyTo(raw))
-            InnerGroupOnSheet {
-                InnerSwitch(stringResource(R.string.settings_vitality_seven_day), stringResource(R.string.settings_vitality_seven_day_sub), checked = v.sevenDay) {
-                    save(v.copy(sevenDay = it))
+            InnerGroup(onSheet = true) {
+                row {
+                    InnerSwitch(stringResource(R.string.settings_vitality_seven_day), stringResource(R.string.settings_vitality_seven_day_sub), checked = v.sevenDay) {
+                        save(v.copy(sevenDay = it))
+                    }
                 }
-                InnerDivider()
-                InnerSwitch(stringResource(R.string.settings_vitality_daily), stringResource(R.string.settings_vitality_daily_sub), checked = v.dailyLimit) {
-                    save(v.copy(dailyLimit = it))
+                row {
+                    InnerSwitch(stringResource(R.string.settings_vitality_daily), stringResource(R.string.settings_vitality_daily_sub), checked = v.dailyLimit) {
+                        save(v.copy(dailyLimit = it))
+                    }
                 }
             }
         }
         Spacer(Modifier.height(4.dp))
-    }
-}
-
-/** Why a sheet's band setting isn't there yet: still reading, no answer (with "Try again"), or not connected. */
-@Composable
-private fun SheetStateRow(state: BandValueState, kind: SettingKind, features: FeaturesViewModel) {
-    when (state) {
-        BandValueState.NO_ANSWER -> BandStateRow(
-            BandState.DIDNT_ANSWER,
-            stringResource(R.string.settings_state_no_answer),
-            stringResource(R.string.settings_state_no_answer_sub),
-            stringResource(R.string.set_try_again),
-        ) { features.retrySetting(kind) }
-        BandValueState.READING, BandValueState.CONNECTING -> BandStateRow(BandState.LOADING, stringResource(R.string.set_reading), null, null) {}
-        else -> ConnectFirstRow()
-    }
-}
-
-/** On a sheet (surface) the inner group sits on the container colour instead. */
-@Composable
-private fun InnerGroupOnSheet(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(OmbShapes.inner).background(Omb.colors.surfaceContainer)) {
-        CompositionLocalProvider(LocalInnerDivider provides Omb.colors.surface) { content() }
     }
 }

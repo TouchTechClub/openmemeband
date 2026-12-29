@@ -1,8 +1,8 @@
 package club.touchtech.openmemeband.protocol.activity
 
 import club.touchtech.openmemeband.protocol.features.Incoming
+import club.touchtech.openmemeband.protocol.hex
 import club.touchtech.openmemeband.protocol.wire.ProtoWriter
-import java.util.zip.CRC32
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -11,13 +11,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ActivityParsersTest {
-    private fun hex(s: String) = s.split(" ").filter { it.isNotEmpty() }.map { it.toInt(16).toByte() }.toByteArray()
-
-    private fun withCrc(body: ByteArray): ByteArray {
-        val crc = CRC32().apply { update(body) }.value
-        return body + byteArrayOf(crc.toByte(), (crc shr 8).toByte(), (crc shr 16).toByte(), (crc shr 24).toByte())
-    }
-
     private val detailsV4 = hex(
         "00 FE FF 6A 04 04 00 00 BE 0C CC FC C8 C0 55 00 43 3E 00 62 47 02 11 61 FF 00 00 0C 00 00 40 00 00 00 8E 46 81 06 00 26 4B 34 12 00 00 19 47 28 05",
     )
@@ -88,6 +81,39 @@ class ActivityParsersTest {
         assertTrue(notes.isNotEmpty() || records.size != 2)
     }
 
+    private fun details(version: String, content: String) =
+        DailyDetailsParser.parse(activityFile("F0 D0 00 6B 16 $version 00 00", hex(content)))!!
+
+    @Test
+    fun `daily details v2 puts the heart rate before an abnormal minute after G6`() {
+        val (records, notes) = details("02", "B0 00 C0 F0 05 40 3C 83 09 4B 06 00 3D 02 05")
+        assertEquals(emptyList(), notes)
+        assertEquals(listOf<Int?>(5, 6), records.map { it.steps })
+        assertEquals(listOf<Int?>(60, 61), records.map { it.heartRate })
+        assertEquals(listOf<Int?>(3, -2), records.map { it.energyChange })
+        assertEquals(listOf(true, false), records.map { it.abnormalHr })
+        assertEquals(listOf(75, null), records.map { it.hrBeforeAbnormal })
+    }
+
+    @Test
+    fun `daily details v3 adds SpO2 and stress`() {
+        val (records, notes) = details("03", "B0 00 00 0C C0 05 40 61 26 4B 06 00 62 27")
+        assertEquals(emptyList(), notes)
+        assertEquals(listOf<Int?>(5, 6), records.map { it.steps })
+        assertEquals(listOf<Int?>(97, 98), records.map { it.spo2 })
+        assertEquals(listOf<Int?>(38, 39), records.map { it.stress })
+        assertEquals(listOf(75, null), records.map { it.hrBeforeAbnormal })
+    }
+
+    @Test
+    fun `details with no groups present give no minutes`() {
+        for ((version, header) in listOf("01" to "00 00 00 00", "04" to "00 00 00 00 00 00")) {
+            val (records, notes) = details(version, "$header 7F")
+            assertEquals(emptyList(), records, "v$version")
+            assertEquals(1, notes.size, "v$version")
+        }
+    }
+
     @Test
     fun `manual samples v2 and v1`() {
         val v2 = ActivityFile.parse(manualV2)
@@ -111,7 +137,6 @@ class ActivityParsersTest {
         val valid = intArrayOf(0, 1, 3, 4, 8, 12, 13, 16, 20, 27)
         val header = ByteArray(4).also { h -> valid.forEach { i -> h[i / 8] = (h[i / 8].toInt() or (0x80 ushr (i % 8))).toByte() } }
         val body = java.io.ByteArrayOutputStream().apply {
-            fun le(v: Long, n: Int) = repeat(n) { write((v shr (8 * it)).toInt() and 0xFF) }
             le(9_876, 4) // 0 steps
             le(321, 2) // 1 active kcal
             le(70, 1) // 2 current HR (invalid)
@@ -129,8 +154,7 @@ class ActivityParsersTest {
             le(0, 1); le(0, 1); le(0, 1); le(55, 2); le(0, 1); le(0, 1) // 24-29
         }.toByteArray()
         assertEquals(53, body.size)
-        val raw = withCrc(hex("F0 D0 00 6B 16 05 01 00") + header + body)
-        val (s, notes) = DailySummaryParser.parse(ActivityFile.parse(raw))!!
+        val (s, notes) = DailySummaryParser.parse(activityFile("F0 D0 00 6B 16 05 01 00", header + body))!!
         assertEquals(emptyList(), notes)
         assertEquals(9_876L, s.steps)
         assertEquals(321, s.activeKcal)

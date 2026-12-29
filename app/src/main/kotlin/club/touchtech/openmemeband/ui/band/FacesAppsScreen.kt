@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -68,6 +69,7 @@ import club.touchtech.openmemeband.protocol.features.FaceStore
 import club.touchtech.openmemeband.protocol.features.StorageSpace
 import club.touchtech.openmemeband.protocol.features.WatchFace
 import club.touchtech.openmemeband.ui.components.Footnote
+import club.touchtech.openmemeband.ui.components.IconNote
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.Indicator
 import club.touchtech.openmemeband.ui.components.ListRow
@@ -86,6 +88,8 @@ import club.touchtech.openmemeband.ui.settings.findActivity
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 import kotlin.math.roundToInt
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -120,13 +124,15 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
     val working = job is FileJob.Working
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    // The progress card is at the top; bring it into view when an install starts from further down.
-    val installNav: () -> Unit = {
-        vm.installBundled(bundledNav, Route.FacesApps)
-        scope.launch { list.animateScrollToItem(0) }
+    fun shipped(ours: OurApp?) = when (ours) {
+        OurApp.NAV -> bundledNav
+        OurApp.QR -> bundledQr
+        null -> null
     }
-    val installQr: () -> Unit = {
-        vm.installBundled(bundledQr, Route.FacesApps)
+
+    // The progress card is at the top; bring it into view when an install starts from further down.
+    fun install(ours: OurApp) {
+        vm.installBundled(shipped(ours), Route.FacesApps)
         scope.launch { list.animateScrollToItem(0) }
     }
     CollectBandMessages(vm.messages)
@@ -240,30 +246,21 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                 AppGrid(
                     a.map { app ->
                         val ours = ourApp(app.packageName)
-                        val bundled = when (ours) {
-                            OurApp.NAV -> bundledNav.takeUnless { appsUnavailable }
-                            OurApp.QR -> bundledQr.takeUnless { appsUnavailable }
-                            null -> null
-                        }
                         AppCell(
-                            key = app.packageName,
                             name = appName(app, ours),
                             icon = appIcons[app.packageName],
                             fallback = ours?.icon,
-                            update = navUpdateAvailable(app, bundled),
+                            update = !appsUnavailable && navUpdateAvailable(app, shipped(ours)),
                         ) { tappedApp = app.packageName }
                     },
                 )
             }
         }
         // Our own apps the band doesn't have yet, as plain rows with Install.
-        val suggested = if (a == null) {
+        val suggested = if (a == null || appsUnavailable) {
             emptyList()
         } else {
-            listOfNotNull(
-                OurApp.NAV.takeIf { !appsUnavailable && bundledNav != null && a.none { it.packageName == MapsNavigation.NAV_APP } },
-                OurApp.QR.takeIf { !appsUnavailable && bundledQr != null && a.none { it.packageName == QrCodes.APP } },
-            )
+            OurApp.entries.filter { ours -> shipped(ours) != null && a.none { it.packageName == ours.packageName } }
         }
         if (appsUnavailable) {
             item(key = "apps-unavailable") {
@@ -289,7 +286,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
                                 appIcons[ours.packageName],
                                 ours.icon,
                                 enabled = !working,
-                                onInstall = if (ours == OurApp.NAV) installNav else installQr,
+                                onInstall = { install(ours) },
                             )
                         }
                     }
@@ -324,10 +321,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
         storage?.let { space -> item(key = "storage") { StorageLine(space) } }
         // Only when the band is low: big files need it above about 20 %.
         if ((lastBattery ?: 100) < 30) item(key = "battery") {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-                Icon(painterResource(R.drawable.ic_battery_charging), null, Modifier.size(16.dp), tint = Omb.colors.textSecondary)
-                Text(stringResource(R.string.band_battery_note), style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight), color = Omb.colors.textSecondary)
-            }
+            IconNote(R.drawable.ic_battery_charging, stringResource(R.string.band_battery_note), Modifier.padding(horizontal = 4.dp))
         }
     }
 
@@ -353,11 +347,7 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             return@let
         }
         val ours = ourApp(pkg)
-        val bundled = when (ours) {
-            OurApp.NAV -> bundledNav
-            OurApp.QR -> bundledQr
-            null -> null
-        }
+        val bundled = shipped(ours)
         val close = { tappedApp = null }
         val update = navUpdateAvailable(app, bundled)
         AppSheet(
@@ -371,10 +361,10 @@ fun FacesAppsScreen(vm: FacesAppsViewModel = viewModel(), setup: SetupViewModel 
             fallback = ours?.icon,
             enabled = !working,
             builtIn = !app.canRemove,
-            update = if (update) {
+            update = if (update && ours != null) {
                 {
                     close()
-                    if (ours == OurApp.NAV) installNav() else installQr()
+                    install(ours)
                 }
             } else {
                 null
@@ -435,14 +425,7 @@ private fun StorageLine(space: StorageSpace) {
     val context = LocalContext.current
     val free = Formatter.formatShortFileSize(context, space.free)
     val total = Formatter.formatShortFileSize(context, space.total)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
-        Icon(painterResource(R.drawable.ic_sd_storage), null, Modifier.size(16.dp), tint = Omb.colors.textSecondary)
-        Text(
-            stringResource(R.string.band_storage_free, free, total),
-            style = Omb.text.meta.copy(fontWeight = Omb.text.rowSub.fontWeight),
-            color = Omb.colors.textSecondary,
-        )
-    }
+    IconNote(R.drawable.ic_sd_storage, stringResource(R.string.band_storage_free, free, total), Modifier.padding(horizontal = 4.dp))
 }
 
 /**
@@ -500,7 +483,7 @@ internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
     val clear by rememberUpdatedState(onClear)
     LaunchedEffect(job) {
         if (!timed) return@LaunchedEffect
-        if (remaining > 0) left.animateTo(0f, tween(remaining.toInt(), easing = LinearEasing))
+        if (remaining > 0) drain(left, remaining)
         clear()
     }
     // Ran out while you were elsewhere: it's going, so don't flash it.
@@ -549,6 +532,16 @@ internal fun JobCard(job: FileJob, fileName: String?, onClear: () -> Unit) {
         }
         if (job is FileJob.Working) ProgressBar(job.progress, c.primary, c.surface)
     }
+}
+
+/**
+ * Drains [left] to 0 and returns after [ms]. The wait is its own delay: the system's animation
+ * speed scales the animation, and with animations off it ends on its first frame.
+ */
+internal suspend fun drain(left: Animatable<Float, AnimationVector1D>, ms: Long) = coroutineScope {
+    val bar = launch { left.animateTo(0f, tween(ms.toInt(), easing = LinearEasing)) }
+    delay(ms)
+    bar.cancel()
 }
 
 private const val DONE_SHOWN_MS = 6_000L

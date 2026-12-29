@@ -40,13 +40,9 @@ public data class ActivityFileId(
 
         public fun parse(b: ByteArray, at: Int = 0): ActivityFileId {
             require(b.size - at >= SIZE) { "File ID needs $SIZE bytes" }
-            val ts = (b[at].toLong() and 0xFF) or
-                ((b[at + 1].toLong() and 0xFF) shl 8) or
-                ((b[at + 2].toLong() and 0xFF) shl 16) or
-                ((b[at + 3].toLong() and 0xFF) shl 24)
             val flags = b[at + 6].toInt() and 0xFF
             return ActivityFileId(
-                timestamp = ts,
+                timestamp = Bytes.u32(b, at),
                 zoneQuarterHours = b[at + 4].toInt(), // signed
                 version = b[at + 5].toInt() and 0xFF,
                 type = flags shr 7,
@@ -125,12 +121,10 @@ public class ActivityFile(public val id: ActivityFileId, public val raw: ByteArr
 internal object Bytes {
     fun u8(b: ByteArray, at: Int): Int = b[at].toInt() and 0xFF
     fun u16(b: ByteArray, at: Int): Int = u8(b, at) or (u8(b, at + 1) shl 8)
-    fun i16(b: ByteArray, at: Int): Int = u16(b, at).toShort().toInt()
     fun u24(b: ByteArray, at: Int): Int = u16(b, at) or (u8(b, at + 2) shl 16)
     fun u32(b: ByteArray, at: Int): Long = (u16(b, at).toLong()) or (u16(b, at + 2).toLong() shl 16)
     fun i32(b: ByteArray, at: Int): Int = u32(b, at).toInt()
     fun f32(b: ByteArray, at: Int): Float = Float.fromBits(i32(b, at))
-    fun f64(b: ByteArray, at: Int): Double = Double.fromBits(u32(b, at) or (u32(b, at + 4) shl 32))
 }
 
 /** A cursor over a byte array; reads past the end throw [IndexOutOfBoundsException]. */
@@ -138,12 +132,10 @@ internal class Reader(val b: ByteArray, var pos: Int = 0, val end: Int = b.size)
     val remaining: Int get() = end - pos
     fun u8(): Int = check(1) { Bytes.u8(b, pos) }
     fun u16(): Int = check(2) { Bytes.u16(b, pos) }
-    fun i16(): Int = check(2) { Bytes.i16(b, pos) }
     fun u24(): Int = check(3) { Bytes.u24(b, pos) }
     fun u32(): Long = check(4) { Bytes.u32(b, pos) }
-    fun i32(): Int = check(4) { Bytes.i32(b, pos) }
+    fun uint(size: Int): Long = when (size) { 1 -> u8().toLong(); 2 -> u16().toLong(); 3 -> u24().toLong(); else -> u32() }
     fun f32(): Float = check(4) { Bytes.f32(b, pos) }
-    fun f64(): Double = check(8) { Bytes.f64(b, pos) }
     fun skip(n: Int) { check(n) { } }
     fun bytes(n: Int): ByteArray = check(n) { b.copyOfRange(pos, pos + n) }
 

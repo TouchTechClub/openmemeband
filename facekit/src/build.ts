@@ -97,6 +97,9 @@ export interface BuildResult {
 /** Files a build writes into each target's folder (and, before targets, into the output folder itself). */
 const OUTPUT_FILES = ['face.face', 'sheet.png', 'frames.png', 'preview-aod.png', ...Array.from({ length: MAX_STYLES }, (_, i) => `preview-${i}.png`)]
 
+/** The targets whose folders a build writes to: the one asked for (none if it's unknown), or all of them. */
+const outputTargets = (target: string | undefined): Target[] => TARGETS.filter((t) => target === undefined || t.id === target)
+
 const AOD_LIT_WARN = 0.3
 
 interface PackedScreen { elements: FaceElement[]; images: Map<string, RgbaImage>; draw: DrawElement[] }
@@ -189,22 +192,21 @@ async function packScreen(layers: Layer[], prefix: string, screen: ScreenGeometr
         draw: { kind: 'group', ...box, children: items.map((i) => i.draw) },
       }
     }
-    if (layer.kind === 'list') {
+    if (layer.kind === 'list' || layer.kind === 'animation') {
       const smooth = layer.smooth ?? (await reduceForBand(layer.frames[Math.floor(layer.frames.length / 2)]!, 'part')).smooth
       const frames = await Promise.all(layer.frames.map(async (f) => (await reduceForBand(f, isFullScreen(f, screen) ? 'full' : 'part', { smooth, screen })).image))
-      const names = frames.map(named)
-      return {
-        element: { type: 'list', x: layer.x, y: layer.y, dataSrc: layer.source.code, imageList: names, imageIndexList: layer.values },
-        draw: { kind: 'list', x: layer.x, y: layer.y, source: layer.source.name, values: layer.values, frames },
+      const at = { x: layer.x, y: layer.y }
+      const imageList = frames.map(named)
+      if (layer.kind === 'animation') {
+        // Every frame is kept, even one identical to the one before: each one is a beat of the timing.
+        return {
+          element: { type: 'animation', ...at, imageList, animInterval: layer.intervalMs, animRepeat: layer.repeat },
+          draw: { kind: 'animation', ...at, frames, intervalMs: layer.intervalMs, repeat: layer.repeat },
+        }
       }
-    }
-    if (layer.kind === 'animation') {
-      // Every frame is kept, even one identical to the one before: each one is a beat of the timing.
-      const smooth = layer.smooth ?? (await reduceForBand(layer.frames[Math.floor(layer.frames.length / 2)]!, 'part')).smooth
-      const frames = await Promise.all(layer.frames.map(async (f) => (await reduceForBand(f, isFullScreen(f, screen) ? 'full' : 'part', { smooth, screen })).image))
       return {
-        element: { type: 'animation', x: layer.x, y: layer.y, imageList: frames.map(named), animInterval: layer.intervalMs, animRepeat: layer.repeat },
-        draw: { kind: 'animation', x: layer.x, y: layer.y, frames, intervalMs: layer.intervalMs, repeat: layer.repeat },
+        element: { type: 'list', ...at, dataSrc: layer.source.code, imageList, imageIndexList: layer.values },
+        draw: { kind: 'list', ...at, source: layer.source.name, values: layer.values, frames },
       }
     }
     const smooth = layer.smooth ?? (await reduceForBand(layer.glyphs[8]!, 'part')).smooth
@@ -267,9 +269,8 @@ export async function buildProject(dir: string, options: BuildOptions = {}): Pro
     throw new Error(`${path.basename(outDir)} is a link to somewhere outside the project folder, and a build deletes and writes files in it; remove the link, or pick an output folder (--out)`)
   }
   await mkdir(outDir, { recursive: true })
-  const known = TARGETS.find((t) => t.id === options.target)
   const linked: string[] = []
-  for (const t of options.target !== undefined ? (known ? [known] : []) : TARGETS) {
+  for (const t of outputTargets(options.target)) {
     if (await leadsOutside(path.join(outDir, t.id), outDir)) linked.push(t.id)
   }
   // Outputs of builds from before targets (the face file sat in the output folder itself) would only mislead, and so
@@ -351,8 +352,7 @@ async function buildInto(
 ): Promise<BuildResult> {
   // Each target's folder starts empty (of build outputs), so a failed build leaves nothing stale behind, even when it
   // fails before it knows its targets. Building one target leaves the others' outputs alone.
-  const known = TARGETS.find((t) => t.id === options.target)
-  for (const t of options.target !== undefined ? (known ? [known] : []) : TARGETS) {
+  for (const t of outputTargets(options.target)) {
     for (const f of OUTPUT_FILES) await rm(path.join(outDir, t.id, f), { force: true })
   }
 
@@ -381,7 +381,6 @@ async function buildInto(
   report.targets = [...reports.values()]
   const failAll = (message: string) => { for (const t of reports.values()) t.errors.push(message); addShared('errors', [message]) }
 
-  if (styles.length > MAX_STYLES) failAll(`${styles.length} styles; at most ${MAX_STYLES}`)
   const id = options.id ?? face.id ?? randomFaceId()
   if (!/^[1-9]\d{8}$/.test(id)) failAll(`ID "${id}" must be 9 digits, not starting with 0`)
   report.id = id
@@ -437,9 +436,8 @@ async function buildInto(
     // confirmed topics (and, when allowed, the unconfirmed ones written out above), whatever code reaches the call.
     luaTopics = new Set([...CONFIRMED_TOPICS, ...(options.allowUnconfirmedTopics ? unconfirmed : [])])
     const run = await runLua(luaFiles, luaScript!, DEFAULT_SIMULATION, face.lua.mode, { allowedTopics: luaTopics })
-    // An empty message is still an error (run.ts fills one in; this makes sure).
     if (run.error != null) {
-      failAll(`lua: ${run.error.trim() || 'the script stopped with an error that has no message'}. The script must load and run its first second without an error and within its limits; on the band it would stop or hang there.`)
+      failAll(`lua: ${run.error.trim()}. The script must load and run its first second without an error and within its limits; on the band it would stop or hang there.`)
       return finish()
     }
     const seen = [...new Set([...topics, ...run.topics])]
@@ -599,12 +597,12 @@ async function buildTarget(ctx: BuildContext, target: Target, rendered: Rendered
     let binary: Uint8Array
     if (target.records === 'named') {
       // Every face in named records, as the device's own faces are.
-      binary = await packMultiStyle(id, face.name, inputs, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, records: 'device', ...packExtras })
+      binary = await packMultiStyle(id, face.name, inputs, true, { oneBasedSingles: true, indexedPreviews: true, records: 'device', ...packExtras })
     } else {
       // Several styles, or editable slots: the named-record layout, which the band needs to offer its face editor.
       const editable = inputs.some((i) => i.definition.elementsNormal.some((e) => e.type === 'slot'))
       binary = inputs.length > 1 || editable
-        ? await packMultiStyle(id, face.name, inputs, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, ...packExtras })
+        ? await packMultiStyle(id, face.name, inputs, true, { oneBasedSingles: true, indexedPreviews: true, ...packExtras })
         : await packFace(inputs[0]!.definition, inputs[0]!.images, true, packExtras)
     }
     const maxBytes = ctx.options.maxFaceBytes ?? MAX_FACE_BYTES

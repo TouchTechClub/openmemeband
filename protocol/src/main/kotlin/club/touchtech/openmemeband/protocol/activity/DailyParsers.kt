@@ -106,7 +106,10 @@ public object DailyDetailsParser {
         val p = file.payload
         val headerSize = HEADER[v]
         if (p.size < headerSize) return null
-        val nibbles = IntArray(headerSize * 2) { i -> (Bytes.u8(p, i / 2) shr if (i % 2 == 0) 4 else 0) and 0xF }
+        // One per group; older versions have fewer, and the missing ones read as absent.
+        val nibbles = IntArray(maxOf(headerSize * 2, SIZE.size)) { i ->
+            if (i < headerSize * 2) (Bytes.u8(p, i / 2) shr if (i % 2 == 0) 4 else 0) and 0xF else 0
+        }
         val r = Reader(p, headerSize)
         val start = file.id.timestamp / 60 * 60
         val out = ArrayList<MinuteSample>()
@@ -114,7 +117,12 @@ public object DailyDetailsParser {
         while (r.remaining > 0 && out.size < MAX_RECORDS) {
             val mark = r.pos
             try {
-                out += if (v == 1) recordV1(r, nibbles, start + 60L * out.size) else record(r, nibbles, v, start + 60L * out.size)
+                val minute = if (v == 1) recordV1(r, nibbles, start + 60L * out.size) else record(r, nibbles, v, start + 60L * out.size)
+                if (r.pos == mark) {
+                    notes = listOf("details v$v: no groups present, ${r.remaining} bytes left")
+                    break
+                }
+                out += minute
             } catch (_: IndexOutOfBoundsException) {
                 notes = listOf("details v$v: ${p.size - mark} trailing bytes after ${out.size} records")
                 break
@@ -214,20 +222,12 @@ public object DailySummaryParser {
         if (p.size < headerSize) return null
         val r = Reader(p, headerSize)
         val values = arrayOfNulls<Long>(SLOTS_BY_VERSION[v])
-        val validSlots = BooleanArray(values.size)
         var decoded = 0
         for (i in values.indices) {
             val size = SLOT_SIZE[i]
             if (r.remaining < size) break
-            val raw = when (size) {
-                1 -> r.u8().toLong()
-                2 -> r.u16().toLong()
-                3 -> r.u24().toLong()
-                else -> r.u32()
-            }
-            val valid = Bytes.u8(p, i / 8) shr (7 - i % 8) and 1 == 1
-            if (valid) values[i] = raw
-            validSlots[i] = valid
+            val raw = r.uint(size)
+            if (Bytes.u8(p, i / 8) shr (7 - i % 8) and 1 == 1) values[i] = raw
             decoded++
         }
         val notes = buildList {
@@ -240,8 +240,8 @@ public object DailySummaryParser {
         fun time(i: Int) = values.getOrNull(i)?.takeIf { it > 0 }
         // Census of the training slots (spec-hrv-vo2-load.md §8.2): validity only, never values.
         val watched = CENSUS_SLOTS.filter { it < values.size }
-        val census = "summary v$v census: valid ${watched.filter { it < decoded && validSlots[it] }.ids()}; " +
-            "invalid ${watched.filter { it < decoded && !validSlots[it] }.ids()}" +
+        val census = "summary v$v census: valid ${watched.filter { it < decoded && values[it] != null }.ids()}; " +
+            "invalid ${watched.filter { it < decoded && values[it] == null }.ids()}" +
             watched.filter { it >= decoded }.let { if (it.isEmpty()) "" else "; absent ${it.ids()}" }
         return Parsed(
             DailySummary(

@@ -5,6 +5,8 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SleepDaysTest {
     private val zone = ZoneOffset.UTC
@@ -77,5 +79,23 @@ class SleepDaysTest {
         assertEquals(1, days.size)
         assertEquals("longer", days[0].main)
         assertEquals(listOf("short"), days[0].extras)
+    }
+
+    @Test
+    fun shortSleepsUnderThreeHoursAreTreatedAsNaps() {
+        assertTrue(SleepDays.isNap(nap = false, asleepMin = 179))
+        assertFalse(SleepDays.isNap(nap = false, asleepMin = 180))
+        assertTrue(SleepDays.isNap(nap = true, asleepMin = 240))
+
+        val days = SleepDays.group(
+            listOf(
+                entry("shortNight", "2026-12-02T01:00:00", "2026-12-02T03:00:00", asleepMin = 120, nap = false),
+                entry("mainNight", "2026-12-02T04:00:00", "2026-12-02T09:00:00", asleepMin = 300, nap = false),
+            ),
+            zone,
+        )
+        assertEquals(1, days.size)
+        assertEquals("mainNight", days[0].main)
+        assertEquals(listOf("shortNight"), days[0].extras)
     }
 }

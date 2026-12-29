@@ -44,8 +44,8 @@ public object EmergencySos {
     public fun write(current: EmergencySetup, sosOn: Boolean, contacts: List<BandContact>): ByteArray {
         val body = ProtoPatch(current.raw).bool(F_ON, sosOn).remove(F_FIRST).remove(F_MORE)
         val list = contacts.take(MAX_CONTACTS)
-        list.firstOrNull()?.let { body.bytes(F_FIRST, contact(it)) }
-        list.drop(1).forEach { body.add(F_MORE, contact(it)) }
+        list.firstOrNull()?.let { body.bytes(F_FIRST, Phonebook.contact(it).toByteArray()) }
+        list.drop(1).forEach { body.add(F_MORE, Phonebook.contact(it).toByteArray()) }
         return ProtoWriter().uint(1, Phonebook.TYPE).uint(2, SUB_SET)
             .message(Phonebook.F_COMMAND, ProtoWriter().bytes(F_SETUP, body.toByteArray())).toByteArray()
     }
@@ -56,8 +56,6 @@ public object EmergencySos {
         val digits = trimmed.filter { it.isDigit() || it == '*' || it == '#' }
         return if (trimmed.startsWith("+")) "+$digits" else digits
     }
-
-    private fun contact(c: BandContact) = ProtoWriter().string(1, c.name).string(2, c.number).toByteArray()
 
     internal fun parse(phonebook: ProtoMessage?): EmergencySetup? {
         val raw = phonebook?.bytes(F_SETUP) ?: return null

@@ -288,7 +288,7 @@ private fun DeviceList(devices: List<PairedDevice>, current: String?, onPick: (P
  * device the registry knows can't work isn't offered: it shows why, dimmed, and can't be tapped.
  */
 @Composable
-internal fun DeviceRow(device: PairedDevice, shape: Shape, current: Boolean = false, showTier: Boolean = true, onClick: () -> Unit) {
+internal fun DeviceRow(device: PairedDevice, shape: Shape, current: Boolean = false, onClick: () -> Unit) {
     val c = Omb.colors
     val name = device.name ?: stringResource(R.string.band_unnamed)
     val watch = device.profile?.kind == DeviceKind.WATCH || name.contains("watch", ignoreCase = true)
@@ -312,7 +312,7 @@ internal fun DeviceRow(device: PairedDevice, shape: Shape, current: Boolean = fa
                     UnsupportedTag(unsupported)
                     Text(stringResource(unsupported.shortReason()), style = Omb.text.rowSub, color = c.textSecondary)
                 }
-                showTier -> device.profile?.let { TierTag(it.tier) }
+                else -> device.profile?.let { TierTag(it.tier) }
             }
         }
         when {
@@ -362,7 +362,6 @@ private fun OtherDevices(devices: List<PairedDevice>, current: String?, onPick: 
                     device,
                     groupShape(i + 1, devices.size + 1),
                     current = device.address.equals(current, ignoreCase = true),
-                    showTier = false,
                     onClick = { onPick(device) },
                 )
             }

@@ -47,6 +47,14 @@ class NotificationRulesTest {
     }
 
     @Test
+    fun `it buzzes again only as often as the rule says`() {
+        val twice = AppRule(repeatEveryMinutes = 5, repeatTimes = 2)
+        assertEquals(listOf(1, 2), (1..4).filter(twice::repeats))
+        assertEquals(emptyList(), (1..4).filter(twice.copy(repeatEveryMinutes = 0)::repeats))
+        assertEquals(emptyList(), (1..4).filter(AppRule()::repeats))
+    }
+
+    @Test
     fun `rules survive a round trip and defaults are left out`() {
         val rules = mapOf(
             "com.whatsapp" to AppRule(neverIf = listOf("Family \"group\"", "a,b\\c"), cooldownSeconds = 120),

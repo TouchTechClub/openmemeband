@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.batteryHistory
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.data.LogImport
 import club.touchtech.openmemeband.data.PairedDevice
@@ -58,7 +59,6 @@ data class SetupUiState(
     /** Non-null while the paired-device picker is open. */
     val picker: List<PairedDevice>? = null,
     val link: LinkState = LinkState.Idle,
-    val log: List<String> = emptyList(),
     val keepConnected: Boolean = false,
     val inbox: List<RawCommand> = emptyList(),
     val import: ImportStatus = ImportStatus.None,
@@ -75,9 +75,8 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         repository.settings,
         local,
         manager.link,
-        manager.log,
         manager.connection.inbox,
-    ) { saved, ui, link, log, inbox ->
+    ) { saved, ui, link, inbox ->
         SetupUiState(
             band = saved.band,
             savedKey = saved.authKey,
@@ -85,7 +84,6 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             keyValidation = validate(ui.keyInput),
             picker = ui.picker,
             link = link,
-            log = log,
             keepConnected = saved.keepConnected,
             inbox = inbox,
             import = ui.import,
@@ -170,7 +168,11 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             // What was last seen (model, firmware, battery) belongs to the band being replaced.
             val old = repository.settings.first().band
-            if (old != null && !device.address.equals(old.address, ignoreCase = true)) getApplication<Application>().lastSeen.forget(device.address)
+            if (old != null && !device.address.equals(old.address, ignoreCase = true)) {
+                val app = getApplication<Application>()
+                app.lastSeen.forget(device.address)
+                app.batteryHistory.forget(device.address)
+            }
             if (repository.saveBand(SavedBand(device.address, device.name))) {
                 // The key typed, or found in a log, was for the band being replaced.
                 importing?.cancel()

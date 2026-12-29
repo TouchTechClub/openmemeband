@@ -85,6 +85,7 @@ jobs:
           echo "OMB_RELEASE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           echo "OMB_VERSION_CODE=$NEXT_VERSION_CODE" >> "$GITHUB_ENV"
 
+      # Tests run on the release variant, so the app isn't compiled a second time for them.
       - name: Test and build
         env:
           OMB_UPDATE_CHANNEL: stable
@@ -92,7 +93,8 @@ jobs:
           OMB_RELEASE_KEY_ALIAS: openmemeband # the key's alias isn't secret (as a secret it would mask every "openmemeband" in logs and outputs)
           OMB_RELEASE_KEY_PASSWORD: ${{ secrets.APK_RELEASE_KEY_PASSWORD }}
         run: |
-          ./gradlew --no-configuration-cache :protocol:test :app:testDebugUnitTest :app:assembleRelease
+          ./gradlew --no-configuration-cache -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false \
+            :protocol:test :app:testReleaseUnitTest :app:assembleRelease
           rm -f "$RUNNER_TEMP/release.keystore"
 
       - uses: ./.github/actions/check-apk
@@ -138,11 +140,12 @@ jobs:
           name: release
           path: out/
           if-no-files-found: error
+          compression-level: 0 # APKs and band apps are already compressed
 
   publish:
     name: Publish release
     needs: build
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
     permissions:
       contents: write

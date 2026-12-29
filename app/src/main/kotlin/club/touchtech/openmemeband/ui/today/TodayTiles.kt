@@ -6,11 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -44,6 +41,7 @@ import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.theme.OmbType
+import club.touchtech.openmemeband.ui.trends.Tile
 import java.time.LocalTime
 
 /** SpO2 below this counts as low (the designs' "Below 93%"). */
@@ -76,16 +74,6 @@ fun TileChevron(tint: Color, size: Dp = 24.dp, icon: Dp = 18.dp, solid: Boolean 
     ) {
         Icon(painterResource(R.drawable.ic_chevron_right), null, Modifier.size(icon), tint = tint)
     }
-}
-
-@Composable
-private fun Tile(color: Color, shape: Shape, modifier: Modifier, end: Boolean = false, onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.fillMaxHeight().clip(shape).background(color).clickable(role = Role.Button, onClick = onClick).padding(16.dp),
-        horizontalAlignment = if (end) Alignment.End else Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        content = content,
-    )
 }
 
 @Composable
@@ -177,16 +165,8 @@ private fun HeartTile(d: DayData, liveHr: Int?, isToday: Boolean, connected: Boo
     }
 }
 
-/** Stress bands: 0–39 relaxed, 40–59 normal, 60–79 medium, 80+ high. */
 @Composable
-fun stressLevel(value: Int): String = stringResource(
-    when {
-        value < 40 -> R.string.today_stress_relaxed
-        value < 60 -> R.string.today_stress_normal
-        value < 80 -> R.string.today_stress_medium
-        else -> R.string.today_stress_high
-    },
-)
+fun stressLevel(value: Int): String = stringResource(StressBand.of(value).inSentence)
 
 @Composable
 private fun StressTile(d: DayData, modifier: Modifier) {

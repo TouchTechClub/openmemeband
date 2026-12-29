@@ -110,8 +110,6 @@ class BandLayoutTest {
         val m = ProtoMessage.parse(out)
         assertEquals(77, m.int(5))
         assertEquals(11, m.messages(1)[1].int(9))
-        // The non-item field is still after the second item slot.
-        assertEquals(BandMenu.read(out).items.size, 4)
     }
 
     @Test

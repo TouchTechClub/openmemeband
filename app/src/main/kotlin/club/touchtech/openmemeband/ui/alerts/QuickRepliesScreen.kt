@@ -36,6 +36,9 @@ import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.features.QuickReplies
+import club.touchtech.openmemeband.ui.band.ListPhase
+import club.touchtech.openmemeband.ui.band.rememberConnectAction
+import club.touchtech.openmemeband.ui.band.rememberListPhase
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
 import club.touchtech.openmemeband.ui.components.Footnote
@@ -47,7 +50,6 @@ import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.nav
-import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 
 private const val MAX_EDIT_SLOTS = 16
@@ -56,11 +58,13 @@ private const val MAX_EDIT_SLOTS = 16
 @Composable
 fun QuickRepliesScreen() {
     val viewModel: FeaturesViewModel = viewModel()
-    val setup: SetupViewModel = viewModel()
     val replies by viewModel.quickReplies.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
+    // With no band set up the connect row is right too: its button opens Setup.
+    val (phase, retry) = rememberListPhase(link, ready = true, loaded = replies != null)
+    val connect = rememberConnectAction()
     val navigator = nav
     val resume = rememberResumeTick()
     var permTick by remember { mutableIntStateOf(0) }
@@ -79,15 +83,25 @@ fun QuickRepliesScreen() {
         when {
             current == null -> item {
                 StateCard {
-                    if (connected) {
-                        BandStateRow(BandState.LOADING, stringResource(R.string.alerts_state_reading), stringResource(R.string.alerts_qr_reading_sub), null) {}
-                    } else {
-                        BandStateRow(
+                    when (phase) {
+                        ListPhase.NOT_SET_UP, ListPhase.CONNECT_FIRST -> BandStateRow(
                             BandState.CONNECT_FIRST,
                             stringResource(R.string.alerts_state_connect),
                             stringResource(R.string.alerts_qr_connect_sub),
                             stringResource(R.string.conn_connect),
-                        ) { setup.connect() }
+                            connect,
+                        )
+                        ListPhase.LOADING, ListPhase.READY ->
+                            BandStateRow(BandState.LOADING, stringResource(R.string.alerts_state_reading), stringResource(R.string.alerts_qr_reading_sub), null) {}
+                        ListPhase.DIDNT_ANSWER -> BandStateRow(
+                            BandState.DIDNT_ANSWER,
+                            stringResource(R.string.alerts_state_no_answer),
+                            stringResource(R.string.alerts_state_no_answer_sub),
+                            stringResource(R.string.set_try_again),
+                        ) {
+                            viewModel.retryQuickReplies()
+                            retry()
+                        }
                     }
                 }
             }

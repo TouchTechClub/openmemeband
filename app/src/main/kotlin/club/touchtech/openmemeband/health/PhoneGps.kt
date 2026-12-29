@@ -70,8 +70,6 @@ class PhoneGps(
 
     private val listener = LocationListener { onFix(it) }
 
-    fun start() = Unit
-
     fun onDisconnected() = stop("band disconnected")
 
     fun onBand(event: Incoming) {

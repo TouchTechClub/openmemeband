@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream
 import java.util.zip.CRC32
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -67,6 +68,28 @@ class ParserValidityTest {
         val s = parsed.value.single()
         assertEquals(bed, s.start)
         assertEquals(bed + 90 * 60, s.end)
+        // 90 min asleep at 23:10 local is still under 3 hours, so it is treated as a nap.
+        assertTrue(s.nap)
+    }
+
+    @Test
+    fun `all-day sleep classifies under 3 hours as nap regardless of time of day`() {
+        // 179 min asleep (light 119 + deep 60) at 23:10 local -> nap; 180 min (light 120 + deep 60) at 13:10 local -> night.
+        val shortNight = SleepParsers.parse(allDayV6("00 00 00") { packet(0x11, bed, hex("10 77 20 3C")) })!!.value.single()
+        assertTrue(shortNight.nap)
+        val daytimeThreeHours = SleepParsers.parse(allDayV6("00 00 00") { packet(0x11, bed - 10 * 3600L, hex("10 78 20 3C")) })!!.value.single()
+        assertFalse(daytimeThreeHours.nap)
+        // Fallback bed-wake window under 3 hours (2h 30m) without stage packets is also a nap.
+        val shortWindow = file(
+            6, 0x20,
+            body {
+                write(hex("C0 00 00"))
+                write(1)
+                le(bed, 4); le(bed + 150 * 60L, 4)
+                write(ByteArray(1 + 17 + 24))
+            },
+        )
+        assertTrue(SleepParsers.parse(shortWindow)!!.value.single().nap)
     }
 
     @Test
