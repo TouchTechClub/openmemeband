@@ -40,6 +40,9 @@ data class UpdateInfo(
     val changelog: String? = null,
 )
 
+/** [latest] when it is a newer build than this one, else this one. */
+internal fun UpdateInfo.orNewer(latest: UpdateInfo?): UpdateInfo = if (latest != null && latest.versionCode > versionCode) latest else this
+
 enum class UpdateError { CHECK_FAILED, DOWNLOAD_FAILED, BAD_FILE, INSTALL_FAILED }
 
 sealed interface UpdateState {
@@ -173,13 +176,16 @@ class AppUpdater(private val context: Context) {
         }
     }
 
-    /** Downloads (unless already done) and installs the available build. Needs the install permission. */
+    /** Downloads (unless already done) and installs the channel's newest build. Needs the install permission. */
     fun downloadAndInstall() {
-        val info = _state.value.info ?: return
+        val offered = _state.value.info ?: return
         if (job?.isActive == true) return
         job = scope.launch {
-            val apk = apkFile(info)
-            if (!apk.isFile) {
+            var info = offered
+            if (!apkFile(info).isFile) {
+                _state.value = UpdateState.Downloading(info, null)
+                // The offer can be days old, and a new nightly deletes the file of the one before it.
+                info = info.orNewer(runCatching { fetchLatest(_channel.value) }.getOrNull())
                 _state.value = UpdateState.Downloading(info, null)
                 val ok = runCatching { download(info) }.onFailure { LogBook.w("Update download failed", it) }
                 if (ok.isFailure) {
@@ -189,7 +195,7 @@ class AppUpdater(private val context: Context) {
                 }
             }
             _state.value = UpdateState.Ready(info)
-            runCatching { install(apk, info) }.onFailure {
+            runCatching { install(apkFile(info), info) }.onFailure {
                 LogBook.w("Update install failed", it)
                 _state.value = UpdateState.Failed(UpdateError.INSTALL_FAILED, info)
             }
