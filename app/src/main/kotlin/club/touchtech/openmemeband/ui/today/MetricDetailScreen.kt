@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -189,11 +190,12 @@ fun MetricDetailScreen(
             }
             HorizontalPager(pager, Modifier.fillMaxWidth().weight(1f), key = { it }, verticalAlignment = Alignment.Top) { page ->
                 val start = period.startAt(page, today, firstDay)
+                val list = rememberPageListState(pager, page)
                 if (period == Period.DAY) {
                     val d = dayDataOf(health, start)
                     val ex = dayExtrasOf(vm, start)
                     val week = if (metric == Metric.STEPS || metric == Metric.CALORIES) weekOf(vm, start, firstDay) else null
-                    DetailList {
+                    DetailList(list) {
                         if (d == null) return@DetailList
                         val isToday = start == today
                         val ctx = DetailContext(start, isToday, d, ex, live.takeIf { isToday }, vm, bandSettings, alertCounts)
@@ -209,7 +211,7 @@ fun MetricDetailScreen(
                     val flow = remember(period, start) { periods.data(period, start) }
                     val initial = remember(period, start) { periods.cached(period, start) }
                     val pd by flow.collectAsStateWithLifecycle(initial)
-                    DetailList {
+                    DetailList(list) {
                         val p = pd ?: return@DetailList
                         val x = PeriodContext(p, today, day, live, vm, openDay)
                         when (metric) {
@@ -229,14 +231,16 @@ fun MetricDetailScreen(
 
 /** One page of a detail screen: the 16 dp gutter of a pushed screen, clear of the navigation bar. */
 @Composable
-private fun DetailList(content: LazyListScope.() -> Unit) {
+private fun DetailList(state: LazyListState, content: LazyListScope.() -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = state,
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         content()
-        item(key = "nav-bar") { Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) }
+        // No key: it's the only item until the page has loaded, and the list would follow a keyed one to the bottom.
+        item { Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) }
     }
 }
 
