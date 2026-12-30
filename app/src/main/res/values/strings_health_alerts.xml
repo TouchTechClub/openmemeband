@@ -53,28 +53,20 @@
     <!-- Heart-rate recovery after a workout -->
     <string name="health_recovery_title">Heart-rate recovery</string>
     <string name="health_recovery_drop">−%1$d bpm</string>
-    <string name="health_recovery_no_drop">No drop</string>
     <!-- Under a drop: "−48 bpm", "after 5 min" -->
     <string name="health_recovery_after">after %1$d min</string>
     <string name="health_recovery_at_end">At the end</string>
-    <string name="health_recovery_later">%1$d min later</string>
-    <!-- The end of the chart's time axis: "60 min" -->
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
     <string name="health_recovery_minutes">%1$d min</string>
-    <!-- Notes under the recovery chart; the ones that apply follow each other in one paragraph. -->
-    <string name="health_recovery_first_minute">In the first minute it fell by %1$d bpm.</string>
-    <string name="health_recovery_note_cooled_down">It had already come down by %1$d bpm in the last minutes of the workout, so part of the recovery is not counted here.</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Your heart rate had already come down before the workout ended.</string>
     <string name="health_recovery_note_moving">You kept moving afterwards, which slows the fall.</string>
-    <string name="health_recovery_note_rose">It went up again about %1$d min after the workout, so what follows is more than recovery.</string>
-    <string name="health_recovery_note_next">The next workout started %1$d min later, so this stops there.</string>
-    <string name="health_recovery_note_last">The last reading is from %1$d min after the workout.</string>
-    <string name="health_recovery_note_gaps">Where the line breaks, nothing was measured.</string>
-    <string name="health_recovery_note_above_resting">At the last reading it was %1$d bpm above your resting heart rate of %2$d bpm.</string>
-    <string name="health_recovery_note_at_resting">At the last reading it was back around your resting heart rate of %1$d bpm.</string>
+    <string name="health_recovery_note_rose">Your heart rate went up again later, so this is not only recovery.</string>
+    <string name="health_recovery_note_next">Your next workout started within the hour, so later values are missing.</string>
     <string name="health_recovery_note_easy">The workout ended at an easy heart rate, so a small drop is normal.</string>
-    <string name="health_recovery_note_usual">The fall is usually fastest in the first few minutes. After a hard workout, heart rate can stay raised for an hour.</string>
-    <string name="health_recovery_missing">There is no heart rate from the hour after this workout. Next time, keep the band on when you stop, with heart rate measured every minute.</string>
+    <string name="health_recovery_missing">There are not enough heart rate readings from the hour after this workout. Next time, keep the band on when you stop, with heart rate measured every minute.</string>
     <string name="health_recovery_settings">Heart rate settings</string>
     <string name="health_recovery_empty_title">No recovery readings yet</string>
     <string name="health_recovery_empty_body">This shows how your heart rate comes down in the hour after a workout. Keep the band on when you stop, with heart rate measured every minute.</string>
-    <string name="health_recovery_footnote">The drop from the end of a workout to five minutes later, or to the nearest moment with a reading. It depends on how hard the workout ended and whether you kept moving, so compare similar workouts.</string>
+    <string name="health_recovery_footnote">The drop from the end of a workout to five minutes later, or to the next moment with a reading. No number means it had not dropped by then. It depends on how hard the workout ended and whether you kept moving, so compare similar workouts.</string>
 </resources>

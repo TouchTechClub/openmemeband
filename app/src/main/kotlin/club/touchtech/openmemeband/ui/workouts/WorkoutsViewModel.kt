@@ -43,10 +43,8 @@ data class WorkoutExtras(
     val laps: List<WorkoutLap>,
     val pauses: List<WorkoutPause>,
     val savedToHealthConnect: Boolean,
-    /** Null when no heart rate was measured in the hour after the workout. */
+    /** Null without enough heart rate readings from the hour after the workout. */
     val recovery: HrRecovery?,
-    /** The wearer's latest resting heart rate at the time, from the week before. */
-    val restingHr: Int?,
 )
 
 /**
@@ -86,8 +84,13 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
             laps = WorkoutLaps.laps(segments, samples.toWorkoutSamples()),
             pauses = WorkoutLaps.pauses(segments),
             savedToHealthConnect = inHealthConnect(w),
-            recovery = WorkoutRecovery.of(health.store, w, health.store.recoveryFiles()),
-            restingHr = health.store.restingHrs(w.end - WEEK_S, w.end).lastOrNull()?.second,
+            recovery = WorkoutRecovery.of(
+                health.store,
+                w,
+                health.store.recoveryFiles(),
+                // The latest from the week before.
+                restingHr = health.store.restingHrs(w.end - WEEK_S, w.end).lastOrNull()?.second,
+            ),
         )
     }
 

@@ -23,20 +23,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -103,7 +101,7 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
         val hr = extras?.heartRate.orEmpty()
         if (hr.size > 1) item(key = "heart") { HeartCard(w, hr, extras?.zones) }
         // Without any heart rate there is nothing to recover from, so no card at all.
-        if (extras != null && (hr.isNotEmpty() || extras.recovery != null)) item(key = "recovery") { RecoveryCard(extras.recovery, extras.restingHr) }
+        if (extras != null && (hr.isNotEmpty() || extras.recovery != null)) item(key = "recovery") { RecoveryCard(extras.recovery) }
         val splits = extras?.splits.orEmpty()
         if (splits.isNotEmpty()) item(key = "splits") { SplitsCard(splits) }
         val laps = extras?.laps.orEmpty()
@@ -183,6 +181,16 @@ private fun Card(content: @Composable () -> Unit) {
     ) { content() }
 }
 
+/** A lighter card, for what matters less than the filled ones. */
+@Composable
+private fun OutlinedCard(content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).border(BorderStroke(1.dp, Omb.colors.textSecondary.copy(alpha = 0.3f)), shape).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) { content() }
+}
+
 @Composable
 private fun CardHead(title: String, note: String?, icon: Int? = null, iconTint: Color = Omb.colors.text) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -241,105 +249,58 @@ private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: 
     }
 }
 
-/** Under this many bpm above resting at the end of a workout, a small drop is all there can be. */
-private const val EASY_END_BPM = 30
-
-/** Within this many bpm of the resting heart rate counts as back at it. */
-private const val NEAR_RESTING_BPM = 5
-
-/** A last reading before this many minutes means the hour isn't complete. */
-private const val WHOLE_HOUR_MIN = 55
-
-/** How the heart rate came down in the hour after the workout, or why that isn't known. */
+/**
+ * How the heart rate came down after the workout, or why that isn't known. A side note to the heart
+ * rate card, so it is outlined and small.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RecoveryCard(recovery: HrRecovery?, restingHr: Int?) {
+private fun RecoveryCard(recovery: HrRecovery?) {
     val c = Omb.colors
-    val title = stringResource(R.string.health_recovery_title)
-    if (recovery == null) {
-        val n = nav
-        Card {
-            CardHead(title, null, R.drawable.ic_monitor_heart, c.onRoseContainer)
+    OutlinedCard {
+        // Wraps instead of squeezing the title when the text is large.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(Modifier.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_monitor_heart), null, Modifier.padding(end = 6.dp).size(18.dp), tint = c.textSecondary)
+                Text(stringResource(R.string.health_recovery_title), style = Omb.text.rowTitle, color = c.text)
+            }
+            recovery?.let { recoveryDrop(it) }?.let { (drop, after) ->
+                Text(stringResource(R.string.workouts_value_level, drop, after), style = Omb.text.meta, color = c.textSecondary)
+            }
+        }
+        if (recovery == null) {
+            val n = nav
             Text(stringResource(R.string.health_recovery_missing), style = Omb.text.rowSub, color = c.textSecondary)
             PillButton(stringResource(R.string.health_recovery_settings), { n.push(Route.SettingsSub(SettingsPage.HEART_RATE)) }, style = PillStyle.TONAL)
+            return@OutlinedCard
         }
-        return
-    }
-    val head = recovery.main?.let {
-        val (drop, after) = recoveryDrop(recovery, it)
-        stringResource(R.string.workouts_value_level, drop, after)
-    }
-    val cells = listOf(stringResource(R.string.health_recovery_at_end) to recovery.endHr) +
-        recovery.points.map { stringResource(R.string.health_recovery_later, it.minutes) to it.bpm }
-    Column(
-        Modifier.fillMaxWidth().chartCard(OmbShapes.group).clip(OmbShapes.group).background(c.surfaceContainer).padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        CardHead(title, head, R.drawable.ic_monitor_heart, c.onRoseContainer)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            HeartChart(
-                recovery.readings,
-                line = c.onRoseContainer,
-                fill = c.roseContainer,
-                height = 72.dp,
-                description = title,
-                modifier = Modifier.fillMaxWidth(),
-                maxGapS = HrRecovery.MAX_GAP_S,
-                spanS = HrRecovery.WINDOW_S,
-            )
-            RecoveryAxis()
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            RecoveryValue(stringResource(R.string.health_recovery_at_end), recovery.endHr)
+            recovery.points.forEach { RecoveryValue(stringResource(R.string.health_recovery_minutes, it.minutes), it.bpm) }
         }
-        StatGrid(
-            cells.map { (label, bpm) -> label to stringResource(R.string.workouts_value_bpm, bpm) },
-            columns = 3,
-            labelColor = c.textSecondary,
-            valueColor = c.text,
-            rowGap = 14.dp,
-        )
-        Text(recoveryNotes(recovery, restingHr).joinToString(" "), style = Omb.text.meta, color = c.textSecondary)
+        recovery.note?.let { Text(stringResource(recoveryNote(it)), style = Omb.text.meta, color = c.textSecondary) }
     }
 }
 
-/** The hour under the recovery chart. The chart runs left to right in every language, so this does too. */
 @Composable
-private fun RecoveryAxis() {
-    val c = Omb.colors
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            listOf(0, 15, 30, 45).forEach { Text(count(it), style = Omb.text.meta, color = c.textSecondary) }
-            Text(stringResource(R.string.health_recovery_minutes, 60), style = Omb.text.meta, color = c.textSecondary)
-        }
+private fun RecoveryValue(label: String, bpm: Int) {
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
+        Text(label, style = Omb.text.meta, color = Omb.colors.textSecondary)
+        Text(stringResource(R.string.workouts_value_bpm, bpm), style = Omb.text.rowSub, color = Omb.colors.text)
     }
 }
 
-/** What to know when reading this recovery: what shaped it, how far the readings go, what is usual. */
-@Composable
-private fun recoveryNotes(r: HrRecovery, restingHr: Int?): List<String> {
-    fun minutes(seconds: Int) = (seconds / 60f).roundToInt()
-    val lastMinute = minutes(r.lastAfterS)
-    val nextWorkout = r.nextWorkoutAfterS
-    val aboveResting = restingHr?.let { r.readings.last().second - it }
-    return listOfNotNull(
-        r.drop1Min?.takeIf { it > 0 }?.let { stringResource(R.string.health_recovery_first_minute, it) },
-        r.droppedBefore?.let { stringResource(R.string.health_recovery_note_cooled_down, it) },
-        if (r.keptMoving) stringResource(R.string.health_recovery_note_moving) else null,
-        r.roseAgainAfterS?.let { stringResource(R.string.health_recovery_note_rose, minutes(it)) },
-        when {
-            nextWorkout != null -> stringResource(R.string.health_recovery_note_next, minutes(nextWorkout))
-            lastMinute < WHOLE_HOUR_MIN -> stringResource(R.string.health_recovery_note_last, lastMinute)
-            else -> null
-        },
-        if (r.hasGaps) stringResource(R.string.health_recovery_note_gaps) else null,
-        when {
-            aboveResting == null -> null
-            aboveResting > NEAR_RESTING_BPM -> stringResource(R.string.health_recovery_note_above_resting, aboveResting, restingHr)
-            else -> stringResource(R.string.health_recovery_note_at_resting, restingHr)
-        },
-        if (restingHr != null && r.endHr - restingHr < EASY_END_BPM) {
-            stringResource(R.string.health_recovery_note_easy)
-        } else {
-            stringResource(R.string.health_recovery_note_usual)
-        },
-    )
+private fun recoveryNote(note: HrRecovery.Note): Int = when (note) {
+    HrRecovery.Note.KEPT_MOVING -> R.string.health_recovery_note_moving
+    HrRecovery.Note.COOLED_DOWN -> R.string.health_recovery_note_cooled_down
+    HrRecovery.Note.ROSE_AGAIN -> R.string.health_recovery_note_rose
+    HrRecovery.Note.NEXT_WORKOUT -> R.string.health_recovery_note_next
+    HrRecovery.Note.EASY_FINISH -> R.string.health_recovery_note_easy
 }
 
 /** Time in each zone, lowest first, with the zone's bpm range and share. */
@@ -540,11 +501,7 @@ private fun MoreStats(w: HealthStore.Workout) {
 @Composable
 private fun ExportCard(w: HealthStore.Workout, hasRoute: Boolean, saved: Boolean, onShare: (Long, RouteExport.Format) -> Unit) {
     val c = Omb.colors
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        Modifier.fillMaxWidth().clip(shape).border(BorderStroke(1.dp, c.textSecondary.copy(alpha = 0.3f)), shape).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    OutlinedCard {
         if (saved) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(painterResource(R.drawable.ic_check_circle), null, Modifier.size(18.dp), tint = c.onMintContainer)

@@ -2,9 +2,7 @@ package club.touchtech.openmemeband.protocol.activity
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class HrRecoveryTest {
     private val end = 1_795_161_600L
@@ -27,72 +25,56 @@ class HrRecoveryTest {
 
     private fun points(r: HrRecovery?) = r?.points?.map { it.minutes to it.bpm }
 
+    private fun moments(r: HrRecovery?) = r?.points?.map { it.minutes }
+
     @Test
-    fun `a full hour of minutes gives every point`() {
+    fun `a full hour gives the end and three moments`() {
         val r = HrRecovery.of(end, null, lastReading, hour)!!
         assertEquals(160, r.endHr)
-        assertEquals(listOf(3, 5, 10, 30, 60), r.points.map { it.minutes })
-        assertEquals(5, r.main?.minutes)
-        assertEquals(61, r.readings.size)
-        assertEquals(59 * 60 + 30, r.lastAfterS)
-        assertFalse(r.hasGaps)
-        assertNull(r.droppedBefore)
-        assertNull(r.roseAgainAfterS)
-        assertNull(r.nextWorkoutAfterS)
-        assertFalse(r.keptMoving)
-        // Minute readings can't tell what happened one minute in.
-        assertNull(r.drop1Min)
+        assertEquals(listOf(5, 10, 30), moments(r))
+        assertEquals(5, r.main.minutes)
+        assertEquals(160 - r.main.bpm, r.drop)
+        assertNull(r.note)
+    }
+
+    @Test
+    fun `the hour fills in for a missing moment`() {
+        assertEquals(listOf(5, 10, 60), moments(HrRecovery.of(end, null, lastReading, hour.filter { it.time < end + 1500 || it.time >= end + 2700 })))
+        assertEquals(listOf(30, 60), moments(HrRecovery.of(end, null, lastReading, hour.filter { it.time < end + 240 || it.time >= end + 1200 })))
     }
 
     @Test
     fun `sparse readings only give the moments they are close to`() {
         val r = HrRecovery.of(end, null, lastReading, minutes(9 to 110, 19 to 98, 29 to 92))!!
         assertEquals(listOf(10 to 110, 30 to 92), points(r))
-        assertEquals(10, r.main?.minutes)
-        assertEquals(50, r.drop(r.main!!))
-        assertTrue(r.hasGaps)
-        // One reading far from every moment is still a reading, without a point.
-        val single = HrRecovery.of(end, null, lastReading, minutes(20 to 95))!!
-        assertEquals(emptyList(), single.points)
-        assertNull(single.main)
-        assertEquals(2, single.readings.size)
+        assertEquals(50, r.drop)
+        assertEquals(listOf(5, 10), moments(HrRecovery.of(end, null, lastReading, hour.take(12))))
     }
 
     @Test
-    fun `a gap is left open`() {
-        val r = HrRecovery.of(end, null, lastReading, hour.filter { it.time < end + 240 || it.time >= end + 1200 })!!
-        assertEquals(listOf(3, 30, 60), r.points.map { it.minutes })
-        assertTrue(r.hasGaps)
-    }
-
-    @Test
-    fun `readings that end early give nothing after that`() {
-        val r = HrRecovery.of(end, null, lastReading, hour.take(12))!!
-        assertEquals(listOf(3, 5, 10), r.points.map { it.minutes })
-        assertEquals(11 * 60 + 30, r.lastAfterS)
-        assertFalse(r.hasGaps)
-    }
-
-    @Test
-    fun `a heart rate that rises again and stays up is noted`() {
-        val r = HrRecovery.of(end, null, lastReading, minutes(0 to 130, 1 to 110, 2 to 100, 3 to 101, 4 to 125, 5 to 128, 6 to 127))!!
-        assertEquals(4 * 60 + 30, r.roseAgainAfterS)
-        // One high reading is not a rise.
-        assertNull(HrRecovery.of(end, null, lastReading, minutes(0 to 130, 1 to 100, 2 to 135, 3 to 99))!!.roseAgainAfterS)
-        // Higher than at the end of the workout: a negative drop.
-        val higher = HrRecovery.of(end, null, listOf(end to 100), minutes(4 to 104))!!
-        assertEquals(-4, higher.drop(higher.main!!))
+    fun `a heart rate that was higher after five minutes has no drop`() {
+        // A made-up walk that went on after its end, with no readings from 13 to 50 minutes after it.
+        val early = listOf(118, 117, 119, 122, 133, 126, 118, 110, 99, 97, 96, 98, 95)
+        val late = listOf(98, 96, 97, 99, 95, 96, 97, 94, 96, 95)
+        val walk = early.mapIndexed { i, bpm -> HrRecovery.Minute(end + i * 60, bpm, if (i < 8) 80 else 0) } +
+            late.mapIndexed { i, bpm -> HrRecovery.Minute(end + (50 + i) * 60, bpm, 0) }
+        val r = HrRecovery.of(end, null, listOf(end to 120), walk, restingHr = 60)!!
+        assertEquals(120, r.endHr)
+        assertEquals(listOf(5 to 133, 10 to 97, 60 to 95), points(r))
+        assertNull(r.drop)
+        assertEquals(HrRecovery.Note.KEPT_MOVING, r.note)
     }
 
     @Test
     fun `no samples is no result`() {
         assertNull(HrRecovery.of(end, null, emptyList(), emptyList()))
         assertNull(HrRecovery.of(end, null, lastReading, emptyList()))
-        assertNull(HrRecovery.of(end, null, lastReading, listOf(HrRecovery.Minute(end, null, 20))))
+        assertNull(HrRecovery.of(end, null, lastReading, listOf(HrRecovery.Minute(end + 300, null, 20))))
         // Nothing at the end, or only something from long before it.
         assertNull(HrRecovery.of(end, null, emptyList(), hour))
         assertNull(HrRecovery.of(end, null, listOf(end - 200 to 150), hour))
-        // Past the hour.
+        // Far from every moment, or past the hour.
+        assertNull(HrRecovery.of(end, null, lastReading, minutes(2 to 120, 20 to 95)))
         assertNull(HrRecovery.of(end, null, lastReading, minutes(61 to 80)))
     }
 
@@ -102,48 +84,66 @@ class HrRecoveryTest {
     }
 
     @Test
-    fun `a cool-down before the end is noted`() {
-        val workout = listOf(end - 280 to 172, end - 120 to 140, end - 2 to 128)
-        assertEquals(44, HrRecovery.of(end, null, workout, hour)?.droppedBefore)
-        assertNull(HrRecovery.of(end, null, listOf(end - 900 to 172, end - 60 to 140, end to 128), hour)?.droppedBefore)
+    fun `a heart rate that rises again and stays up is noted`() {
+        fun note(vararg rates: Pair<Int, Int>) = HrRecovery.of(end, null, lastReading, minutes(*rates))!!.note
+        assertEquals(HrRecovery.Note.ROSE_AGAIN, note(4 to 110, 5 to 100, 6 to 101, 7 to 125, 8 to 128, 9 to 127))
+        // One high reading is not a rise.
+        assertNull(note(4 to 110, 5 to 100, 6 to 135, 7 to 99, 9 to 98))
+        // Nor does one after the last value shown matter.
+        assertNull(note(4 to 110, 9 to 100, 14 to 100, 15 to 130, 16 to 130, 17 to 130))
     }
 
     @Test
-    fun `walking on is noted`() {
-        assertTrue(HrRecovery.of(end, null, lastReading, minutes(0 to 140, 1 to 130, 2 to 125, steps = 90))!!.keptMoving)
-        assertFalse(HrRecovery.of(end, null, lastReading, minutes(0 to 140, 1 to 130, steps = 90))!!.keptMoving)
+    fun `a cool-down before the end is noted`() {
+        val workout = listOf(end - 280 to 172, end - 120 to 140, end - 2 to 128)
+        assertEquals(HrRecovery.Note.COOLED_DOWN, HrRecovery.of(end, null, workout, hour)?.note)
+        assertNull(HrRecovery.of(end, null, listOf(end - 900 to 172, end - 60 to 140, end to 128), hour)?.note)
+    }
+
+    @Test
+    fun `walking on is noted before anything else`() {
+        val walked = hour.mapIndexed { i, m -> if (i < 3) m.copy(steps = 90) else m }
+        assertEquals(HrRecovery.Note.KEPT_MOVING, HrRecovery.of(end, null, listOf(end - 200 to 190, end to 160), walked)?.note)
+        assertNull(HrRecovery.of(end, null, lastReading, hour.mapIndexed { i, m -> if (i < 2) m.copy(steps = 90) else m })?.note)
     }
 
     @Test
     fun `the next workout ends the recovery`() {
         val r = HrRecovery.of(end, end + 420, lastReading, hour)!!
-        assertEquals(listOf(3, 5), r.points.map { it.minutes })
-        assertEquals(420, r.nextWorkoutAfterS)
-        assertNull(HrRecovery.of(end, end + 20, lastReading, hour))
+        assertEquals(listOf(5), moments(r))
+        assertEquals(HrRecovery.Note.NEXT_WORKOUT, r.note)
+        // Nothing is missing when it started after the last moment.
+        assertNull(HrRecovery.of(end, end + 2400, lastReading, hour)?.note)
+        assertNull(HrRecovery.of(end, end + 200, lastReading, hour))
     }
 
     @Test
-    fun `the band's recording gives the first minute, and the minutes carry on after it`() {
-        val rates = (0..180).map { 160 - it / 4 }
+    fun `an easy finish needs the resting heart rate`() {
+        fun note(restingHr: Int?) = HrRecovery.of(end, null, listOf(end to 100), minutes(4 to 90, 9 to 85, 29 to 80), restingHr = restingHr)?.note
+        assertEquals(HrRecovery.Note.EASY_FINISH, note(75))
+        assertNull(note(70))
+        assertNull(note(null))
+    }
+
+    @Test
+    fun `the band's recording gives the end, and the minutes carry on after it`() {
+        val rates = (0..330).map { 160 - it / 4 }
         val (recording, notes) = HrRecoveryParser.parse(file(rates.size, rates))!!
         assertEquals(emptyList(), notes)
         assertEquals(end to 160, recording.first())
         val r = HrRecovery.of(end, null, listOf(end to 155), hour, recording)!!
         assertEquals(160, r.endHr)
-        assertEquals(15, r.drop1Min)
-        assertEquals(3 to 115, points(r)?.first())
-        assertEquals(listOf(3, 5, 10, 30, 60), r.points.map { it.minutes })
-        assertEquals(r.readings.sortedBy { it.first }, r.readings)
+        assertEquals(5 to 85, points(r)?.first())
+        assertEquals(listOf(5, 10, 30), moments(r))
+        // A recording from another time isn't this workout's.
+        assertEquals(155, HrRecovery.of(end, null, listOf(end to 155), hour, recording.map { (t, bpm) -> t - 600 to bpm })?.endHr)
     }
 
     @Test
-    fun `lost seconds are skipped, and a short recording has no first minute`() {
+    fun `lost seconds are skipped`() {
         val lost = HrRecoveryParser.parse(file(71, (0..70).map { if (it in 58..61) 0 else 150 }))!!.value
-        assertEquals(0, HrRecovery.of(end, null, emptyList(), emptyList(), lost)?.drop1Min)
-        val short = HrRecoveryParser.parse(file(30, List(30) { 150 }))!!.value
-        assertNull(HrRecovery.of(end, null, emptyList(), hour, short)?.drop1Min)
-        // A recording from another time isn't this workout's.
-        assertNull(HrRecovery.of(end + 600, null, emptyList(), emptyList(), lost))
+        assertEquals(67, lost.size)
+        assertEquals(end + 62 to 150, lost[58])
     }
 
     @Test
