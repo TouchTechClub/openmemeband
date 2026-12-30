@@ -23,17 +23,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -100,7 +103,7 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
         val hr = extras?.heartRate.orEmpty()
         if (hr.size > 1) item(key = "heart") { HeartCard(w, hr, extras?.zones) }
         // Without any heart rate there is nothing to recover from, so no card at all.
-        if (extras != null && (hr.isNotEmpty() || extras.recovery != null)) item(key = "recovery") { RecoveryCard(extras.recovery) }
+        if (extras != null && (hr.isNotEmpty() || extras.recovery != null)) item(key = "recovery") { RecoveryCard(extras.recovery, extras.restingHr) }
         val splits = extras?.splits.orEmpty()
         if (splits.isNotEmpty()) item(key = "splits") { SplitsCard(splits) }
         val laps = extras?.laps.orEmpty()
@@ -238,9 +241,18 @@ private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: 
     }
 }
 
-/** How far the heart rate fell in the two minutes after the workout, or why that isn't known. */
+/** Under this many bpm above resting at the end of a workout, a small drop is all there can be. */
+private const val EASY_END_BPM = 30
+
+/** Within this many bpm of the resting heart rate counts as back at it. */
+private const val NEAR_RESTING_BPM = 5
+
+/** A last reading before this many minutes means the hour isn't complete. */
+private const val WHOLE_HOUR_MIN = 55
+
+/** How the heart rate came down in the hour after the workout, or why that isn't known. */
 @Composable
-private fun RecoveryCard(recovery: HrRecovery?) {
+private fun RecoveryCard(recovery: HrRecovery?, restingHr: Int?) {
     val c = Omb.colors
     val title = stringResource(R.string.health_recovery_title)
     if (recovery == null) {
@@ -252,17 +264,82 @@ private fun RecoveryCard(recovery: HrRecovery?) {
         }
         return
     }
-    val (drop, after) = recoveryDrop(recovery)
-    val cells = listOfNotNull(
-        stringResource(R.string.health_recovery_at_end) to recovery.endHr,
-        recovery.after1Min?.let { stringResource(R.string.health_recovery_at_1) to it },
-        recovery.after2Min?.let { stringResource(R.string.health_recovery_at_2) to it },
-    ).map { (label, bpm) -> label to stringResource(R.string.workouts_value_bpm, bpm) }
-    Card {
-        CardHead(title, stringResource(R.string.workouts_value_level, drop, after), R.drawable.ic_monitor_heart, c.onRoseContainer)
-        StatGrid(cells, columns = 3, labelColor = c.textSecondary, valueColor = c.text, rowGap = 14.dp)
-        if (!recovery.exact) Text(stringResource(R.string.health_recovery_approximate), style = Omb.text.meta, color = c.textSecondary)
+    val head = recovery.main?.let {
+        val (drop, after) = recoveryDrop(recovery, it)
+        stringResource(R.string.workouts_value_level, drop, after)
     }
+    val cells = listOf(stringResource(R.string.health_recovery_at_end) to recovery.endHr) +
+        recovery.points.map { stringResource(R.string.health_recovery_later, it.minutes) to it.bpm }
+    Column(
+        Modifier.fillMaxWidth().chartCard(OmbShapes.group).clip(OmbShapes.group).background(c.surfaceContainer).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        CardHead(title, head, R.drawable.ic_monitor_heart, c.onRoseContainer)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            HeartChart(
+                recovery.readings,
+                line = c.onRoseContainer,
+                fill = c.roseContainer,
+                height = 72.dp,
+                description = title,
+                modifier = Modifier.fillMaxWidth(),
+                maxGapS = HrRecovery.MAX_GAP_S,
+                spanS = HrRecovery.WINDOW_S,
+            )
+            RecoveryAxis()
+        }
+        StatGrid(
+            cells.map { (label, bpm) -> label to stringResource(R.string.workouts_value_bpm, bpm) },
+            columns = 3,
+            labelColor = c.textSecondary,
+            valueColor = c.text,
+            rowGap = 14.dp,
+        )
+        Text(recoveryNotes(recovery, restingHr).joinToString(" "), style = Omb.text.meta, color = c.textSecondary)
+    }
+}
+
+/** The hour under the recovery chart. The chart runs left to right in every language, so this does too. */
+@Composable
+private fun RecoveryAxis() {
+    val c = Omb.colors
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf(0, 15, 30, 45).forEach { Text(count(it), style = Omb.text.meta, color = c.textSecondary) }
+            Text(stringResource(R.string.health_recovery_minutes, 60), style = Omb.text.meta, color = c.textSecondary)
+        }
+    }
+}
+
+/** What to know when reading this recovery: what shaped it, how far the readings go, what is usual. */
+@Composable
+private fun recoveryNotes(r: HrRecovery, restingHr: Int?): List<String> {
+    fun minutes(seconds: Int) = (seconds / 60f).roundToInt()
+    val lastMinute = minutes(r.lastAfterS)
+    val nextWorkout = r.nextWorkoutAfterS
+    val aboveResting = restingHr?.let { r.readings.last().second - it }
+    return listOfNotNull(
+        r.drop1Min?.takeIf { it > 0 }?.let { stringResource(R.string.health_recovery_first_minute, it) },
+        r.droppedBefore?.let { stringResource(R.string.health_recovery_note_cooled_down, it) },
+        if (r.keptMoving) stringResource(R.string.health_recovery_note_moving) else null,
+        r.roseAgainAfterS?.let { stringResource(R.string.health_recovery_note_rose, minutes(it)) },
+        when {
+            nextWorkout != null -> stringResource(R.string.health_recovery_note_next, minutes(nextWorkout))
+            lastMinute < WHOLE_HOUR_MIN -> stringResource(R.string.health_recovery_note_last, lastMinute)
+            else -> null
+        },
+        if (r.hasGaps) stringResource(R.string.health_recovery_note_gaps) else null,
+        when {
+            aboveResting == null -> null
+            aboveResting > NEAR_RESTING_BPM -> stringResource(R.string.health_recovery_note_above_resting, aboveResting, restingHr)
+            else -> stringResource(R.string.health_recovery_note_at_resting, restingHr)
+        },
+        if (restingHr != null && r.endHr - restingHr < EASY_END_BPM) {
+            stringResource(R.string.health_recovery_note_easy)
+        } else {
+            stringResource(R.string.health_recovery_note_usual)
+        },
+    )
 }
 
 /** Time in each zone, lowest first, with the zone's bpm range and share. */

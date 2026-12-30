@@ -643,11 +643,14 @@ Rules:
 | 6 | u16 | Number of readings n |
 | 8 | n × u8 | Heart rate in bpm, one a second; 0 and 255 = no value |
 
-What the band's own rate and ratio are measured over isn't known, so OpenMemeBand doesn't use them. It shows the heart rate at the end of the workout, and one and two minutes later:
+What the band's own rate and ratio are measured over isn't known, so OpenMemeBand doesn't use them. It shows the heart rate over the hour after the workout, and at 3, 5, 10, 30 and 60 minutes:
 
-1. **With this file:** the first reading, and the readings nearest 60 s and 120 s after it, at most 5 s off.
-2. **Without it:** the workout's last reading in its final minute (else the all-day reading from that minute), and the all-day per-minute readings nearest one and two minutes after the end, at most 30 s off. A per-minute reading stands for the middle of its minute. Readings after the start of the next workout don't count. The result is marked as approximate.
-3. If there is no reading at the end, or none at either later moment, no recovery is shown. That is usual when heart rate is measured less often than every minute, or the band came off right after the workout.
+1. **The end:** the first reading of this file, or without it the workout's last reading in its final minute (else the all-day reading from that minute).
+2. **After it:** the readings of this file while they last, then the all-day per-minute readings. A per-minute reading stands for the middle of its minute.
+3. **Each moment** takes the nearest reading, at most 30 s off at 3 and 5 minutes, 1 min at 10, 3 min at 30 and 5 min at 60. A moment without one is left out.
+4. **The first minute's drop** comes only from this file (at most 5 s off). Per-minute readings are too far apart for it.
+5. Readings more than 3 min apart aren't joined on the chart, and readings after the start of the next workout don't count.
+6. If there is no reading at the end, or none in the hour after it, no recovery is shown.
 
 ---
 

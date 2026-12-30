@@ -265,7 +265,8 @@ internal fun workoutStats(w: HealthStore.Workout, order: List<Stat>): List<Pair<
  * Heart rate over the workout: an area under a line, scaled to the workout's own range. With
  * [zoneThresholds] (the bpm where each zone above the lowest starts) the line takes [zoneColors]
  * by zone. Touch it for the heart rate at a moment, timed from [workoutStart] (unix seconds; the
- * first reading if not given).
+ * first reading if not given). Readings more than [maxGapS] apart aren't joined. [spanS] is how many
+ * seconds the chart is wide, for one that may end before its right edge.
  */
 @Composable
 internal fun HeartChart(
@@ -278,11 +279,13 @@ internal fun HeartChart(
     zoneThresholds: List<Int>? = null,
     zoneColors: List<Color>? = null,
     workoutStart: Long? = null,
+    maxGapS: Long? = null,
+    spanS: Long? = null,
 ) {
     val data = remember(points) { downsample(points, 120) }
     val start = data.firstOrNull()?.first ?: 0L
     val zero = workoutStart ?: start
-    val length = ((data.lastOrNull()?.first ?: 0L) - start).coerceAtLeast(1L)
+    val length = (spanS ?: ((data.lastOrNull()?.first ?: 0L) - start)).coerceAtLeast(1L)
     ChartScrub(
         slots = if (data.size < 2) 0 else data.size,
         // Time into the workout and the heart rate there.
@@ -308,12 +311,19 @@ internal fun HeartChart(
             fun x(t: Long) = size.width * (t - x0) / (x1 - x0).toFloat()
             fun y(v: Float) = stroke / 2 + (size.height - stroke) * (1 - (v - lo) / (hi - lo))
             val linePath = Path()
-            data.forEachIndexed { i, (t, v) -> if (i == 0) linePath.moveTo(x(t), y(v)) else linePath.lineTo(x(t), y(v)) }
-            val area = Path().apply {
-                addPath(linePath)
-                lineTo(size.width, size.height)
-                lineTo(0f, size.height)
-                close()
+            val area = Path()
+            val alone = mutableListOf<Offset>()
+            var from = 0
+            for (i in data.indices) {
+                if (i < data.lastIndex && (maxGapS == null || data[i + 1].first - data[i].first <= maxGapS)) continue
+                val run = data.subList(from, i + 1).map { (t, v) -> Offset(x(t), y(v)) }
+                from = i + 1
+                if (run.size == 1) alone += run.first()
+                run.forEachIndexed { j, p -> if (j == 0) linePath.moveTo(p.x, p.y) else linePath.lineTo(p.x, p.y) }
+                area.moveTo(run.first().x, size.height)
+                run.forEach { area.lineTo(it.x, it.y) }
+                area.lineTo(run.last().x, size.height)
+                area.close()
             }
             drawPath(area, fill)
             val brush = if (zoneThresholds != null && zoneColors != null && zoneColors.size == zoneThresholds.size + 1) {
@@ -331,6 +341,7 @@ internal fun HeartChart(
                 SolidColor(line)
             }
             drawPath(linePath, brush, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            alone.forEach { drawCircle(line, stroke, it) }
             data.getOrNull(picked ?: -1)?.let { (t, v) -> drawCircle(line, 4.dp.toPx(), Offset(x(t), y(v))) }
         }
     }

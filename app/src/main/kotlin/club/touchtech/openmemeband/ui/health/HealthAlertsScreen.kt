@@ -294,13 +294,12 @@ private fun AlertSheet(alert: HealthAlert, clock: Clock, onDismiss: () -> Unit) 
 
 // ------------------------------------------------------------------ Heart-rate recovery
 
-/** The fall in the first minute, or in two when that's all there is: "−28 bpm" and "after 1 min". */
+/** The fall by [point] and when that was: "−48 bpm" and "after 5 min". */
 @Composable
-internal fun recoveryDrop(r: HrRecovery): Pair<String, String> {
-    val first = r.drop1Min
-    val drop = first ?: r.drop2Min ?: 0
+internal fun recoveryDrop(r: HrRecovery, point: HrRecovery.Point): Pair<String, String> {
+    val drop = r.drop(point)
     return (if (drop > 0) stringResource(R.string.health_recovery_drop, drop) else stringResource(R.string.health_recovery_no_drop)) to
-        stringResource(if (first != null) R.string.health_recovery_after_1 else R.string.health_recovery_after_2)
+        stringResource(R.string.health_recovery_after, point.minutes)
 }
 
 @Composable
@@ -327,7 +326,7 @@ private fun RecoveryList(vm: HealthAlertsViewModel, clock: Clock) {
 @Composable
 private fun RecoveryRow(workout: HealthStore.Workout, recovery: HrRecovery, clock: Clock, onClick: () -> Unit) {
     val sport = Sports.of(workout)
-    val (drop, after) = recoveryDrop(recovery)
+    val (drop, after) = recoveryDrop(recovery, recovery.main ?: return)
     ListRow(
         title = sport.name,
         subtitle = readingTime(workout.start, clock),

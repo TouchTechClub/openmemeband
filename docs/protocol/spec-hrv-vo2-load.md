@@ -27,7 +27,7 @@ Notation follows the other specs. `daily/0/1 v5` means type daily, subtype 0, de
 | **Form / fitness / fatigue (TSB, CTL, ATL, TSS)** | Daily slots 30–33, **v6 only** | Band | Parsed and stored if they ever arrive. The Band 10 sends v5, so they don't. | `physical_fitness_status` |
 | **Fitness / fatigue / form** | — | **OpenMemeBand** (Banister model, §8.3) | Shown in Trends | — |
 | **Fitness state** (7-day vs 28-day load) | — | **OpenMemeBand** (ACWR, §8.3) | Shown in Trends | — |
-| **HR recovery after a workout** | Sport detail type 3 file, else the readings around the end of the workout | Band / phone | Shown on the workout and under Health alerts | — |
+| **HR recovery after a workout** | All-day readings of the hour after the workout, plus the sport detail type 3 file where there is one | Band / phone | Shown on the workout and under Health alerts | — |
 
 Every one of these numbers except HRV on the Band 10 (all-day sleep v5) and OpenMemeBand's fitness/fatigue/form is **computed on the band** and arrives in files the phone already fetches.
 
@@ -243,7 +243,7 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 - **States**, from `acute ÷ chronic weekly average`: below **0.80** detraining, **0.80–1.05** maintaining, **1.05–1.30** productive, above **1.30** overreaching. No state is shown before 28 days of load history or when the 28-day total is below 28 load points, and the card stays hidden when no native band load is present.
 - **Today is unfinished**, so it can raise the state but not lower it: while counting today would give a lower ratio, both windows end yesterday.
 
-**HR recovery.** Shown as the drop in bpm one and two minutes after a workout, without a rating. The usual reference is the 1-minute HR drop after exercise (Cole et al. 1999).
+**HR recovery.** Shown over the hour after a workout, at 3, 5, 10, 30 and 60 minutes, without a rating. After moderate and heavy exercise the heart rate stays above its earlier level for up to an hour (Javorka et al. 2002). The best-studied value is the drop after 1 minute (Cole et al. 1999), but per-minute readings are too far apart for it, so it is shown only from a second-by-second recording. The headline is the drop after 5 minutes, which repeats better from test to test than the drop after 1 (Bosquet et al. 2008).
 
 **Not computed:**
 
@@ -274,3 +274,5 @@ This is wrist pulse-rate variability (PPG), not ECG HRV, at the band's 10 ms res
 - American College of Sports Medicine. *ACSM's Guidelines for Exercise Testing and Prescription* (cardiorespiratory fitness norms from the Cooper Institute).
 - Nes B. M., Gutvik C. R., Lavie C. J., Nauman J., Wisløff U. (2017). Personalized Activity Intelligence (PAI) for prevention of cardiovascular disease and promotion of physical activity. *American Journal of Medicine* 130(3):328–336.
 - Cole C. R., Blackstone E. H., Pashkow F. J., Snader C. E., Lauer M. S. (1999). Heart-rate recovery immediately after exercise as a predictor of mortality. *New England Journal of Medicine* 341(18):1351–1357.
+- Javorka M., Zila I., Balhárek T., Javorka K. (2002). Heart rate recovery after exercise: relations to heart rate variability and complexity. *Brazilian Journal of Medical and Biological Research* 35(8):991–1000.
+- Bosquet L., Gamelin F. X., Berthoin S. (2008). Reliability of postexercise heart rate recovery. *International Journal of Sports Medicine* 29(3):238–243.

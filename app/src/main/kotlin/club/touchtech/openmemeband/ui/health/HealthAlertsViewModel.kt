@@ -29,7 +29,7 @@ class HealthAlertsViewModel(application: Application) : AndroidViewModel(applica
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Newest first; workouts without readings after them are left out. */
+    /** Newest first; workouts without a reading at one of the set moments are left out. */
     val recoveries: StateFlow<List<Pair<HealthStore.Workout, HrRecovery>>?> = store.changes
         .map { WorkoutRecovery.recent(store) }
         .flowOn(Dispatchers.IO)
