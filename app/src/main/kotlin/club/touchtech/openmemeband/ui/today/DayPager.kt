@@ -20,10 +20,10 @@ import java.time.LocalDate
 import kotlin.math.abs
 
 /**
- * Keeps a day pager (last page = [today]) and the app's selected [day] in step. A swipe that
+ * Keeps a day pager (last page = [today]) and its screen's selected [day] in step. A swipe that
  * settles on another page selects its day through [onDay]; a day picked anywhere else (the week
- * strip, the arrows, another screen) scrolls the pager there. Only swipes report back, so a
- * scroll we started ourselves can never pick a day on its own.
+ * strip, the arrows) scrolls the pager there. Only swipes report back, so a scroll we started
+ * ourselves can never pick a day on its own.
  */
 @Composable
 fun SyncDayPager(pager: PagerState, day: LocalDate, today: LocalDate, onDay: (LocalDate) -> Unit) {

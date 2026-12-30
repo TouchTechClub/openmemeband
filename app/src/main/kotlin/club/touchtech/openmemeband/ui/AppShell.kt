@@ -38,7 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -109,9 +108,7 @@ import club.touchtech.openmemeband.ui.update.UpdateHost
 import club.touchtech.openmemeband.ui.workouts.WorkoutDetailScreen
 import club.touchtech.openmemeband.ui.workouts.WorkoutsTab
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Shows a short message at the bottom of the app (the designs' snackbar). */
@@ -398,17 +395,8 @@ fun AppShell(startOnSetup: Boolean) {
  * when it shows again.
  */
 @Composable
-private fun PausedWhile(hidden: Boolean, health: HealthViewModel = viewModel(), content: @Composable () -> Unit) {
-    // A detail screen can step to another day, which Today follows. It then runs on as it is, so
-    // Back finds it already on that day.
-    val dayMoved by produceState(false, hidden) {
-        value = false
-        if (hidden) {
-            health.day.drop(1).first()
-            value = true
-        }
-    }
-    val owner = rememberLifecycleOwner(if (hidden && !dayMoved) Lifecycle.State.CREATED else Lifecycle.State.RESUMED)
+private fun PausedWhile(hidden: Boolean, content: @Composable () -> Unit) {
+    val owner = rememberLifecycleOwner(if (hidden) Lifecycle.State.CREATED else Lifecycle.State.RESUMED)
     CompositionLocalProvider(LocalLifecycleOwner provides owner, content = content)
 }
 

@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -87,7 +86,6 @@ import club.touchtech.openmemeband.ui.theme.OmbType
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -125,12 +123,12 @@ fun MetricDetailScreen(
     val navigator = nav
     val link by vm.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
-    val day by health.day.collectAsStateWithLifecycle()
+    // Starts on the day Today shows; stepping on from there stays in this screen.
+    var day by rememberSaveable { mutableStateOf(health.day.value) }
     val live by health.live.collectAsStateWithLifecycle()
     val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
     val alerts by alertsVm.alerts.collectAsStateWithLifecycle()
     val alertCounts = remember(alerts) { alerts.orEmpty().groupingBy { it.kind.metric }.eachCount() }
-    LaunchedEffect(day) { vm.setDay(day) }
     WarmNeighbourDays(health, vm, day)
     var period by rememberSaveable { mutableStateOf(Period.DAY) }
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -148,7 +146,7 @@ fun MetricDetailScreen(
         },
     )
     val openDay: (LocalDate) -> Unit = { d ->
-        health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d))
+        day = d
         period = Period.DAY
     }
 
@@ -159,7 +157,7 @@ fun MetricDetailScreen(
             val scope = rememberCoroutineScope()
             val shown = period.startAt(pager.currentPage, today, firstDay)
             val holdsToday = !today.isBefore(shown) && !today.isAfter(period.endOf(shown))
-            if (period == Period.DAY) SyncDayPager(pager, day, today) { d -> health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d)) }
+            if (period == Period.DAY) SyncDayPager(pager, day, today) { day = it }
             val wantsLive = metric == Metric.STEPS || metric == Metric.HEART_RATE || metric == Metric.CALORIES
             LiveWatch(health, wantsLive && connected && holdsToday)
 
@@ -170,7 +168,7 @@ fun MetricDetailScreen(
                 actions = {
                     PeriodArrows(period, canPrevious = pager.currentPage > 0, canNext = pager.currentPage < period.last) { step ->
                         if (period == Period.DAY) {
-                            health.shiftDay(step.toLong())
+                            day = day.plusDays(step.toLong()).coerceAtMost(today)
                         } else {
                             scope.launch { pager.animateScrollToPage((pager.currentPage + step).coerceIn(0, period.last)) }
                         }

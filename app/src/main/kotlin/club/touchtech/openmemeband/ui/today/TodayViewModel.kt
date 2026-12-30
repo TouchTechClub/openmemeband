@@ -87,7 +87,7 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
 
     private val shownDay = MutableStateFlow(LocalDate.now())
 
-    /** Mirrors the day the health view model shows, so both screens agree. */
+    /** Mirrors the day the health view model shows, so the week strip follows it. */
     fun setDay(day: LocalDate) {
         shownDay.value = day
     }
