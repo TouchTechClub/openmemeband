@@ -8,6 +8,38 @@
     <string name="band_charging">Φορτίζει</string>
     <string name="band_firmware">Υλικολογισμικό %1$s</string>
     <string name="band_why">Γιατί;</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Άνοιγμα ιστορικού μπαταρίας</string>
+    <string name="band_batt_charged_ago">Φορτίστηκε %1$s</string>
+    <string name="band_batt_charged_about">Φορτίστηκε περίπου %1$s</string>
+    <string name="band_batt_charged_now">Φορτίστηκε μόλις τώρα</string>
+    <string name="band_batt_charging_since">Φορτίζει από %1$s</string>
+    <string name="band_batt_none">Δεν έχει εντοπιστεί φόρτιση ακόμα</string>
+    <string name="band_batt_none_sub">Την επόμενη φορά που θα φορτίσετε το βραχιόλι, θα δείτε πότε έγινε και πόσο διαρκεί η φόρτιση.</string>
+    <string name="band_batt_title">Μπαταρία</string>
+    <string name="band_batt_last_read">Τελευταία ανάγνωση: %1$s</string>
+    <string name="band_batt_last_charged">Τελευταία φόρτιση</string>
+    <string name="band_batt_on_battery">Με μπαταρία</string>
+    <string name="band_batt_added">Φόρτιση που προστέθηκε</string>
+    <string name="band_batt_now">Μόλις τώρα</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Μεταξύ %1$s και %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Από %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dημ. %2$dώ</string>
+    <string name="band_batt_used">Καταναλώθηκε %1$d%%</string>
+    <string name="band_batt_used_none">Καμία κατανάλωση ακόμα</string>
+    <string name="band_batt_per_day">Περίπου %1$d%% την ημέρα</string>
+    <string name="band_batt_range_charge">Αυτή η φόρτιση</string>
+    <string name="band_batt_range_month">30 ημέρες</string>
+    <string name="band_batt_chart">Στάθμη μπαταρίας</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, φορτίζει</string>
+    <string name="band_batt_not_connected">Δεν είναι συνδεδεμένο</string>
     <string name="band_worn_wrist">Φοριέται στον καρπό</string>
     <string name="band_worn_clip">Φοριέται με κλιπ</string>
     <string name="band_worn_necklace">Φοριέται ως κολιέ</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Κανένα ενεργό ξυπνητήρι</string>
     <string name="band_reading">Ανάγνωση…</string>
     <string name="band_connect_to_read">Συνδεθείτε για προβολή</string>
+    <string name="band_more_options">Περισσότερες επιλογές</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Ανεπτυγμένο</string>
+    <string name="band_more_hidden">Συμπτυγμένο</string>
     <string name="band_erase_row">Διαγραφή και κατάργηση σύζευξης</string>
     <string name="band_erase_row_sub">Επαναφορά εργοστασιακών ρυθμίσεων. Θα χρειαστείτε το Mi Fitness για νέα σύζευξη.</string>
     <string name="band_connect_to_erase">Συνδεθείτε για διαγραφή</string>
@@ -241,7 +277,6 @@
     <string name="fa_view_list">Προβολή ως λίστα</string>
     <string name="fa_app_settings">Ρυθμίσεις</string>
     <string name="fa_app_codes">Οι κωδικοί σας</string>
-    <string name="fa_app_update_to">Ενημέρωση σε %1$s</string>
     <string name="fa_update_available">%1$s, διαθέσιμη ενημέρωση</string>
     <string name="fa_ai_title">Σχεδιάστε τη δική σας πρόσοψη</string>
     <string name="fa_ai_sub">Περιγράψτε την και ένας βοηθός AI τη φτιάχνει</string>
@@ -266,7 +301,6 @@
     <string name="band_suggested">Προτεινόμενο</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Οδηγίες στροφή προς στροφή από το Google Maps στο βραχιόλι σας</string>
-    <string name="band_nav_app_settings">Οδηγίες από το Google Maps · Ρυθμίσεις</string>
     <string name="band_nav_app_update">Διαθέσιμη ενημέρωση: %1$s</string>
     <string name="band_install">Εγκατάσταση</string>
     <string name="band_update">Ενημέρωση</string>
@@ -338,6 +372,7 @@
     <string name="band_job_face_no_id">Αυτό το αρχείο πρόσοψης δεν έχει αναγνωριστικό (νεότερη μορφή), οπότε δεν μπορεί να εγκατασταθεί ακόμα</string>
     <string name="band_job_no_answer">Το βραχιόλι δεν απάντησε</string>
     <string name="band_job_face_already_installed">Αυτή η πρόσοψη υπήρχε ήδη στο βραχιόλι· τώρα είναι η τρέχουσα</string>
+    <string name="band_job_face_switch_unconfirmed">Αυτή η πρόσοψη υπάρχει ήδη στο βραχιόλι, αλλά το βραχιόλι δεν επιβεβαίωσε την αλλαγή σε αυτήν</string>
     <string name="band_job_face_not_kept">Το βραχιόλι δεν κράτησε την πρόσοψη</string>
     <string name="band_job_face_installed">Η πρόσοψη εγκαταστάθηκε: %1$s</string>
     <string name="band_job_face_updated">Η πρόσοψη ενημερώθηκε: %1$s</string>

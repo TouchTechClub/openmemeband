@@ -8,6 +8,38 @@
     <string name="band_charging">Se încarcă</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">De ce?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Deschide istoricul bateriei</string>
+    <string name="band_batt_charged_ago">Încărcată %1$s</string>
+    <string name="band_batt_charged_about">Încărcată aproximativ %1$s</string>
+    <string name="band_batt_charged_now">Încărcată chiar acum</string>
+    <string name="band_batt_charging_since">Se încarcă din %1$s</string>
+    <string name="band_batt_none">Nicio încărcare detectată încă</string>
+    <string name="band_batt_none_sub">Data viitoare când încarci brățara, vei vedea când a fost și cât ține încărcarea.</string>
+    <string name="band_batt_title">Baterie</string>
+    <string name="band_batt_last_read">Ultima citire: %1$s</string>
+    <string name="band_batt_last_charged">Ultima încărcare</string>
+    <string name="band_batt_on_battery">Pe baterie</string>
+    <string name="band_batt_added">Încărcare adăugată</string>
+    <string name="band_batt_now">Chiar acum</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Între %1$s și %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Din %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dz %2$dh</string>
+    <string name="band_batt_used">%1$d%% consumat</string>
+    <string name="band_batt_used_none">Niciun consum încă</string>
+    <string name="band_batt_per_day">Aproximativ %1$d%% pe zi</string>
+    <string name="band_batt_range_charge">Această încărcare</string>
+    <string name="band_batt_range_month">30 de zile</string>
+    <string name="band_batt_chart">Nivelul bateriei</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, se încarcă</string>
+    <string name="band_batt_not_connected">Neconectată</string>
     <string name="band_worn_wrist">Purtată la încheietură</string>
     <string name="band_worn_clip">Purtată cu clemă</string>
     <string name="band_worn_necklace">Purtată ca pandantiv</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Nicio alarmă activă</string>
     <string name="band_reading">Se citește…</string>
     <string name="band_connect_to_read">Conectează pentru a vedea</string>
+    <string name="band_more_options">Mai multe opțiuni</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Extins</string>
+    <string name="band_more_hidden">Restrâns</string>
     <string name="band_erase_row">Șterge și dezasociază brățara</string>
     <string name="band_erase_row_sub">Resetare din fabrică. Vei avea nevoie de Mi Fitness pentru a o asocia din nou.</string>
     <string name="band_connect_to_erase">Conectează pentru a șterge</string>
@@ -250,7 +286,6 @@
     <string name="fa_view_list">Afișează ca listă</string>
     <string name="fa_app_settings">Setări</string>
     <string name="fa_app_codes">Codurile tale</string>
-    <string name="fa_app_update_to">Actualizează la %1$s</string>
     <string name="fa_update_available">%1$s, actualizare disponibilă</string>
     <string name="fa_ai_title">Creează-ți propriul cadran</string>
     <string name="fa_ai_sub">Descrie-l și un asistent AI îl construiește</string>
@@ -275,7 +310,6 @@
     <string name="band_suggested">Sugerate</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Indicații pas cu pas din Google Maps pe brățară</string>
-    <string name="band_nav_app_settings">Indicații din Google Maps · Setări</string>
     <string name="band_nav_app_update">Actualizare disponibilă: %1$s</string>
     <string name="band_install">Instalează</string>
     <string name="band_update">Actualizează</string>
@@ -347,6 +381,7 @@
     <string name="band_job_face_no_id">Acest fișier de cadran nu are un ID (format mai nou), așa că nu poate fi instalat încă</string>
     <string name="band_job_no_answer">Brățara nu a răspuns</string>
     <string name="band_job_face_already_installed">Acel cadran era deja pe brățară; acum este cel activ</string>
+    <string name="band_job_face_switch_unconfirmed">Acel cadran este deja pe brățară, dar brățara nu a confirmat trecerea la el</string>
     <string name="band_job_face_not_kept">Brățara nu a păstrat cadranul</string>
     <string name="band_job_face_installed">Cadran instalat: %1$s</string>
     <string name="band_job_face_updated">Cadran actualizat: %1$s</string>

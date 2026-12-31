@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Sağlık uyarıları</string>
+    <string name="health_alerts_tab_alerts">Uyarılar</string>
+    <string name="health_alerts_tab_recovery">Toparlanma</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Uyarı geçmişi</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d uyarı</item>
+        <item quantity="other">%1$d uyarı</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">Son 30 günde %1$d</item>
+        <item quantity="other">Son 30 günde %1$d</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Son 30 günde yok</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Tümü</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Yüksek nabız</string>
+    <string name="health_alerts_low_hr">Düşük nabız</string>
+    <string name="health_alerts_low_spo2">Düşük kan oksijeni</string>
+    <string name="health_alerts_high_stress">Yüksek stres</string>
+    <string name="health_alerts_irregular">Düzensiz kalp atışı</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">sınır %1$s</string>
+    <string name="health_alerts_highest">En yüksek</string>
+    <string name="health_alerts_lowest">En düşük</string>
+    <string name="health_alerts_limit">Sınır</string>
+    <string name="health_alerts_no_limit">Bileklik bu uyarının sınırını göndermedi.</string>
+    <string name="health_alerts_readings">Ölçümler</string>
+    <string name="health_alerts_no_readings">Bileklik bu uyarıyla birlikte ölçüm göndermedi.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">Ve %1$d ölçüm daha</item>
+        <item quantity="other">Ve %1$d ölçüm daha</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Henüz uyarı yok</string>
+    <string name="health_alerts_empty_body">Bileklik sizi nabız, kan oksijeni veya stres konusunda uyardığında, uyarı ve ölçümleri bir sonraki eşitlemeden sonra burada görünür. Her bileklik uyarılarının kaydını tutmaz.</string>
+    <string name="health_alerts_empty_off">Uyarılar bileklikte kapalı. İstediklerinizi uyarı ayarlarından açın; ölçümleriyle birlikte burada görünürler.</string>
+    <string name="health_alerts_empty_filter">Bu türde uyarı yok</string>
+    <string name="health_alerts_settings">Uyarı ayarları</string>
+    <string name="health_alerts_settings_sub">Bilekliğin hangi konuda ve hangi sınırda uyardığı</string>
+    <string name="health_alerts_footnote">Bileklik, örneğin gevşek olduğunda yanlış ölçüm yapabilir. Uyarıları bir tanı değildir.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Nabız toparlanması</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">%1$d dk sonra</string>
+    <string name="health_recovery_at_end">Bitişte</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d dk</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Nabzınız antrenman bitmeden önce zaten düşmüştü.</string>
+    <string name="health_recovery_note_moving">Sonrasında hareket etmeye devam ettiniz, bu da düşüşü yavaşlatır.</string>
+    <string name="health_recovery_note_rose">Nabzınız daha sonra yeniden yükseldi, yani bu yalnızca toparlanma değil.</string>
+    <string name="health_recovery_note_next">Bir sonraki antrenmanınız bir saat içinde başladı, bu yüzden sonraki değerler eksik.</string>
+    <string name="health_recovery_note_easy">Antrenman düşük tempolu bir nabızla bitti, bu yüzden küçük bir düşüş normaldir.</string>
+    <string name="health_recovery_missing">Bu antrenmandan sonraki bir saatte yeterli nabız ölçümü yok. Bir dahaki sefere durduğunuzda bilekliği çıkarmayın ve nabız her dakika ölçülsün.</string>
+    <string name="health_recovery_settings">Nabız ayarları</string>
+    <string name="health_recovery_empty_title">Henüz toparlanma ölçümü yok</string>
+    <string name="health_recovery_empty_body">Bu, antrenmandan sonraki bir saatte nabzınızın nasıl düştüğünü gösterir. Durduğunuzda bilekliği çıkarmayın ve nabız her dakika ölçülsün.</string>
+    <string name="health_recovery_footnote">Antrenmanın bitişinden beş dakika sonrasına veya ölçüm olan bir sonraki ana kadarki düşüş. Sayı yoksa nabız o zamana kadar düşmemiştir. Antrenmanın ne kadar yoğun bittiğine ve hareket etmeye devam edip etmediğinize bağlıdır, bu yüzden benzer antrenmanları karşılaştırın.</string>
+</resources>

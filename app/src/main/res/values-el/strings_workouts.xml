@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /km</string>
     <string name="workouts_value_pace_mi">%1$s /mi</string>
     <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_rpm">%1$d σ.α.λ.</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s m</string>
     <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,30 @@
     <string name="workouts_splits">Τμήματα</string>
     <string name="workouts_fastest_km">Ταχύτερο km %1$d · %2$s</string>
     <string name="workouts_fastest_mi">Ταχύτερο mi %1$d · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">Γύροι</string>
+    <string name="workouts_lap_number">Γύρος %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">Προθέρμανση</string>
+    <string name="workouts_lap_training">Προπόνηση</string>
+    <string name="workouts_lap_rest">Ξεκούραση</string>
+    <string name="workouts_lap_cool_down">Αποθεραπεία</string>
+    <string name="workouts_lap_run">Τρέξιμο</string>
+    <string name="workouts_lap_walk">Περπάτημα</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="one">%1$s όροφος</item>
+        <item quantity="other">%1$s όροφοι</item>
+    </plurals>
+    <string name="workouts_pauses">Παύσεις</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">%1$s συνολικά</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">Μετά από %1$s</string>
     <string name="workouts_stride">Διασκελισμός</string>
+    <string name="workouts_descent">Κατάβαση</string>
+    <string name="workouts_floors">Όροφοι</string>
+    <string name="workouts_avg_power">Μέση ισχύς</string>
+    <string name="workouts_max_power">Μέγ. ισχύς</string>
     <string name="workouts_saved_hc">Αποθηκεύτηκε στο Health Connect</string>
     <string name="workouts_not_found">Αυτή η προπόνηση δεν είναι πλέον αποθηκευμένη στο τηλέφωνο.</string>
 

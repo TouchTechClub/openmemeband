@@ -8,7 +8,6 @@
         <item quantity="other">%1$d de coduri</item>
     </plurals>
     <string name="qrc_app_desc">Afișează bilete, coduri de plată și Wi-Fi de la încheietură</string>
-    <string name="qrc_app_open">Codurile tale · Gestionează</string>
 
     <string name="qrc_install_title">Pune coduri QR pe brățară</string>
     <string name="qrc_install_body">Brățara păstrează o copie a codurilor tale, așa că apar chiar și fără telefon în apropiere.</string>

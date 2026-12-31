@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Getest</string>
     <string name="device_tier_community">Getest door de community</string>
     <string name="device_tier_unknown">Niet getest</string>
-    <string name="device_note_community_title">Getest door de community</string>
     <string name="device_note_community_body">Niet door het team gecontroleerd, dus sommige functies kunnen ontbreken. Een issue op GitHub met logboeken via Instellingen → Diagnostiek &amp; ontwikkelaar → Logboeken delen helpt.</string>
-    <string name="device_note_unknown_title">Niet getest op dit apparaat</string>
     <string name="device_note_unknown_body">Je kunt het toch instellen. Sommige functies kunnen ontbreken. Een issue op GitHub met logboeken via Instellingen → Diagnostiek &amp; ontwikkelaar → Logboeken delen helpt.</string>
 
     <!-- Devices known not to work with the app, and why -->

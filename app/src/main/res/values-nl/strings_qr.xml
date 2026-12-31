@@ -7,7 +7,6 @@
         <item quantity="other">%1$d codes</item>
     </plurals>
     <string name="qrc_app_desc">Toon tickets, betaalcodes en wifi vanaf je pols</string>
-    <string name="qrc_app_open">Je codes · Beheren</string>
 
     <string name="qrc_install_title">Zet QR-codes op je band</string>
     <string name="qrc_install_body">De band bewaart een kopie van je codes, zodat je ze ook kunt tonen zonder telefoon bij je.</string>

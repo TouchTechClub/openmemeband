@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Gezondheidsmeldingen</string>
+    <string name="health_alerts_tab_alerts">Meldingen</string>
+    <string name="health_alerts_tab_recovery">Herstel</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Meldingengeschiedenis</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d melding</item>
+        <item quantity="other">%1$d meldingen</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d in de afgelopen 30 dagen</item>
+        <item quantity="other">%1$d in de afgelopen 30 dagen</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Geen in de afgelopen 30 dagen</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Alle</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Hoge hartslag</string>
+    <string name="health_alerts_low_hr">Lage hartslag</string>
+    <string name="health_alerts_low_spo2">Lage bloedzuurstof</string>
+    <string name="health_alerts_high_stress">Hoge stress</string>
+    <string name="health_alerts_irregular">Onregelmatige hartslag</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">grens %1$s</string>
+    <string name="health_alerts_highest">Hoogste</string>
+    <string name="health_alerts_lowest">Laagste</string>
+    <string name="health_alerts_limit">Grens</string>
+    <string name="health_alerts_no_limit">De band heeft de grens voor deze melding niet doorgestuurd.</string>
+    <string name="health_alerts_readings">Metingen</string>
+    <string name="health_alerts_no_readings">De band heeft geen metingen bij deze melding doorgestuurd.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">En nog %1$d meting</item>
+        <item quantity="other">En nog %1$d metingen</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Nog geen meldingen</string>
+    <string name="health_alerts_empty_body">Als de band je waarschuwt over je hartslag, bloedzuurstof of stress, verschijnen de melding en de metingen hier na de volgende synchronisatie. Niet elke band houdt zijn meldingen bij.</string>
+    <string name="health_alerts_empty_off">De meldingen staan uit op de band. Zet de gewenste aan in de meldingsinstellingen, dan verschijnen ze hier met hun metingen.</string>
+    <string name="health_alerts_empty_filter">Geen meldingen van dit type</string>
+    <string name="health_alerts_settings">Meldingsinstellingen</string>
+    <string name="health_alerts_settings_sub">Waarvoor de band waarschuwt, en bij welke grens</string>
+    <string name="health_alerts_footnote">De band kan verkeerd meten, bijvoorbeeld als hij los zit. De meldingen zijn geen diagnose.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Hartslagherstel</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">na %1$d min</string>
+    <string name="health_recovery_at_end">Aan het einde</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d min</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Je hartslag was al gedaald voordat de training eindigde.</string>
+    <string name="health_recovery_note_moving">Je bleef daarna bewegen, waardoor de daling trager gaat.</string>
+    <string name="health_recovery_note_rose">Je hartslag ging later weer omhoog, dus dit is niet alleen herstel.</string>
+    <string name="health_recovery_note_next">Je volgende training begon binnen een uur, dus latere waarden ontbreken.</string>
+    <string name="health_recovery_note_easy">De training eindigde met een rustige hartslag, dus een kleine daling is normaal.</string>
+    <string name="health_recovery_missing">Er zijn niet genoeg hartslagmetingen van het uur na deze training. Houd de band de volgende keer om als je stopt, met elke minuut een hartslagmeting.</string>
+    <string name="health_recovery_settings">Hartslaginstellingen</string>
+    <string name="health_recovery_empty_title">Nog geen herstelmetingen</string>
+    <string name="health_recovery_empty_body">Dit laat zien hoe je hartslag daalt in het uur na een training. Houd de band om als je stopt, met elke minuut een hartslagmeting.</string>
+    <string name="health_recovery_footnote">De daling van het einde van een training tot vijf minuten later, of tot het eerstvolgende moment met een meting. Geen getal betekent dat je hartslag tegen die tijd niet was gedaald. Het hangt af van hoe zwaar de training eindigde en of je bleef bewegen, dus vergelijk soortgelijke trainingen.</string>
+</resources>

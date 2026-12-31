@@ -171,8 +171,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">Hoe OpenMemeBand gezondheidsgegevens gebruikt</string>
-    <string name="hc_privacy_body">OpenMemeBand kopieert de gegevens die je Xiaomi Smart Band vastlegt (stappen, afstand, calorieën, hartslag, bloedzuurstof, slaap en trainingen inclusief routes, plus de nachtelijke hartslagvariabiliteit die de app uit je slaap berekent) van de band naar deze telefoon en schrijft ze — alleen als je dit aanzet — naar Health Connect zodat andere apps die jij kiest ze kunnen gebruiken.\n\nDe app schrijft alleen naar Health Connect en leest nooit gezondheidsgegevens van andere apps. Er wordt niets geüpload naar een server: de gegevens blijven in deze app en in Health Connect op deze telefoon. Je kunt het delen op elk moment stoppen in Health Connect en de kopie van de app verwijderen door de opslag van de app te wissen in de Android-instellingen.</string>
-
+    <string name="hc_privacy_body">OpenMemeBand kopieert de gegevens die je Xiaomi Smart Band vastlegt (stappen, afstand, calorieën, hartslag, bloedzuurstof, slaap en trainingen inclusief routes, snelheid, cadans en hoogtemeters, plus de nachtelijke hartslagvariabiliteit die de app uit je slaap berekent) van de band naar deze telefoon en schrijft ze — alleen als je dit aanzet — naar Health Connect zodat andere apps die jij kiest ze kunnen gebruiken.\n\nDe app schrijft alleen naar Health Connect en leest nooit gezondheidsgegevens van andere apps. Er wordt niets geüpload naar een server: de gegevens blijven in deze app en in Health Connect op deze telefoon. Je kunt het delen op elk moment stoppen in Health Connect en de kopie van de app verwijderen door de opslag van de app te wissen in de Android-instellingen.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Vandaag</string>
     <string name="h_yesterday">Gisteren</string>
@@ -221,7 +220,7 @@
     <string name="h_data_csv_note">Een zip-bestand met één spreadsheet per type gegevens: dagtotalen, elke minuut, slaap, trainingen en routes.</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">Exporteren naar Health Connect</string>
-    <string name="h_hc_switch_sub">Stappen, afstand, calorieën, hartslag, SpO₂, slaap en trainingen, na elke synchronisatie. Er wordt niets teruggelezen.</string>
+    <string name="h_hc_switch_sub">Stappen, afstand, calorieën, hartslag, SpO₂, slaap en trainingen met hun snelheid, cadans en hoogtemeters, na elke synchronisatie. Er wordt niets teruggelezen.</string>
     <string name="h_hc_partial">%1$d van %2$d typen toegestaan; de andere worden overgeslagen.</string>
     <string name="h_hc_export">Nu exporteren</string>
     <string name="h_hc_export_all">Alle geschiedenis sturen</string>
