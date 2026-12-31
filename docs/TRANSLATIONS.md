@@ -46,6 +46,15 @@ OpenMemeBand keeps its UI strings in standard Android XML files under `app/src/m
   - *standing* (standing hours)
   - *nap* (daytime sleep)
 
+### Simplified Chinese (zh-CN)
+
+Terminology follows Xiaomi's Mi Fitness (小米运动健康) where it has an equivalent:
+手环 (band), 表盘 (watch face), 运动 (workout), 睡眠 (sleep), 心率 (heart rate), 血氧 (blood oxygen),
+压力 (stress), 站立 (standing), 活力指标 (vitality), 准备度 (readiness), 训练状态 (fitness state),
+心率恢复 (heart-rate recovery), 不规则心律 (irregular heartbeat), 健康提醒 (health alerts).
+Keep the band app names `Navigate` and `QR codes` in English, use full-width Chinese punctuation in sentences,
+and keep a space between numbers and units as in the existing strings (e.g. `8 小时`, `5 公里`).
+
 ## Font coverage note
 
 The bundled display font (`bricolage_grotesque.ttf`) and body font (`nunito.ttf`) cover the Latin-script languages, Vietnamese included. Nunito also covers Cyrillic, so Russian and Ukrainian body text uses it and only their display text falls back. Other scripts (Greek, Devanagari, Thai, Chinese, Japanese, Korean) fall back to Android's system fonts for both. When adding one, check line heights and balance on a device.

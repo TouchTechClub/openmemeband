@@ -109,20 +109,20 @@
     <string name="trends_vo2_rating">同龄水平：%1$s</string>
     <string name="trends_vo2_measured">测量于 %1$s</string>
     <string name="trends_fitness_state_title">训练状态</string>
-    <string name="trends_fitness_state_detraining">训练不足</string>
-    <string name="trends_fitness_state_maintaining">保持</string>
-    <string name="trends_fitness_state_productive">有成效</string>
-    <string name="trends_fitness_state_overreaching">负荷过大</string>
-    <string name="trends_fitness_state_acute">最近 7 天：%1$d</string>
-    <string name="trends_fitness_state_chronic">28 天平均：%1$d/周</string>
-    <string name="trends_fitness_state_detraining_about">低于你平时的负荷。</string>
-    <string name="trends_fitness_state_maintaining_about">与你平时的负荷相当。</string>
-    <string name="trends_fitness_state_productive_about">正在平稳增加，高于你平时的负荷。</string>
-    <string name="trends_fitness_state_overreaching_about">远高于你平时的负荷。如果感到疲劳，请休息。</string>
+    <string name="trends_fitness_state_detraining">减量</string>
+    <string name="trends_fitness_state_maintaining">维持</string>
+    <string name="trends_fitness_state_productive">提升</string>
+    <string name="trends_fitness_state_overreaching">过度</string>
+    <string name="trends_fitness_state_acute">近 7 天：%1$d</string>
+    <string name="trends_fitness_state_chronic">28 天均值：%1$d/周</string>
+    <string name="trends_fitness_state_detraining_about">低于平时的训练负荷。</string>
+    <string name="trends_fitness_state_maintaining_about">与平时的训练负荷相当。</string>
+    <string name="trends_fitness_state_productive_about">在平时负荷之上稳步提升。</string>
+    <string name="trends_fitness_state_overreaching_about">明显高于平时的训练负荷。若感到疲惫，请注意休息。</string>
     <plurals name="trends_fitness_state_pending">
         <item quantity="other">已有 %1$d 天负荷记录 · 需要 %2$d 天</item>
     </plurals>
-    <string name="trends_fitness_state_low_baseline">最近 28 天的训练负荷不足。</string>
+    <string name="trends_fitness_state_low_baseline">近 28 天的训练负荷不足。</string>
     <string name="trends_form_title">体能状态</string>
     <string name="trends_form_fitness">体能 %1$d</string>
     <string name="trends_form_fatigue">疲劳 %1$d</string>
@@ -161,9 +161,9 @@
     <string name="info_heading_how">如何解读</string>
     <string name="info_hrv_what">夜间 HRV（RMSSD，单位毫秒）衡量你在睡眠期间每次心跳间隔的微小自然波动，由手环腕部脉搏传感器估算得出。</string>
     <string name="info_hrv_how">HRV 没有放之四海而皆准的“好”数值——正常范围因人而异（大约 20 到 100+ ms）且会随年龄变化。请仅与自己的平时范围对比，关注多日趋势而非单晚波动。晚餐过晚、睡眠不佳、出行、饮酒或高强度训练后，单晚偏低很常见，通常会自行回升。</string>
-    <string name="info_fitness_state_what">训练状态会将你最近 7 天的训练负荷与最近 28 天的每周平均值进行比较，并按比值分为训练不足、保持、有成效或负荷过大。</string>
-    <string name="info_fitness_state_how">训练不足（&lt; 0.8×）常见于休息周或赛前减量周。保持（0.8–1.05×）可维持你当前的水平，有成效（1.05–1.3×）表示负荷在逐步增加。负荷过大（&gt; 1.3×）表示负荷增幅较大，短期内没有问题，但如果感到精疲力尽，最好增加恢复时间。</string>
-    <string name="info_form_what">体能状态对比你运动负荷的两条滚动均值：体能（约近 6 周）减去疲劳（约近 1 周）。</string>
+    <string name="info_fitness_state_what">训练状态将你近 7 天的训练负荷与近 28 天的平均每周负荷进行比较，并按照比值分为减量、维持、提升或过度。</string>
+    <string name="info_fitness_state_how">减量（&lt; 0.8×）常见于休息或赛前减量周。维持（0.8–1.05×）表示当前水平保持稳定，提升（1.05–1.3×）表示正在逐步加强训练。过度（&gt; 1.3×）表示负荷明显上升——短期无妨，若感到疲惫，建议增加恢复。</string>
+    <string name="info_form_what">体能状态对比你训练负荷的两条滚动均值：体能（约近 6 周）减去疲劳（约近 1 周）。</string>
     <string name="info_form_how">负值并不代表不好，它只是说明本周训练比过去 6 周平均更密集，加量期间很常见；正值表示近期较轻松或处于恢复期。请结合身体实际感受作参考，不要将其当作分数评价。</string>
     <string name="info_readiness_what">一项 0–100 的每日状态参考，综合你的夜间 HRV、睡眠评分、静息心率和近期训练负荷，各项均与你自己的近期基线对比。</string>
     <string name="info_readiness_how">请将其视为大致参考而非硬性规则。腕部传感器可能存在波动，某天早晨分数偏低并不意味着必须停止活动——请始终以身体真实感受为准。</string>
@@ -175,27 +175,27 @@
     <string name="info_recovery_how">这只是基于运动心率的粗略估算。归零前不必完全静养，轻松活动、拉伸或低强度训练通常都没有问题。</string>
     <string name="info_vo2_what">手环根据户外跑步和健走的心率与配速数据更新的有氧能力（最大摄氧量）估算值。</string>
     <string name="info_vo2_how">腕部估算易受高温、坡度、疲劳或 GPS 漂移影响。建议以月为单位观察长期变化，同时牢记年龄分段仅供参考。</string>
-    <string name="info_band_hrv_what">手环自身在你睡眠期间记录的夜间心率变异性摘要，以及你的个人基线范围。</string>
-    <string name="info_band_hrv_how">这些数值直接在手环上计算，可能与 OpenMemeBand 的 RMSSD 估算值不同。请将每晚的数值与你的个人基线比较，而不是与固定目标比较；睡眠不佳、压力大或高强度训练后出现下降很常见。</string>
+    <string name="info_band_hrv_what">手环在睡眠期间记录的夜间心率变异性汇总及个人基线范围。</string>
+    <string name="info_band_hrv_how">数值由手环直接计算，可能与 OpenMemeBand 的 RMSSD 估算值存在差异。请将每晚数值与个人基线对比，而非固定目标——睡眠不佳、压力大或剧烈运动后出现下降很常见。</string>
     <string name="sleep_regularity_info_title">睡眠规律性</string>
-    <string name="info_sleep_regularity_what">入睡和起床规律性衡量你的睡眠时间相对于该时段平均值的波动程度，以典型偏差（± 分钟）表示。</string>
-    <string name="info_sleep_regularity_how">大多数日子在差不多的时间入睡和起床，有助于保持生物钟稳定。偏差在 30 分钟以内为稳定，31–60 分钟为中等，超过一小时为多变。偶尔晚睡或出行都很正常，请关注几周内的整体规律。</string>
+    <string name="info_sleep_regularity_what">入睡与起床规律性衡量统计周期内睡眠时间围绕平均值的波动幅度，以典型偏差（± 分钟）表示。</string>
+    <string name="info_sleep_regularity_how">大多数日子在相近时间入睡和起床，有助于保持生物钟稳定。波动在 30 分钟以内为规律，31 至 60 分钟为一般，超过 1 小时为不规律。偶尔熬夜或出行很正常——请关注连续几周的整体规律。</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">夜间 HRV</string>
     <string name="sleep_hrv_rmssd">夜间 HRV · RMSSD</string>
     <!-- Sleep screen: band-reported nightly HRV summary and personal baseline (newer bands) -->
     <string name="sleep_band_hrv">手环 HRV</string>
-    <string name="sleep_band_hrv_no_baseline">手环没有提供这一晚的基线</string>
+    <string name="sleep_band_hrv_no_baseline">手环未提供当晚的基线</string>
     <!-- Under an HRV figure on its own: where it comes from -->
     <string name="sleep_hrv_app_source">由 OpenMemeBand 计算的 RMSSD</string>
     <!-- Under "Overnight HRV · RMSSD", when the band's own HRV is the main figure -->
     <string name="sleep_hrv_app_estimate">应用估算</string>
     <string name="sleep_hrv_app_estimate_usual">应用估算 · 平时 %1$d–%2$d ms</string>
     <!-- Labels under the HRV scale: the night's lowest and highest reading, and the usual range ("38–56") between them -->
-    <string name="sleep_hrv_night_low">夜间最低</string>
-    <string name="sleep_hrv_night_high">夜间最高</string>
-    <string name="sleep_hrv_your_usual">你平时的范围</string>
+    <string name="sleep_hrv_night_low">当晚最低</string>
+    <string name="sleep_hrv_night_high">当晚最高</string>
+    <string name="sleep_hrv_your_usual">平时范围</string>
     <string name="sleep_overnight_vitals">夜间体征</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">当晚无 HRV 数据</string>
@@ -243,20 +243,20 @@
     <string name="sleep_asleep">睡眠时长</string>
     <string name="sleep_time_asleep">睡眠时长</string>
     <!-- Title of the stages chart: with and without the times in and out of bed -->
-    <string name="sleep_your_night_in_bed">你的卧床情况</string>
-    <string name="sleep_your_night">你的夜晚</string>
+    <string name="sleep_your_night_in_bed">整晚在床时间</string>
+    <string name="sleep_your_night">整晚睡眠</string>
     <!-- "8h 10m in bed" / "7h 43m in total" -->
-    <string name="sleep_total_in_bed">卧床 %1$s</string>
+    <string name="sleep_total_in_bed">在床 %1$s</string>
     <string name="sleep_total">共 %1$s</string>
     <!-- "14m to fall asleep" -->
-    <string name="sleep_to_fall_asleep">%1$s后入睡</string>
+    <string name="sleep_to_fall_asleep">入睡用时 %1$s</string>
     <!-- "92% sleep efficiency" and "39m not asleep" (time in bed spent awake) -->
     <string name="sleep_efficiency_line">睡眠效率 %1$s</string>
     <string name="sleep_not_asleep">%1$s未入睡</string>
     <string name="sleep_fell_asleep">入睡</string>
     <string name="sleep_woke_up">醒来</string>
     <string name="sleep_got_in_bed">上床</string>
-    <string name="sleep_got_out_of_bed">下床</string>
+    <string name="sleep_got_out_of_bed">起床</string>
     <string name="sleep_less_than_min">&lt; 1分</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">手环未记录本次睡眠的分期数据。</string>
@@ -275,18 +275,18 @@
     </plurals>
     <!-- "5 of 6 nights met your goal"; the plural follows the second number -->
     <plurals name="sleep_nights_met_goal">
-        <item quantity="other">%2$d 晚中有 %1$d 晚达到目标</item>
+        <item quantity="other">%2$d 晚中有 %1$d 晚达标</item>
     </plurals>
     <string name="sleep_avg_score_desc">平均睡眠评分 %1$d</string>
     <string name="sleep_vs_prev_week_more">比上周多 %1$s</string>
     <string name="sleep_vs_prev_week_less">比上周少 %1$s</string>
-    <string name="sleep_vs_prev_week_same">与上周相同</string>
-    <string name="sleep_vs_prev_month_more">比上个月多 %1$s</string>
-    <string name="sleep_vs_prev_month_less">比上个月少 %1$s</string>
-    <string name="sleep_vs_prev_month_same">与上个月相同</string>
-    <string name="sleep_no_nights_week">本周没有超过 3 小时的夜间睡眠记录</string>
-    <string name="sleep_no_nights_month">本月没有超过 3 小时的夜间睡眠记录</string>
-    <string name="sleep_naps_only_body">不足 3 小时的短睡眠计为小睡，不计为夜间睡眠。</string>
+    <string name="sleep_vs_prev_week_same">与上周持平</string>
+    <string name="sleep_vs_prev_month_more">比上月多 %1$s</string>
+    <string name="sleep_vs_prev_month_less">比上月少 %1$s</string>
+    <string name="sleep_vs_prev_month_same">与上月持平</string>
+    <string name="sleep_no_nights_week">本周暂无超过 3 小时的睡眠记录</string>
+    <string name="sleep_no_nights_month">本月暂无超过 3 小时的睡眠记录</string>
+    <string name="sleep_naps_only_body">不足 3 小时的短睡眠计为小睡，而非夜间睡眠。</string>
     <string name="sleep_tip_with_score">%1$s · 评分 %2$d</string>
     <string name="sleep_tip_nap">小睡 · %1$s</string>
     <string name="sleep_row_nap_only">小睡 · %1$s → %2$s</string>
@@ -298,26 +298,26 @@
     <string name="sleep_average">平均</string>
     <string name="sleep_around">约 %1$s</string>
     <!-- How regular the bedtimes are -->
-    <string name="sleep_regularity_steady">稳定</string>
-    <string name="sleep_regularity_moderate">中等</string>
-    <string name="sleep_regularity_variable">多变</string>
-    <string name="sleep_regularity_needs_nights">记录 %1$d 晚后会显示入睡规律性</string>
+    <string name="sleep_regularity_steady">规律</string>
+    <string name="sleep_regularity_moderate">一般</string>
+    <string name="sleep_regularity_variable">不规律</string>
+    <string name="sleep_regularity_needs_nights">记录满 %1$d 晚后显示入睡规律性</string>
     <!-- %1$s is a day: "Sun" or "9 Nov" -->
-    <string name="sleep_best_score">最高评分 · %1$s</string>
+    <string name="sleep_best_score">最佳评分 · %1$s</string>
     <!-- Under the best score: the average score against the week or month before -->
     <plurals name="sleep_score_up_week">
-        <item quantity="other">平均比上周高 %1$d 分</item>
+        <item quantity="other">平均比上周提高 %1$d 分</item>
     </plurals>
     <plurals name="sleep_score_down_week">
-        <item quantity="other">平均比上周低 %1$d 分</item>
+        <item quantity="other">平均比上周下降 %1$d 分</item>
     </plurals>
     <plurals name="sleep_score_up_month">
-        <item quantity="other">平均比上个月高 %1$d 分</item>
+        <item quantity="other">平均比上月提高 %1$d 分</item>
     </plurals>
     <plurals name="sleep_score_down_month">
-        <item quantity="other">平均比上个月低 %1$d 分</item>
+        <item quantity="other">平均比上月下降 %1$d 分</item>
     </plurals>
     <plurals name="sleep_unscored_note">
-        <item quantity="other">平均值不包括 %1$d 个没有评分的夜晚</item>
+        <item quantity="other">平均值未计入 %1$d 晚无评分睡眠</item>
     </plurals>
 </resources>
