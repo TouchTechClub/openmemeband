@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ayarlar: güncellemeler -->
+    <string name="upd_section">Güncellemeler</string>
+    <string name="upd_channel">Kanal</string>
+    <string name="upd_channel_stable">Kararlı</string>
+    <string name="upd_channel_nightly">Gecelik</string>
+    <string name="upd_waiting_for_stable">Gecelik sürümdesiniz. Bir sonraki sürümde Kararlı kanala geçeceksiniz.</string>
+    <string name="upd_checking">Güncellemeler denetleniyor…</string>
+    <string name="upd_up_to_date">Güncel</string>
+    <string name="upd_not_checked">Henüz denetlenmedi</string>
+    <string name="upd_no_release">Bu kanalda henüz sürüm yok</string>
+    <string name="upd_available">%1$s kullanılabilir</string>
+    <string name="upd_downloading">%1$s indiriliyor… %%%2$d</string>
+    <string name="upd_downloading_unknown">%1$s indiriliyor…</string>
+    <string name="upd_ready">%1$s kuruluma hazır</string>
+    <string name="upd_installing">%1$s kuruluyor…</string>
+    <string name="upd_err_check">Güncellemeler denetlenemedi</string>
+    <string name="upd_err_download">İndirme tamamlanamadı</string>
+    <string name="upd_err_bad_file">İndirilen dosya doğrulamadan geçemedi</string>
+    <string name="upd_err_install">Güncelleme kurulamadı</string>
+    <string name="upd_check">Denetle</string>
+    <string name="upd_update">Güncelle</string>
+    <string name="upd_install">Kur</string>
+    <string name="upd_retry">Tekrar dene</string>
+    <string name="upd_auto_title">Otomatik denetle</string>
+    <string name="upd_auto_sub">Uygulama açıkken günde bir kez GitHub’dan en son sürümü sorar. Sizin veya bilekliğinizle ilgili hiçbir veri gönderilmez.</string>
+    <string name="upd_note_stable">Kararlı kanal her yeni sürümü alır.</string>
+    <string name="upd_note_nightly">Gecelik kanal yeni değişiklikler geldikçe günlük derleme alır. Hatalar içerebilir.</string>
+    <string name="upd_note_switch">Kanal değiştirdiğinizde verileriniz ve ayarlarınız korunur. Gecelik kanaldan Kararlı kanala dönüş bir sonraki sürümü bekler; çünkü Android uygulama verilerini silmeden eski sürüme dönemez.</string>
+
+    <!-- Bugün: güncelleme kartı ve bilgi iletişim kutusu -->
+    <string name="upd_card_title">Güncelleme var</string>
+    <string name="upd_dialog_ready">Kuruluma hazır</string>
+    <string name="upd_card_close">Sonraki sürüme kadar gizle</string>
+    <string name="upd_whats_new">Yenilikler</string>
+    <string name="upd_no_changelog">Hata düzeltmeleri ve iyileştirmeler.</string>
+    <string name="upd_download_install">İndir ve kur</string>
+    <string name="upd_later">Daha sonra</string>
+    <string name="upd_close">Kapat</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Kurulum izni -->
+    <string name="upd_perm_eyebrow">Güncellemek için gerekli</string>
+    <string name="upd_perm_title">Güncelleme kurulumuna izin ver</string>
+    <string name="upd_perm_body">Android, bir uygulamanın kendi güncellemelerini kurabilmesi için bir kez izin ister. Her güncellemeyi yine siz onaylarsınız.</string>
+    <string name="upd_perm_why1">Yeni sürümleri projenin GitHub sürümlerinden indirir</string>
+    <string name="upd_perm_why2">İndirme hazır olduğunda Android kurulum istemini açar</string>
+    <string name="upd_perm_privacy">Android yalnızca bu uygulamayla aynı anahtarla imzalanmış güncellemeleri kurar.</string>
+    <string name="upd_perm_allow">Ayarları aç</string>
+</resources>

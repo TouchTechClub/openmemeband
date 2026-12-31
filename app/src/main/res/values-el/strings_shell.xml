@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">Πίσω</string>
+    <string name="tab_today">Σήμερα</string>
+    <string name="tab_trends">Τάσεις</string>
+    <string name="tab_workouts">Ασκήσεις</string>
+    <string name="stored_on_band">Στο βραχιόλι</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">Το βραχιόλι δεν έχει ρυθμιστεί</string>
+    <string name="bn_not_set_up_sub">Επιλέξτε το βραχιόλι σας και προσθέστε το κλειδί του</string>
+    <string name="bn_set_up">Ρύθμιση</string>
+    <string name="bn_stopped">Η σύνδεση διακόπηκε</string>
+    <string name="bn_stopped_sub">Τα δεδομένα συγχρονίζονται όταν επανασυνδεθείτε</string>
+    <string name="bn_connecting">Σύνδεση…</string>
+    <string name="bn_connecting_sub">Άνοιγμα σύνδεσης Bluetooth</string>
+    <string name="bn_logging_in">Είσοδος…</string>
+    <string name="bn_logging_in_sub">Επαλήθευση του κλειδιού ελέγχου ταυτότητας με το βραχιόλι</string>
+    <string name="bn_retrying_in">Νέα δοκιμή σε %1$d δ.</string>
+    <string name="bn_reconnecting">Επανασύνδεση…</string>
+    <string name="bn_bluetooth_off">Το Bluetooth είναι ανενεργό</string>
+    <string name="bn_bluetooth_off_sub">Ενεργοποιήστε το για επικοινωνία με το βραχιόλι</string>
+    <string name="bn_turn_on">Ενεργοποίηση</string>
+    <string name="bn_allow_nearby">Επιτρέψτε «Συσκευές σε κοντινή απόσταση»</string>
+    <string name="bn_allow_nearby_sub">Απαιτείται για εύρεση και επικοινωνία με το βραχιόλι</string>
+    <string name="bn_wrong_key">Λάθος κλειδί ελέγχου ταυτότητας</string>
+    <string name="bn_wrong_key_sub">Το βραχιόλι απέρριψε αυτό το κλειδί</string>
+    <string name="bn_fix_key">Διόρθωση κλειδιού</string>
+    <string name="bn_cant_reach">Αδύνατη επικοινωνία με το βραχιόλι</string>
+    <string name="bn_cant_reach_sub">Ίσως το κρατά άλλη εφαρμογή</string>
+    <string name="bn_not_bound">Το βραχιόλι δεν είναι συζευγμένο σε λογαριασμό</string>
+    <string name="bn_failed">Αποτυχία εισόδου</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">Ίσως το κρατά άλλη εφαρμογή</string>
+    <string name="why_timeout">Το βραχιόλι σταμάτησε να απαντά</string>
+    <string name="why_wrong_key">Το βραχιόλι απέρριψε αυτό το κλειδί</string>
+    <string name="why_not_bound">Κάντε πρώτα σύζευξη με το Mi Fitness</string>
+    <string name="why_unsupported">Παλαιότερο πρωτόκολλο, δεν υποστηρίζεται ακόμα</string>
+    <string name="why_rejected">Το βραχιόλι απέρριψε την είσοδο</string>
+    <string name="why_protocol">Το βραχιόλι έστειλε κάτι απρόσμενο</string>
+    <string name="why_disconnected">Η σύνδεση διακόπηκε</string>
+    <string name="why_bluetooth_off">Το Bluetooth είναι ανενεργό</string>
+    <string name="why_no_permission">Η άδεια «Συσκευές σε κοντινή απόσταση» είναι ανενεργή</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">Όχι τώρα</string>
+    <string name="perm_nearby_eyebrow">Απαιτείται για σύνδεση</string>
+    <string name="perm_nearby_title">Επιτρέψτε «Συσκευές σε κοντινή απόσταση»</string>
+    <string name="perm_nearby_body">Η εφαρμογή χρησιμοποιεί Bluetooth για να βρίσκει το βραχιόλι σας και να το κρατά συνδεδεμένο στο παρασκήνιο.</string>
+    <string name="perm_nearby_why1">Συγχρονισμός βημάτων, ύπνου και καρδιακού ρυθμού</string>
+    <string name="perm_nearby_why2">Αποστολή ειδοποιήσεων και ρυθμίσεων στο βραχιόλι</string>
+    <string name="perm_nearby_privacy">Η εφαρμογή δεν χρησιμοποιεί την τοποθεσία σας από αυτό</string>
+    <string name="snackbar_dismiss">Απόρριψη</string>
+</resources>

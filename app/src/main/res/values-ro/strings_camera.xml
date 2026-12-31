@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Telecomandă cameră</string>
+    <string name="camera_remote_sub">Aplicația Cameră de pe brățară declanșează foto în camera telefonului</string>
+    <string name="camera_remote_offline">Conectează brățara pentru a schimba asta</string>
+    <string name="camera_remote_reading">Se verifică brățara…</string>
+    <string name="camera_remote_saving">Se salvează pe brățară…</string>
+    <string name="camera_remote_open">Deschide camera telefonului</string>
+    <string name="camera_remote_open_sub">Apoi apasă declanșatorul de pe brățară</string>
+</resources>

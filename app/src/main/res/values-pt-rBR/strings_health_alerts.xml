@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Alertas de saúde</string>
+    <string name="health_alerts_tab_alerts">Alertas</string>
+    <string name="health_alerts_tab_recovery">Recuperação</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Histórico de alertas</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d alerta</item>
+        <item quantity="other">%1$d alertas</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d nos últimos 30 dias</item>
+        <item quantity="other">%1$d nos últimos 30 dias</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Nenhum nos últimos 30 dias</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Todos</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Frequência cardíaca alta</string>
+    <string name="health_alerts_low_hr">Frequência cardíaca baixa</string>
+    <string name="health_alerts_low_spo2">Oxigênio no sangue baixo</string>
+    <string name="health_alerts_high_stress">Estresse alto</string>
+    <string name="health_alerts_irregular">Batimento irregular</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">limite %1$s</string>
+    <string name="health_alerts_highest">Mais alto</string>
+    <string name="health_alerts_lowest">Mais baixo</string>
+    <string name="health_alerts_limit">Limite</string>
+    <string name="health_alerts_no_limit">A pulseira não enviou o limite deste alerta.</string>
+    <string name="health_alerts_readings">Leituras</string>
+    <string name="health_alerts_no_readings">A pulseira não enviou leituras com este alerta.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">E mais %1$d leitura</item>
+        <item quantity="other">E mais %1$d leituras</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Nenhum alerta ainda</string>
+    <string name="health_alerts_empty_body">Quando a pulseira avisar sobre sua frequência cardíaca, oxigênio no sangue ou estresse, o alerta e suas leituras aparecem aqui após a próxima sincronização. Nem toda pulseira guarda um registro dos alertas.</string>
+    <string name="health_alerts_empty_off">Os alertas estão desativados na pulseira. Ative os que quiser nas configurações de alertas e eles aparecem aqui com as leituras.</string>
+    <string name="health_alerts_empty_filter">Nenhum alerta deste tipo</string>
+    <string name="health_alerts_settings">Configurações de alertas</string>
+    <string name="health_alerts_settings_sub">Sobre o que a pulseira avisa e em qual limite</string>
+    <string name="health_alerts_footnote">A pulseira pode errar a leitura, por exemplo quando está frouxa. Os alertas dela não são um diagnóstico.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Recuperação da frequência cardíaca</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">após %1$d min</string>
+    <string name="health_recovery_at_end">No final</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d min</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Sua frequência cardíaca já tinha baixado antes do fim do treino.</string>
+    <string name="health_recovery_note_moving">Você continuou se movimentando depois, o que deixa a queda mais lenta.</string>
+    <string name="health_recovery_note_rose">Sua frequência cardíaca voltou a subir mais tarde, então isto não é só recuperação.</string>
+    <string name="health_recovery_note_next">Seu próximo treino começou dentro de uma hora, então faltam os valores seguintes.</string>
+    <string name="health_recovery_note_easy">O treino terminou com uma frequência cardíaca leve, então uma queda pequena é normal.</string>
+    <string name="health_recovery_missing">Não há leituras suficientes de frequência cardíaca na hora após este treino. Da próxima vez, continue com a pulseira ao parar, com a medição de frequência cardíaca a cada minuto.</string>
+    <string name="health_recovery_settings">Configurações de frequência cardíaca</string>
+    <string name="health_recovery_empty_title">Nenhuma leitura de recuperação ainda</string>
+    <string name="health_recovery_empty_body">Mostra como sua frequência cardíaca baixa na hora após um treino. Continue com a pulseira ao parar, com a medição de frequência cardíaca a cada minuto.</string>
+    <string name="health_recovery_footnote">A queda do final do treino até cinco minutos depois, ou até o próximo momento com leitura. Sem número, ela ainda não tinha caído até então. Depende de quão intenso foi o final do treino e de você ter continuado em movimento, então compare treinos parecidos.</string>
+</resources>

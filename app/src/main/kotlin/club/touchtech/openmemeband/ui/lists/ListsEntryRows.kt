@@ -10,9 +10,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.protocol.features.EmergencySos
-import club.touchtech.openmemeband.ui.alerts.Chevron
-import club.touchtech.openmemeband.ui.components.IconTile
-import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.nav
@@ -48,11 +45,5 @@ fun SosAlertsRow(vm: ListsEntryViewModel = viewModel()) {
         !setup.sosOn -> stringResource(R.string.sos_value_off)
         else -> "${stringResource(R.string.sos_value_on)} · ${stringResource(R.string.sos_capacity, setup.contacts.size, EmergencySos.MAX_CONTACTS)}"
     }
-    ListRow(
-        title = stringResource(R.string.sos_title),
-        subtitle = sub,
-        onClick = { navigator.push(Route.SosContacts) },
-        leading = { IconTile(R.drawable.ic_shield, Omb.colors.roseContainer, Omb.colors.onRoseContainer) },
-        trailing = { Chevron() },
-    )
+    NavRow(stringResource(R.string.sos_title), sub, R.drawable.ic_shield, Omb.colors.roseContainer, Omb.colors.onRoseContainer) { navigator.push(Route.SosContacts) }
 }

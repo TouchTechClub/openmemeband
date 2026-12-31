@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Sichern</string>
+    <string name="backup_sub">Gesundheitsdaten, Zyklusdaten, QR-Codes und Einstellungen in einer Datei. Sie ist nicht verschlüsselt – bewahre sie sicher auf.</string>
+    <string name="backup_saving">Wird gespeichert…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Backup gespeichert (%d Datei)</item>
+        <item quantity="other">Backup gespeichert (%d Dateien)</item>
+    </plurals>
+    <string name="backup_failed">Backup konnte nicht gespeichert werden</string>
+
+    <string name="restore_title">Wiederherstellen</string>
+    <string name="restore_sub">App-Daten durch ein Backup ersetzen</string>
+    <string name="restore_reading">Backup wird gelesen…</string>
+    <string name="restore_not_a_backup">Diese Datei ist kein OpenMemeBand-Backup</string>
+    <string name="restore_too_new">Dieses Backup stammt aus einer neueren Version. Aktualisiere die App und stelle es danach wieder her.</string>
+    <string name="restore_confirm_title">Dieses Backup wiederherstellen?</string>
+    <string name="restore_confirm_from">Erstellt am %1$s mit Version %2$s.</string>
+    <string name="restore_confirm_body">Gesundheitsdaten, QR-Codes, Zyklusdaten und Einstellungen in dieser App werden ersetzt, danach startet die App neu. Das Band ist nicht im Backup enthalten – richte es danach mit dem Auth-Schlüssel neu ein.</string>
+    <string name="restore_confirm_button">Wiederherstellen &amp; neu starten</string>
+</resources>

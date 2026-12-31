@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Giảm</string>
+    <string name="lists_more">Tăng</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">SOS khẩn cấp</string>
+    <string name="sos_row_sub">Người vòng đeo sẽ gọi khi bạn cần trợ giúp</string>
+    <string name="sos_capacity">%1$d / %2$d</string>
+    <string name="sos_switch">SOS khẩn cấp</string>
+    <string name="sos_switch_sub">Bấm nút trên vòng đeo ba lần để gọi liên hệ khẩn cấp. Vòng đeo phải đang kết nối với điện thoại này.</string>
+    <string name="sos_contacts">Liên hệ khẩn cấp</string>
+    <string name="sos_no_contacts">Chưa có liên hệ khẩn cấp. Thêm tối đa ba người để vòng đeo gọi khi cần.</string>
+    <string name="sos_first">Gọi đầu tiên · %s</string>
+    <string name="sos_remove">Xóa</string>
+    <string name="sos_remove_q">Xóa %s khỏi danh sách liên hệ khẩn cấp?</string>
+    <string name="sos_pick">Từ danh bạ</string>
+    <string name="sos_type">Nhập số</string>
+    <string name="sos_type_title">Thêm liên hệ</string>
+    <string name="sos_name">Tên</string>
+    <string name="sos_number">Số điện thoại</string>
+    <string name="sos_add">Thêm</string>
+    <string name="sos_order_note">Vòng đeo sẽ gọi theo thứ tự này. Thay đổi được lưu ngay vào vòng đeo.</string>
+    <string name="sos_on_band">Cũng có trên vòng đeo</string>
+    <string name="sos_fall">Phát hiện té ngã</string>
+    <string name="sos_text_location">Nhắn tin vị trí của tôi</string>
+    <string name="sos_text_location_on">Đang bật, nhưng OpenMemeBand không gửi tin nhắn</string>
+    <string name="sos_services">Gọi dịch vụ khẩn cấp</string>
+    <string name="sos_value_on">Bật</string>
+    <string name="sos_value_off">Tắt</string>
+    <string name="sos_on_band_note">Hiển thị theo báo cáo từ vòng đeo. OpenMemeBand giữ nguyên các mục này.</string>
+    <string name="sos_on_saved">Đã bật SOS khẩn cấp</string>
+    <string name="sos_off_saved">Đã tắt SOS khẩn cấp</string>
+    <string name="sos_contact_saved">Đã lưu liên hệ khẩn cấp vào vòng đeo</string>
+    <string name="sos_contact_removed">Đã xóa liên hệ</string>
+    <string name="sos_no_number">Liên hệ đó không có số điện thoại.</string>
+    <string name="sos_already">Số đó đã có trong danh sách liên hệ khẩn cấp.</string>
+    <string name="sos_full">Vòng đeo lưu được tối đa %d liên hệ khẩn cấp.</string>
+    <string name="sos_add_first">Hãy thêm một liên hệ khẩn cấp trước.</string>
+    <string name="sos_refused">Vòng đeo không chấp nhận thay đổi (mã %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Theo dõi chu kỳ</string>
+    <string name="cycle_row_off">Tắt</string>
+    <string name="cycle_row_on">Bật · gửi sang ứng dụng Chu kỳ trên vòng đeo</string>
+    <string name="cycle_switch">Theo dõi chu kỳ</string>
+    <string name="cycle_switch_sub">Ghi lại kỳ kinh tại đây và xem trên vòng đeo</string>
+    <string name="cycle_off_note">Mặc định tắt. Khi bật, dữ liệu bạn ghi chỉ lưu trên điện thoại này và gửi sang vòng đeo. Khi tắt sẽ không gửi gì.</string>
+    <string name="cycle_today">Hôm nay</string>
+    <string name="cycle_nothing">Chưa ghi nhận gì</string>
+    <string name="cycle_nothing_sub">Ghi lại ngày bắt đầu kỳ kinh của bạn.</string>
+    <string name="cycle_today_period">Kỳ kinh · ngày %d</string>
+    <string name="cycle_today_ovulation">Ngày rụng trứng (ước tính)</string>
+    <string name="cycle_today_fertile">Giai đoạn dễ thụ thai (ước tính)</string>
+    <string name="cycle_today_day">Ngày thứ %d của chu kỳ</string>
+    <plurals name="cycle_next_in">
+        <item quantity="other">Kỳ kinh tới sau %1$d ngày · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Bắt đầu kỳ kinh</string>
+    <string name="cycle_ended">Kết thúc kỳ kinh</string>
+    <string name="cycle_estimates">Ước tính</string>
+    <string name="cycle_next_period">Kỳ kinh tiếp theo</string>
+    <string name="cycle_fertile">Giai đoạn dễ thụ thai</string>
+    <string name="cycle_ovulation">Rụng trứng</string>
+    <string name="cycle_lengths">Chu kỳ và kỳ kinh</string>
+    <string name="cycle_lengths_value">Chu kỳ %1$d ngày · kỳ kinh %2$d ngày</string>
+    <string name="cycle_estimate_note">Ước tính theo cài đặt của bạn, sau đó dựa trên các chu kỳ gần đây khi bạn ghi đủ dữ liệu. Ước tính có thể sai lệch và không phải biện pháp tránh thai.</string>
+    <string name="cycle_history">Lịch sử</string>
+    <string name="cycle_ongoing">Đang diễn ra · ngày %d</string>
+    <plurals name="cycle_days">
+        <item quantity="other">%d ngày</item>
+    </plurals>
+    <string name="cycle_delete">Xóa</string>
+    <string name="cycle_delete_q">Xóa kỳ kinh này?</string>
+    <string name="cycle_period_deleted">Đã xóa kỳ kinh</string>
+    <string name="cycle_overlaps">Ngày đó trùng với một kỳ kinh bạn đã ghi.</string>
+    <string name="cycle_settings">Cài đặt</string>
+    <string name="cycle_period_length">Độ dài kỳ kinh</string>
+    <string name="cycle_cycle_length">Độ dài chu kỳ</string>
+    <string name="cycle_predictions">Dự đoán</string>
+    <string name="cycle_predictions_sub">Hiển thị kỳ kinh tiếp theo, giai đoạn dễ thụ thai và rụng trứng</string>
+    <string name="cycle_band_reminders">Nhắc nhở trên vòng đeo</string>
+    <string name="cycle_band_reminders_sub">Trước kỳ kinh 3 ngày, trước ngày rụng trứng và giai đoạn dễ thụ thai 1 ngày</string>
+    <string name="cycle_band_later">Sẽ gửi sang vòng đeo khi kết nối.</string>
+    <string name="cycle_band_reading">Đang đọc lịch sử từ vòng đeo…</string>
+    <string name="cycle_band_took">Vòng đeo có thay đổi mới hơn; đã cập nhật về đây.</string>
+    <string name="cycle_band_sent">Đã gửi sang vòng đeo.</string>
+    <string name="cycle_privacy_note">Lưu trong bộ nhớ riêng của ứng dụng và trong các bản sao lưu bạn tạo ở Cài đặt. Không bao giờ ghi vào nhật ký hay tải lên mạng. Tắt theo dõi sẽ ngừng gửi; dữ liệu đã có trên vòng đeo vẫn ở đó cho đến khi bạn sửa trên vòng đeo.</string>
+    <string name="cycle_clear">Xóa toàn bộ dữ liệu chu kỳ</string>
+    <string name="cycle_clear_q">Xóa mọi kỳ kinh đã ghi cùng cài đặt khỏi điện thoại này và tắt theo dõi?</string>
+    <string name="cycle_cleared">Đã xóa dữ liệu chu kỳ</string>
+</resources>

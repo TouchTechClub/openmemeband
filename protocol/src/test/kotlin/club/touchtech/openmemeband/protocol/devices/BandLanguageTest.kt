@@ -4,6 +4,7 @@ import club.touchtech.openmemeband.protocol.features.SettingKind
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class BandLanguageTest {
     @Test
@@ -37,6 +38,17 @@ class BandLanguageTest {
         val legacy = DeviceRegistry.REDMI_WATCH_4.legacyLanguageCodes
         assertEquals("in_id", BandLanguage.code("id", "ID", legacy))
         assertEquals("he_il", BandLanguage.code("he", "IL", DeviceRegistry.SMART_BAND_10.legacyLanguageCodes))
+    }
+
+    @Test
+    fun `a code reads back as its locale`() {
+        assertEquals(Locale.forLanguageTag("pt-BR"), BandLanguage.locale("pt_br"))
+        assertEquals(Locale.forLanguageTag("es"), BandLanguage.locale("es"))
+        assertEquals(Locale.forLanguageTag("id-ID"), BandLanguage.locale("in_id"))
+        assertEquals(Locale.forLanguageTag("he-IL"), BandLanguage.locale("iw_il"))
+        assertNull(BandLanguage.locale(null))
+        assertNull(BandLanguage.locale("   "))
+        assertNull(BandLanguage.locale("not a code"))
     }
 
     @Test

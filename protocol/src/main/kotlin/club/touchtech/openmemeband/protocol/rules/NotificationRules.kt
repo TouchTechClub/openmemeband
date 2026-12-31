@@ -71,7 +71,10 @@ public data class Buzzing(
     /** Buzz again every this many minutes while the notification is still on the phone; 0 is off. */
     val repeatEveryMinutes: Int = 0,
     val repeatTimes: Int = 0,
-)
+) {
+    /** Whether it buzzes again for the [round]th time, counted from 1. */
+    public fun repeats(round: Int): Boolean = repeatEveryMinutes > 0 && round <= repeatTimes
+}
 
 /** The rules in force for one app. The defaults change nothing. */
 public data class AppRule(

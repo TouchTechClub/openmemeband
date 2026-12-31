@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Каталог циферблатов</string>
+    <string name="store_row_sub">Бесплатные циферблаты от других владельцев, установка в одно касание</string>
+    <string name="store_row_off">Нажмите, чтобы включить и открыть каталог</string>
+    <string name="store_open_with_label">Установить на браслет</string>
+
+    <string name="store_optin_eyebrow">Каталог циферблатов</string>
+    <string name="store_optin_title">Циферблаты от сообщества</string>
+    <string name="store_optin_body">При включении внутри приложения откроется сайт каталога store.omb.touchtech.club.</string>
+    <string name="store_optin_reason_previews">Просмотр каждого циферблата и его цветовых стилей до установки</string>
+    <string name="store_optin_reason_install">Установка в одно касание. Каждый файл проверяется перед отправкой на браслет</string>
+    <string name="store_optin_reason_update">Поиск новых версий установленных циферблатов</string>
+    <string name="store_optin_privacy">Каталог видит список циферблатов на браслете и случайный ID этого телефона для подсчёта установок и лайков. Аккаунт, имя и данные о здоровье не передаются. Отключить можно в любое время в Настройках.</string>
+    <string name="store_optin_allow">Включить</string>
+    <string name="store_optin_later">Не сейчас</string>
+
+    <string name="store_loading">Открытие каталога…</string>
+    <string name="store_failed_title">Не удалось открыть каталог</string>
+    <string name="store_failed_sub">Проверьте подключение к интернету и повторите попытку.</string>
+    <string name="store_retry">Повторить</string>
+    <string name="store_install_invalid">Этот циферблат нельзя установить</string>
+    <string name="store_not_connected">Подключите браслет для установки циферблатов</string>
+    <string name="store_no_build">В каталоге пока нет циферблатов для этого устройства</string>
+    <string name="store_wrong_build">Этот циферблат не подходит для %1$s</string>
+    <string name="store_old_version_kept">Старая версия осталась на браслете. Удалите её в разделе «Циферблаты и приложения», если она не нужна.</string>
+    <string name="store_busy">Браслет занят другим файлом. Повторите попытку, когда передача завершится.</string>
+
+    <string name="store_settings_section">Циферблаты</string>
+    <string name="store_settings_title">Каталог циферблатов</string>
+    <string name="store_settings_sub">Просмотр и установка циферблатов из каталога OpenMemeBand</string>
+</resources>

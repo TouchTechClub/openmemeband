@@ -17,7 +17,6 @@ import club.touchtech.openmemeband.protocol.rules.NotificationRules
 import club.touchtech.openmemeband.protocol.rules.QuietHours
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Where the weather comes from. */
@@ -58,6 +57,8 @@ data class FeatureState(
     val bandLanguage: String? = null,
     /** The address of the band [bandLanguage] was sent to. */
     val bandLanguageFor: String? = null,
+    /** When true, the band follows the app's per-app language override instead of the phone's system language. */
+    val matchAppLanguageOnBand: Boolean = false,
     /** Upcoming calendar events go to the band. */
     val calendarOn: Boolean = false,
     /** The phone's starred contacts become the band's favourites. */
@@ -104,8 +105,6 @@ class FeatureSettings(private val context: Context) {
 
     val state: Flow<FeatureState> = context.featureStore.data.map(::read)
 
-    suspend fun current(): FeatureState = state.first()
-
     suspend fun update(change: (FeatureState) -> FeatureState) {
         context.featureStore.edit { p ->
             val old = read(p)
@@ -131,6 +130,7 @@ class FeatureSettings(private val context: Context) {
             if (new.profile != null) p[PROFILE] = encodeProfile(new.profile) else p.remove(PROFILE)
             if (new.bandLanguage != null) p[BAND_LANGUAGE] = new.bandLanguage else p.remove(BAND_LANGUAGE)
             if (new.bandLanguageFor != null) p[BAND_LANGUAGE_FOR] = new.bandLanguageFor else p.remove(BAND_LANGUAGE_FOR)
+            p[MATCH_APP_LANGUAGE_ON_BAND] = new.matchAppLanguageOnBand
             p[CALENDAR] = new.calendarOn
             p[FAVOURITES] = new.favouritesOn
             p[QUIET_ON] = new.quietHours.enabled
@@ -170,6 +170,7 @@ class FeatureSettings(private val context: Context) {
         profile = p[PROFILE]?.let(::decodeProfile),
         bandLanguage = p[BAND_LANGUAGE],
         bandLanguageFor = p[BAND_LANGUAGE_FOR],
+        matchAppLanguageOnBand = p[MATCH_APP_LANGUAGE_ON_BAND] == true,
         calendarOn = p[CALENDAR] == true,
         favouritesOn = p[FAVOURITES] == true,
         quietHours = QuietHours(p[QUIET_ON] == true, p[QUIET_START] ?: 22 * 60, p[QUIET_END] ?: 7 * 60),
@@ -235,6 +236,7 @@ class FeatureSettings(private val context: Context) {
         val PROFILE = stringPreferencesKey("profile")
         val BAND_LANGUAGE = stringPreferencesKey("band_language")
         val BAND_LANGUAGE_FOR = stringPreferencesKey("band_language_for")
+        val MATCH_APP_LANGUAGE_ON_BAND = booleanPreferencesKey("match_app_language_on_band")
         val QUIET_ON = booleanPreferencesKey("quiet_on")
         val QUIET_START = intPreferencesKey("quiet_start")
         val QUIET_END = intPreferencesKey("quiet_end")

@@ -77,7 +77,7 @@ The band sends `10/3` with `Weather.5 = {code, name}` for each location in its l
 | 4 | humidity | UnitValue | value = %, unit `"%"` |
 | 5 | wind | UnitValue | value = **Beaufort force** 0–12, unit = **wind direction in degrees as a decimal string** (e.g. `"225"`) |
 | 6 | uv | UnitValue | value = UV index rounded to an integer, unit `""` |
-| 7 | aqi | UnitValue | value = AQI number, unit = category label string (e.g. `"Moderate"`, or `"Unknown"`). Which AQI scale the band assumes (US EPA or CN) is not known. |
+| 7 | aqi | UnitValue | value = AQI number, unit = category label string (e.g. `"Moderate"`, or `"Unknown"`), sent in the band's language. Which AQI scale the band assumes (US EPA or CN) is not known. |
 | 8 | warnings | `{1 repeated Warning}` | Alerts (below). May be empty. |
 | 9 | pressure | float | Pascals (hPa × 100). Not yet confirmed on the Band 10 UI. |
 
@@ -345,7 +345,7 @@ System settings use type 2 with the body in `Command.4`. Monitoring settings use
 | No DND permission | — | 2/64 | System.45 | `{1: 1}`, phone→band: the phone has no DND access, so it can't follow the band's DND. Not yet confirmed on hardware. |
 | Band's own DND schedule | — | — | | No command known on the Band 10. Newer firmware has DND rule sync (2/109 get, 2/110 sync, both directions, System.71), behind third-word capability bit `0x4`; not yet confirmed on hardware. |
 | Raise to wake | 2/24 | 2/25 | System.7 | `{1 mode, 2 start Time, 3 end Time, 4 sensitivity}`. Mode: 0 = all day, 1 = scheduled, 2 = off (3 also exists). Sensitivity is 0–2. A test Band 10 never answers 2/24. |
-| Language | — | 2/6 | System.20 | `{1 code}`: lowercase locale such as `en_us`, `en_in`, `pt_pt`. Send the phone locale. |
+| Language | — | 2/6 | System.20 | `{1 code}`: lowercase locale such as `en_us`, `en_in`, `pt_pt`. Always send a country: a language chosen in the app has none, so OpenMemeBand adds the phone's when the phone is in the same language, else the language's usual one. It sends the phone's language by default, or the app's own when that switch is on. |
 | 12/24-hour | — | 2/3 (clock set) | System.4 field 4 | `isNot24hour` bool, inside the Clock message ([transport.md](transport.md) §4) |
 | Units (metric/imperial) | — | — | | No command known. The temperature unit is weather pref 10/10. |
 | Display items (app list) | 2/29 | 2/30 | System.10 | `{1 repeated {1 code, 2 name, 3 disabled, 4 isSettings u32, 5 u32 = 1, 6 inMoreSection}}`. Send all items, enabled ones first in order. See [spec-display-layout.md](spec-display-layout.md). |

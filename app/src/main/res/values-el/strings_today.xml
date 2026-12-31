@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">Συγχρονισμός…</string>
+    <string name="today_last_synced">Τελευταίος συγχρονισμός %1$s</string>
+    <string name="today_last_synced_on">Τελευταίος συγχρονισμός %1$s, %2$s</string>
+    <string name="today_synced_now">Συγχρονίστηκε μόλις τώρα</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="one">Συγχρονίστηκε πριν %d λεπ.</item>
+        <item quantity="other">Συγχρονίστηκε πριν %d λεπ.</item>
+    </plurals>
+    <string name="today_synced_at">Συγχρονίστηκε στις %1$s</string>
+    <string name="today_band_button">Βραχιόλι</string>
+    <string name="today_band_button_battery">Βραχιόλι, μπαταρία %1$d%%</string>
+    <string name="today_edit_goals">Επεξεργασία στόχων</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">Σας αρέσει το OpenMemeBand;</string>
+    <string name="star_nudge_sub">Ένα αστέρι στο GitHub βοηθά κι άλλους να το βρουν.</string>
+    <string name="star_nudge_action">Αστέρι</string>
+    <string name="star_nudge_close">Να μην εμφανιστεί ξανά</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">Θερμίδες</string>
+    <string name="today_goal_sleep">Ύπνος</string>
+    <string name="today_goal_workout">Προπόνηση</string>
+    <string name="today_goal_steps">Βήματα</string>
+    <string name="today_goal_standing">Ορθοστασία</string>
+    <string name="today_goal_distance">Απόσταση</string>
+    <string name="today_unit_calories">Ενεργές kcal</string>
+    <string name="today_unit_sleep">Ώρες ύπνου</string>
+    <string name="today_unit_workout">Συνεδρίες</string>
+    <string name="today_unit_steps">Βήματα την ημέρα</string>
+    <string name="today_unit_standing">Ώρες με λίγη ορθοστασία</string>
+    <string name="today_unit_distance">Χιλιόμετρα</string>
+    <string name="today_unit_distance_mi">Μίλια</string>
+    <string name="today_of_kcal">από %1$s kcal</string>
+    <string name="today_of_hours">από %1$d ώ.</string>
+    <plurals name="today_of_sessions">
+        <item quantity="one">από %d συνεδρία</item>
+        <item quantity="other">από %d συνεδρίες</item>
+    </plurals>
+    <string name="today_of_steps">από %1$s βήματα</string>
+    <string name="today_of_km">από %1$s km</string>
+    <string name="today_of_mi">από %1$s mi</string>
+    <string name="today_headline_no_goals">Επιλέξτε έως τρεις ημερήσιους στόχους για αυτή την κάρτα.</string>
+    <string name="today_headline_nothing_yet">Δεν έχει μετρηθεί τίποτα ακόμα σήμερα. Το βραχιόλι σας θα το συμπληρώσει.</string>
+    <string name="today_headline_no_data">Δεν καταγράφηκε τίποτα αυτή την ημέρα.</string>
+    <string name="today_headline_all_met">Όλοι οι στόχοι επιτεύχθηκαν. Μπράβο.</string>
+    <string name="today_headline_past">Επιτεύχθηκαν %1$d από %2$d στόχοι.</string>
+    <string name="today_done_calories">Οι θερμίδες κάηκαν.</string>
+    <string name="today_done_sleep">Κοιμηθήκατε αρκετά.</string>
+    <string name="today_done_workout">Η προπόνηση ολοκληρώθηκε.</string>
+    <string name="today_done_steps">Τα βήματα ολοκληρώθηκαν.</string>
+    <string name="today_done_standing">Ο στόχος ορθοστασίας ολοκληρώθηκε.</string>
+    <string name="today_done_distance">Η απόσταση καλύφθηκε.</string>
+    <string name="today_left_calories">Απομένουν %1$s kcal για καύση.</string>
+    <string name="today_left_sleep">Λείπουν %1$s ύπνου.</string>
+    <string name="today_left_workout_none">Καμία προπόνηση ακόμα.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="one">Απομένει %d ακόμα προπόνηση.</item>
+        <item quantity="other">Απομένουν %d ακόμα προπονήσεις.</item>
+    </plurals>
+    <string name="today_left_steps">Απομένουν %1$s βήματα.</string>
+    <plurals name="today_left_standing">
+        <item quantity="one">Απομένει %d ακόμα ώρα ορθοστασίας.</item>
+        <item quantity="other">Απομένουν %d ακόμα ώρες ορθοστασίας.</item>
+    </plurals>
+    <string name="today_left_distance">Απομένουν %1$s km.</string>
+    <string name="today_left_distance_mi">Απομένουν %1$s mi.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">Καρδιά</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">Τελευταία μέτρηση %1$s</string>
+    <string name="today_heart_meta">Ηρεμίας %1$d · %2$d–%3$d</string>
+    <string name="today_resting">Ηρεμίας %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">Χωρίς μετρήσεις</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">χαλαρό</string>
+    <string name="today_stress_normal">κανονικό</string>
+    <string name="today_stress_medium">μέτριο</string>
+    <string name="today_stress_high">υψηλό</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
+    <string name="today_stood">%1$d από %2$d ώ. ορθοστασίας</string>
+    <string name="today_no_sleep">Δεν καταγράφηκε ύπνος</string>
+    <string name="today_sleep_meta">Βαθμολογία %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">Ελάχιστο %1$d%% στις %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">Ημερήσιοι στόχοι</string>
+    <string name="today_goals_sub">Επιλέξτε έως τρεις. Γεμίζουν την κάρτα στόχων και τις κουκκίδες κάτω από κάθε ημέρα.</string>
+    <string name="today_goals_add">Προσθήκη στόχου</string>
+    <string name="today_goals_swap">Αντικατάσταση με αυτόν</string>
+    <string name="today_goals_send">Αποστολή στόχων στο βραχιόλι</string>
+    <string name="today_goals_send_sub">Στόχοι βημάτων, θερμίδων και ορθοστασίας</string>
+    <string name="today_goals_send_no_profile">Ορίστε πρώτα το προφίλ σας στις Ρυθμίσεις</string>
+    <string name="today_goals_buzz">Δόνηση όταν επιτυγχάνεται στόχος</string>
+    <string name="today_goals_buzz_sub">Το βραχιόλι δονείται όταν πετυχαίνετε έναν στόχο</string>
+    <string name="today_goals_buzz_connect">Συνδέστε το βραχιόλι για αλλαγή</string>
+    <string name="today_goals_buzz_reading">Ανάγνωση από το βραχιόλι…</string>
+    <string name="today_goals_save">Αποθήκευση στόχων</string>
+    <string name="today_goals_saved">Οι στόχοι αποθηκεύτηκαν</string>
+    <string name="today_goals_sent">Οι στόχοι αποθηκεύτηκαν και στάλθηκαν στο βραχιόλι</string>
+    <string name="today_goals_send_later">Οι στόχοι αποθηκεύτηκαν. Θα σταλούν στο βραχιόλι όταν συνδεθεί.</string>
+    <string name="today_goals_reorder">Σύρετε για αναδιάταξη</string>
+    <string name="today_goals_remove">Αφαίρεση %1$s</string>
+    <string name="today_goals_less">Λιγότερο</string>
+    <string name="today_goals_more">Περισσότερο</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">Προηγούμενη ημέρα</string>
+    <string name="today_next_day">Επόμενη ημέρα</string>
+    <string name="today_blood_oxygen">Οξυγόνο αίματος</string>
+    <string name="today_calories">Θερμίδες</string>
+    <string name="today_sub_steps_live">ενημερώνεται ζωντανά</string>
+    <string name="today_sub_heart_live">ζωντανά από το βραχιόλι</string>
+    <string name="today_sub_stress">μετράται όλη την ημέρα</string>
+    <string name="today_sub_calories">ενεργή καύση</string>
+    <string name="today_goal_reached">Ο στόχος επιτεύχθηκε</string>
+    <string name="today_steps_to_go">Απομένουν %1$s · περίπου %2$d λεπτά περπάτημα</string>
+    <string name="today_steps_short">Λείπουν %1$s από τον στόχο σας</string>
+    <string name="today_by_hour">Ανά ώρα</string>
+    <string name="today_peak_at">Αιχμή %1$s στις %2$s</string>
+    <string name="today_peak_hour">Αιχμή %1$s</string>
+    <string name="today_active_calories">Ενεργές θερμίδες</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d από %2$d ώ.</string>
+    <string name="today_vitality_score">Βαθμολογία ζωτικότητας</string>
+    <string name="today_this_week">Αυτή την εβδομάδα</string>
+    <string name="today_goal_met_days">Στόχος %1$d από %2$d ημέρες</string>
+    <string name="today_bpm_now">bpm τώρα</string>
+    <string name="today_bpm_at">bpm στις %1$s</string>
+    <string name="today_live">ΖΩΝΤΑΝΑ</string>
+    <string name="today_through_day">Κατά τη διάρκεια της ημέρας</string>
+    <string name="today_max_at">Μέγ. %1$d στις %2$s</string>
+    <string name="today_resting_label">ηρεμίας %1$d</string>
+    <string name="today_nothing_recorded">δεν καταγράφηκε τίποτα</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">Μέτρηση και ειδοποιήσεις</string>
+    <string name="today_settings_generic">Μέτρηση και ειδοποιήσεις στο βραχιόλι</string>
+    <string name="today_hr_off">Ανενεργό</string>
+    <string name="today_hr_smart">Έξυπνη μέτρηση</string>
+    <plurals name="today_hr_every">
+        <item quantity="one">Κάθε λεπτό</item>
+        <item quantity="other">Κάθε %d λεπ.</item>
+    </plurals>
+    <string name="today_alert_both">ειδοποίηση πάνω από %1$d ή κάτω από %2$d</string>
+    <string name="today_alert_above">ειδοποίηση πάνω από %1$d</string>
+    <string name="today_alert_below">ειδοποίηση κάτω από %1$d</string>
+    <string name="today_alert_below_percent">ειδοποίηση κάτω από %1$d%%</string>
+    <string name="today_alerts_off">χωρίς ειδοποιήσεις</string>
+    <string name="today_stress_relaxed_cap">Χαλαρό</string>
+    <string name="today_stress_normal_cap">Κανονικό</string>
+    <string name="today_stress_medium_cap">Μέτριο</string>
+    <string name="today_stress_high_cap">Υψηλό</string>
+    <string name="today_stress_latest">Τελευταίο</string>
+    <string name="today_stress_highest">Υψηλότερο</string>
+    <string name="today_stress_levels">Χρόνος σε κάθε επίπεδο στρες</string>
+    <string name="today_stress_spot">Μέτρηση στρες στο βραχιόλι</string>
+    <string name="today_stress_settings">Μέτρηση στρες</string>
+    <string name="today_all_day">Όλη την ημέρα</string>
+    <string name="today_on_demand">Μόνο όταν το ελέγχετε</string>
+    <string name="today_relax_on">υπενθυμίσεις χαλάρωσης ενεργές</string>
+    <string name="today_relax_off">υπενθυμίσεις χαλάρωσης ανενεργές</string>
+    <string name="today_average_today">Μέσος όρος σήμερα</string>
+    <string name="today_time_asleep">%1$s, στον ύπνο</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">Ύπνος %1$s–%2$s</string>
+    <string name="today_below_percent">Κάτω από %1$d%%</string>
+    <string name="today_during_sleep">Κατά τον ύπνο</string>
+    <string name="today_during_sleep_sub">Μέσος όρος %1$d%% · %2$d λεπ. κάτω από %3$d%%</string>
+    <string name="today_spo2_spot">Μέτρηση SpO₂ στο βραχιόλι</string>
+    <string name="today_spo2_settings">Μέτρηση οξυγόνου αίματος</string>
+    <string name="today_kcal_left">Απομένουν %1$s για τον στόχο σας</string>
+    <string name="today_kcal_short">Λείπουν %1$s από τον στόχο σας</string>
+    <string name="today_total_burned">Συνολική καύση</string>
+    <string name="today_resting_estimated">Ηρεμίας, εκτίμηση</string>
+    <string name="today_calories_by_hour">Ενεργές θερμίδες ανά ώρα</string>
+    <string name="today_sources">Από πού προήλθαν</string>
+    <string name="today_everyday_movement">Καθημερινή κίνηση</string>
+    <string name="today_everyday_movement_sub">Περπάτημα, σκάλες, ορθοστασία</string>
+    <string name="today_calorie_goal">Στόχος θερμίδων · %1$s ενεργές kcal</string>
+    <string name="today_calorie_goal_sub">Αλλάξτε τον στους Ημερήσιους στόχους</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">Ημέρα</string>
+    <string name="today_period_week">Εβδομάδα</string>
+    <string name="today_period_month">Μήνας</string>
+    <string name="today_prev_week">Προηγούμενη εβδομάδα</string>
+    <string name="today_next_week">Επόμενη εβδομάδα</string>
+    <string name="today_prev_month">Προηγούμενος μήνας</string>
+    <string name="today_next_month">Επόμενος μήνας</string>
+    <string name="today_this_month">Αυτόν τον μήνα</string>
+    <string name="today_no_data_week">Τίποτα για αυτή την εβδομάδα</string>
+    <string name="today_no_data_month">Τίποτα για αυτόν τον μήνα</string>
+    <string name="today_each_day">Κάθε ημέρα</string>
+    <string name="today_day_by_day">Ημέρα με ημέρα</string>
+    <string name="today_avg_a_day">Μέσος όρος ανά ημέρα</string>
+    <string name="today_goal_met">Στόχος επιτεύχθηκε</string>
+    <string name="today_days_of">%1$d από %2$d ημέρες</string>
+    <string name="today_goal_value">Στόχος %1$s</string>
+    <string name="today_goal_kcal">Στόχος %1$s kcal</string>
+    <string name="today_best_day">Καλύτερη ημέρα · %1$s</string>
+    <string name="today_steps_lower">βήματα</string>
+    <string name="today_steps_per_day">Βήματα ανά ημέρα</string>
+    <string name="today_bpm_resting_avg">bpm ηρεμίας, κατά μέσο όρο</string>
+    <string name="today_bpm_avg">bpm κατά μέσο όρο</string>
+    <string name="today_hr_per_day">Καρδιακός ρυθμός ανά ημέρα</string>
+    <string name="today_hr_day_sub">Ηρεμίας %1$s · μέσος όρος %2$s</string>
+    <string name="today_calmest_day">Πιο ήρεμη ημέρα</string>
+    <string name="today_stress_per_day">Στρες ανά ημέρα</string>
+    <string name="today_spo2_per_day">Οξυγόνο αίματος ανά ημέρα</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">Ελάχιστο %1$d%%</string>
+    <string name="today_kcal_active">ενεργές kcal</string>
+    <string name="today_kcal_per_day">Ενεργές θερμίδες ανά ημέρα</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">Ετοιμότητα</string>
+    <string name="readiness_ready">Υψηλή</string>
+    <string name="readiness_steady">Τυπική</string>
+    <string name="readiness_take_it_easy">Χαμηλότερη</string>
+    <string name="readiness_reason_hrv">Η νυχτερινή HRV ήταν χαμηλότερη από το σύνηθες</string>
+    <string name="readiness_reason_sleep">Η βαθμολογία ύπνου ήταν χαμηλότερη από το σύνηθες</string>
+    <string name="readiness_reason_resting_hr">Ο καρδιακός ρυθμός ηρεμίας ήταν ελαφρώς υψηλότερος</string>
+    <string name="readiness_reason_load">Ο πρόσφατος φόρτος προπόνησης ήταν υψηλότερος</string>
+    <string name="readiness_reason_none">Οι ενδείξεις είναι κοντά στο πρόσφατο επίπεδο αναφοράς σας</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · σύνηθες %2$d</string>
+    <string name="readiness_chip_sleep">Βαθμολογία ύπνου %1$d</string>
+    <string name="readiness_chip_resting_hr">Παλμοί ηρεμίας %1$d · σύνηθες %2$d</string>
+    <string name="readiness_chip_form">Φόρμα: %1$s</string>
+    <string name="readiness_chip_recovery">Αποκατάσταση %1$d ώ. ακόμα</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="one">Η ετοιμότητα ξεκινά μετά από %2$d νύχτες HRV (%1$d μέχρι τώρα)</item>
+        <item quantity="other">Η ετοιμότητα ξεκινά μετά από %2$d νύχτες HRV (%1$d μέχρι τώρα)</item>
+    </plurals>
+    <string name="readiness_no_hrv">Δεν υπάρχει νυχτερινή HRV για σήμερα το πρωί, οπότε δεν υπάρχει βαθμολογία.</string>
+</resources>

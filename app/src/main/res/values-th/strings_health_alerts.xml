@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">การแจ้งเตือนสุขภาพ</string>
+    <string name="health_alerts_tab_alerts">การแจ้งเตือน</string>
+    <string name="health_alerts_tab_recovery">การฟื้นตัว</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">ประวัติการแจ้งเตือน</string>
+    <plurals name="health_alerts_count">
+        <item quantity="other">การแจ้งเตือน %1$d รายการ</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="other">%1$d รายการใน 30 วันที่ผ่านมา</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">ไม่มีใน 30 วันที่ผ่านมา</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">ทั้งหมด</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">อัตราการเต้นหัวใจสูง</string>
+    <string name="health_alerts_low_hr">อัตราการเต้นหัวใจต่ำ</string>
+    <string name="health_alerts_low_spo2">ออกซิเจนในเลือดต่ำ</string>
+    <string name="health_alerts_high_stress">ความเครียดสูง</string>
+    <string name="health_alerts_irregular">หัวใจเต้นไม่สม่ำเสมอ</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">เกณฑ์ %1$s</string>
+    <string name="health_alerts_highest">สูงสุด</string>
+    <string name="health_alerts_lowest">ต่ำสุด</string>
+    <string name="health_alerts_limit">เกณฑ์</string>
+    <string name="health_alerts_no_limit">สายรัดข้อมือไม่ได้ส่งเกณฑ์ของการแจ้งเตือนนี้มา</string>
+    <string name="health_alerts_readings">ค่าที่วัดได้</string>
+    <string name="health_alerts_no_readings">สายรัดข้อมือไม่ได้ส่งค่าที่วัดได้มากับการแจ้งเตือนนี้</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="other">และค่าที่วัดได้อีก %1$d รายการ</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">ยังไม่มีการแจ้งเตือน</string>
+    <string name="health_alerts_empty_body">เมื่อสายรัดข้อมือแจ้งเตือนคุณเรื่องอัตราการเต้นหัวใจ ออกซิเจนในเลือด หรือความเครียด การแจ้งเตือนและค่าที่วัดได้จะแสดงที่นี่หลังการซิงค์ครั้งถัดไป สายรัดข้อมือบางรุ่นไม่ได้เก็บบันทึกการแจ้งเตือนไว้</string>
+    <string name="health_alerts_empty_off">การแจ้งเตือนบนสายรัดข้อมือปิดอยู่ เปิดรายการที่คุณต้องการในการตั้งค่าการแจ้งเตือน แล้วจะแสดงที่นี่พร้อมค่าที่วัดได้</string>
+    <string name="health_alerts_empty_filter">ไม่มีการแจ้งเตือนประเภทนี้</string>
+    <string name="health_alerts_settings">การตั้งค่าการแจ้งเตือน</string>
+    <string name="health_alerts_settings_sub">สิ่งที่สายรัดข้อมือเตือน และเกณฑ์ที่ใช้</string>
+    <string name="health_alerts_footnote">สายรัดข้อมืออาจวัดค่าผิดพลาดได้ เช่น เมื่อสวมหลวม การแจ้งเตือนของสายรัดข้อมือไม่ใช่การวินิจฉัย</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">การฟื้นตัวของอัตราการเต้นหัวใจ</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">หลัง %1$d นาที</string>
+    <string name="health_recovery_at_end">ตอนสิ้นสุด</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d นาที</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">อัตราการเต้นหัวใจของคุณลดลงแล้วก่อนการออกกำลังกายจะสิ้นสุด</string>
+    <string name="health_recovery_note_moving">คุณยังเคลื่อนไหวต่อหลังจากนั้น ซึ่งทำให้ลดลงช้าลง</string>
+    <string name="health_recovery_note_rose">อัตราการเต้นหัวใจของคุณเพิ่มขึ้นอีกในภายหลัง ค่านี้จึงไม่ใช่การฟื้นตัวเพียงอย่างเดียว</string>
+    <string name="health_recovery_note_next">การออกกำลังกายครั้งถัดไปเริ่มภายในหนึ่งชั่วโมง จึงไม่มีค่าหลังจากนั้น</string>
+    <string name="health_recovery_note_easy">การออกกำลังกายสิ้นสุดที่อัตราการเต้นหัวใจระดับเบา การลดลงเพียงเล็กน้อยจึงเป็นเรื่องปกติ</string>
+    <string name="health_recovery_missing">ค่าอัตราการเต้นหัวใจในหนึ่งชั่วโมงหลังการออกกำลังกายนี้มีไม่เพียงพอ ครั้งหน้าให้สวมสายรัดข้อมือไว้ต่อเมื่อหยุด และตั้งให้วัดอัตราการเต้นหัวใจทุกนาที</string>
+    <string name="health_recovery_settings">การตั้งค่าอัตราการเต้นหัวใจ</string>
+    <string name="health_recovery_empty_title">ยังไม่มีค่าการฟื้นตัว</string>
+    <string name="health_recovery_empty_body">ส่วนนี้แสดงว่าอัตราการเต้นหัวใจของคุณลดลงอย่างไรในหนึ่งชั่วโมงหลังออกกำลังกาย สวมสายรัดข้อมือไว้ต่อเมื่อหยุด และตั้งให้วัดอัตราการเต้นหัวใจทุกนาที</string>
+    <string name="health_recovery_footnote">ค่าที่ลดลงตั้งแต่สิ้นสุดการออกกำลังกายจนถึงห้านาทีหลังจากนั้น หรือจนถึงช่วงถัดไปที่มีค่าที่วัดได้ หากไม่มีตัวเลขแสดงว่าถึงตอนนั้นยังไม่ลดลง ค่านี้ขึ้นอยู่กับว่าการออกกำลังกายจบลงหนักเพียงใดและคุณยังเคลื่อนไหวต่อหรือไม่ จึงควรเปรียบเทียบการออกกำลังกายที่คล้ายกัน</string>
+</resources>

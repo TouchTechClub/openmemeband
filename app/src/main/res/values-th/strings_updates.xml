@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">การอัปเดต</string>
+    <string name="upd_channel">ช่องทาง</string>
+    <string name="upd_channel_stable">เสถียร (Stable)</string>
+    <string name="upd_channel_nightly">รายวัน (Nightly)</string>
+    <string name="upd_waiting_for_stable">กำลังใช้รุ่นรายวัน คุณจะย้ายไปยังรุ่นเสถียรเมื่อมีเวอร์ชันถัดไป</string>
+    <string name="upd_checking">กำลังตรวจหาการอัปเดต…</string>
+    <string name="upd_up_to_date">เป็นเวอร์ชันล่าสุดแล้ว</string>
+    <string name="upd_not_checked">ยังไม่ได้ตรวจสอบ</string>
+    <string name="upd_no_release">ยังไม่มีรุ่นปล่อยในช่องทางนี้</string>
+    <string name="upd_available">มีเวอร์ชัน %1$s พร้อมให้อัปเดต</string>
+    <string name="upd_downloading">กำลังดาวน์โหลด %1$s… %2$d%%</string>
+    <string name="upd_downloading_unknown">กำลังดาวน์โหลด %1$s…</string>
+    <string name="upd_ready">%1$s พร้อมติดตั้งแล้ว</string>
+    <string name="upd_installing">กำลังติดตั้ง %1$s…</string>
+    <string name="upd_err_check">ตรวจหาการอัปเดตไม่สำเร็จ</string>
+    <string name="upd_err_download">ดาวน์โหลดไม่เสร็จสมบูรณ์</string>
+    <string name="upd_err_bad_file">ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบ</string>
+    <string name="upd_err_install">ติดตั้งการอัปเดตไม่สำเร็จ</string>
+    <string name="upd_check">ตรวจสอบ</string>
+    <string name="upd_update">อัปเดต</string>
+    <string name="upd_install">ติดตั้ง</string>
+    <string name="upd_retry">ลองอีกครั้ง</string>
+    <string name="upd_auto_title">ตรวจสอบอัตโนมัติ</string>
+    <string name="upd_auto_sub">ตรวจสอบเวอร์ชันล่าสุดจาก GitHub วันละครั้งขณะเปิดแอป ไม่มีการส่งข้อมูลส่วนตัวหรือข้อมูลสายรัดข้อมือ</string>
+    <string name="upd_note_stable">ช่องทางเสถียรจะได้รับทุกรุ่นที่ปล่อยอย่างเป็นทางการ</string>
+    <string name="upd_note_nightly">ช่องทางรายวันจะได้รับรุ่นสร้างใหม่ทุกวันเมื่อมีการเปลี่ยนแปลง อาจมีข้อผิดพลาด</string>
+    <string name="upd_note_switch">ข้อมูลและการตั้งค่าจะยังคงอยู่เมื่อสลับช่องทาง การย้ายกลับจากรายวันไปเสถียรต้องรอเวอร์ชันถัดไป เนื่องจาก Android ไม่สามารถย้อนกลับไปเวอร์ชันเก่ากว่าโดยไม่ลบข้อมูลแอปได้</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">มีอัปเดตใหม่</string>
+    <string name="upd_dialog_ready">พร้อมติดตั้ง</string>
+    <string name="upd_card_close">ซ่อนจนกว่าจะมีเวอร์ชันถัดไป</string>
+    <string name="upd_whats_new">มีอะไรใหม่</string>
+    <string name="upd_no_changelog">แก้ไขข้อผิดพลาดและปรับปรุงประสิทธิภาพ</string>
+    <string name="upd_download_install">ดาวน์โหลดและติดตั้ง</string>
+    <string name="upd_later">ไว้ทีหลัง</string>
+    <string name="upd_close">ปิด</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">จำเป็นสำหรับการอัปเดต</string>
+    <string name="upd_perm_title">อนุญาตการติดตั้งอัปเดต</string>
+    <string name="upd_perm_body">Android จะขออนุญาตเพียงครั้งเดียวก่อนที่แอปจะติดตั้งอัปเดตของตัวเองได้ โดยคุณยังต้องยืนยันทุกครั้งที่อัปเดต</string>
+    <string name="upd_perm_why1">ดาวน์โหลดเวอร์ชันใหม่จากหน้า GitHub Releases ของโปรเจกต์</string>
+    <string name="upd_perm_why2">เปิดหน้าต่างยืนยันการติดตั้งของ Android เมื่อดาวน์โหลดเสร็จ</string>
+    <string name="upd_perm_privacy">Android จะติดตั้งเฉพาะอัปเดตที่ลงนามด้วยคีย์เดียวกับแอปนี้เท่านั้น</string>
+    <string name="upd_perm_allow">เปิดการตั้งค่า</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Saat yüzü keşfet</string>
+    <string name="store_row_sub">Diğer bileklik sahiplerinin yaptığı ücretsiz saat yüzleri, tek dokunuşla kurulum</string>
+    <string name="store_row_off">Açmak ve gezinmeye başlamak için dokunun</string>
+    <string name="store_open_with_label">Bilekliğe kur</string>
+
+    <string name="store_optin_eyebrow">Saat yüzü keşfet</string>
+    <string name="store_optin_title">Başkalarının yaptığı saat yüzlerine göz atın</string>
+    <string name="store_optin_body">Bunu açmak, uygulama içinde store.omb.touchtech.club mağaza sitesini açar.</string>
+    <string name="store_optin_reason_previews">Kurmadan önce her saat yüzünü ve renk stillerini görün</string>
+    <string name="store_optin_reason_install">Tek dokunuşla kurun. Her dosya bilekliğe gitmeden önce kontrol edilir</string>
+    <string name="store_optin_reason_update">Kurduğunuz saat yüzlerinin yeni sürümlerini fark edin</string>
+    <string name="store_optin_privacy">Mağaza, bilekliğinizde hangi saat yüzlerinin olduğunu ve kurulum ile beğenileri saymak için bu telefona ait rastgele bir kimliği görür. Hesap, ad veya sağlık verisi gönderilmez. İstediğiniz zaman Ayarlar’dan kapatabilirsiniz.</string>
+    <string name="store_optin_allow">Aç</string>
+    <string name="store_optin_later">Şimdi değil</string>
+
+    <string name="store_loading">Mağaza açılıyor…</string>
+    <string name="store_failed_title">Mağazaya ulaşılamadı</string>
+    <string name="store_failed_sub">İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="store_retry">Tekrar dene</string>
+    <string name="store_install_invalid">Bu saat yüzü kurulamaz</string>
+    <string name="store_not_connected">Saat yüzü kurmak için bilekliğinizi bağlayın</string>
+    <string name="store_no_build">Mağaza saat yüzleri bu cihaz için henüz hazırlanmamış</string>
+    <string name="store_wrong_build">Bu saat yüzü %1$s cihazınız için yapılmamış</string>
+    <string name="store_old_version_kept">Eski sürüm hâlâ bilekliğinizde. Gerekmiyorsa Saat yüzleri ve uygulamalar bölümünden silin.</string>
+    <string name="store_busy">Bileklik başka bir dosyayla meşgul. Bittiğinde tekrar deneyin.</string>
+
+    <string name="store_settings_section">Saat yüzleri</string>
+    <string name="store_settings_title">Saat yüzü keşfet</string>
+    <string name="store_settings_sub">OpenMemeBand mağazasından saat yüzlerine göz atın ve kurun</string>
+</resources>

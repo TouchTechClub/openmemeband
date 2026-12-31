@@ -2,7 +2,7 @@
 <resources>
     <!-- Settings: updates -->
     <string name="upd_section">Updates</string>
-    <string name="upd_row_title">OpenMemeBand %1$s</string>
+    <string name="upd_row_title" translatable="false">OpenMemeBand %1$s</string>
     <string name="upd_channel">Channel</string>
     <string name="upd_channel_stable">Stable</string>
     <string name="upd_channel_nightly">Nightly</string>

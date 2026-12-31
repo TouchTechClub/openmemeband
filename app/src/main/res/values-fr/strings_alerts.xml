@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, apps and their rules, held back, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Alertes et appels</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Envoyer les notifications au bracelet</string>
+    <string name="alerts_access_ok">Accès aux notifications autorisé</string>
+    <string name="alerts_access_missing">Accès aux notifications requis · appuyez pour autoriser</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d appli</item>
+        <item quantity="other">%1$d applis</item>
+    </plurals>
+    <string name="alerts_no_apps">Aucune appli pour l’instant</string>
+    <string name="alerts_apps_and_rules">Applis et règles</string>
+
+    <!-- Sections -->
+    <string name="alerts_notifications_section">Notifications</string>
+    <string name="alerts_when_to_buzz">Quand vibrer</string>
+    <string name="alerts_when_to_buzz_always">À tout moment</string>
+    <string name="alerts_when_to_buzz_screen_off">Écran éteint</string>
+    <string name="alerts_when_to_buzz_quiet">Silence %1$s–%2$s</string>
+    <string name="alerts_when_to_buzz_dnd">Ne pas déranger</string>
+    <string name="alerts_when_to_buzz_silent">Sans les silencieuses</string>
+    <string name="alerts_when_to_buzz_except">sauf %1$s</string>
+    <string name="alerts_stay_quiet">Rester silencieux</string>
+    <string name="alerts_let_through">Toujours laisser passer</string>
+    <string name="alerts_let_through_add">Ajouter une appli</string>
+    <string name="alerts_let_through_none">Ces applis vibrent même quand le bracelet reste silencieux</string>
+    <string name="alerts_let_through_no_more">Toutes les applis envoyées au bracelet sont déjà ici.</string>
+    <string name="alerts_let_through_remove">Ne plus toujours laisser passer %1$s</string>
+    <string name="alerts_behavior_band">Sur le bracelet</string>
+    <string name="alerts_screen_off">Seulement écran éteint</string>
+    <string name="alerts_screen_off_sub">Ignorer lorsque vous utilisez le téléphone</string>
+    <string name="alerts_clear_phone">Effacer aussi sur le téléphone</string>
+    <string name="alerts_clear_phone_sub">Ignorer sur le bracelet efface la notification ici</string>
+    <string name="alerts_quiet">Heures silencieuses</string>
+    <string name="alerts_quiet_sub">Rien ne vibre entre ces heures</string>
+    <string name="alerts_follow_dnd">Suivre Ne pas déranger</string>
+    <string name="alerts_follow_dnd_sub">Silencieux tant que le téléphone l’est</string>
+    <string name="alerts_light_up">Allumer l’écran pour les notifications</string>
+    <string name="alerts_light_up_sub">L’écran du bracelet s’allume à leur arrivée</string>
+    <string name="alerts_skip_silent">Ignorer les notifications silencieuses</string>
+    <string name="alerts_skip_silent_sub">Celles qui ne sonnent pas sur le téléphone</string>
+    <string name="alerts_from">De</string>
+    <string name="alerts_until">À</string>
+    <string name="alerts_calls">Appels</string>
+    <string name="alerts_calls_summary_on">Activé</string>
+    <string name="alerts_calls_summary_answer">répondre depuis le bracelet</string>
+    <string name="alerts_calls_on">Afficher les appels entrants</string>
+    <string name="alerts_calls_on_sub">Nom de l’appelant sur le bracelet, avec refus et mise en sourdine</string>
+    <string name="alerts_calls_no_log">Sans accès au journal d’appels, le bracelet affiche « ? » au lieu de l’appelant.</string>
+    <string name="alerts_calls_skip_in_use">Ignorer les appels quand vous utilisez le téléphone</string>
+    <string name="alerts_calls_skip_in_use_sub">Alerte toujours lorsque l’écran est éteint ou verrouillé</string>
+    <string name="alerts_answer">Répondre depuis le bracelet</string>
+    <string name="alerts_answer_sub">Utilise vos écouteurs s’ils sont connectés</string>
+    <string name="alerts_quick_replies">Réponses rapides par SMS</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d réponse</item>
+        <item quantity="other">%1$d réponses</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · « Répondre » en premier</string>
+    <string name="alerts_replies_not_read">Lues depuis le bracelet une fois connecté</string>
+    <string name="alerts_replies_unsupported">Non proposé par ce bracelet</string>
+    <string name="alerts_phone">Téléphone</string>
+    <string name="alerts_find_phone">Localiser mon téléphone</string>
+    <string name="alerts_find_phone_sub">Sonne même en mode silencieux</string>
+    <string name="alerts_find_phone_hint">Autorisez les notifications pour afficher un bouton « Trouvé » pendant la sonnerie.</string>
+    <string name="alerts_mute">Couper le son du téléphone depuis le bracelet</string>
+    <string name="alerts_mute_dnd_ok">Accès à Ne pas déranger autorisé</string>
+    <string name="alerts_mute_dnd_missing">Sans accès à Ne pas déranger, la mise en sourdine active le vibreur</string>
+    <string name="alerts_mute_hint">Autorisez l’accès à Ne pas déranger pour couper réellement la sonnerie.</string>
+    <string name="alerts_calendar_contacts">Agenda et contacts</string>
+    <string name="alerts_calendar">Agenda sur le bracelet</string>
+    <string name="alerts_calendar_sub">Deux prochaines semaines, avec rappels</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">%1$d événement dans les 2 prochaines semaines</item>
+        <item quantity="other">%1$d événements dans les 2 prochaines semaines</item>
+    </plurals>
+    <string name="alerts_favourites">Contacts favoris</string>
+    <string name="alerts_favourites_off">Désactivé</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">%1$d contact favori envoyé</item>
+        <item quantity="other">%1$d contacts favoris envoyés</item>
+    </plurals>
+    <string name="alerts_favourites_none">Aucun contact favori avec numéro</string>
+    <string name="alerts_allow">Autoriser</string>
+
+    <!-- Apps -->
+    <plurals name="alerts_apps_sending">
+        <item quantity="one">%1$d appli envoie au bracelet</item>
+        <item quantity="other">%1$d applis envoient au bracelet</item>
+    </plurals>
+    <string name="alerts_apps_on">Activées</string>
+    <string name="alerts_apps_switch">Envoyer %1$s au bracelet</string>
+    <string name="alerts_picker_done">Terminé</string>
+    <string name="alerts_picker_search">Rechercher des applis</string>
+    <string name="alerts_picker_recent">Notifications récentes</string>
+    <string name="alerts_picker_all">Toutes les autres applis</string>
+    <string name="alerts_picker_none">Aucune appli correspondante.</string>
+    <string name="alerts_picker_rules">Règles pour %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_shared_title">Toutes les applis</string>
+    <string name="alerts_rules_shared_sub">Les applis suivent ceci, sauf si vous les modifiez</string>
+    <string name="alerts_rules_app_sub">Suit « Toutes les applis » tant que vous ne changez rien</string>
+    <string name="alerts_rules_app_off">%1$s n’est pas envoyé au bracelet.</string>
+    <string name="alerts_rules_app_turn_on">Activer</string>
+    <string name="alerts_rules_same">Comme toutes les applis</string>
+    <string name="alerts_rules_from_all">%1$s · de toutes les applis</string>
+    <string name="alerts_rules_follow_all">Tout remettre comme toutes les applis</string>
+    <string name="alerts_rules_clear">Effacer toutes les règles</string>
+    <string name="alerts_rules_through_section">Ce qui passe</string>
+    <string name="alerts_rules_wrist_section">À votre poignet</string>
+    <string name="alerts_rules_chat_type">Discussions</string>
+    <string name="alerts_rules_chat_all">Toutes les discussions</string>
+    <string name="alerts_rules_chat_direct">Messages directs uniquement</string>
+    <string name="alerts_rules_chat_groups">Groupes uniquement</string>
+    <string name="alerts_rules_chat_direct_sub">Ignore les discussions de groupe. Tout ce qui n’est pas une discussion passe toujours.</string>
+    <string name="alerts_rules_chat_groups_sub">Ignore les messages directs et tout le reste</string>
+    <string name="alerts_rules_channels">Canaux de notification</string>
+    <string name="alerts_rules_channels_all">Tous activés</string>
+    <string name="alerts_rules_channels_off">%1$d désactivés</string>
+    <string name="alerts_rules_channels_only">Seulement %1$d activés</string>
+    <string name="alerts_rules_channels_none">Tous désactivés</string>
+    <string name="alerts_rules_channels_summary">Canaux : %1$s</string>
+    <string name="alerts_rules_words">Mots</string>
+    <string name="alerts_rules_words_none">Aucun filtre de mots</string>
+    <string name="alerts_rules_words_never">jamais %1$s</string>
+    <string name="alerts_rules_words_only">seulement %1$s</string>
+    <string name="alerts_rules_never">Ne jamais envoyer</string>
+    <string name="alerts_rules_only">Envoyer seulement</string>
+    <string name="alerts_rules_never_sub">Une notification contenant l’un de ces mots est retenue.</string>
+    <string name="alerts_rules_only_sub">Une notification doit contenir au moins l’un de ces mots pour être envoyée.</string>
+    <string name="alerts_rules_add">Ajouter</string>
+    <string name="alerts_rules_add_word">Ajouter des mots</string>
+    <string name="alerts_rules_add_regex">Ajouter une regex</string>
+    <string name="alerts_rules_remove_word">Retirer %1$s</string>
+    <string name="alerts_rules_words_hint">Séparez les mots par des virgules. Les majuscules ne comptent pas.</string>
+    <string name="alerts_rules_regex_hint">Cherche partout dans le texte, par exemple otp|code. Utilisez \\bsale\\b pour un mot entier. Les majuscules ne comptent pas.</string>
+    <string name="alerts_rules_regex_invalid">Cette regex n’est pas valide. Vérifiez les parenthèses et les barres obliques.</string>
+    <string name="alerts_rules_regex_long">Restez sous %1$d caractères.</string>
+    <string name="alerts_rules_regex_everything">Ceci correspond à toutes les notifications.</string>
+    <string name="alerts_rules_regex_slow">Celle-ci est trop longue à vérifier. Essayez une regex plus simple.</string>
+    <string name="alerts_rules_scope">Chercher dans</string>
+    <string name="alerts_rules_scope_any">Partout</string>
+    <string name="alerts_rules_scope_title">Titre</string>
+    <string name="alerts_rules_scope_body">Message</string>
+    <string name="alerts_rules_display">Ce qu’affiche le bracelet</string>
+    <string name="alerts_rules_display_full">Message complet</string>
+    <string name="alerts_rules_display_title">Titre uniquement</string>
+    <string name="alerts_rules_display_app">Nom de l’appli uniquement</string>
+    <string name="alerts_rules_display_full_sub">L’expéditeur et le message</string>
+    <string name="alerts_rules_display_title_sub">De qui il vient, sans le message</string>
+    <string name="alerts_rules_display_app_sub">« Vous avez une notification de … »</string>
+    <string name="alerts_rules_hidden_body">Vous avez une notification de %1$s</string>
+    <string name="alerts_rules_buzzing">Vibration</string>
+    <string name="alerts_rules_buzz_every">À chaque message</string>
+    <string name="alerts_rules_buzz_minute">Au plus une fois par minute</string>
+    <string name="alerts_rules_buzz_gap">Au plus toutes les %1$s</string>
+    <string name="alerts_rules_buzz_again">encore %1$d× toutes les %2$d min</string>
+    <string name="alerts_rules_cooldown">Vibrer au plus une fois toutes les</string>
+    <string name="alerts_rules_cooldown_sub">Les messages reçus entre-temps arrivent quand même, avec la vibration suivante.</string>
+    <string name="alerts_rules_repeat">Répéter tant que non lu</string>
+    <string name="alerts_rules_every">Toutes les</string>
+    <string name="alerts_rules_up_to">Jusqu’à</string>
+    <string name="alerts_rules_minutes">%1$d min</string>
+    <string name="alerts_rules_seconds">%1$d s</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d fois</item>
+        <item quantity="other">%1$d fois</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Moins</string>
+    <string name="alerts_rules_increase">Plus</string>
+    <string name="alerts_rules_priority_sub">Vibre même quand le bracelet reste silencieux</string>
+
+    <!-- The sample notification on an app’s rules -->
+    <string name="alerts_preview_app">Nom de l’appli</string>
+    <string name="alerts_preview_message">On déjeune toujours ensemble ?</string>
+    <string name="alerts_preview_title">Votre commande est en route</string>
+    <string name="alerts_preview_body">Livraison aujourd’hui avant 18 h</string>
+    <string name="alerts_preview_description">Sur le bracelet : %1$s. %2$s</string>
+
+    <!-- Held back -->
+    <string name="alerts_held_title">Retenues</string>
+    <string name="alerts_held_sub">Pourquoi une notification n’est pas arrivée au bracelet</string>
+    <string name="alerts_held_none_today">Rien aujourd’hui</string>
+    <string name="alerts_held_count_today">%1$d aujourd’hui</string>
+    <string name="alerts_held_today">Aujourd’hui</string>
+    <string name="alerts_held_earlier">Plus tôt</string>
+    <string name="alerts_held_change">Changer</string>
+    <string name="alerts_held_channel">Le canal est désactivé</string>
+    <string name="alerts_held_chat">Type de discussion non envoyé</string>
+    <string name="alerts_held_words">Filtre de mots</string>
+    <string name="alerts_held_screen">Vous utilisiez le téléphone</string>
+    <string name="alerts_held_silent">Silencieuse sur le téléphone</string>
+    <string name="alerts_held_cooldown">Attend la prochaine vibration</string>
+    <string name="alerts_held_disconnected">Le bracelet n’était pas connecté</string>
+    <string name="alerts_held_empty">Rien n’a été retenu depuis le démarrage de l’appli. Seules l’appli et la raison sont gardées ici, jamais le message.</string>
+    <string name="alerts_held_disconnected_note">Quand le bracelet se reconnecte, il en reçoit jusqu’à 5 des 10 dernières minutes que vous n’avez pas lues.</string>
+    <string name="alerts_held_cooldown_note">Les messages qui attendent la prochaine vibration arrivent quand même, sauf si vous les lisez avant.</string>
+
+    <!-- App channels -->
+    <string name="alerts_channels_title">Canaux</string>
+    <string name="alerts_channels_intro">Les applis classent leurs notifications en canaux. Désactivez ceux que vous ne voulez pas sur le bracelet.</string>
+    <string name="alerts_channels_new">Nouveaux canaux</string>
+    <string name="alerts_channels_new_sub">Canaux que %1$s n’a pas encore utilisés</string>
+    <string name="alerts_channels_search">Rechercher des canaux</string>
+    <string name="alerts_channels_companion_hint">Pour charger tous les canaux maintenant, activez « %1$s ». Sinon, ils apparaissent ici à l’arrivée des notifications.</string>
+    <string name="alerts_channels_empty">Aucun canal vu pour cette appli pour l’instant.</string>
+    <string name="alerts_channels_none">Aucun canal ne correspond.</string>
+    <string name="alerts_channels_silent">Silencieux sur le téléphone</string>
+    <string name="alerts_channels_muted_phone">Désactivé sur le téléphone</string>
+    <string name="alerts_channels_saved_missing">Enregistrés (pas vus récemment)</string>
+    <string name="alerts_channels_clear">Activer tous les canaux</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Choisissez-en une sur le bracelet pendant un appel : le SMS est envoyé à l’appelant et l’appel se termine.</string>
+    <string name="alerts_qr_reply_n">Réponse %1$d</string>
+    <string name="alerts_qr_save">Enregistrer sur le bracelet</string>
+    <string name="alerts_qr_answer_row">Répond à l’appel au lieu d’envoyer un SMS. Désactivez-la dans Répondre depuis le bracelet.</string>
+    <string name="alerts_qr_sms_needed">Autorisez l’envoi de SMS pour proposer des réponses rapides sur le bracelet.</string>
+    <string name="alerts_qr_connect_sub">Les réponses sont stockées sur le bracelet</string>
+    <string name="alerts_qr_reading_sub">Ne prend généralement qu’une seconde</string>
+    <string name="alerts_qr_unsupported_sub">Votre bracelet ne prend pas en charge les réponses rapides</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Envoyer les contacts favoris</string>
+    <string name="alerts_fav_switch_sub">Jusqu’à 10 deviennent les favoris du bracelet</string>
+    <string name="alerts_fav_open_contacts">Ouvrir Contacts</string>
+    <string name="alerts_fav_star_hint">Ajoutez quelqu’un aux favoris dans votre appli Contacts et le bracelet se met à jour automatiquement.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Ouvrir les paramètres</string>
+    <string name="alerts_perms_calls_title">Les appels sur votre bracelet</string>
+    <string name="alerts_perms_calls_body">Téléphone sert à voir qui appelle. Contacts affiche les noms, SMS envoie les réponses rapides. Android demande chaque autorisation à tour de rôle.</string>
+    <string name="alerts_perms_replies_title">Répondre depuis votre poignet</string>
+    <string name="alerts_perms_replies_body">SMS envoie la réponse choisie sur le bracelet. Téléphone fournit le numéro de l’appelant auquel répondre.</string>
+    <string name="alerts_perm_app_info">Infos sur l’appli</string>
+    <string name="alerts_perm_na_eyebrow">Requis pour les alertes</string>
+    <string name="alerts_perm_na_title">Autoriser l’accès aux notifications</string>
+    <string name="alerts_perm_na_body">Permet à l’appli de lire les notifications des applis choisies et de les transférer au bracelet.</string>
+    <string name="alerts_perm_na_why1">Seules les applis choisies sont envoyées</string>
+    <string name="alerts_perm_na_why2">Lit aussi les itinéraires Google Maps</string>
+    <string name="alerts_perm_na_privacy">Le contenu des messages n’est jamais journalisé</string>
+    <string name="alerts_perm_na_restricted">Option grisée ? Ouvrez Infos sur l’appli, appuyez sur ⋮ et choisissez Autoriser les paramètres restreints.</string>
+    <string name="alerts_perm_pn_eyebrow">Requis pour Localiser</string>
+    <string name="alerts_perm_pn_title">Autoriser les notifications</string>
+    <string name="alerts_perm_pn_body">Affiche un bouton « Trouvé » lorsque votre bracelet fait sonner le téléphone, ainsi que l’état de la connexion.</string>
+    <string name="alerts_perm_pn_why1">Arrêtez la sonnerie d’un seul geste</string>
+    <string name="alerts_perm_pn_why2">État de connexion facultatif</string>
+    <string name="alerts_perm_pn_privacy">Vous pouvez masquer la notification de connexion</string>
+    <string name="alerts_perm_calls_eyebrow">Requis pour les appels</string>
+    <string name="alerts_perm_calls_privacy">L’historique d’appels reste sur votre téléphone</string>
+    <string name="alerts_perm_sms_eyebrow">Requis pour les réponses rapides</string>
+    <string name="alerts_perm_contacts_eyebrow">Pour les favoris</string>
+    <string name="alerts_perm_contacts_title">Autoriser les contacts</string>
+    <string name="alerts_perm_contacts_body">Vos contacts favoris avec un numéro deviennent vos favoris sur le bracelet.</string>
+    <string name="alerts_perm_contacts_why1">Jusqu’à 10 favoris</string>
+    <string name="alerts_perm_contacts_why2">Se met à jour dès que vous ajoutez un favori</string>
+    <string name="alerts_perm_contacts_privacy">Seuls les contacts favoris sont envoyés</string>
+    <string name="alerts_perm_cal_eyebrow">Pour l’agenda sur le bracelet</string>
+    <string name="alerts_perm_cal_title">Autoriser l’agenda</string>
+    <string name="alerts_perm_cal_body">Les événements des deux prochaines semaines et leurs rappels sont envoyés au bracelet.</string>
+    <string name="alerts_perm_cal_why1">Rappels d’événements au poignet</string>
+    <string name="alerts_perm_cal_why2">Mise à jour automatique</string>
+    <string name="alerts_perm_cal_privacy">Rien n’est envoyé en ligne</string>
+    <string name="alerts_perm_dnd_eyebrow">Pour la mise en sourdine depuis le bracelet</string>
+    <string name="alerts_perm_dnd_title">Autoriser l’accès à Ne pas déranger</string>
+    <string name="alerts_perm_dnd_body">Permet à la mise en sourdine du bracelet de couper la sonnerie. Sans cela, le téléphone passe simplement en mode vibreur.</string>
+    <string name="alerts_perm_dnd_why1">Vrai mode silencieux, pas vibreur</string>
+    <string name="alerts_perm_dnd_why2">Fonctionne avec les heures silencieuses</string>
+    <string name="alerts_perm_dnd_privacy">Vos règles Ne pas déranger ne sont pas modifiées</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Connectez le bracelet pour modifier ceci</string>
+    <string name="alerts_state_connect_sub">Ce réglage est stocké sur le bracelet</string>
+    <string name="alerts_state_reading">Lecture depuis le bracelet…</string>
+    <string name="alerts_state_reading_sub">Ne prend généralement qu’une seconde</string>
+    <string name="alerts_state_not_offered">Non proposé par ce bracelet</string>
+    <string name="alerts_state_no_answer">Le bracelet n’a pas répondu</string>
+    <string name="alerts_state_no_answer_sub">Occupé ou hors de portée</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Répondre</string>
+    <string name="alerts_calendar_no_title">(sans titre)</string>
+    <string name="alerts_toast_replies_saved">Réponses rapides enregistrées sur le bracelet.</string>
+</resources>

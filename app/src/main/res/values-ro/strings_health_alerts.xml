@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Alerte de sănătate</string>
+    <string name="health_alerts_tab_alerts">Alerte</string>
+    <string name="health_alerts_tab_recovery">Recuperare</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Istoricul alertelor</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d alertă</item>
+        <item quantity="few">%1$d alerte</item>
+        <item quantity="other">%1$d de alerte</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d în ultimele 30 de zile</item>
+        <item quantity="few">%1$d în ultimele 30 de zile</item>
+        <item quantity="other">%1$d în ultimele 30 de zile</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Niciuna în ultimele 30 de zile</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Toate</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Ritm cardiac ridicat</string>
+    <string name="health_alerts_low_hr">Ritm cardiac scăzut</string>
+    <string name="health_alerts_low_spo2">Oxigen scăzut în sânge</string>
+    <string name="health_alerts_high_stress">Stres ridicat</string>
+    <string name="health_alerts_irregular">Bătăi neregulate ale inimii</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">limită %1$s</string>
+    <string name="health_alerts_highest">Maxim</string>
+    <string name="health_alerts_lowest">Minim</string>
+    <string name="health_alerts_limit">Limită</string>
+    <string name="health_alerts_no_limit">Brățara nu a trimis limita pentru această alertă.</string>
+    <string name="health_alerts_readings">Măsurători</string>
+    <string name="health_alerts_no_readings">Brățara nu a trimis măsurători odată cu această alertă.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">Și încă %1$d măsurătoare</item>
+        <item quantity="few">Și încă %1$d măsurători</item>
+        <item quantity="other">Și încă %1$d de măsurători</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Nicio alertă încă</string>
+    <string name="health_alerts_empty_body">Când brățara te avertizează despre ritmul cardiac, oxigenul din sânge sau stres, alerta și măsurătorile ei apar aici după următoarea sincronizare. Nu orice brățară păstrează un registru al alertelor.</string>
+    <string name="health_alerts_empty_off">Alertele sunt dezactivate pe brățară. Activează-le pe cele dorite în setările alertelor și vor apărea aici cu măsurătorile lor.</string>
+    <string name="health_alerts_empty_filter">Nicio alertă de acest tip</string>
+    <string name="health_alerts_settings">Setările alertelor</string>
+    <string name="health_alerts_settings_sub">Despre ce avertizează brățara și la ce limită</string>
+    <string name="health_alerts_footnote">Brățara poate măsura greșit, de exemplu când este largă. Alertele ei nu sunt un diagnostic.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Recuperarea ritmului cardiac</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">după %1$d min</string>
+    <string name="health_recovery_at_end">La final</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d min</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Ritmul tău cardiac scăzuse deja înainte de finalul antrenamentului.</string>
+    <string name="health_recovery_note_moving">Ai continuat să te miști după aceea, ceea ce încetinește scăderea.</string>
+    <string name="health_recovery_note_rose">Ritmul tău cardiac a crescut din nou mai târziu, deci aceasta nu este doar recuperare.</string>
+    <string name="health_recovery_note_next">Următorul tău antrenament a început în mai puțin de o oră, așa că valorile ulterioare lipsesc.</string>
+    <string name="health_recovery_note_easy">Antrenamentul s-a încheiat cu un ritm cardiac lejer, așa că o scădere mică este normală.</string>
+    <string name="health_recovery_missing">Nu există suficiente măsurători ale ritmului cardiac din ora de după acest antrenament. Data viitoare, nu îți da jos brățara când te oprești și setează măsurarea ritmului cardiac în fiecare minut.</string>
+    <string name="health_recovery_settings">Setări pentru ritmul cardiac</string>
+    <string name="health_recovery_empty_title">Nicio măsurătoare de recuperare încă</string>
+    <string name="health_recovery_empty_body">Arată cum scade ritmul tău cardiac în ora de după un antrenament. Nu îți da jos brățara când te oprești și setează măsurarea ritmului cardiac în fiecare minut.</string>
+    <string name="health_recovery_footnote">Scăderea de la finalul unui antrenament până la cinci minute mai târziu sau până la următorul moment cu o măsurătoare. Lipsa unui număr înseamnă că până atunci nu scăzuse. Depinde de cât de intens s-a încheiat antrenamentul și dacă ai continuat să te miști; compară deci antrenamente similare.</string>
+</resources>

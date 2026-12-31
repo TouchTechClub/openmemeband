@@ -171,6 +171,14 @@ class NotificationRulesTest {
     }
 
     @Test
+    fun `it buzzes again only as often as the rule says`() {
+        val twice = Buzzing(repeatEveryMinutes = 5, repeatTimes = 2)
+        assertEquals(listOf(1, 2), (1..4).filter(twice::repeats))
+        assertEquals(emptyList(), (1..4).filter(twice.copy(repeatEveryMinutes = 0)::repeats))
+        assertEquals(emptyList(), (1..4).filter(Buzzing()::repeats))
+    }
+
+    @Test
     fun `an app follows the shared rule except where it has its own`() {
         val app = AppOverride(chatType = ChatTypeFilter.DIRECT_ONLY)
         val shared = AppRule(displayMode = DisplayMode.APP_ONLY, buzzing = Buzzing(cooldownSeconds = 60))

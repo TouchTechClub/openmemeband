@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Control remoto de cámara</string>
+    <string name="camera_remote_sub">La app Cámara de la pulsera toma la foto en la app de cámara del teléfono</string>
+    <string name="camera_remote_offline">Conecta tu pulsera para cambiar esto</string>
+    <string name="camera_remote_reading">Comprobando la pulsera…</string>
+    <string name="camera_remote_saving">Guardando en la pulsera…</string>
+    <string name="camera_remote_open">Abrir cámara del teléfono</string>
+    <string name="camera_remote_open_sub">Luego pulsa el disparador en la pulsera</string>
+</resources>

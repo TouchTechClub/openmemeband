@@ -9,7 +9,7 @@ import {
   resizeRgba,
   type RgbaImage,
 } from '../src/format/image.ts'
-import { decodeRleV1, decodeRleV2, encodeRleOptimal, encodeRleV1, encodeRleV2 } from '../src/format/rle.ts'
+import { decodeRle, encodeRle } from '../src/format/rle.ts'
 import { packFace, packMultiStyle, type FaceDefinition, type StyleInput } from '../src/format/pack.ts'
 import { inspectFace } from '../src/format/binary.ts'
 import { decodeFaceFile } from '../src/render/decode.ts'
@@ -75,34 +75,28 @@ function specUnpackRle(encoded: Uint8Array, unit: number, rawLength: number): Ui
 }
 
 describe('image codec', () => {
-  it('round-trips RLE (v1, v2, and optimal DP) matching face-previews.md §1.3', () => {
-    const cases: Uint8Array[] = [
-      Uint8Array.of(42),
-      Uint8Array.of(7, 7, 8, 8, 9, 9),
-      Uint8Array.from({ length: 300 }, (_, i) => (i < 120 ? 7 : i % 5)),
-      Uint8Array.from({ length: 257 }, (_, i) => (i === 128 ? 99 : i < 128 ? 1 : 2)),
-      Uint8Array.from({ length: 512 }, (_, i) => (i * 37 + 13) & 0xff),
+  it('writes the shortest RLE, and reads it back, matching face-previews.md §1.3', () => {
+    const cases: [Uint8Array, number][] = [
+      [Uint8Array.of(42), 2],
+      [Uint8Array.of(7, 7, 8, 8, 9, 9), 6], // three repeats, not one 7-byte literal
+      [Uint8Array.from({ length: 300 }, (_, i) => (i < 120 ? 7 : i % 5)), 184],
+      [Uint8Array.from({ length: 257 }, (_, i) => (i === 128 ? 99 : i < 128 ? 1 : 2)), 8],
+      [Uint8Array.from({ length: 512 }, (_, i) => (i * 37 + 13) & 0xff), 517],
     ]
-    for (const data of cases) {
-      const v2 = encodeRleV2(data)
-      expect(decodeRleV2(v2, data.length)).toEqual(data)
-      expect(specUnpackRle(v2, 1, data.length)).toEqual(data)
-      expect(v2.length).toBeLessThanOrEqual(encodeRleV2(data, false).length)
+    for (const [data, length] of cases) {
+      const encoded = encodeRle(data, 1)
+      expect(decodeRle(encoded, data.length, 1)).toEqual(data)
+      expect(specUnpackRle(encoded, 1, data.length)).toEqual(data)
+      expect(encoded.length).toBe(length)
     }
 
-    // Standalone pairs: optimal uses 2-byte repeats (6 bytes total) vs legacy 7-byte literal.
-    const pairs = Uint8Array.of(7, 7, 8, 8, 9, 9)
-    expect(encodeRleV2(pairs).length).toBe(6)
-    expect(encodeRleV2(pairs).length).toBeLessThan(encodeRleV2(pairs, false).length)
-
-    // 32-bit RLE v1: optimal uses literal packets and is strictly smaller than legacy repeat-only.
+    // 32-bit pixels: a repeat of 20 (5 bytes), then 80 literal pixels (321 bytes).
     const pixels32 = Uint8Array.from({ length: 400 }, (_, i) => (i < 80 ? i % 4 : (i * 17) & 0xff))
-    const optV1 = encodeRleV1(pixels32, 4)
-    const legacyV1 = encodeRleV1(pixels32, 4, false)
-    expect(decodeRleV1(optV1, pixels32.length, 4)).toEqual(pixels32)
-    expect(specUnpackRle(optV1, 4, pixels32.length)).toEqual(pixels32)
-    expect(optV1.length).toBeLessThan(legacyV1.length)
-    expect(encodeRleOptimal(new Uint8Array(0), 1)).toEqual(new Uint8Array(0))
+    const encoded32 = encodeRle(pixels32, 4)
+    expect(decodeRle(encoded32, pixels32.length, 4)).toEqual(pixels32)
+    expect(specUnpackRle(encoded32, 4, pixels32.length)).toEqual(pixels32)
+    expect(encoded32.length).toBe(326)
+    expect(encodeRle(new Uint8Array(0), 1)).toEqual(new Uint8Array(0))
   })
 
   it('round-trips palette images, compressed and not', () => {
@@ -135,11 +129,8 @@ describe('image codec', () => {
     }
     const img: RgbaImage = { rgba, width, height }
     const normalized = encodeRgbaBlock(img, true)
-    const unnormalized = encodeRgbaBlock(img, true, false, { normalizeTransparent: false })
     expect(normalized.sign).toBe(0x10)
     expect(normalized.colors).toBe(5)
-    expect(unnormalized.sign).toBe(0)
-    expect(normalized.block.length).toBeLessThan(unnormalized.block.length)
     assertVisuallyEqual(decodeImageBlock(normalized.block, 0), img)
   })
 
@@ -162,8 +153,7 @@ describe('image codec', () => {
     }
     const noisyImg: RgbaImage = { rgba: noisy, width, height }
     const autoNoisy = encodeRgbaBlock(noisyImg, true)
-    const forcedRle = encodeRgbaBlock(noisyImg, true, false, { autoFormat: false })
-    expect(autoNoisy.block.length).toBeLessThanOrEqual(forcedRle.block.length)
+    expect(autoNoisy).toMatchObject({ sign: 0x10, compressed: false })
     assertVisuallyEqual(decodeImageBlock(autoNoisy.block, 0), noisyImg)
   })
 
@@ -231,7 +221,7 @@ describe('packer', () => {
   it('packs multi-style faces with the style-picker header', async () => {
     for (const n of [2, 5, 8]) {
       const styles: StyleInput[] = Array.from({ length: n }, (_, i) => ({ name: `S${i}`, definition: definition(`S${i}`), images: { normal: loader, aod: loader } }))
-      const bin = await packMultiStyle('712345678', 'Multi', styles, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true })
+      const bin = await packMultiStyle('712345678', 'Multi', styles, true, { oneBasedSingles: true, indexedPreviews: true })
       const view = new DataView(bin.buffer, bin.byteOffset, bin.byteLength)
       expect(view.getUint16(0x1e, true)).toBe(Math.max(14, 2 * n + 2))
       const face = decodeFaceFile(bin)
@@ -305,55 +295,51 @@ describe('packer', () => {
     ).toBe(0)
   })
 
-  it('supports opt-in cross-record deduplication in both layouts', async () => {
-    for (const order of ['interleaved', 'grouped'] as const) {
-      const styles: StyleInput[] = [0, 1, 2].map((i) => ({
-        name: `S${i}`,
-        definition: definition(`S${i}`),
-        images: {
-          normal: async (key) => (key === 'bg' ? solid(212, 520, [i * 30, 10, 20, 255]) : loader(key)),
-          aod: loader,
-        },
-      }))
-      const base = await packMultiStyle('712345678', 'Multi', styles, true, {
-        order,
-        oneBasedSingles: true,
-        indexedPreviews: true,
-      })
-      const shared = await packMultiStyle('712345678', 'Multi', styles, true, {
-        order,
-        oneBasedSingles: true,
-        indexedPreviews: true,
-        dedupeAcrossRecords: true,
-      })
-      expect(shared.length).toBeLessThan(base.length)
-      const view = new DataView(shared.buffer, shared.byteOffset, shared.byteLength)
-      expect(view.getUint16(0x1e, true)).toBe(14)
+  it('supports opt-in cross-record deduplication', async () => {
+    const styles: StyleInput[] = [0, 1, 2].map((i) => ({
+      name: `S${i}`,
+      definition: definition(`S${i}`),
+      images: {
+        normal: async (key) => (key === 'bg' ? solid(212, 520, [i * 30, 10, 20, 255]) : loader(key)),
+        aod: loader,
+      },
+    }))
+    const base = await packMultiStyle('712345678', 'Multi', styles, true, {
+      oneBasedSingles: true,
+      indexedPreviews: true,
+    })
+    const shared = await packMultiStyle('712345678', 'Multi', styles, true, {
+      oneBasedSingles: true,
+      indexedPreviews: true,
+      dedupeAcrossRecords: true,
+    })
+    expect(shared.length).toBeLessThan(base.length)
+    const view = new DataView(shared.buffer, shared.byteOffset, shared.byteLength)
+    expect(view.getUint16(0x1e, true)).toBe(14)
 
-      const inspection = inspectFace(shared)
-      expect(inspection.warnings).toEqual([])
-      // All 3 identical AOD face records share the same definition table offset.
-      expect(inspection.faces[3]!.header.sections[0].offset).toBe(inspection.faces[1]!.header.sections[0].offset)
-      expect(inspection.faces[5]!.header.sections[0].offset).toBe(inspection.faces[1]!.header.sections[0].offset)
+    const inspection = inspectFace(shared)
+    expect(inspection.warnings).toEqual([])
+    // All 3 identical AOD face records share the same definition table offset.
+    expect(inspection.faces[3]!.header.sections[0].offset).toBe(inspection.faces[1]!.header.sections[0].offset)
+    expect(inspection.faces[5]!.header.sections[0].offset).toBe(inspection.faces[1]!.header.sections[0].offset)
 
-      const decodedBase = decodeFaceFile(base)
-      const decodedShared = decodeFaceFile(shared)
-      expect(decodedShared.warnings).toEqual([])
-      expect(decodedShared.styles).toHaveLength(3)
-      for (let i = 0; i < 3; i++) {
-        expect(
-          Buffer.compare(
-            Buffer.from(drawElements(decodedShared.styles[i]!.normal, DEFAULT_SIMULATION).rgba),
-            Buffer.from(drawElements(decodedBase.styles[i]!.normal, DEFAULT_SIMULATION).rgba),
-          ),
-        ).toBe(0)
-        expect(
-          Buffer.compare(
-            Buffer.from(drawElements(decodedShared.styles[i]!.aod!, DEFAULT_SIMULATION).rgba),
-            Buffer.from(drawElements(decodedBase.styles[i]!.aod!, DEFAULT_SIMULATION).rgba),
-          ),
-        ).toBe(0)
-      }
+    const decodedBase = decodeFaceFile(base)
+    const decodedShared = decodeFaceFile(shared)
+    expect(decodedShared.warnings).toEqual([])
+    expect(decodedShared.styles).toHaveLength(3)
+    for (let i = 0; i < 3; i++) {
+      expect(
+        Buffer.compare(
+          Buffer.from(drawElements(decodedShared.styles[i]!.normal, DEFAULT_SIMULATION).rgba),
+          Buffer.from(drawElements(decodedBase.styles[i]!.normal, DEFAULT_SIMULATION).rgba),
+        ),
+      ).toBe(0)
+      expect(
+        Buffer.compare(
+          Buffer.from(drawElements(decodedShared.styles[i]!.aod!, DEFAULT_SIMULATION).rgba),
+          Buffer.from(drawElements(decodedBase.styles[i]!.aod!, DEFAULT_SIMULATION).rgba),
+        ),
+      ).toBe(0)
     }
   })
 

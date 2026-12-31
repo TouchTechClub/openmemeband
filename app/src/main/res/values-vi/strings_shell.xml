@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">Quay lại</string>
+    <string name="tab_today">Hôm nay</string>
+    <string name="tab_trends">Xu hướng</string>
+    <string name="tab_workouts">Tập luyện</string>
+    <string name="stored_on_band">Lưu trên vòng đeo</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">Chưa thiết lập vòng đeo</string>
+    <string name="bn_not_set_up_sub">Chọn vòng đeo và thêm khóa xác thực</string>
+    <string name="bn_set_up">Thiết lập</string>
+    <string name="bn_stopped">Đã dừng kết nối</string>
+    <string name="bn_stopped_sub">Dữ liệu sẽ đồng bộ khi kết nối lại</string>
+    <string name="bn_connecting">Đang kết nối…</string>
+    <string name="bn_connecting_sub">Đang mở liên kết Bluetooth</string>
+    <string name="bn_logging_in">Đang đăng nhập…</string>
+    <string name="bn_logging_in_sub">Đang kiểm tra khóa xác thực với vòng đeo</string>
+    <string name="bn_retrying_in">Thử lại sau %1$d giây</string>
+    <string name="bn_reconnecting">Đang kết nối lại…</string>
+    <string name="bn_bluetooth_off">Bluetooth đang tắt</string>
+    <string name="bn_bluetooth_off_sub">Bật lên để kết nối vòng đeo</string>
+    <string name="bn_turn_on">Bật</string>
+    <string name="bn_allow_nearby">Cho phép Thiết bị lân cận</string>
+    <string name="bn_allow_nearby_sub">Cần để tìm và giao tiếp với vòng đeo</string>
+    <string name="bn_wrong_key">Sai khóa xác thực</string>
+    <string name="bn_wrong_key_sub">Vòng đeo đã từ chối khóa này</string>
+    <string name="bn_fix_key">Sửa khóa</string>
+    <string name="bn_cant_reach">Không tìm thấy vòng đeo</string>
+    <string name="bn_cant_reach_sub">Có thể ứng dụng khác đang giữ kết nối</string>
+    <string name="bn_not_bound">Vòng đeo chưa ghép nối tài khoản</string>
+    <string name="bn_failed">Không thể đăng nhập</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">Có thể ứng dụng khác đang giữ kết nối</string>
+    <string name="why_timeout">Vòng đeo ngừng phản hồi</string>
+    <string name="why_wrong_key">Vòng đeo đã từ chối khóa này</string>
+    <string name="why_not_bound">Hãy ghép nối với Mi Fitness trước</string>
+    <string name="why_unsupported">Giao thức cũ, chưa được hỗ trợ</string>
+    <string name="why_rejected">Vòng đeo đã từ chối đăng nhập</string>
+    <string name="why_protocol">Vòng đeo gửi dữ liệu bất thường</string>
+    <string name="why_disconnected">Kết nối bị ngắt</string>
+    <string name="why_bluetooth_off">Bluetooth đang tắt</string>
+    <string name="why_no_permission">Quyền Thiết bị lân cận đang tắt</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">Để sau</string>
+    <string name="perm_nearby_eyebrow">Cần để kết nối</string>
+    <string name="perm_nearby_title">Cho phép Thiết bị lân cận</string>
+    <string name="perm_nearby_body">Ứng dụng dùng Bluetooth để tìm vòng đeo và giữ kết nối ở chế độ nền.</string>
+    <string name="perm_nearby_why1">Đồng bộ số bước, giấc ngủ và nhịp tim</string>
+    <string name="perm_nearby_why2">Gửi thông báo và cài đặt sang vòng đeo</string>
+    <string name="perm_nearby_privacy">Ứng dụng không lấy vị trí của bạn từ quyền này</string>
+    <string name="snackbar_dismiss">Đóng</string>
+</resources>

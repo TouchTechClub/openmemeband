@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">Đóng</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">Vòng đeo của bạn, trên điện thoại của bạn.</string>
+    <string name="setup_start_body">Không tài khoản, không đám mây. Dữ liệu sức khỏe, thông báo và khóa luôn nằm trên thiết bị này.</string>
+    <string name="setup_start_pairing">Dùng lại ghép nối Mi Fitness sẵn có — ứng dụng không bao giờ hủy ghép nối vòng đeo của bạn.</string>
+    <string name="setup_start_find">Tìm vòng đeo đã ghép nối</string>
+    <string name="setup_start_find_caption">Sẽ xin quyền Thiết bị lân cận của Android.</string>
+    <string name="setup_start_restore">Khôi phục bản sao lưu</string>
+    <string name="setup_start_restoring">Đang đọc bản sao lưu…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">Vòng đeo nào là của bạn?</string>
+    <string name="setup_band_sub">Đã ghép nối với điện thoại này</string>
+    <string name="setup_band_refresh">Làm mới thiết bị đã ghép nối</string>
+    <string name="setup_band_others">Thiết bị Bluetooth khác (%1$d)</string>
+    <string name="setup_band_others_show">Hiện thiết bị Bluetooth khác</string>
+    <string name="setup_band_others_hide">Ẩn thiết bị Bluetooth khác</string>
+    <string name="setup_band_current">Đang dùng</string>
+    <string name="setup_band_switch_title">Chuyển sang %1$s?</string>
+    <string name="setup_band_switch_body">Khóa đã lưu của %1$s sẽ bị xóa.</string>
+    <string name="setup_band_switch_confirm">Chuyển</string>
+    <string name="setup_band_not_listed">&lt;b>Không có trong danh sách?&lt;/b> Hãy ghép nối vòng đeo trong Mi Fitness trước, rồi chạm nút làm mới ở trên.</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">Chuyển khóa xác thực sang</string>
+    <string name="setup_key_body">Chỉ Mi Fitness mới có khóa. Ứng dụng sẽ tìm khóa trong tệp nhật ký ngay trên điện thoại này.</string>
+    <string name="setup_key_step1">Trong Mi Fitness, vào &lt;b>Hồ sơ → Giới thiệu&lt;/b>.</string>
+    <string name="setup_key_step2">Chạm vào &lt;b>logo Mi Fitness&lt;/b> mười lần để hiện mục &lt;b>Chia sẻ nhật ký&lt;/b>.</string>
+    <string name="setup_key_step3">Chạm &lt;b>Chia sẻ nhật ký&lt;/b> và lưu tệp ZIP về điện thoại.</string>
+    <string name="setup_key_step4">&lt;b>Đóng Mi Fitness.&lt;/b> Tại một thời điểm chỉ một ứng dụng có thể kết nối.</string>
+    <string name="setup_key_pick">Chọn nhật ký Mi Fitness (.zip)</string>
+    <string name="setup_key_paste_instead">Hoặc dán khóa thủ công</string>
+    <string name="setup_key_saved">&lt;b>Đã lưu khóa.&lt;/b> Khóa kết thúc bằng %1$s. Kết nối bằng khóa này hoặc nhập khóa mới.</string>
+    <string name="setup_key_connect_saved">Kết nối bằng khóa đã lưu</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">Dán khóa xác thực</string>
+    <string name="setup_paste_body">32 ký tự hex (0–9, a–f) cho %1$s.</string>
+    <string name="setup_paste_valid">Hợp lệ · 32 ký tự</string>
+    <string name="setup_paste_clipboard">Dán từ bộ nhớ tạm</string>
+    <string name="setup_paste_close_app">Đóng Mi Fitness trước khi kết nối.</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">Đang kết nối</string>
+    <string name="setup_connecting_title">Đang kết nối…</string>
+    <string name="setup_connecting_note">Đang kiểm tra khóa với vòng đeo. Hãy giữ Mi Fitness đóng và đặt vòng đeo ở gần.</string>
+    <string name="setup_connected_title">Sẵn sàng sử dụng</string>
+    <string name="setup_connected_battery">Pin %1$d%%</string>
+    <string name="setup_connected_key">Khóa kết thúc bằng %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>Thiết bị do cộng đồng kiểm thử.&lt;/b> Để giúp mở rộng hỗ trợ, hãy tạo issue trên GitHub và đính kèm nhật ký từ Cài đặt → Chẩn đoán &amp;amp; nhà phát triển → Chia sẻ nhật ký.</string>
+    <string name="setup_connected_note_unknown">&lt;b>Thiết bị chưa kiểm thử.&lt;/b> Để giúp mở rộng hỗ trợ, hãy tạo issue trên GitHub và đính kèm nhật ký từ Cài đặt → Chẩn đoán &amp;amp; nhà phát triển → Chia sẻ nhật ký.</string>
+    <string name="setup_connected_caption">Từ giờ sẽ tự động kết nối lại.</string>
+    <string name="setup_idle_pill">Chưa kết nối</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">Sửa khóa xác thực</string>
+    <string name="setup_pick_band">Chọn vòng đeo khác</string>
+    <string name="setup_cant_reach_pill">Không kết nối được vòng đeo</string>
+    <string name="setup_cant_reach_title">Vòng đeo không phản hồi</string>
+    <string name="setup_cant_reach_body">Thường là do một ứng dụng khác vẫn đang giữ kết nối Bluetooth.</string>
+    <string name="setup_cant_reach_fix1_title">Đóng hoàn toàn Mi Fitness</string>
+    <string name="setup_cant_reach_fix1_body">Buộc dừng hoặc gỡ cài đặt nó. Chỉ một ứng dụng có thể giao tiếp với vòng đeo cùng lúc.</string>
+    <string name="setup_cant_reach_fix2_title">Giữ vòng đeo ở gần &amp; bật sáng</string>
+    <string name="setup_cant_reach_fix2_body">Chạm vào màn hình vòng đeo, giữ Bluetooth bật rồi thử lại bên dưới.</string>
+    <string name="setup_wrong_key_pill">Khóa không khớp</string>
+    <string name="setup_wrong_key_title">Vòng đeo đã từ chối khóa</string>
+    <string name="setup_wrong_key_body">Khóa trong tệp đó thuộc về vòng đeo khác hoặc đã cũ.</string>
+    <string name="setup_wrong_key_fix1_title">Xuất lại nhật ký mới</string>
+    <string name="setup_wrong_key_fix1_body">Chia sẻ nhật ký lại từ Mi Fitness và chọn tệp ZIP mới.</string>
+    <string name="setup_wrong_key_fix2_title">Kiểm tra vòng đeo</string>
+    <string name="setup_wrong_key_fix2_body">Đảm bảo bạn đã chọn đúng vòng đeo tương ứng với khóa này.</string>
+    <string name="setup_wrong_key_pick">Chọn tệp ZIP khác</string>
+    <string name="setup_wrong_key_paste">Dán khóa</string>
+    <string name="setup_not_bound_title">Vòng đeo chưa được ghép nối</string>
+    <string name="setup_not_bound_fix1_body">Vòng đeo đã bị đặt lại hoặc hủy ghép nối nên khóa cũ không còn dùng được. Ghép nối lại sẽ tạo khóa mới.</string>
+    <string name="setup_bt_off_title">Bật Bluetooth</string>
+    <string name="setup_bt_off_body">Quá trình kiểm tra sẽ tự tiếp tục khi Bluetooth bật lại. Khóa của bạn đã được lưu.</string>
+    <string name="setup_bt_off_fix1_title">Bật Bluetooth</string>
+    <string name="setup_bt_off_fix1_body">Dùng nút bên dưới hoặc bảng cài đặt nhanh của điện thoại.</string>
+    <string name="setup_bt_off_fix2_title">Giữ vòng đeo ở gần</string>
+    <string name="setup_bt_off_fix2_body">Đặt gần vòng đeo cho đến khi kết nối xong.</string>
+    <string name="setup_nearby_fix_title">Cho phép Thiết bị lân cận</string>
+    <string name="setup_nearby_fix_body">Android chỉ hỏi một lần. Nếu trước đó bạn đã từ chối, hãy bật lại trong cài đặt của ứng dụng.</string>
+    <string name="setup_unsupported_pill">Chưa được hỗ trợ</string>
+    <string name="setup_unsupported_version">Phản hồi giao thức phiên bản %1$d</string>
+    <string name="setup_unsupported_no_version">Không cung cấp phiên bản giao thức</string>
+    <string name="setup_unsupported_older">Giao thức kết nối cũ hơn</string>
+    <string name="setup_unsupported_known">Đã kiểm thử trên %1$s; cộng đồng kiểm thử trên %2$s.</string>
+</resources>

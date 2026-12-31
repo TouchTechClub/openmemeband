@@ -113,7 +113,7 @@ fun WhenToBuzzScreen() {
             SectionBlock(stringResource(R.string.alerts_let_through)) {
                 through.forEach { pkg ->
                     row {
-                        val label = remember(pkg) { context.appLabel(pkg) }
+                        val label = rememberAppLabel(pkg)
                         ListRow(
                             title = label,
                             leading = { AppIcon(pkg, 36.dp, CircleShape) },
@@ -169,7 +169,7 @@ fun WhenToBuzzScreen() {
                     others.forEach { pkg ->
                         row {
                             ListRow(
-                                title = remember(pkg) { context.appLabel(pkg) },
+                                title = rememberAppLabel(pkg),
                                 onClick = {
                                     viewModel.editApp(pkg) { it.copy(priority = true) }
                                     adding = false

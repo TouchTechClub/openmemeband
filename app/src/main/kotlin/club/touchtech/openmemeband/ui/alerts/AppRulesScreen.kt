@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -62,10 +61,9 @@ fun AppRulesScreen(packageName: String?) {
     val viewModel: FeaturesViewModel = viewModel()
     val s by viewModel.settings.collectAsStateWithLifecycle()
     val navigator = nav
-    val context = LocalContext.current
     val c = Omb.colors
     val shared = packageName == null
-    val label = packageName?.let { pkg -> remember(pkg) { context.appLabel(pkg) } } ?: stringResource(R.string.alerts_rules_shared_title)
+    val label = packageName?.let { rememberAppLabel(it) } ?: stringResource(R.string.alerts_rules_shared_title)
     val own = packageName?.let { s.appRules[it] } ?: AppOverride()
     val rule = if (packageName == null) s.sharedRule else s.ruleFor(packageName)
     val postsChats = remember(packageName) { packageName == null || viewModel.postsChats(packageName) }
@@ -162,7 +160,7 @@ fun AppRulesScreen(packageName: String?) {
                     if (packageName != null) {
                         row {
                             SwitchListRow(
-                                stringResource(R.string.alerts_rules_priority),
+                                stringResource(R.string.alerts_let_through),
                                 stringResource(R.string.alerts_rules_priority_sub),
                                 checked = rule.priority,
                                 icon = R.drawable.ic_bedtime,
@@ -191,7 +189,7 @@ fun AppRulesScreen(packageName: String?) {
     }
 
     val close = { open = null }
-    val follow = stringResource(R.string.alerts_rules_follow)
+    val follow = stringResource(R.string.alerts_rules_same)
     when (open) {
         null -> Unit
         RulePart.CHATS -> {

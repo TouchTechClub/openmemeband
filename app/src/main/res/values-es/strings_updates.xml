@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">Actualizaciones</string>
+    <string name="upd_channel">Canal</string>
+    <string name="upd_channel_stable">Estable</string>
+    <string name="upd_channel_nightly">Nightly</string>
+    <string name="upd_waiting_for_stable">Estás en una compilación Nightly. Pasarás a Estable en el próximo lanzamiento.</string>
+    <string name="upd_checking">Buscando actualizaciones…</string>
+    <string name="upd_up_to_date">Actualizada</string>
+    <string name="upd_not_checked">Aún sin comprobar</string>
+    <string name="upd_no_release">Aún no hay versiones en este canal</string>
+    <string name="upd_available">%1$s está disponible</string>
+    <string name="upd_downloading">Descargando %1$s… %2$d%%</string>
+    <string name="upd_downloading_unknown">Descargando %1$s…</string>
+    <string name="upd_ready">%1$s está lista para instalar</string>
+    <string name="upd_installing">Instalando %1$s…</string>
+    <string name="upd_err_check">No se pudieron buscar actualizaciones</string>
+    <string name="upd_err_download">La descarga no se completó</string>
+    <string name="upd_err_bad_file">La descarga no superó la verificación</string>
+    <string name="upd_err_install">No se pudo instalar la actualización</string>
+    <string name="upd_check">Buscar</string>
+    <string name="upd_update">Actualizar</string>
+    <string name="upd_install">Instalar</string>
+    <string name="upd_retry">Reintentar</string>
+    <string name="upd_auto_title">Buscar automáticamente</string>
+    <string name="upd_auto_sub">Una vez al día mientras la app está abierta, consulta en GitHub la última versión. No se envía ningún dato sobre ti ni tu pulsera.</string>
+    <string name="upd_note_stable">Estable recibe cada versión oficial.</string>
+    <string name="upd_note_nightly">Nightly recibe una compilación diaria cuando hay cambios nuevos. Puede contener errores.</string>
+    <string name="upd_note_switch">Tus datos y ajustes se conservan al cambiar. Volver de Nightly a Estable espera al próximo lanzamiento, porque Android no permite instalar una versión anterior sin borrar los datos de la app.</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">Actualización disponible</string>
+    <string name="upd_dialog_ready">Lista para instalar</string>
+    <string name="upd_card_close">Ocultar hasta la próxima versión</string>
+    <string name="upd_whats_new">Novedades</string>
+    <string name="upd_no_changelog">Correcciones de errores y mejoras.</string>
+    <string name="upd_download_install">Descargar e instalar</string>
+    <string name="upd_later">Más tarde</string>
+    <string name="upd_close">Cerrar</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">Necesario para actualizar</string>
+    <string name="upd_perm_title">Permitir instalar actualizaciones</string>
+    <string name="upd_perm_body">Android pregunta una vez antes de que una app pueda instalar sus propias actualizaciones. Seguirás confirmando cada una.</string>
+    <string name="upd_perm_why1">Descarga nuevas versiones desde los lanzamientos en GitHub del proyecto</string>
+    <string name="upd_perm_why2">Abre el aviso de instalación de Android cuando la descarga está lista</string>
+    <string name="upd_perm_privacy">Android solo instala actualizaciones firmadas con la misma clave que esta app.</string>
+    <string name="upd_perm_allow">Abrir ajustes</string>
+</resources>

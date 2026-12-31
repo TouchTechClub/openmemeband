@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">应用更新</string>
+    <string name="upd_channel">更新渠道</string>
+    <string name="upd_channel_stable">稳定版</string>
+    <string name="upd_channel_nightly">每日构建版</string>
+    <string name="upd_waiting_for_stable">当前为每日构建版，将在下一个正式版发布时切回稳定版。</string>
+    <string name="upd_checking">正在检查更新…</string>
+    <string name="upd_up_to_date">已是最新版本</string>
+    <string name="upd_not_checked">尚未检查</string>
+    <string name="upd_no_release">此渠道暂无发布版本</string>
+    <string name="upd_available">发现新版本 %1$s</string>
+    <string name="upd_downloading">正在下载 %1$s… %2$d%%</string>
+    <string name="upd_downloading_unknown">正在下载 %1$s…</string>
+    <string name="upd_ready">%1$s 已准备就绪</string>
+    <string name="upd_installing">正在安装 %1$s…</string>
+    <string name="upd_err_check">检查更新失败</string>
+    <string name="upd_err_download">下载未完成</string>
+    <string name="upd_err_bad_file">下载的文件未通过校验</string>
+    <string name="upd_err_install">无法安装更新</string>
+    <string name="upd_check">检查更新</string>
+    <string name="upd_update">更新</string>
+    <string name="upd_install">安装</string>
+    <string name="upd_retry">重试</string>
+    <string name="upd_auto_title">自动检查更新</string>
+    <string name="upd_auto_sub">打开应用时每天向 GitHub 检查一次最新版本，不会发送任何个人或手环信息。</string>
+    <string name="upd_note_stable">稳定版接收每个正式发布版本。</string>
+    <string name="upd_note_nightly">每日构建版在有新改动时每天构建一次，可能存在缺陷。</string>
+    <string name="upd_note_switch">切换渠道会保留你的数据与设置。从每日构建版切回稳定版需等待下一次正式发布，因为 Android 无法在不清除数据的情况下降级安装。</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">有可用更新</string>
+    <string name="upd_dialog_ready">准备安装</string>
+    <string name="upd_card_close">下次发布前不再提示</string>
+    <string name="upd_whats_new">更新内容</string>
+    <string name="upd_no_changelog">问题修复与体验改进。</string>
+    <string name="upd_download_install">下载并安装</string>
+    <string name="upd_later">稍后</string>
+    <string name="upd_close">关闭</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">更新所需</string>
+    <string name="upd_perm_title">允许安装应用更新</string>
+    <string name="upd_perm_body">应用自行安装更新前，Android 会请求一次授权；每次更新仍需你手动确认。</string>
+    <string name="upd_perm_why1">从项目的 GitHub Releases 下载新版本</string>
+    <string name="upd_perm_why2">下载完成后调起 Android 安装界面</string>
+    <string name="upd_perm_privacy">Android 仅允许安装与当前应用签名一致的更新包。</string>
+    <string name="upd_perm_allow">打开设置</string>
+</resources>

@@ -117,7 +117,7 @@
     <!-- Metric details -->
     <string name="today_prev_day">Previous day</string>
     <string name="today_next_day">Next day</string>
-    <string name="today_sub">%1$s · %2$s</string>
+    <string name="today_sub" translatable="false">%1$s · %2$s</string>
     <string name="today_blood_oxygen">Blood oxygen</string>
     <string name="today_calories">Calories</string>
     <string name="today_sub_steps_live">updates live</string>
@@ -200,8 +200,6 @@
     <string name="today_prev_month">Previous month</string>
     <string name="today_next_month">Next month</string>
     <string name="today_this_month">This month</string>
-    <string name="today_date_range">%1$s – %2$s</string>
-    <string name="today_day_range">%1$s–%2$s</string>
     <string name="today_no_data_week">Nothing for this week</string>
     <string name="today_no_data_month">Nothing for this month</string>
     <string name="today_each_day">Each day</string>
@@ -242,7 +240,7 @@
     <string name="readiness_chip_resting_hr">Resting HR %1$d · usual %2$d</string>
     <string name="readiness_chip_form">Form: %1$s</string>
     <string name="readiness_chip_recovery">Recovery %1$d h left</string>
-    <!-- "Readiness starts after 14 nights of HRV (9 so far)" -->
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
     <plurals name="readiness_pending">
         <item quantity="one">Readiness starts after %2$d nights of HRV (%1$d so far)</item>
         <item quantity="other">Readiness starts after %2$d nights of HRV (%1$d so far)</item>

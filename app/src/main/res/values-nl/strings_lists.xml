@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Minder</string>
+    <string name="lists_more">Meer</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">Nood-SOS</string>
+    <string name="sos_row_sub">Wie de band belt als je hulp nodig hebt</string>
+    <string name="sos_capacity">%1$d van %2$d</string>
+    <string name="sos_switch">Nood-SOS</string>
+    <string name="sos_switch_sub">Druk drie keer op de knop van de band om je noodcontacten te bellen. De band moet verbonden zijn met deze telefoon.</string>
+    <string name="sos_contacts">Noodcontacten</string>
+    <string name="sos_no_contacts">Nog geen noodcontacten. Voeg tot drie personen toe die de band mag bellen.</string>
+    <string name="sos_first">Eerst gebeld · %s</string>
+    <string name="sos_remove">Verwijderen</string>
+    <string name="sos_remove_q">%s uit je noodcontacten verwijderen?</string>
+    <string name="sos_pick">Uit contacten</string>
+    <string name="sos_type">Nummer invoeren</string>
+    <string name="sos_type_title">Contact toevoegen</string>
+    <string name="sos_name">Naam</string>
+    <string name="sos_number">Telefoonnummer</string>
+    <string name="sos_add">Toevoegen</string>
+    <string name="sos_order_note">De band belt ze in deze volgorde. Wijzigingen worden direct op de band opgeslagen.</string>
+    <string name="sos_on_band">Ook op de band</string>
+    <string name="sos_fall">Valdetectie</string>
+    <string name="sos_text_location">Locatie sms’en</string>
+    <string name="sos_text_location_on">Aan, maar OpenMemeBand verstuurt geen sms’jes</string>
+    <string name="sos_services">Hulpdiensten bellen</string>
+    <string name="sos_value_on">Aan</string>
+    <string name="sos_value_off">Uit</string>
+    <string name="sos_on_band_note">Getoond zoals de band ze meldt. OpenMemeBand laat deze ongewijzigd.</string>
+    <string name="sos_on_saved">Nood-SOS aan</string>
+    <string name="sos_off_saved">Nood-SOS uit</string>
+    <string name="sos_contact_saved">Noodcontacten op band opgeslagen</string>
+    <string name="sos_contact_removed">Contact verwijderd</string>
+    <string name="sos_no_number">Dat contact heeft geen telefoonnummer.</string>
+    <string name="sos_already">Dat nummer is al een noodcontact.</string>
+    <string name="sos_full">De band ondersteunt maximaal %d noodcontacten.</string>
+    <string name="sos_add_first">Voeg eerst een noodcontact toe.</string>
+    <string name="sos_refused">De band accepteerde de wijziging niet (code %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Cyclus bijhouden</string>
+    <string name="cycle_row_off">Uit</string>
+    <string name="cycle_row_on">Aan · verzonden naar de Cyclus-app op de band</string>
+    <string name="cycle_switch">Cyclus bijhouden</string>
+    <string name="cycle_switch_sub">Houd hier je menstruaties bij en bekijk ze op de band</string>
+    <string name="cycle_off_note">Standaard uit. Wanneer dit aan staat blijft alles wat je vastlegt op deze telefoon en wordt het alleen naar je band gestuurd. Zolang het uit staat wordt er niets verzonden.</string>
+    <string name="cycle_today">Vandaag</string>
+    <string name="cycle_nothing">Nog niets vastgelegd</string>
+    <string name="cycle_nothing_sub">Leg de dag vast waarop je menstruatie begon.</string>
+    <string name="cycle_today_period">Menstruatie · dag %d</string>
+    <string name="cycle_today_ovulation">Ovulatiedag (schatting)</string>
+    <string name="cycle_today_fertile">Vruchtbare periode (schatting)</string>
+    <string name="cycle_today_day">Dag %d van je cyclus</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Volgende menstruatie over %1$d dag · %2$s</item>
+        <item quantity="other">Volgende menstruatie over %1$d dagen · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Menstruatie begonnen</string>
+    <string name="cycle_ended">Menstruatie afgelopen</string>
+    <string name="cycle_estimates">Schattingen</string>
+    <string name="cycle_next_period">Volgende menstruatie</string>
+    <string name="cycle_fertile">Vruchtbare periode</string>
+    <string name="cycle_ovulation">Ovulatie</string>
+    <string name="cycle_lengths">Cyclus en menstruatie</string>
+    <string name="cycle_lengths_value">Cyclus van %1$d dagen · menstruatie van %2$d dagen</string>
+    <string name="cycle_estimate_note">Geschat op basis van je instellingen en daarna op basis van je laatste cycli zodra je er genoeg hebt vastgelegd. Schattingen kunnen afwijken en zijn geen anticonceptie.</string>
+    <string name="cycle_history">Geschiedenis</string>
+    <string name="cycle_ongoing">Bezig · dag %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d dag</item>
+        <item quantity="other">%d dagen</item>
+    </plurals>
+    <string name="cycle_delete">Verwijderen</string>
+    <string name="cycle_delete_q">Deze menstruatie verwijderen?</string>
+    <string name="cycle_period_deleted">Menstruatie verwijderd</string>
+    <string name="cycle_overlaps">Die datum valt binnen een menstruatie die je al hebt vastgelegd.</string>
+    <string name="cycle_settings">Instellingen</string>
+    <string name="cycle_period_length">Duur van menstruatie</string>
+    <string name="cycle_cycle_length">Duur van cyclus</string>
+    <string name="cycle_predictions">Voorspellingen</string>
+    <string name="cycle_predictions_sub">Toon je volgende menstruatie, vruchtbare periode en ovulatie</string>
+    <string name="cycle_band_reminders">Bandherinneringen</string>
+    <string name="cycle_band_reminders_sub">3 dagen voor je menstruatie, 1 dag voor ovulatie en de vruchtbare periode</string>
+    <string name="cycle_band_later">Wordt naar de band gestuurd zodra die verbindt.</string>
+    <string name="cycle_band_reading">Geschiedenis van de band lezen…</string>
+    <string name="cycle_band_took">De band had nieuwere wijzigingen; die staan nu hier.</string>
+    <string name="cycle_band_sent">Naar de band verzonden.</string>
+    <string name="cycle_privacy_note">Wordt bewaard in de privéopslag van deze app en in de back-ups die je bij Instellingen maakt. Het wordt nooit gelogd of geüpload. Uitzetten stopt het verzenden; wat al op de band staat blijft daar tot je het op de band wijzigt.</string>
+    <string name="cycle_clear">Alle cyclusgegevens verwijderen</string>
+    <string name="cycle_clear_q">Alle vastgelegde menstruaties en instellingen van deze telefoon verwijderen en bijhouden uitzetten?</string>
+    <string name="cycle_cleared">Cyclusgegevens verwijderd</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Remote kamera</string>
+    <string name="camera_remote_sub">Aplikasi Kamera di gelang mengambil foto di aplikasi kamera ponsel Anda</string>
+    <string name="camera_remote_offline">Hubungkan gelang untuk mengubah ini</string>
+    <string name="camera_remote_reading">Memeriksa gelang…</string>
+    <string name="camera_remote_saving">Menyimpan di gelang…</string>
+    <string name="camera_remote_open">Buka kamera ponsel</string>
+    <string name="camera_remote_open_sub">Lalu tekan tombol rana di gelang</string>
+</resources>

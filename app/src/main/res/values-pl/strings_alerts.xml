@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, apps and their rules, held back, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Powiadomienia i połączenia</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Wysyłaj powiadomienia na opaskę</string>
+    <string name="alerts_access_ok">Dostęp do powiadomień przyznany</string>
+    <string name="alerts_access_missing">Wymagany dostęp do powiadomień · stuknij, aby zezwolić</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d aplikacja</item>
+        <item quantity="few">%1$d aplikacje</item>
+        <item quantity="many">%1$d aplikacji</item>
+        <item quantity="other">%1$d aplikacji</item>
+    </plurals>
+    <string name="alerts_no_apps">Brak aplikacji</string>
+    <string name="alerts_apps_and_rules">Aplikacje i reguły</string>
+
+    <!-- Sections -->
+    <string name="alerts_notifications_section">Powiadomienia</string>
+    <string name="alerts_when_to_buzz">Kiedy wibrować</string>
+    <string name="alerts_when_to_buzz_always">O każdej porze</string>
+    <string name="alerts_when_to_buzz_screen_off">Ekran wyłączony</string>
+    <string name="alerts_when_to_buzz_quiet">Cisza %1$s–%2$s</string>
+    <string name="alerts_when_to_buzz_dnd">Nie przeszkadzać</string>
+    <string name="alerts_when_to_buzz_silent">Bez cichych</string>
+    <string name="alerts_when_to_buzz_except">oprócz %1$s</string>
+    <string name="alerts_stay_quiet">Zachowaj ciszę</string>
+    <string name="alerts_let_through">Zawsze przepuszczaj</string>
+    <string name="alerts_let_through_add">Dodaj aplikację</string>
+    <string name="alerts_let_through_none">Te aplikacje wibrują nawet wtedy, gdy opaska zachowuje ciszę</string>
+    <string name="alerts_let_through_no_more">Wszystkie aplikacje wysyłane na opaskę już tu są.</string>
+    <string name="alerts_let_through_remove">Nie przepuszczaj już zawsze %1$s</string>
+    <string name="alerts_behavior_band">Na opasce</string>
+    <string name="alerts_screen_off">Tylko przy wyłączonym ekranie</string>
+    <string name="alerts_screen_off_sub">Pomiń, gdy używasz telefonu</string>
+    <string name="alerts_clear_phone">Czyść także w telefonie</string>
+    <string name="alerts_clear_phone_sub">Odrzucenie na opasce usuwa powiadomienie tutaj</string>
+    <string name="alerts_quiet">Godziny ciszy</string>
+    <string name="alerts_quiet_sub">W tych godzinach nic nie wibruje</string>
+    <string name="alerts_follow_dnd">Uwzględniaj Nie przeszkadzać</string>
+    <string name="alerts_follow_dnd_sub">Cisza, dopóki telefon jest wyciszony</string>
+    <string name="alerts_light_up">Podświetl przy powiadomieniach</string>
+    <string name="alerts_light_up_sub">Ekran opaski włącza się po nadejściu powiadomienia</string>
+    <string name="alerts_skip_silent">Pomijaj ciche powiadomienia</string>
+    <string name="alerts_skip_silent_sub">Te, które nie wydają dźwięku w telefonie</string>
+    <string name="alerts_from">Od</string>
+    <string name="alerts_until">Do</string>
+    <string name="alerts_calls">Połączenia</string>
+    <string name="alerts_calls_summary_on">Włączone</string>
+    <string name="alerts_calls_summary_answer">odbieranie z opaski</string>
+    <string name="alerts_calls_on">Pokazuj połączenia przychodzące</string>
+    <string name="alerts_calls_on_sub">Rozmówca na opasce z opcją odrzucenia i wyciszenia</string>
+    <string name="alerts_calls_no_log">Bez dostępu do rejestru połączeń opaska pokazuje „?” zamiast rozmówcy.</string>
+    <string name="alerts_calls_skip_in_use">Pomijaj połączenia podczas używania telefonu</string>
+    <string name="alerts_calls_skip_in_use_sub">Nadal powiadamia, gdy ekran jest wyłączony lub zablokowany</string>
+    <string name="alerts_answer">Odbieraj z opaski</string>
+    <string name="alerts_answer_sub">Używa słuchawek, jeśli są podłączone</string>
+    <string name="alerts_quick_replies">Szybkie odpowiedzi SMS</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d odpowiedź</item>
+        <item quantity="few">%1$d odpowiedzi</item>
+        <item quantity="many">%1$d odpowiedzi</item>
+        <item quantity="other">%1$d odpowiedzi</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · „Odbierz” jako pierwsze</string>
+    <string name="alerts_replies_not_read">Odczytywane z opaski po połączeniu</string>
+    <string name="alerts_replies_unsupported">Nieobsługiwane przez tę opaskę</string>
+    <string name="alerts_phone">Telefon</string>
+    <string name="alerts_find_phone">Znajdź mój telefon</string>
+    <string name="alerts_find_phone_sub">Dzwoni nawet przy wyciszonym telefonie</string>
+    <string name="alerts_find_phone_hint">Zezwól na powiadomienia, aby widzieć przycisk „Mam go” podczas dzwonienia.</string>
+    <string name="alerts_mute">Wycisz telefon z opaski</string>
+    <string name="alerts_mute_dnd_ok">Dostęp do Nie przeszkadzać przyznany</string>
+    <string name="alerts_mute_dnd_missing">Bez dostępu do Nie przeszkadzać wyciszenie ustawia wibracje</string>
+    <string name="alerts_mute_hint">Zezwól na dostęp do Nie przeszkadzać, aby wyciszenie faktycznie wyłączało dzwonek.</string>
+    <string name="alerts_calendar_contacts">Kalendarz i kontakty</string>
+    <string name="alerts_calendar">Kalendarz na opasce</string>
+    <string name="alerts_calendar_sub">Najbliższe dwa tygodnie z przypomnieniami</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">%1$d wydarzenie w ciągu najbliższych dwóch tygodni</item>
+        <item quantity="few">%1$d wydarzenia w ciągu najbliższych dwóch tygodni</item>
+        <item quantity="many">%1$d wydarzeń w ciągu najbliższych dwóch tygodni</item>
+        <item quantity="other">%1$d wydarzenia w ciągu najbliższych dwóch tygodni</item>
+    </plurals>
+    <string name="alerts_favourites">Ulubione kontakty</string>
+    <string name="alerts_favourites_off">Wył.</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">Wysłano %1$d kontakt z gwiazdką</item>
+        <item quantity="few">Wysłano %1$d kontakty z gwiazdką</item>
+        <item quantity="many">Wysłano %1$d kontaktów z gwiazdką</item>
+        <item quantity="other">Wysłano %1$d kontaktu z gwiazdką</item>
+    </plurals>
+    <string name="alerts_favourites_none">Brak kontaktów z gwiazdką mających numer</string>
+    <string name="alerts_allow">Zezwól</string>
+
+    <!-- Apps -->
+    <plurals name="alerts_apps_sending">
+        <item quantity="one">%1$d aplikacja wysyła na opaskę</item>
+        <item quantity="few">%1$d aplikacje wysyłają na opaskę</item>
+        <item quantity="many">%1$d aplikacji wysyła na opaskę</item>
+        <item quantity="other">%1$d aplikacji wysyła na opaskę</item>
+    </plurals>
+    <string name="alerts_apps_on">Włączone</string>
+    <string name="alerts_apps_switch">Wysyłaj %1$s na opaskę</string>
+    <string name="alerts_picker_done">Gotowe</string>
+    <string name="alerts_picker_search">Szukaj aplikacji</string>
+    <string name="alerts_picker_recent">Ostatnie powiadomienia</string>
+    <string name="alerts_picker_all">Wszystkie inne aplikacje</string>
+    <string name="alerts_picker_none">Brak pasujących aplikacji.</string>
+    <string name="alerts_picker_rules">Reguły dla %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_shared_title">Wszystkie aplikacje</string>
+    <string name="alerts_rules_shared_sub">Aplikacje stosują te reguły, dopóki ich nie zmienisz</string>
+    <string name="alerts_rules_app_sub">Stosuje „Wszystkie aplikacje”, dopóki czegoś nie zmienisz</string>
+    <string name="alerts_rules_app_off">%1$s nie jest wysyłane na opaskę.</string>
+    <string name="alerts_rules_app_turn_on">Włącz</string>
+    <string name="alerts_rules_same">Tak jak wszystkie aplikacje</string>
+    <string name="alerts_rules_from_all">%1$s · ze wszystkich aplikacji</string>
+    <string name="alerts_rules_follow_all">Przywróć wszystko do „Wszystkie aplikacje”</string>
+    <string name="alerts_rules_clear">Wyczyść wszystkie reguły</string>
+    <string name="alerts_rules_through_section">Co przechodzi</string>
+    <string name="alerts_rules_wrist_section">Na nadgarstku</string>
+    <string name="alerts_rules_chat_type">Czaty</string>
+    <string name="alerts_rules_chat_all">Wszystkie czaty</string>
+    <string name="alerts_rules_chat_direct">Tylko wiadomości bezpośrednie</string>
+    <string name="alerts_rules_chat_groups">Tylko grupy</string>
+    <string name="alerts_rules_chat_direct_sub">Pomija czaty grupowe. Wszystko, co nie jest czatem, nadal przychodzi.</string>
+    <string name="alerts_rules_chat_groups_sub">Pomija wiadomości bezpośrednie i całą resztę</string>
+    <string name="alerts_rules_channels">Kanały powiadomień</string>
+    <string name="alerts_rules_channels_all">Wszystkie włączone</string>
+    <string name="alerts_rules_channels_off">wyłączone: %1$d</string>
+    <string name="alerts_rules_channels_only">Tylko włączone: %1$d</string>
+    <string name="alerts_rules_channels_none">Wszystkie wyłączone</string>
+    <string name="alerts_rules_channels_summary">Kanały: %1$s</string>
+    <string name="alerts_rules_words">Słowa</string>
+    <string name="alerts_rules_words_none">Brak filtrów słów</string>
+    <string name="alerts_rules_words_never">nigdy %1$s</string>
+    <string name="alerts_rules_words_only">tylko %1$s</string>
+    <string name="alerts_rules_never">Nigdy nie wysyłaj</string>
+    <string name="alerts_rules_only">Wysyłaj tylko</string>
+    <string name="alerts_rules_never_sub">Powiadomienie z którymkolwiek z nich zostanie zatrzymane.</string>
+    <string name="alerts_rules_only_sub">Powiadomienie musi zawierać co najmniej jedno z nich, żeby zostało wysłane.</string>
+    <string name="alerts_rules_add">Dodaj</string>
+    <string name="alerts_rules_add_word">Dodaj słowa</string>
+    <string name="alerts_rules_add_regex">Dodaj regex</string>
+    <string name="alerts_rules_remove_word">Usuń %1$s</string>
+    <string name="alerts_rules_words_hint">Oddzielaj słowa przecinkami. Wielkość liter nie ma znaczenia.</string>
+    <string name="alerts_rules_regex_hint">Szuka w całym tekście, na przykład otp|code. Użyj \\bsale\\b, by znaleźć całe słowo. Wielkość liter nie ma znaczenia.</string>
+    <string name="alerts_rules_regex_invalid">To nie jest poprawny regex. Sprawdź nawiasy i ukośniki.</string>
+    <string name="alerts_rules_regex_long">Użyj mniej niż %1$d znaków.</string>
+    <string name="alerts_rules_regex_everything">To pasuje do każdego powiadomienia.</string>
+    <string name="alerts_rules_regex_slow">Sprawdzanie trwa zbyt długo. Spróbuj prostszego regexu.</string>
+    <string name="alerts_rules_scope">Szukaj w</string>
+    <string name="alerts_rules_scope_any">Wszędzie</string>
+    <string name="alerts_rules_scope_title">Tytuł</string>
+    <string name="alerts_rules_scope_body">Wiadomość</string>
+    <string name="alerts_rules_display">Co pokazuje opaska</string>
+    <string name="alerts_rules_display_full">Cała wiadomość</string>
+    <string name="alerts_rules_display_title">Tylko tytuł</string>
+    <string name="alerts_rules_display_app">Tylko nazwa aplikacji</string>
+    <string name="alerts_rules_display_full_sub">Nadawca i wiadomość</string>
+    <string name="alerts_rules_display_title_sub">Od kogo, bez treści wiadomości</string>
+    <string name="alerts_rules_display_app_sub">„Masz powiadomienie z …”</string>
+    <string name="alerts_rules_hidden_body">Masz powiadomienie z %1$s</string>
+    <string name="alerts_rules_buzzing">Wibracje</string>
+    <string name="alerts_rules_buzz_every">Przy każdej wiadomości</string>
+    <string name="alerts_rules_buzz_minute">Najwyżej raz na minutę</string>
+    <string name="alerts_rules_buzz_gap">Najwyżej co %1$s</string>
+    <string name="alerts_rules_buzz_again">ponownie %1$d× co %2$d min</string>
+    <string name="alerts_rules_cooldown">Wibruj najwyżej raz na</string>
+    <string name="alerts_rules_cooldown_sub">Wiadomości z tego czasu i tak przyjdą, razem z następną wibracją.</string>
+    <string name="alerts_rules_repeat">Wibruj ponownie, gdy nieprzeczytane</string>
+    <string name="alerts_rules_every">Co</string>
+    <string name="alerts_rules_up_to">Maksymalnie</string>
+    <string name="alerts_rules_minutes">%1$d min</string>
+    <string name="alerts_rules_seconds">%1$d s</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d raz</item>
+        <item quantity="few">%1$d razy</item>
+        <item quantity="many">%1$d razy</item>
+        <item quantity="other">%1$d razu</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Mniej</string>
+    <string name="alerts_rules_increase">Więcej</string>
+    <string name="alerts_rules_priority_sub">Wibruje nawet wtedy, gdy opaska zachowuje ciszę</string>
+
+    <!-- The sample notification on an app’s rules -->
+    <string name="alerts_preview_app">Nazwa aplikacji</string>
+    <string name="alerts_preview_message">Obiad nadal aktualny?</string>
+    <string name="alerts_preview_title">Twoje zamówienie jest w drodze</string>
+    <string name="alerts_preview_body">Dostawa dziś do 18:00</string>
+    <string name="alerts_preview_description">Na opasce: %1$s. %2$s</string>
+
+    <!-- Held back -->
+    <string name="alerts_held_title">Zatrzymane</string>
+    <string name="alerts_held_sub">Dlaczego powiadomienie nie dotarło na opaskę</string>
+    <string name="alerts_held_none_today">Dziś nic</string>
+    <string name="alerts_held_count_today">Dziś: %1$d</string>
+    <string name="alerts_held_today">Dziś</string>
+    <string name="alerts_held_earlier">Wcześniej</string>
+    <string name="alerts_held_change">Zmień</string>
+    <string name="alerts_held_channel">Kanał jest wyłączony</string>
+    <string name="alerts_held_chat">Ten typ czatu nie jest wysyłany</string>
+    <string name="alerts_held_words">Filtr słów</string>
+    <string name="alerts_held_screen">Telefon był w użyciu</string>
+    <string name="alerts_held_silent">Ciche w telefonie</string>
+    <string name="alerts_held_cooldown">Czeka na następną wibrację</string>
+    <string name="alerts_held_disconnected">Opaska nie była połączona</string>
+    <string name="alerts_held_empty">Od uruchomienia aplikacji nic nie zatrzymano. Zapisywane są tu tylko aplikacja i powód, nigdy wiadomość.</string>
+    <string name="alerts_held_disconnected_note">Gdy opaska znów się połączy, dostanie do 5 nieprzeczytanych z ostatnich 10 minut.</string>
+    <string name="alerts_held_cooldown_note">Wiadomości czekające na następną wibrację i tak przyjdą, chyba że wcześniej je przeczytasz.</string>
+
+    <!-- App channels -->
+    <string name="alerts_channels_title">Kanały</string>
+    <string name="alerts_channels_intro">Aplikacje dzielą powiadomienia na kanały. Wyłącz te, których nie chcesz na opasce.</string>
+    <string name="alerts_channels_new">Nowe kanały</string>
+    <string name="alerts_channels_new_sub">Kanały, których %1$s jeszcze nie używa</string>
+    <string name="alerts_channels_search">Szukaj kanałów</string>
+    <string name="alerts_channels_companion_hint">Aby wczytać teraz wszystkie kanały, włącz „%1$s”. W przeciwnym razie pojawią się tu wraz z powiadomieniami.</string>
+    <string name="alerts_channels_empty">Nie widziano jeszcze kanałów tej aplikacji.</string>
+    <string name="alerts_channels_none">Brak pasujących kanałów.</string>
+    <string name="alerts_channels_silent">Cichy w telefonie</string>
+    <string name="alerts_channels_muted_phone">Wyłączony w telefonie</string>
+    <string name="alerts_channels_saved_missing">Zapisane (dawno niewidziane)</string>
+    <string name="alerts_channels_clear">Włącz wszystkie kanały</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Wybierz jedną na opasce podczas połączenia: rozmówca dostanie ją jako SMS, a połączenie zostanie odrzucone.</string>
+    <string name="alerts_qr_reply_n">Odpowiedź %1$d</string>
+    <string name="alerts_qr_save">Zapisz na opasce</string>
+    <string name="alerts_qr_answer_row">Odbiera połączenie zamiast wysyłać SMS. Wyłączysz to w opcji Odbieraj z opaski.</string>
+    <string name="alerts_qr_sms_needed">Zezwól na wysyłanie SMS-ów, aby używać szybkich odpowiedzi na opasce.</string>
+    <string name="alerts_qr_connect_sub">Odpowiedzi są zapisane na opasce</string>
+    <string name="alerts_qr_reading_sub">Zazwyczaj trwa to sekundę</string>
+    <string name="alerts_qr_unsupported_sub">Twoja opaska nie obsługuje szybkich odpowiedzi</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Wysyłaj kontakty z gwiazdką</string>
+    <string name="alerts_fav_switch_sub">Do 10 kontaktów trafi do ulubionych na opasce</string>
+    <string name="alerts_fav_open_contacts">Otwórz Kontakty</string>
+    <string name="alerts_fav_star_hint">Oznacz kogoś gwiazdką w aplikacji Kontakty, a opaska zaktualizuje się sama.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Otwórz ustawienia</string>
+    <string name="alerts_perms_calls_title">Połączenia na opasce</string>
+    <string name="alerts_perms_calls_body">Telefon jest potrzebny, aby widzieć, kto dzwoni. Kontakty pokazują nazwy, a SMS wysyła szybkie odpowiedzi. Android zapyta o każde uprawnienie po kolei.</string>
+    <string name="alerts_perms_replies_title">Odpowiadaj z nadgarstka</string>
+    <string name="alerts_perms_replies_body">SMS wysyła odpowiedź wybraną na opasce. Telefon podaje numer rozmówcy, do którego odpowiedzieć.</string>
+    <string name="alerts_perm_app_info">Informacje o aplikacji</string>
+    <string name="alerts_perm_na_eyebrow">Wymagane dla powiadomień</string>
+    <string name="alerts_perm_na_title">Zezwól na dostęp do powiadomień</string>
+    <string name="alerts_perm_na_body">Pozwala aplikacji odczytywać powiadomienia z wybranych aplikacji i przekazywać je na opaskę.</string>
+    <string name="alerts_perm_na_why1">Wysyłane są tylko wybrane przez Ciebie aplikacje</string>
+    <string name="alerts_perm_na_why2">Odczytuje też wskazówki z Google Maps</string>
+    <string name="alerts_perm_na_privacy">Treść wiadomości nigdy nie trafia do logów</string>
+    <string name="alerts_perm_na_restricted">Przełącznik jest wyszarzony? Otwórz Informacje o aplikacji, stuknij ⋮ i wybierz Zezwól na ustawienia objęte ograniczeniami.</string>
+    <string name="alerts_perm_pn_eyebrow">Wymagane dla Znajdź telefon</string>
+    <string name="alerts_perm_pn_title">Zezwól na powiadomienia</string>
+    <string name="alerts_perm_pn_body">Pokazuje przycisk Mam go, gdy opaska wywołuje dzwonienie telefonu, oraz stan połączenia.</string>
+    <string name="alerts_perm_pn_why1">Zatrzymaj dzwonienie jednym stuknięciem</string>
+    <string name="alerts_perm_pn_why2">Opcjonalny stan połączenia</string>
+    <string name="alerts_perm_pn_privacy">Powiadomienie o połączeniu możesz ukryć</string>
+    <string name="alerts_perm_calls_eyebrow">Wymagane dla połączeń</string>
+    <string name="alerts_perm_calls_privacy">Historia połączeń zostaje w Twoim telefonie</string>
+    <string name="alerts_perm_sms_eyebrow">Wymagane dla szybkich odpowiedzi</string>
+    <string name="alerts_perm_contacts_eyebrow">Dla ulubionych</string>
+    <string name="alerts_perm_contacts_title">Zezwól na kontakty</string>
+    <string name="alerts_perm_contacts_body">Kontakty z gwiazdką i numerem telefonu staną się ulubionymi na opasce.</string>
+    <string name="alerts_perm_contacts_why1">Do 10 ulubionych kontaktów</string>
+    <string name="alerts_perm_contacts_why2">Aktualizuje się po dodaniu gwiazdki</string>
+    <string name="alerts_perm_contacts_privacy">Wysyłane są tylko kontakty z gwiazdką</string>
+    <string name="alerts_perm_cal_eyebrow">Dla kalendarza na opasce</string>
+    <string name="alerts_perm_cal_title">Zezwól na kalendarz</string>
+    <string name="alerts_perm_cal_body">Wydarzenia z najbliższych dwóch tygodni wraz z przypomnieniami trafią na opaskę.</string>
+    <string name="alerts_perm_cal_why1">Przypomnienia o wydarzeniach na nadgarstku</string>
+    <string name="alerts_perm_cal_why2">Aktualizuje się automatycznie</string>
+    <string name="alerts_perm_cal_privacy">Nic nie jest nigdzie wysyłane na serwery</string>
+    <string name="alerts_perm_dnd_eyebrow">Dla wyciszania z opaski</string>
+    <string name="alerts_perm_dnd_title">Zezwól na dostęp do Nie przeszkadzać</string>
+    <string name="alerts_perm_dnd_body">Pozwala wyciszeniu z opaski wyłączyć dzwonek. Bez tego wyciszenie przełącza telefon na wibracje.</string>
+    <string name="alerts_perm_dnd_why1">Prawdziwa cisza zamiast wibracji</string>
+    <string name="alerts_perm_dnd_why2">Współpracuje z godzinami ciszy</string>
+    <string name="alerts_perm_dnd_privacy">Twoje reguły Nie przeszkadzać pozostają bez zmian</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Połącz, aby to zmienić</string>
+    <string name="alerts_state_connect_sub">To ustawienie znajduje się na opasce</string>
+    <string name="alerts_state_reading">Odczytywanie z opaski…</string>
+    <string name="alerts_state_reading_sub">Zazwyczaj trwa to sekundę</string>
+    <string name="alerts_state_not_offered">Nieobsługiwane przez tę opaskę</string>
+    <string name="alerts_state_no_answer">Opaska nie odpowiedziała</string>
+    <string name="alerts_state_no_answer_sub">Zajęta lub poza zasięgiem</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Odbierz</string>
+    <string name="alerts_calendar_no_title">(bez tytułu)</string>
+    <string name="alerts_toast_replies_saved">Szybkie odpowiedzi zapisane na opasce.</string>
+</resources>

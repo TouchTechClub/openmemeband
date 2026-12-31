@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -60,7 +59,6 @@ import club.touchtech.openmemeband.BuildConfig
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features.CommunityStore
-import club.touchtech.openmemeband.ui.LocalSnackbar
 import club.touchtech.openmemeband.ui.components.BandCard
 import club.touchtech.openmemeband.ui.components.ListRow
 import club.touchtech.openmemeband.ui.components.OmbTopBar
@@ -136,15 +134,7 @@ private fun StorePage(path: String, vm: StoreViewModel) {
         bridge.setDark(dark)
     }
     LaunchedEffect(Unit) { vm.installs.collect { bridge.send("install", JSONObject(it.json())) } }
-    val snackbar = LocalSnackbar.current
-    val note by vm.note.collectAsStateWithLifecycle()
-    // Cleared only once the snackbar is done: clearing it first would restart this effect and
-    // cancel the snackbar.
-    LaunchedEffect(note) {
-        val text = note ?: return@LaunchedEffect
-        snackbar.showSnackbar(text, duration = SnackbarDuration.Long)
-        vm.noteShown()
-    }
+    CollectBandMessages(vm.messages)
     LaunchedEffect(Unit) { vm.bandChanges.collect { bridge.send("band", bridge.band()) } }
     // Back steps back through the store's pages; while a page is still loading it leaves the store.
     BackHandler(enabled = page != null && canGoBack && !loading && !failed) { page?.goBack() }

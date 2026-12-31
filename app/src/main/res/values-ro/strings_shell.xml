@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app shell and shared components (navigation, connection banners, state rows). -->
+<resources>
+    <string name="nav_back">Înapoi</string>
+    <string name="tab_today">Azi</string>
+    <string name="tab_trends">Tendințe</string>
+    <string name="tab_workouts">Exerciții</string>
+    <string name="stored_on_band">Stocat pe brățară</string>
+
+    <!-- Connection banners -->
+    <string name="bn_not_set_up">Brățară neconfigurată</string>
+    <string name="bn_not_set_up_sub">Alege brățara și adaugă cheia ei</string>
+    <string name="bn_set_up">Configurează</string>
+    <string name="bn_stopped">Conexiune oprită</string>
+    <string name="bn_stopped_sub">Datele se sincronizează la reconectare</string>
+    <string name="bn_connecting">Se conectează…</string>
+    <string name="bn_connecting_sub">Se deschide conexiunea Bluetooth</string>
+    <string name="bn_logging_in">Se autentifică…</string>
+    <string name="bn_logging_in_sub">Se verifică cheia cu brățara</string>
+    <string name="bn_retrying_in">Se reîncearcă în %1$d s</string>
+    <string name="bn_reconnecting">Se reconectează…</string>
+    <string name="bn_bluetooth_off">Bluetooth este oprit</string>
+    <string name="bn_bluetooth_off_sub">Pornește-l pentru a găsi brățara</string>
+    <string name="bn_turn_on">Pornește</string>
+    <string name="bn_allow_nearby">Permite Dispozitive din apropiere</string>
+    <string name="bn_allow_nearby_sub">Necesar pentru a găsi și comunica cu brățara</string>
+    <string name="bn_wrong_key">Cheie de autentificare greșită</string>
+    <string name="bn_wrong_key_sub">Brățara a refuzat această cheie</string>
+    <string name="bn_fix_key">Corectează cheia</string>
+    <string name="bn_cant_reach">Nu se poate găsi brățara</string>
+    <string name="bn_cant_reach_sub">Este posibil ca altă aplicație să o ocupe</string>
+    <string name="bn_not_bound">Brățara nu este asociată cu un cont</string>
+    <string name="bn_failed">Autentificarea a eșuat</string>
+
+    <!-- Short reasons, one per connection error -->
+    <string name="why_cant_reach">Este posibil ca altă aplicație să o ocupe</string>
+    <string name="why_timeout">Brățara nu a mai răspuns</string>
+    <string name="why_wrong_key">Brățara a refuzat această cheie</string>
+    <string name="why_not_bound">Asociaz-o mai întâi cu Mi Fitness</string>
+    <string name="why_unsupported">Protocol mai vechi, încă necompatibil</string>
+    <string name="why_rejected">Brățara a refuzat autentificarea</string>
+    <string name="why_protocol">Brățara a trimis ceva neașteptat</string>
+    <string name="why_disconnected">Conexiunea s-a întrerupt</string>
+    <string name="why_bluetooth_off">Bluetooth este oprit</string>
+    <string name="why_no_permission">Permisiunea Dispozitive din apropiere este oprită</string>
+
+    <!-- Nearby devices permission sheet -->
+    <string name="perm_not_now">Nu acum</string>
+    <string name="perm_nearby_eyebrow">Necesar pentru conectare</string>
+    <string name="perm_nearby_title">Permite Dispozitive din apropiere</string>
+    <string name="perm_nearby_body">Aplicația folosește Bluetooth pentru a găsi brățara și a o menține conectată în fundal.</string>
+    <string name="perm_nearby_why1">Sincronizează pașii, somnul și ritmul cardiac</string>
+    <string name="perm_nearby_why2">Trimite alerte și setări pe brățară</string>
+    <string name="perm_nearby_privacy">Aplicația nu folosește locația ta prin aceasta</string>
+    <string name="snackbar_dismiss">Închide</string>
+</resources>

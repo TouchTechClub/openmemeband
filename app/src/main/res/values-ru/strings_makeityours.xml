@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Настройте под себя</string>
+    <string name="miy_optional">По желанию</string>
+    <string name="miy_dismiss">Скрыть</string>
+    <string name="miy_sub">Включите нужное сейчас или позже в Настройках.</string>
+    <string name="miy_hc_sub">Экспорт шагов, сна, пульса и тренировок</string>
+    <string name="miy_hc_done">Экспорт включён · разрешено %1$d из %2$d</string>
+    <string name="miy_alerts_title">Уведомления и звонки</string>
+    <string name="miy_alerts_sub">Показ уведомлений и входящих звонков на браслете</string>
+    <string name="miy_alerts_some">Разрешено %1$d из %2$d</string>
+    <string name="miy_companion_done">Активно · переподключается поблизости</string>
+    <string name="miy_profile_title">Профиль и цели</string>
+    <string name="miy_profile_sub">Рост, вес и дневные цели браслета</string>
+    <string name="miy_done">Готово</string>
+</resources>

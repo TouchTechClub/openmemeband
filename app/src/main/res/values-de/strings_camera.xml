@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Kamera-Fernauslöser</string>
+    <string name="camera_remote_sub">Die Kamera-App auf dem Band löst die Kamera-App deines Smartphones aus</string>
+    <string name="camera_remote_offline">Verbinde dein Band, um das zu ändern</string>
+    <string name="camera_remote_reading">Band wird geprüft…</string>
+    <string name="camera_remote_saving">Wird auf dem Band gespeichert…</string>
+    <string name="camera_remote_open">Smartphone-Kamera öffnen</string>
+    <string name="camera_remote_open_sub">Dann den Auslöser auf dem Band drücken</string>
+</resources>

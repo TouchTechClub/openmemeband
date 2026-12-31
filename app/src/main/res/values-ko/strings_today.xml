@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">동기화 중…</string>
+    <string name="today_last_synced">마지막 동기화 %1$s</string>
+    <string name="today_last_synced_on">마지막 동기화 %1$s, %2$s</string>
+    <string name="today_synced_now">방금 동기화됨</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="other">%d분 전 동기화</item>
+    </plurals>
+    <string name="today_synced_at">%1$s에 동기화</string>
+    <string name="today_band_button">밴드</string>
+    <string name="today_band_button_battery">밴드, 배터리 %1$d%%</string>
+    <string name="today_edit_goals">목표 편집</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">OpenMemeBand가 마음에 드시나요?</string>
+    <string name="star_nudge_sub">GitHub 스타는 다른 사용자가 앱을 찾는 데 도움이 됩니다.</string>
+    <string name="star_nudge_action">스타 누르기</string>
+    <string name="star_nudge_close">다시 보지 않기</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">칼로리</string>
+    <string name="today_goal_sleep">수면</string>
+    <string name="today_goal_workout">운동</string>
+    <string name="today_goal_steps">걸음 수</string>
+    <string name="today_goal_standing">서 있기</string>
+    <string name="today_goal_distance">거리</string>
+    <string name="today_unit_calories">활동 kcal</string>
+    <string name="today_unit_sleep">수면 시간</string>
+    <string name="today_unit_workout">횟수</string>
+    <string name="today_unit_steps">하루 걸음 수</string>
+    <string name="today_unit_standing">서서 움직인 시간</string>
+    <string name="today_unit_distance">킬로미터</string>
+    <string name="today_unit_distance_mi">마일</string>
+    <string name="today_of_kcal">/ %1$s kcal</string>
+    <string name="today_of_hours">/ %1$d시간</string>
+    <plurals name="today_of_sessions">
+        <item quantity="other">/ %d회</item>
+    </plurals>
+    <string name="today_of_steps">/ %1$s걸음</string>
+    <string name="today_of_km">/ %1$s km</string>
+    <string name="today_of_mi">/ %1$s mi</string>
+    <string name="today_headline_no_goals">일일 목표를 최대 3개 선택해 이 카드를 채우세요.</string>
+    <string name="today_headline_nothing_yet">오늘은 아직 기록이 없습니다. 밴드가 자동으로 채워줍니다.</string>
+    <string name="today_headline_no_data">이 날에는 기록된 데이터가 없습니다.</string>
+    <string name="today_headline_all_met">모든 목표를 달성했습니다. 잘하셨습니다.</string>
+    <string name="today_headline_past">목표 %2$d개 중 %1$d개 달성.</string>
+    <string name="today_done_calories">칼로리 목표 달성.</string>
+    <string name="today_done_sleep">충분히 주무셨습니다.</string>
+    <string name="today_done_workout">운동 목표 달성.</string>
+    <string name="today_done_steps">걸음 수 목표 달성.</string>
+    <string name="today_done_standing">서 있기 목표 달성.</string>
+    <string name="today_done_distance">거리 목표 달성.</string>
+    <string name="today_left_calories">%1$s kcal 남았습니다.</string>
+    <string name="today_left_sleep">수면이 %1$s 부족합니다.</string>
+    <string name="today_left_workout_none">아직 운동 기록이 없습니다.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="other">운동 %d회 남았습니다.</item>
+    </plurals>
+    <string name="today_left_steps">%1$s걸음 남았습니다.</string>
+    <plurals name="today_left_standing">
+        <item quantity="other">서 있기 %d시간 남았습니다.</item>
+    </plurals>
+    <string name="today_left_distance">%1$s km 남았습니다.</string>
+    <string name="today_left_distance_mi">%1$s mi 남았습니다.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">심박수</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">최근 측정 %1$s</string>
+    <string name="today_heart_meta">안정 시 %1$d · %2$d–%3$d</string>
+    <string name="today_resting">안정 시 %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">측정값 없음</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">여유</string>
+    <string name="today_stress_normal">보통</string>
+    <string name="today_stress_medium">중간</string>
+    <string name="today_stress_high">높음</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
+    <string name="today_stood">서 있기 %1$d/%2$d시간</string>
+    <string name="today_no_sleep">수면 기록 없음</string>
+    <string name="today_sleep_meta">점수 %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">최저 %1$d%% (%2$s)</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">일일 목표</string>
+    <string name="today_goals_sub">최대 3개까지 선택하세요. 목표 카드와 날짜 아래 점에 표시됩니다.</string>
+    <string name="today_goals_add">목표 추가</string>
+    <string name="today_goals_swap">이 목표로 교체</string>
+    <string name="today_goals_send">목표를 밴드로 보내기</string>
+    <string name="today_goals_send_sub">걸음 수, 칼로리, 서 있기 목표</string>
+    <string name="today_goals_send_no_profile">먼저 설정에서 프로필을 등록하세요</string>
+    <string name="today_goals_buzz">목표 달성 시 진동</string>
+    <string name="today_goals_buzz_sub">목표를 달성하면 밴드가 진동합니다</string>
+    <string name="today_goals_buzz_connect">변경하려면 밴드를 연결하세요</string>
+    <string name="today_goals_buzz_reading">밴드에서 읽는 중…</string>
+    <string name="today_goals_save">목표 저장</string>
+    <string name="today_goals_saved">목표가 저장되었습니다</string>
+    <string name="today_goals_sent">목표가 저장되어 밴드로 전송되었습니다</string>
+    <string name="today_goals_send_later">목표가 저장되었습니다. 밴드가 연결되면 전송됩니다.</string>
+    <string name="today_goals_reorder">드래그하여 순서 변경</string>
+    <string name="today_goals_remove">%1$s 제거</string>
+    <string name="today_goals_less">줄이기</string>
+    <string name="today_goals_more">늘리기</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">이전 날</string>
+    <string name="today_next_day">다음 날</string>
+    <string name="today_blood_oxygen">혈중 산소</string>
+    <string name="today_calories">칼로리</string>
+    <string name="today_sub_steps_live">실시간 업데이트</string>
+    <string name="today_sub_heart_live">밴드 실시간 측정</string>
+    <string name="today_sub_stress">하루 종일 측정</string>
+    <string name="today_sub_calories">활동 소모량</string>
+    <string name="today_goal_reached">목표 달성</string>
+    <string name="today_steps_to_go">%1$s 남음 · 도보 약 %2$d분</string>
+    <string name="today_steps_short">목표까지 %1$s 부족</string>
+    <string name="today_by_hour">시간별</string>
+    <string name="today_peak_at">최고 %1$s (%2$s)</string>
+    <string name="today_peak_hour">최고 %1$s</string>
+    <string name="today_active_calories">활동 칼로리</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d / %2$d시간</string>
+    <string name="today_vitality_score">활력 점수</string>
+    <string name="today_this_week">이번 주</string>
+    <string name="today_goal_met_days">%2$d일 중 %1$d일 목표 달성</string>
+    <string name="today_bpm_now">현재 bpm</string>
+    <string name="today_bpm_at">%1$s 기준 bpm</string>
+    <string name="today_live">실시간</string>
+    <string name="today_through_day">하루 동안</string>
+    <string name="today_max_at">최고 %1$d (%2$s)</string>
+    <string name="today_resting_label">안정 시 %1$d</string>
+    <string name="today_nothing_recorded">기록 없음</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">측정 및 알림</string>
+    <string name="today_settings_generic">밴드의 측정 및 알림 설정</string>
+    <string name="today_hr_off">끔</string>
+    <string name="today_hr_smart">스마트 측정</string>
+    <plurals name="today_hr_every">
+        <item quantity="other">%d분마다</item>
+    </plurals>
+    <string name="today_alert_both">%1$d 초과 또는 %2$d 미만 시 알림</string>
+    <string name="today_alert_above">%1$d 초과 시 알림</string>
+    <string name="today_alert_below">%1$d 미만 시 알림</string>
+    <string name="today_alert_below_percent">%1$d%% 미만 시 알림</string>
+    <string name="today_alerts_off">알림 없음</string>
+    <string name="today_stress_relaxed_cap">여유</string>
+    <string name="today_stress_normal_cap">보통</string>
+    <string name="today_stress_medium_cap">중간</string>
+    <string name="today_stress_high_cap">높음</string>
+    <string name="today_stress_latest">최근</string>
+    <string name="today_stress_highest">최고</string>
+    <string name="today_stress_levels">스트레스 단계별 시간</string>
+    <string name="today_stress_spot">밴드에서 수동 측정</string>
+    <string name="today_stress_settings">스트레스 측정</string>
+    <string name="today_all_day">하루 종일</string>
+    <string name="today_on_demand">직접 측정할 때만</string>
+    <string name="today_relax_on">휴식 알림 켜짐</string>
+    <string name="today_relax_off">휴식 알림 꺼짐</string>
+    <string name="today_average_today">오늘 평균</string>
+    <string name="today_time_asleep">%1$s, 수면 중</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">수면 %1$s–%2$s</string>
+    <string name="today_below_percent">%1$d%% 미만</string>
+    <string name="today_during_sleep">수면 중</string>
+    <string name="today_during_sleep_sub">평균 %1$d%% · %3$d%% 미만 %2$d분</string>
+    <string name="today_spo2_spot">밴드에서 SpO₂ 측정</string>
+    <string name="today_spo2_settings">혈중 산소 측정</string>
+    <string name="today_kcal_left">목표까지 %1$s 남음</string>
+    <string name="today_kcal_short">목표까지 %1$s 부족</string>
+    <string name="today_total_burned">총 소모량</string>
+    <string name="today_resting_estimated">기초 대사량 (추정)</string>
+    <string name="today_calories_by_hour">시간별 활동 칼로리</string>
+    <string name="today_sources">소모 출처</string>
+    <string name="today_everyday_movement">일상 활동</string>
+    <string name="today_everyday_movement_sub">걷기, 계단, 서 있기</string>
+    <string name="today_calorie_goal">칼로리 목표 · 활동 %1$s kcal</string>
+    <string name="today_calorie_goal_sub">일일 목표에서 변경</string>
+
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">일</string>
+    <string name="today_period_week">주</string>
+    <string name="today_period_month">월</string>
+    <string name="today_prev_week">이전 주</string>
+    <string name="today_next_week">다음 주</string>
+    <string name="today_prev_month">이전 달</string>
+    <string name="today_next_month">다음 달</string>
+    <string name="today_this_month">이번 달</string>
+    <string name="today_no_data_week">이번 주 데이터 없음</string>
+    <string name="today_no_data_month">이번 달 데이터 없음</string>
+    <string name="today_each_day">일별</string>
+    <string name="today_day_by_day">날짜별</string>
+    <string name="today_avg_a_day">일일 평균</string>
+    <string name="today_goal_met">목표 달성</string>
+    <string name="today_days_of">%2$d일 중 %1$d일</string>
+    <string name="today_goal_value">목표 %1$s</string>
+    <string name="today_goal_kcal">목표 %1$s kcal</string>
+    <string name="today_best_day">최고 기록 · %1$s</string>
+    <string name="today_steps_lower">걸음</string>
+    <string name="today_steps_per_day">일별 걸음 수</string>
+    <string name="today_bpm_resting_avg">평균 안정 시 bpm</string>
+    <string name="today_bpm_avg">평균 bpm</string>
+    <string name="today_hr_per_day">일별 심박수</string>
+    <string name="today_hr_day_sub">안정 시 %1$s · 평균 %2$s</string>
+    <string name="today_calmest_day">가장 평온한 날</string>
+    <string name="today_stress_per_day">일별 스트레스</string>
+    <string name="today_spo2_per_day">일별 혈중 산소</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">최저 %1$d%%</string>
+    <string name="today_kcal_active">활동 kcal</string>
+    <string name="today_kcal_per_day">일별 활동 칼로리</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">컨디션</string>
+    <string name="readiness_ready">좋음</string>
+    <string name="readiness_steady">보통</string>
+    <string name="readiness_take_it_easy">낮음</string>
+    <string name="readiness_reason_hrv">야간 HRV가 평소보다 낮았습니다</string>
+    <string name="readiness_reason_sleep">수면 점수가 평소보다 낮았습니다</string>
+    <string name="readiness_reason_resting_hr">안정 시 심박수가 평소보다 약간 높았습니다</string>
+    <string name="readiness_reason_load">최근 훈련 부하가 높았습니다</string>
+    <string name="readiness_reason_none">최근 기준선과 비슷한 수준입니다</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · 평소 %2$d</string>
+    <string name="readiness_chip_sleep">수면 점수 %1$d</string>
+    <string name="readiness_chip_resting_hr">안정 시 심박수 %1$d · 평소 %2$d</string>
+    <string name="readiness_chip_form">폼: %1$s</string>
+    <string name="readiness_chip_recovery">회복 %1$d시간 남음</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="other">HRV %2$d일치 기록 후 컨디션 표시 (현재 %1$d일치)</item>
+    </plurals>
+    <string name="readiness_no_hrv">오늘 아침 야간 HRV 기록이 없어 점수를 계산할 수 없습니다.</string>
+</resources>

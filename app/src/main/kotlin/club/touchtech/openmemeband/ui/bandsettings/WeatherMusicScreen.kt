@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +49,8 @@ import club.touchtech.openmemeband.features.NotificationForwarder
 import club.touchtech.openmemeband.features.PhoneLocation
 import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.features.WeatherSnapshot
+import club.touchtech.openmemeband.features.WebError
+import club.touchtech.openmemeband.features.aqiLabelRes
 import club.touchtech.openmemeband.protocol.features.Weather
 import club.touchtech.openmemeband.ui.alerts.CardSwitch
 import club.touchtech.openmemeband.ui.alerts.Chevron
@@ -274,27 +277,24 @@ private fun backgroundPermissionSpec() = PermissionSpec(
     reasons = listOf(stringResource(R.string.bandsettings_perm_bg_why1), stringResource(R.string.bandsettings_perm_bg_why2)),
     privacy = stringResource(R.string.bandsettings_perm_loc_privacy),
     allowLabel = stringResource(R.string.bandsettings_perm_bg_allow),
-    laterLabel = stringResource(R.string.perm_not_now),
 )
 
 /** The location sheet, worded for weather; same layout as the workout GPS one. */
 @Composable
 private fun locationPermissionSpec() = PermissionSpec(
-    icon = R.drawable.ic_shield_check,
     eyebrow = stringResource(R.string.bandsettings_perm_loc_eyebrow),
     title = stringResource(R.string.bandsettings_perm_loc_title),
     body = stringResource(R.string.bandsettings_perm_loc_body),
     reasons = listOf(stringResource(R.string.bandsettings_perm_loc_why1), stringResource(R.string.bandsettings_perm_loc_why2)),
     privacy = stringResource(R.string.bandsettings_perm_loc_privacy),
     allowLabel = stringResource(R.string.alerts_allow),
-    laterLabel = stringResource(R.string.perm_not_now),
 )
 
 private fun FeatureState.shown(celsius: Int): Int = Units.temperatureInt(celsius, fahrenheit)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WeatherHero(s: FeatureState, snapshot: WeatherSnapshot?, error: String?) {
+private fun WeatherHero(s: FeatureState, snapshot: WeatherSnapshot?, error: WebError?) {
     val c = Omb.colors
     val snap = snapshot?.takeIf { it.place == s.weatherPlace }
     Column(
@@ -337,7 +337,8 @@ private fun WeatherHero(s: FeatureState, snapshot: WeatherSnapshot?, error: Stri
         if (snap != null || error != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (aqi != null) {
-                    HeroChip(stringResource(R.string.bandsettings_weather_aqi, aqi, Weather.aqiLabel(aqi).lowercase()), c.sunContainer, c.onSunContainer, bold = true)
+                    val aqiText = stringResource(aqiLabelRes(Weather.aqiCategory(aqi))).lowercase(LocalConfiguration.current.locales[0])
+                    HeroChip(stringResource(R.string.bandsettings_weather_aqi, aqi, aqiText), c.sunContainer, c.onSunContainer, bold = true)
                 }
                 if (error != null) HeroChip(stringResource(R.string.bandsettings_weather_failed), c.roseContainer, c.onRoseContainer, bold = true)
             }
@@ -354,7 +355,6 @@ private fun HeroChip(text: String, container: Color, content: Color, bold: Boole
 
 /** The band's condition codes (from WMO) grouped into a few glyphs. */
 private fun conditionIcon(condition: Int?): Int = when (condition) {
-    null -> R.drawable.ic_cloud
     0 -> R.drawable.ic_sunny
     4, 5, 6 -> R.drawable.ic_bolt
     in 13..17 -> R.drawable.ic_ac_unit
@@ -547,7 +547,7 @@ private fun PlaceSheet(
         when (val r = search) {
             PlaceSearch.Idle -> Unit
             PlaceSearch.Searching -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { OmbLoader(color = c.primary) }
-            is PlaceSearch.Error -> Text(stringResource(R.string.feat_weather_search_failed, r.message), style = Omb.text.rowSub, color = c.error)
+            is PlaceSearch.Error -> Text(stringResource(R.string.feat_weather_search_failed, r.reason.text(LocalContext.current)), style = Omb.text.rowSub, color = c.error)
             is PlaceSearch.Results -> if (r.places.isEmpty()) {
                 Text(stringResource(R.string.feat_weather_no_results), style = Omb.text.rowSub, color = c.textSecondary)
             } else {

@@ -215,31 +215,17 @@ private val AppTypography = Typography().let { t ->
     )
 }
 
-private fun OmbColors.toMaterial() = if (isDark) {
-    darkColorScheme(
-        primary = primary, onPrimary = onPrimary, primaryContainer = primaryContainer, onPrimaryContainer = onPrimaryContainer,
-        secondary = primary, onSecondary = onPrimary, secondaryContainer = primaryContainer, onSecondaryContainer = onPrimaryContainer,
-        tertiary = onSunContainer, tertiaryContainer = sunContainer, onTertiaryContainer = onSunContainer,
-        background = surface, onBackground = text, surface = surface, onSurface = text,
-        surfaceVariant = surfaceContainer, onSurfaceVariant = textSecondary,
-        surfaceContainerLowest = surface, surfaceContainerLow = surfaceContainer, surfaceContainer = surfaceContainer,
-        surfaceContainerHigh = surfaceContainer, surfaceContainerHighest = surfaceContainer,
-        inverseSurface = inverseSurface, inverseOnSurface = inverseOnSurface, inversePrimary = inversePrimary,
-        outline = textSecondary, outlineVariant = textSecondary.copy(alpha = 0.3f), error = error,
-    )
-} else {
-    lightColorScheme(
-        primary = primary, onPrimary = onPrimary, primaryContainer = primaryContainer, onPrimaryContainer = onPrimaryContainer,
-        secondary = primary, onSecondary = onPrimary, secondaryContainer = primaryContainer, onSecondaryContainer = onPrimaryContainer,
-        tertiary = onSunContainer, tertiaryContainer = sunContainer, onTertiaryContainer = onSunContainer,
-        background = surface, onBackground = text, surface = surface, onSurface = text,
-        surfaceVariant = surfaceContainer, onSurfaceVariant = textSecondary,
-        surfaceContainerLowest = surface, surfaceContainerLow = surfaceContainer, surfaceContainer = surfaceContainer,
-        surfaceContainerHigh = surfaceContainer, surfaceContainerHighest = surfaceContainer,
-        inverseSurface = inverseSurface, inverseOnSurface = inverseOnSurface, inversePrimary = inversePrimary,
-        outline = textSecondary, outlineVariant = textSecondary.copy(alpha = 0.3f), error = error,
-    )
-}
+private fun OmbColors.toMaterial() = (if (isDark) darkColorScheme() else lightColorScheme()).copy(
+    primary = primary, onPrimary = onPrimary, primaryContainer = primaryContainer, onPrimaryContainer = onPrimaryContainer,
+    secondary = primary, onSecondary = onPrimary, secondaryContainer = primaryContainer, onSecondaryContainer = onPrimaryContainer,
+    tertiary = onSunContainer, tertiaryContainer = sunContainer, onTertiaryContainer = onSunContainer,
+    background = surface, onBackground = text, surface = surface, onSurface = text, surfaceTint = primary,
+    surfaceVariant = surfaceContainer, onSurfaceVariant = textSecondary,
+    surfaceContainerLowest = surface, surfaceContainerLow = surfaceContainer, surfaceContainer = surfaceContainer,
+    surfaceContainerHigh = surfaceContainer, surfaceContainerHighest = surfaceContainer,
+    inverseSurface = inverseSurface, inverseOnSurface = inverseOnSurface, inversePrimary = inversePrimary,
+    outline = textSecondary, outlineVariant = textSecondary.copy(alpha = 0.3f), error = error,
+)
 
 @Composable
 fun isAppDark(mode: ThemeMode): Boolean = when (mode) {

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">Updates</string>
+    <string name="upd_channel">Kanaal</string>
+    <string name="upd_channel_stable">Stabiel</string>
+    <string name="upd_channel_nightly">Nightly</string>
+    <string name="upd_waiting_for_stable">Op een nightly-build. Je stapt over naar Stabiel bij de volgende release.</string>
+    <string name="upd_checking">Controleren op updates…</string>
+    <string name="upd_up_to_date">Up-to-date</string>
+    <string name="upd_not_checked">Nog niet gecontroleerd</string>
+    <string name="upd_no_release">Nog geen release op dit kanaal</string>
+    <string name="upd_available">%1$s is beschikbaar</string>
+    <string name="upd_downloading">%1$s downloaden… %2$d%%</string>
+    <string name="upd_downloading_unknown">%1$s downloaden…</string>
+    <string name="upd_ready">%1$s is klaar om te installeren</string>
+    <string name="upd_installing">%1$s installeren…</string>
+    <string name="upd_err_check">Kon niet controleren op updates</string>
+    <string name="upd_err_download">De download is niet afgerond</string>
+    <string name="upd_err_bad_file">De download kwam niet door de controles</string>
+    <string name="upd_err_install">Kon de update niet installeren</string>
+    <string name="upd_check">Controleren</string>
+    <string name="upd_update">Bijwerken</string>
+    <string name="upd_install">Installeren</string>
+    <string name="upd_retry">Opnieuw proberen</string>
+    <string name="upd_auto_title">Automatisch controleren</string>
+    <string name="upd_auto_sub">Eén keer per dag, terwijl de app open is, vraagt de app aan GitHub naar de nieuwste versie. Er wordt niets over jou of je band verstuurd.</string>
+    <string name="upd_note_stable">Stabiel ontvangt elke release.</string>
+    <string name="upd_note_nightly">Nightly ontvangt dagelijks een build bij nieuwe wijzigingen. Deze kan fouten bevatten.</string>
+    <string name="upd_note_switch">Je gegevens en instellingen blijven behouden als je wisselt. Teruggaan van Nightly naar Stabiel wacht op de volgende release, omdat Android niet terug kan naar een oudere versie zonder de appgegevens te wissen.</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">Update beschikbaar</string>
+    <string name="upd_dialog_ready">Klaar om te installeren</string>
+    <string name="upd_card_close">Verbergen tot de volgende versie</string>
+    <string name="upd_whats_new">Wat is er nieuw</string>
+    <string name="upd_no_changelog">Bugfixes en verbeteringen.</string>
+    <string name="upd_download_install">Downloaden &amp; installeren</string>
+    <string name="upd_later">Later</string>
+    <string name="upd_close">Sluiten</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">Nodig om bij te werken</string>
+    <string name="upd_perm_title">Updates installeren toestaan</string>
+    <string name="upd_perm_body">Android vraagt één keer toestemming voordat een app eigen updates mag installeren. Je bevestigt elke update nog steeds zelf.</string>
+    <string name="upd_perm_why1">Nieuwe versies downloaden van de GitHub-releases van het project</string>
+    <string name="upd_perm_why2">Het installatiescherm van Android openen zodra de download klaar is</string>
+    <string name="upd_perm_privacy">Android installeert alleen een update die met dezelfde sleutel is ondertekend als deze app.</string>
+    <string name="upd_perm_allow">Instellingen openen</string>
+</resources>

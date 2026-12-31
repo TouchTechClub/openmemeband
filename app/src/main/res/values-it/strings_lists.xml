@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Meno</string>
+    <string name="lists_more">Più</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">SOS emergenze</string>
+    <string name="sos_row_sub">Chi chiama la band quando hai bisogno di aiuto</string>
+    <string name="sos_capacity">%1$d di %2$d</string>
+    <string name="sos_switch">SOS emergenze</string>
+    <string name="sos_switch_sub">Premi tre volte il pulsante della band per chiamare i contatti di emergenza. La band deve essere connessa a questo telefono.</string>
+    <string name="sos_contacts">Contatti di emergenza</string>
+    <string name="sos_no_contacts">Nessun contatto di emergenza. Aggiungi fino a tre persone da chiamare dalla band.</string>
+    <string name="sos_first">Chiamato per primo · %s</string>
+    <string name="sos_remove">Rimuovi</string>
+    <string name="sos_remove_q">Rimuovere %s dai contatti di emergenza?</string>
+    <string name="sos_pick">Dai contatti</string>
+    <string name="sos_type">Digita un numero</string>
+    <string name="sos_type_title">Aggiungi un contatto</string>
+    <string name="sos_name">Nome</string>
+    <string name="sos_number">Numero di telefono</string>
+    <string name="sos_add">Aggiungi</string>
+    <string name="sos_order_note">La band li chiama in questo ordine. Le modifiche vengono salvate subito sulla band.</string>
+    <string name="sos_on_band">Anche sulla band</string>
+    <string name="sos_fall">Rilevamento cadute</string>
+    <string name="sos_text_location">Invia posizione via SMS</string>
+    <string name="sos_text_location_on">Attivo, ma OpenMemeBand non invia SMS</string>
+    <string name="sos_services">Chiama i servizi di emergenza</string>
+    <string name="sos_value_on">On</string>
+    <string name="sos_value_off">Off</string>
+    <string name="sos_on_band_note">Mostrati come riportati dalla band. OpenMemeBand non li modifica.</string>
+    <string name="sos_on_saved">SOS emergenze attivato</string>
+    <string name="sos_off_saved">SOS emergenze disattivato</string>
+    <string name="sos_contact_saved">Contatti di emergenza salvati sulla band</string>
+    <string name="sos_contact_removed">Contatto rimosso</string>
+    <string name="sos_no_number">Questo contatto non ha un numero di telefono.</string>
+    <string name="sos_already">Questo numero è già un contatto di emergenza.</string>
+    <string name="sos_full">La band supporta fino a %d contatti di emergenza.</string>
+    <string name="sos_add_first">Aggiungi prima un contatto di emergenza.</string>
+    <string name="sos_refused">La band non ha accettato la modifica (codice %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Monitoraggio del ciclo</string>
+    <string name="cycle_row_off">Off</string>
+    <string name="cycle_row_on">On · inviato all’app Ciclo della band</string>
+    <string name="cycle_switch">Monitoraggio del ciclo</string>
+    <string name="cycle_switch_sub">Registra qui le mestruazioni e visualizzale sulla band</string>
+    <string name="cycle_off_note">Disattivato per impostazione predefinita. Quando è attivo, i dati registrati restano su questo telefono e vengono inviati solo alla band. Quando è disattivato, non viene inviato nulla.</string>
+    <string name="cycle_today">Oggi</string>
+    <string name="cycle_nothing">Nessun dato registrato</string>
+    <string name="cycle_nothing_sub">Registra il giorno di inizio delle mestruazioni.</string>
+    <string name="cycle_today_period">Mestruazioni · giorno %d</string>
+    <string name="cycle_today_ovulation">Giorno di ovulazione (stima)</string>
+    <string name="cycle_today_fertile">Finestra fertile (stima)</string>
+    <string name="cycle_today_day">Giorno %d del ciclo</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Prossime mestruazioni tra %1$d giorno · %2$s</item>
+        <item quantity="other">Prossime mestruazioni tra %1$d giorni · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Inizio mestruazioni</string>
+    <string name="cycle_ended">Fine mestruazioni</string>
+    <string name="cycle_estimates">Stime</string>
+    <string name="cycle_next_period">Prossime mestruazioni</string>
+    <string name="cycle_fertile">Finestra fertile</string>
+    <string name="cycle_ovulation">Ovulazione</string>
+    <string name="cycle_lengths">Ciclo e mestruazioni</string>
+    <string name="cycle_lengths_value">Ciclo di %1$d giorni · mestruazioni di %2$d giorni</string>
+    <string name="cycle_estimate_note">Stimato dalle tue impostazioni, poi dagli ultimi cicli una volta registrati abbastanza dati. Le stime possono essere imprecise e non sono un metodo contraccettivo.</string>
+    <string name="cycle_history">Cronologia</string>
+    <string name="cycle_ongoing">In corso · giorno %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <string name="cycle_delete">Elimina</string>
+    <string name="cycle_delete_q">Eliminare questo periodo mestruale?</string>
+    <string name="cycle_period_deleted">Periodo eliminato</string>
+    <string name="cycle_overlaps">Questa data rientra in un periodo già registrato.</string>
+    <string name="cycle_settings">Impostazioni</string>
+    <string name="cycle_period_length">Durata delle mestruazioni</string>
+    <string name="cycle_cycle_length">Durata del ciclo</string>
+    <string name="cycle_predictions">Previsioni</string>
+    <string name="cycle_predictions_sub">Mostra prossime mestruazioni, finestra fertile e ovulazione</string>
+    <string name="cycle_band_reminders">Promemoria sulla band</string>
+    <string name="cycle_band_reminders_sub">3 giorni prima delle mestruazioni, 1 giorno prima dell’ovulazione e della finestra fertile</string>
+    <string name="cycle_band_later">Inviato alla band alla prossima connessione.</string>
+    <string name="cycle_band_reading">Lettura della cronologia della band…</string>
+    <string name="cycle_band_took">La band aveva modifiche più recenti; ora sono qui.</string>
+    <string name="cycle_band_sent">Inviato alla band.</string>
+    <string name="cycle_privacy_note">Conservati nella memoria privata dell’app e nei backup che fai dalle Impostazioni. Non finiscono mai nei log né vengono caricati online. Disattivando il monitoraggio l’invio si ferma; i dati già presenti sulla band restano lì finché non li modifichi dalla band.</string>
+    <string name="cycle_clear">Elimina tutti i dati del ciclo</string>
+    <string name="cycle_clear_q">Eliminare tutti i periodi registrati e le impostazioni da questo telefono e disattivare il monitoraggio?</string>
+    <string name="cycle_cleared">Dati del ciclo eliminati</string>
+</resources>

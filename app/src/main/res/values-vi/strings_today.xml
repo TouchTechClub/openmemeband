@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">Đang đồng bộ…</string>
+    <string name="today_last_synced">Đồng bộ gần nhất %1$s</string>
+    <string name="today_last_synced_on">Đồng bộ gần nhất %1$s, %2$s</string>
+    <string name="today_synced_now">Vừa đồng bộ xong</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="other">Đã đồng bộ %d phút trước</item>
+    </plurals>
+    <string name="today_synced_at">Đã đồng bộ lúc %1$s</string>
+    <string name="today_band_button">Vòng đeo</string>
+    <string name="today_band_button_battery">Vòng đeo, pin %1$d%%</string>
+    <string name="today_edit_goals">Sửa mục tiêu</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">Thích dùng OpenMemeBand?</string>
+    <string name="star_nudge_sub">Một ngôi sao trên GitHub sẽ giúp nhiều người biết đến hơn.</string>
+    <string name="star_nudge_action">Tặng sao</string>
+    <string name="star_nudge_close">Không hiển thị lại</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">Calo</string>
+    <string name="today_goal_sleep">Giấc ngủ</string>
+    <string name="today_goal_workout">Tập luyện</string>
+    <string name="today_goal_steps">Số bước</string>
+    <string name="today_goal_standing">Đứng dậy</string>
+    <string name="today_goal_distance">Quãng đường</string>
+    <string name="today_unit_calories">Kcal vận động</string>
+    <string name="today_unit_sleep">Giờ ngủ</string>
+    <string name="today_unit_workout">Buổi tập</string>
+    <string name="today_unit_steps">Bước mỗi ngày</string>
+    <string name="today_unit_standing">Số giờ có đứng dậy</string>
+    <string name="today_unit_distance">Kilômét</string>
+    <string name="today_unit_distance_mi">Dặm</string>
+    <string name="today_of_kcal">/ %1$s kcal</string>
+    <string name="today_of_hours">/ %1$d giờ</string>
+    <plurals name="today_of_sessions">
+        <item quantity="other">/ %d buổi</item>
+    </plurals>
+    <string name="today_of_steps">/ %1$s bước</string>
+    <string name="today_of_km">/ %1$s km</string>
+    <string name="today_of_mi">/ %1$s mi</string>
+    <string name="today_headline_no_goals">Chọn tối đa ba mục tiêu hằng ngày để hiển thị tại đây.</string>
+    <string name="today_headline_nothing_yet">Hôm nay chưa có dữ liệu. Vòng đeo sẽ tự cập nhật vào đây.</string>
+    <string name="today_headline_no_data">Không có dữ liệu nào được ghi nhận trong ngày này.</string>
+    <string name="today_headline_all_met">Đã hoàn thành mọi mục tiêu. Làm tốt lắm.</string>
+    <string name="today_headline_past">Đạt %1$d / %2$d mục tiêu.</string>
+    <string name="today_done_calories">Đã đốt đủ calo.</string>
+    <string name="today_done_sleep">Đã ngủ đủ giấc.</string>
+    <string name="today_done_workout">Đã hoàn thành buổi tập.</string>
+    <string name="today_done_steps">Đã đủ số bước.</string>
+    <string name="today_done_standing">Đã đứng dậy đủ giờ.</string>
+    <string name="today_done_distance">Đã đủ quãng đường.</string>
+    <string name="today_left_calories">Còn %1$s kcal cần đốt.</string>
+    <string name="today_left_sleep">Thiếu %1$s giấc ngủ.</string>
+    <string name="today_left_workout_none">Chưa có buổi tập nào.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="other">Còn %d buổi tập nữa.</item>
+    </plurals>
+    <string name="today_left_steps">Còn %1$s bước nữa.</string>
+    <plurals name="today_left_standing">
+        <item quantity="other">Còn %d giờ đứng dậy nữa.</item>
+    </plurals>
+    <string name="today_left_distance">Còn %1$s km nữa.</string>
+    <string name="today_left_distance_mi">Còn %1$s mi nữa.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">Nhịp tim</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">Đo gần nhất %1$s</string>
+    <string name="today_heart_meta">Nghỉ ngơi %1$d · %2$d–%3$d</string>
+    <string name="today_resting">Nghỉ ngơi %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">Chưa có kết quả đo</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">thư giãn</string>
+    <string name="today_stress_normal">bình thường</string>
+    <string name="today_stress_medium">trung bình</string>
+    <string name="today_stress_high">cao</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
+    <string name="today_stood">Đứng dậy %1$d / %2$d giờ</string>
+    <string name="today_no_sleep">Chưa ghi nhận giấc ngủ</string>
+    <string name="today_sleep_meta">Điểm %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">Thấp nhất %1$d%% lúc %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">Mục tiêu hằng ngày</string>
+    <string name="today_goals_sub">Chọn tối đa ba mục tiêu để hiển thị trên thẻ mục tiêu và các chấm dưới mỗi ngày.</string>
+    <string name="today_goals_add">Thêm mục tiêu</string>
+    <string name="today_goals_swap">Đổi sang mục tiêu này</string>
+    <string name="today_goals_send">Gửi mục tiêu sang vòng đeo</string>
+    <string name="today_goals_send_sub">Mục tiêu số bước, calo và đứng dậy</string>
+    <string name="today_goals_send_no_profile">Hãy thiết lập hồ sơ trong Cài đặt trước</string>
+    <string name="today_goals_buzz">Rung khi đạt mục tiêu</string>
+    <string name="today_goals_buzz_sub">Vòng đeo sẽ rung khi bạn hoàn thành mục tiêu</string>
+    <string name="today_goals_buzz_connect">Kết nối vòng đeo để thay đổi mục này</string>
+    <string name="today_goals_buzz_reading">Đang đọc từ vòng đeo…</string>
+    <string name="today_goals_save">Lưu mục tiêu</string>
+    <string name="today_goals_saved">Đã lưu mục tiêu</string>
+    <string name="today_goals_sent">Đã lưu và gửi mục tiêu sang vòng đeo</string>
+    <string name="today_goals_send_later">Đã lưu mục tiêu. Sẽ gửi sang vòng đeo khi kết nối.</string>
+    <string name="today_goals_reorder">Kéo để sắp xếp lại</string>
+    <string name="today_goals_remove">Xóa %1$s</string>
+    <string name="today_goals_less">Giảm</string>
+    <string name="today_goals_more">Tăng</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">Ngày trước</string>
+    <string name="today_next_day">Ngày sau</string>
+    <string name="today_blood_oxygen">Oxy trong máu</string>
+    <string name="today_calories">Calo</string>
+    <string name="today_sub_steps_live">cập nhật trực tiếp</string>
+    <string name="today_sub_heart_live">trực tiếp từ vòng đeo</string>
+    <string name="today_sub_stress">đo suốt cả ngày</string>
+    <string name="today_sub_calories">đốt vận động</string>
+    <string name="today_goal_reached">Đã đạt mục tiêu</string>
+    <string name="today_steps_to_go">Còn %1$s · khoảng %2$d phút đi bộ</string>
+    <string name="today_steps_short">Còn thiếu %1$s so với mục tiêu</string>
+    <string name="today_by_hour">Theo giờ</string>
+    <string name="today_peak_at">Đỉnh %1$s lúc %2$s</string>
+    <string name="today_peak_hour">Đỉnh %1$s</string>
+    <string name="today_active_calories">Calo vận động</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d / %2$d giờ</string>
+    <string name="today_vitality_score">Điểm sinh lực</string>
+    <string name="today_this_week">Tuần này</string>
+    <string name="today_goal_met_days">Đạt mục tiêu %1$d / %2$d ngày</string>
+    <string name="today_bpm_now">bpm hiện tại</string>
+    <string name="today_bpm_at">bpm lúc %1$s</string>
+    <string name="today_live">TRỰC TIẾP</string>
+    <string name="today_through_day">Trong ngày</string>
+    <string name="today_max_at">Tối đa %1$d lúc %2$s</string>
+    <string name="today_resting_label">nghỉ ngơi %1$d</string>
+    <string name="today_nothing_recorded">chưa có dữ liệu</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">Đo lường và cảnh báo</string>
+    <string name="today_settings_generic">Đo lường và cảnh báo trên vòng đeo</string>
+    <string name="today_hr_off">Tắt</string>
+    <string name="today_hr_smart">Đo thông minh</string>
+    <plurals name="today_hr_every">
+        <item quantity="other">Mỗi %d phút</item>
+    </plurals>
+    <string name="today_alert_both">cảnh báo trên %1$d hoặc dưới %2$d</string>
+    <string name="today_alert_above">cảnh báo trên %1$d</string>
+    <string name="today_alert_below">cảnh báo dưới %1$d</string>
+    <string name="today_alert_below_percent">cảnh báo dưới %1$d%%</string>
+    <string name="today_alerts_off">không cảnh báo</string>
+    <string name="today_stress_relaxed_cap">Thư giãn</string>
+    <string name="today_stress_normal_cap">Bình thường</string>
+    <string name="today_stress_medium_cap">Trung bình</string>
+    <string name="today_stress_high_cap">Cao</string>
+    <string name="today_stress_latest">Gần nhất</string>
+    <string name="today_stress_highest">Cao nhất</string>
+    <string name="today_stress_levels">Thời gian ở từng mức căng thẳng</string>
+    <string name="today_stress_spot">Đo căng thẳng trên vòng đeo</string>
+    <string name="today_stress_settings">Đo căng thẳng</string>
+    <string name="today_all_day">Cả ngày</string>
+    <string name="today_on_demand">Chỉ khi bạn tự đo</string>
+    <string name="today_relax_on">bật nhắc nhở thư giãn</string>
+    <string name="today_relax_off">tắt nhắc nhở thư giãn</string>
+    <string name="today_average_today">Trung bình hôm nay</string>
+    <string name="today_time_asleep">%1$s, đang ngủ</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">Ngủ %1$s–%2$s</string>
+    <string name="today_below_percent">Dưới %1$d%%</string>
+    <string name="today_during_sleep">Khi ngủ</string>
+    <string name="today_during_sleep_sub">Trung bình %1$d%% · %2$d phút dưới %3$d%%</string>
+    <string name="today_spo2_spot">Đo SpO₂ trên vòng đeo</string>
+    <string name="today_spo2_settings">Đo oxy trong máu</string>
+    <string name="today_kcal_left">Còn %1$s để đạt mục tiêu</string>
+    <string name="today_kcal_short">Còn thiếu %1$s so với mục tiêu</string>
+    <string name="today_total_burned">Tổng đã đốt</string>
+    <string name="today_resting_estimated">Nghỉ ngơi, ước tính</string>
+    <string name="today_calories_by_hour">Calo vận động theo giờ</string>
+    <string name="today_sources">Nguồn tiêu hao</string>
+    <string name="today_everyday_movement">Vận động hằng ngày</string>
+    <string name="today_everyday_movement_sub">Đi bộ, leo cầu thang, đứng dậy</string>
+    <string name="today_calorie_goal">Mục tiêu calo · %1$s kcal vận động</string>
+    <string name="today_calorie_goal_sub">Thay đổi trong Mục tiêu hằng ngày</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">Ngày</string>
+    <string name="today_period_week">Tuần</string>
+    <string name="today_period_month">Tháng</string>
+    <string name="today_prev_week">Tuần trước</string>
+    <string name="today_next_week">Tuần sau</string>
+    <string name="today_prev_month">Tháng trước</string>
+    <string name="today_next_month">Tháng sau</string>
+    <string name="today_this_month">Tháng này</string>
+    <string name="today_no_data_week">Không có dữ liệu cho tuần này</string>
+    <string name="today_no_data_month">Không có dữ liệu cho tháng này</string>
+    <string name="today_each_day">Từng ngày</string>
+    <string name="today_day_by_day">Chi tiết từng ngày</string>
+    <string name="today_avg_a_day">Trung bình mỗi ngày</string>
+    <string name="today_goal_met">Đạt mục tiêu</string>
+    <string name="today_days_of">%1$d / %2$d ngày</string>
+    <string name="today_goal_value">Mục tiêu %1$s</string>
+    <string name="today_goal_kcal">Mục tiêu %1$s kcal</string>
+    <string name="today_best_day">Ngày cao nhất · %1$s</string>
+    <string name="today_steps_lower">bước</string>
+    <string name="today_steps_per_day">Số bước mỗi ngày</string>
+    <string name="today_bpm_resting_avg">bpm nghỉ ngơi trung bình</string>
+    <string name="today_bpm_avg">bpm trung bình</string>
+    <string name="today_hr_per_day">Nhịp tim mỗi ngày</string>
+    <string name="today_hr_day_sub">Nghỉ ngơi %1$s · trung bình %2$s</string>
+    <string name="today_calmest_day">Ngày thư thái nhất</string>
+    <string name="today_stress_per_day">Căng thẳng mỗi ngày</string>
+    <string name="today_spo2_per_day">Oxy trong máu mỗi ngày</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">Thấp nhất %1$d%%</string>
+    <string name="today_kcal_active">kcal vận động</string>
+    <string name="today_kcal_per_day">Calo vận động mỗi ngày</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">Độ sẵn sàng</string>
+    <string name="readiness_ready">Cao</string>
+    <string name="readiness_steady">Ổn định</string>
+    <string name="readiness_take_it_easy">Thấp hơn</string>
+    <string name="readiness_reason_hrv">HRV qua đêm thấp hơn mức thường ngày của bạn</string>
+    <string name="readiness_reason_sleep">Điểm giấc ngủ thấp hơn thường lệ</string>
+    <string name="readiness_reason_resting_hr">Nhịp tim nghỉ ngơi hơi cao hơn</string>
+    <string name="readiness_reason_load">Tải tập gần đây ở mức cao hơn</string>
+    <string name="readiness_reason_none">Các chỉ số gần với mức nền gần đây của bạn</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · thường %2$d</string>
+    <string name="readiness_chip_sleep">Điểm giấc ngủ %1$d</string>
+    <string name="readiness_chip_resting_hr">Nhịp tim nghỉ %1$d · thường %2$d</string>
+    <string name="readiness_chip_form">Phong độ: %1$s</string>
+    <string name="readiness_chip_recovery">Còn %1$d giờ phục hồi</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="other">Độ sẵn sàng bắt đầu sau %2$d đêm có HRV (hiện có %1$d)</item>
+    </plurals>
+    <string name="readiness_no_hrv">Sáng nay không có HRV qua đêm nên chưa có điểm.</string>
+</resources>

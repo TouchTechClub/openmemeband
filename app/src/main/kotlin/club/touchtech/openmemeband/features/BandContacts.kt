@@ -78,7 +78,7 @@ class BandContacts(
         if (event !is Incoming.ContactLookup) return
         lookups++
         // Always answer: an empty name tells the band the number isn't a contact.
-        val name = if (canRead()) runCatching { nameFor(event.number) }.getOrNull() else null
+        val name = contactName(context, event.number)
         connection.send(Phonebook.lookupReply(BandContact(name.orEmpty(), event.number)), "contact lookup reply")
     }
 
@@ -121,13 +121,6 @@ class BandContacts(
         return out.values.take(Phonebook.MAX_FAVOURITES)
     }
 
-    private fun nameFor(number: String): String? {
-        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
-        return context.contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) it.getString(0) else null
-        }
-    }
-
     /** How many starred contacts have a number, for the settings screen. */
     fun starredCount(): Int = if (canRead()) runCatching { starred().size }.getOrDefault(0) else 0
 
@@ -139,4 +132,15 @@ class BandContacts(
     private companion object {
         const val SETTLE_MS = 5_000L
     }
+}
+
+/** The name [number] is saved under on the phone; null when it isn't, or without access to contacts. */
+internal fun contactName(context: Context, number: String): String? {
+    if (context.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
+    return runCatching {
+        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
+        context.contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+    }.getOrNull()
 }

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Початкове налаштування та Налаштування → зміна браслета або ключа. Рядки з &lt;b> відображаються як стилізований текст. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">Закрити</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Початок (лише перший запуск) -->
+    <string name="setup_start_title">Ваш браслет — на вашому телефоні.</string>
+    <string name="setup_start_body">Без облікового запису, без хмари. Дані здоров’я, сповіщення й ключі ніколи не покидають цей пристрій.</string>
+    <string name="setup_start_pairing">Використовує наявне сполучення Mi Fitness — ми не відв’язуємо ваш браслет.</string>
+    <string name="setup_start_find">Знайти мій сполучений браслет</string>
+    <string name="setup_start_find_caption">Запитає в Android дозвіл «Пристрої поблизу».</string>
+    <string name="setup_start_restore">Відновити резервну копію</string>
+    <string name="setup_start_restoring">Читання резервної копії…</string>
+
+    <!-- Який браслет ваш? -->
+    <string name="setup_band_title">Який браслет ваш?</string>
+    <string name="setup_band_sub">Сполучені з цим телефоном</string>
+    <string name="setup_band_refresh">Оновити список пристроїв</string>
+    <string name="setup_band_others">Інші пристрої Bluetooth (%1$d)</string>
+    <string name="setup_band_others_show">Показати інші пристрої Bluetooth</string>
+    <string name="setup_band_others_hide">Сховати інші пристрої Bluetooth</string>
+    <string name="setup_band_current">Використовується</string>
+    <string name="setup_band_switch_title">Перемкнутися на %1$s?</string>
+    <string name="setup_band_switch_body">Збережений ключ для %1$s буде видалено.</string>
+    <string name="setup_band_switch_confirm">Перемкнути</string>
+    <string name="setup_band_not_listed">&lt;b>Немає у списку?&lt;/b> Спочатку сполучіть браслет у Mi Fitness, а потім натисніть «Оновити» вище.</string>
+
+    <!-- Перенесення ключа -->
+    <string name="setup_key_title">Перенесіть свій ключ</string>
+    <string name="setup_key_body">Ключ є лише в Mi Fitness. Ми знайдемо його у файлі журналу на цьому телефоні.</string>
+    <string name="setup_key_step1">У Mi Fitness перейдіть до &lt;b>Профіль → Про застосунок&lt;/b>.</string>
+    <string name="setup_key_step2">Натисніть на &lt;b>логотип Mi Fitness&lt;/b> десять разів, щоб з’явився пункт &lt;b>Поділитися журналами&lt;/b>.</string>
+    <string name="setup_key_step3">Натисніть &lt;b>Поділитися журналами&lt;/b> і збережіть ZIP на телефон.</string>
+    <string name="setup_key_step4">&lt;b>Закрийте Mi Fitness.&lt;/b> Одночасно може підключатися лише один застосунок.</string>
+    <string name="setup_key_pick">Вибрати журнал Mi Fitness (.zip)</string>
+    <string name="setup_key_paste_instead">Або вставити ключ вручну</string>
+    <string name="setup_key_saved">&lt;b>Ключ збережено.&lt;/b> Він закінчується на %1$s. Підключіться з ним або додайте новий.</string>
+    <string name="setup_key_connect_saved">Підключити зі збереженим ключем</string>
+
+    <!-- Вставка ключа -->
+    <string name="setup_paste_title">Вставити ключ автентифікації</string>
+    <string name="setup_paste_body">32 шістнадцяткові символи (0–9, a–f) для %1$s.</string>
+    <string name="setup_paste_valid">Усе гаразд · 32 символи</string>
+    <string name="setup_paste_clipboard">Вставити з буфера обміну</string>
+    <string name="setup_paste_close_app">Закрийте Mi Fitness перед підключенням.</string>
+
+    <!-- Підключення та підключено -->
+    <string name="setup_connecting_pill">Підключення</string>
+    <string name="setup_connecting_title">Підключення…</string>
+    <string name="setup_connecting_note">Перевірка ключа з браслетом. Тримайте Mi Fitness закритим, а браслет — поруч.</string>
+    <string name="setup_connected_title">Усе готово</string>
+    <string name="setup_connected_battery">Заряд %1$d%%</string>
+    <string name="setup_connected_key">Ключ закінчується на %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>Пристрій перевірено спільнотою.&lt;/b> Щоб допомогти розширити підтримку, створіть звернення на GitHub і додайте журнали з Налаштування → Діагностика та розробка → Поділитися журналами.</string>
+    <string name="setup_connected_note_unknown">&lt;b>Неперевірений пристрій.&lt;/b> Щоб допомогти розширити підтримку, створіть звернення на GitHub і додайте журнали з Налаштування → Діагностика та розробка → Поділитися журналами.</string>
+    <string name="setup_connected_caption">Надалі підключатиметься автоматично.</string>
+    <string name="setup_idle_pill">Не підключено</string>
+
+    <!-- Результати, що потребують виправлення -->
+    <string name="setup_edit_key">Змінити ключ автентифікації</string>
+    <string name="setup_pick_band">Вибрати інший браслет</string>
+    <string name="setup_cant_reach_pill">Немає зв’язку з браслетом</string>
+    <string name="setup_cant_reach_title">Браслет не відповів</string>
+    <string name="setup_cant_reach_body">Зазвичай Bluetooth-з’єднання досі утримує інший застосунок.</string>
+    <string name="setup_cant_reach_fix1_title">Повністю закрийте Mi Fitness</string>
+    <string name="setup_cant_reach_fix1_body">Зупиніть його примусово або видаліть. З браслетом може працювати лише один застосунок одночасно.</string>
+    <string name="setup_cant_reach_fix2_title">Тримайте браслет поруч і активним</string>
+    <string name="setup_cant_reach_fix2_body">Торкніться екрана браслета, залиште Bluetooth увімкненим і повторіть нижче.</string>
+    <string name="setup_wrong_key_pill">Ключ не підійшов</string>
+    <string name="setup_wrong_key_title">Браслет відхилив ключ</string>
+    <string name="setup_wrong_key_body">Ключ у цьому файлі належить іншому браслету або застарів.</string>
+    <string name="setup_wrong_key_fix1_title">Експортуйте свіжі журнали</string>
+    <string name="setup_wrong_key_fix1_body">Знову поділіться журналами з Mi Fitness і виберіть новий ZIP.</string>
+    <string name="setup_wrong_key_fix2_title">Перевірте браслет</string>
+    <string name="setup_wrong_key_fix2_body">Переконайтеся, що вибрали саме той браслет, від якого цей ключ.</string>
+    <string name="setup_wrong_key_pick">Вибрати інший ZIP</string>
+    <string name="setup_wrong_key_paste">Вставити ключ</string>
+    <string name="setup_not_bound_title">Браслет не сполучено</string>
+    <string name="setup_not_bound_fix1_body">Браслет скинули або відв’язали, тому старий ключ більше не спрацює. Повторне сполучення створить новий.</string>
+    <string name="setup_bt_off_title">Увімкніть Bluetooth</string>
+    <string name="setup_bt_off_body">Перевірка продовжиться автоматично, щойно Bluetooth увімкнеться. Ключ збережено.</string>
+    <string name="setup_bt_off_fix1_title">Увімкніть Bluetooth</string>
+    <string name="setup_bt_off_fix1_body">Скористайтеся кнопкою нижче або швидкими налаштуваннями телефону.</string>
+    <string name="setup_bt_off_fix2_title">Тримайте браслет поруч</string>
+    <string name="setup_bt_off_fix2_body">Залишайтеся біля браслета, доки він не підключиться.</string>
+    <string name="setup_nearby_fix_title">Дозвольте «Пристрої поблизу»</string>
+    <string name="setup_nearby_fix_body">Android запитує один раз. Якщо раніше відмовили, надайте дозвіл у налаштуваннях застосунку.</string>
+    <string name="setup_unsupported_pill">Поки не підтримується</string>
+    <string name="setup_unsupported_version">Відповів протоколом версії %1$d</string>
+    <string name="setup_unsupported_no_version">Версію протоколу не вказано</string>
+    <string name="setup_unsupported_older">Старіший протокол підключення</string>
+    <string name="setup_unsupported_known">Перевірено на %1$s; перевірено спільнотою на %2$s.</string>
+</resources>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">アップデート</string>
+    <string name="upd_channel">チャンネル</string>
+    <string name="upd_channel_stable">安定版</string>
+    <string name="upd_channel_nightly">ナイトリー</string>
+    <string name="upd_waiting_for_stable">ナイトリー版を使用中です。次のリリースで安定版に移行します。</string>
+    <string name="upd_checking">アップデートを確認中…</string>
+    <string name="upd_up_to_date">最新です</string>
+    <string name="upd_not_checked">未確認</string>
+    <string name="upd_no_release">このチャンネルにはまだリリースがありません</string>
+    <string name="upd_available">%1$s が利用可能です</string>
+    <string name="upd_downloading">%1$s をダウンロード中… %2$d%%</string>
+    <string name="upd_downloading_unknown">%1$s をダウンロード中…</string>
+    <string name="upd_ready">%1$s をインストールできます</string>
+    <string name="upd_installing">%1$s をインストール中…</string>
+    <string name="upd_err_check">アップデートを確認できませんでした</string>
+    <string name="upd_err_download">ダウンロードが完了しませんでした</string>
+    <string name="upd_err_bad_file">ダウンロードしたファイルの検証に失敗しました</string>
+    <string name="upd_err_install">アップデートをインストールできませんでした</string>
+    <string name="upd_check">確認</string>
+    <string name="upd_update">更新</string>
+    <string name="upd_install">インストール</string>
+    <string name="upd_retry">再試行</string>
+    <string name="upd_auto_title">自動で確認</string>
+    <string name="upd_auto_sub">アプリを開いている間、1日1回 GitHub で最新バージョンを確認します。個人情報やバンドの情報は送信されません。</string>
+    <string name="upd_note_stable">安定版では各正式リリースを受け取れます。</string>
+    <string name="upd_note_nightly">ナイトリー版では変更があるたびに日次ビルドを受け取れます。不具合が含まれる場合があります。</string>
+    <string name="upd_note_switch">チャンネルを切り替えてもデータと設定は残ります。Android ではアプリデータを消去せずに古いバージョンへ戻せないため、ナイトリー版から安定版への移行は次のリリースを待ちます。</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">アップデートがあります</string>
+    <string name="upd_dialog_ready">インストール準備完了</string>
+    <string name="upd_card_close">次のバージョンまで非表示</string>
+    <string name="upd_whats_new">更新内容</string>
+    <string name="upd_no_changelog">バグ修正と改善。</string>
+    <string name="upd_download_install">ダウンロードしてインストール</string>
+    <string name="upd_later">あとで</string>
+    <string name="upd_close">閉じる</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">アップデートに必要</string>
+    <string name="upd_perm_title">アップデートのインストールを許可</string>
+    <string name="upd_perm_body">アプリ自身がアップデートをインストールできるよう、最初に1度だけ Android の許可が必要です。実際の更新は毎回確認できます。</string>
+    <string name="upd_perm_why1">プロジェクトの GitHub リリースから新バージョンをダウンロード</string>
+    <string name="upd_perm_why2">ダウンロード完了後に Android のインストール画面を表示</string>
+    <string name="upd_perm_privacy">Android はこのアプリと同じ署名キーで署名されたアップデートのみをインストールします。</string>
+    <string name="upd_perm_allow">設定を開く</string>
+</resources>

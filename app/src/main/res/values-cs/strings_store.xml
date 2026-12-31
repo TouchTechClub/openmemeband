@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Objevovat ciferníky</string>
+    <string name="store_row_sub">Ciferníky zdarma od dalších majitelů náramků, instalace jedním klepnutím</string>
+    <string name="store_row_off">Klepnutím zapněte a začněte procházet</string>
+    <string name="store_open_with_label">Nainstalovat na náramek</string>
+
+    <string name="store_optin_eyebrow">Objevovat ciferníky</string>
+    <string name="store_optin_title">Procházejte ciferníky od ostatních</string>
+    <string name="store_optin_body">Zapnutím otevřete web obchodu store.omb.touchtech.club přímo v aplikaci.</string>
+    <string name="store_optin_reason_previews">Prohlédněte si každý ciferník a jeho barevné varianty před instalací</string>
+    <string name="store_optin_reason_install">Instalace jedním klepnutím. Každý soubor se před odesláním do náramku zkontroluje</string>
+    <string name="store_optin_reason_update">Snadno poznáte nové verze nainstalovaných ciferníků</string>
+    <string name="store_optin_privacy">Obchod vidí, jaké ciferníky máte na náramku, a náhodné ID tohoto telefonu pro počítání instalací a označení Líbí se. Neposílá se žádný účet, jméno ani zdravotní data. Kdykoli to můžete vypnout v Nastavení.</string>
+    <string name="store_optin_allow">Zapnout</string>
+    <string name="store_optin_later">Teď ne</string>
+
+    <string name="store_loading">Otevírání obchodu…</string>
+    <string name="store_failed_title">Obchod se nepodařilo načíst</string>
+    <string name="store_failed_sub">Zkontrolujte připojení k internetu a zkuste to znovu.</string>
+    <string name="store_retry">Zkusit znovu</string>
+    <string name="store_install_invalid">Tento ciferník nelze nainstalovat</string>
+    <string name="store_not_connected">Pro instalaci ciferníků připojte náramek</string>
+    <string name="store_no_build">Pro toto zařízení zatím v obchodě nejsou ciferníky</string>
+    <string name="store_wrong_build">Tento ciferník není určen pro vaše zařízení %1$s</string>
+    <string name="store_old_version_kept">Starší verze zůstala na náramku. Pokud ji nepotřebujete, smažte ji v sekci Ciferníky a aplikace.</string>
+    <string name="store_busy">Náramek právě zpracovává jiný soubor. Zkuste to znovu po dokončení.</string>
+
+    <string name="store_settings_section">Ciferníky</string>
+    <string name="store_settings_title">Objevovat ciferníky</string>
+    <string name="store_settings_sub">Procházejte a instalujte ciferníky z obchodu OpenMemeBand</string>
+</resources>

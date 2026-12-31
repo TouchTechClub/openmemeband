@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Sao lưu</string>
+    <string name="backup_sub">Dữ liệu sức khỏe, dữ liệu chu kỳ, mã QR và cài đặt trong một tệp. Tệp không được mã hóa, hãy giữ riêng tư.</string>
+    <string name="backup_saving">Đang lưu…</string>
+    <plurals name="backup_saved">
+        <item quantity="other">Đã lưu bản sao lưu (%d tệp)</item>
+    </plurals>
+    <string name="backup_failed">Không thể lưu bản sao lưu</string>
+
+    <string name="restore_title">Khôi phục</string>
+    <string name="restore_sub">Thay thế dữ liệu của ứng dụng bằng bản sao lưu</string>
+    <string name="restore_reading">Đang đọc bản sao lưu…</string>
+    <string name="restore_not_a_backup">Tệp đó không phải là bản sao lưu OpenMemeBand</string>
+    <string name="restore_too_new">Bản sao lưu này từ phiên bản mới hơn. Hãy cập nhật ứng dụng rồi khôi phục lại.</string>
+    <string name="restore_confirm_title">Khôi phục bản sao lưu này?</string>
+    <string name="restore_confirm_from">Tạo lúc %1$s bằng phiên bản %2$s.</string>
+    <string name="restore_confirm_body">Thao tác này sẽ thay thế dữ liệu sức khỏe, mã QR, dữ liệu chu kỳ và cài đặt trong ứng dụng rồi khởi động lại. Vòng đeo không nằm trong bản sao lưu: hãy thiết lập lại bằng khóa xác thực sau đó.</string>
+    <string name="restore_confirm_button">Khôi phục và khởi động lại</string>
+</resources>

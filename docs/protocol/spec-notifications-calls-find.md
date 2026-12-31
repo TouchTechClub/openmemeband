@@ -255,7 +255,7 @@ Ack after the `SmsManager` sent-intent fires. How long the band waits for 7/14, 
 
 A reply to a notification action (newer firmware, not used by OpenMemeBand, §1.6) is answered with field 11 instead: 0 = ok, 2 = notification not found, 4 = failed. Not yet confirmed on hardware.
 
-**Answer from the band.** OpenMemeBand adds an "Answer call" entry to the canned replies (7/12). A 7/13 with that text answers the call with `TelecomManager.acceptRingingCall()`. Seen on a Band 10: after any quick reply the band itself sends 7/2 (reject) about 60 ms later, so the phone ignores a 7/2 for 5 s after "Answer call". Moving the answered call to the speaker from a companion app doesn't work on Android 17 (`setCommunicationDevice` returns true but the call stays on the earpiece, because the dialer owns the route). It would need an `InCallService` bound through `MANAGE_ONGOING_CALLS`, i.e. the companion-device watch profile.
+**Answer from the band.** OpenMemeBand adds an "Answer call" entry to the canned replies (7/12), in the band's language, and rewrites it when that language changes. A 7/13 with that text, in any language the app has, answers the call with `TelecomManager.acceptRingingCall()`. Seen on a Band 10: after any quick reply the band itself sends 7/2 (reject) about 60 ms later, so the phone ignores a 7/2 for 5 s after "Answer call". Moving the answered call to the speaker from a companion app doesn't work on Android 17 (`setCommunicationDevice` returns true but the call stays on the earpiece, because the dialer owns the route). It would need an `InCallService` bound through `MANAGE_ONGOING_CALLS`, i.e. the companion-device watch profile.
 
 ## 3. Find band (phone makes the band vibrate): 2/18
 

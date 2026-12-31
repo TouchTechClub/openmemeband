@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ustawienia → Dane: kopia zapasowa i przywracanie -->
+    <string name="backup_title">Utwórz kopię zapasową</string>
+    <string name="backup_sub">Dane zdrowotne, dane cyklu, kody QR i ustawienia w jednym pliku. Plik nie jest zaszyfrowany, więc przechowuj go w bezpiecznym miejscu.</string>
+    <string name="backup_saving">Zapisywanie…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Kopia zapasowa zapisana (%d plik)</item>
+        <item quantity="few">Kopia zapasowa zapisana (%d pliki)</item>
+        <item quantity="many">Kopia zapasowa zapisana (%d plików)</item>
+        <item quantity="other">Kopia zapasowa zapisana (%d pliku)</item>
+    </plurals>
+    <string name="backup_failed">Nie udało się zapisać kopii zapasowej</string>
+
+    <string name="restore_title">Przywróć</string>
+    <string name="restore_sub">Zastąp dane tej aplikacji kopią zapasową</string>
+    <string name="restore_reading">Odczytywanie kopii zapasowej…</string>
+    <string name="restore_not_a_backup">Ten plik nie jest kopią zapasową OpenMemeBand</string>
+    <string name="restore_too_new">Ta kopia zapasowa pochodzi z nowszej wersji. Zaktualizuj aplikację, a potem ją przywróć.</string>
+    <string name="restore_confirm_title">Przywrócić tę kopię zapasową?</string>
+    <string name="restore_confirm_from">Utworzono %1$s w wersji %2$s.</string>
+    <string name="restore_confirm_body">Zastąpi dane zdrowotne, kody QR, dane cyklu i ustawienia w tej aplikacji, a potem ją uruchomi ponownie. Opaska nie jest zapisana w kopii zapasowej: skonfiguruj ją później ponownie za pomocą klucza uwierzytelniania.</string>
+    <string name="restore_confirm_button">Przywróć i uruchom ponownie</string>
+</resources>

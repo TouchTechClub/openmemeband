@@ -19,6 +19,7 @@ import club.touchtech.openmemeband.protocol.session.Failure
 import club.touchtech.openmemeband.protocol.session.Stage
 import club.touchtech.openmemeband.protocol.wire.ProtoDump
 import java.io.IOException
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -74,6 +75,18 @@ enum class LinkError {
     val isFatal: Boolean get() = this in setOf(WRONG_KEY, NOT_BOUND, UNSUPPORTED, REJECTED, NO_PERMISSION)
 }
 
+/** Why [BandConnection.sendBulkPaced] stopped before the end; [reason] is for the log. */
+enum class UploadError(val reason: String) {
+    CANCELLED("the band cancelled the upload"),
+
+    /** Our own side ended it: the job was cancelled. */
+    STOPPED("the upload was stopped"),
+    LINK_DOWN("the link went down"),
+    NO_ACKS("the band stopped acknowledging"),
+}
+
+private class UploadStopped(val why: UploadError) : Exception(why.reason)
+
 /** A command from the band we don't handle yet, decoded generically for the inspector. */
 data class RawCommand(val time: String, val type: Int, val subtype: Int, val dump: String, val redactedDump: String)
 
@@ -85,6 +98,9 @@ data class CapabilityReport(val address: String, val words: BandCapabilities)
  * a reconnect to the same band is a different owner.
  */
 data class LinkOwner(val address: String, val login: Long)
+
+/** One battery reading, the band ([address]) it came from, and when ([at], seconds since 1970). */
+data class BatteryReading(val address: String, val at: Long, val status: BatteryStatus)
 
 /** A command the band sent, with the login ([owner]) it came in on. */
 data class FromBand(val owner: LinkOwner, val event: Incoming)
@@ -153,6 +169,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     /** Fires each time a login completes, after the clock sync, so features can push their state. */
     val ready: SharedFlow<Unit> = _ready.asSharedFlow()
+
+    private val _battery = MutableSharedFlow<BatteryReading>(replay = 1, extraBufferCapacity = 16)
+
+    /** Every battery reading, also when nothing changed since the last one (which [state] wouldn't show). */
+    val battery: SharedFlow<BatteryReading> = _battery.asSharedFlow()
 
     override val isReady: Boolean get() = session?.stage == Stage.READY
 
@@ -348,8 +369,9 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     fun sendBulk(parts: List<ByteArray>, label: String): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
         writer.execute {
-            runCatching { parts.forEach { if (s.stage == Stage.READY) s.sendBulk(it) } }
-                .onSuccess { note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)") }
+            var bytes = 0
+            runCatching { parts.forEach { bytes += it.size; if (s.stage == Stage.READY) s.sendBulk(it) } }
+                .onSuccess { note("Sent $label (${parts.size} parts, $bytes bytes)") }
                 .onFailure { note("Sending $label failed: ${it.message}") }
         }
         return true
@@ -360,7 +382,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
      * keeping at most [UPLOAD_WINDOW] frames unacknowledged so the band isn't flooded. [cancelled]
      * is the band calling it off; once [active] is false (the job was cancelled) nothing more is
      * sent and [onProgress] isn't called again. [onProgress] gets parts sent and the total;
-     * [onDone] gets null on success or a short reason.
+     * [onDone] gets null on success or why it stopped.
      */
     fun sendBulkPaced(
         parts: List<ByteArray>,
@@ -368,37 +390,39 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         cancelled: () -> Boolean,
         active: () -> Boolean,
         onProgress: (Int, Int) -> Unit,
-        onDone: (String?) -> Unit,
+        onDone: (UploadError?) -> Unit,
     ): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
 
         // The link is up while this login's session is still the current one.
         fun up() = s.stage == Stage.READY && session === s
         uploader.execute {
+            var bytes = 0
             val error = runCatching {
                 parts.forEachIndexed { i, part ->
-                    check(!cancelled()) { "the band cancelled the upload" }
+                    if (cancelled()) throw UploadStopped(UploadError.CANCELLED)
                     var waited = 0L
                     while (s.inFlight() >= UPLOAD_WINDOW) {
                         // The band's own cancel can come in while the window is full: stop waiting for acks.
-                        check(!cancelled()) { "the band cancelled the upload" }
-                        check(active()) { "the upload was stopped" }
-                        check(up()) { "the link went down" }
-                        check(waited < UPLOAD_STALL_MS) { "the band stopped acknowledging" }
+                        if (cancelled()) throw UploadStopped(UploadError.CANCELLED)
+                        if (!active()) throw UploadStopped(UploadError.STOPPED)
+                        if (!up()) throw UploadStopped(UploadError.LINK_DOWN)
+                        if (waited >= UPLOAD_STALL_MS) throw UploadStopped(UploadError.NO_ACKS)
                         Thread.sleep(5)
                         waited += 5
                     }
-                    check(up()) { "the link went down" }
-                    check(active()) { "the upload was stopped" }
+                    if (!up()) throw UploadStopped(UploadError.LINK_DOWN)
+                    if (!active()) throw UploadStopped(UploadError.STOPPED)
                     // Checked again right before each part, so a cancel during the wait doesn't let one more (maybe the last) go.
-                    check(!cancelled()) { "the band cancelled the upload" }
+                    if (cancelled()) throw UploadStopped(UploadError.CANCELLED)
                     s.sendBulk(part)
+                    bytes += part.size
                     if (active()) onProgress(i + 1, parts.size)
                 }
             }.exceptionOrNull()
-            if (error == null) note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)")
+            if (error == null) note("Sent $label (${parts.size} parts, $bytes bytes)")
             else note("Sending $label failed: ${error.message}")
-            onDone(error?.let { it.message ?: it.javaClass.simpleName })
+            onDone(error?.let { (it as? UploadStopped)?.why ?: UploadError.LINK_DOWN })
         }
         return true
     }
@@ -459,22 +483,31 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 updateConnected { it.copy(info = event.info) }
             }
             is BandEvent.Battery -> {
-                note("Battery: ${event.status.levelPercent}%${if (event.status.charging == true) ", charging" else ""}")
+                // BatteryHistory.fromLog reads the start of this line back; keep its shape.
+                note(
+                    "Battery: ${event.status.levelPercent}%${if (event.status.charging == true) ", charging" else ""}" +
+                        (event.status.lastChargeAt?.let { "; band's last charge ${Instant.ofEpochSecond(it)}" } ?: ""),
+                )
                 updateConnected { it.copy(battery = event.status) }
+                _battery.tryEmit(BatteryReading(owner.address, System.currentTimeMillis() / 1000, event.status))
+            }
+            is BandEvent.Charging -> {
+                note("Band: ${if (event.charging) "on" else "off"} the charger")
+                // Read the level right away, so the start and end of a charge are known to the minute.
+                if ((_state.value as? LinkState.Connected)?.battery?.charging != event.charging) {
+                    updateConnected { it.copy(battery = it.battery?.copy(charging = event.charging)) }
+                    refreshBattery()
+                }
             }
             is BandEvent.Unhandled -> {
                 val decoded = Incoming.parse(event.type, event.subtype, event.command)
-                // Once-a-second streams: delivered, not logged. Phone-usage requests are logged once by the feature hub.
-                if (decoded is Incoming.Realtime ||
-                    (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
-                    decoded is Incoming.PhoneUsageRequest
-                ) {
-                    _incoming.tryEmit(FromBand(owner, decoded))
-                    return
-                }
                 if (decoded != null) {
+                    // Once-a-second streams: delivered, not logged. Phone-usage requests are logged once by the feature hub.
+                    val quiet = decoded is Incoming.Realtime ||
+                        (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
+                        decoded is Incoming.PhoneUsageRequest
                     // Class name only: the decoded value can hold message text or phone numbers.
-                    note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
+                    if (!quiet) note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
                     _incoming.tryEmit(FromBand(owner, decoded))
                     return
                 }

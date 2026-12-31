@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">स्वास्थ्य अलर्ट</string>
+    <string name="health_alerts_tab_alerts">अलर्ट</string>
+    <string name="health_alerts_tab_recovery">रिकवरी</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">अलर्ट इतिहास</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d अलर्ट</item>
+        <item quantity="other">%1$d अलर्ट</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">पिछले 30 दिनों में %1$d</item>
+        <item quantity="other">पिछले 30 दिनों में %1$d</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">पिछले 30 दिनों में कोई नहीं</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">सभी</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">ज़्यादा हार्ट रेट</string>
+    <string name="health_alerts_low_hr">कम हार्ट रेट</string>
+    <string name="health_alerts_low_spo2">कम ब्लड ऑक्सीजन</string>
+    <string name="health_alerts_high_stress">ज़्यादा तनाव</string>
+    <string name="health_alerts_irregular">अनियमित धड़कन</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">सीमा %1$s</string>
+    <string name="health_alerts_highest">सबसे ज़्यादा</string>
+    <string name="health_alerts_lowest">सबसे कम</string>
+    <string name="health_alerts_limit">सीमा</string>
+    <string name="health_alerts_no_limit">बैंड ने इस अलर्ट की सीमा नहीं भेजी।</string>
+    <string name="health_alerts_readings">रीडिंग</string>
+    <string name="health_alerts_no_readings">बैंड ने इस अलर्ट के साथ कोई रीडिंग नहीं भेजी।</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">और %1$d रीडिंग</item>
+        <item quantity="other">और %1$d रीडिंग</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">अभी कोई अलर्ट नहीं</string>
+    <string name="health_alerts_empty_body">जब बैंड आपको हार्ट रेट, ब्लड ऑक्सीजन या तनाव के बारे में अलर्ट करता है, तो अलर्ट और उसकी रीडिंग अगले सिंक के बाद यहाँ दिखती हैं। हर बैंड अपने अलर्ट का रिकॉर्ड नहीं रखता।</string>
+    <string name="health_alerts_empty_off">बैंड पर अलर्ट बंद हैं। अलर्ट सेटिंग में अपनी पसंद के अलर्ट चालू करें, फिर वे अपनी रीडिंग के साथ यहाँ दिखेंगे।</string>
+    <string name="health_alerts_empty_filter">इस तरह का कोई अलर्ट नहीं</string>
+    <string name="health_alerts_settings">अलर्ट सेटिंग</string>
+    <string name="health_alerts_settings_sub">बैंड किस बारे में और किस सीमा पर चेतावनी देता है</string>
+    <string name="health_alerts_footnote">बैंड गलत माप सकता है, जैसे जब वह ढीला हो। उसके अलर्ट कोई निदान नहीं हैं।</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">हार्ट रेट रिकवरी</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">%1$d मिनट बाद</string>
+    <string name="health_recovery_at_end">अंत में</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d मिनट</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">वर्कआउट खत्म होने से पहले ही आपका हार्ट रेट नीचे आ चुका था।</string>
+    <string name="health_recovery_note_moving">आप उसके बाद भी चलते-फिरते रहे, जिससे गिरावट धीमी होती है।</string>
+    <string name="health_recovery_note_rose">आपका हार्ट रेट बाद में फिर बढ़ा, इसलिए यह सिर्फ़ रिकवरी नहीं है।</string>
+    <string name="health_recovery_note_next">आपका अगला वर्कआउट एक घंटे के भीतर शुरू हो गया, इसलिए बाद के मान नहीं हैं।</string>
+    <string name="health_recovery_note_easy">वर्कआउट हल्के हार्ट रेट पर खत्म हुआ, इसलिए कम गिरावट सामान्य है।</string>
+    <string name="health_recovery_missing">इस वर्कआउट के बाद के एक घंटे की पर्याप्त हार्ट रेट रीडिंग नहीं हैं। अगली बार रुकने पर बैंड पहने रखें और हार्ट रेट हर मिनट मापने पर सेट रखें।</string>
+    <string name="health_recovery_settings">हार्ट रेट सेटिंग</string>
+    <string name="health_recovery_empty_title">अभी कोई रिकवरी रीडिंग नहीं</string>
+    <string name="health_recovery_empty_body">यह दिखाता है कि वर्कआउट के बाद के एक घंटे में आपका हार्ट रेट कैसे नीचे आता है। रुकने पर बैंड पहने रखें और हार्ट रेट हर मिनट मापने पर सेट रखें।</string>
+    <string name="health_recovery_footnote">वर्कआउट के अंत से पाँच मिनट बाद तक, या अगली रीडिंग वाले समय तक की गिरावट। कोई संख्या न होने का मतलब है कि तब तक यह नहीं गिरा था। यह इस पर निर्भर करता है कि वर्कआउट कितनी तेज़ी से खत्म हुआ और आप चलते-फिरते रहे या नहीं, इसलिए मिलते-जुलते वर्कआउट की तुलना करें।</string>
+</resources>

@@ -48,10 +48,7 @@ export async function fitLayers(layers: Layer[], from: ScreenGeometry, to: Scree
         const spacing = Math.max(-128, Math.min(127, Math.round((cw + layer.spacing) * s) - w))
         return { ...layer, x: X(layer.x), y: Y(layer.y), glyphs, spacing, ...(unit ? { unit } : {}) }
       }
-      case 'list': {
-        const { width, height } = size(layer.frames[0]!)
-        return { ...layer, x: X(layer.x), y: Y(layer.y), frames: await Promise.all(layer.frames.map((f) => resize(f, width, height))) }
-      }
+      case 'list':
       case 'animation': {
         const { width, height } = size(layer.frames[0]!)
         return { ...layer, x: X(layer.x), y: Y(layer.y), frames: await Promise.all(layer.frames.map((f) => resize(f, width, height))) }

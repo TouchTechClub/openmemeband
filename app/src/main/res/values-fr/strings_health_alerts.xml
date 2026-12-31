@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Alertes de santé</string>
+    <string name="health_alerts_tab_alerts">Alertes</string>
+    <string name="health_alerts_tab_recovery">Récupération</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Historique des alertes</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d alerte</item>
+        <item quantity="other">%1$d alertes</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d au cours des 30 derniers jours</item>
+        <item quantity="other">%1$d au cours des 30 derniers jours</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Aucune au cours des 30 derniers jours</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Toutes</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Fréquence cardiaque élevée</string>
+    <string name="health_alerts_low_hr">Fréquence cardiaque basse</string>
+    <string name="health_alerts_low_spo2">Oxygène sanguin bas</string>
+    <string name="health_alerts_high_stress">Stress élevé</string>
+    <string name="health_alerts_irregular">Battements irréguliers</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">limite %1$s</string>
+    <string name="health_alerts_highest">Maximum</string>
+    <string name="health_alerts_lowest">Minimum</string>
+    <string name="health_alerts_limit">Limite</string>
+    <string name="health_alerts_no_limit">Le bracelet n’a pas envoyé la limite de cette alerte.</string>
+    <string name="health_alerts_readings">Mesures</string>
+    <string name="health_alerts_no_readings">Le bracelet n’a envoyé aucune mesure avec cette alerte.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">Et %1$d autre mesure</item>
+        <item quantity="other">Et %1$d autres mesures</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Aucune alerte pour l’instant</string>
+    <string name="health_alerts_empty_body">Quand le bracelet vous alerte sur votre fréquence cardiaque, votre oxygène sanguin ou votre stress, l’alerte et ses mesures s’affichent ici après la synchronisation suivante. Tous les bracelets ne gardent pas une trace de leurs alertes.</string>
+    <string name="health_alerts_empty_off">Les alertes sont désactivées sur le bracelet. Activez celles que vous voulez dans les réglages des alertes : elles s’afficheront ici avec leurs mesures.</string>
+    <string name="health_alerts_empty_filter">Aucune alerte de ce type</string>
+    <string name="health_alerts_settings">Réglages des alertes</string>
+    <string name="health_alerts_settings_sub">Ce que le bracelet signale, et à partir de quelle limite</string>
+    <string name="health_alerts_footnote">Le bracelet peut se tromper, par exemple s’il est trop lâche. Ses alertes ne sont pas un diagnostic.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Récupération cardiaque</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">après %1$d min</string>
+    <string name="health_recovery_at_end">À la fin</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d min</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Votre fréquence cardiaque avait déjà baissé avant la fin de la séance.</string>
+    <string name="health_recovery_note_moving">Vous avez continué à bouger ensuite, ce qui ralentit la baisse.</string>
+    <string name="health_recovery_note_rose">Votre fréquence cardiaque est remontée plus tard : il ne s’agit donc pas uniquement de récupération.</string>
+    <string name="health_recovery_note_next">Votre séance suivante a commencé dans l’heure : les valeurs suivantes manquent.</string>
+    <string name="health_recovery_note_easy">La séance s’est terminée à une fréquence cardiaque modérée : une faible baisse est donc normale.</string>
+    <string name="health_recovery_missing">Il n’y a pas assez de mesures de fréquence cardiaque dans l’heure qui a suivi cette séance. La prochaine fois, gardez le bracelet au poignet quand vous vous arrêtez, avec une mesure de la fréquence cardiaque chaque minute.</string>
+    <string name="health_recovery_settings">Réglages de la fréquence cardiaque</string>
+    <string name="health_recovery_empty_title">Aucune mesure de récupération pour l’instant</string>
+    <string name="health_recovery_empty_body">Montre comment votre fréquence cardiaque redescend dans l’heure qui suit une séance. Gardez le bracelet au poignet quand vous vous arrêtez, avec une mesure de la fréquence cardiaque chaque minute.</string>
+    <string name="health_recovery_footnote">La baisse entre la fin d’une séance et cinq minutes plus tard, ou jusqu’au prochain moment mesuré. Sans chiffre, elle n’avait pas encore baissé à ce moment-là. Elle dépend de l’intensité de la fin de séance et de vos mouvements ensuite : comparez donc des séances similaires.</string>
+</resources>

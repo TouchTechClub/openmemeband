@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Cadangkan</string>
+    <string name="backup_sub">Data kesehatan, data siklus, kode QR, dan setelan dalam satu file. File ini tidak terenkripsi, jadi jaga kerahasiaannya.</string>
+    <string name="backup_saving">Menyimpan…</string>
+    <plurals name="backup_saved">
+        <item quantity="other">Cadangan tersimpan (%d file)</item>
+    </plurals>
+    <string name="backup_failed">Tidak dapat menyimpan cadangan</string>
+
+    <string name="restore_title">Pulihkan</string>
+    <string name="restore_sub">Ganti data aplikasi ini dengan cadangan</string>
+    <string name="restore_reading">Membaca cadangan…</string>
+    <string name="restore_not_a_backup">File tersebut bukan cadangan OpenMemeBand</string>
+    <string name="restore_too_new">Cadangan ini berasal dari versi lebih baru. Perbarui aplikasi, lalu pulihkan.</string>
+    <string name="restore_confirm_title">Pulihkan cadangan ini?</string>
+    <string name="restore_confirm_from">Dibuat %1$s dengan versi %2$s.</string>
+    <string name="restore_confirm_body">Ini mengganti data kesehatan, kode QR, data siklus, dan setelan di aplikasi ini, lalu aplikasi dimulai ulang. Gelang tidak termasuk dalam cadangan: siapkan lagi setelahnya dengan kunci autentikasinya.</string>
+    <string name="restore_confirm_button">Pulihkan dan mulai ulang</string>
+</resources>

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bugün üst bilgisi -->
+    <string name="today_syncing">Eşitleniyor…</string>
+    <string name="today_last_synced">Son eşitleme %1$s</string>
+    <string name="today_last_synced_on">Son eşitleme %1$s, %2$s</string>
+    <string name="today_synced_now">Az önce eşitlendi</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="one">%d dk önce eşitlendi</item>
+        <item quantity="other">%d dk önce eşitlendi</item>
+    </plurals>
+    <string name="today_synced_at">%1$s saatinde eşitlendi</string>
+    <string name="today_band_button">Bileklik</string>
+    <string name="today_band_button_battery">Bileklik, pil %%%1$d</string>
+    <string name="today_edit_goals">Hedefleri düzenle</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- Tek seferlik GitHub yıldız kartı -->
+    <string name="star_nudge_title">OpenMemeBand’i beğendiniz mi?</string>
+    <string name="star_nudge_sub">GitHub’da bir yıldız başkalarının bulmasına yardımcı olur.</string>
+    <string name="star_nudge_action">Yıldızla</string>
+    <string name="star_nudge_close">Bir daha gösterme</string>
+
+    <!-- Hedefler -->
+    <string name="today_goal_calories">Kalori</string>
+    <string name="today_goal_sleep">Uyku</string>
+    <string name="today_goal_workout">Antrenman</string>
+    <string name="today_goal_steps">Adım</string>
+    <string name="today_goal_standing">Ayakta</string>
+    <string name="today_goal_distance">Mesafe</string>
+    <string name="today_unit_calories">Aktif kcal</string>
+    <string name="today_unit_sleep">Uyku saati</string>
+    <string name="today_unit_workout">Seans</string>
+    <string name="today_unit_steps">Günlük adım</string>
+    <string name="today_unit_standing">Ayakta durulan saat</string>
+    <string name="today_unit_distance">Kilometre</string>
+    <string name="today_unit_distance_mi">Mil</string>
+    <string name="today_of_kcal">/ %1$s kcal</string>
+    <string name="today_of_hours">/ %1$d sa</string>
+    <plurals name="today_of_sessions">
+        <item quantity="one">/ %d seans</item>
+        <item quantity="other">/ %d seans</item>
+    </plurals>
+    <string name="today_of_steps">/ %1$s adım</string>
+    <string name="today_of_km">/ %1$s km</string>
+    <string name="today_of_mi">/ %1$s mil</string>
+    <string name="today_headline_no_goals">Bu kartı doldurmak için en fazla üç günlük hedef seçin.</string>
+    <string name="today_headline_nothing_yet">Bugün henüz bir şey sayılmadı. Bilekliğiniz burayı dolduracak.</string>
+    <string name="today_headline_no_data">Bu gün için hiçbir şey kaydedilmedi.</string>
+    <string name="today_headline_all_met">Tüm hedeflere ulaşıldı. Harika iş.</string>
+    <string name="today_headline_past">%2$d hedeften %1$d tanesine ulaşıldı.</string>
+    <string name="today_done_calories">Kalori hedefi tamam.</string>
+    <string name="today_done_sleep">Yeterince uyundu.</string>
+    <string name="today_done_workout">Antrenman tamam.</string>
+    <string name="today_done_steps">Adım hedefi tamam.</string>
+    <string name="today_done_standing">Yeterince ayakta duruldu.</string>
+    <string name="today_done_distance">Mesafe hedefi tamam.</string>
+    <string name="today_left_calories">Yakılacak %1$s kcal kaldı.</string>
+    <string name="today_left_sleep">Uykudan %1$s eksik.</string>
+    <string name="today_left_workout_none">Henüz antrenman yok.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="one">%d antrenman daha kaldı.</item>
+        <item quantity="other">%d antrenman daha kaldı.</item>
+    </plurals>
+    <string name="today_left_steps">%1$s adım kaldı.</string>
+    <plurals name="today_left_standing">
+        <item quantity="one">%d saat daha ayakta durma.</item>
+        <item quantity="other">%d saat daha ayakta durma.</item>
+    </plurals>
+    <string name="today_left_distance">%1$s km kaldı.</string>
+    <string name="today_left_distance_mi">%1$s mil kaldı.</string>
+
+    <!-- Kartlar -->
+    <string name="today_heart">Nabız</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">Son ölçüm %1$s</string>
+    <string name="today_heart_meta">Dinlenme %1$d · %2$d–%3$d</string>
+    <string name="today_resting">Dinlenme %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">Ölçüm yok</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">rahat</string>
+    <string name="today_stress_normal">normal</string>
+    <string name="today_stress_medium">orta</string>
+    <string name="today_stress_high">yüksek</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mil</string>
+    <string name="today_stood">%1$d / %2$d sa ayakta</string>
+    <string name="today_no_sleep">Uyku kaydı yok</string>
+    <string name="today_sleep_meta">Puan %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%%%1$d</string>
+    <string name="today_spo2_meta">%2$s saatinde en düşük %%%1$d</string>
+
+    <!-- Günlük hedefler sayfası -->
+    <string name="today_goals_title">Günlük hedefler</string>
+    <string name="today_goals_sub">En fazla üç tane seçin. Hedef kartını ve her günün altındaki noktaları doldururlar.</string>
+    <string name="today_goals_add">Hedef ekle</string>
+    <string name="today_goals_swap">Bunun yerine değiştir</string>
+    <string name="today_goals_send">Hedefleri bilekliğe gönder</string>
+    <string name="today_goals_send_sub">Adım, kalori ve ayakta durma hedefleri</string>
+    <string name="today_goals_send_no_profile">Önce Ayarlar’da profilinizi oluşturun</string>
+    <string name="today_goals_buzz">Hedefe ulaşıldığında titreş</string>
+    <string name="today_goals_buzz_sub">Bir hedefi tutturduğunuzda bileklik titreşir</string>
+    <string name="today_goals_buzz_connect">Değiştirmek için bilekliğinizi bağlayın</string>
+    <string name="today_goals_buzz_reading">Bileklikten okunuyor…</string>
+    <string name="today_goals_save">Hedefleri kaydet</string>
+    <string name="today_goals_saved">Hedefler kaydedildi</string>
+    <string name="today_goals_sent">Hedefler kaydedildi ve bilekliğe gönderildi</string>
+    <string name="today_goals_send_later">Hedefler kaydedildi. Bileklik bağlandığında gönderilecek.</string>
+    <string name="today_goals_reorder">Sıralamak için sürükleyin</string>
+    <string name="today_goals_remove">%1$s hedefini kaldır</string>
+    <string name="today_goals_less">Azalt</string>
+    <string name="today_goals_more">Artır</string>
+
+    <!-- Ölçüm ayrıntıları -->
+    <string name="today_prev_day">Önceki gün</string>
+    <string name="today_next_day">Sonraki gün</string>
+    <string name="today_blood_oxygen">Kan oksijeni</string>
+    <string name="today_calories">Kalori</string>
+    <string name="today_sub_steps_live">canlı güncellenir</string>
+    <string name="today_sub_heart_live">bileklikten canlı</string>
+    <string name="today_sub_stress">tüm gün ölçülür</string>
+    <string name="today_sub_calories">aktif yakım</string>
+    <string name="today_goal_reached">Hedefe ulaşıldı</string>
+    <string name="today_steps_to_go">%1$s kaldı · yaklaşık %2$d dakika yürüyüş</string>
+    <string name="today_steps_short">Hedefinizden %1$s eksik</string>
+    <string name="today_by_hour">Saatlik</string>
+    <string name="today_peak_at">%2$s saatinde zirve %1$s</string>
+    <string name="today_peak_hour">Zirve %1$s</string>
+    <string name="today_active_calories">Aktif kalori</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d / %2$d sa</string>
+    <string name="today_vitality_score">Zindelik puanı</string>
+    <string name="today_this_week">Bu hafta</string>
+    <string name="today_goal_met_days">%2$d günden %1$d günde hedef tutturuldu</string>
+    <string name="today_bpm_now">bpm şimdi</string>
+    <string name="today_bpm_at">%1$s saatinde bpm</string>
+    <string name="today_live">CANLI</string>
+    <string name="today_through_day">Gün boyunca</string>
+    <string name="today_max_at">%2$s saatinde maks. %1$d</string>
+    <string name="today_resting_label">dinlenme %1$d</string>
+    <string name="today_nothing_recorded">kayıt yok</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">Ölçüm ve uyarılar</string>
+    <string name="today_settings_generic">Bileklikte ölçüm ve uyarılar</string>
+    <string name="today_hr_off">Kapalı</string>
+    <string name="today_hr_smart">Akıllı ölçüm</string>
+    <plurals name="today_hr_every">
+        <item quantity="one">Her dakika</item>
+        <item quantity="other">Her %d dk</item>
+    </plurals>
+    <string name="today_alert_both">%1$d üzeri veya %2$d altında uyar</string>
+    <string name="today_alert_above">%1$d üzerinde uyar</string>
+    <string name="today_alert_below">%1$d altında uyar</string>
+    <string name="today_alert_below_percent">%%%1$d altında uyar</string>
+    <string name="today_alerts_off">uyarı yok</string>
+    <string name="today_stress_relaxed_cap">Rahat</string>
+    <string name="today_stress_normal_cap">Normal</string>
+    <string name="today_stress_medium_cap">Orta</string>
+    <string name="today_stress_high_cap">Yüksek</string>
+    <string name="today_stress_latest">Son</string>
+    <string name="today_stress_highest">En yüksek</string>
+    <string name="today_stress_levels">Her stres düzeyindeki süre</string>
+    <string name="today_stress_spot">Bileklikte stres ölçümü</string>
+    <string name="today_stress_settings">Stres ölçümü</string>
+    <string name="today_all_day">Tüm gün</string>
+    <string name="today_on_demand">Yalnızca kontrol ettiğinizde</string>
+    <string name="today_relax_on">rahatlama hatırlatıcıları açık</string>
+    <string name="today_relax_off">rahatlama hatırlatıcıları kapalı</string>
+    <string name="today_average_today">Bugünkü ortalama</string>
+    <string name="today_time_asleep">%1$s, uykuda</string>
+    <string name="today_spo2_scale" formatted="false">%85 – 100</string>
+    <string name="today_asleep_range">Uykuda %1$s–%2$s</string>
+    <string name="today_below_percent">%%%1$d altında</string>
+    <string name="today_during_sleep">Uyku sırasında</string>
+    <string name="today_during_sleep_sub">Ortalama %%%1$d · %%%3$d altında %2$d dk</string>
+    <string name="today_spo2_spot">Bileklikte SpO₂ ölçümü</string>
+    <string name="today_spo2_settings">Kan oksijeni ölçümü</string>
+    <string name="today_kcal_left">Hedefinize %1$s kaldı</string>
+    <string name="today_kcal_short">Hedefinizden %1$s eksik</string>
+    <string name="today_total_burned">Toplam yakılan</string>
+    <string name="today_resting_estimated">Dinlenme, tahmini</string>
+    <string name="today_calories_by_hour">Saatlik aktif kalori</string>
+    <string name="today_sources">Nereden geldi</string>
+    <string name="today_everyday_movement">Günlük hareket</string>
+    <string name="today_everyday_movement_sub">Yürüme, merdiven, ayakta durma</string>
+    <string name="today_calorie_goal">Kalori hedefi · %1$s aktif kcal</string>
+    <string name="today_calorie_goal_sub">Günlük hedefler’den değiştirin</string>
+
+    <!-- Ölçüm ayrıntılarında gün / hafta / ay -->
+    <string name="today_period_day">Gün</string>
+    <string name="today_period_week">Hafta</string>
+    <string name="today_period_month">Ay</string>
+    <string name="today_prev_week">Önceki hafta</string>
+    <string name="today_next_week">Sonraki hafta</string>
+    <string name="today_prev_month">Önceki ay</string>
+    <string name="today_next_month">Sonraki ay</string>
+    <string name="today_this_month">Bu ay</string>
+    <string name="today_no_data_week">Bu hafta için veri yok</string>
+    <string name="today_no_data_month">Bu ay için veri yok</string>
+    <string name="today_each_day">Her gün</string>
+    <string name="today_day_by_day">Gün gün</string>
+    <string name="today_avg_a_day">Günlük ortalama</string>
+    <string name="today_goal_met">Hedef tutturuldu</string>
+    <string name="today_days_of">%1$d / %2$d gün</string>
+    <string name="today_goal_value">Hedef %1$s</string>
+    <string name="today_goal_kcal">Hedef %1$s kcal</string>
+    <string name="today_best_day">En iyi gün · %1$s</string>
+    <string name="today_steps_lower">adım</string>
+    <string name="today_steps_per_day">Günlük adım</string>
+    <string name="today_bpm_resting_avg">ortalama dinlenme bpm</string>
+    <string name="today_bpm_avg">ortalama bpm</string>
+    <string name="today_hr_per_day">Günlük nabız</string>
+    <string name="today_hr_day_sub">Dinlenme %1$s · ortalama %2$s</string>
+    <string name="today_calmest_day">En sakin gün</string>
+    <string name="today_stress_per_day">Günlük stres</string>
+    <string name="today_spo2_per_day">Günlük kan oksijeni</string>
+    <string name="today_percent_scale">%%%1$d – 100</string>
+    <string name="today_lowest_value">En düşük %%%1$d</string>
+    <string name="today_kcal_active">aktif kcal</string>
+    <string name="today_kcal_per_day">Günlük aktif kalori</string>
+
+    <!-- Hazırlık (Bugün kartı; düzey ve neden metinleri Eğilimler’de de görünür) -->
+    <string name="readiness_title">Hazırlık</string>
+    <string name="readiness_ready">Yüksek</string>
+    <string name="readiness_steady">Normal</string>
+    <string name="readiness_take_it_easy">Düşük</string>
+    <string name="readiness_reason_hrv">Gece HRV değeri her zamankinin altındaydı</string>
+    <string name="readiness_reason_sleep">Uyku puanı her zamankinden düşüktü</string>
+    <string name="readiness_reason_resting_hr">Dinlenme nabzı biraz daha yüksekti</string>
+    <string name="readiness_reason_load">Son antrenman yükü daha yüksekti</string>
+    <string name="readiness_reason_none">Göstergeler son temel seviyenize yakın</string>
+    <string name="readiness_chip_hrv">HRV %1$d ms · normal %2$d</string>
+    <string name="readiness_chip_sleep">Uyku puanı %1$d</string>
+    <string name="readiness_chip_resting_hr">Dinlenme nabzı %1$d · normal %2$d</string>
+    <string name="readiness_chip_form">Form: %1$s</string>
+    <string name="readiness_chip_recovery">Toparlanmaya %1$d sa kaldı</string>
+    <plurals name="readiness_pending">
+        <item quantity="one">Hazırlık, %2$d gece HRV kaydından sonra başlar (şimdilik %1$d)</item>
+        <item quantity="other">Hazırlık, %2$d gece HRV kaydından sonra başlar (şimdilik %1$d)</item>
+    </plurals>
+    <string name="readiness_no_hrv">Bu sabah için gece HRV verisi olmadığından puan yok.</string>
+</resources>

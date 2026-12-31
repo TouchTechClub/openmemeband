@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -82,6 +83,7 @@ import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -128,7 +130,7 @@ internal fun wordsLabel(words: WordRules): String {
         if (!words.never.isEmpty) add(stringResource(R.string.alerts_rules_words_never, firstOf(words.never)))
         if (!words.only.isEmpty) add(stringResource(R.string.alerts_rules_words_only, firstOf(words.only)))
     }
-    return if (parts.isEmpty()) stringResource(R.string.alerts_rules_words_none) else parts.joinToString(" · ").capitalized()
+    return if (parts.isEmpty()) stringResource(R.string.alerts_rules_words_none) else parts.joinToString(" · ").capitalized(LocalConfiguration.current.locales[0])
 }
 
 private fun firstOf(filter: WordFilter): String {
@@ -138,7 +140,7 @@ private fun firstOf(filter: WordFilter): String {
 
 private fun String.shortened(): String = if (length > 20) take(19).trimEnd() + "…" else this
 
-private fun String.capitalized(): String = replaceFirstChar { it.uppercase() }
+private fun String.capitalized(locale: Locale): String = replaceFirstChar { it.titlecase(locale) }
 
 /** "All on", "2 off", "Only 1 on". */
 @Composable
@@ -157,12 +159,12 @@ internal fun channelsLabel(channels: ChannelFilter): String {
 internal fun overrideSummary(own: AppOverride?): String {
     if (own == null || own.isEmpty) return stringResource(R.string.alerts_rules_same)
     val parts = buildList {
-        if (!own.channels.isOpen) add(stringResource(R.string.alerts_rules_channels_summary, channelsLabel(own.channels).lowercase()))
+        if (!own.channels.isOpen) add(stringResource(R.string.alerts_rules_channels_summary, channelsLabel(own.channels).lowercase(LocalConfiguration.current.locales[0])))
         own.chatType?.let { add(chatsLabel(it)) }
         own.words?.let { add(wordsLabel(it)) }
         own.displayMode?.let { add(displayLabel(it)) }
         own.buzzing?.let { add(buzzingLabel(it)) }
-        if (own.priority) add(stringResource(R.string.alerts_rules_priority_short))
+        if (own.priority) add(stringResource(R.string.alerts_let_through))
     }
     return parts.joinToString(" · ")
 }

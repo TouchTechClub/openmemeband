@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Сьогодні: картка додаткових налаштувань «Налаштуйте під себе» після початкового налаштування -->
+    <string name="miy_title">Налаштуйте під себе</string>
+    <string name="miy_optional">Необов’язково</string>
+    <string name="miy_dismiss">Приховати</string>
+    <string name="miy_sub">Увімкніть потрібне зараз або пізніше в Налаштуваннях.</string>
+    <string name="miy_hc_sub">Експорт кроків, сну, пульсу та тренувань</string>
+    <string name="miy_hc_done">Експортується · дозволено %1$d із %2$d типів</string>
+    <string name="miy_alerts_title">Сповіщення про дзвінки й повідомлення</string>
+    <string name="miy_alerts_sub">Дублюйте сповіщення та вхідні дзвінки на браслет</string>
+    <string name="miy_alerts_some">Надано %1$d із %2$d дозволів</string>
+    <string name="miy_companion_done">Активно · підключається поблизу</string>
+    <string name="miy_profile_title">Профіль і цілі</string>
+    <string name="miy_profile_sub">Зріст, вага та денні цілі браслета</string>
+    <string name="miy_done">Готово</string>
+</resources>

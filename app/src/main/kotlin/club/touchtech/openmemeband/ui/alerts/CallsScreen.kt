@@ -13,7 +13,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
-import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.features.QuickReplies
 import club.touchtech.openmemeband.ui.components.NavRow
 import club.touchtech.openmemeband.ui.components.PushedScreen
@@ -76,7 +75,7 @@ fun CallsScreen() {
                 row {
                     NavRow(
                         stringResource(R.string.alerts_quick_replies),
-                        repliesSummary(replies),
+                        repliesSummary(replies, viewModel),
                         icon = R.drawable.ic_sms,
                         iconContainer = Omb.colors.sunContainer,
                         iconContent = Omb.colors.onSunContainer,
@@ -100,13 +99,13 @@ fun CallsScreen() {
 
 /** "Off", or "On · answer from the band · 4 replies". */
 @Composable
-internal fun callsSummary(on: Boolean, answer: Boolean, replies: QuickReplies?): String {
+internal fun callsSummary(on: Boolean, answer: Boolean, replies: QuickReplies?, viewModel: FeaturesViewModel): String {
     if (!on) return stringResource(R.string.alerts_favourites_off)
     val parts = buildList {
         add(stringResource(R.string.alerts_calls_summary_on))
         if (answer) add(stringResource(R.string.alerts_calls_summary_answer))
         if (replies != null && replies.supported) {
-            val n = CallAlerts.smsReplies(replies.replies).size
+            val n = viewModel.smsRepliesFor(replies.replies).size
             add(pluralStringResource(R.plurals.alerts_replies_count, n, n))
         }
     }
@@ -114,12 +113,12 @@ internal fun callsSummary(on: Boolean, answer: Boolean, replies: QuickReplies?):
 }
 
 @Composable
-private fun repliesSummary(replies: QuickReplies?): String = when {
+private fun repliesSummary(replies: QuickReplies?, viewModel: FeaturesViewModel): String = when {
     replies == null -> stringResource(R.string.alerts_replies_not_read)
     !replies.supported -> stringResource(R.string.alerts_replies_unsupported)
     else -> {
-        val n = CallAlerts.smsReplies(replies.replies).size
+        val n = viewModel.smsRepliesFor(replies.replies).size
         val count = pluralStringResource(R.plurals.alerts_replies_count, n, n)
-        if (CallAlerts.ANSWER_REPLY in replies.replies) stringResource(R.string.alerts_replies_answer_first, count) else count
+        if (replies.replies.any(viewModel::isAnswerReply)) stringResource(R.string.alerts_replies_answer_first, count) else count
     }
 }

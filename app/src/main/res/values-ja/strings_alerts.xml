@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, apps and their rules, held back, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">通知と通話</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">バンドに通知を送信</string>
+    <string name="alerts_access_ok">通知へのアクセスが許可されています</string>
+    <string name="alerts_access_missing">通知へのアクセスが必要です · タップして許可</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="other">%1$d個のアプリ</item>
+    </plurals>
+    <string name="alerts_no_apps">アプリ未選択</string>
+    <string name="alerts_apps_and_rules">アプリとルール</string>
+
+    <!-- Sections -->
+    <string name="alerts_notifications_section">通知</string>
+    <string name="alerts_when_to_buzz">振動の条件</string>
+    <string name="alerts_when_to_buzz_always">いつでも</string>
+    <string name="alerts_when_to_buzz_screen_off">画面オフ時</string>
+    <string name="alerts_when_to_buzz_quiet">サイレント %1$s～%2$s</string>
+    <string name="alerts_when_to_buzz_dnd">サイレントモード</string>
+    <string name="alerts_when_to_buzz_silent">無音の通知を除く</string>
+    <string name="alerts_when_to_buzz_except">%1$s を除く</string>
+    <string name="alerts_stay_quiet">静かにする</string>
+    <string name="alerts_let_through">常に通す</string>
+    <string name="alerts_let_through_add">アプリを追加</string>
+    <string name="alerts_let_through_none">バンドが静かなときでも、これらのアプリは振動します</string>
+    <string name="alerts_let_through_no_more">バンドに送信するアプリはすべてここにあります。</string>
+    <string name="alerts_let_through_remove">%1$s を常に通すのをやめる</string>
+    <string name="alerts_behavior_band">バンド上</string>
+    <string name="alerts_screen_off">画面オフのときのみ</string>
+    <string name="alerts_screen_off_sub">スマホの操作中は通知をスキップ</string>
+    <string name="alerts_clear_phone">スマホ側の通知も消去</string>
+    <string name="alerts_clear_phone_sub">バンドで通知を消すとスマホでも消去</string>
+    <string name="alerts_quiet">サイレント時間帯</string>
+    <string name="alerts_quiet_sub">この時間帯は振動しません</string>
+    <string name="alerts_follow_dnd">サイレントモードに連動</string>
+    <string name="alerts_follow_dnd_sub">スマホがサイレントモードの間は静かにします</string>
+    <string name="alerts_light_up">通知時に画面を点灯</string>
+    <string name="alerts_light_up_sub">通知が届くとバンドの画面が点灯します</string>
+    <string name="alerts_skip_silent">無音の通知をスキップ</string>
+    <string name="alerts_skip_silent_sub">スマホで音が鳴らない通知</string>
+    <string name="alerts_from">開始</string>
+    <string name="alerts_until">終了</string>
+    <string name="alerts_calls">通話</string>
+    <string name="alerts_calls_summary_on">オン</string>
+    <string name="alerts_calls_summary_answer">バンドから通話に出る</string>
+    <string name="alerts_calls_on">着信を表示</string>
+    <string name="alerts_calls_on_sub">バンドに発信者を表示し、拒否や消音ができます</string>
+    <string name="alerts_calls_no_log">通話履歴へのアクセスがないため、発信者は「?」と表示されます。</string>
+    <string name="alerts_calls_skip_in_use">スマホ操作中は着信通知をスキップ</string>
+    <string name="alerts_calls_skip_in_use_sub">画面オフやロック中は引き続き通知します</string>
+    <string name="alerts_answer">バンドから通話に出る</string>
+    <string name="alerts_answer_sub">イヤホン接続時はイヤホンを使用</string>
+    <string name="alerts_quick_replies">SMS クイック返信</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="other">%1$d件の返信</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · 「通話に出る」を先頭に</string>
+    <string name="alerts_replies_not_read">バンド接続後に読み込みます</string>
+    <string name="alerts_replies_unsupported">このバンドは対応していません</string>
+    <string name="alerts_phone">スマホ</string>
+    <string name="alerts_find_phone">スマホを探す</string>
+    <string name="alerts_find_phone_sub">マナーモードでも鳴動します</string>
+    <string name="alerts_find_phone_hint">鳴動中に「見つけた」ボタンを表示するには通知を許可してください。</string>
+    <string name="alerts_mute">バンドからスマホを消音</string>
+    <string name="alerts_mute_dnd_ok">サイレントモードへのアクセス許可済み</string>
+    <string name="alerts_mute_dnd_missing">サイレントモードへのアクセスがない場合、消音時はバイブになります</string>
+    <string name="alerts_mute_hint">着信音を完全に消音するには、サイレントモードへのアクセスを許可してください。</string>
+    <string name="alerts_calendar_contacts">カレンダーと連絡先</string>
+    <string name="alerts_calendar">バンドにカレンダーを表示</string>
+    <string name="alerts_calendar_sub">今後2週間の予定とリマインダー</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="other">今後2週間に%1$d件の予定</item>
+    </plurals>
+    <string name="alerts_favourites">お気に入りの連絡先</string>
+    <string name="alerts_favourites_off">オフ</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="other">スター付き連絡先を%1$d件送信済み</item>
+    </plurals>
+    <string name="alerts_favourites_none">電話番号のあるスター付き連絡先がありません</string>
+    <string name="alerts_allow">許可</string>
+
+    <!-- Apps -->
+    <plurals name="alerts_apps_sending">
+        <item quantity="other">%1$d個のアプリがバンドに送信</item>
+    </plurals>
+    <string name="alerts_apps_on">オン</string>
+    <string name="alerts_apps_switch">%1$s をバンドに送信</string>
+    <string name="alerts_picker_done">完了</string>
+    <string name="alerts_picker_search">アプリを検索</string>
+    <string name="alerts_picker_recent">最近の通知</string>
+    <string name="alerts_picker_all">その他のアプリ</string>
+    <string name="alerts_picker_none">該当するアプリはありません。</string>
+    <string name="alerts_picker_rules">%1$s のルール</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_shared_title">すべてのアプリ</string>
+    <string name="alerts_rules_shared_sub">個別に変更しない限り、各アプリはこの設定に従います</string>
+    <string name="alerts_rules_app_sub">変更するまで「すべてのアプリ」に従います</string>
+    <string name="alerts_rules_app_off">%1$s はバンドに送信されません。</string>
+    <string name="alerts_rules_app_turn_on">オンにする</string>
+    <string name="alerts_rules_same">すべてのアプリと同じ</string>
+    <string name="alerts_rules_from_all">%1$s · すべてのアプリの設定</string>
+    <string name="alerts_rules_follow_all">すべて「すべてのアプリ」の設定に戻す</string>
+    <string name="alerts_rules_clear">すべてのルールを削除</string>
+    <string name="alerts_rules_through_section">通す通知</string>
+    <string name="alerts_rules_wrist_section">手首での表示</string>
+    <string name="alerts_rules_chat_type">チャット</string>
+    <string name="alerts_rules_chat_all">すべてのチャット</string>
+    <string name="alerts_rules_chat_direct">ダイレクトメッセージのみ</string>
+    <string name="alerts_rules_chat_groups">グループのみ</string>
+    <string name="alerts_rules_chat_direct_sub">グループチャットをスキップします。チャット以外の通知は届きます。</string>
+    <string name="alerts_rules_chat_groups_sub">ダイレクトメッセージとその他すべてをスキップします</string>
+    <string name="alerts_rules_channels">通知チャンネル</string>
+    <string name="alerts_rules_channels_all">すべてオン</string>
+    <string name="alerts_rules_channels_off">%1$d件オフ</string>
+    <string name="alerts_rules_channels_only">%1$d件のみオン</string>
+    <string name="alerts_rules_channels_none">すべてオフ</string>
+    <string name="alerts_rules_channels_summary">チャンネル: %1$s</string>
+    <string name="alerts_rules_words">語句</string>
+    <string name="alerts_rules_words_none">語句フィルターなし</string>
+    <string name="alerts_rules_words_never">除外: %1$s</string>
+    <string name="alerts_rules_words_only">限定: %1$s</string>
+    <string name="alerts_rules_never">送信しない</string>
+    <string name="alerts_rules_only">これだけ送信</string>
+    <string name="alerts_rules_never_sub">いずれかを含む通知は保留されます。</string>
+    <string name="alerts_rules_only_sub">少なくとも1つを含む通知だけが送信されます。</string>
+    <string name="alerts_rules_add">追加</string>
+    <string name="alerts_rules_add_word">語句を追加</string>
+    <string name="alerts_rules_add_regex">正規表現を追加</string>
+    <string name="alerts_rules_remove_word">%1$s を削除</string>
+    <string name="alerts_rules_words_hint">語句はカンマで区切ります。大文字と小文字は区別しません。</string>
+    <string name="alerts_rules_regex_hint">本文のどこかに一致します（例: otp|code）。単語全体には \\bsale\\b を使います。大文字と小文字は区別しません。</string>
+    <string name="alerts_rules_regex_invalid">正規表現が正しくありません。かっこやスラッシュを確認してください。</string>
+    <string name="alerts_rules_regex_long">%1$d文字以内にしてください。</string>
+    <string name="alerts_rules_regex_everything">すべての通知に一致してしまいます。</string>
+    <string name="alerts_rules_regex_slow">確認に時間がかかりすぎます。もっと簡単な正規表現をお試しください。</string>
+    <string name="alerts_rules_scope">検索対象</string>
+    <string name="alerts_rules_scope_any">すべて</string>
+    <string name="alerts_rules_scope_title">タイトル</string>
+    <string name="alerts_rules_scope_body">メッセージ</string>
+    <string name="alerts_rules_display">バンドに表示する内容</string>
+    <string name="alerts_rules_display_full">メッセージ全体</string>
+    <string name="alerts_rules_display_title">タイトルのみ</string>
+    <string name="alerts_rules_display_app">アプリ名のみ</string>
+    <string name="alerts_rules_display_full_sub">送信者とメッセージ</string>
+    <string name="alerts_rules_display_title_sub">送信者のみ。メッセージは表示しません</string>
+    <string name="alerts_rules_display_app_sub">「… からの通知があります」</string>
+    <string name="alerts_rules_hidden_body">%1$s からの通知があります</string>
+    <string name="alerts_rules_buzzing">振動</string>
+    <string name="alerts_rules_buzz_every">メッセージごと</string>
+    <string name="alerts_rules_buzz_minute">1分に1回まで</string>
+    <string name="alerts_rules_buzz_gap">最短 %1$s 間隔</string>
+    <string name="alerts_rules_buzz_again">%2$d分ごとに再度振動（%1$d回）</string>
+    <string name="alerts_rules_cooldown">振動の最短間隔</string>
+    <string name="alerts_rules_cooldown_sub">その間のメッセージも、次の振動と一緒に届きます。</string>
+    <string name="alerts_rules_repeat">未読の間は繰り返し振動</string>
+    <string name="alerts_rules_every">間隔</string>
+    <string name="alerts_rules_up_to">最大</string>
+    <string name="alerts_rules_minutes">%1$d分</string>
+    <string name="alerts_rules_seconds">%1$d秒</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="other">%1$d回</item>
+    </plurals>
+    <string name="alerts_rules_decrease">減らす</string>
+    <string name="alerts_rules_increase">増やす</string>
+    <string name="alerts_rules_priority_sub">バンドが静かなときでも振動します</string>
+
+    <!-- The sample notification on an app’s rules -->
+    <string name="alerts_preview_app">アプリ名</string>
+    <string name="alerts_preview_message">ランチの予定は大丈夫？</string>
+    <string name="alerts_preview_title">ご注文の商品を配送中です</string>
+    <string name="alerts_preview_body">本日18時までにお届け</string>
+    <string name="alerts_preview_description">バンドの表示: %1$s。%2$s</string>
+
+    <!-- Held back -->
+    <string name="alerts_held_title">保留した通知</string>
+    <string name="alerts_held_sub">通知がバンドに届かなかった理由</string>
+    <string name="alerts_held_none_today">今日はありません</string>
+    <string name="alerts_held_count_today">今日 %1$d件</string>
+    <string name="alerts_held_today">今日</string>
+    <string name="alerts_held_earlier">それ以前</string>
+    <string name="alerts_held_change">変更</string>
+    <string name="alerts_held_channel">チャンネルがオフ</string>
+    <string name="alerts_held_chat">送信しない種類のチャット</string>
+    <string name="alerts_held_words">語句フィルター</string>
+    <string name="alerts_held_screen">スマホを操作中でした</string>
+    <string name="alerts_held_silent">スマホで無音の通知</string>
+    <string name="alerts_held_cooldown">次の振動を待っています</string>
+    <string name="alerts_held_disconnected">バンドが未接続でした</string>
+    <string name="alerts_held_empty">アプリの起動後に保留した通知はありません。ここに残るのはアプリと理由だけで、メッセージは残りません。</string>
+    <string name="alerts_held_disconnected_note">バンドが再接続すると、過去10分間の未読通知が最大5件届きます。</string>
+    <string name="alerts_held_cooldown_note">次の振動を待っているメッセージは、先に読まない限り届きます。</string>
+
+    <!-- App channels -->
+    <string name="alerts_channels_title">チャンネル</string>
+    <string name="alerts_channels_intro">アプリは通知をチャンネルに分けています。バンドに不要なものをオフにしてください。</string>
+    <string name="alerts_channels_new">新しいチャンネル</string>
+    <string name="alerts_channels_new_sub">%1$s がまだ使っていないチャンネル</string>
+    <string name="alerts_channels_search">チャンネルを検索</string>
+    <string name="alerts_channels_companion_hint">すべてのチャンネルを今すぐ読み込むには「%1$s」をオンにしてください。オフの場合は、通知が届くとここに表示されます。</string>
+    <string name="alerts_channels_empty">このアプリのチャンネルはまだありません。</string>
+    <string name="alerts_channels_none">一致するチャンネルはありません。</string>
+    <string name="alerts_channels_silent">スマホで無音</string>
+    <string name="alerts_channels_muted_phone">スマホでオフ</string>
+    <string name="alerts_channels_saved_missing">保存済み（最近は未確認）</string>
+    <string name="alerts_channels_clear">すべてのチャンネルをオン</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">着信中にバンドから選ぶと、相手に SMS を送信して通話を終了します。</string>
+    <string name="alerts_qr_reply_n">返信 %1$d</string>
+    <string name="alerts_qr_save">バンドに保存</string>
+    <string name="alerts_qr_answer_row">SMS 送信の代わりに通話に出ます。「バンドから通話に出る」からオフにできます。</string>
+    <string name="alerts_qr_sms_needed">バンドでクイック返信を使うには SMS の送信を許可してください。</string>
+    <string name="alerts_qr_connect_sub">返信文はバンドに保存されています</string>
+    <string name="alerts_qr_reading_sub">通常1秒ほどかかります</string>
+    <string name="alerts_qr_unsupported_sub">お使いのバンドはクイック返信に対応していません</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">スター付き連絡先を送信</string>
+    <string name="alerts_fav_switch_sub">最大10件がバンドのお気に入りになります</string>
+    <string name="alerts_fav_open_contacts">連絡先を開く</string>
+    <string name="alerts_fav_star_hint">連絡先アプリでスターを付けると、バンドにも自動で反映されます。</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">設定を開く</string>
+    <string name="alerts_perms_calls_title">バンドでの着信表示</string>
+    <string name="alerts_perms_calls_body">発信者の確認に「電話」、名前表示に「連絡先」、クイック返信に「SMS」の権限が必要です。Android から順番に確認が表示されます。</string>
+    <string name="alerts_perms_replies_title">手首から返信</string>
+    <string name="alerts_perms_replies_body">バンドで選んだ返信の送信に「SMS」、返信先の番号取得に「電話」の権限が必要です。</string>
+    <string name="alerts_perm_app_info">アプリ情報</string>
+    <string name="alerts_perm_na_eyebrow">通知に必要</string>
+    <string name="alerts_perm_na_title">通知へのアクセスを許可</string>
+    <string name="alerts_perm_na_body">選択したアプリの通知を読み取り、バンドに転送できるようにします。</string>
+    <string name="alerts_perm_na_why1">選択したアプリの通知のみ送信</string>
+    <string name="alerts_perm_na_why2">Google Maps の経路案内も読み取り</string>
+    <string name="alerts_perm_na_privacy">メッセージ内容がログに記録されることはありません</string>
+    <string name="alerts_perm_na_restricted">スイッチが押せない場合は、「アプリ情報」を開き、右上の ⋮ から「制限付き設定を許可」を選んでください。</string>
+    <string name="alerts_perm_pn_eyebrow">スマホを探すに必要</string>
+    <string name="alerts_perm_pn_title">通知を許可</string>
+    <string name="alerts_perm_pn_body">バンドからスマホを鳴らしている間に「見つけた」ボタンを表示し、接続状態も通知します。</string>
+    <string name="alerts_perm_pn_why1">ワンタップで鳴動を停止</string>
+    <string name="alerts_perm_pn_why2">接続状態の通知（任意）</string>
+    <string name="alerts_perm_pn_privacy">接続通知は非表示にできます</string>
+    <string name="alerts_perm_calls_eyebrow">通話に必要</string>
+    <string name="alerts_perm_calls_privacy">通話履歴はスマホ内に留まります</string>
+    <string name="alerts_perm_sms_eyebrow">クイック返信に必要</string>
+    <string name="alerts_perm_contacts_eyebrow">お気に入りに必要</string>
+    <string name="alerts_perm_contacts_title">連絡先を許可</string>
+    <string name="alerts_perm_contacts_body">電話番号のあるスター付き連絡先をバンドのお気に入りに登録します。</string>
+    <string name="alerts_perm_contacts_why1">お気に入りは最大10件</string>
+    <string name="alerts_perm_contacts_why2">スターを付けると自動更新</string>
+    <string name="alerts_perm_contacts_privacy">スター付き連絡先のみ送信されます</string>
+    <string name="alerts_perm_cal_eyebrow">バンドのカレンダーに必要</string>
+    <string name="alerts_perm_cal_title">カレンダーを許可</string>
+    <string name="alerts_perm_cal_body">今後2週間の予定とリマインダーをバンドに送信します。</string>
+    <string name="alerts_perm_cal_why1">予定のリマインダーを手首で確認</string>
+    <string name="alerts_perm_cal_why2">自動で更新</string>
+    <string name="alerts_perm_cal_privacy">外部サーバーへのアップロードは一切ありません</string>
+    <string name="alerts_perm_dnd_eyebrow">バンドからの消音に必要</string>
+    <string name="alerts_perm_dnd_title">サイレントモードへのアクセスを許可</string>
+    <string name="alerts_perm_dnd_body">バンドの消音操作で着信音を無音にできます。許可しない場合はバイブに切り替わります。</string>
+    <string name="alerts_perm_dnd_why1">バイブではなく完全消音</string>
+    <string name="alerts_perm_dnd_why2">サイレント時間帯とも連携</string>
+    <string name="alerts_perm_dnd_privacy">お使いのサイレントモード設定は変更されません</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">変更するには接続してください</string>
+    <string name="alerts_state_connect_sub">この設定はバンドに保存されています</string>
+    <string name="alerts_state_reading">バンドから読み込み中…</string>
+    <string name="alerts_state_reading_sub">通常1秒ほどかかります</string>
+    <string name="alerts_state_not_offered">このバンドは対応していません</string>
+    <string name="alerts_state_no_answer">バンドから応答がありませんでした</string>
+    <string name="alerts_state_no_answer_sub">処理中か通信範囲外です</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">通話に出る</string>
+    <string name="alerts_calendar_no_title">（無題）</string>
+    <string name="alerts_toast_replies_saved">クイック返信をバンドに保存しました。</string>
+</resources>

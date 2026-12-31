@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">Weniger</string>
+    <string name="lists_more">Mehr</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">Notruf-SOS</string>
+    <string name="sos_row_sub">Wen das Band anruft, wenn du Hilfe brauchst</string>
+    <string name="sos_capacity">%1$d von %2$d</string>
+    <string name="sos_switch">Notruf-SOS</string>
+    <string name="sos_switch_sub">Drücke die Taste am Band dreimal, um deine Notfallkontakte anzurufen. Das Band muss mit diesem Smartphone verbunden sein.</string>
+    <string name="sos_contacts">Notfallkontakte</string>
+    <string name="sos_no_contacts">Noch keine Notfallkontakte. Füge bis zu drei Personen hinzu, die das Band anrufen soll.</string>
+    <string name="sos_first">Zuerst angerufen · %s</string>
+    <string name="sos_remove">Entfernen</string>
+    <string name="sos_remove_q">%s aus deinen Notfallkontakten entfernen?</string>
+    <string name="sos_pick">Aus Kontakten</string>
+    <string name="sos_type">Nummer eingeben</string>
+    <string name="sos_type_title">Kontakt hinzufügen</string>
+    <string name="sos_name">Name</string>
+    <string name="sos_number">Telefonnummer</string>
+    <string name="sos_add">Hinzufügen</string>
+    <string name="sos_order_note">Das Band ruft sie in dieser Reihenfolge an. Änderungen werden sofort auf dem Band gespeichert.</string>
+    <string name="sos_on_band">Außerdem auf dem Band</string>
+    <string name="sos_fall">Sturzerkennung</string>
+    <string name="sos_text_location">Standort per SMS senden</string>
+    <string name="sos_text_location_on">An, aber OpenMemeBand sendet keine SMS</string>
+    <string name="sos_services">Notruf anrufen</string>
+    <string name="sos_value_on">An</string>
+    <string name="sos_value_off">Aus</string>
+    <string name="sos_on_band_note">Wird so angezeigt, wie das Band es meldet. OpenMemeBand verändert diese Einstellungen nicht.</string>
+    <string name="sos_on_saved">Notruf-SOS aktiviert</string>
+    <string name="sos_off_saved">Notruf-SOS deaktiviert</string>
+    <string name="sos_contact_saved">Notfallkontakte auf dem Band gespeichert</string>
+    <string name="sos_contact_removed">Kontakt entfernt</string>
+    <string name="sos_no_number">Dieser Kontakt hat keine Telefonnummer.</string>
+    <string name="sos_already">Diese Nummer ist bereits ein Notfallkontakt.</string>
+    <string name="sos_full">Das Band speichert bis zu %d Notfallkontakte.</string>
+    <string name="sos_add_first">Füge zuerst einen Notfallkontakt hinzu.</string>
+    <string name="sos_refused">Das Band hat die Änderung abgelehnt (Code %d).</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">Zyklustracking</string>
+    <string name="cycle_row_off">Aus</string>
+    <string name="cycle_row_on">An · wird an die Zyklus-App auf dem Band gesendet</string>
+    <string name="cycle_switch">Zyklustracking</string>
+    <string name="cycle_switch_sub">Erfasse deine Periode hier und sieh sie auf dem Band</string>
+    <string name="cycle_off_note">Standardmäßig aus. Wenn aktiviert, bleiben deine Einträge auf diesem Smartphone und werden nur an dein Band gesendet. Wenn aus, wird nichts gesendet.</string>
+    <string name="cycle_today">Heute</string>
+    <string name="cycle_nothing">Noch nichts erfasst</string>
+    <string name="cycle_nothing_sub">Trage den Tag ein, an dem deine Periode begonnen hat.</string>
+    <string name="cycle_today_period">Periode · Tag %d</string>
+    <string name="cycle_today_ovulation">Eisprungtag (Schätzung)</string>
+    <string name="cycle_today_fertile">Fruchtbare Tage (Schätzung)</string>
+    <string name="cycle_today_day">Tag %d deines Zyklus</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Nächste Periode in %1$d Tag · %2$s</item>
+        <item quantity="other">Nächste Periode in %1$d Tagen · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Periode begonnen</string>
+    <string name="cycle_ended">Periode beendet</string>
+    <string name="cycle_estimates">Schätzungen</string>
+    <string name="cycle_next_period">Nächste Periode</string>
+    <string name="cycle_fertile">Fruchtbare Tage</string>
+    <string name="cycle_ovulation">Eisprung</string>
+    <string name="cycle_lengths">Zyklus und Periode</string>
+    <string name="cycle_lengths_value">%1$d-Tage-Zyklus · %2$d-Tage-Periode</string>
+    <string name="cycle_estimate_note">Geschätzt anhand deiner Einstellungen und später anhand deiner letzten Zyklen, sobald genug erfasst wurden. Schätzungen können ungenau sein und sind keine Verhütungsmethode.</string>
+    <string name="cycle_history">Verlauf</string>
+    <string name="cycle_ongoing">Laufend · Tag %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <string name="cycle_delete">Löschen</string>
+    <string name="cycle_delete_q">Diese Periode löschen?</string>
+    <string name="cycle_period_deleted">Periode gelöscht</string>
+    <string name="cycle_overlaps">Dieses Datum liegt innerhalb einer bereits erfassten Periode.</string>
+    <string name="cycle_settings">Einstellungen</string>
+    <string name="cycle_period_length">Periodendauer</string>
+    <string name="cycle_cycle_length">Zykluslänge</string>
+    <string name="cycle_predictions">Prognosen</string>
+    <string name="cycle_predictions_sub">Nächste Periode, fruchtbare Tage und Eisprung anzeigen</string>
+    <string name="cycle_band_reminders">Band-Erinnerungen</string>
+    <string name="cycle_band_reminders_sub">3 Tage vor deiner Periode, 1 Tag vor Eisprung und fruchtbaren Tagen</string>
+    <string name="cycle_band_later">Wird ans Band gesendet, sobald es verbunden ist.</string>
+    <string name="cycle_band_reading">Verlauf vom Band wird gelesen…</string>
+    <string name="cycle_band_took">Das Band hatte neuere Einträge – sie wurden übernommen.</string>
+    <string name="cycle_band_sent">Ans Band gesendet.</string>
+    <string name="cycle_privacy_note">Bleibt im privaten Speicher dieser App und in den Backups, die du in den Einstellungen erstellst. Es wird nie protokolliert oder hochgeladen. Beim Ausschalten wird nichts mehr gesendet; bereits gespeicherte Daten auf dem Band bleiben dort, bis du sie am Band änderst.</string>
+    <string name="cycle_clear">Alle Zyklusdaten löschen</string>
+    <string name="cycle_clear_q">Alle erfassten Perioden und Einstellungen von diesem Smartphone löschen und das Tracking ausschalten?</string>
+    <string name="cycle_cleared">Zyklusdaten gelöscht</string>
+</resources>

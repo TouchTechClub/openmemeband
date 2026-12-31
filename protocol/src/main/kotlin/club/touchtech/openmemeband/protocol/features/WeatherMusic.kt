@@ -140,15 +140,37 @@ public object Weather {
         return limits.indexOfFirst { metresPerSecond < it }.let { if (it < 0) 12 else it }
     }
 
-    /** US EPA category name for an AQI value. */
-    public fun aqiLabel(aqi: Int?): String = when {
-        aqi == null -> "Unknown"
-        aqi <= 50 -> "Good"
-        aqi <= 100 -> "Moderate"
-        aqi <= 150 -> "Unhealthy for sensitive groups"
-        aqi <= 200 -> "Unhealthy"
-        aqi <= 300 -> "Very unhealthy"
-        else -> "Hazardous"
+    /** US EPA AQI categories. */
+    public enum class AqiCategory {
+        UNKNOWN,
+        GOOD,
+        MODERATE,
+        UNHEALTHY_SENSITIVE,
+        UNHEALTHY,
+        VERY_UNHEALTHY,
+        HAZARDOUS,
+    }
+
+    /** US EPA category for an AQI value. */
+    public fun aqiCategory(aqi: Int?): AqiCategory = when {
+        aqi == null -> AqiCategory.UNKNOWN
+        aqi <= 50 -> AqiCategory.GOOD
+        aqi <= 100 -> AqiCategory.MODERATE
+        aqi <= 150 -> AqiCategory.UNHEALTHY_SENSITIVE
+        aqi <= 200 -> AqiCategory.UNHEALTHY
+        aqi <= 300 -> AqiCategory.VERY_UNHEALTHY
+        else -> AqiCategory.HAZARDOUS
+    }
+
+    /** US EPA category name for an AQI value (English wire default). */
+    public fun aqiLabel(aqi: Int?): String = when (aqiCategory(aqi)) {
+        AqiCategory.UNKNOWN -> "Unknown"
+        AqiCategory.GOOD -> "Good"
+        AqiCategory.MODERATE -> "Moderate"
+        AqiCategory.UNHEALTHY_SENSITIVE -> "Unhealthy for sensitive groups"
+        AqiCategory.UNHEALTHY -> "Unhealthy"
+        AqiCategory.VERY_UNHEALTHY -> "Very unhealthy"
+        AqiCategory.HAZARDOUS -> "Hazardous"
     }
 
     private fun meta(m: WeatherMeta) = ProtoWriter()
@@ -166,8 +188,7 @@ public object Weather {
 
     private fun locationList(list: List<WeatherLocation>) = ProtoWriter().apply { list.forEach { message(1, location(it)) } }
 
-    private inline fun weatherCommand(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
+    private inline fun weatherCommand(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray = command(TYPE, subtype, F_COMMAND, body)
 
     private const val MAX_DAYS = 7
     private const val MAX_HOURS = 23

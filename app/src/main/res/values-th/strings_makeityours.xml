@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">ปรับแต่งให้เหมาะกับคุณ</string>
+    <string name="miy_optional">ตัวเลือกเสริม</string>
+    <string name="miy_dismiss">ปิด</string>
+    <string name="miy_sub">เปิดใช้สิ่งที่คุณต้องการตอนนี้ หรือค่อยตั้งค่าทีหลังก็ได้</string>
+    <string name="miy_hc_sub">ส่งออกจำนวนก้าว การนอน อัตราการเต้นหัวใจ และการออกกำลังกาย</string>
+    <string name="miy_hc_done">กำลังส่งออก · อนุญาตแล้ว %1$d จาก %2$d ประเภท</string>
+    <string name="miy_alerts_title">แจ้งเตือนสายโทรและข้อความ</string>
+    <string name="miy_alerts_sub">แสดงการแจ้งเตือนและสายเรียกเข้าบนสายรัดข้อมือ</string>
+    <string name="miy_alerts_some">อนุญาตแล้ว %1$d จาก %2$d สิทธิ์</string>
+    <string name="miy_companion_done">เปิดอยู่ · เชื่อมต่อใหม่อัตโนมัติเมื่ออยู่ใกล้</string>
+    <string name="miy_profile_title">โปรไฟล์และเป้าหมาย</string>
+    <string name="miy_profile_sub">ส่วนสูง น้ำหนัก และเป้าหมายรายวันบนสายรัดข้อมือ</string>
+    <string name="miy_done">เสร็จแล้ว</string>
+</resources>

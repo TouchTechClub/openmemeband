@@ -222,7 +222,7 @@ class NotificationForwarder(
         forwarded++
         lastForwardAt = Instant.now()
         lastSentByApp[item.packageName] = System.currentTimeMillis()
-        scheduleRepeats(item.key, rule)
+        scheduleRepeats(item.key, item.packageName)
         return true
     }
 
@@ -279,15 +279,20 @@ class NotificationForwarder(
         )
     }
 
-    /** Buzzes again every few minutes while the notification is still on the phone, if the app's rule says so. */
-    private fun scheduleRepeats(key: String, rule: AppRule) {
+    /**
+     * Buzzes again every few minutes while the notification is still on the phone, if [pkg]'s rule
+     * says so. The rule is read again each round: it may change while this waits.
+     */
+    private fun scheduleRepeats(key: String, pkg: String) {
         repeats.remove(key)?.cancel()
-        val (_, every, times) = rule.buzzing
-        if (every <= 0 || times <= 0) return
+        if (!settings().ruleFor(pkg).buzzing.repeats(1)) return
         repeats[key] = scope.launch {
-            for (round in 1..times) {
-                delay(every * 60_000L)
-                if (!realert(key, round)) break
+            var round = 1
+            while (true) {
+                val buzzing = settings().ruleFor(pkg).buzzing
+                if (!buzzing.repeats(round)) break
+                delay(buzzing.repeatEveryMinutes * 60_000L)
+                if (!realert(key, round++)) break
             }
             synchronized(this@NotificationForwarder) {
                 if (repeats[key] === coroutineContext[Job]) repeats.remove(key)
@@ -295,7 +300,7 @@ class NotificationForwarder(
         }
     }
 
-    /** Sends the notification again under a new id so the band buzzes. False once it's gone. */
+    /** Sends the notification again under a new id so the band buzzes. False once it's gone or the rule has no more repeats. */
     @Synchronized
     private fun realert(key: String, round: Int): Boolean {
         val sent = byKey[key] ?: return false
@@ -303,6 +308,7 @@ class NotificationForwarder(
         val s = settings()
         if (!s.notificationsOn || item.packageName !in s.allowedApps) return false
         val rule = s.ruleFor(item.packageName)
+        if (!rule.buzzing.repeats(round)) return false
         val verdict = NotificationRules.decide(rule, s.globalRules, item.input, moment(item.packageName), checkCooldown = false)
         if (verdict != Verdict.SEND || !connection.isReady) return true // try again next round
         val id = nextId.getAndIncrement()

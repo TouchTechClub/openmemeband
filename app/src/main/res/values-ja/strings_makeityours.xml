@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">自分好みに設定</string>
+    <string name="miy_optional">任意</string>
+    <string name="miy_dismiss">閉じる</string>
+    <string name="miy_sub">必要な機能をオンにできます。あとから設定でも変更できます。</string>
+    <string name="miy_hc_sub">歩数・睡眠・心拍数・ワークアウトをエクスポート</string>
+    <string name="miy_hc_done">エクスポート中 · %2$d項目中%1$d項目を許可</string>
+    <string name="miy_alerts_title">着信とメッセージの通知</string>
+    <string name="miy_alerts_sub">通知と着信をバンドに表示</string>
+    <string name="miy_alerts_some">%2$d件中%1$d件の権限を許可</string>
+    <string name="miy_companion_done">有効 · 近くにあると自動再接続</string>
+    <string name="miy_profile_title">プロフィールと目標</string>
+    <string name="miy_profile_sub">身長・体重とバンドの1日の目標</string>
+    <string name="miy_done">完了</string>
+</resources>

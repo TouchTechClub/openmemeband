@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">Se sincronizează…</string>
+    <string name="today_last_synced">Ultima sincronizare %1$s</string>
+    <string name="today_last_synced_on">Ultima sincronizare %1$s, %2$s</string>
+    <string name="today_synced_now">Sincronizat chiar acum</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="one">Sincronizat acum %d min</item>
+        <item quantity="few">Sincronizat acum %d min</item>
+        <item quantity="other">Sincronizat acum %d min</item>
+    </plurals>
+    <string name="today_synced_at">Sincronizat la %1$s</string>
+    <string name="today_band_button">Brățară</string>
+    <string name="today_band_button_battery">Brățară, baterie %1$d%%</string>
+    <string name="today_edit_goals">Editează obiectivele</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">Îți place OpenMemeBand?</string>
+    <string name="star_nudge_sub">O stea pe GitHub îi ajută și pe alții să o descopere.</string>
+    <string name="star_nudge_action">Oferă o stea</string>
+    <string name="star_nudge_close">Nu mai arăta</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">Calorii</string>
+    <string name="today_goal_sleep">Somn</string>
+    <string name="today_goal_workout">Antrenament</string>
+    <string name="today_goal_steps">Pași</string>
+    <string name="today_goal_standing">Stat în picioare</string>
+    <string name="today_goal_distance">Distanță</string>
+    <string name="today_unit_calories">kcal active</string>
+    <string name="today_unit_sleep">Ore de somn</string>
+    <string name="today_unit_workout">Sesiuni</string>
+    <string name="today_unit_steps">Pași pe zi</string>
+    <string name="today_unit_standing">Ore cu stat în picioare</string>
+    <string name="today_unit_distance">Kilometri</string>
+    <string name="today_unit_distance_mi">Mile</string>
+    <string name="today_of_kcal">din %1$s kcal</string>
+    <string name="today_of_hours">din %1$d h</string>
+    <plurals name="today_of_sessions">
+        <item quantity="one">din %d sesiune</item>
+        <item quantity="few">din %d sesiuni</item>
+        <item quantity="other">din %d de sesiuni</item>
+    </plurals>
+    <string name="today_of_steps">din %1$s pași</string>
+    <string name="today_of_km">din %1$s km</string>
+    <string name="today_of_mi">din %1$s mi</string>
+    <string name="today_headline_no_goals">Alege până la trei obiective zilnice pentru acest card.</string>
+    <string name="today_headline_nothing_yet">Nimic contorizat azi încă. Brățara va completa datele.</string>
+    <string name="today_headline_no_data">Nu s-a înregistrat nimic în această zi.</string>
+    <string name="today_headline_all_met">Toate obiectivele atinse. Felicitări.</string>
+    <string name="today_headline_past">%1$d din %2$d obiective atinse.</string>
+    <string name="today_done_calories">Calorii arse.</string>
+    <string name="today_done_sleep">Somn suficient.</string>
+    <string name="today_done_workout">Antrenament făcut.</string>
+    <string name="today_done_steps">Pași atinși.</string>
+    <string name="today_done_standing">Destul stat în picioare.</string>
+    <string name="today_done_distance">Distanță parcursă.</string>
+    <string name="today_left_calories">Mai ai %1$s kcal de ars.</string>
+    <string name="today_left_sleep">Îți lipsesc %1$s de somn.</string>
+    <string name="today_left_workout_none">Niciun antrenament încă.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="one">Încă %d antrenament de făcut.</item>
+        <item quantity="few">Încă %d antrenamente de făcut.</item>
+        <item quantity="other">Încă %d de antrenamente de făcut.</item>
+    </plurals>
+    <string name="today_left_steps">Încă %1$s pași.</string>
+    <plurals name="today_left_standing">
+        <item quantity="one">Încă %d oră de stat în picioare.</item>
+        <item quantity="few">Încă %d ore de stat în picioare.</item>
+        <item quantity="other">Încă %d de ore de stat în picioare.</item>
+    </plurals>
+    <string name="today_left_distance">Încă %1$s km.</string>
+    <string name="today_left_distance_mi">Încă %1$s mi.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">Inimă</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">Ultima citire %1$s</string>
+    <string name="today_heart_meta">Repaus %1$d · %2$d–%3$d</string>
+    <string name="today_resting">Repaus %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">Nicio citire</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">relaxat</string>
+    <string name="today_stress_normal">normal</string>
+    <string name="today_stress_medium">mediu</string>
+    <string name="today_stress_high">ridicat</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
+    <string name="today_stood">%1$d din %2$d h în picioare</string>
+    <string name="today_no_sleep">Niciun somn înregistrat</string>
+    <string name="today_sleep_meta">Scor %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">Minim %1$d%% la %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">Obiective zilnice</string>
+    <string name="today_goals_sub">Alege până la trei. Ele completează cardul de obiective și punctele de sub fiecare zi.</string>
+    <string name="today_goals_add">Adaugă un obiectiv</string>
+    <string name="today_goals_swap">Înlocuiește cu</string>
+    <string name="today_goals_send">Trimite obiectivele pe brățară</string>
+    <string name="today_goals_send_sub">Obiective pentru pași, calorii și stat în picioare</string>
+    <string name="today_goals_send_no_profile">Configurează mai întâi profilul în Setări</string>
+    <string name="today_goals_buzz">Vibrează la atingerea unui obiectiv</string>
+    <string name="today_goals_buzz_sub">Brățara vibrează când atingi un obiectiv</string>
+    <string name="today_goals_buzz_connect">Conectează brățara pentru a schimba</string>
+    <string name="today_goals_buzz_reading">Se citește de pe brățară…</string>
+    <string name="today_goals_save">Salvează obiectivele</string>
+    <string name="today_goals_saved">Obiective salvate</string>
+    <string name="today_goals_sent">Obiective salvate și trimise pe brățară</string>
+    <string name="today_goals_send_later">Obiective salvate. Vor ajunge pe brățară când se conectează.</string>
+    <string name="today_goals_reorder">Trage pentru a reordona</string>
+    <string name="today_goals_remove">Elimină %1$s</string>
+    <string name="today_goals_less">Mai puțin</string>
+    <string name="today_goals_more">Mai mult</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">Ziua anterioară</string>
+    <string name="today_next_day">Ziua următoare</string>
+    <string name="today_blood_oxygen">Oxigen în sânge</string>
+    <string name="today_calories">Calorii</string>
+    <string name="today_sub_steps_live">se actualizează live</string>
+    <string name="today_sub_heart_live">live de pe brățară</string>
+    <string name="today_sub_stress">măsurat toată ziua</string>
+    <string name="today_sub_calories">ardere activă</string>
+    <string name="today_goal_reached">Obiectiv atins</string>
+    <string name="today_steps_to_go">Încă %1$s · aprox. %2$d min de mers</string>
+    <string name="today_steps_short">Cu %1$s sub obiectiv</string>
+    <string name="today_by_hour">Pe ore</string>
+    <string name="today_peak_at">Vârf %1$s la %2$s</string>
+    <string name="today_peak_hour">Vârf %1$s</string>
+    <string name="today_active_calories">Calorii active</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d din %2$d h</string>
+    <string name="today_vitality_score">Scor de vitalitate</string>
+    <string name="today_this_week">Săptămâna aceasta</string>
+    <string name="today_goal_met_days">Obiectiv atins în %1$d din %2$d zile</string>
+    <string name="today_bpm_now">bpm acum</string>
+    <string name="today_bpm_at">bpm la %1$s</string>
+    <string name="today_live">LIVE</string>
+    <string name="today_through_day">De-a lungul zilei</string>
+    <string name="today_max_at">Max %1$d la %2$s</string>
+    <string name="today_resting_label">repaus %1$d</string>
+    <string name="today_nothing_recorded">nimic înregistrat</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">Măsurare și alerte</string>
+    <string name="today_settings_generic">Măsurare și alerte pe brățară</string>
+    <string name="today_hr_off">Oprit</string>
+    <string name="today_hr_smart">Măsurare inteligentă</string>
+    <plurals name="today_hr_every">
+        <item quantity="one">În fiecare minut</item>
+        <item quantity="few">La fiecare %d min</item>
+        <item quantity="other">La fiecare %d min</item>
+    </plurals>
+    <string name="today_alert_both">alertă peste %1$d sau sub %2$d</string>
+    <string name="today_alert_above">alertă peste %1$d</string>
+    <string name="today_alert_below">alertă sub %1$d</string>
+    <string name="today_alert_below_percent">alertă sub %1$d%%</string>
+    <string name="today_alerts_off">fără alerte</string>
+    <string name="today_stress_relaxed_cap">Relaxat</string>
+    <string name="today_stress_normal_cap">Normal</string>
+    <string name="today_stress_medium_cap">Mediu</string>
+    <string name="today_stress_high_cap">Ridicat</string>
+    <string name="today_stress_latest">Ultima</string>
+    <string name="today_stress_highest">Maxim</string>
+    <string name="today_stress_levels">Timp în fiecare nivel de stres</string>
+    <string name="today_stress_spot">Verificare stres pe brățară</string>
+    <string name="today_stress_settings">Măsurare stres</string>
+    <string name="today_all_day">Toată ziua</string>
+    <string name="today_on_demand">Doar când verifici</string>
+    <string name="today_relax_on">mementouri de relaxare active</string>
+    <string name="today_relax_off">mementouri de relaxare oprite</string>
+    <string name="today_average_today">Media de azi</string>
+    <string name="today_time_asleep">%1$s, în somn</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">În somn %1$s–%2$s</string>
+    <string name="today_below_percent">Sub %1$d%%</string>
+    <string name="today_during_sleep">În timpul somnului</string>
+    <string name="today_during_sleep_sub">Medie %1$d%% · %2$d min sub %3$d%%</string>
+    <string name="today_spo2_spot">Verificare SpO₂ pe brățară</string>
+    <string name="today_spo2_settings">Măsurare oxigen în sânge</string>
+    <string name="today_kcal_left">Mai ai %1$s până la obiectiv</string>
+    <string name="today_kcal_short">Cu %1$s sub obiectiv</string>
+    <string name="today_total_burned">Total arse</string>
+    <string name="today_resting_estimated">În repaus, estimat</string>
+    <string name="today_calories_by_hour">Calorii active pe ore</string>
+    <string name="today_sources">De unde provin</string>
+    <string name="today_everyday_movement">Mișcare zilnică</string>
+    <string name="today_everyday_movement_sub">Mers, scări, stat în picioare</string>
+    <string name="today_calorie_goal">Obiectiv calorii · %1$s kcal active</string>
+    <string name="today_calorie_goal_sub">Schimbă-l în Obiective zilnice</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">Zi</string>
+    <string name="today_period_week">Săptămână</string>
+    <string name="today_period_month">Lună</string>
+    <string name="today_prev_week">Săptămâna anterioară</string>
+    <string name="today_next_week">Săptămâna următoare</string>
+    <string name="today_prev_month">Luna anterioară</string>
+    <string name="today_next_month">Luna următoare</string>
+    <string name="today_this_month">Luna aceasta</string>
+    <string name="today_no_data_week">Nimic pentru această săptămână</string>
+    <string name="today_no_data_month">Nimic pentru această lună</string>
+    <string name="today_each_day">Fiecare zi</string>
+    <string name="today_day_by_day">Zi de zi</string>
+    <string name="today_avg_a_day">Medie pe zi</string>
+    <string name="today_goal_met">Obiectiv atins</string>
+    <string name="today_days_of">Zile: %1$d din %2$d</string>
+    <string name="today_goal_value">Obiectiv %1$s</string>
+    <string name="today_goal_kcal">Obiectiv %1$s kcal</string>
+    <string name="today_best_day">Cea mai bună zi · %1$s</string>
+    <string name="today_steps_lower">pași</string>
+    <string name="today_steps_per_day">Pași pe zi</string>
+    <string name="today_bpm_resting_avg">bpm în repaus, în medie</string>
+    <string name="today_bpm_avg">bpm în medie</string>
+    <string name="today_hr_per_day">Ritm cardiac pe zi</string>
+    <string name="today_hr_day_sub">Repaus %1$s · medie %2$s</string>
+    <string name="today_calmest_day">Cea mai calmă zi</string>
+    <string name="today_stress_per_day">Stres pe zi</string>
+    <string name="today_spo2_per_day">Oxigen în sânge pe zi</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">Minim %1$d%%</string>
+    <string name="today_kcal_active">kcal active</string>
+    <string name="today_kcal_per_day">Calorii active pe zi</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">Pregătire</string>
+    <string name="readiness_ready">Ridicată</string>
+    <string name="readiness_steady">Obișnuită</string>
+    <string name="readiness_take_it_easy">Scăzută</string>
+    <string name="readiness_reason_hrv">HRV nocturn a fost sub nivelul tău obișnuit</string>
+    <string name="readiness_reason_sleep">Scorul de somn a fost mai mic decât de obicei</string>
+    <string name="readiness_reason_resting_hr">Ritmul cardiac în repaus a fost ușor mai mare</string>
+    <string name="readiness_reason_load">Efortul recent de antrenament a fost mai mare</string>
+    <string name="readiness_reason_none">Valorile sunt aproape de media ta recentă</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · obișnuit %2$d</string>
+    <string name="readiness_chip_sleep">Scor somn %1$d</string>
+    <string name="readiness_chip_resting_hr">FC repaus %1$d · obișnuit %2$d</string>
+    <string name="readiness_chip_form">Formă: %1$s</string>
+    <string name="readiness_chip_recovery">Recuperare %1$d h rămase</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="one">Pregătirea începe după %2$d nopți cu HRV (%1$d până acum)</item>
+        <item quantity="few">Pregătirea începe după %2$d nopți cu HRV (%1$d până acum)</item>
+        <item quantity="other">Pregătirea începe după %2$d nopți cu HRV (%1$d până acum)</item>
+    </plurals>
+    <string name="readiness_no_hrv">Fără HRV nocturn pentru această dimineață, deci fără scor.</string>
+</resources>

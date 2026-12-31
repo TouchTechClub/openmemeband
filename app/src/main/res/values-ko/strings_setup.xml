@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">닫기</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">내 밴드를 내 휴대전화에서.</string>
+    <string name="setup_start_body">계정도 클라우드도 없습니다. 건강 데이터, 알림, 인증 키는 이 기기를 떠나지 않습니다.</string>
+    <string name="setup_start_pairing">기존 Mi Fitness 페어링을 그대로 사용하며 밴드 페어링을 해제하지 않습니다.</string>
+    <string name="setup_start_find">페어링된 밴드 찾기</string>
+    <string name="setup_start_find_caption">Android에서 근처 기기 권한을 요청합니다.</string>
+    <string name="setup_start_restore">백업 복원</string>
+    <string name="setup_start_restoring">백업 읽는 중…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">어떤 밴드를 사용 중인가요?</string>
+    <string name="setup_band_sub">이 휴대전화에 페어링됨</string>
+    <string name="setup_band_refresh">페어링된 기기 새로고침</string>
+    <string name="setup_band_others">기타 블루투스 기기 (%1$d)</string>
+    <string name="setup_band_others_show">기타 블루투스 기기 표시</string>
+    <string name="setup_band_others_hide">기타 블루투스 기기 숨기기</string>
+    <string name="setup_band_current">사용 중</string>
+    <string name="setup_band_switch_title">%1$s(으)로 전환할까요?</string>
+    <string name="setup_band_switch_body">%1$s에 저장된 인증 키가 삭제됩니다.</string>
+    <string name="setup_band_switch_confirm">전환</string>
+    <string name="setup_band_not_listed">&lt;b&gt;목록에 없나요?&lt;/b&gt; 먼저 Mi Fitness에서 밴드를 페어링한 뒤 위의 새로고침을 탭하세요.</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">인증 키 가져오기</string>
+    <string name="setup_key_body">인증 키는 Mi Fitness만 가지고 있습니다. 이 휴대전화의 로그 파일에서 찾아옵니다.</string>
+    <string name="setup_key_step1">Mi Fitness에서 &lt;b&gt;프로필 → 정보&lt;/b&gt;로 이동하세요.</string>
+    <string name="setup_key_step2">&lt;b&gt;Mi Fitness 로고&lt;/b&gt;를 열 번 탭해 &lt;b&gt;로그 공유&lt;/b&gt;를 표시하세요.</string>
+    <string name="setup_key_step3">&lt;b&gt;로그 공유&lt;/b&gt;를 탭해 ZIP 파일을 휴대전화에 저장하세요.</string>
+    <string name="setup_key_step4">&lt;b&gt;Mi Fitness를 종료하세요.&lt;/b&gt; 한 번에 하나의 앱만 밴드에 연결할 수 있습니다.</string>
+    <string name="setup_key_pick">Mi Fitness 로그 (.zip) 선택</string>
+    <string name="setup_key_paste_instead">대신 키 직접 붙여넣기</string>
+    <string name="setup_key_saved">&lt;b&gt;키가 저장되었습니다.&lt;/b&gt; 끝 4자리는 %1$s입니다. 이 키로 연결하거나 새 키를 가져오세요.</string>
+    <string name="setup_key_connect_saved">저장된 키로 연결</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">인증 키 붙여넣기</string>
+    <string name="setup_paste_body">%1$s의 32자리 16진수 문자 (0–9, a–f).</string>
+    <string name="setup_paste_valid">올바른 형식 · 32자</string>
+    <string name="setup_paste_clipboard">클립보드에서 붙여넣기</string>
+    <string name="setup_paste_close_app">연결하기 전에 Mi Fitness를 종료하세요.</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">연결 중</string>
+    <string name="setup_connecting_title">연결 중…</string>
+    <string name="setup_connecting_note">밴드와 인증 키를 확인하고 있습니다. Mi Fitness를 종료하고 밴드를 가까이 두세요.</string>
+    <string name="setup_connected_title">준비 완료</string>
+    <string name="setup_connected_battery">배터리 %1$d%%</string>
+    <string name="setup_connected_key">끝 4자리 %1$s 키</string>
+    <string name="setup_connected_note_community">&lt;b&gt;커뮤니티 테스트 기기입니다.&lt;/b&gt; 지원 확대를 돕기 위해 설정 → 진단 및 개발자 → 로그 공유의 로그를 첨부해 GitHub 이슈를 열어 주세요.</string>
+    <string name="setup_connected_note_unknown">&lt;b&gt;미테스트 기기입니다.&lt;/b&gt; 지원 확대를 돕기 위해 설정 → 진단 및 개발자 → 로그 공유의 로그를 첨부해 GitHub 이슈를 열어 주세요.</string>
+    <string name="setup_connected_caption">앞으로는 자동으로 다시 연결됩니다.</string>
+    <string name="setup_idle_pill">연결 안 됨</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">인증 키 편집</string>
+    <string name="setup_pick_band">다른 밴드 선택</string>
+    <string name="setup_cant_reach_pill">밴드에 연결할 수 없음</string>
+    <string name="setup_cant_reach_title">밴드가 응답하지 않았습니다</string>
+    <string name="setup_cant_reach_body">보통 다른 앱이 블루투스 연결을 잡고 있기 때문입니다.</string>
+    <string name="setup_cant_reach_fix1_title">Mi Fitness 완전히 종료</string>
+    <string name="setup_cant_reach_fix1_body">강제 중지하거나 제거하세요. 한 번에 하나의 앱만 밴드와 통신할 수 있습니다.</string>
+    <string name="setup_cant_reach_fix2_title">밴드를 가까이 두고 화면 켜기</string>
+    <string name="setup_cant_reach_fix2_body">밴드 화면을 탭하고 블루투스를 켠 상태에서 아래에서 다시 시도하세요.</string>
+    <string name="setup_wrong_key_pill">키가 일치하지 않음</string>
+    <string name="setup_wrong_key_title">밴드가 키를 거부했습니다</string>
+    <string name="setup_wrong_key_body">파일의 키가 다른 밴드의 것이거나 만료되었습니다.</string>
+    <string name="setup_wrong_key_fix1_title">새 로그 내보내기</string>
+    <string name="setup_wrong_key_fix1_body">Mi Fitness에서 로그를 다시 공유하고 새 ZIP 파일을 선택하세요.</string>
+    <string name="setup_wrong_key_fix2_title">밴드 확인</string>
+    <string name="setup_wrong_key_fix2_body">이 키를 추출한 밴드를 정확히 선택했는지 확인하세요.</string>
+    <string name="setup_wrong_key_pick">다른 ZIP 선택</string>
+    <string name="setup_wrong_key_paste">키 붙여넣기</string>
+    <string name="setup_not_bound_title">밴드가 페어링되지 않았습니다</string>
+    <string name="setup_not_bound_fix1_body">밴드가 초기화되었거나 페어링이 해제되어 기존 키는 더 이상 작동하지 않습니다. 다시 페어링하면 새 키가 발급됩니다.</string>
+    <string name="setup_bt_off_title">블루투스를 켜세요</string>
+    <string name="setup_bt_off_body">블루투스가 켜지면 확인이 자동으로 이어집니다. 키는 저장되어 있습니다.</string>
+    <string name="setup_bt_off_fix1_title">블루투스 켜기</string>
+    <string name="setup_bt_off_fix1_body">아래 버튼이나 휴대전화의 빠른 설정에서 켜세요.</string>
+    <string name="setup_bt_off_fix2_title">밴드를 가까이 두기</string>
+    <string name="setup_bt_off_fix2_body">연결될 때까지 밴드 근처에 머무르세요.</string>
+    <string name="setup_nearby_fix_title">근처 기기 허용</string>
+    <string name="setup_nearby_fix_body">Android는 한 번만 묻습니다. 이전에 거부했다면 앱 설정에서 허용해 주세요.</string>
+    <string name="setup_unsupported_pill">아직 지원되지 않음</string>
+    <string name="setup_unsupported_version">프로토콜 버전 %1$d로 응답함</string>
+    <string name="setup_unsupported_no_version">프로토콜 버전 정보 없음</string>
+    <string name="setup_unsupported_older">구버전 연결 프로토콜</string>
+    <string name="setup_unsupported_known">테스트 완료: %1$s · 커뮤니티 테스트: %2$s.</string>
+</resources>

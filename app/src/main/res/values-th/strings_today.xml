@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">กำลังซิงค์…</string>
+    <string name="today_last_synced">ซิงค์ล่าสุด %1$s</string>
+    <string name="today_last_synced_on">ซิงค์ล่าสุด %1$s, %2$s</string>
+    <string name="today_synced_now">ซิงค์เมื่อสักครู่</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="other">ซิงค์เมื่อ %d นาทีที่แล้ว</item>
+    </plurals>
+    <string name="today_synced_at">ซิงค์เมื่อ %1$s</string>
+    <string name="today_band_button">สายรัดข้อมือ</string>
+    <string name="today_band_button_battery">สายรัดข้อมือ, แบตเตอรี่ %1$d%%</string>
+    <string name="today_edit_goals">แก้ไขเป้าหมาย</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">ชอบ OpenMemeBand ไหม?</string>
+    <string name="star_nudge_sub">การติดดาวบน GitHub ช่วยให้คนอื่นค้นพบแอปนี้ได้ง่ายขึ้น</string>
+    <string name="star_nudge_action">ติดดาว</string>
+    <string name="star_nudge_close">ไม่ต้องแสดงอีก</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">แคลอรี</string>
+    <string name="today_goal_sleep">การนอน</string>
+    <string name="today_goal_workout">ออกกำลังกาย</string>
+    <string name="today_goal_steps">จำนวนก้าว</string>
+    <string name="today_goal_standing">การยืน</string>
+    <string name="today_goal_distance">ระยะทาง</string>
+    <string name="today_unit_calories">kcal จากกิจกรรม</string>
+    <string name="today_unit_sleep">ชั่วโมงการนอน</string>
+    <string name="today_unit_workout">จำนวนครั้ง</string>
+    <string name="today_unit_steps">ก้าวต่อวัน</string>
+    <string name="today_unit_standing">ชั่วโมงที่มีการยืน</string>
+    <string name="today_unit_distance">กิโลเมตร</string>
+    <string name="today_unit_distance_mi">ไมล์</string>
+    <string name="today_of_kcal">จาก %1$s kcal</string>
+    <string name="today_of_hours">จาก %1$d ชม.</string>
+    <plurals name="today_of_sessions">
+        <item quantity="other">จาก %d ครั้ง</item>
+    </plurals>
+    <string name="today_of_steps">จาก %1$s ก้าว</string>
+    <string name="today_of_km">จาก %1$s กม.</string>
+    <string name="today_of_mi">จาก %1$s ไมล์</string>
+    <string name="today_headline_no_goals">เลือกเป้าหมายรายวันสูงสุด 3 อย่างเพื่อแสดงในการ์ดนี้</string>
+    <string name="today_headline_nothing_yet">วันนี้ยังไม่มีข้อมูล สายรัดข้อมือจะซิงค์มาแสดงที่นี่</string>
+    <string name="today_headline_no_data">ไม่มีข้อมูลที่บันทึกไว้ในวันดังกล่าว</string>
+    <string name="today_headline_all_met">ทำได้ครบทุกเป้าหมายแล้ว ยอดเยี่ยมมาก</string>
+    <string name="today_headline_past">บรรลุเป้าหมาย %1$d จาก %2$d รายการ</string>
+    <string name="today_done_calories">เผาผลาญแคลอรีครบแล้ว</string>
+    <string name="today_done_sleep">นอนเพียงพอแล้ว</string>
+    <string name="today_done_workout">ออกกำลังกายครบแล้ว</string>
+    <string name="today_done_steps">เดินครบตามเป้าแล้ว</string>
+    <string name="today_done_standing">ยืนครบตามเป้าแล้ว</string>
+    <string name="today_done_distance">ได้ระยะทางครบแล้ว</string>
+    <string name="today_left_calories">เหลืออีก %1$s kcal</string>
+    <string name="today_left_sleep">นอนขาดไปอีก %1$s</string>
+    <string name="today_left_workout_none">ยังไม่ได้ออกกำลังกาย</string>
+    <plurals name="today_left_workouts">
+        <item quantity="other">เหลือออกกำลังกายอีก %d ครั้ง</item>
+    </plurals>
+    <string name="today_left_steps">เหลืออีก %1$s ก้าว</string>
+    <plurals name="today_left_standing">
+        <item quantity="other">เหลือการยืนอีก %d ชม.</item>
+    </plurals>
+    <string name="today_left_distance">เหลืออีก %1$s กม.</string>
+    <string name="today_left_distance_mi">เหลืออีก %1$s ไมล์</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">หัวใจ</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">วัดล่าสุด %1$s</string>
+    <string name="today_heart_meta">ขณะพัก %1$d · %2$d–%3$d</string>
+    <string name="today_resting">ขณะพัก %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">ไม่มีค่าวัด</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">ผ่อนคลาย</string>
+    <string name="today_stress_normal">ปกติ</string>
+    <string name="today_stress_medium">ปานกลาง</string>
+    <string name="today_stress_high">สูง</string>
+    <string name="today_km">%1$s กม.</string>
+    <string name="today_mi">%1$s ไมล์</string>
+    <string name="today_stood">ยืน %1$d จาก %2$d ชม.</string>
+    <string name="today_no_sleep">ไม่มีข้อมูลการนอน</string>
+    <string name="today_sleep_meta">คะแนน %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">ต่ำสุด %1$d%% เวลา %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">เป้าหมายรายวัน</string>
+    <string name="today_goals_sub">เลือกได้สูงสุด 3 เป้าหมาย เพื่อแสดงในการ์ดเป้าหมายและจุดใต้แต่ละวัน</string>
+    <string name="today_goals_add">เพิ่มเป้าหมาย</string>
+    <string name="today_goals_swap">สลับมาใช้แทน</string>
+    <string name="today_goals_send">ส่งเป้าหมายไปยังสายรัดข้อมือ</string>
+    <string name="today_goals_send_sub">เป้าหมายจำนวนก้าว แคลอรี และการยืน</string>
+    <string name="today_goals_send_no_profile">ตั้งค่าโปรไฟล์ในการตั้งค่าก่อน</string>
+    <string name="today_goals_buzz">สั่นเตือนเมื่อถึงเป้าหมาย</string>
+    <string name="today_goals_buzz_sub">สายรัดข้อมือจะสั่นเมื่อคุณทำได้ตามเป้าหมาย</string>
+    <string name="today_goals_buzz_connect">เชื่อมต่อสายรัดข้อมือเพื่อเปลี่ยนการตั้งค่านี้</string>
+    <string name="today_goals_buzz_reading">กำลังอ่านจากสายรัดข้อมือ…</string>
+    <string name="today_goals_save">บันทึกเป้าหมาย</string>
+    <string name="today_goals_saved">บันทึกเป้าหมายแล้ว</string>
+    <string name="today_goals_sent">บันทึกและส่งเป้าหมายไปยังสายรัดข้อมือแล้ว</string>
+    <string name="today_goals_send_later">บันทึกเป้าหมายแล้ว จะส่งไปยังสายรัดข้อมือเมื่อเชื่อมต่อ</string>
+    <string name="today_goals_reorder">ลากเพื่อจัดลำดับใหม่</string>
+    <string name="today_goals_remove">ลบ %1$s</string>
+    <string name="today_goals_less">ลดลง</string>
+    <string name="today_goals_more">เพิ่มขึ้น</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">วันก่อนหน้า</string>
+    <string name="today_next_day">วันถัดไป</string>
+    <string name="today_blood_oxygen">ออกซิเจนในเลือด</string>
+    <string name="today_calories">แคลอรี</string>
+    <string name="today_sub_steps_live">อัปเดตสด</string>
+    <string name="today_sub_heart_live">ค่าสดจากสายรัดข้อมือ</string>
+    <string name="today_sub_stress">วัดตลอดวัน</string>
+    <string name="today_sub_calories">การเผาผลาญจากกิจกรรม</string>
+    <string name="today_goal_reached">ถึงเป้าหมายแล้ว</string>
+    <string name="today_steps_to_go">เหลืออีก %1$s · เดินประมาณ %2$d นาที</string>
+    <string name="today_steps_short">ขาดอีก %1$s จากเป้าหมาย</string>
+    <string name="today_by_hour">รายชั่วโมง</string>
+    <string name="today_peak_at">สูงสุด %1$s เวลา %2$s</string>
+    <string name="today_peak_hour">สูงสุด %1$s</string>
+    <string name="today_active_calories">แคลอรีจากกิจกรรม</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_of_h">%1$d จาก %2$d ชม.</string>
+    <string name="today_vitality_score">คะแนนความมีชีวิตชีวา</string>
+    <string name="today_this_week">สัปดาห์นี้</string>
+    <string name="today_goal_met_days">ถึงเป้าหมาย %1$d จาก %2$d วัน</string>
+    <string name="today_bpm_now">bpm ตอนนี้</string>
+    <string name="today_bpm_at">bpm เวลา %1$s</string>
+    <string name="today_live">สด</string>
+    <string name="today_through_day">ตลอดทั้งวัน</string>
+    <string name="today_max_at">สูงสุด %1$d เวลา %2$s</string>
+    <string name="today_resting_label">ขณะพัก %1$d</string>
+    <string name="today_nothing_recorded">ไม่มีข้อมูลบันทึก</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">การวัดและการแจ้งเตือน</string>
+    <string name="today_settings_generic">การวัดและการแจ้งเตือนบนสายรัดข้อมือ</string>
+    <string name="today_hr_off">ปิด</string>
+    <string name="today_hr_smart">การวัดอัจฉริยะ</string>
+    <plurals name="today_hr_every">
+        <item quantity="other">ทุก %d นาที</item>
+    </plurals>
+    <string name="today_alert_both">แจ้งเตือนเมื่อสูงกว่า %1$d หรือต่ำกว่า %2$d</string>
+    <string name="today_alert_above">แจ้งเตือนเมื่อสูงกว่า %1$d</string>
+    <string name="today_alert_below">แจ้งเตือนเมื่อต่ำกว่า %1$d</string>
+    <string name="today_alert_below_percent">แจ้งเตือนเมื่อต่ำกว่า %1$d%%</string>
+    <string name="today_alerts_off">ปิดการแจ้งเตือน</string>
+    <string name="today_stress_relaxed_cap">ผ่อนคลาย</string>
+    <string name="today_stress_normal_cap">ปกติ</string>
+    <string name="today_stress_medium_cap">ปานกลาง</string>
+    <string name="today_stress_high_cap">สูง</string>
+    <string name="today_stress_latest">ล่าสุด</string>
+    <string name="today_stress_highest">สูงสุด</string>
+    <string name="today_stress_levels">เวลาในแต่ละระดับความเครียด</string>
+    <string name="today_stress_spot">วัดความเครียดบนสายรัดข้อมือ</string>
+    <string name="today_stress_settings">การวัดความเครียด</string>
+    <string name="today_all_day">ตลอดวัน</string>
+    <string name="today_on_demand">เฉพาะเมื่อคุณกดวัด</string>
+    <string name="today_relax_on">เปิดการเตือนให้ผ่อนคลาย</string>
+    <string name="today_relax_off">ปิดการเตือนให้ผ่อนคลาย</string>
+    <string name="today_average_today">ค่าเฉลี่ยวันนี้</string>
+    <string name="today_time_asleep">%1$s, ขณะหลับ</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">หลับ %1$s–%2$s</string>
+    <string name="today_below_percent">ต่ำกว่า %1$d%%</string>
+    <string name="today_during_sleep">ขณะหลับ</string>
+    <string name="today_during_sleep_sub">เฉลี่ย %1$d%% · %2$d นาทีต่ำกว่า %3$d%%</string>
+    <string name="today_spo2_spot">วัด SpO₂ บนสายรัดข้อมือ</string>
+    <string name="today_spo2_settings">การวัดออกซิเจนในเลือด</string>
+    <string name="today_kcal_left">เหลืออีก %1$s เพื่อถึงเป้าหมาย</string>
+    <string name="today_kcal_short">ขาดอีก %1$s จากเป้าหมาย</string>
+    <string name="today_total_burned">เผาผลาญทั้งหมด</string>
+    <string name="today_resting_estimated">ขณะพัก (โดยประมาณ)</string>
+    <string name="today_calories_by_hour">แคลอรีจากกิจกรรมรายชั่วโมง</string>
+    <string name="today_sources">ที่มาของแคลอรี</string>
+    <string name="today_everyday_movement">การเคลื่อนไหวประจำวัน</string>
+    <string name="today_everyday_movement_sub">การเดิน ขึ้นบันได การยืน</string>
+    <string name="today_calorie_goal">เป้าหมายแคลอรี · %1$s kcal จากกิจกรรม</string>
+    <string name="today_calorie_goal_sub">เปลี่ยนได้ในเป้าหมายรายวัน</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">วัน</string>
+    <string name="today_period_week">สัปดาห์</string>
+    <string name="today_period_month">เดือน</string>
+    <string name="today_prev_week">สัปดาห์ก่อนหน้า</string>
+    <string name="today_next_week">สัปดาห์ถัดไป</string>
+    <string name="today_prev_month">เดือนก่อนหน้า</string>
+    <string name="today_next_month">เดือนถัดไป</string>
+    <string name="today_this_month">เดือนนี้</string>
+    <string name="today_no_data_week">ไม่มีข้อมูลสำหรับสัปดาห์นี้</string>
+    <string name="today_no_data_month">ไม่มีข้อมูลสำหรับเดือนนี้</string>
+    <string name="today_each_day">แต่ละวัน</string>
+    <string name="today_day_by_day">รายวัน</string>
+    <string name="today_avg_a_day">เฉลี่ยต่อวัน</string>
+    <string name="today_goal_met">ถึงเป้าหมาย</string>
+    <string name="today_days_of">%1$d จาก %2$d วัน</string>
+    <string name="today_goal_value">เป้าหมาย %1$s</string>
+    <string name="today_goal_kcal">เป้าหมาย %1$s kcal</string>
+    <string name="today_best_day">วันที่ดีที่สุด · %1$s</string>
+    <string name="today_steps_lower">ก้าว</string>
+    <string name="today_steps_per_day">จำนวนก้าวต่อวัน</string>
+    <string name="today_bpm_resting_avg">bpm ขณะพักโดยเฉลี่ย</string>
+    <string name="today_bpm_avg">bpm โดยเฉลี่ย</string>
+    <string name="today_hr_per_day">อัตราการเต้นหัวใจต่อวัน</string>
+    <string name="today_hr_day_sub">ขณะพัก %1$s · เฉลี่ย %2$s</string>
+    <string name="today_calmest_day">วันที่ผ่อนคลายที่สุด</string>
+    <string name="today_stress_per_day">ความเครียดต่อวัน</string>
+    <string name="today_spo2_per_day">ออกซิเจนในเลือดต่อวัน</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">ต่ำสุด %1$d%%</string>
+    <string name="today_kcal_active">kcal จากกิจกรรม</string>
+    <string name="today_kcal_per_day">แคลอรีจากกิจกรรมต่อวัน</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">ความพร้อม</string>
+    <string name="readiness_ready">สูง</string>
+    <string name="readiness_steady">ปกติ</string>
+    <string name="readiness_take_it_easy">ต่ำกว่าปกติ</string>
+    <string name="readiness_reason_hrv">HRV ขณะหลับต่ำกว่าค่าปกติของคุณ</string>
+    <string name="readiness_reason_sleep">คะแนนการนอนต่ำกว่าปกติ</string>
+    <string name="readiness_reason_resting_hr">อัตราการเต้นหัวใจขณะพักสูงกว่าปกติเล็กน้อย</string>
+    <string name="readiness_reason_load">ภาระการฝึกล่าสุดสูงขึ้น</string>
+    <string name="readiness_reason_none">ค่าต่างๆ ใกล้เคียงค่าพื้นฐานล่าสุดของคุณ</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · ปกติ %2$d</string>
+    <string name="readiness_chip_sleep">คะแนนการนอน %1$d</string>
+    <string name="readiness_chip_resting_hr">หัวใจขณะพัก %1$d · ปกติ %2$d</string>
+    <string name="readiness_chip_form">ฟอร์ม: %1$s</string>
+    <string name="readiness_chip_recovery">ฟื้นตัวอีก %1$d ชม.</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="other">ความพร้อมจะเริ่มแสดงหลังมีข้อมูล HRV ครบ %2$d คืน (เก็บแล้ว %1$d คืน)</item>
+    </plurals>
+    <string name="readiness_no_hrv">ไม่มีข้อมูล HRV ขณะหลับสำหรับเช้านี้ จึงไม่มีคะแนน</string>
+</resources>

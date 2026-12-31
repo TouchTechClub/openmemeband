@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -30,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -47,8 +48,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -72,7 +75,9 @@ import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.components.Segmented
 import club.touchtech.openmemeband.ui.health.DayData
+import club.touchtech.openmemeband.ui.health.HealthAlertsViewModel
 import club.touchtech.openmemeband.ui.health.HealthViewModel
+import club.touchtech.openmemeband.ui.health.metric
 import club.touchtech.openmemeband.ui.nav.Metric
 import club.touchtech.openmemeband.ui.nav.Route
 import club.touchtech.openmemeband.ui.nav.SettingsPage
@@ -82,7 +87,6 @@ import club.touchtech.openmemeband.ui.theme.OmbType
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -98,6 +102,8 @@ private class DetailContext(
     val live: RealtimeStats?,
     val vm: TodayViewModel,
     val bandSettings: Map<SettingKind, ByteArray>,
+    /** How many alerts the band has recorded, ever, for each metric that has any. */
+    val alertCounts: Map<Metric, Int>,
 ) {
     val dayStart: Long get() = day.atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
     val nowHour: Int? get() = if (isToday) LocalTime.now().hour else null
@@ -113,14 +119,17 @@ fun MetricDetailScreen(
     health: HealthViewModel = viewModel(),
     vm: TodayViewModel = viewModel(),
     periods: PeriodViewModel = viewModel(),
+    alertsVm: HealthAlertsViewModel = viewModel(),
 ) {
     val navigator = nav
     val link by vm.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
-    val day by health.day.collectAsStateWithLifecycle()
+    // Starts on the day Today shows; stepping on from there stays in this screen.
+    var day by rememberSaveable { mutableStateOf(health.day.value) }
     val live by health.live.collectAsStateWithLifecycle()
     val bandSettings by vm.bandSettings.collectAsStateWithLifecycle()
-    LaunchedEffect(day) { vm.setDay(day) }
+    val alerts by alertsVm.alerts.collectAsStateWithLifecycle()
+    val alertCounts = remember(alerts) { alerts.orEmpty().groupingBy { it.kind.metric }.eachCount() }
     WarmNeighbourDays(health, vm, day)
     var period by rememberSaveable { mutableStateOf(Period.DAY) }
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -138,7 +147,7 @@ fun MetricDetailScreen(
         },
     )
     val openDay: (LocalDate) -> Unit = { d ->
-        health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d))
+        day = d
         period = Period.DAY
     }
 
@@ -149,7 +158,7 @@ fun MetricDetailScreen(
             val scope = rememberCoroutineScope()
             val shown = period.startAt(pager.currentPage, today, firstDay)
             val holdsToday = !today.isBefore(shown) && !today.isAfter(period.endOf(shown))
-            if (period == Period.DAY) SyncDayPager(pager, day, today) { d -> health.shiftDay(ChronoUnit.DAYS.between(health.day.value, d)) }
+            if (period == Period.DAY) SyncDayPager(pager, day, today) { day = it }
             val wantsLive = metric == Metric.STEPS || metric == Metric.HEART_RATE || metric == Metric.CALORIES
             LiveWatch(health, wantsLive && connected && holdsToday)
 
@@ -160,7 +169,7 @@ fun MetricDetailScreen(
                 actions = {
                     PeriodArrows(period, canPrevious = pager.currentPage > 0, canNext = pager.currentPage < period.last) { step ->
                         if (period == Period.DAY) {
-                            health.shiftDay(step.toLong())
+                            day = day.plusDays(step.toLong()).coerceAtMost(today)
                         } else {
                             scope.launch { pager.animateScrollToPage((pager.currentPage + step).coerceIn(0, period.last)) }
                         }
@@ -180,26 +189,28 @@ fun MetricDetailScreen(
             }
             HorizontalPager(pager, Modifier.fillMaxWidth().weight(1f), key = { it }, verticalAlignment = Alignment.Top) { page ->
                 val start = period.startAt(page, today, firstDay)
+                val list = rememberPageListState(pager, page)
                 if (period == Period.DAY) {
                     val d = dayDataOf(health, start)
                     val ex = dayExtrasOf(vm, start)
-                    DetailList {
+                    val week = if (metric == Metric.STEPS || metric == Metric.CALORIES) weekOf(vm, start, firstDay) else null
+                    DetailList(list) {
                         if (d == null) return@DetailList
                         val isToday = start == today
-                        val ctx = DetailContext(start, isToday, d, ex, live.takeIf { isToday }, vm, bandSettings)
+                        val ctx = DetailContext(start, isToday, d, ex, live.takeIf { isToday }, vm, bandSettings, alertCounts)
                         when (metric) {
-                            Metric.STEPS -> stepsDetail(ctx)
+                            Metric.STEPS -> stepsDetail(ctx, week)
                             Metric.HEART_RATE -> heartDetail(ctx)
                             Metric.STRESS -> stressDetail(ctx)
                             Metric.SPO2 -> spo2Detail(ctx)
-                            Metric.CALORIES -> caloriesDetail(ctx, onEditGoals = { editing = true })
+                            Metric.CALORIES -> caloriesDetail(ctx, week, onEditGoals = { editing = true })
                         }
                     }
                 } else {
                     val flow = remember(period, start) { periods.data(period, start) }
                     val initial = remember(period, start) { periods.cached(period, start) }
                     val pd by flow.collectAsStateWithLifecycle(initial)
-                    DetailList {
+                    DetailList(list) {
                         val p = pd ?: return@DetailList
                         val x = PeriodContext(p, today, day, live, vm, openDay)
                         when (metric) {
@@ -219,14 +230,16 @@ fun MetricDetailScreen(
 
 /** One page of a detail screen: the 16 dp gutter of a pushed screen, clear of the navigation bar. */
 @Composable
-private fun DetailList(content: LazyListScope.() -> Unit) {
+private fun DetailList(state: LazyListState, content: LazyListScope.() -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = state,
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         content()
-        item(key = "nav-bar") { Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) }
+        // No key: it's the only item until the page has loaded, and the list would follow a keyed one to the bottom.
+        item { Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) }
     }
 }
 
@@ -256,7 +269,7 @@ private fun periodSubtitle(metric: Metric, period: Period, start: LocalDate, con
 
 // ------------------------------------------------------------------ Steps
 
-private fun LazyListScope.stepsDetail(x: DetailContext) {
+private fun LazyListScope.stepsDetail(x: DetailContext, week: List<WeekDay>?) {
     val d = x.d
     val steps = d.activity.withLive(x.live.takeIf { x.isToday }).steps
     if (steps == null) {
@@ -320,7 +333,7 @@ private fun LazyListScope.stepsDetail(x: DetailContext) {
             }
         }
     }
-    weekCard(x, GoalKind.STEPS) { it.steps }
+    weekCard(x, week, GoalKind.STEPS) { it.steps }
 }
 
 /** "14:00 · 1,520 steps": what a touched hour of a day chart says. */
@@ -340,10 +353,10 @@ internal fun FigureOf(figure: String, of: String, color: Color, size: Int = 56) 
     }
 }
 
-/** "This week" with the goal tally, for steps and calories. */
-private fun LazyListScope.weekCard(x: DetailContext, kind: GoalKind, value: (WeekDay) -> Int?) {
-    val week = x.extras?.week ?: return
+/** "This week" with the goal tally, for steps and calories. Until [loaded] is there, the card keeps its height with the chart left blank. */
+private fun LazyListScope.weekCard(x: DetailContext, loaded: List<WeekDay>?, kind: GoalKind, value: (WeekDay) -> Int?) {
     item(key = "week") {
+        val week = loaded ?: List(7) { WeekDay(x.day, null, null) }
         val c = Omb.colors
         val goal = x.vm.target(kind)
         val today = LocalDate.now()
@@ -362,21 +375,34 @@ private fun LazyListScope.weekCard(x: DetailContext, kind: GoalKind, value: (Wee
         }
         DetailCard {
             CardHeader(stringResource(R.string.today_this_week), if (counted.isNotEmpty()) stringResource(R.string.today_goal_met_days, met, counted.size) else null)
-            WeekBars(
-                bars, x.day,
-                height = if (steps) 76.dp else 120.dp,
-                description = stringResource(R.string.today_this_week),
-                goal = goal,
-                goalColor = if (steps) null else c.textSecondary.copy(alpha = 0.7f),
-            ) { bar ->
-                val v = bar.value
-                when {
-                    v != null -> stringResource(R.string.today_sub, dayName(bar.date), if (steps) stepsText(v) else stringResource(R.string.today_kcal, formatInt(v)))
-                    // Days still to come have nothing to say; past ones without a sync say so.
-                    !bar.date.isAfter(today) -> stringResource(R.string.today_sub, dayName(bar.date), stringResource(R.string.today_nothing_recorded))
-                    else -> null
+            Box(if (loaded == null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier) {
+                WeekBars(
+                    bars, x.day,
+                    height = if (steps) 76.dp else 120.dp,
+                    description = stringResource(R.string.today_this_week),
+                    goal = goal,
+                    goalColor = if (steps) null else c.textSecondary.copy(alpha = 0.7f),
+                ) { bar ->
+                    val v = bar.value
+                    when {
+                        v != null -> stringResource(R.string.today_sub, dayName(bar.date), if (steps) stepsText(v) else stringResource(R.string.today_kcal, formatInt(v)))
+                        // Days still to come have nothing to say; past ones without a sync say so.
+                        !bar.date.isAfter(today) -> stringResource(R.string.today_sub, dayName(bar.date), stringResource(R.string.today_nothing_recorded))
+                        else -> null
+                    }
                 }
             }
+        }
+    }
+}
+
+/** The way to the metric's past alerts, only once the band has recorded any. */
+private fun LazyListScope.alertsLink(x: DetailContext, metric: Metric) {
+    val count = x.alertCounts[metric] ?: return
+    item(key = "alerts") {
+        val navigator = nav
+        SettingsLink(R.drawable.ic_history, stringResource(R.string.health_alerts_history), pluralStringResource(R.plurals.health_alerts_count, count, count)) {
+            navigator.push(Route.HealthAlerts(metric))
         }
     }
 }
@@ -427,6 +453,7 @@ private fun LazyListScope.heartDetail(x: DetailContext) {
             item(key = "manual") { ManualGroup(manual) }
         }
     }
+    alertsLink(x, Metric.HEART_RATE)
     item(key = "settings") {
         val navigator = nav
         val hr = x.bandSettings[SettingKind.HEART_RATE]?.let { HeartRateSettings.read(it) }
@@ -453,8 +480,8 @@ private fun LivePill() {
 internal fun HeroStat(label: String, value: String?, modifier: Modifier, color: Color = Omb.colors.onRoseContainer) {
     val c = Omb.colors
     Column(modifier.fillMaxHeight().clip(RoundedCornerShape(18.dp)).background(c.surface.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 10.dp)) {
-        Text(label, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = color, maxLines = 1)
-        Text(value ?: "—", style = OmbType.figureM, color = color, maxLines = 1)
+        Text(label, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value ?: "—", style = OmbType.figureM, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -544,11 +571,12 @@ private fun heartSettingsLine(s: HeartRateSettings?): String {
 
 // ------------------------------------------------------------------ Stress
 
-internal enum class StressBand(val label: Int) {
-    RELAXED(R.string.today_stress_relaxed_cap),
-    NORMAL(R.string.today_stress_normal_cap),
-    MEDIUM(R.string.today_stress_medium_cap),
-    HIGH(R.string.today_stress_high_cap),
+/** Stress bands: 0–39 relaxed, 40–59 normal, 60–79 medium, 80+ high. [inSentence] is the name in lower case. */
+internal enum class StressBand(val label: Int, val inSentence: Int) {
+    RELAXED(R.string.today_stress_relaxed_cap, R.string.today_stress_relaxed),
+    NORMAL(R.string.today_stress_normal_cap, R.string.today_stress_normal),
+    MEDIUM(R.string.today_stress_medium_cap, R.string.today_stress_medium),
+    HIGH(R.string.today_stress_high_cap, R.string.today_stress_high),
     ;
 
     companion object {
@@ -607,6 +635,7 @@ private fun LazyListScope.stressDetail(x: DetailContext) {
             }
         }
     }
+    alertsLink(x, Metric.STRESS)
     item(key = "settings") {
         val navigator = nav
         val s = x.bandSettings[SettingKind.STRESS]?.let { StressSettings.read(it) }
@@ -699,6 +728,40 @@ private fun ZonesCard(values: List<Int>) {
 
 // ------------------------------------------------------------------ Blood oxygen
 
+/** The big average of a day or a period, with its lowest reading and [note] saying when that was. */
+@Composable
+internal fun Spo2Hero(label: String, avg: Int?, lowest: Int?, note: String?) {
+    val c = Omb.colors
+    Row(
+        Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.primaryContainer).padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(painterResource(R.drawable.ic_water_drop), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
+                Text(label, style = Omb.text.chip.copy(fontWeight = FontWeight.Bold), color = c.onPrimaryContainer)
+            }
+            Text(
+                avg?.let { stringResource(R.string.today_percent, it) } ?: "—",
+                style = OmbType.figureXL.copy(fontSize = 64.sp, letterSpacing = (-2).sp),
+                color = c.onPrimaryContainer,
+                maxLines = 1,
+            )
+        }
+        if (lowest != null && note != null) {
+            Column(
+                Modifier.clip(RoundedCornerShape(20.dp)).background(c.surface).padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.End,
+            ) {
+                Text(stringResource(R.string.h_lowest), style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
+                Text(stringResource(R.string.today_percent, lowest), style = OmbType.figureM.copy(fontSize = 22.sp), color = c.onRoseContainer)
+                Text(note, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
+            }
+        }
+    }
+}
+
 private fun LazyListScope.spo2Detail(x: DetailContext) {
     val d = x.d
     val spot = d.manual.lastOrNull { it.kind == ManualKind.SPO2 }
@@ -714,39 +777,16 @@ private fun LazyListScope.spo2Detail(x: DetailContext) {
     } else {
         if (d.spo2.isNotEmpty()) {
             item(key = "hero") {
-                val c = Omb.colors
-                val clock = rememberClock()
                 val avg = d.avgSpo2 ?: d.spo2.map { it.second }.average().roundToInt()
-                val lowest = d.spo2.minByOrNull { it.second }
-                Row(
-                    Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.primaryContainer).padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Icon(painterResource(R.drawable.ic_water_drop), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
-                            Text(
-                                stringResource(if (x.isToday) R.string.today_average_today else R.string.h_average),
-                                style = Omb.text.chip.copy(fontWeight = FontWeight.Bold),
-                                color = c.onPrimaryContainer,
-                            )
-                        }
-                        Text(stringResource(R.string.today_percent, avg), style = OmbType.figureXL.copy(fontSize = 64.sp, letterSpacing = (-2).sp), color = c.onPrimaryContainer, maxLines = 1)
-                    }
-                    if (lowest != null) {
-                        val time = clock.ofDay(d.date, lowest.first)
-                        val asleep = sleepSpan != null && lowest.first in sleepSpan.first..sleepSpan.second
-                        Column(
-                            Modifier.clip(RoundedCornerShape(20.dp)).background(c.surface).padding(horizontal = 14.dp, vertical = 10.dp),
-                            horizontalAlignment = Alignment.End,
-                        ) {
-                            Text(stringResource(R.string.h_lowest), style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
-                            Text(stringResource(R.string.today_percent, lowest.second), style = OmbType.figureM.copy(fontSize = 22.sp), color = c.onRoseContainer)
-                            Text(if (asleep) stringResource(R.string.today_time_asleep, time) else time, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
-                        }
-                    }
-                }
+                val lowest = d.spo2.minBy { it.second }
+                val time = rememberClock().ofDay(d.date, lowest.first)
+                val asleep = sleepSpan != null && lowest.first in sleepSpan.first..sleepSpan.second
+                Spo2Hero(
+                    stringResource(if (x.isToday) R.string.today_average_today else R.string.h_average),
+                    avg,
+                    lowest.second,
+                    if (asleep) stringResource(R.string.today_time_asleep, time) else time,
+                )
             }
             item(key = "hours") { Spo2HoursCard(d, x.nowHour, sleepSpan) }
         }
@@ -776,6 +816,7 @@ private fun LazyListScope.spo2Detail(x: DetailContext) {
             }
         }
     }
+    alertsLink(x, Metric.SPO2)
     item(key = "settings") {
         val navigator = nav
         val s = x.bandSettings[SettingKind.SPO2]?.let { SpO2Settings.read(it) }
@@ -843,7 +884,7 @@ private fun Spo2HoursCard(d: DayData, nowHour: Int?, sleepSpan: Pair<Int, Int>?)
 
 // ------------------------------------------------------------------ Calories
 
-private fun LazyListScope.caloriesDetail(x: DetailContext, onEditGoals: () -> Unit) {
+private fun LazyListScope.caloriesDetail(x: DetailContext, week: List<WeekDay>?, onEditGoals: () -> Unit) {
     val d = x.d
     val inputs = x.extras?.inputs?.let { if (x.isToday) it.withLive(x.live) else it }
     val active = inputs?.activeKcal ?: d.activity.withLive(x.live.takeIf { x.isToday }).activeKcal
@@ -855,8 +896,8 @@ private fun LazyListScope.caloriesDetail(x: DetailContext, onEditGoals: () -> Un
         if (ex != null) {
             item(key = "hours") { CaloriesHoursCard(ex, x) }
             item(key = "sources") { SourcesCard(ex, active) }
+            weekCard(x, week, GoalKind.CALORIES) { it.activeKcal }
         }
-        weekCard(x, GoalKind.CALORIES) { it.activeKcal }
     }
     item(key = "goal") {
         SettingsLink(
@@ -909,8 +950,8 @@ internal fun InverseStat(label: String, value: String, end: Boolean, modifier: M
         modifier.fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(c.onPrimary.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalAlignment = if (end) Alignment.End else Alignment.Start,
     ) {
-        Text(label, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.onPrimary.copy(alpha = 0.85f), maxLines = 1)
-        Text(value, style = OmbType.figureM, color = c.onPrimary, maxLines = 1)
+        Text(label, style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.onPrimary.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value, style = OmbType.figureM, color = c.onPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -923,8 +964,8 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
         val hs = x.dayStart + h * 3600
         ex.workouts.firstOrNull { it.start < hs + 3600 && it.end > hs }
     }
-    val max = ex.hourlyKcal.filterNotNull().maxOrNull()?.coerceAtLeast(1) ?: 1
-    val bars = ex.hourlyKcal.mapIndexed { h, v ->
+    val max = x.d.hourlyKcal.filterNotNull().maxOrNull()?.coerceAtLeast(1) ?: 1
+    val bars = x.d.hourlyKcal.mapIndexed { h, v ->
         when {
             now != null && h > now -> Bar(null, c.textSecondary.copy(alpha = 0.2f))
             v == null || v <= 0 -> Bar(null, c.primary)
@@ -932,10 +973,10 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
             else -> Bar(v / max.toFloat(), c.primary)
         }
     }
-    val peak = ex.hourlyKcal.withIndex().maxByOrNull { it.value ?: 0 }?.takeIf { (it.value ?: 0) > 0 }
+    val peak = x.d.hourlyKcal.withIndex().maxByOrNull { it.value ?: 0 }?.takeIf { (it.value ?: 0) > 0 }
     val note = peak?.let { p ->
         val w = workoutHours[p.index]
-        if (w != null) stringResource(R.string.today_sub, clock.hour(p.index), Sports.of(w).name) else stringResource(R.string.today_peak_hour, clock.hour(p.index))
+        if (w != null) stringResource(R.string.today_sub, clock.hour(p.index), stringResource(Sports.of(w).nameRes)) else stringResource(R.string.today_peak_hour, clock.hour(p.index))
     }
     DetailCard {
         CardHeader(stringResource(R.string.today_through_day), note)
@@ -944,8 +985,8 @@ private fun CaloriesHoursCard(ex: DayExtras, x: DetailContext) {
                 if (now != null && h > now) {
                     null
                 } else {
-                    val kcal = ex.hourlyKcal[h]?.let { stringResource(R.string.today_kcal, formatInt(it)) } ?: stringResource(R.string.today_nothing_recorded)
-                    hourTip(clock, h, workoutHours[h]?.let { stringResource(R.string.today_sub, kcal, Sports.of(it).name) } ?: kcal)
+                    val kcal = x.d.hourlyKcal[h]?.let { stringResource(R.string.today_kcal, formatInt(it)) } ?: stringResource(R.string.today_nothing_recorded)
+                    hourTip(clock, h, workoutHours[h]?.let { stringResource(R.string.today_sub, kcal, stringResource(Sports.of(it).nameRes)) } ?: kcal)
                 }
             }
         }
@@ -968,7 +1009,7 @@ private fun SourcesCard(ex: DayExtras, active: Int) {
                 val minutes = ((w.durationS ?: (w.end - w.start).toInt()) / 60).coerceAtLeast(1)
                 SourceRow(
                     R.drawable.ic_directions_run, c.sunContainer, c.onSunContainer,
-                    Sports.of(w).name,
+                    stringResource(Sports.of(w).nameRes),
                     stringResource(R.string.today_sub, clock.at(w.start), formatMinutes(minutes)),
                     w.kcal ?: 0,
                 ) { navigator.push(Route.Workout(w.start)) }

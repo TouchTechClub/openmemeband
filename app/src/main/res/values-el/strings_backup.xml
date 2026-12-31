@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Αντίγραφο ασφαλείας</string>
+    <string name="backup_sub">Δεδομένα υγείας, δεδομένα κύκλου, κωδικοί QR και ρυθμίσεις σε ένα αρχείο. Δεν είναι κρυπτογραφημένο, οπότε φυλάξτε το ιδιωτικά.</string>
+    <string name="backup_saving">Αποθήκευση…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Το αντίγραφο ασφαλείας αποθηκεύτηκε (%d αρχείο)</item>
+        <item quantity="other">Το αντίγραφο ασφαλείας αποθηκεύτηκε (%d αρχεία)</item>
+    </plurals>
+    <string name="backup_failed">Δεν ήταν δυνατή η αποθήκευση του αντιγράφου ασφαλείας</string>
+
+    <string name="restore_title">Επαναφορά</string>
+    <string name="restore_sub">Αντικατάσταση των δεδομένων της εφαρμογής με ένα αντίγραφο ασφαλείας</string>
+    <string name="restore_reading">Ανάγνωση αντιγράφου ασφαλείας…</string>
+    <string name="restore_not_a_backup">Αυτό το αρχείο δεν είναι αντίγραφο ασφαλείας του OpenMemeBand</string>
+    <string name="restore_too_new">Αυτό το αντίγραφο ασφαλείας είναι από νεότερη έκδοση. Ενημερώστε την εφαρμογή και επαναφέρετέ το.</string>
+    <string name="restore_confirm_title">Επαναφορά αυτού του αντιγράφου;</string>
+    <string name="restore_confirm_from">Δημιουργήθηκε %1$s με την έκδοση %2$s.</string>
+    <string name="restore_confirm_body">Αντικαθιστά τα δεδομένα υγείας, τους κωδικούς QR, τα δεδομένα κύκλου και τις ρυθμίσεις σε αυτή την εφαρμογή και στη συνέχεια η εφαρμογή επανεκκινείται. Το βραχιόλι δεν περιλαμβάνεται στο αντίγραφο: ρυθμίστε το ξανά μετά με το κλειδί ελέγχου ταυτότητας.</string>
+    <string name="restore_confirm_button">Επαναφορά και επανεκκίνηση</string>
+</resources>

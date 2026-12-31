@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Zdravotní upozornění</string>
+    <string name="health_alerts_tab_alerts">Upozornění</string>
+    <string name="health_alerts_tab_recovery">Regenerace</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Historie upozornění</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d upozornění</item>
+        <item quantity="few">%1$d upozornění</item>
+        <item quantity="many">%1$d upozornění</item>
+        <item quantity="other">%1$d upozornění</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d za posledních 30 dní</item>
+        <item quantity="few">%1$d za posledních 30 dní</item>
+        <item quantity="many">%1$d za posledních 30 dní</item>
+        <item quantity="other">%1$d za posledních 30 dní</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Žádná za posledních 30 dní</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Vše</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Vysoký tep</string>
+    <string name="health_alerts_low_hr">Nízký tep</string>
+    <string name="health_alerts_low_spo2">Nízké okysličení krve</string>
+    <string name="health_alerts_high_stress">Vysoký stres</string>
+    <string name="health_alerts_irregular">Nepravidelný tep</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">limit %1$s</string>
+    <string name="health_alerts_highest">Nejvyšší</string>
+    <string name="health_alerts_lowest">Nejnižší</string>
+    <string name="health_alerts_limit">Limit</string>
+    <string name="health_alerts_no_limit">Náramek neposlal limit pro toto upozornění.</string>
+    <string name="health_alerts_readings">Měření</string>
+    <string name="health_alerts_no_readings">Náramek s tímto upozorněním neposlal žádná měření.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">A ještě %1$d měření</item>
+        <item quantity="few">A ještě %1$d měření</item>
+        <item quantity="many">A ještě %1$d měření</item>
+        <item quantity="other">A ještě %1$d měření</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Zatím žádná upozornění</string>
+    <string name="health_alerts_empty_body">Když vás náramek upozorní na tep, okysličení krve nebo stres, upozornění a jeho měření se zde objeví po další synchronizaci. Ne každý náramek si vede záznam svých upozornění.</string>
+    <string name="health_alerts_empty_off">Upozornění jsou v náramku vypnutá. Zapněte si v nastavení upozornění ta, která chcete, a objeví se zde i se svými měřeními.</string>
+    <string name="health_alerts_empty_filter">Žádná upozornění tohoto druhu</string>
+    <string name="health_alerts_settings">Nastavení upozornění</string>
+    <string name="health_alerts_settings_sub">Na co náramek upozorňuje a při jakém limitu</string>
+    <string name="health_alerts_footnote">Náramek se může při měření splést, například když je volný. Jeho upozornění nejsou diagnóza.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Regenerace tepu</string>
+    <string name="health_recovery_drop">−%1$d tepů/min</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">po %1$d min</string>
+    <string name="health_recovery_at_end">Na konci</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d min</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Tep vám klesl už před koncem cvičení.</string>
+    <string name="health_recovery_note_moving">Po cvičení jste se dál hýbali, což pokles zpomaluje.</string>
+    <string name="health_recovery_note_rose">Tep později znovu stoupl, takže nejde jen o regeneraci.</string>
+    <string name="health_recovery_note_next">Další cvičení začalo do hodiny, proto pozdější hodnoty chybí.</string>
+    <string name="health_recovery_note_easy">Cvičení skončilo s mírným tepem, takže malý pokles je normální.</string>
+    <string name="health_recovery_missing">Z hodiny po tomto cvičení není dost měření tepu. Příště si náramek po skončení nechte na ruce a zapněte měření tepu každou minutu.</string>
+    <string name="health_recovery_settings">Nastavení tepu</string>
+    <string name="health_recovery_empty_title">Zatím žádná měření regenerace</string>
+    <string name="health_recovery_empty_body">Tady uvidíte, jak vám tep klesá v hodině po cvičení. Náramek si po skončení nechte na ruce a zapněte měření tepu každou minutu.</string>
+    <string name="health_recovery_footnote">Pokles od konce cvičení do pěti minut po něm nebo do dalšího okamžiku s měřením. Pokud číslo chybí, tep do té doby neklesl. Záleží na tom, jak náročně cvičení skončilo a zda jste se dál hýbali, proto porovnávejte podobná cvičení.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">按需定制</string>
+    <string name="miy_optional">可选</string>
+    <string name="miy_dismiss">忽略</string>
+    <string name="miy_sub">开启你需要的功能，也可以稍后在“设置”中调整。</string>
+    <string name="miy_hc_sub">导出步数、睡眠、心率与运动数据</string>
+    <string name="miy_hc_done">导出中 · 已授权 %1$d/%2$d 项</string>
+    <string name="miy_alerts_title">来电与消息提醒</string>
+    <string name="miy_alerts_sub">在手环上同步手机通知和来电</string>
+    <string name="miy_alerts_some">已授权 %1$d/%2$d 项权限</string>
+    <string name="miy_companion_done">已启用 · 靠近手环时自动重连</string>
+    <string name="miy_profile_title">个人资料与目标</string>
+    <string name="miy_profile_sub">身高、体重及手环每日目标</string>
+    <string name="miy_done">完成</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Backup</string>
+    <string name="backup_sub">Dati sanitari, dati del ciclo, codici QR e impostazioni in un unico file. Non è crittografato, quindi conservalo in un luogo privato.</string>
+    <string name="backup_saving">Salvataggio…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Backup salvato (%d file)</item>
+        <item quantity="other">Backup salvato (%d file)</item>
+    </plurals>
+    <string name="backup_failed">Impossibile salvare il backup</string>
+
+    <string name="restore_title">Ripristina</string>
+    <string name="restore_sub">Sostituisci i dati di questa app con un backup</string>
+    <string name="restore_reading">Lettura del backup…</string>
+    <string name="restore_not_a_backup">Questo file non è un backup di OpenMemeBand</string>
+    <string name="restore_too_new">Questo backup proviene da una versione più recente. Aggiorna l’app, poi ripristinalo.</string>
+    <string name="restore_confirm_title">Ripristinare questo backup?</string>
+    <string name="restore_confirm_from">Creato %1$s con la versione %2$s.</string>
+    <string name="restore_confirm_body">Sostituisce i dati sanitari, i codici QR, i dati del ciclo e le impostazioni in questa app, poi l’app si riavvia. La band non è inclusa nel backup: configurala di nuovo in seguito con la sua chiave di autenticazione.</string>
+    <string name="restore_confirm_button">Ripristina e riavvia</string>
+</resources>

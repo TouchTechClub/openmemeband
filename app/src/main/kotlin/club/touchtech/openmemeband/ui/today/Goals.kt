@@ -1,6 +1,5 @@
 package club.touchtech.openmemeband.ui.today
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -16,6 +15,7 @@ import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.RealtimeStats
 import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.theme.Omb
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.ceil
@@ -116,17 +116,6 @@ fun GoalKind.unitLabel(system: UnitSystem = UnitSystem.METRIC): Int = when (this
     GoalKind.DISTANCE -> if (system == UnitSystem.IMPERIAL) R.string.today_unit_distance_mi else R.string.today_unit_distance
 }
 
-@get:DrawableRes
-val GoalKind.icon: Int
-    get() = when (this) {
-        GoalKind.CALORIES -> R.drawable.ic_local_fire
-        GoalKind.SLEEP -> R.drawable.ic_bedtime
-        GoalKind.WORKOUT -> R.drawable.ic_directions_run
-        GoalKind.STEPS -> R.drawable.ic_directions_walk
-        GoalKind.STANDING -> R.drawable.ic_accessibility
-        GoalKind.DISTANCE -> R.drawable.ic_straighten
-    }
-
 /** The container / content pair of the goal's icon disc in the sheet. */
 @Composable
 fun GoalKind.discColors(): Pair<Color, Color> {
@@ -146,7 +135,7 @@ fun GoalProgress.figure(locale: Locale = Locale.getDefault()): String = when (go
         "%d:%02d".format(locale, minutes / 60, minutes % 60)
     }
     GoalKind.DISTANCE -> "%.1f".format(locale, value)
-    else -> formatInt(value.toInt())
+    else -> NumberFormat.getIntegerInstance(locale).format(value.toInt())
 }
 
 /** "of 600 kcal", "of 8 h", "of 1 session" under the figure. */

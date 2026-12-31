@@ -55,6 +55,8 @@ class BandSettingsSync(
     private val connection: BandLink,
     private val scope: CoroutineScope,
     private val support: BandMemory,
+    /** Resolves the locale to send to the band: system language by default, or app language when opted in. */
+    private val localeForBand: (matchAppLanguage: Boolean) -> Locale = { Locale.getDefault() },
 ) {
     private val _values = MutableStateFlow<Map<SettingKind, ByteArray>>(emptyMap())
     val values: StateFlow<Map<SettingKind, ByteArray>> = _values.asStateFlow()
@@ -318,9 +320,9 @@ class BandSettingsSync(
      */
     fun eraseAndUnpair(): Boolean = connection.send(DeviceSettings.eraseAndUnpair(), "erase and unpair")
 
-    /** Sends the phone's language; returns the code sent, or null when not connected. */
-    fun matchPhoneLanguage(): String? {
-        val code = phoneLanguage()
+    /** Sends the chosen language (phone by default, or app when [matchAppLanguage] is true); returns the code sent, or null when not connected. */
+    fun matchBandLanguage(matchAppLanguage: Boolean = false): String? {
+        val code = bandLanguageCode(matchAppLanguage)
         return code.takeIf { connection.send(DeviceSettings.language(code), "language $code") }
     }
 
@@ -328,10 +330,9 @@ class BandSettingsSync(
      * The shape the band expects: lowercase language and country, e.g. `en_in`. Older models take
      * the old codes for Indonesian and Hebrew ([BandLanguage]).
      */
-    fun phoneLanguage(): String {
-        val locale = Locale.getDefault()
-        val legacy = support.legacyLanguageCodes
-        return BandLanguage.code(locale.language, locale.country, legacy)
+    fun bandLanguageCode(matchAppLanguage: Boolean = false): String {
+        val locale = localeForBand(matchAppLanguage)
+        return BandLanguage.code(locale.language, locale.country, support.legacyLanguageCodes)
     }
 
     /** [from]: the login the event came in on; a reply from one that has ended is dropped. */
@@ -343,7 +344,10 @@ class BandSettingsSync(
             is Incoming.Setting -> {
                 // Only keep bytes the screens can read; a malformed setting would crash them.
                 waiting.remove(event.kind)?.cancel()
-                if (!readable(event.kind, event.raw)) return LogBook.w("Band sent an unreadable ${event.kind.name.lowercase()} setting")
+                if (!readable(event.kind, event.raw)) {
+                    LogBook.w("Band sent an unreadable ${event.kind.name.lowercase()} setting")
+                    return rollBack(event.kind, "unreadable read-back")
+                }
                 if (event.kind in ASK_FIRST && !answeredBefore(event.kind)) LogBook.i("Band answered ${event.kind.name.lowercase()} for the first time")
                 confirmed[event.kind] = event.raw
                 _values.update { it + (event.kind to event.raw) }

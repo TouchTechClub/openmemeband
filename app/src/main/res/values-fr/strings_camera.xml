@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Déclencheur photo</string>
+    <string name="camera_remote_sub">L’appli Appareil photo du bracelet déclenche la photo dans l’appareil photo du téléphone</string>
+    <string name="camera_remote_offline">Connectez votre bracelet pour modifier ceci</string>
+    <string name="camera_remote_reading">Vérification sur le bracelet…</string>
+    <string name="camera_remote_saving">Enregistrement sur le bracelet…</string>
+    <string name="camera_remote_open">Ouvrir l’appareil photo</string>
+    <string name="camera_remote_open_sub">Puis appuyez sur le déclencheur du bracelet</string>
+</resources>

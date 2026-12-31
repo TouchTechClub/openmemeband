@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">減少</string>
+    <string name="lists_more">增加</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">緊急求救 SOS</string>
+    <string name="sos_row_sub">需要協助時，手環會撥打給誰</string>
+    <string name="sos_capacity">%1$d / %2$d</string>
+    <string name="sos_switch">緊急求救 SOS</string>
+    <string name="sos_switch_sub">連續按下手環按鈕三次，即可撥打給緊急聯絡人。手環必須與此手機保持連線。</string>
+    <string name="sos_contacts">緊急聯絡人</string>
+    <string name="sos_no_contacts">尚未設定緊急聯絡人，最多可新增三位供手環撥打。</string>
+    <string name="sos_first">優先撥打 · %s</string>
+    <string name="sos_remove">移除</string>
+    <string name="sos_remove_q">確定要從緊急聯絡人中移除 %s 嗎？</string>
+    <string name="sos_pick">從聯絡人選取</string>
+    <string name="sos_type">輸入電話號碼</string>
+    <string name="sos_type_title">新增聯絡人</string>
+    <string name="sos_name">姓名</string>
+    <string name="sos_number">電話號碼</string>
+    <string name="sos_add">新增</string>
+    <string name="sos_order_note">手環會依此順序撥打，變更會立即儲存至手環。</string>
+    <string name="sos_on_band">手環上的其他選項</string>
+    <string name="sos_fall">跌倒偵測</string>
+    <string name="sos_text_location">以簡訊傳送位置</string>
+    <string name="sos_text_location_on">已開啟，但 OpenMemeBand 不會傳送簡訊</string>
+    <string name="sos_services">撥打緊急救援電話</string>
+    <string name="sos_value_on">開啟</string>
+    <string name="sos_value_off">關閉</string>
+    <string name="sos_on_band_note">此處僅顯示手環回報的狀態，OpenMemeBand 不會變更這些設定。</string>
+    <string name="sos_on_saved">已開啟緊急求救 SOS</string>
+    <string name="sos_off_saved">已關閉緊急求救 SOS</string>
+    <string name="sos_contact_saved">已將緊急聯絡人儲存至手環</string>
+    <string name="sos_contact_removed">已移除聯絡人</string>
+    <string name="sos_no_number">這位聯絡人沒有電話號碼。</string>
+    <string name="sos_already">這個號碼已在緊急聯絡人清單中。</string>
+    <string name="sos_full">手環最多可儲存 %d 位緊急聯絡人。</string>
+    <string name="sos_add_first">請先新增一位緊急聯絡人。</string>
+    <string name="sos_refused">手環未接受此變更（代碼 %d）。</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">經期追蹤</string>
+    <string name="cycle_row_off">關閉</string>
+    <string name="cycle_row_on">開啟 · 同步至手環的「經期」應用程式</string>
+    <string name="cycle_switch">經期追蹤</string>
+    <string name="cycle_switch_sub">在這裡記錄生理期並在手環上查看</string>
+    <string name="cycle_off_note">預設為關閉。開啟後，你的紀錄只會保留在這支手機上，並僅傳送至你的手環；關閉時不會傳送任何資料。</string>
+    <string name="cycle_today">今日</string>
+    <string name="cycle_nothing">尚無紀錄</string>
+    <string name="cycle_nothing_sub">記錄生理期開始的日期。</string>
+    <string name="cycle_today_period">生理期 · 第 %d 天</string>
+    <string name="cycle_today_ovulation">排卵日（推估）</string>
+    <string name="cycle_today_fertile">易受孕期（推估）</string>
+    <string name="cycle_today_day">週期第 %d 天</string>
+    <plurals name="cycle_next_in">
+        <item quantity="other">距離下次生理期還有 %1$d 天 · %2$s</item>
+    </plurals>
+    <string name="cycle_started">生理期開始</string>
+    <string name="cycle_ended">生理期結束</string>
+    <string name="cycle_estimates">預測推估</string>
+    <string name="cycle_next_period">下次生理期</string>
+    <string name="cycle_fertile">易受孕期</string>
+    <string name="cycle_ovulation">排卵日</string>
+    <string name="cycle_lengths">週期與生理期天數</string>
+    <string name="cycle_lengths_value">週期 %1$d 天 · 生理期 %2$d 天</string>
+    <string name="cycle_estimate_note">初期依你的設定推估，記錄足夠後會改依近幾次週期計算。推估結果可能會有誤差，不可作為避孕依據。</string>
+    <string name="cycle_history">歷史紀錄</string>
+    <string name="cycle_ongoing">進行中 · 第 %d 天</string>
+    <plurals name="cycle_days">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <string name="cycle_delete">刪除</string>
+    <string name="cycle_delete_q">確定要刪除這筆生理期紀錄嗎？</string>
+    <string name="cycle_period_deleted">已刪除生理期紀錄</string>
+    <string name="cycle_overlaps">該日期與已記錄的生理期重疊。</string>
+    <string name="cycle_settings">設定</string>
+    <string name="cycle_period_length">生理期長度</string>
+    <string name="cycle_cycle_length">週期長度</string>
+    <string name="cycle_predictions">週期預測</string>
+    <string name="cycle_predictions_sub">顯示下次生理期、易受孕期與排卵日</string>
+    <string name="cycle_band_reminders">手環提醒</string>
+    <string name="cycle_band_reminders_sub">生理期前 3 天、排卵日與易受孕期前 1 天提醒</string>
+    <string name="cycle_band_later">手環連線後就會傳送。</string>
+    <string name="cycle_band_reading">正在讀取手環的紀錄…</string>
+    <string name="cycle_band_took">手環上有較新的變更，已同步至此處。</string>
+    <string name="cycle_band_sent">已傳送至手環。</string>
+    <string name="cycle_privacy_note">僅儲存在本應用程式的私密空間，以及你在設定中建立的備份裡；絕不寫入紀錄檔或上傳。關閉追蹤後會停止傳送；已存在手環上的資料會保留，直到你在手環上修改為止。</string>
+    <string name="cycle_clear">刪除所有經期資料</string>
+    <string name="cycle_clear_q">確定要從這支手機刪除所有生理期紀錄與設定，並關閉追蹤嗎？</string>
+    <string name="cycle_cleared">已刪除經期資料</string>
+</resources>

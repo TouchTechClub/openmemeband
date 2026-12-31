@@ -1,6 +1,5 @@
 package club.touchtech.openmemeband.ui.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +35,7 @@ import club.touchtech.openmemeband.protocol.features.GoalAlertSettings
 import club.touchtech.openmemeband.protocol.features.SettingKind
 import club.touchtech.openmemeband.protocol.features.UserProfile
 import club.touchtech.openmemeband.ui.LocalUnits
+import club.touchtech.openmemeband.ui.components.BandCard
 import club.touchtech.openmemeband.ui.components.OmbShapes
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
@@ -88,25 +88,15 @@ internal fun ProfilePage(features: FeaturesViewModel = viewModel()) {
     val p = s.profile
     PushedScreen(stringResource(R.string.settings_profile), onBack = { navigator.back() }) {
         item {
-            Column(
-                Modifier.fillMaxWidth().clip(OmbShapes.group).background(Omb.colors.surfaceContainer).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.settings_profile_you), style = Omb.text.cardTitle, color = Omb.colors.text, modifier = Modifier.weight(1f))
-                    Text(stringResource(R.string.settings_profile_where), style = Omb.text.meta, color = Omb.colors.textSecondary)
-                }
+            BandCard(stringResource(R.string.settings_profile_you), where = stringResource(R.string.settings_profile_where)) {
                 if (p == null) {
                     Text(stringResource(R.string.prof_none), style = Omb.text.body, color = Omb.colors.textSecondary)
                 } else {
                     InnerGroup {
-                        ValueRow(stringResource(R.string.settings_profile_height), formatHeight(p.heightCm, s.unitSystem))
-                        InnerDivider()
-                        ValueRow(stringResource(R.string.settings_profile_weight), formatWeight(p.weightKg, s.unitSystem))
-                        InnerDivider()
-                        ValueRow(stringResource(R.string.prof_birthday), p.birthday.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
-                        InnerDivider()
-                        ValueRow(stringResource(R.string.settings_profile_sex), stringResource(if (p.sex == 2) R.string.prof_female else R.string.prof_male))
+                        row { ValueRow(stringResource(R.string.settings_profile_height), formatHeight(p.heightCm, s.unitSystem)) }
+                        row { ValueRow(stringResource(R.string.settings_profile_weight), formatWeight(p.weightKg, s.unitSystem)) }
+                        row { ValueRow(stringResource(R.string.prof_birthday), p.birthday.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) }
+                        row { ValueRow(stringResource(R.string.settings_profile_sex), stringResource(if (p.sex == 2) R.string.prof_female else R.string.prof_male)) }
                     }
                 }
                 PillButton(
@@ -132,8 +122,10 @@ internal fun ProfilePage(features: FeaturesViewModel = viewModel()) {
                 BandSettingCard(stringResource(R.string.settings_goal_alert_title), SettingKind.GOAL_ALERT, features) { raw ->
                     val alert = GoalAlertSettings.read(raw)
                     InnerGroup {
-                        InnerSwitch(stringResource(R.string.prof_goal_alert), null, checked = alert.enabled) {
-                            features.writeSetting(SettingKind.GOAL_ALERT, alert.copy(enabled = it).applyTo(raw))
+                        row {
+                            InnerSwitch(stringResource(R.string.prof_goal_alert), null, checked = alert.enabled) {
+                                features.writeSetting(SettingKind.GOAL_ALERT, alert.copy(enabled = it).applyTo(raw))
+                            }
                         }
                     }
                 }
@@ -218,11 +210,11 @@ internal fun ProfileEditorSheet(
                 NumberField(stringResource(R.string.prof_weight), weight, Modifier.weight(1f), decimal = true) { weight = it }
             }
         }
-        InnerGroupOnContainer {
-            TimeLikeRow(stringResource(R.string.prof_birthday), birthday.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) { pickingDate = true }
+        InnerGroup(onSheet = true) {
+            row { TimeLikeRow(stringResource(R.string.prof_birthday), birthday.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))) { pickingDate = true } }
         }
         ChoiceLabel(stringResource(R.string.prof_sex))
-        ChoicePillsOnSheet(listOf(1 to stringResource(R.string.prof_male), 2 to stringResource(R.string.prof_female)), sex) { sex = it }
+        ChoicePills(listOf(1 to stringResource(R.string.prof_male), 2 to stringResource(R.string.prof_female)), sex, off = Omb.colors.surfaceContainer) { sex = it }
         SectionTitle(stringResource(R.string.settings_profile_band_goals), Modifier.padding(start = 0.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             NumberField(stringResource(R.string.prof_steps), steps, Modifier.weight(1f)) { steps = it }
@@ -262,11 +254,6 @@ internal fun ProfileEditorSheet(
 }
 
 @Composable
-private fun InnerGroupOnContainer(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(OmbShapes.inner).background(Omb.colors.surfaceContainer)) { content() }
-}
-
-@Composable
 private fun TimeLikeRow(label: String, value: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(OmbShapes.inner).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 14.dp),
@@ -277,25 +264,8 @@ private fun TimeLikeRow(label: String, value: String, onClick: () -> Unit) {
     }
 }
 
-/** Pills on a sheet: unselected ones on the container colour so they show against the surface. */
 @Composable
-private fun <T> ChoicePillsOnSheet(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (value, label) ->
-            val on = value == selected
-            PillButton(
-                label,
-                { onSelect(value) },
-                style = PillStyle.FILLED,
-                container = if (on) Omb.colors.primary else Omb.colors.surfaceContainer,
-                content = if (on) Omb.colors.onPrimary else Omb.colors.text,
-            )
-        }
-    }
-}
-
-@Composable
-private fun NumberField(label: String, value: String, modifier: Modifier = Modifier, decimal: Boolean = false, onChange: (String) -> Unit) {
+internal fun NumberField(label: String, value: String, modifier: Modifier = Modifier, decimal: Boolean = false, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = { v -> onChange(v.filter { it.isDigit() || (decimal && (it == '.' || it == ',')) }.take(7)) },

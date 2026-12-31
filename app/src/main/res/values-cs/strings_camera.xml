@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Dálková spoušť fotoaparátu</string>
+    <string name="camera_remote_sub">Aplikace Fotoaparát na náramku pořídí snímek v aplikaci fotoaparátu v telefonu</string>
+    <string name="camera_remote_offline">Pro změnu připojte náramek</string>
+    <string name="camera_remote_reading">Kontrola náramku…</string>
+    <string name="camera_remote_saving">Ukládání do náramku…</string>
+    <string name="camera_remote_open">Otevřít fotoaparát v telefonu</string>
+    <string name="camera_remote_open_sub">Pak stiskněte spoušť na náramku</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Τηλεχειριστήριο κάμερας</string>
+    <string name="camera_remote_sub">Η εφαρμογή Κάμερα του βραχιολιού τραβά τη φωτογραφία στην κάμερα του τηλεφώνου σας</string>
+    <string name="camera_remote_offline">Συνδέστε το βραχιόλι σας για να το αλλάξετε</string>
+    <string name="camera_remote_reading">Έλεγχος βραχιολιού…</string>
+    <string name="camera_remote_saving">Αποθήκευση στο βραχιόλι…</string>
+    <string name="camera_remote_open">Άνοιγμα κάμερας τηλεφώνου</string>
+    <string name="camera_remote_open_sub">Έπειτα πατήστε το κλείστρο στο βραχιόλι</string>
+</resources>

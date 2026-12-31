@@ -6,12 +6,14 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import club.touchtech.openmemeband.bandManager
+import club.touchtech.openmemeband.batteryHistory
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.data.LogImport
 import club.touchtech.openmemeband.data.PairedDevice
 import club.touchtech.openmemeband.data.PairedDevices
 import club.touchtech.openmemeband.data.RawCommand
 import club.touchtech.openmemeband.data.SavedBand
+import club.touchtech.openmemeband.diagnostics.LogBook
 import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.lastSeen
 import club.touchtech.openmemeband.protocol.auth.AuthKey
@@ -58,7 +60,6 @@ data class SetupUiState(
     /** Non-null while the paired-device picker is open. */
     val picker: List<PairedDevice>? = null,
     val link: LinkState = LinkState.Idle,
-    val log: List<String> = emptyList(),
     val keepConnected: Boolean = false,
     val inbox: List<RawCommand> = emptyList(),
     val import: ImportStatus = ImportStatus.None,
@@ -75,9 +76,8 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         repository.settings,
         local,
         manager.link,
-        manager.log,
         manager.connection.inbox,
-    ) { saved, ui, link, log, inbox ->
+    ) { saved, ui, link, inbox ->
         SetupUiState(
             band = saved.band,
             savedKey = saved.authKey,
@@ -85,7 +85,6 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             keyValidation = validate(ui.keyInput),
             picker = ui.picker,
             link = link,
-            log = log,
             keepConnected = saved.keepConnected,
             inbox = inbox,
             import = ui.import,
@@ -140,7 +139,8 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                ImportStatus.Error(e.message ?: e.javaClass.simpleName)
+                LogBook.w("Reading the Mi Fitness logs failed", e)
+                ImportStatus.Error(e.javaClass.simpleName)
             }
             // Another band was chosen while the file was read: these keys were looked at for the old one.
             if (!sameBand(repository.settings.first().band, band)) return@launch
@@ -170,7 +170,11 @@ class SetupViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             // What was last seen (model, firmware, battery) belongs to the band being replaced.
             val old = repository.settings.first().band
-            if (old != null && !device.address.equals(old.address, ignoreCase = true)) getApplication<Application>().lastSeen.forget(device.address)
+            if (old != null && !device.address.equals(old.address, ignoreCase = true)) {
+                val app = getApplication<Application>()
+                app.lastSeen.forget(device.address)
+                app.batteryHistory.forget(device.address)
+            }
             if (repository.saveBand(SavedBand(device.address, device.name))) {
                 // The key typed, or found in a log, was for the band being replaced.
                 importing?.cancel()

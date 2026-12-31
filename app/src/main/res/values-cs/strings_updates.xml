@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">Aktualizace</string>
+    <string name="upd_channel">Kanál</string>
+    <string name="upd_channel_stable">Stabilní</string>
+    <string name="upd_channel_nightly">Noční</string>
+    <string name="upd_waiting_for_stable">Používáte noční sestavení. Na stabilní kanál přejdete s příštím vydáním.</string>
+    <string name="upd_checking">Kontrola aktualizací…</string>
+    <string name="upd_up_to_date">Aktuální</string>
+    <string name="upd_not_checked">Zatím nekontrolováno</string>
+    <string name="upd_no_release">V tomto kanálu zatím není žádné vydání</string>
+    <string name="upd_available">Je dostupná verze %1$s</string>
+    <string name="upd_downloading">Stahování %1$s… %2$d%%</string>
+    <string name="upd_downloading_unknown">Stahování %1$s…</string>
+    <string name="upd_ready">Verze %1$s je připravena k instalaci</string>
+    <string name="upd_installing">Instalace %1$s…</string>
+    <string name="upd_err_check">Aktualizace se nepodařilo zkontrolovat</string>
+    <string name="upd_err_download">Stahování se nedokončilo</string>
+    <string name="upd_err_bad_file">Stažený soubor neprošel kontrolou</string>
+    <string name="upd_err_install">Aktualizaci se nepodařilo nainstalovat</string>
+    <string name="upd_check">Zkontrolovat</string>
+    <string name="upd_update">Aktualizovat</string>
+    <string name="upd_install">Nainstalovat</string>
+    <string name="upd_retry">Zkusit znovu</string>
+    <string name="upd_auto_title">Kontrolovat automaticky</string>
+    <string name="upd_auto_sub">Jednou denně při otevřené aplikaci zkontroluje nejnovější verzi na GitHubu. Žádné údaje o vás ani vašem náramku se neposílají.</string>
+    <string name="upd_note_stable">Stabilní kanál dostává každé vydání.</string>
+    <string name="upd_note_nightly">Noční kanál dostává denní sestavení s novými změnami. Může obsahovat chyby.</string>
+    <string name="upd_note_switch">Při přepnutí zůstanou vaše data i nastavení zachována. Přechod z nočního zpět na stabilní kanál počká na příští vydání, protože Android neumí nainstalovat starší verzi bez smazání dat aplikace.</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">Je dostupná aktualizace</string>
+    <string name="upd_dialog_ready">Připraveno k instalaci</string>
+    <string name="upd_card_close">Skrýt do příští verze</string>
+    <string name="upd_whats_new">Co je nového</string>
+    <string name="upd_no_changelog">Opravy chyb a vylepšení.</string>
+    <string name="upd_download_install">Stáhnout a nainstalovat</string>
+    <string name="upd_later">Později</string>
+    <string name="upd_close">Zavřít</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">Potřebné pro aktualizaci</string>
+    <string name="upd_perm_title">Povolit instalaci aktualizací</string>
+    <string name="upd_perm_body">Android se jednou zeptá, než si aplikace může sama instalovat aktualizace. Každou aktualizaci stejně potvrdíte.</string>
+    <string name="upd_perm_why1">Stahování nových verzí z vydání projektu na GitHubu</string>
+    <string name="upd_perm_why2">Otevření systémové výzvy k instalaci po stažení</string>
+    <string name="upd_perm_privacy">Android nainstaluje pouze aktualizaci podepsanou stejným klíčem jako tato aplikace.</string>
+    <string name="upd_perm_allow">Otevřít nastavení</string>
+</resources>

@@ -12,8 +12,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
+import android.os.LocaleList
 import android.provider.Settings
 import android.util.Log
 import club.touchtech.openmemeband.MainActivity
@@ -37,6 +39,7 @@ import kotlinx.coroutines.launch
 class BandService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val manager get() = bandManager
+    private var shownLocales = LocaleList.getEmptyLocaleList()
 
     private val systemEvents = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -50,6 +53,7 @@ class BandService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        shownLocales = resources.configuration.locales
         createChannel()
         if (!enterForeground(buildNotification(manager.link.value))) {
             stopSelf()
@@ -94,6 +98,18 @@ class BandService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) manager.setKeepConnected(false)
         return START_STICKY
+    }
+
+    /** A new language: the notification and its channel are written again in it. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (newConfig.locales == shownLocales) return
+        shownLocales = newConfig.locales
+        createChannel()
+        val state = manager.link.value
+        if (state !is LinkState.Idle && state !is LinkState.Failed) {
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(state))
+        }
     }
 
     override fun onDestroy() {
@@ -148,18 +164,13 @@ class BandService : Service() {
         )
         if (locationMode) {
             // Lending GPS to a band workout: say so, and only offer to open the app.
-            return Notification.Builder(this, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_band)
-                .setContentTitle(getString(R.string.notif_workout_gps))
-                .setContentText(getString(R.string.workouts_notif_text))
-                .setSubText(getString(R.string.workouts_notif_sub))
-                .setContentIntent(open)
-                .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .setShowWhen(false)
-                .setCategory(Notification.CATEGORY_SERVICE)
-                .addAction(Notification.Action.Builder(null, getString(R.string.workouts_notif_open), open).build())
-                .build()
+            return notification(
+                getString(R.string.notif_workout_gps),
+                getString(R.string.workouts_notif_text),
+                getString(R.string.workouts_notif_sub),
+                open,
+                Notification.Action.Builder(null, getString(R.string.workouts_notif_open), open).build(),
+            )
         }
         val hide = PendingIntent.getActivity(
             this,
@@ -184,26 +195,31 @@ class BandService : Service() {
             is LinkState.Failed -> getString(R.string.notif_stopped)
             LinkState.Idle -> getString(R.string.notif_connecting)
         }
-        val text = when {
-            state is LinkState.Connected -> getString(
-                R.string.band_notif_in_reach,
-                bandModelName(state.info?.model, null) ?: getString(R.string.band_your_band),
-            )
-            else -> null
+        val text = (state as? LinkState.Connected)?.let {
+            getString(R.string.band_notif_in_reach, bandModelName(it.info?.model, null) ?: getString(R.string.band_your_band))
         }
-        return Notification.Builder(this, CHANNEL_ID)
+        return notification(
+            title,
+            text,
+            getString(R.string.band_notif_sub),
+            open,
+            Notification.Action.Builder(null, getString(R.string.band_notif_hide), hide).build(),
+        )
+    }
+
+    private fun notification(title: String, text: String?, sub: String, open: PendingIntent, action: Notification.Action) =
+        Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_band)
             .setContentTitle(title)
             .setContentText(text)
-            .setSubText(getString(R.string.band_notif_sub))
+            .setSubText(sub)
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setCategory(Notification.CATEGORY_SERVICE)
-            .addAction(Notification.Action.Builder(null, getString(R.string.band_notif_hide), hide).build())
+            .addAction(action)
             .build()
-    }
 
     companion object {
         private const val TAG = "OpenMemeBand"

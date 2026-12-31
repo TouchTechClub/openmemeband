@@ -5,6 +5,7 @@ import android.net.Uri
 import club.touchtech.openmemeband.protocol.keyimport.FoundKey
 import club.touchtech.openmemeband.protocol.keyimport.MiFitnessLogs
 import java.io.BufferedInputStream
+import java.io.FileNotFoundException
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +19,7 @@ object LogImport {
 
     suspend fun findKeys(context: Context, uri: Uri): List<FoundKey> = withContext(Dispatchers.IO) {
         val logs = MiFitnessLogs()
-        val input = context.contentResolver.openInputStream(uri) ?: error("Couldn't open the file")
+        val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException()
         BufferedInputStream(input).use { scan(it, logs, depth = 0) }
         logs.results()
     }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -40,7 +39,6 @@ import club.touchtech.openmemeband.ui.theme.Omb
 
 /** One icon in the band apps grid. */
 internal class AppCell(
-    val key: String,
     val name: String,
     val icon: Picture?,
     @param:DrawableRes val fallback: Int?,
@@ -134,49 +132,36 @@ internal fun AppSheet(
     onRemove: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
-    OmbSheet(onDismiss) { AppSheetContent(name, sub, icon, fallback, enabled, builtIn, update, open, onRemove) }
-}
-
-@Composable
-internal fun ColumnScope.AppSheetContent(
-    name: String,
-    sub: String?,
-    icon: Picture?,
-    @DrawableRes fallback: Int?,
-    enabled: Boolean,
-    builtIn: Boolean,
-    update: (() -> Unit)?,
-    open: Pair<String, () -> Unit>?,
-    onRemove: (() -> Unit)?,
-) {
     val c = Omb.colors
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        AppGlyph(icon, fallback, name, 64.dp)
-        Column(Modifier.weight(1f)) {
-            Text(name, style = BandType.sheetTitle, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (!sub.isNullOrBlank()) Text(sub, style = Omb.text.rowSub, color = c.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+    OmbSheet(onDismiss) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            AppGlyph(icon, fallback, name, 64.dp)
+            Column(Modifier.weight(1f)) {
+                Text(name, style = BandType.sheetTitle, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!sub.isNullOrBlank()) Text(sub, style = Omb.text.rowSub, color = c.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
         }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (update != null) {
-            PillButton(stringResource(R.string.band_update), update, Modifier.fillMaxWidth(), large = true, enabled = enabled, icon = R.drawable.ic_sync)
-        }
-        open?.let { (label, action) ->
-            PillButton(label, action, Modifier.fillMaxWidth(), style = PillStyle.TONAL, large = true, container = c.surfaceContainer, icon = R.drawable.ic_settings)
-        }
-        if (onRemove != null) {
-            PillButton(
-                stringResource(R.string.fa_remove),
-                onRemove,
-                Modifier.fillMaxWidth(),
-                style = PillStyle.OUTLINED,
-                large = true,
-                enabled = enabled,
-                icon = R.drawable.ic_delete_outline,
-                content = c.error,
-            )
-        } else if (builtIn) {
-            IconChip(stringResource(R.string.band_built_in), R.drawable.ic_lock, c.surfaceContainer, c.text, height = 32)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (update != null) {
+                PillButton(stringResource(R.string.band_update), update, Modifier.fillMaxWidth(), large = true, enabled = enabled, icon = R.drawable.ic_sync)
+            }
+            open?.let { (label, action) ->
+                PillButton(label, action, Modifier.fillMaxWidth(), style = PillStyle.TONAL, large = true, container = c.surfaceContainer, icon = R.drawable.ic_settings)
+            }
+            if (onRemove != null) {
+                PillButton(
+                    stringResource(R.string.fa_remove),
+                    onRemove,
+                    Modifier.fillMaxWidth(),
+                    style = PillStyle.OUTLINED,
+                    large = true,
+                    enabled = enabled,
+                    icon = R.drawable.ic_delete_outline,
+                    content = c.error,
+                )
+            } else if (builtIn) {
+                IconChip(stringResource(R.string.band_built_in), R.drawable.ic_lock, c.surfaceContainer, c.text, height = 32)
+            }
         }
     }
 }

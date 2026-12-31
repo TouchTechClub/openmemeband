@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Екстрений SOS і Відстеження циклу: дані, які телефон зберігає на браслеті. -->
+<resources>
+    <string name="lists_less">Менше</string>
+    <string name="lists_more">Більше</string>
+
+    <!-- Екстрений SOS -->
+    <string name="sos_title">Екстрений SOS</string>
+    <string name="sos_row_sub">Кому браслет дзвонить, коли потрібна допомога</string>
+    <string name="sos_capacity">%1$d із %2$d</string>
+    <string name="sos_switch">Екстрений SOS</string>
+    <string name="sos_switch_sub">Натисніть кнопку браслета тричі, щоб зателефонувати екстреним контактам. Браслет має бути підключений до цього телефону.</string>
+    <string name="sos_contacts">Екстрені контакти</string>
+    <string name="sos_no_contacts">Екстрених контактів ще немає. Додайте до трьох людей, яким має телефонувати браслет.</string>
+    <string name="sos_first">Викликається першим · %s</string>
+    <string name="sos_remove">Видалити</string>
+    <string name="sos_remove_q">Видалити %s з екстрених контактів?</string>
+    <string name="sos_pick">Із контактів</string>
+    <string name="sos_type">Ввести номер</string>
+    <string name="sos_type_title">Додати контакт</string>
+    <string name="sos_name">Ім’я</string>
+    <string name="sos_number">Номер телефону</string>
+    <string name="sos_add">Додати</string>
+    <string name="sos_order_note">Браслет телефонує їм у цьому порядку. Зміни одразу зберігаються на браслеті.</string>
+    <string name="sos_on_band">Також на браслеті</string>
+    <string name="sos_fall">Виявлення падіння</string>
+    <string name="sos_text_location">Надсилати SMS із місцем</string>
+    <string name="sos_text_location_on">Увімкнено, але OpenMemeBand не надсилає SMS</string>
+    <string name="sos_services">Виклик екстрених служб</string>
+    <string name="sos_value_on">Увімк.</string>
+    <string name="sos_value_off">Вимк.</string>
+    <string name="sos_on_band_note">Показано так, як повідомляє браслет. OpenMemeBand не змінює ці параметри.</string>
+    <string name="sos_on_saved">Екстрений SOS увімкнено</string>
+    <string name="sos_off_saved">Екстрений SOS вимкнено</string>
+    <string name="sos_contact_saved">Екстрені контакти збережено на браслеті</string>
+    <string name="sos_contact_removed">Контакт видалено</string>
+    <string name="sos_no_number">У цього контакту немає номера телефону.</string>
+    <string name="sos_already">Цей номер уже є серед екстрених контактів.</string>
+    <string name="sos_full">Браслет підтримує до %d екстрених контактів.</string>
+    <string name="sos_add_first">Спочатку додайте екстрений контакт.</string>
+    <string name="sos_refused">Браслет не прийняв зміну (код %d).</string>
+
+    <!-- Відстеження циклу -->
+    <string name="cycle_title">Відстеження циклу</string>
+    <string name="cycle_row_off">Вимк.</string>
+    <string name="cycle_row_on">Увімк. · надсилається в «Цикли» на браслеті</string>
+    <string name="cycle_switch">Відстеження циклу</string>
+    <string name="cycle_switch_sub">Позначайте менструації тут і переглядайте їх на браслеті</string>
+    <string name="cycle_off_note">Вимкнено за замовчуванням. Коли ввімкнено, записи зберігаються на цьому телефоні й надсилаються лише на ваш браслет. Поки вимкнено, нічого не надсилається.</string>
+    <string name="cycle_today">Сьогодні</string>
+    <string name="cycle_nothing">Ще немає записів</string>
+    <string name="cycle_nothing_sub">Позначте день початку менструації.</string>
+    <string name="cycle_today_period">Менструація · день %d</string>
+    <string name="cycle_today_ovulation">День овуляції (прогноз)</string>
+    <string name="cycle_today_fertile">Фертильне вікно (прогноз)</string>
+    <string name="cycle_today_day">День %d вашого циклу</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Наступна менструація через %1$d день · %2$s</item>
+        <item quantity="few">Наступна менструація через %1$d дні · %2$s</item>
+        <item quantity="many">Наступна менструація через %1$d днів · %2$s</item>
+        <item quantity="other">Наступна менструація через %1$d дня · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Менструація почалася</string>
+    <string name="cycle_ended">Менструація закінчилася</string>
+    <string name="cycle_estimates">Прогнози</string>
+    <string name="cycle_next_period">Наступна менструація</string>
+    <string name="cycle_fertile">Фертильне вікно</string>
+    <string name="cycle_ovulation">Овуляція</string>
+    <string name="cycle_lengths">Цикл і менструація</string>
+    <string name="cycle_lengths_value">Цикл %1$d дн. · менструація %2$d дн.</string>
+    <string name="cycle_estimate_note">Розраховується за вашими налаштуваннями, а згодом — за кількома останніми записаними циклами. Прогнози можуть бути неточними й не є методом контрацепції.</string>
+    <string name="cycle_history">Історія</string>
+    <string name="cycle_ongoing">Триває · день %d</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дні</item>
+        <item quantity="many">%d днів</item>
+        <item quantity="other">%d дня</item>
+    </plurals>
+    <string name="cycle_delete">Видалити</string>
+    <string name="cycle_delete_q">Видалити цей запис?</string>
+    <string name="cycle_period_deleted">Запис видалено</string>
+    <string name="cycle_overlaps">Ця дата припадає на вже записану менструацію.</string>
+    <string name="cycle_settings">Налаштування</string>
+    <string name="cycle_period_length">Тривалість менструації</string>
+    <string name="cycle_cycle_length">Тривалість циклу</string>
+    <string name="cycle_predictions">Прогнози</string>
+    <string name="cycle_predictions_sub">Показувати наступну менструацію, фертильне вікно й овуляцію</string>
+    <string name="cycle_band_reminders">Нагадування на браслеті</string>
+    <string name="cycle_band_reminders_sub">За 3 дні до менструації, за 1 день до овуляції та фертильного вікна</string>
+    <string name="cycle_band_later">Надішлеться на браслет після підключення.</string>
+    <string name="cycle_band_reading">Читання історії з браслета…</string>
+    <string name="cycle_band_took">На браслеті були новіші зміни; їх уже додано сюди.</string>
+    <string name="cycle_band_sent">Надіслано на браслет.</string>
+    <string name="cycle_privacy_note">Зберігається в приватному сховищі цього застосунку та в резервних копіях, які ви створюєте в налаштуваннях. Не потрапляє до журналів і нікуди не вивантажується. Вимкнення відстеження зупиняє надсилання; дані, які вже є на браслеті, лишаються там, доки ви не зміните їх на браслеті.</string>
+    <string name="cycle_clear">Видалити всі дані циклу</string>
+    <string name="cycle_clear_q">Видалити всі записи й налаштування циклу з цього телефону та вимкнути відстеження?</string>
+    <string name="cycle_cleared">Дані циклу видалено</string>
+</resources>

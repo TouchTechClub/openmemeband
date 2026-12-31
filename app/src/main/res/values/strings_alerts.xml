@@ -87,7 +87,6 @@
     <string name="alerts_allow">Allow</string>
 
     <!-- Apps -->
-    <string name="alerts_apps_title">Apps &amp; rules</string>
     <plurals name="alerts_apps_sending">
         <item quantity="one">%1$d app sends to the band</item>
         <item quantity="other">%1$d apps send to the band</item>
@@ -109,7 +108,6 @@
     <string name="alerts_rules_app_turn_on">Turn on</string>
     <string name="alerts_rules_same">Same as all apps</string>
     <string name="alerts_rules_from_all">%1$s · from all apps</string>
-    <string name="alerts_rules_follow">Same as all apps</string>
     <string name="alerts_rules_follow_all">Set everything back to all apps</string>
     <string name="alerts_rules_clear">Clear all rules</string>
     <string name="alerts_rules_through_section">What gets through</string>
@@ -134,7 +132,7 @@
     <string name="alerts_rules_only">Only send</string>
     <string name="alerts_rules_never_sub">A notification with any of these is held back.</string>
     <string name="alerts_rules_only_sub">A notification needs at least one of these to be sent.</string>
-    <string name="alerts_rules_regex">Regex</string>
+    <string name="alerts_rules_regex" translatable="false">Regex</string>
     <string name="alerts_rules_add">Add</string>
     <string name="alerts_rules_add_word">Add words</string>
     <string name="alerts_rules_add_regex">Add a regex</string>
@@ -175,13 +173,11 @@
     </plurals>
     <string name="alerts_rules_decrease">Less</string>
     <string name="alerts_rules_increase">More</string>
-    <string name="alerts_rules_priority">Always let through</string>
     <string name="alerts_rules_priority_sub">Buzzes even when the band stays quiet</string>
-    <string name="alerts_rules_priority_short">Always let through</string>
 
     <!-- The sample notification on an app’s rules -->
     <string name="alerts_preview_app">App name</string>
-    <string name="alerts_preview_sender">Asha</string>
+    <string name="alerts_preview_sender" translatable="false">Asha</string>
     <string name="alerts_preview_message">Are we still on for lunch?</string>
     <string name="alerts_preview_title">Your order is on its way</string>
     <string name="alerts_preview_body">Arriving today by 6 pm</string>
@@ -194,13 +190,11 @@
     <string name="alerts_held_count_today">%1$d today</string>
     <string name="alerts_held_today">Today</string>
     <string name="alerts_held_earlier">Earlier</string>
-    <string name="alerts_held_row">%1$s · %2$s</string>
+    <string name="alerts_held_row" translatable="false">%1$s · %2$s</string>
     <string name="alerts_held_change">Change</string>
     <string name="alerts_held_channel">Channel is off</string>
     <string name="alerts_held_chat">Chat type not sent</string>
     <string name="alerts_held_words">Word filter</string>
-    <string name="alerts_held_quiet">Quiet hours</string>
-    <string name="alerts_held_dnd">Do Not Disturb</string>
     <string name="alerts_held_screen">You were using the phone</string>
     <string name="alerts_held_silent">Silent on the phone</string>
     <string name="alerts_held_cooldown">Waiting for the next buzz</string>
@@ -215,8 +209,7 @@
     <string name="alerts_channels_new">New channels</string>
     <string name="alerts_channels_new_sub">Channels %1$s hasn’t used yet</string>
     <string name="alerts_channels_search">Search channels</string>
-    <string name="alerts_channels_companion_hint">Pair as a companion device in Connection settings to load all channels now; otherwise they appear here as notifications arrive.</string>
-    <string name="alerts_channels_open_connection">Connection</string>
+    <string name="alerts_channels_companion_hint">To load all channels now, turn on “%1$s”. Otherwise they appear here as notifications arrive.</string>
     <string name="alerts_channels_empty">No channels seen for this app yet.</string>
     <string name="alerts_channels_none">No channels match.</string>
     <string name="alerts_channels_silent">Silent on phone</string>
@@ -290,4 +283,10 @@
     <string name="alerts_state_not_offered">Not offered by this band</string>
     <string name="alerts_state_no_answer">The band didn’t answer</string>
     <string name="alerts_state_no_answer_sub">Busy or out of range</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Answer call</string>
+    <string name="alerts_calendar_no_title">(no title)</string>
+    <string name="alerts_toast_replies_saved">Quick replies saved on the band.</string>
 </resources>

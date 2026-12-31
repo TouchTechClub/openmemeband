@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Cảnh báo sức khỏe</string>
+    <string name="health_alerts_tab_alerts">Cảnh báo</string>
+    <string name="health_alerts_tab_recovery">Phục hồi</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Lịch sử cảnh báo</string>
+    <plurals name="health_alerts_count">
+        <item quantity="other">%1$d cảnh báo</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="other">%1$d trong 30 ngày qua</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Không có trong 30 ngày qua</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Tất cả</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Nhịp tim cao</string>
+    <string name="health_alerts_low_hr">Nhịp tim thấp</string>
+    <string name="health_alerts_low_spo2">Oxy trong máu thấp</string>
+    <string name="health_alerts_high_stress">Căng thẳng cao</string>
+    <string name="health_alerts_irregular">Nhịp tim không đều</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">ngưỡng %1$s</string>
+    <string name="health_alerts_highest">Cao nhất</string>
+    <string name="health_alerts_lowest">Thấp nhất</string>
+    <string name="health_alerts_limit">Ngưỡng</string>
+    <string name="health_alerts_no_limit">Vòng đeo không gửi ngưỡng của cảnh báo này.</string>
+    <string name="health_alerts_readings">Số đo</string>
+    <string name="health_alerts_no_readings">Vòng đeo không gửi số đo nào kèm cảnh báo này.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="other">Và %1$d số đo khác</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Chưa có cảnh báo nào</string>
+    <string name="health_alerts_empty_body">Khi vòng đeo cảnh báo về nhịp tim, oxy trong máu hoặc mức căng thẳng, cảnh báo và các số đo sẽ xuất hiện ở đây sau lần đồng bộ tiếp theo. Không phải vòng đeo nào cũng lưu lại các cảnh báo.</string>
+    <string name="health_alerts_empty_off">Cảnh báo đang tắt trên vòng đeo. Hãy bật những cảnh báo bạn muốn trong cài đặt cảnh báo, chúng sẽ xuất hiện ở đây kèm số đo.</string>
+    <string name="health_alerts_empty_filter">Không có cảnh báo loại này</string>
+    <string name="health_alerts_settings">Cài đặt cảnh báo</string>
+    <string name="health_alerts_settings_sub">Vòng đeo cảnh báo về điều gì và ở ngưỡng nào</string>
+    <string name="health_alerts_footnote">Vòng đeo có thể đo sai, chẳng hạn khi đeo lỏng. Cảnh báo của vòng đeo không phải là chẩn đoán.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Phục hồi nhịp tim</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">sau %1$d phút</string>
+    <string name="health_recovery_at_end">Lúc kết thúc</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d phút</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Nhịp tim của bạn đã giảm trước khi buổi tập kết thúc.</string>
+    <string name="health_recovery_note_moving">Bạn vẫn tiếp tục vận động sau đó, điều này làm nhịp tim giảm chậm hơn.</string>
+    <string name="health_recovery_note_rose">Nhịp tim của bạn sau đó lại tăng lên, nên đây không chỉ là phục hồi.</string>
+    <string name="health_recovery_note_next">Buổi tập tiếp theo bắt đầu trong vòng một giờ, nên thiếu các giá trị sau đó.</string>
+    <string name="health_recovery_note_easy">Buổi tập kết thúc ở mức nhịp tim nhẹ, nên giảm ít là bình thường.</string>
+    <string name="health_recovery_missing">Không có đủ số đo nhịp tim trong một giờ sau buổi tập này. Lần tới, hãy tiếp tục đeo vòng khi dừng lại và đặt đo nhịp tim mỗi phút.</string>
+    <string name="health_recovery_settings">Cài đặt nhịp tim</string>
+    <string name="health_recovery_empty_title">Chưa có số đo phục hồi</string>
+    <string name="health_recovery_empty_body">Phần này cho thấy nhịp tim của bạn giảm như thế nào trong một giờ sau buổi tập. Hãy tiếp tục đeo vòng khi dừng lại và đặt đo nhịp tim mỗi phút.</string>
+    <string name="health_recovery_footnote">Mức giảm từ lúc kết thúc buổi tập đến năm phút sau, hoặc đến thời điểm kế tiếp có số đo. Nếu không có con số thì đến lúc đó nhịp tim chưa giảm. Mức này phụ thuộc vào cường độ lúc kết thúc buổi tập và việc bạn có tiếp tục vận động hay không, nên hãy so sánh các buổi tập tương tự.</string>
+</resources>

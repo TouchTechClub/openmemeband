@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -29,10 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,13 +46,22 @@ import club.touchtech.openmemeband.features.UnitSystem
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.protocol.activity.HrRecovery
+import club.touchtech.openmemeband.protocol.activity.LapKind
 import club.touchtech.openmemeband.protocol.activity.Training
+import club.touchtech.openmemeband.protocol.activity.WorkoutLap
+import club.touchtech.openmemeband.protocol.activity.WorkoutPause
 import club.touchtech.openmemeband.ui.LocalUnits
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbShapes
+import club.touchtech.openmemeband.ui.components.PillButton
+import club.touchtech.openmemeband.ui.components.PillStyle
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.health.HealthViewModel
+import club.touchtech.openmemeband.ui.health.recoveryDrop
+import club.touchtech.openmemeband.ui.nav.Route
+import club.touchtech.openmemeband.ui.nav.SettingsPage
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Bricolage
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -81,7 +93,7 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
     val sport = Sports.of(w)
     val extras = loaded?.extras
     PushedScreen(
-        title = sport.name,
+        title = stringResource(sport.nameRes),
         subtitle = stringResource(R.string.workouts_detail_when, dayName(w.start), timeOfDay(w.start), timeOfDay(w.end)),
         onBack = { n.back() },
     ) {
@@ -90,8 +102,14 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
         if (route.size > 1) item(key = "route") { RouteCard(w, route) }
         val hr = extras?.heartRate.orEmpty()
         if (hr.size > 1) item(key = "heart") { HeartCard(w, hr, extras?.zones) }
+        // Without any heart rate there is nothing to recover from, so no card at all.
+        if (extras != null && (hr.isNotEmpty() || extras.recovery != null)) item(key = "recovery") { RecoveryCard(extras.recovery) }
         val splits = extras?.splits.orEmpty()
         if (splits.isNotEmpty()) item(key = "splits") { SplitsCard(splits) }
+        val laps = extras?.laps.orEmpty()
+        if (laps.isNotEmpty()) item(key = "laps") { LapsCard(w, laps) }
+        val pauses = extras?.pauses.orEmpty()
+        if (pauses.isNotEmpty()) item(key = "pauses") { PausesCard(w, pauses) }
         item(key = "training") { TrainingCard(w) }
         item(key = "stats") { MoreStats(w) }
         if (extras != null) item(key = "export") { ExportCard(w, hasRoute = route.size > 1, saved = extras.savedToHealthConnect, onShare = health::shareRoute) }
@@ -99,6 +117,9 @@ fun WorkoutDetailScreen(start: Long, health: HealthViewModel = viewModel(), vm: 
 }
 
 // ---------------------------------------------------------------- Hero
+
+/** Below this a lap's pace says nothing. */
+private const val MIN_PACE_METRES = 50.0
 
 private val heroFigure = TextStyle(fontFamily = Bricolage, fontSize = 64.sp, fontWeight = Omb.text.figureXL.fontWeight, lineHeight = 64.sp, letterSpacing = (-1.6).sp)
 private val heroStatFigure = TextStyle(fontFamily = Bricolage, fontSize = 18.sp, fontWeight = Omb.text.figureS.fontWeight, lineHeight = 20.sp)
@@ -197,7 +218,7 @@ private fun RouteCard(w: HealthStore.Workout, route: List<HealthStore.Point>) {
 private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: HeartZones?) {
     val c = Omb.colors
     val label = stringResource(R.string.h_heart_rate)
-    val avg = w.avgHr ?: hr.map { it.second }.average().toInt()
+    val avg = w.avgHr ?: hr.map { it.second }.average().roundToInt()
     val max = w.maxHr ?: hr.maxOf { it.second }
     val colors = zoneColors()
     Column(
@@ -218,6 +239,47 @@ private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: 
         )
         if (zones != null) ZoneRows(zones, colors, w.seconds())
     }
+}
+
+/** How the heart rate came down after the workout, or why that isn't known. */
+@Composable
+private fun RecoveryCard(recovery: HrRecovery?) {
+    val c = Omb.colors
+    val drop = recovery?.let { recoveryDrop(it) }?.let { (bpm, after) -> stringResource(R.string.workouts_value_level, bpm, after) }
+    Card {
+        CardHead(stringResource(R.string.health_recovery_title), drop, R.drawable.ic_monitor_heart, c.onRoseContainer)
+        if (recovery == null) {
+            val n = nav
+            Text(stringResource(R.string.health_recovery_missing), style = Omb.text.rowSub, color = c.textSecondary)
+            PillButton(stringResource(R.string.health_recovery_settings), { n.push(Route.SettingsSub(SettingsPage.HEART_RATE)) }, style = PillStyle.TONAL)
+        } else {
+            RecoveryValues(recovery)
+            recovery.note?.let { Text(stringResource(recoveryNote(it)), style = Omb.text.meta, color = c.textSecondary) }
+        }
+    }
+}
+
+/** The end and the later moments in one row, or two by two when the text is too large for that. */
+@Composable
+private fun RecoveryValues(recovery: HrRecovery) {
+    val cells = listOf(stringResource(R.string.health_recovery_at_end) to stringResource(R.string.workouts_value_bpm, recovery.endHr)) +
+        recovery.points.map { stringResource(R.string.health_recovery_minutes, it.minutes) to stringResource(R.string.workouts_value_bpm, it.bpm) }
+    val measurer = rememberTextMeasurer()
+    val widest = cells.maxOf { (label, value) -> maxOf(measurer.measure(label, Omb.text.meta).size.width, measurer.measure(value, Omb.text.cardTitle).size.width) }
+    BoxWithConstraints {
+        val inOneRow = HrRecovery.MAX_POINTS + 1
+        val gap = 8.dp
+        val fits = with(LocalDensity.current) { widest.toDp() } * inOneRow + gap * (inOneRow - 1) <= maxWidth
+        StatGrid(cells, columns = if (fits) inOneRow else 2, labelColor = Omb.colors.textSecondary, valueColor = Omb.colors.text, rowGap = 14.dp, colGap = gap)
+    }
+}
+
+private fun recoveryNote(note: HrRecovery.Note): Int = when (note) {
+    HrRecovery.Note.KEPT_MOVING -> R.string.health_recovery_note_moving
+    HrRecovery.Note.COOLED_DOWN -> R.string.health_recovery_note_cooled_down
+    HrRecovery.Note.ROSE_AGAIN -> R.string.health_recovery_note_rose
+    HrRecovery.Note.NEXT_WORKOUT -> R.string.health_recovery_note_next
+    HrRecovery.Note.EASY_FINISH -> R.string.health_recovery_note_easy
 }
 
 /** Time in each zone, lowest first, with the zone's bpm range and share. */
@@ -314,6 +376,73 @@ private fun SplitsCard(splits: List<Split>) {
     }
 }
 
+/** The laps or intervals the band recorded: name and time on the first line, distance, pace and heart rate under it. */
+@Composable
+private fun LapsCard(w: HealthStore.Workout, laps: List<WorkoutLap>) {
+    val c = Omb.colors
+    val system = LocalUnits.current.system
+    val sport = Sports.of(w)
+    Card {
+        CardHead(stringResource(R.string.workouts_laps), count(laps.size), R.drawable.ic_flag, c.primary)
+        laps.forEachIndexed { i, lap ->
+            // Laps are numbered through; intervals each within their own kind.
+            val number = laps.take(i + 1).count { it.kind == lap.kind }
+            val alone = laps.count { it.kind == lap.kind } == 1
+            val metres = lap.distanceM?.takeIf { sport.distance && it >= 1 }
+            val details = listOfNotNull(
+                metres?.let { distanceWithUnit(it.roundToInt(), system, decimals = 2) },
+                metres?.takeIf { sport.pace && it >= MIN_PACE_METRES }?.let { paceWithUnit((lap.activeS * 1000 / it).roundToInt(), system) },
+                lap.floors?.let { pluralStringResource(R.plurals.workouts_lap_floors, it, count(it)) },
+                lap.avgHr?.let { stringResource(R.string.workouts_value_bpm, it) },
+            )
+            TimedRow(lapName(lap.kind, number, alone), clock(lap.activeS), details.joinToString(" · ").ifEmpty { null })
+        }
+    }
+}
+
+@Composable
+private fun lapName(kind: LapKind, number: Int, alone: Boolean): String {
+    val name = when (kind) {
+        LapKind.LAP -> return stringResource(R.string.workouts_lap_number, number)
+        LapKind.WARM_UP -> R.string.workouts_lap_warm_up
+        LapKind.TRAINING -> R.string.workouts_lap_training
+        LapKind.REST -> R.string.workouts_lap_rest
+        LapKind.COOL_DOWN -> R.string.workouts_lap_cool_down
+        LapKind.RUN -> R.string.workouts_lap_run
+        LapKind.WALK -> R.string.workouts_lap_walk
+    }
+    return if (alone) stringResource(name) else stringResource(R.string.workouts_lap_kind_number, stringResource(name), number)
+}
+
+/** When the workout was paused and for how long. */
+@Composable
+private fun PausesCard(w: HealthStore.Workout, pauses: List<WorkoutPause>) {
+    Card {
+        CardHead(
+            stringResource(R.string.workouts_pauses),
+            if (pauses.size > 1) stringResource(R.string.workouts_pauses_total, clock(pauses.sumOf { it.seconds })) else null,
+            R.drawable.ic_pause,
+            Omb.colors.primary,
+        )
+        pauses.forEach { p ->
+            TimedRow(stringResource(R.string.workouts_pause_after, clock((p.start - w.start).coerceAtLeast(0).toInt())), clock(p.seconds), timeOfDay(p.start))
+        }
+    }
+}
+
+/** A name with a time at the end of the line, and optional details under the name. */
+@Composable
+private fun TimedRow(name: String, time: String, details: String?) {
+    val c = Omb.colors
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(name, style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = c.text)
+            if (details != null) Text(details, style = Omb.text.meta, color = c.textSecondary)
+        }
+        Text(time, style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = c.text, textAlign = TextAlign.End)
+    }
+}
+
 /** What the band worked out about the effort: training effect, load, recovery, Vitality and VO₂ max. */
 @Composable
 private fun TrainingCard(w: HealthStore.Workout) {
@@ -340,7 +469,7 @@ private fun TrainingCard(w: HealthStore.Workout) {
 
 @Composable
 private fun MoreStats(w: HealthStore.Workout) {
-    val stats = workoutStats(w, listOf(Stat.CADENCE, Stat.STEPS, Stat.STRIDE, Stat.ASCENT))
+    val stats = workoutStats(w, listOf(Stat.CADENCE, Stat.STEPS, Stat.STRIDE, Stat.ASCENT, Stat.DESCENT, Stat.FLOORS, Stat.AVG_POWER, Stat.MAX_POWER))
     if (stats.isEmpty()) return
     Box(Modifier.fillMaxWidth().clip(OmbShapes.group).background(Omb.colors.surfaceContainer).padding(18.dp)) {
         StatGrid(stats, columns = 3, labelColor = Omb.colors.textSecondary, valueColor = Omb.colors.text, rowGap = 14.dp)

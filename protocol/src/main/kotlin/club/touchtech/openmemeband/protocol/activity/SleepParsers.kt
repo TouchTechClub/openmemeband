@@ -95,55 +95,58 @@ public object SleepParsers {
         else -> false
     }
 
-    public fun parse(file: ActivityFile): Parsed<List<SleepSession>>? = when (file.id.subtype) {
-        SUB_NIGHT -> night(file)
-        SUB_NAP -> nap(file)
-        SUB_ALL_DAY -> allDay(file)
-        else -> null
+    public fun parse(file: ActivityFile): Parsed<List<SleepSession>>? {
+        val subtype = file.id.subtype
+        if (!supports(subtype, file.id.version)) return null
+        return when (subtype) {
+            SUB_NIGHT -> night(file)
+            SUB_NAP -> nap(file)
+            else -> allDay(file)
+        }
     }
 
     // --- night sleep (subtype 3, v1 and v2) ---
 
     private val NIGHT_FIELDS = intArrayOf(1, 1, 1, 1, 1, 2, 4, 4, 1, 1, 1, 2, 2, 2, 2, 1)
 
-    private fun night(file: ActivityFile): Parsed<List<SleepSession>>? {
+    private fun night(file: ActivityFile): Parsed<List<SleepSession>> {
         val v = file.id.version
-        if (v !in 1..2) return null
         val p = file.payload
         val count = if (v == 2) 16 else 15
         val headerSize = 2 + (0 until count).sumOf { NIGHT_FIELDS[it] }
         if (p.size < headerSize) return Parsed(emptyList(), listOf("night sleep v$v: ${p.size} bytes, header needs $headerSize"))
         val r = Reader(p)
         val validity = r.bytes(2)
-        val values = LongArray(count)
-        val valid = BooleanArray(count)
-        for (i in 0 until count) {
-            values[i] = when (NIGHT_FIELDS[i]) {
-                1 -> r.u8().toLong()
-                2 -> r.u16().toLong()
-                else -> r.u32()
-            }
-            valid[i] = bit(validity, i)
-        }
+        val values = List(count) { i -> r.uint(NIGHT_FIELDS[i]).takeIf { bit(validity, i) } }
         val records = stateRecords(r)
-        fun v(i: Int) = if (i < count && valid[i]) values[i] else null
+        fun v(i: Int) = values.getOrNull(i)
         val bed = v(6)?.takeIf { it > 0 } ?: records.firstOrNull()?.first ?: return Parsed(emptyList(), listOf("night sleep without times"))
         val wake = v(7)?.takeIf { it > bed } ?: records.lastOrNull()?.first ?: return Parsed(emptyList(), listOf("night sleep without an end"))
         // A sleep that doesn't end after it starts has no length: storing it could replace a real one.
         if (wake <= bed) return Parsed(emptyList(), listOf("night sleep ends at or before its start"))
         val segments = segments(records, bed, wake, ::nightStage)
+        val deepMin = v(11)?.toInt()
+        val lightMin = v(12)?.toInt()
+        val remMin = v(13)?.toInt()
+        val awakeMin = v(14)?.toInt()
+        val stagedAsleep = listOfNotNull(deepMin, lightMin, remMin).takeIf { it.isNotEmpty() }?.sum()
+            ?: segments.filter { it.stage != SleepStage.AWAKE && it.stage != SleepStage.OUT_OF_BED }
+                .takeIf { it.isNotEmpty() }
+                ?.sumOf { (it.end - it.start).toInt() }
+                ?.div(60)
+        val asleepMin = stagedAsleep ?: ((wake - bed) / 60).toInt()
         val session = SleepSession(
             start = bed,
             end = wake,
             zoneOffsetSeconds = file.id.zoneOffsetSeconds,
             source = SUB_NIGHT,
-            nap = false,
+            nap = SleepDays.isNap(false, asleepMin),
             segments = segments,
             score = (v(15) ?: v(0))?.toInt()?.takeIf { it in 1..100 },
-            deepMin = v(11)?.toInt(),
-            lightMin = v(12)?.toInt(),
-            remMin = v(13)?.toInt(),
-            awakeMin = v(14)?.toInt(),
+            deepMin = deepMin,
+            lightMin = lightMin,
+            remMin = remMin,
+            awakeMin = awakeMin,
         )
         val notes = buildList {
             val asleep = v(5)?.toInt()
@@ -155,8 +158,7 @@ public object SleepParsers {
 
     // --- nap (subtype 2, v2) ---
 
-    private fun nap(file: ActivityFile): Parsed<List<SleepSession>>? {
-        if (file.id.version != 2) return null
+    private fun nap(file: ActivityFile): Parsed<List<SleepSession>> {
         val p = file.payload
         if (p.size < 3) return Parsed(emptyList(), listOf("nap v2: ${p.size} bytes, header needs 3"))
         val r = Reader(p)
@@ -313,9 +315,8 @@ public object SleepParsers {
         return AllDay(finished, bed, wake, header, series, packets, notes)
     }
 
-    private fun allDay(file: ActivityFile): Parsed<List<SleepSession>>? {
+    private fun allDay(file: ActivityFile): Parsed<List<SleepSession>> {
         val v = file.id.version
-        if (v !in 1..6) return null
         val d = readAllDay(file)
             ?: return Parsed(emptyList(), listOf("all-day sleep v$v: ${file.payload.size} bytes, header needs ${allDayHeaderSize(v)}"))
         val series = d.series
@@ -354,19 +355,23 @@ public object SleepParsers {
                 if (merged.isEmpty()) return@forEach
                 val start = merged.first().start
                 val end = merged.last().end
-                val localHour = ((start + file.id.zoneOffsetSeconds) % 86_400) / 3600
-                val nap = end - start < 3 * 3600 && localHour in 8..19
+                val deep = merged.minutesOf(SleepStage.DEEP)
+                val light = merged.minutesOf(SleepStage.LIGHT)
+                val rem = merged.minutesOf(SleepStage.REM)
+                val awake = merged.minutesOf(SleepStage.AWAKE)
+                val nap = SleepDays.isNap(false, deep + light + rem)
                 sessions += SleepSession(
                     start, end, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap, merged,
-                    deepMin = merged.minutesOf(SleepStage.DEEP), lightMin = merged.minutesOf(SleepStage.LIGHT),
-                    remMin = merged.minutesOf(SleepStage.REM), awakeMin = merged.minutesOf(SleepStage.AWAKE),
+                    deepMin = deep, lightMin = light,
+                    remMin = rem, awakeMin = awake,
                     avgHr = avgHr, avgSpo2 = avgSpo2,
                 )
             }
         }
         // Without stage packets, the bed–wake window is the sleep, but only when the band marked both valid.
         if (sessions.isEmpty() && finished == 1 && bed != null && wake != null && wake > bed && wake - bed < 20 * 3600) {
-            sessions += SleepSession(bed, wake, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap = false, segments = emptyList(), avgHr = avgHr, avgSpo2 = avgSpo2)
+            val nap = SleepDays.isNap(false, ((wake - bed) / 60).toInt())
+            sessions += SleepSession(bed, wake, file.id.zoneOffsetSeconds, SUB_ALL_DAY, nap = nap, segments = emptyList(), avgHr = avgHr, avgSpo2 = avgSpo2)
         }
         withHeader(sessions, d)
         return Parsed(sessions, notes, census(v, all))
@@ -488,12 +493,8 @@ public object SleepParsers {
                 // The first sample's time (v2+) is only there when the series has samples.
                 if (v >= 2 && count > 0) r.u32()
                 if (count * size > r.remaining) return null
-                val values = when (size) {
-                    1 -> List(count) { r.u8() }
-                    2 -> List(count) { r.u16() }
-                    else -> List(count) { r.skip(size); 0 }
-                }
-                out += Series(k, values)
+                // Only heart rate and SpO2, one byte each, are used.
+                if (size == 1) out += Series(k, List(count) { r.u8() }) else r.skip(count * size)
             }
         } catch (_: IndexOutOfBoundsException) {
             return null

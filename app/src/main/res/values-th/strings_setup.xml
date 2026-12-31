@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">ปิด</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">สายรัดข้อมือของคุณ บนโทรศัพท์ของคุณ</string>
+    <string name="setup_start_body">ไม่ต้องมีบัญชี ไม่มีคลาวด์ ข้อมูลสุขภาพ การแจ้งเตือน และคีย์จะไม่ออกจากอุปกรณ์นี้</string>
+    <string name="setup_start_pairing">ใช้การจับคู่ Mi Fitness เดิมที่มีอยู่ เราจะไม่ยกเลิกการจับคู่สายรัดข้อมือของคุณ</string>
+    <string name="setup_start_find">ค้นหาสายรัดข้อมือที่จับคู่ไว้</string>
+    <string name="setup_start_find_caption">Android จะขอสิทธิ์อุปกรณ์ใกล้เคียง</string>
+    <string name="setup_start_restore">กู้คืนข้อมูลสำรอง</string>
+    <string name="setup_start_restoring">กำลังอ่านไฟล์สำรอง…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">สายรัดข้อมือเรือนไหนของคุณ?</string>
+    <string name="setup_band_sub">จับคู่กับโทรศัพท์นี้แล้ว</string>
+    <string name="setup_band_refresh">รีเฟรชอุปกรณ์ที่จับคู่</string>
+    <string name="setup_band_others">อุปกรณ์ Bluetooth อื่นๆ (%1$d)</string>
+    <string name="setup_band_others_show">แสดงอุปกรณ์ Bluetooth อื่นๆ</string>
+    <string name="setup_band_others_hide">ซ่อนอุปกรณ์ Bluetooth อื่นๆ</string>
+    <string name="setup_band_current">กำลังใช้งาน</string>
+    <string name="setup_band_switch_title">เปลี่ยนไปใช้ %1$s ไหม?</string>
+    <string name="setup_band_switch_body">คีย์ที่บันทึกไว้สำหรับ %1$s จะถูกลบออก</string>
+    <string name="setup_band_switch_confirm">เปลี่ยน</string>
+    <string name="setup_band_not_listed">&lt;b>ไม่พบในรายการ?&lt;/b> จับคู่สายรัดข้อมือใน Mi Fitness ก่อน แล้วแตะรีเฟรชด้านบน</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">นำเข้าคีย์ของคุณ</string>
+    <string name="setup_key_body">มีเพียง Mi Fitness ที่เก็บคีย์ไว้ เราจะดึงคีย์จากไฟล์บันทึกบนโทรศัพท์นี้</string>
+    <string name="setup_key_step1">ใน Mi Fitness ไปที่ &lt;b>โปรไฟล์ → เกี่ยวกับ&lt;/b></string>
+    <string name="setup_key_step2">แตะ &lt;b>โลโก้ Mi Fitness&lt;/b> สิบครั้งเพื่อเปิดเมนู &lt;b>แชร์บันทึก&lt;/b></string>
+    <string name="setup_key_step3">แตะ &lt;b>แชร์บันทึก&lt;/b> แล้วบันทึกไฟล์ ZIP ลงในโทรศัพท์</string>
+    <string name="setup_key_step4">&lt;b>ปิด Mi Fitness&lt;/b> สามารถเชื่อมต่อได้ทีละหนึ่งแอปเท่านั้น</string>
+    <string name="setup_key_pick">เลือกไฟล์บันทึก Mi Fitness (.zip)</string>
+    <string name="setup_key_paste_instead">วางคีย์แทน</string>
+    <string name="setup_key_saved">&lt;b>บันทึกคีย์แล้ว&lt;/b> ลงท้ายด้วย %1$s เชื่อมต่อด้วยคีย์นี้ หรือนำเข้าคีย์ใหม่</string>
+    <string name="setup_key_connect_saved">เชื่อมต่อด้วยคีย์ที่บันทึกไว้</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">วางคีย์ยืนยันตัวตน</string>
+    <string name="setup_paste_body">อักขระฐานสิบหก 32 ตัว (0–9, a–f) สำหรับ %1$s</string>
+    <string name="setup_paste_valid">ถูกต้อง · 32 อักขระ</string>
+    <string name="setup_paste_clipboard">วางจากคลิปบอร์ด</string>
+    <string name="setup_paste_close_app">ปิด Mi Fitness ก่อนเชื่อมต่อ</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">กำลังเชื่อมต่อ</string>
+    <string name="setup_connecting_title">กำลังเชื่อมต่อ…</string>
+    <string name="setup_connecting_note">กำลังตรวจสอบคีย์กับสายรัดข้อมือ ปิด Mi Fitness ไว้และวางสายรัดข้อมือใกล้ๆ</string>
+    <string name="setup_connected_title">พร้อมใช้งานแล้ว</string>
+    <string name="setup_connected_battery">แบตเตอรี่ %1$d%%</string>
+    <string name="setup_connected_key">คีย์ลงท้ายด้วย %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>อุปกรณ์ที่ทดสอบโดยชุมชน&lt;/b> เพื่อช่วยขยายการรองรับ สามารถเปิด Issue บน GitHub พร้อมแนบบันทึกจาก การตั้งค่า → การวินิจฉัยและนักพัฒนา → แชร์บันทึก</string>
+    <string name="setup_connected_note_unknown">&lt;b>อุปกรณ์ที่ยังไม่ผ่านการทดสอบ&lt;/b> เพื่อช่วยขยายการรองรับ สามารถเปิด Issue บน GitHub พร้อมแนบบันทึกจาก การตั้งค่า → การวินิจฉัยและนักพัฒนา → แชร์บันทึก</string>
+    <string name="setup_connected_caption">ต่อจากนี้จะเชื่อมต่อใหม่อัตโนมัติ</string>
+    <string name="setup_idle_pill">ไม่ได้เชื่อมต่อ</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">แก้ไขคีย์ยืนยันตัวตน</string>
+    <string name="setup_pick_band">เลือกสายรัดข้อมืออื่น</string>
+    <string name="setup_cant_reach_pill">ติดต่อสายรัดข้อมือไม่ได้</string>
+    <string name="setup_cant_reach_title">สายรัดข้อมือไม่ตอบสนอง</string>
+    <string name="setup_cant_reach_body">มักเกิดจากแอปอื่นยังคงเชื่อมต่อ Bluetooth ค้างอยู่</string>
+    <string name="setup_cant_reach_fix1_title">ปิด Mi Fitness ให้สนิท</string>
+    <string name="setup_cant_reach_fix1_body">บังคับหยุดหรือถอนการติดตั้ง มีเพียงแอปเดียวเท่านั้นที่สื่อสารกับสายรัดข้อมือได้ในแต่ละครั้ง</string>
+    <string name="setup_cant_reach_fix2_title">วางสายรัดข้อมือไว้ใกล้ๆ และปลุกหน้าจอ</string>
+    <string name="setup_cant_reach_fix2_body">แตะหน้าจอสายรัดข้อมือและเปิด Bluetooth ไว้ แล้วลองใหม่ด้านล่าง</string>
+    <string name="setup_wrong_key_pill">คีย์ไม่ตรงกัน</string>
+    <string name="setup_wrong_key_title">สายรัดข้อมือปฏิเสธคีย์นี้</string>
+    <string name="setup_wrong_key_body">คีย์ในไฟล์นั้นเป็นของสายรัดข้อมือเรือนอื่น หรือเป็นคีย์เก่าแล้ว</string>
+    <string name="setup_wrong_key_fix1_title">ส่งออกบันทึกใหม่</string>
+    <string name="setup_wrong_key_fix1_body">แชร์บันทึกจาก Mi Fitness อีกครั้ง แล้วเลือกไฟล์ ZIP ใหม่</string>
+    <string name="setup_wrong_key_fix2_title">ตรวจสอบสายรัดข้อมือ</string>
+    <string name="setup_wrong_key_fix2_body">ตรวจสอบให้แน่ใจว่าคุณเลือกสายรัดข้อมือเรือนที่ตรงกับคีย์นี้</string>
+    <string name="setup_wrong_key_pick">เลือกไฟล์ ZIP อื่น</string>
+    <string name="setup_wrong_key_paste">วางคีย์</string>
+    <string name="setup_not_bound_title">สายรัดข้อมือยังไม่ได้จับคู่</string>
+    <string name="setup_not_bound_fix1_body">สายรัดข้อมือถูกรีเซ็ตหรือยกเลิกการจับคู่แล้ว คีย์เดิมจึงใช้ไม่ได้อีก การจับคู่ใหม่จะสร้างคีย์ใหม่</string>
+    <string name="setup_bt_off_title">เปิด Bluetooth</string>
+    <string name="setup_bt_off_body">ระบบจะตรวจสอบต่อให้อัตโนมัติเมื่อเปิด Bluetooth แล้ว คีย์ของคุณถูกบันทึกไว้แล้ว</string>
+    <string name="setup_bt_off_fix1_title">เปิด Bluetooth</string>
+    <string name="setup_bt_off_fix1_body">ใช้ปุ่มด้านล่าง หรือเปิดจากการตั้งค่าด่วนของโทรศัพท์</string>
+    <string name="setup_bt_off_fix2_title">วางสายรัดข้อมือไว้ใกล้ๆ</string>
+    <string name="setup_bt_off_fix2_body">อยู่ใกล้สายรัดข้อมือจนกว่าจะเชื่อมต่อสำเร็จ</string>
+    <string name="setup_nearby_fix_title">อนุญาตอุปกรณ์ใกล้เคียง</string>
+    <string name="setup_nearby_fix_body">Android จะถามเพียงครั้งเดียว หากเคยปฏิเสธไว้ ให้เปิดอนุญาตในการตั้งค่าของแอป</string>
+    <string name="setup_unsupported_pill">ยังไม่รองรับ</string>
+    <string name="setup_unsupported_version">ตอบกลับด้วยโปรโตคอลเวอร์ชัน %1$d</string>
+    <string name="setup_unsupported_no_version">ไม่ได้ระบุเวอร์ชันโปรโตคอล</string>
+    <string name="setup_unsupported_older">โปรโตคอลการเชื่อมต่อรุ่นเก่า</string>
+    <string name="setup_unsupported_known">ทดสอบแล้วบน %1$s; ทดสอบโดยชุมชนบน %2$s</string>
+</resources>

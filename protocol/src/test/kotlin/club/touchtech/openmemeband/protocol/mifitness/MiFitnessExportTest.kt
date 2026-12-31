@@ -4,6 +4,7 @@ import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -81,12 +82,31 @@ class MiFitnessExportTest {
         assertTrue(sleep.zoneKnown)
         assertEquals(3600, sleep.session.zoneOffsetSeconds)
         assertEquals(MiFitnessExport.SLEEP_SOURCE, sleep.session.source)
+        assertFalse(sleep.session.nap)
         assertEquals(listOf(SleepStage.LIGHT, SleepStage.DEEP, SleepStage.REM, SleepStage.AWAKE, SleepStage.LIGHT), sleep.session.segments.map { it.stage })
         assertEquals(90, sleep.session.deepMin)
 
         assertEquals(mapOf("some_future_key" to 1), stats.unknownKeys)
         assertEquals(1, stats.badRows)
         assertEquals(1, stats.dropped, "the year-2000 reading is out of range")
+    }
+
+    @Test
+    fun `short sleeps under three hours import as naps regardless of hour`() {
+        val (records, _) = read(
+            MiFitnessExport.Table.FITNESS_DATA,
+            """
+            Uid,Sid,Key,Time,Value,UpdateTime
+            100,200,sleep,1767221400,"{""bedtime"":1767221400,""wake_up_time"":1767228600,""timezone"":4,""sleep_deep_duration"":30,""sleep_light_duration"":90,""sleep_rem_duration"":0,""sleep_awake_duration"":0}",1767250000
+            100,200,sleep,1767272400,"{""bedtime"":1767272400,""wake_up_time"":1767283200,""timezone"":4,""sleep_deep_duration"":60,""sleep_light_duration"":90,""sleep_rem_duration"":30,""sleep_awake_duration"":0}",1767290000
+            """,
+        )
+        val sleeps = records.filterIsInstance<ExportRecord.Sleep>().map { it.session }
+        assertEquals(2, sleeps.size)
+        // 120 min at 23:50 local -> nap.
+        assertTrue(sleeps[0].nap)
+        // 180 min at 14:00 local -> main sleep (>= 3 hours).
+        assertFalse(sleeps[1].nap)
     }
 
     @Test

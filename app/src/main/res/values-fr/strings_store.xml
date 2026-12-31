@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Découvrir des cadrans</string>
+    <string name="store_row_sub">Cadrans gratuits créés par la communauté, installés en un geste</string>
+    <string name="store_row_off">Appuyez pour activer et parcourir</string>
+    <string name="store_open_with_label">Installer sur le bracelet</string>
+
+    <string name="store_optin_eyebrow">Découvrir des cadrans</string>
+    <string name="store_optin_title">Parcourez des cadrans créés par d’autres</string>
+    <string name="store_optin_body">L’activation ouvre le site de la boutique, store.omb.touchtech.club, dans l’appli.</string>
+    <string name="store_optin_reason_previews">Voyez chaque cadran et ses styles de couleur avant d’installer</string>
+    <string name="store_optin_reason_install">Installation en un geste. Chaque fichier est vérifié avant l’envoi au bracelet</string>
+    <string name="store_optin_reason_update">Repérez les nouvelles versions des cadrans installés</string>
+    <string name="store_optin_privacy">La boutique voit quels cadrans sont sur votre bracelet ainsi qu’un identifiant aléatoire pour ce téléphone, utilisé pour compter les installations et mentions J’aime. Aucun compte, nom ni donnée de santé n’est envoyé. Désactivable à tout moment dans Paramètres.</string>
+    <string name="store_optin_allow">Activer</string>
+    <string name="store_optin_later">Pas maintenant</string>
+
+    <string name="store_loading">Ouverture de la boutique…</string>
+    <string name="store_failed_title">Impossible d’atteindre la boutique</string>
+    <string name="store_failed_sub">Vérifiez votre connexion Internet et réessayez.</string>
+    <string name="store_retry">Réessayer</string>
+    <string name="store_install_invalid">Ce cadran ne peut pas être installé</string>
+    <string name="store_not_connected">Connectez votre bracelet pour installer des cadrans</string>
+    <string name="store_no_build">Aucun cadran de la boutique n’est encore prévu pour cet appareil</string>
+    <string name="store_wrong_build">Ce cadran n’est pas prévu pour votre %1$s</string>
+    <string name="store_old_version_kept">L’ancienne version est toujours sur votre bracelet. Supprimez-la dans Cadrans et applis si vous n’en avez plus besoin.</string>
+    <string name="store_busy">Le bracelet traite déjà un autre fichier. Réessayez une fois terminé.</string>
+
+    <string name="store_settings_section">Cadrans</string>
+    <string name="store_settings_title">Découvrir des cadrans</string>
+    <string name="store_settings_sub">Parcourir et installer des cadrans depuis la boutique OpenMemeBand</string>
+</resources>

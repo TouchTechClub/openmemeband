@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,7 +41,6 @@ fun HeldBackScreen() {
     val viewModel: FeaturesViewModel = viewModel()
     val held by viewModel.heldBack.collectAsStateWithLifecycle()
     val navigator = nav
-    val context = LocalContext.current
     val (today, earlier) = remember(held) { held.grouped().partition { it.today } }
 
     PushedScreen(stringResource(R.string.alerts_held_title), onBack = { navigator.back() }, subtitle = stringResource(R.string.alerts_held_sub)) {
@@ -53,7 +51,7 @@ fun HeldBackScreen() {
                 SectionBlock(stringResource(title)) {
                     groups.forEach { group ->
                         row {
-                            val label = remember(group.packageName) { context.appLabel(group.packageName) }
+                            val label = rememberAppLabel(group.packageName)
                             val time = stringResource(R.string.alerts_held_row, stringResource(reasonText(group.reason)), formatClockTime(group.latest / 1000))
                             val target = settingFor(group)
                             val open: (() -> Unit)? = if (target == null) null else ({ navigator.push(target) })
@@ -78,8 +76,8 @@ private fun reasonText(reason: Verdict): Int = when (reason) {
     Verdict.CHANNEL -> R.string.alerts_held_channel
     Verdict.CHAT_TYPE -> R.string.alerts_held_chat
     Verdict.WORDS -> R.string.alerts_held_words
-    Verdict.QUIET_HOURS -> R.string.alerts_held_quiet
-    Verdict.PHONE_DND -> R.string.alerts_held_dnd
+    Verdict.QUIET_HOURS -> R.string.alerts_quiet
+    Verdict.PHONE_DND -> R.string.alerts_when_to_buzz_dnd
     Verdict.SCREEN_ON -> R.string.alerts_held_screen
     Verdict.SILENT -> R.string.alerts_held_silent
     Verdict.COOLDOWN -> R.string.alerts_held_cooldown

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pilot aparatu: aplikacja Aparat na opasce jako wyzwalacz Bluetooth dla aparatu w telefonie. -->
+<resources>
+    <string name="camera_remote">Pilot aparatu</string>
+    <string name="camera_remote_sub">Aplikacja Aparat na opasce robi zdjęcie w aplikacji aparatu telefonu</string>
+    <string name="camera_remote_offline">Połącz opaskę, aby to zmienić</string>
+    <string name="camera_remote_reading">Sprawdzanie opaski…</string>
+    <string name="camera_remote_saving">Zapisywanie w opasce…</string>
+    <string name="camera_remote_open">Otwórz aparat w telefonie</string>
+    <string name="camera_remote_open_sub">Następnie naciśnij migawkę na opasce</string>
+</resources>

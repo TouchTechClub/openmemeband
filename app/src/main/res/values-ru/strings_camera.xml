@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Пульт камеры</string>
+    <string name="camera_remote_sub">Приложение «Камера» на браслете делает снимки в камере телефона</string>
+    <string name="camera_remote_offline">Подключите браслет, чтобы изменить это</string>
+    <string name="camera_remote_reading">Проверка браслета…</string>
+    <string name="camera_remote_saving">Сохранение на браслете…</string>
+    <string name="camera_remote_open">Открыть камеру телефона</string>
+    <string name="camera_remote_open_sub">Затем нажмите кнопку спуска на браслете</string>
+</resources>

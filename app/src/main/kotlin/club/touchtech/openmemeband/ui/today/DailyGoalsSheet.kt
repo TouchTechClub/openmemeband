@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,6 +69,7 @@ import club.touchtech.openmemeband.ui.components.OmbSwitch
 import club.touchtech.openmemeband.ui.components.PillButton
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.theme.OmbType
+import club.touchtech.openmemeband.ui.trends.icon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -254,11 +256,11 @@ private fun GoalRow(goal: DailyGoal, unitSystem: UnitSystem, canRemove: Boolean,
             Icon(painterResource(R.drawable.ic_drag_indicator), null, Modifier.size(20.dp), tint = c.textSecondary)
         }
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(disc), contentAlignment = Alignment.Center) {
-            Icon(painterResource(kind.icon), null, Modifier.size(22.dp), tint = onDisc)
+            Icon(painterResource(kind.icon()), null, Modifier.size(22.dp), tint = onDisc)
         }
         Column(Modifier.weight(1f)) {
-            Text(stringResource(kind.label), style = Omb.text.cardTitle, color = c.text, maxLines = 1)
-            Text(stringResource(kind.unitLabel(unitSystem)), style = Omb.text.rowSub, color = c.textSecondary, maxLines = 1)
+            Text(stringResource(kind.label), style = Omb.text.cardTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(kind.unitLabel(unitSystem)), style = Omb.text.rowSub, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(Modifier.height(44.dp).clip(CircleShape).background(c.surface), verticalAlignment = Alignment.CenterVertically) {
             val atMin = goal.target <= kind.min
@@ -280,7 +282,7 @@ private fun GoalRow(goal: DailyGoal, unitSystem: UnitSystem, canRemove: Boolean,
     }
 }
 
-/** A 40×44 stepper button; holding it repeats. */
+/** A 40×44 stepper button; holding it repeats. A scroll that starts on it changes nothing. */
 @Composable
 private fun StepButton(icon: Int, description: String, enabled: Boolean = true, repeat: Boolean = true, onStep: () -> Unit) {
     val c = Omb.colors
@@ -304,10 +306,11 @@ private fun StepButton(icon: Int, description: String, enabled: Boolean = true, 
                 awaitEachGesture {
                     awaitFirstDown()
                     if (!on) return@awaitEachGesture
-                    step()
+                    var held = false
                     val job = if (repeat) {
                         scope.launch {
                             delay(450)
+                            held = true
                             while (on) {
                                 step()
                                 delay(70)
@@ -316,8 +319,9 @@ private fun StepButton(icon: Int, description: String, enabled: Boolean = true, 
                     } else {
                         null
                     }
-                    waitForUpOrCancellation()
+                    val tapped = waitForUpOrCancellation() != null
                     job?.cancel()
+                    if (tapped && !held && on) step()
                 }
             },
         contentAlignment = Alignment.Center,
@@ -339,7 +343,7 @@ private fun GoalChip(kind: GoalKind, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(painterResource(kind.icon), null, Modifier.size(16.dp), tint = c.primary)
+        Icon(painterResource(kind.icon()), null, Modifier.size(16.dp), tint = c.primary)
         Text(stringResource(kind.label), style = Omb.text.chip.copy(fontWeight = Omb.text.meta.fontWeight), color = c.text)
     }
 }

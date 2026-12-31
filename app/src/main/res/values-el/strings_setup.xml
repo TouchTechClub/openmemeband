@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">Κλείσιμο</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">Το βραχιόλι σας, στο τηλέφωνό σας.</string>
+    <string name="setup_start_body">Χωρίς λογαριασμό, χωρίς cloud. Δεδομένα υγείας, ειδοποιήσεις και κλειδιά δεν φεύγουν ποτέ από αυτή τη συσκευή.</string>
+    <string name="setup_start_pairing">Χρησιμοποιεί την υπάρχουσα σύζευξη του Mi Fitness — δεν αποσυνδέουμε ποτέ τη σύζευξη του βραχιολιού σας.</string>
+    <string name="setup_start_find">Εύρεση συζευγμένου βραχιολιού</string>
+    <string name="setup_start_find_caption">Ζητά από το Android την άδεια «Συσκευές σε κοντινή απόσταση».</string>
+    <string name="setup_start_restore">Επαναφορά αντιγράφου</string>
+    <string name="setup_start_restoring">Ανάγνωση αντιγράφου…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">Ποιο βραχιόλι είναι δικό σας;</string>
+    <string name="setup_band_sub">Συζευγμένες με αυτό το τηλέφωνο</string>
+    <string name="setup_band_refresh">Ανανέωση συζευγμένων συσκευών</string>
+    <string name="setup_band_others">Άλλες συσκευές Bluetooth (%1$d)</string>
+    <string name="setup_band_others_show">Εμφάνιση άλλων συσκευών Bluetooth</string>
+    <string name="setup_band_others_hide">Απόκρυψη άλλων συσκευών Bluetooth</string>
+    <string name="setup_band_current">Σε χρήση</string>
+    <string name="setup_band_switch_title">Αλλαγή σε %1$s;</string>
+    <string name="setup_band_switch_body">Το αποθηκευμένο κλειδί για το %1$s θα αφαιρεθεί.</string>
+    <string name="setup_band_switch_confirm">Αλλαγή</string>
+    <string name="setup_band_not_listed">&lt;b>Δεν είναι στη λίστα;&lt;/b> Κάντε πρώτα σύζευξη του βραχιολιού στο Mi Fitness και μετά πατήστε ανανέωση παραπάνω.</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">Φέρτε το κλειδί σας</string>
+    <string name="setup_key_body">Μόνο το Mi Fitness έχει το κλειδί. Θα το βρούμε στο αρχείο καταγραφής σε αυτό το τηλέφωνο.</string>
+    <string name="setup_key_step1">Στο Mi Fitness, μεταβείτε σε &lt;b>Προφίλ → Σχετικά&lt;/b>.</string>
+    <string name="setup_key_step2">Πατήστε το &lt;b>λογότυπο του Mi Fitness&lt;/b> δέκα φορές για να εμφανιστεί η &lt;b>Κοινοποίηση αρχείων καταγραφής&lt;/b>.</string>
+    <string name="setup_key_step3">Πατήστε &lt;b>Κοινοποίηση αρχείων καταγραφής&lt;/b> και αποθηκεύστε το ZIP στο τηλέφωνό σας.</string>
+    <string name="setup_key_step4">&lt;b>Κλείστε το Mi Fitness.&lt;/b> Μόνο μία εφαρμογή μπορεί να συνδέεται κάθε φορά.</string>
+    <string name="setup_key_pick">Επιλογή αρχείου καταγραφής Mi Fitness (.zip)</string>
+    <string name="setup_key_paste_instead">Επικόλληση κλειδιού αντί αυτού</string>
+    <string name="setup_key_saved">&lt;b>Το κλειδί αποθηκεύτηκε.&lt;/b> Τελειώνει σε %1$s. Συνδεθείτε με αυτό ή φέρτε ένα νέο.</string>
+    <string name="setup_key_connect_saved">Σύνδεση με αποθηκευμένο κλειδί</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">Επικόλληση κλειδιού</string>
+    <string name="setup_paste_body">32 δεκαεξαδικοί χαρακτήρες (0–9, a–f) για το %1$s.</string>
+    <string name="setup_paste_valid">Φαίνεται εντάξει · 32 χαρακτήρες</string>
+    <string name="setup_paste_clipboard">Επικόλληση από το πρόχειρο</string>
+    <string name="setup_paste_close_app">Κλείστε το Mi Fitness πριν συνδεθείτε.</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">Σύνδεση</string>
+    <string name="setup_connecting_title">Σύνδεση…</string>
+    <string name="setup_connecting_note">Έλεγχος του κλειδιού σας με το βραχιόλι. Κρατήστε το Mi Fitness κλειστό και το βραχιόλι κοντά.</string>
+    <string name="setup_connected_title">Έτοιμο</string>
+    <string name="setup_connected_battery">Μπαταρία %1$d%%</string>
+    <string name="setup_connected_key">Κλειδί που τελειώνει σε %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>Συσκευή δοκιμασμένη από την κοινότητα.&lt;/b> Για να βοηθήσετε στην επέκταση της υποστήριξης, ανοίξτε ένα ζήτημα στο GitHub και επισυνάψτε καταγραφές από Ρυθμίσεις → Διαγνωστικά και προγραμματιστές → Κοινοποίηση καταγραφών.</string>
+    <string name="setup_connected_note_unknown">&lt;b>Αδοκίμαστη συσκευή.&lt;/b> Για να βοηθήσετε στην επέκταση της υποστήριξης, ανοίξτε ένα ζήτημα στο GitHub και επισυνάψτε καταγραφές από Ρυθμίσεις → Διαγνωστικά και προγραμματιστές → Κοινοποίηση καταγραφών.</string>
+    <string name="setup_connected_caption">Επανασυνδέεται αυτόματα από εδώ και πέρα.</string>
+    <string name="setup_idle_pill">Μη συνδεδεμένο</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">Επεξεργασία κλειδιού</string>
+    <string name="setup_pick_band">Επιλογή άλλου βραχιολιού</string>
+    <string name="setup_cant_reach_pill">Αδύνατη η επικοινωνία</string>
+    <string name="setup_cant_reach_title">Το βραχιόλι σας δεν απάντησε</string>
+    <string name="setup_cant_reach_body">Συνήθως μια άλλη εφαρμογή κρατά ακόμα τη σύνδεση Bluetooth.</string>
+    <string name="setup_cant_reach_fix1_title">Κλείστε εντελώς το Mi Fitness</string>
+    <string name="setup_cant_reach_fix1_body">Κάντε αναγκαστική διακοπή ή απεγκαταστήστε το. Μόνο μία εφαρμογή μπορεί να επικοινωνεί με το βραχιόλι κάθε φορά.</string>
+    <string name="setup_cant_reach_fix2_title">Κρατήστε το βραχιόλι κοντά &amp; ενεργό</string>
+    <string name="setup_cant_reach_fix2_body">Πατήστε την οθόνη του βραχιολιού, αφήστε το Bluetooth ενεργό και δοκιμάστε ξανά παρακάτω.</string>
+    <string name="setup_wrong_key_pill">Το κλειδί δεν ταιριάζει</string>
+    <string name="setup_wrong_key_title">Το βραχιόλι απέρριψε το κλειδί</string>
+    <string name="setup_wrong_key_body">Το κλειδί σε εκείνο το αρχείο ανήκει σε άλλο βραχιόλι ή είναι παλιό.</string>
+    <string name="setup_wrong_key_fix1_title">Εξαγωγή νέων καταγραφών</string>
+    <string name="setup_wrong_key_fix1_body">Κοινοποιήστε ξανά καταγραφές από το Mi Fitness και επιλέξτε το νέο ZIP.</string>
+    <string name="setup_wrong_key_fix2_title">Ελέγξτε το βραχιόλι</string>
+    <string name="setup_wrong_key_fix2_body">Βεβαιωθείτε ότι επιλέξατε το βραχιόλι από το οποίο προήλθε αυτό το κλειδί.</string>
+    <string name="setup_wrong_key_pick">Επιλογή άλλου ZIP</string>
+    <string name="setup_wrong_key_paste">Επικόλληση κλειδιού</string>
+    <string name="setup_not_bound_title">Το βραχιόλι σας δεν είναι συζευγμένο</string>
+    <string name="setup_not_bound_fix1_body">Έγινε επαναφορά ή κατάργηση σύζευξης στο βραχιόλι, οπότε το παλιό κλειδί δεν λειτουργεί πλέον. Η σύζευξη του δίνει νέο κλειδί.</string>
+    <string name="setup_bt_off_title">Ενεργοποιήστε το Bluetooth</string>
+    <string name="setup_bt_off_body">Ο έλεγχος συνεχίζεται μόνος του μόλις επανέλθει το Bluetooth. Το κλειδί σας έχει αποθηκευτεί.</string>
+    <string name="setup_bt_off_fix1_title">Ενεργοποίηση Bluetooth</string>
+    <string name="setup_bt_off_fix1_body">Χρησιμοποιήστε το κουμπί παρακάτω ή τις γρήγορες ρυθμίσεις του τηλεφώνου σας.</string>
+    <string name="setup_bt_off_fix2_title">Κρατήστε το βραχιόλι κοντά</string>
+    <string name="setup_bt_off_fix2_body">Μείνετε κοντά στο βραχιόλι μέχρι να συνδεθεί.</string>
+    <string name="setup_nearby_fix_title">Επιτρέψτε «Συσκευές σε κοντινή απόσταση»</string>
+    <string name="setup_nearby_fix_body">Το Android ρωτά μία φορά. Αν είπατε όχι παλαιότερα, επιτρέψτε το στις ρυθμίσεις της εφαρμογής.</string>
+    <string name="setup_unsupported_pill">Δεν υποστηρίζεται ακόμα</string>
+    <string name="setup_unsupported_version">Απάντησε με πρωτόκολλο έκδοσης %1$d</string>
+    <string name="setup_unsupported_no_version">Δεν δόθηκε έκδοση πρωτοκόλλου</string>
+    <string name="setup_unsupported_older">Παλαιότερο πρωτόκολλο σύνδεσης</string>
+    <string name="setup_unsupported_known">Δοκιμασμένο σε %1$s· δοκιμασμένο από την κοινότητα σε %2$s.</string>
+</resources>

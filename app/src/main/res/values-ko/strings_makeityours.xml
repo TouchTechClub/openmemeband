@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">나에게 맞게 설정</string>
+    <string name="miy_optional">선택 사항</string>
+    <string name="miy_dismiss">닫기</string>
+    <string name="miy_sub">원하는 기능을 지금 켜거나 나중에 설정에서 바꿀 수 있습니다.</string>
+    <string name="miy_hc_sub">걸음 수, 수면, 심박수, 운동 내보내기</string>
+    <string name="miy_hc_done">내보내는 중 · %2$d개 중 %1$d개 항목 허용됨</string>
+    <string name="miy_alerts_title">전화 및 메시지 알림</string>
+    <string name="miy_alerts_sub">알림과 수신 전화를 밴드에 표시</string>
+    <string name="miy_alerts_some">%2$d개 중 %1$d개 권한 허용됨</string>
+    <string name="miy_companion_done">활성 · 근처에 있으면 자동 재연결</string>
+    <string name="miy_profile_title">프로필 및 목표</string>
+    <string name="miy_profile_sub">키, 체중 및 밴드 일일 목표</string>
+    <string name="miy_done">완료</string>
+</resources>

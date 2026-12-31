@@ -88,7 +88,6 @@ fun AlertsScreen() {
         if (ok) {
             when (perm) {
                 Perm.CALENDAR -> viewModel.update { it.copy(calendarOn = true) }
-                Perm.CONTACTS -> viewModel.update { it.copy(favouritesOn = true) }
                 else -> Unit
             }
         }
@@ -133,7 +132,7 @@ fun AlertsScreen() {
             row {
                 NavRow(
                     stringResource(R.string.alerts_calls),
-                    callsSummary(s.callsOn && callsGranted, s.answerFromBand, replies),
+                    callsSummary(s.callsOn && callsGranted, s.answerFromBand, replies, viewModel),
                     icon = R.drawable.ic_phone,
                     iconContainer = Omb.colors.mintContainer,
                     iconContent = Omb.colors.onMintContainer,

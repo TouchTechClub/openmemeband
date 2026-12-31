@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.ui.today
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,7 +27,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -107,7 +106,7 @@ internal fun LazyListScope.stepsPeriod(x: PeriodContext) {
         ) {
             FigureOf(formatInt(x.total { it.steps } ?: 0), stringResource(R.string.today_steps_lower), c.onMintContainer)
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PeriodStat(stringResource(R.string.today_avg_a_day), x.average { it.steps }?.let(::formatInt), c.onMintContainer, Modifier.weight(1f))
+                PeriodStat(stringResource(R.string.today_avg_a_day), x.average { it.steps }?.let { formatInt(it) }, c.onMintContainer, Modifier.weight(1f))
                 PeriodStat(stringResource(R.string.today_goal_met), stringResource(R.string.today_days_of, met, counted.size), c.onMintContainer, Modifier.weight(1f))
             }
         }
@@ -139,7 +138,7 @@ internal fun LazyListScope.stepsPeriod(x: PeriodContext) {
             )
         }
     }
-    dayList(x) { d -> DayRowText(d.steps?.let(::formatInt), d.distanceM?.let { formatDistance(it) }) }
+    dayList(x) { d -> DayRowText(d.steps?.let { formatInt(it) }, d.distanceM?.let { formatDistance(it) }) }
 }
 
 // ------------------------------------------------------------------ Heart rate
@@ -252,37 +251,8 @@ internal fun LazyListScope.spo2Period(x: PeriodContext) {
     val counted = x.past.filter { it.avgSpo2 != null || it.minSpo2 != null }
     if (counted.isEmpty()) return emptyPeriod(x)
     item(key = "hero") {
-        val c = Omb.colors
-        val avg = x.average { it.avgSpo2 }
         val lowest = counted.filter { it.minSpo2 != null }.minByOrNull { it.minSpo2 ?: 100 }
-        Row(
-            Modifier.fillMaxWidth().clip(OmbShapes.tile).background(c.primaryContainer).padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(painterResource(R.drawable.ic_water_drop), null, Modifier.size(18.dp), tint = c.onPrimaryContainer)
-                    Text(stringResource(R.string.h_average), style = Omb.text.chip.copy(fontWeight = FontWeight.Bold), color = c.onPrimaryContainer)
-                }
-                Text(
-                    avg?.let { stringResource(R.string.today_percent, it) } ?: DASH,
-                    style = OmbType.figureXL.copy(fontSize = 64.sp, letterSpacing = (-2).sp),
-                    color = c.onPrimaryContainer,
-                    maxLines = 1,
-                )
-            }
-            if (lowest?.minSpo2 != null) {
-                Column(
-                    Modifier.clip(RoundedCornerShape(20.dp)).background(c.surface).padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.End,
-                ) {
-                    Text(stringResource(R.string.h_lowest), style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
-                    Text(stringResource(R.string.today_percent, lowest.minSpo2), style = OmbType.figureM.copy(fontSize = 22.sp), color = c.onRoseContainer)
-                    Text(shortDay(lowest.date), style = Omb.text.rowSub.copy(fontWeight = FontWeight.Bold), color = c.text)
-                }
-            }
-        }
+        Spo2Hero(stringResource(R.string.h_average), x.average { it.avgSpo2 }, lowest?.minSpo2, lowest?.let { shortDay(it.date) })
     }
     item(key = "chart") {
         val c = Omb.colors
@@ -402,7 +372,10 @@ private fun PeriodStat(label: String, value: String?, color: Color, modifier: Mo
 
 /** "Thu 20" for compact labels. */
 @Composable
-private fun shortDay(date: LocalDate): String = DateTimeFormatter.ofPattern("EEE d", LocalConfiguration.current.locales[0]).format(date)
+private fun shortDay(date: LocalDate): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEd"), locale).format(date)
+}
 
 /**
  * One day of a period chart: a bar from [from] (or the chart's floor) up to [to], or a flat stub

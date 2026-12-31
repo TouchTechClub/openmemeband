@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, apps and their rules, held back, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Uyarılar ve aramalar</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Bildirimleri bilekliğe gönder</string>
+    <string name="alerts_access_ok">Bildirim erişimine izin verildi</string>
+    <string name="alerts_access_missing">Bildirim erişimi gerekiyor · izin vermek için dokunun</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d uygulama</item>
+        <item quantity="other">%1$d uygulama</item>
+    </plurals>
+    <string name="alerts_no_apps">Henüz uygulama yok</string>
+    <string name="alerts_apps_and_rules">Uygulamalar ve kurallar</string>
+
+    <!-- Sections -->
+    <string name="alerts_notifications_section">Bildirimler</string>
+    <string name="alerts_when_to_buzz">Ne zaman titreşsin</string>
+    <string name="alerts_when_to_buzz_always">Her zaman</string>
+    <string name="alerts_when_to_buzz_screen_off">Ekran kapalıyken</string>
+    <string name="alerts_when_to_buzz_quiet">Sessiz %1$s–%2$s</string>
+    <string name="alerts_when_to_buzz_dnd">Rahatsız Etmeyin</string>
+    <string name="alerts_when_to_buzz_silent">Sessizleri atla</string>
+    <string name="alerts_when_to_buzz_except">%1$s hariç</string>
+    <string name="alerts_stay_quiet">Sessiz kal</string>
+    <string name="alerts_let_through">Her zaman geçir</string>
+    <string name="alerts_let_through_add">Uygulama ekle</string>
+    <string name="alerts_let_through_none">Bu uygulamalar bileklik sessizken de titreşir</string>
+    <string name="alerts_let_through_no_more">Bilekliğe gönderdiğiniz tüm uygulamalar zaten burada.</string>
+    <string name="alerts_let_through_remove">%1$s için her zaman geçirmeyi bırak</string>
+    <string name="alerts_behavior_band">Bileklikte</string>
+    <string name="alerts_screen_off">Yalnızca ekran kapalıyken</string>
+    <string name="alerts_screen_off_sub">Telefonu kullanırken atla</string>
+    <string name="alerts_clear_phone">Telefonda da temizle</string>
+    <string name="alerts_clear_phone_sub">Bileklikte kapatınca burada da silinir</string>
+    <string name="alerts_quiet">Sessiz saatler</string>
+    <string name="alerts_quiet_sub">Bu saatler arasında hiçbir şey titreşmez</string>
+    <string name="alerts_follow_dnd">Rahatsız Etmeyin’i izle</string>
+    <string name="alerts_follow_dnd_sub">Telefon sessizken sessiz kalır</string>
+    <string name="alerts_light_up">Bildirimlerde ekranı aç</string>
+    <string name="alerts_light_up_sub">Bildirim geldiğinde bilekliğin ekranı yanar</string>
+    <string name="alerts_skip_silent">Sessiz bildirimleri atla</string>
+    <string name="alerts_skip_silent_sub">Telefonda ses çıkarmayanlar</string>
+    <string name="alerts_from">Başlangıç</string>
+    <string name="alerts_until">Bitiş</string>
+    <string name="alerts_calls">Aramalar</string>
+    <string name="alerts_calls_summary_on">Açık</string>
+    <string name="alerts_calls_summary_answer">bileklikten yanıtlama</string>
+    <string name="alerts_calls_on">Gelen aramaları göster</string>
+    <string name="alerts_calls_on_sub">Arayan bilgisi, reddetme ve sessize alma ile</string>
+    <string name="alerts_calls_no_log">Arama kaydı izni olmadan bileklik arayan yerine “?” gösterir.</string>
+    <string name="alerts_calls_skip_in_use">Telefonu kullanırken aramaları atla</string>
+    <string name="alerts_calls_skip_in_use_sub">Ekran kapalı veya kilitliyken yine uyarır</string>
+    <string name="alerts_answer">Bileklikten yanıtla</string>
+    <string name="alerts_answer_sub">Bağlıysa kulaklıkları kullanır</string>
+    <string name="alerts_quick_replies">Hızlı SMS yanıtları</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d yanıt</item>
+        <item quantity="other">%1$d yanıt</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · ilk sırada “Aramayı yanıtla”</string>
+    <string name="alerts_replies_not_read">Bağlandığında bileklikten okunur</string>
+    <string name="alerts_replies_unsupported">Bu bileklik tarafından sunulmuyor</string>
+    <string name="alerts_phone">Telefon</string>
+    <string name="alerts_find_phone">Telefonumu bul</string>
+    <string name="alerts_find_phone_sub">Sessizde olsa bile çalar</string>
+    <string name="alerts_find_phone_hint">Çalarken “Buldum” düğmesi görmek için bildirimlere izin verin.</string>
+    <string name="alerts_mute">Telefonu bileklikten sessize al</string>
+    <string name="alerts_mute_dnd_ok">Rahatsız Etmeyin erişimine izin verildi</string>
+    <string name="alerts_mute_dnd_missing">Rahatsız Etmeyin erişimi olmadan sessize alma titreşime geçirir</string>
+    <string name="alerts_mute_hint">Sessize almanın zil sesini gerçekten kısması için Rahatsız Etmeyin erişimine izin verin.</string>
+    <string name="alerts_calendar_contacts">Takvim ve kişiler</string>
+    <string name="alerts_calendar">Bileklikte takvim</string>
+    <string name="alerts_calendar_sub">Önümüzdeki iki hafta, hatırlatıcılarla</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">Önümüzdeki iki haftada %1$d etkinlik</item>
+        <item quantity="other">Önümüzdeki iki haftada %1$d etkinlik</item>
+    </plurals>
+    <string name="alerts_favourites">Favori kişiler</string>
+    <string name="alerts_favourites_off">Kapalı</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">%1$d yıldızlı kişi gönderildi</item>
+        <item quantity="other">%1$d yıldızlı kişi gönderildi</item>
+    </plurals>
+    <string name="alerts_favourites_none">Numarası olan yıldızlı kişi yok</string>
+    <string name="alerts_allow">İzin ver</string>
+
+    <!-- Apps -->
+    <plurals name="alerts_apps_sending">
+        <item quantity="one">%1$d uygulama bilekliğe gönderiyor</item>
+        <item quantity="other">%1$d uygulama bilekliğe gönderiyor</item>
+    </plurals>
+    <string name="alerts_apps_on">Açık</string>
+    <string name="alerts_apps_switch">%1$s bildirimlerini bilekliğe gönder</string>
+    <string name="alerts_picker_done">Bitti</string>
+    <string name="alerts_picker_search">Uygulama ara</string>
+    <string name="alerts_picker_recent">Son zamanlarda bildirim gönderenler</string>
+    <string name="alerts_picker_all">Diğer tüm uygulamalar</string>
+    <string name="alerts_picker_none">Eşleşen uygulama yok.</string>
+    <string name="alerts_picker_rules">%1$s için kurallar</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_shared_title">Tüm uygulamalar</string>
+    <string name="alerts_rules_shared_sub">Siz değiştirmedikçe uygulamalar buna uyar</string>
+    <string name="alerts_rules_app_sub">Bir şey değiştirene kadar “Tüm uygulamalar”a uyar</string>
+    <string name="alerts_rules_app_off">%1$s bilekliğe gönderilmiyor.</string>
+    <string name="alerts_rules_app_turn_on">Aç</string>
+    <string name="alerts_rules_same">Tüm uygulamalarla aynı</string>
+    <string name="alerts_rules_from_all">%1$s · tüm uygulamalardan</string>
+    <string name="alerts_rules_follow_all">Her şeyi tüm uygulamalara döndür</string>
+    <string name="alerts_rules_clear">Tüm kuralları temizle</string>
+    <string name="alerts_rules_through_section">Neler geçer</string>
+    <string name="alerts_rules_wrist_section">Bileğinizde</string>
+    <string name="alerts_rules_chat_type">Sohbetler</string>
+    <string name="alerts_rules_chat_all">Tüm sohbetler</string>
+    <string name="alerts_rules_chat_direct">Yalnızca doğrudan mesajlar</string>
+    <string name="alerts_rules_chat_groups">Yalnızca gruplar</string>
+    <string name="alerts_rules_chat_direct_sub">Grup sohbetlerini atlar. Sohbet olmayan her şey yine gelir.</string>
+    <string name="alerts_rules_chat_groups_sub">Doğrudan mesajları ve geri kalan her şeyi atlar</string>
+    <string name="alerts_rules_channels">Bildirim kanalları</string>
+    <string name="alerts_rules_channels_all">Tümü açık</string>
+    <string name="alerts_rules_channels_off">%1$d kapalı</string>
+    <string name="alerts_rules_channels_only">Yalnızca %1$d açık</string>
+    <string name="alerts_rules_channels_none">Tümü kapalı</string>
+    <string name="alerts_rules_channels_summary">Kanallar: %1$s</string>
+    <string name="alerts_rules_words">Kelimeler</string>
+    <string name="alerts_rules_words_none">Kelime filtresi yok</string>
+    <string name="alerts_rules_words_never">asla %1$s</string>
+    <string name="alerts_rules_words_only">yalnızca %1$s</string>
+    <string name="alerts_rules_never">Asla gönderme</string>
+    <string name="alerts_rules_only">Yalnızca gönder</string>
+    <string name="alerts_rules_never_sub">Bunlardan birini içeren bildirim tutulur.</string>
+    <string name="alerts_rules_only_sub">Bir bildirimin gönderilmesi için bunlardan en az birini içermesi gerekir.</string>
+    <string name="alerts_rules_add">Ekle</string>
+    <string name="alerts_rules_add_word">Kelime ekle</string>
+    <string name="alerts_rules_add_regex">Regex ekle</string>
+    <string name="alerts_rules_remove_word">%1$s kelimesini kaldır</string>
+    <string name="alerts_rules_words_hint">Kelimeleri virgülle ayırın. Büyük harfler fark etmez.</string>
+    <string name="alerts_rules_regex_hint">Metnin her yerinde arar, örneğin otp|code. Tam kelime için \\bsale\\b yazın. Büyük harfler fark etmez.</string>
+    <string name="alerts_rules_regex_invalid">Bu geçerli bir regex değil. Parantezleri ve eğik çizgileri kontrol edin.</string>
+    <string name="alerts_rules_regex_long">%1$d karakterden kısa tutun.</string>
+    <string name="alerts_rules_regex_everything">Bu her bildirimle eşleşir.</string>
+    <string name="alerts_rules_regex_slow">Bunu kontrol etmek çok uzun sürüyor. Daha basit bir regex deneyin.</string>
+    <string name="alerts_rules_scope">Şurada ara</string>
+    <string name="alerts_rules_scope_any">Her yerde</string>
+    <string name="alerts_rules_scope_title">Başlık</string>
+    <string name="alerts_rules_scope_body">Mesaj</string>
+    <string name="alerts_rules_display">Bileklikte ne görünsün</string>
+    <string name="alerts_rules_display_full">Mesajın tamamı</string>
+    <string name="alerts_rules_display_title">Yalnızca başlık</string>
+    <string name="alerts_rules_display_app">Yalnızca uygulama adı</string>
+    <string name="alerts_rules_display_full_sub">Gönderen ve mesaj</string>
+    <string name="alerts_rules_display_title_sub">Kimden geldiği, mesaj olmadan</string>
+    <string name="alerts_rules_display_app_sub">“… uygulamasından bir bildiriminiz var”</string>
+    <string name="alerts_rules_hidden_body">%1$s uygulamasından bir bildiriminiz var</string>
+    <string name="alerts_rules_buzzing">Titreşim</string>
+    <string name="alerts_rules_buzz_every">Her mesajda</string>
+    <string name="alerts_rules_buzz_minute">En fazla dakikada bir</string>
+    <string name="alerts_rules_buzz_gap">En sık %1$s arayla</string>
+    <string name="alerts_rules_buzz_again">her %2$d dk’da %1$d× tekrar</string>
+    <string name="alerts_rules_cooldown">En sık şu aralıkla titreş</string>
+    <string name="alerts_rules_cooldown_sub">Aradaki mesajlar yine gelir, bir sonraki titreşimle birlikte.</string>
+    <string name="alerts_rules_repeat">Okunmadıkça tekrar titreş</string>
+    <string name="alerts_rules_every">Her</string>
+    <string name="alerts_rules_up_to">En fazla</string>
+    <string name="alerts_rules_minutes">%1$d dk</string>
+    <string name="alerts_rules_seconds">%1$d sn</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d kez</item>
+        <item quantity="other">%1$d kez</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Azalt</string>
+    <string name="alerts_rules_increase">Artır</string>
+    <string name="alerts_rules_priority_sub">Bileklik sessizken de titreşir</string>
+
+    <!-- The sample notification on an app’s rules -->
+    <string name="alerts_preview_app">Uygulama adı</string>
+    <string name="alerts_preview_message">Öğle yemeği hâlâ geçerli mi?</string>
+    <string name="alerts_preview_title">Siparişiniz yolda</string>
+    <string name="alerts_preview_body">Bugün 18.00’e kadar gelir</string>
+    <string name="alerts_preview_description">Bileklikte: %1$s. %2$s</string>
+
+    <!-- Held back -->
+    <string name="alerts_held_title">Tutulanlar</string>
+    <string name="alerts_held_sub">Bir bildirim neden bilekliğe ulaşmadı</string>
+    <string name="alerts_held_none_today">Bugün yok</string>
+    <string name="alerts_held_count_today">Bugün %1$d</string>
+    <string name="alerts_held_today">Bugün</string>
+    <string name="alerts_held_earlier">Daha önce</string>
+    <string name="alerts_held_change">Değiştir</string>
+    <string name="alerts_held_channel">Kanal kapalı</string>
+    <string name="alerts_held_chat">Bu sohbet türü gönderilmiyor</string>
+    <string name="alerts_held_words">Kelime filtresi</string>
+    <string name="alerts_held_screen">Telefonu kullanıyordunuz</string>
+    <string name="alerts_held_silent">Telefonda sessiz</string>
+    <string name="alerts_held_cooldown">Sonraki titreşimi bekliyor</string>
+    <string name="alerts_held_disconnected">Bileklik bağlı değildi</string>
+    <string name="alerts_held_empty">Uygulama başladığından beri hiçbir şey tutulmadı. Burada yalnızca uygulama ve neden saklanır, mesaj asla saklanmaz.</string>
+    <string name="alerts_held_disconnected_note">Bileklik yeniden bağlandığında, son 10 dakikadan okumadıklarınızın en fazla 5’ini alır.</string>
+    <string name="alerts_held_cooldown_note">Sonraki titreşimi bekleyen mesajlar, önce siz okumadıkça yine gelir.</string>
+
+    <!-- App channels -->
+    <string name="alerts_channels_title">Kanallar</string>
+    <string name="alerts_channels_intro">Uygulamalar bildirimlerini kanallara ayırır. Bileklikte istemediklerinizi kapatın.</string>
+    <string name="alerts_channels_new">Yeni kanallar</string>
+    <string name="alerts_channels_new_sub">%1$s uygulamasının henüz kullanmadığı kanallar</string>
+    <string name="alerts_channels_search">Kanal ara</string>
+    <string name="alerts_channels_companion_hint">Tüm kanalları şimdi yüklemek için “%1$s” seçeneğini açın. Yoksa bildirimler geldikçe burada görünürler.</string>
+    <string name="alerts_channels_empty">Bu uygulamanın henüz hiçbir kanalı görülmedi.</string>
+    <string name="alerts_channels_none">Eşleşen kanal yok.</string>
+    <string name="alerts_channels_silent">Telefonda sessiz</string>
+    <string name="alerts_channels_muted_phone">Telefonda kapalı</string>
+    <string name="alerts_channels_saved_missing">Kayıtlı (son zamanlarda görülmedi)</string>
+    <string name="alerts_channels_clear">Tüm kanalları aç</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Arama sırasında bileklikte birini seçin: arayana SMS olarak gider ve arama sonlanır.</string>
+    <string name="alerts_qr_reply_n">Yanıt %1$d</string>
+    <string name="alerts_qr_save">Bilekliğe kaydet</string>
+    <string name="alerts_qr_answer_row">SMS göndermek yerine aramayı yanıtlar. Bileklikten yanıtla altında kapatabilirsiniz.</string>
+    <string name="alerts_qr_sms_needed">Bileklikte hızlı yanıtlar sunmak için SMS gönderme izni verin.</string>
+    <string name="alerts_qr_connect_sub">Yanıtlar bileklikte saklanır</string>
+    <string name="alerts_qr_reading_sub">Genellikle bir saniye sürer</string>
+    <string name="alerts_qr_unsupported_sub">Bilekliğiniz hızlı yanıtları desteklemiyor</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Yıldızlı kişileri gönder</string>
+    <string name="alerts_fav_switch_sub">En fazla 10 kişi bilekliğin favorisi olur</string>
+    <string name="alerts_fav_open_contacts">Kişiler’i aç</string>
+    <string name="alerts_fav_star_hint">Kişiler uygulamanızda birini yıldızlayın, bileklik kendiliğinden güncellenir.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Ayarları aç</string>
+    <string name="alerts_perms_calls_title">Bilekliğinizde aramalar</string>
+    <string name="alerts_perms_calls_body">Kimin aradığını görmek için Telefon izni gerekir. Kişiler adları gösterir, SMS hızlı yanıt gönderir. Android her birini sırayla sorar.</string>
+    <string name="alerts_perms_replies_title">Bileğinizden yanıtlayın</string>
+    <string name="alerts_perms_replies_body">SMS, bileklikte seçtiğiniz yanıtı gönderir. Telefon, yanıtlanacak arayanın numarasını sağlar.</string>
+    <string name="alerts_perm_app_info">Uygulama bilgileri</string>
+    <string name="alerts_perm_na_eyebrow">Uyarılar için gerekli</string>
+    <string name="alerts_perm_na_title">Bildirim erişimine izin ver</string>
+    <string name="alerts_perm_na_body">Uygulamanın seçtiğiniz uygulamalardan gelen bildirimleri okuyup bilekliğe iletmesini sağlar.</string>
+    <string name="alerts_perm_na_why1">Yalnızca seçtiğiniz uygulamalar gönderilir</string>
+    <string name="alerts_perm_na_why2">Google Maps yol tariflerini de okur</string>
+    <string name="alerts_perm_na_privacy">Mesaj içerikleri asla günlüklere yazılmaz</string>
+    <string name="alerts_perm_na_restricted">Anahtar gri mi görünüyor? Uygulama bilgilerini açın, ⋮ simgesine dokunun ve Kısıtlanmış ayarlara izin ver seçeneğini seçin.</string>
+    <string name="alerts_perm_pn_eyebrow">Telefonu bul için gerekli</string>
+    <string name="alerts_perm_pn_title">Bildirimlere izin ver</string>
+    <string name="alerts_perm_pn_body">Bilekliğiniz telefonu çaldırırken Buldum düğmesini ve bağlantı durumunu gösterir.</string>
+    <string name="alerts_perm_pn_why1">Çalmayı tek dokunuşla durdurun</string>
+    <string name="alerts_perm_pn_why2">İsteğe bağlı bağlantı durumu</string>
+    <string name="alerts_perm_pn_privacy">Bağlantı bildirimini gizleyebilirsiniz</string>
+    <string name="alerts_perm_calls_eyebrow">Aramalar için gerekli</string>
+    <string name="alerts_perm_calls_privacy">Arama geçmişi telefonunuzda kalır</string>
+    <string name="alerts_perm_sms_eyebrow">Hızlı yanıtlar için gerekli</string>
+    <string name="alerts_perm_contacts_eyebrow">Favoriler için</string>
+    <string name="alerts_perm_contacts_title">Kişilere izin ver</string>
+    <string name="alerts_perm_contacts_body">Numarası olan yıldızlı kişileriniz bileklikte favori olur.</string>
+    <string name="alerts_perm_contacts_why1">En fazla 10 favori</string>
+    <string name="alerts_perm_contacts_why2">Birini yıldızladığınızda güncellenir</string>
+    <string name="alerts_perm_contacts_privacy">Yalnızca yıldızlı kişiler gönderilir</string>
+    <string name="alerts_perm_cal_eyebrow">Bileklikte takvim için</string>
+    <string name="alerts_perm_cal_title">Takvime izin ver</string>
+    <string name="alerts_perm_cal_body">Önümüzdeki iki haftanın etkinlikleri ve hatırlatıcıları bilekliğe gönderilir.</string>
+    <string name="alerts_perm_cal_why1">Bileğinizde etkinlik hatırlatıcıları</string>
+    <string name="alerts_perm_cal_why2">Otomatik olarak güncellenir</string>
+    <string name="alerts_perm_cal_privacy">Hiçbir şey bir yere yüklenmez</string>
+    <string name="alerts_perm_dnd_eyebrow">Bileklikten sessize alma için</string>
+    <string name="alerts_perm_dnd_title">Rahatsız Etmeyin erişimine izin ver</string>
+    <string name="alerts_perm_dnd_body">Bileklikteki sessize almanın zil sesini susturmasını sağlar. Olmazsa sessize alma telefonu titreşime geçirir.</string>
+    <string name="alerts_perm_dnd_why1">Titreşim değil, gerçek sessizlik</string>
+    <string name="alerts_perm_dnd_why2">Sessiz saatlerle birlikte çalışır</string>
+    <string name="alerts_perm_dnd_privacy">Rahatsız Etmeyin kurallarınız değiştirilmez</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Değiştirmek için bağlanın</string>
+    <string name="alerts_state_connect_sub">Bu ayar bileklikte saklanır</string>
+    <string name="alerts_state_reading">Bileklikten okunuyor…</string>
+    <string name="alerts_state_reading_sub">Genellikle bir saniye sürer</string>
+    <string name="alerts_state_not_offered">Bu bileklik tarafından sunulmuyor</string>
+    <string name="alerts_state_no_answer">Bileklik yanıt vermedi</string>
+    <string name="alerts_state_no_answer_sub">Meşgul veya kapsama alanı dışında</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Aramayı yanıtla</string>
+    <string name="alerts_calendar_no_title">(başlıksız)</string>
+    <string name="alerts_toast_replies_saved">Hızlı yanıtlar bilekliğe kaydedildi.</string>
+</resources>

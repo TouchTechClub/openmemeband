@@ -34,8 +34,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
-import club.touchtech.openmemeband.features.CallAlerts
 import club.touchtech.openmemeband.features.QuickReplies
+import club.touchtech.openmemeband.ui.band.ListPhase
+import club.touchtech.openmemeband.ui.band.rememberConnectAction
+import club.touchtech.openmemeband.ui.band.rememberListPhase
 import club.touchtech.openmemeband.ui.components.BandState
 import club.touchtech.openmemeband.ui.components.BandStateRow
 import club.touchtech.openmemeband.ui.components.Footnote
@@ -47,7 +49,6 @@ import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
 import club.touchtech.openmemeband.ui.features.FeaturesViewModel
 import club.touchtech.openmemeband.ui.nav.nav
-import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
 
 private const val MAX_EDIT_SLOTS = 16
@@ -56,11 +57,13 @@ private const val MAX_EDIT_SLOTS = 16
 @Composable
 fun QuickRepliesScreen() {
     val viewModel: FeaturesViewModel = viewModel()
-    val setup: SetupViewModel = viewModel()
     val replies by viewModel.quickReplies.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val link by context.bandManager.link.collectAsStateWithLifecycle()
     val connected = link is LinkState.Connected
+    // With no band set up the connect row is right too: its button opens Setup.
+    val (phase, retry) = rememberListPhase(link, ready = true, loaded = replies != null)
+    val connect = rememberConnectAction()
     val navigator = nav
     val resume = rememberResumeTick()
     var permTick by remember { mutableIntStateOf(0) }
@@ -79,15 +82,25 @@ fun QuickRepliesScreen() {
         when {
             current == null -> item {
                 StateCard {
-                    if (connected) {
-                        BandStateRow(BandState.LOADING, stringResource(R.string.alerts_state_reading), stringResource(R.string.alerts_qr_reading_sub), null) {}
-                    } else {
-                        BandStateRow(
+                    when (phase) {
+                        ListPhase.NOT_SET_UP, ListPhase.CONNECT_FIRST -> BandStateRow(
                             BandState.CONNECT_FIRST,
                             stringResource(R.string.alerts_state_connect),
                             stringResource(R.string.alerts_qr_connect_sub),
                             stringResource(R.string.conn_connect),
-                        ) { setup.connect() }
+                            connect,
+                        )
+                        ListPhase.LOADING, ListPhase.READY ->
+                            BandStateRow(BandState.LOADING, stringResource(R.string.alerts_state_reading), stringResource(R.string.alerts_qr_reading_sub), null) {}
+                        ListPhase.DIDNT_ANSWER -> BandStateRow(
+                            BandState.DIDNT_ANSWER,
+                            stringResource(R.string.alerts_state_no_answer),
+                            stringResource(R.string.alerts_state_no_answer_sub),
+                            stringResource(R.string.set_try_again),
+                        ) {
+                            viewModel.retryQuickReplies()
+                            retry()
+                        }
                     }
                 }
             }
@@ -96,7 +109,17 @@ fun QuickRepliesScreen() {
                     BandStateRow(BandState.NOT_OFFERED, stringResource(R.string.alerts_state_not_offered), stringResource(R.string.alerts_qr_unsupported_sub), null) {}
                 }
             }
-            else -> item { Editor(current, connected, smsGranted, onAskSms = { replyPerms = true }, onSave = viewModel::setQuickReplies) }
+            else -> item {
+                Editor(
+                    current = current,
+                    connected = connected,
+                    smsGranted = smsGranted,
+                    answerEntry = current.replies.firstOrNull(viewModel::isAnswerReply),
+                    smsReplies = viewModel.smsRepliesFor(current.replies),
+                    onAskSms = { replyPerms = true },
+                    onSave = viewModel::setQuickReplies,
+                )
+            }
         }
     }
 }
@@ -107,21 +130,29 @@ private fun StateCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Editor(current: QuickReplies, connected: Boolean, smsGranted: Boolean, onAskSms: () -> Unit, onSave: (List<String>) -> Unit) {
+private fun Editor(
+    current: QuickReplies,
+    connected: Boolean,
+    smsGranted: Boolean,
+    answerEntry: String?,
+    smsReplies: List<String>,
+    onAskSms: () -> Unit,
+    onSave: (List<String>) -> Unit,
+) {
     val c = Omb.colors
-    val hasAnswer = CallAlerts.ANSWER_REPLY in current.replies
+    val hasAnswer = answerEntry != null
     // "Answer call" takes one of the band's slots and isn't edited here.
     val slots = (current.max - if (hasAnswer) 1 else 0).coerceIn(0, MAX_EDIT_SLOTS)
-    val original = remember(current) {
-        CallAlerts.smsReplies(current.replies).take(slots).let { it + List(slots - it.size) { "" } }
+    val original = remember(current, smsReplies) {
+        smsReplies.take(slots).let { it + List(slots - it.size) { "" } }
     }
-    val fields = remember(current) { mutableStateListOf<String>().apply { addAll(original) } }
+    val fields = remember(current, smsReplies) { mutableStateListOf<String>().apply { addAll(original) } }
     val dirty = fields.map { it.trim() } != original.map { it.trim() }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (hasAnswer) {
+        if (answerEntry != null) {
             RowGroup {
-                row { ListRow(title = "“${CallAlerts.ANSWER_REPLY}”", subtitle = stringResource(R.string.alerts_qr_answer_row)) }
+                row { ListRow(title = "“$answerEntry”", subtitle = stringResource(R.string.alerts_qr_answer_row)) }
             }
         }
         RowGroup {

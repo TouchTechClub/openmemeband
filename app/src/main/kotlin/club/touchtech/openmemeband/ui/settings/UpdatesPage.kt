@@ -14,36 +14,21 @@ import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.SectionTitle
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.update.UpdateStatusRow
+import club.touchtech.openmemeband.ui.update.updateStatus
 import club.touchtech.openmemeband.update.UpdateChannel
-import club.touchtech.openmemeband.update.UpdateError
 import club.touchtech.openmemeband.update.UpdateState
 import club.touchtech.openmemeband.updater
 
 /** The Settings row's subtitle: what's in flight, or the last result and the channel. */
 @Composable
-internal fun updatesHubSummary(state: UpdateState, channel: UpdateChannel): String = when (state) {
-    is UpdateState.Available -> stringResource(R.string.upd_available, state.info.versionName)
-    is UpdateState.Ready -> stringResource(R.string.upd_ready, state.info.versionName)
-    is UpdateState.Downloading -> state.progress?.let { stringResource(R.string.upd_downloading, state.info.versionName, (it * 100).toInt()) }
-        ?: stringResource(R.string.upd_downloading_unknown, state.info.versionName)
-    is UpdateState.Installing -> stringResource(R.string.upd_installing, state.info.versionName)
-    UpdateState.Checking -> stringResource(R.string.upd_checking)
-    else -> {
-        val status = when (state) {
-            is UpdateState.UpToDate -> stringResource(R.string.upd_up_to_date)
-            UpdateState.NoRelease -> stringResource(R.string.upd_no_release)
-            is UpdateState.Failed -> stringResource(
-                when (state.error) {
-                    UpdateError.CHECK_FAILED -> R.string.upd_err_check
-                    UpdateError.DOWNLOAD_FAILED -> R.string.upd_err_download
-                    UpdateError.BAD_FILE -> R.string.upd_err_bad_file
-                    UpdateError.INSTALL_FAILED -> R.string.upd_err_install
-                },
-            )
-            else -> stringResource(R.string.upd_not_checked)
+internal fun updatesHubSummary(state: UpdateState, channel: UpdateChannel): String {
+    val status = updateStatus(state)
+    return when (state) {
+        UpdateState.Idle, UpdateState.NoRelease, is UpdateState.UpToDate, is UpdateState.Failed -> {
+            val channelName = stringResource(if (channel == UpdateChannel.NIGHTLY) R.string.upd_channel_nightly else R.string.upd_channel_stable)
+            stringResource(R.string.settings_updates_sub_channel, status, channelName)
         }
-        val channelName = stringResource(if (channel == UpdateChannel.NIGHTLY) R.string.upd_channel_nightly else R.string.upd_channel_stable)
-        stringResource(R.string.settings_updates_sub_channel, status, channelName)
+        else -> status
     }
 }
 

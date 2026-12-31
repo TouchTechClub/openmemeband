@@ -38,11 +38,14 @@ import club.touchtech.openmemeband.ui.theme.Omb
 
 /**
  * A consistent dialog in the app's style: surface container, group shape (28 dp), card title,
- * and pill actions.
+ * and pill actions. The content scrolls as a whole; pass [scrollable] = false when only a part of
+ * it should, and give that part its own scrolling and a weight.
  */
 @Composable
 fun OmbDialog(
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    scrollable: Boolean = true,
     title: (@Composable () -> Unit)? = null,
     confirmButton: @Composable () -> Unit,
     dismissButton: (@Composable () -> Unit)? = null,
@@ -50,6 +53,7 @@ fun OmbDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = modifier,
         shape = OmbShapes.group,
         containerColor = Omb.colors.surface,
         titleContentColor = Omb.colors.text,
@@ -57,7 +61,7 @@ fun OmbDialog(
         title = title,
         text = {
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content,
             )

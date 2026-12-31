@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Emergency SOS and Cycle tracking: data the phone keeps on the band. -->
+<resources>
+    <string name="lists_less">減らす</string>
+    <string name="lists_more">増やす</string>
+
+    <!-- Emergency SOS -->
+    <string name="sos_title">緊急 SOS</string>
+    <string name="sos_row_sub">緊急時にバンドが発信する連絡先</string>
+    <string name="sos_capacity">%1$d / %2$d</string>
+    <string name="sos_switch">緊急 SOS</string>
+    <string name="sos_switch_sub">バンドのボタンを3回押すと緊急連絡先に発信します。バンドがこのスマホに接続されている必要があります。</string>
+    <string name="sos_contacts">緊急連絡先</string>
+    <string name="sos_no_contacts">緊急連絡先はまだありません。バンドから発信する相手を最大3件追加できます。</string>
+    <string name="sos_first">最初に発信 · %s</string>
+    <string name="sos_remove">削除</string>
+    <string name="sos_remove_q">%s を緊急連絡先から削除しますか？</string>
+    <string name="sos_pick">連絡先から選ぶ</string>
+    <string name="sos_type">番号を入力</string>
+    <string name="sos_type_title">連絡先を追加</string>
+    <string name="sos_name">名前</string>
+    <string name="sos_number">電話番号</string>
+    <string name="sos_add">追加</string>
+    <string name="sos_order_note">バンドはこの順に発信します。変更はすぐにバンドへ保存されます。</string>
+    <string name="sos_on_band">バンド側のその他の設定</string>
+    <string name="sos_fall">転倒検出</string>
+    <string name="sos_text_location">現在地を SMS で送信</string>
+    <string name="sos_text_location_on">オン（OpenMemeBand は SMS を送信しません）</string>
+    <string name="sos_services">緊急通報サービスに発信</string>
+    <string name="sos_value_on">オン</string>
+    <string name="sos_value_off">オフ</string>
+    <string name="sos_on_band_note">バンドから報告された状態を表示しています。OpenMemeBand はこれらを変更しません。</string>
+    <string name="sos_on_saved">緊急 SOS をオンにしました</string>
+    <string name="sos_off_saved">緊急 SOS をオフにしました</string>
+    <string name="sos_contact_saved">緊急連絡先をバンドに保存しました</string>
+    <string name="sos_contact_removed">連絡先を削除しました</string>
+    <string name="sos_no_number">その連絡先には電話番号がありません。</string>
+    <string name="sos_already">その番号はすでに緊急連絡先に登録されています。</string>
+    <string name="sos_full">バンドに登録できる緊急連絡先は最大%d件です。</string>
+    <string name="sos_add_first">先に緊急連絡先を追加してください。</string>
+    <string name="sos_refused">バンドが変更を受け付けませんでした（コード %d）。</string>
+
+    <!-- Cycle tracking -->
+    <string name="cycle_title">周期トラッキング</string>
+    <string name="cycle_row_off">オフ</string>
+    <string name="cycle_row_on">オン · バンドの周期アプリに送信</string>
+    <string name="cycle_switch">周期トラッキング</string>
+    <string name="cycle_switch_sub">生理を記録してバンドで確認できます</string>
+    <string name="cycle_off_note">初期設定はオフです。オンにすると、記録はこのスマホ内に保存され、お使いのバンドにのみ送信されます。オフの間は何も送信されません。</string>
+    <string name="cycle_today">今日</string>
+    <string name="cycle_nothing">記録はまだありません</string>
+    <string name="cycle_nothing_sub">生理が始まった日を記録してください。</string>
+    <string name="cycle_today_period">生理 · %d日目</string>
+    <string name="cycle_today_ovulation">排卵日（予測）</string>
+    <string name="cycle_today_fertile">妊娠しやすい期間（予測）</string>
+    <string name="cycle_today_day">周期 %d日目</string>
+    <plurals name="cycle_next_in">
+        <item quantity="other">次の生理まであと%1$d日 · %2$s</item>
+    </plurals>
+    <string name="cycle_started">生理が始まった</string>
+    <string name="cycle_ended">生理が終わった</string>
+    <string name="cycle_estimates">予測</string>
+    <string name="cycle_next_period">次の生理</string>
+    <string name="cycle_fertile">妊娠しやすい期間</string>
+    <string name="cycle_ovulation">排卵日</string>
+    <string name="cycle_lengths">周期と生理日数</string>
+    <string name="cycle_lengths_value">周期 %1$d日 · 生理 %2$d日</string>
+    <string name="cycle_estimate_note">設定値から予測し、記録が十分に集まると直近の周期から計算します。予測には誤差があり、避妊目的には使用できません。</string>
+    <string name="cycle_history">履歴</string>
+    <string name="cycle_ongoing">継続中 · %d日目</string>
+    <plurals name="cycle_days">
+        <item quantity="other">%d日間</item>
+    </plurals>
+    <string name="cycle_delete">削除</string>
+    <string name="cycle_delete_q">この生理記録を削除しますか？</string>
+    <string name="cycle_period_deleted">生理記録を削除しました</string>
+    <string name="cycle_overlaps">その日付はすでに記録済みの生理期間と重なっています。</string>
+    <string name="cycle_settings">設定</string>
+    <string name="cycle_period_length">生理日数</string>
+    <string name="cycle_cycle_length">周期の長さ</string>
+    <string name="cycle_predictions">予測を表示</string>
+    <string name="cycle_predictions_sub">次の生理、妊娠しやすい期間、排卵日を表示</string>
+    <string name="cycle_band_reminders">バンドのリマインダー</string>
+    <string name="cycle_band_reminders_sub">生理の3日前、排卵日と妊娠しやすい期間の1日前に通知</string>
+    <string name="cycle_band_later">接続時にバンドへ送信されます。</string>
+    <string name="cycle_band_reading">バンドの履歴を読み込んでいます…</string>
+    <string name="cycle_band_took">バンド側に新しい変更があったため反映しました。</string>
+    <string name="cycle_band_sent">バンドに送信しました。</string>
+    <string name="cycle_privacy_note">このアプリのプライベート領域に保存され、設定で作成するバックアップにも含まれます。ログへの記録やアップロードは一切されません。トラッキングをオフにすると送信が停止します。バンドにすでにあるデータは、バンド側で変更するまで残ります。</string>
+    <string name="cycle_clear">周期データをすべて削除</string>
+    <string name="cycle_clear_q">記録したすべての生理データと設定をこのスマホから削除し、トラッキングをオフにしますか？</string>
+    <string name="cycle_cleared">周期データを削除しました</string>
+</resources>

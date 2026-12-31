@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today: the "Make it yours" card of optional extras, once setup is done -->
+    <string name="miy_title">Rendila tua</string>
+    <string name="miy_optional">Facoltativo</string>
+    <string name="miy_dismiss">Chiudi</string>
+    <string name="miy_sub">Attiva ciò che desideri, ora o più tardi in Impostazioni.</string>
+    <string name="miy_hc_sub">Esporta passi, sonno, frequenza cardiaca e allenamenti</string>
+    <string name="miy_hc_done">Esportazione attiva · %1$d tipi su %2$d consentiti</string>
+    <string name="miy_alerts_title">Notifiche di chiamate e messaggi</string>
+    <string name="miy_alerts_sub">Mostra notifiche e chiamate in arrivo sulla band</string>
+    <string name="miy_alerts_some">%1$d permessi su %2$d consentiti</string>
+    <string name="miy_companion_done">Attivo · si riconnette quando è vicina</string>
+    <string name="miy_profile_title">Profilo e obiettivi</string>
+    <string name="miy_profile_sub">Altezza, peso e obiettivi giornalieri della band</string>
+    <string name="miy_done">Fatto</string>
+</resources>

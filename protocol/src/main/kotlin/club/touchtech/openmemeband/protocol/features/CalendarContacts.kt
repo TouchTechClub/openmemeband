@@ -28,9 +28,9 @@ public object CalendarSync {
             message(
                 1,
                 ProtoWriter()
-                    .string(1, e.title.take(TEXT_MAX))
-                    .string(2, e.description.take(TEXT_MAX))
-                    .string(3, e.location.take(TEXT_MAX))
+                    .string(1, e.title.cut(TEXT_MAX))
+                    .string(2, e.description.cut(TEXT_MAX))
+                    .string(3, e.location.cut(TEXT_MAX))
                     .uint(4, e.start)
                     .uint(5, e.end)
                     .bool(6, e.allDay)
@@ -43,7 +43,7 @@ public object CalendarSync {
     public fun disable(): ByteArray = command { bool(2, true) }
 
     private inline fun command(list: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, TYPE).uint(2, SUB_SET).message(F_COMMAND, ProtoWriter().message(F_SYNC, ProtoWriter().apply(list))).toByteArray()
+        command(TYPE, SUB_SET, F_COMMAND) { message(F_SYNC, ProtoWriter().apply(list)) }
 
     private const val TEXT_MAX = 128
     internal const val TYPE = 12
@@ -70,10 +70,9 @@ public object Phonebook {
     /** 21/3: the answer to the band's 21/2 lookup. An empty name means "not in contacts". */
     public fun lookupReply(contact: BandContact): ByteArray = command(SUB_LOOKUP_REPLY) { message(F_CONTACT, contact(contact)) }
 
-    private fun contact(c: BandContact) = ProtoWriter().string(1, c.name).string(2, c.number)
+    internal fun contact(c: BandContact) = ProtoWriter().string(1, c.name).string(2, c.number)
 
-    private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-        ProtoWriter().uint(1, TYPE).uint(2, subtype).message(F_COMMAND, ProtoWriter().apply(body)).toByteArray()
+    private inline fun command(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray = command(TYPE, subtype, F_COMMAND, body)
 
     internal const val TYPE = 21
     internal const val SUB_LOOKUP = 2

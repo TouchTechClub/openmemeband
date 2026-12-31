@@ -90,7 +90,7 @@ fun AppsScreen() {
     Column(Modifier.screenSurface(c.surface).imePadding()) {
         val n = s.allowedApps.size
         AlertsTopBar(
-            title = stringResource(R.string.alerts_apps_title),
+            title = stringResource(R.string.alerts_apps_and_rules),
             subtitle = if (n == 0) stringResource(R.string.alerts_no_apps) else pluralStringResource(R.plurals.alerts_apps_sending, n, n),
             onBack = { navigator.back() },
         )

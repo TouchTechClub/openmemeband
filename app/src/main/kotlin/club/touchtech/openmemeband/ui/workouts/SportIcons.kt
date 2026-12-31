@@ -20,7 +20,7 @@ private val BY_CODE: Map<Int, Int> = buildMap {
     icon(R.drawable.ic_self_improvement, 12, 304, 305, 307, 503)
     icon(R.drawable.ic_rowing, 13, 107, 115)
     icon(R.drawable.ic_sprint, 14, 17)
-    icon(R.drawable.ic_local_fire_department, 16, 310, 326, 330, 332)
+    icon(R.drawable.ic_local_fire, 16, 310, 326, 330, 332)
     icon(R.drawable.ic_sports_basketball, 19, 601)
     icon(R.drawable.ic_sports_golf, 20, 619, 625)
     icon(R.drawable.ic_downhill_skiing, 21, 702, 709, 710)
@@ -63,7 +63,7 @@ private val BY_CODE: Map<Int, Int> = buildMap {
 @DrawableRes
 private fun categoryIcon(category: Category): Int = when (category) {
     Category.OUTDOOR_DISTANCE -> R.drawable.ic_directions_run
-    Category.INDOOR_CARDIO -> R.drawable.ic_local_fire_department
+    Category.INDOOR_CARDIO -> R.drawable.ic_local_fire
     Category.STRENGTH -> R.drawable.ic_fitness_center
     Category.BALL -> R.drawable.ic_sports_and_outdoors
     Category.WATER -> R.drawable.ic_waves

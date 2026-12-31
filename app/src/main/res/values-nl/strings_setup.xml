@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">Sluiten</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">Je band, op je telefoon.</string>
+    <string name="setup_start_body">Geen account, geen cloud. Gezondheidsgegevens, meldingen en sleutels verlaten dit apparaat nooit.</string>
+    <string name="setup_start_pairing">Gebruikt je bestaande Mi Fitness-koppeling — we ontkoppelen je band nooit.</string>
+    <string name="setup_start_find">Gekoppelde band zoeken</string>
+    <string name="setup_start_find_caption">Vraagt Android om toestemming voor Apparaten in de buurt.</string>
+    <string name="setup_start_restore">Back-up herstellen</string>
+    <string name="setup_start_restoring">Back-up lezen…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">Welke band is van jou?</string>
+    <string name="setup_band_sub">Gekoppeld met deze telefoon</string>
+    <string name="setup_band_refresh">Gekoppelde apparaten vernieuwen</string>
+    <string name="setup_band_others">Andere Bluetooth-apparaten (%1$d)</string>
+    <string name="setup_band_others_show">Andere Bluetooth-apparaten tonen</string>
+    <string name="setup_band_others_hide">Andere Bluetooth-apparaten verbergen</string>
+    <string name="setup_band_current">In gebruik</string>
+    <string name="setup_band_switch_title">Overschakelen naar %1$s?</string>
+    <string name="setup_band_switch_body">De opgeslagen sleutel voor %1$s wordt verwijderd.</string>
+    <string name="setup_band_switch_confirm">Overschakelen</string>
+    <string name="setup_band_not_listed">&lt;b>Staat hij niet in de lijst?&lt;/b> Koppel de band eerst in Mi Fitness en tik hierboven op vernieuwen.</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">Haal je sleutel op</string>
+    <string name="setup_key_body">Alleen Mi Fitness heeft de sleutel. We vinden hem in het logbestand op deze telefoon.</string>
+    <string name="setup_key_step1">Ga in Mi Fitness naar &lt;b>Profiel → Over&lt;/b>.</string>
+    <string name="setup_key_step2">Tik tien keer op het &lt;b>Mi Fitness-logo&lt;/b> om &lt;b>Logboeken delen&lt;/b> te tonen.</string>
+    <string name="setup_key_step3">Tik op &lt;b>Logboeken delen&lt;/b> en sla het zip-bestand op je telefoon op.</string>
+    <string name="setup_key_step4">&lt;b>Sluit Mi Fitness.&lt;/b> Er kan maar één app tegelijk verbinden.</string>
+    <string name="setup_key_pick">Mi Fitness-logboek kiezen (.zip)</string>
+    <string name="setup_key_paste_instead">In plaats daarvan een sleutel plakken</string>
+    <string name="setup_key_saved">&lt;b>Sleutel opgeslagen.&lt;/b> Deze eindigt op %1$s. Verbind hiermee, of haal een nieuwe op.</string>
+    <string name="setup_key_connect_saved">Verbinden met opgeslagen sleutel</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">Auth-sleutel plakken</string>
+    <string name="setup_paste_body">32 hex-tekens (0–9, a–f) voor %1$s.</string>
+    <string name="setup_paste_valid">Ziet er goed uit · 32 tekens</string>
+    <string name="setup_paste_clipboard">Plakken vanaf klembord</string>
+    <string name="setup_paste_close_app">Sluit Mi Fitness voordat je verbindt.</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">Verbinden</string>
+    <string name="setup_connecting_title">Verbinden…</string>
+    <string name="setup_connecting_note">Sleutel controleren met de band. Houd Mi Fitness gesloten en de band dichtbij.</string>
+    <string name="setup_connected_title">Klaar voor gebruik</string>
+    <string name="setup_connected_battery">Batterij %1$d%%</string>
+    <string name="setup_connected_key">Sleutel eindigt op %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>Getest door de community.&lt;/b> Om de ondersteuning uit te breiden kun je een issue openen op GitHub en logboeken meesturen via Instellingen → Diagnostiek &amp;amp; ontwikkelaar → Logboeken delen.</string>
+    <string name="setup_connected_note_unknown">&lt;b>Niet-getest apparaat.&lt;/b> Om de ondersteuning uit te breiden kun je een issue openen op GitHub en logboeken meesturen via Instellingen → Diagnostiek &amp;amp; ontwikkelaar → Logboeken delen.</string>
+    <string name="setup_connected_caption">Verbindt vanaf nu automatisch opnieuw.</string>
+    <string name="setup_idle_pill">Niet verbonden</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">Auth-sleutel bewerken</string>
+    <string name="setup_pick_band">Andere band kiezen</string>
+    <string name="setup_cant_reach_pill">Band niet bereikbaar</string>
+    <string name="setup_cant_reach_title">Je band antwoordde niet</string>
+    <string name="setup_cant_reach_body">Meestal houdt een andere app de Bluetooth-verbinding nog bezet.</string>
+    <string name="setup_cant_reach_fix1_title">Sluit Mi Fitness volledig</string>
+    <string name="setup_cant_reach_fix1_body">Forceer stoppen of verwijder de app. Er kan maar één app tegelijk met de band praten.</string>
+    <string name="setup_cant_reach_fix2_title">Houd de band dichtbij &amp; actief</string>
+    <string name="setup_cant_reach_fix2_body">Tik op het scherm van de band, laat Bluetooth aan en probeer het hieronder opnieuw.</string>
+    <string name="setup_wrong_key_pill">Sleutel klopte niet</string>
+    <string name="setup_wrong_key_title">De band weigerde de sleutel</string>
+    <string name="setup_wrong_key_body">De sleutel in dat bestand hoort bij een andere band, of is verouderd.</string>
+    <string name="setup_wrong_key_fix1_title">Nieuwe logboeken exporteren</string>
+    <string name="setup_wrong_key_fix1_body">Deel de logboeken opnieuw vanuit Mi Fitness en kies het nieuwe zip-bestand.</string>
+    <string name="setup_wrong_key_fix2_title">Controleer de band</string>
+    <string name="setup_wrong_key_fix2_body">Controleer of je de band hebt gekozen waar deze sleutel vandaan komt.</string>
+    <string name="setup_wrong_key_pick">Ander zip-bestand kiezen</string>
+    <string name="setup_wrong_key_paste">Sleutel plakken</string>
+    <string name="setup_not_bound_title">Je band is niet gekoppeld</string>
+    <string name="setup_not_bound_fix1_body">De band is gereset of ontkoppeld, waardoor de oude sleutel niet meer werkt. Bij opnieuw koppelen krijgt hij een nieuwe.</string>
+    <string name="setup_bt_off_title">Zet Bluetooth aan</string>
+    <string name="setup_bt_off_body">De controle gaat vanzelf verder zodra Bluetooth weer aanstaat. Je sleutel is opgeslagen.</string>
+    <string name="setup_bt_off_fix1_title">Bluetooth aanzetten</string>
+    <string name="setup_bt_off_fix1_body">Gebruik de knop hieronder of de snelle instellingen van je telefoon.</string>
+    <string name="setup_bt_off_fix2_title">Houd de band dichtbij</string>
+    <string name="setup_bt_off_fix2_body">Blijf in de buurt van de band tot hij verbindt.</string>
+    <string name="setup_nearby_fix_title">Apparaten in de buurt toestaan</string>
+    <string name="setup_nearby_fix_body">Android vraagt dit één keer. Als je eerder hebt geweigerd, sta het dan toe in de app-instellingen.</string>
+    <string name="setup_unsupported_pill">Nog niet ondersteund</string>
+    <string name="setup_unsupported_version">Antwoordde met protocolversie %1$d</string>
+    <string name="setup_unsupported_no_version">Geen protocolversie opgegeven</string>
+    <string name="setup_unsupported_older">Ouder verbindingsprotocol</string>
+    <string name="setup_unsupported_known">Getest op %1$s; door de community getest op %2$s.</string>
+</resources>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run setup and Settings → change band or key. Strings with &lt;b> marks are shown as styled text. -->
+    <string name="device_tier_label">%1$s:</string>
+    <string name="setup_close">閉じる</string>
+    <string name="setup_band_chip">%1$s · ····%2$s</string>
+
+    <!-- Start (first run only) -->
+    <string name="setup_start_title">あなたのバンドを、あなたのスマホだけで。</string>
+    <string name="setup_start_body">アカウント不要、クラウド不要。ヘルスデータ、通知、認証キーはこの端末の外に出ません。</string>
+    <string name="setup_start_pairing">既存の Mi Fitness のペアリングをそのまま使用します。ペアリングを解除することはありません。</string>
+    <string name="setup_start_find">ペアリング済みのバンドを探す</string>
+    <string name="setup_start_find_caption">Android の「付近のデバイス」権限の確認が表示されます。</string>
+    <string name="setup_start_restore">バックアップを復元</string>
+    <string name="setup_start_restoring">バックアップを読み込んでいます…</string>
+
+    <!-- Which band is yours? -->
+    <string name="setup_band_title">お使いのバンドを選択</string>
+    <string name="setup_band_sub">このスマホとペアリング済み</string>
+    <string name="setup_band_refresh">ペアリング済みデバイスを更新</string>
+    <string name="setup_band_others">その他の Bluetooth デバイス（%1$d）</string>
+    <string name="setup_band_others_show">その他の Bluetooth デバイスを表示</string>
+    <string name="setup_band_others_hide">その他の Bluetooth デバイスを隠す</string>
+    <string name="setup_band_current">使用中</string>
+    <string name="setup_band_switch_title">%1$s に切り替えますか？</string>
+    <string name="setup_band_switch_body">%1$s 用に保存されていた認証キーは削除されます。</string>
+    <string name="setup_band_switch_confirm">切り替える</string>
+    <string name="setup_band_not_listed">&lt;b>一覧にありませんか？&lt;/b> 先に Mi Fitness でバンドをペアリングしてから、上の更新をタップしてください。</string>
+
+    <!-- Bring over your key -->
+    <string name="setup_key_title">認証キーを取り込む</string>
+    <string name="setup_key_body">認証キーは Mi Fitness のみが持っています。このスマホ上のログファイルから取り出します。</string>
+    <string name="setup_key_step1">Mi Fitness で &lt;b>プロフィール → アプリについて&lt;/b> を開きます。</string>
+    <string name="setup_key_step2">&lt;b>Mi Fitness のロゴ&lt;/b> を10回タップして &lt;b>ログを共有&lt;/b> を表示します。</string>
+    <string name="setup_key_step3">&lt;b>ログを共有&lt;/b> をタップし、ZIP ファイルをスマホに保存します。</string>
+    <string name="setup_key_step4">&lt;b>Mi Fitness を終了します。&lt;/b> 同時に接続できるアプリは1つだけです。</string>
+    <string name="setup_key_pick">Mi Fitness のログ（.zip）を選択</string>
+    <string name="setup_key_paste_instead">代わりにキーを貼り付ける</string>
+    <string name="setup_key_saved">&lt;b>キーを保存しました。&lt;/b> 末尾は %1$s です。このまま接続するか、別のキーを取り込めます。</string>
+    <string name="setup_key_connect_saved">保存済みのキーで接続</string>
+
+    <!-- Paste a key (sheet) -->
+    <string name="setup_paste_title">認証キーを貼り付け</string>
+    <string name="setup_paste_body">%1$s 用の32桁の16進数（0–9、a–f）。</string>
+    <string name="setup_paste_valid">有効です · 32文字</string>
+    <string name="setup_paste_clipboard">クリップボードから貼り付け</string>
+    <string name="setup_paste_close_app">接続する前に Mi Fitness を終了してください。</string>
+
+    <!-- Connecting and connected -->
+    <string name="setup_connecting_pill">接続中</string>
+    <string name="setup_connecting_title">接続しています…</string>
+    <string name="setup_connecting_note">バンドで認証キーを確認しています。Mi Fitness を終了した状態で、バンドを近くに置いてください。</string>
+    <string name="setup_connected_title">準備完了</string>
+    <string name="setup_connected_battery">バッテリー %1$d%%</string>
+    <string name="setup_connected_key">キー末尾 %1$s</string>
+    <string name="setup_connected_note_community">&lt;b>コミュニティ確認済みデバイスです。&lt;/b> 対応拡大のため、GitHub に Issue を投稿し、「設定 → 診断と開発者 → ログを共有」からログを添付していただけると助かります。</string>
+    <string name="setup_connected_note_unknown">&lt;b>未検証デバイスです。&lt;/b> 対応拡大のため、GitHub に Issue を投稿し、「設定 → 診断と開発者 → ログを共有」からログを添付していただけると助かります。</string>
+    <string name="setup_connected_caption">今後は自動で再接続します。</string>
+    <string name="setup_idle_pill">未接続</string>
+
+    <!-- Results that need a fix -->
+    <string name="setup_edit_key">認証キーを編集</string>
+    <string name="setup_pick_band">別のバンドを選ぶ</string>
+    <string name="setup_cant_reach_pill">バンドに接続できません</string>
+    <string name="setup_cant_reach_title">バンドから応答がありません</string>
+    <string name="setup_cant_reach_body">多くの場合、他のアプリが Bluetooth 接続を保持したままになっています。</string>
+    <string name="setup_cant_reach_fix1_title">Mi Fitness を完全に終了する</string>
+    <string name="setup_cant_reach_fix1_body">強制停止するかアンインストールしてください。バンドと通信できるアプリは同時に1つだけです。</string>
+    <string name="setup_cant_reach_fix2_title">バンドを近くに置いて画面を点ける</string>
+    <string name="setup_cant_reach_fix2_body">バンドの画面をタップし、Bluetooth をオンにしたまま下で再試行してください。</string>
+    <string name="setup_wrong_key_pill">キーが一致しません</string>
+    <string name="setup_wrong_key_title">バンドがキーを拒否しました</string>
+    <string name="setup_wrong_key_body">そのファイルのキーは別のバンドのものか、古くなっています。</string>
+    <string name="setup_wrong_key_fix1_title">最新のログを書き出す</string>
+    <string name="setup_wrong_key_fix1_body">Mi Fitness からもう一度ログを共有し、新しい ZIP を選んでください。</string>
+    <string name="setup_wrong_key_fix2_title">バンドを確認する</string>
+    <string name="setup_wrong_key_fix2_body">このキーの取得元と同じバンドを選んでいるか確認してください。</string>
+    <string name="setup_wrong_key_pick">別の ZIP を選ぶ</string>
+    <string name="setup_wrong_key_paste">キーを貼り付ける</string>
+    <string name="setup_not_bound_title">バンドがペアリングされていません</string>
+    <string name="setup_not_bound_fix1_body">バンドが初期化またはペアリング解除されたため、古いキーは使えません。ペアリングし直すと新しいキーが発行されます。</string>
+    <string name="setup_bt_off_title">Bluetooth をオンにしてください</string>
+    <string name="setup_bt_off_body">Bluetooth をオンにすると確認が自動で再開されます。認証キーは保存済みです。</string>
+    <string name="setup_bt_off_fix1_title">Bluetooth をオンにする</string>
+    <string name="setup_bt_off_fix1_body">下のボタン、またはスマホのクイック設定からオンにしてください。</string>
+    <string name="setup_bt_off_fix2_title">バンドを近くに置く</string>
+    <string name="setup_bt_off_fix2_body">接続が完了するまでバンドの近くにいてください。</string>
+    <string name="setup_nearby_fix_title">付近のデバイスを許可</string>
+    <string name="setup_nearby_fix_body">Android は1度だけ確認します。以前拒否した場合は、アプリの設定から許可してください。</string>
+    <string name="setup_unsupported_pill">未対応</string>
+    <string name="setup_unsupported_version">プロトコル バージョン %1$d で応答しました</string>
+    <string name="setup_unsupported_no_version">プロトコル バージョンが返されませんでした</string>
+    <string name="setup_unsupported_older">古い接続プロトコル</string>
+    <string name="setup_unsupported_known">動作確認済み: %1$s / コミュニティ確認済み: %2$s</string>
+</resources>

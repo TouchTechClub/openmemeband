@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today header -->
+    <string name="today_syncing">Menyinkronkan…</string>
+    <string name="today_last_synced">Terakhir disinkronkan %1$s</string>
+    <string name="today_last_synced_on">Terakhir disinkronkan %1$s, %2$s</string>
+    <string name="today_synced_now">Baru saja disinkronkan</string>
+    <plurals name="today_synced_min_ago">
+        <item quantity="other">Disinkronkan %d mnt lalu</item>
+    </plurals>
+    <string name="today_synced_at">Disinkronkan pukul %1$s</string>
+    <string name="today_band_button">Gelang</string>
+    <string name="today_band_button_battery">Gelang, baterai %1$d%%</string>
+    <string name="today_edit_goals">Edit target</string>
+    <string name="today_reading_at">%1$s, %2$s</string>
+
+    <!-- One-time GitHub star card -->
+    <string name="star_nudge_title">Suka dengan OpenMemeBand?</string>
+    <string name="star_nudge_sub">Bintang di GitHub membantu orang lain menemukannya.</string>
+    <string name="star_nudge_action">Beri bintang</string>
+    <string name="star_nudge_close">Jangan tampilkan lagi</string>
+
+    <!-- Goals -->
+    <string name="today_goal_calories">Kalori</string>
+    <string name="today_goal_sleep">Tidur</string>
+    <string name="today_goal_workout">Olahraga</string>
+    <string name="today_goal_steps">Langkah</string>
+    <string name="today_goal_standing">Berdiri</string>
+    <string name="today_goal_distance">Jarak</string>
+    <string name="today_unit_calories">kkal aktif</string>
+    <string name="today_unit_sleep">Jam tidur</string>
+    <string name="today_unit_workout">Sesi</string>
+    <string name="today_unit_steps">Langkah per hari</string>
+    <string name="today_unit_standing">Jam dengan aktivitas berdiri</string>
+    <string name="today_unit_distance">Kilometer</string>
+    <string name="today_unit_distance_mi">Mil</string>
+    <string name="today_of_kcal">dari %1$s kkal</string>
+    <string name="today_of_hours">dari %1$d jam</string>
+    <plurals name="today_of_sessions">
+        <item quantity="other">dari %d sesi</item>
+    </plurals>
+    <string name="today_of_steps">dari %1$s langkah</string>
+    <string name="today_of_km">dari %1$s km</string>
+    <string name="today_of_mi">dari %1$s mi</string>
+    <string name="today_headline_no_goals">Pilih hingga tiga target harian untuk mengisi kartu ini.</string>
+    <string name="today_headline_nothing_yet">Belum ada hitungan hari ini. Gelang Anda akan mengisinya.</string>
+    <string name="today_headline_no_data">Tidak ada data yang tercatat pada hari tersebut.</string>
+    <string name="today_headline_all_met">Semua target tercapai. Kerja bagus.</string>
+    <string name="today_headline_past">%1$d dari %2$d target tercapai.</string>
+    <string name="today_done_calories">Target kalori tercapai.</string>
+    <string name="today_done_sleep">Tidur cukup.</string>
+    <string name="today_done_workout">Olahraga selesai.</string>
+    <string name="today_done_steps">Target langkah tercapai.</string>
+    <string name="today_done_standing">Target berdiri tercapai.</string>
+    <string name="today_done_distance">Target jarak tercapai.</string>
+    <string name="today_left_calories">Sisa %1$s kkal lagi.</string>
+    <string name="today_left_sleep">Kurang tidur %1$s.</string>
+    <string name="today_left_workout_none">Belum olahraga.</string>
+    <plurals name="today_left_workouts">
+        <item quantity="other">Sisa %d olahraga lagi.</item>
+    </plurals>
+    <string name="today_left_steps">Sisa %1$s langkah lagi.</string>
+    <plurals name="today_left_standing">
+        <item quantity="other">Sisa %d jam berdiri lagi.</item>
+    </plurals>
+    <string name="today_left_distance">Sisa %1$s km lagi.</string>
+    <string name="today_left_distance_mi">Sisa %1$s mi lagi.</string>
+
+    <!-- Tiles -->
+    <string name="today_heart">Jantung</string>
+    <string name="today_bpm">bpm</string>
+    <string name="today_last_reading">Pembacaan terakhir %1$s</string>
+    <string name="today_heart_meta">Istirahat %1$d · %2$d–%3$d</string>
+    <string name="today_resting">Istirahat %1$d</string>
+    <string name="today_range">%1$d–%2$d bpm</string>
+    <string name="today_no_readings">Belum ada data</string>
+    <string name="today_stress_range_meta">%1$s · %2$d–%3$d</string>
+    <string name="today_stress_relaxed">rileks</string>
+    <string name="today_stress_normal">normal</string>
+    <string name="today_stress_medium">sedang</string>
+    <string name="today_stress_high">tinggi</string>
+    <string name="today_km">%1$s km</string>
+    <string name="today_mi">%1$s mi</string>
+    <string name="today_stood">%1$d dari %2$d jam berdiri</string>
+    <string name="today_no_sleep">Tidak ada catatan tidur</string>
+    <string name="today_sleep_meta">Skor %1$d · %2$s–%3$s</string>
+    <string name="today_time_range">%1$s–%2$s</string>
+    <string name="today_spo2">SpO₂</string>
+    <string name="today_percent">%1$d%%</string>
+    <string name="today_spo2_meta">Terendah %1$d%% pukul %2$s</string>
+
+    <!-- Daily goals sheet -->
+    <string name="today_goals_title">Target harian</string>
+    <string name="today_goals_sub">Pilih hingga tiga target. Ini akan mengisi kartu target dan titik di bawah tiap hari.</string>
+    <string name="today_goals_add">Tambah target</string>
+    <string name="today_goals_swap">Tukar dengan target ini</string>
+    <string name="today_goals_send">Kirim target ke gelang</string>
+    <string name="today_goals_send_sub">Target langkah, kalori, dan berdiri</string>
+    <string name="today_goals_send_no_profile">Atur profil Anda di Setelan terlebih dahulu</string>
+    <string name="today_goals_buzz">Bergetar saat target tercapai</string>
+    <string name="today_goals_buzz_sub">Gelang bergetar saat Anda mencapai target</string>
+    <string name="today_goals_buzz_connect">Hubungkan gelang untuk mengubah ini</string>
+    <string name="today_goals_buzz_reading">Membaca dari gelang…</string>
+    <string name="today_goals_save">Simpan target</string>
+    <string name="today_goals_saved">Target tersimpan</string>
+    <string name="today_goals_sent">Target tersimpan dan dikirim ke gelang</string>
+    <string name="today_goals_send_later">Target tersimpan. Akan dikirim ke gelang saat terhubung.</string>
+    <string name="today_goals_reorder">Seret untuk mengurutkan</string>
+    <string name="today_goals_remove">Hapus %1$s</string>
+    <string name="today_goals_less">Kurangi</string>
+    <string name="today_goals_more">Tambah</string>
+
+    <!-- Metric details -->
+    <string name="today_prev_day">Hari sebelumnya</string>
+    <string name="today_next_day">Hari berikutnya</string>
+    <string name="today_blood_oxygen">Oksigen darah</string>
+    <string name="today_calories">Kalori</string>
+    <string name="today_sub_steps_live">diperbarui langsung</string>
+    <string name="today_sub_heart_live">langsung dari gelang</string>
+    <string name="today_sub_stress">diukur sepanjang hari</string>
+    <string name="today_sub_calories">pembakaran aktif</string>
+    <string name="today_goal_reached">Target tercapai</string>
+    <string name="today_steps_to_go">Sisa %1$s lagi · sekitar %2$d menit berjalan</string>
+    <string name="today_steps_short">Kurang %1$s dari target Anda</string>
+    <string name="today_by_hour">Per jam</string>
+    <string name="today_peak_at">Puncak %1$s pukul %2$s</string>
+    <string name="today_peak_hour">Puncak %1$s</string>
+    <string name="today_active_calories">Kalori aktif</string>
+    <string name="today_kcal">%1$s kkal</string>
+    <string name="today_of_h">%1$d dari %2$d jam</string>
+    <string name="today_vitality_score">Skor vitalitas</string>
+    <string name="today_this_week">Minggu ini</string>
+    <string name="today_goal_met_days">Target tercapai %1$d dari %2$d hari</string>
+    <string name="today_bpm_now">bpm sekarang</string>
+    <string name="today_bpm_at">bpm pukul %1$s</string>
+    <string name="today_live">LANGSUNG</string>
+    <string name="today_through_day">Sepanjang hari</string>
+    <string name="today_max_at">Maks %1$d pukul %2$s</string>
+    <string name="today_resting_label">istirahat %1$d</string>
+    <string name="today_nothing_recorded">tidak ada catatan</string>
+    <string name="today_bpm_value">%1$d bpm</string>
+    <string name="today_celsius">%1$s °C</string>
+    <string name="today_fahrenheit">%1$s °F</string>
+    <string name="today_hr_settings">Pengukuran dan peringatan</string>
+    <string name="today_settings_generic">Pengukuran dan peringatan di gelang</string>
+    <string name="today_hr_off">Mati</string>
+    <string name="today_hr_smart">Pengukuran pintar</string>
+    <plurals name="today_hr_every">
+        <item quantity="other">Setiap %d mnt</item>
+    </plurals>
+    <string name="today_alert_both">peringatan di atas %1$d atau di bawah %2$d</string>
+    <string name="today_alert_above">peringatan di atas %1$d</string>
+    <string name="today_alert_below">peringatan di bawah %1$d</string>
+    <string name="today_alert_below_percent">peringatan di bawah %1$d%%</string>
+    <string name="today_alerts_off">tanpa peringatan</string>
+    <string name="today_stress_relaxed_cap">Rileks</string>
+    <string name="today_stress_normal_cap">Normal</string>
+    <string name="today_stress_medium_cap">Sedang</string>
+    <string name="today_stress_high_cap">Tinggi</string>
+    <string name="today_stress_latest">Terbaru</string>
+    <string name="today_stress_highest">Tertinggi</string>
+    <string name="today_stress_levels">Waktu di tiap tingkat stres</string>
+    <string name="today_stress_spot">Cek stres di gelang</string>
+    <string name="today_stress_settings">Pengukuran stres</string>
+    <string name="today_all_day">Sepanjang hari</string>
+    <string name="today_on_demand">Hanya saat Anda memeriksa</string>
+    <string name="today_relax_on">pengingat relaksasi aktif</string>
+    <string name="today_relax_off">pengingat relaksasi mati</string>
+    <string name="today_average_today">Rata-rata hari ini</string>
+    <string name="today_time_asleep">%1$s, saat tidur</string>
+    <string name="today_spo2_scale" formatted="false">85 – 100%</string>
+    <string name="today_asleep_range">Tidur %1$s–%2$s</string>
+    <string name="today_below_percent">Di bawah %1$d%%</string>
+    <string name="today_during_sleep">Saat tidur</string>
+    <string name="today_during_sleep_sub">Rata-rata %1$d%% · %2$d mnt di bawah %3$d%%</string>
+    <string name="today_spo2_spot">Cek SpO₂ di gelang</string>
+    <string name="today_spo2_settings">Pengukuran oksigen darah</string>
+    <string name="today_kcal_left">Sisa %1$s untuk mencapai target</string>
+    <string name="today_kcal_short">Kurang %1$s dari target Anda</string>
+    <string name="today_total_burned">Total terbakar</string>
+    <string name="today_resting_estimated">Istirahat, perkiraan</string>
+    <string name="today_calories_by_hour">Kalori aktif per jam</string>
+    <string name="today_sources">Asal pembakaran</string>
+    <string name="today_everyday_movement">Aktivitas sehari-hari</string>
+    <string name="today_everyday_movement_sub">Berjalan, naik tangga, berdiri</string>
+    <string name="today_calorie_goal">Target kalori · %1$s kkal aktif</string>
+    <string name="today_calorie_goal_sub">Ubah di Target harian</string>
+    <!-- Day / week / month on the metric details -->
+    <string name="today_period_day">Hari</string>
+    <string name="today_period_week">Minggu</string>
+    <string name="today_period_month">Bulan</string>
+    <string name="today_prev_week">Minggu sebelumnya</string>
+    <string name="today_next_week">Minggu berikutnya</string>
+    <string name="today_prev_month">Bulan sebelumnya</string>
+    <string name="today_next_month">Bulan berikutnya</string>
+    <string name="today_this_month">Bulan ini</string>
+    <string name="today_no_data_week">Tidak ada data minggu ini</string>
+    <string name="today_no_data_month">Tidak ada data bulan ini</string>
+    <string name="today_each_day">Setiap hari</string>
+    <string name="today_day_by_day">Hari demi hari</string>
+    <string name="today_avg_a_day">Rata-rata per hari</string>
+    <string name="today_goal_met">Target tercapai</string>
+    <string name="today_days_of">%1$d dari %2$d hari</string>
+    <string name="today_goal_value">Target %1$s</string>
+    <string name="today_goal_kcal">Target %1$s kkal</string>
+    <string name="today_best_day">Hari terbaik · %1$s</string>
+    <string name="today_steps_lower">langkah</string>
+    <string name="today_steps_per_day">Langkah per hari</string>
+    <string name="today_bpm_resting_avg">bpm istirahat, rata-rata</string>
+    <string name="today_bpm_avg">bpm rata-rata</string>
+    <string name="today_hr_per_day">Detak jantung per hari</string>
+    <string name="today_hr_day_sub">Istirahat %1$s · rata-rata %2$s</string>
+    <string name="today_calmest_day">Hari paling tenang</string>
+    <string name="today_stress_per_day">Stres per hari</string>
+    <string name="today_spo2_per_day">Oksigen darah per hari</string>
+    <string name="today_percent_scale">%1$d – 100%%</string>
+    <string name="today_lowest_value">Terendah %1$d%%</string>
+    <string name="today_kcal_active">kkal aktif</string>
+    <string name="today_kcal_per_day">Kalori aktif per hari</string>
+
+    <!-- Readiness (Today card; the level and reason strings also show in Trends) -->
+    <string name="readiness_title">Kesiapan</string>
+    <string name="readiness_ready">Tinggi</string>
+    <string name="readiness_steady">Normal</string>
+    <string name="readiness_take_it_easy">Lebih rendah</string>
+    <string name="readiness_reason_hrv">HRV semalam di bawah kebiasaan Anda</string>
+    <string name="readiness_reason_sleep">Skor tidur lebih rendah dari biasanya</string>
+    <string name="readiness_reason_resting_hr">Detak jantung istirahat sedikit lebih tinggi</string>
+    <string name="readiness_reason_load">Beban latihan belakangan lebih tinggi</string>
+    <string name="readiness_reason_none">Indikator mendekati nilai dasar terbaru Anda</string>
+    <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
+    <string name="readiness_chip_hrv">HRV %1$d ms · biasa %2$d</string>
+    <string name="readiness_chip_sleep">Skor tidur %1$d</string>
+    <string name="readiness_chip_resting_hr">Detak istirahat %1$d · biasa %2$d</string>
+    <string name="readiness_chip_form">Kondisi: %1$s</string>
+    <string name="readiness_chip_recovery">Sisa pemulihan %1$d jam</string>
+    <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
+    <plurals name="readiness_pending">
+        <item quantity="other">Kesiapan dimulai setelah %2$d malam HRV (%1$d sejauh ini)</item>
+    </plurals>
+    <string name="readiness_no_hrv">Tidak ada HRV semalam untuk pagi ini, sehingga skor belum tersedia.</string>
+</resources>

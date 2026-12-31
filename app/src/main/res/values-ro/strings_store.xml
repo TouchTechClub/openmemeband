@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="store_title">Descoperă cadrane</string>
+    <string name="store_row_sub">Cadrane gratuite create de alți utilizatori, instalare dintr-o atingere</string>
+    <string name="store_row_off">Apasă pentru a activa și a explora</string>
+    <string name="store_open_with_label">Instalează pe brățară</string>
+
+    <string name="store_optin_eyebrow">Descoperă cadrane</string>
+    <string name="store_optin_title">Explorează cadrane create de alții</string>
+    <string name="store_optin_body">Activarea deschide site-ul magazinului, store.omb.touchtech.club, în interiorul aplicației.</string>
+    <string name="store_optin_reason_previews">Vezi fiecare cadran și stilurile sale de culoare înainte să îl instalezi</string>
+    <string name="store_optin_reason_install">Instalează cu o atingere. Fiecare fișier este verificat înainte să ajungă pe brățară</string>
+    <string name="store_optin_reason_update">Observă versiunile noi ale cadranelor instalate</string>
+    <string name="store_optin_privacy">Magazinul vede ce cadrane ai pe brățară și un ID aleatoriu pentru acest telefon, folosit pentru a număra instalările și aprecierile. Nu se trimite niciun cont, nume sau date de sănătate. Oprește oricând din Setări.</string>
+    <string name="store_optin_allow">Activează</string>
+    <string name="store_optin_later">Nu acum</string>
+
+    <string name="store_loading">Se deschide magazinul…</string>
+    <string name="store_failed_title">Nu s-a putut accesa magazinul</string>
+    <string name="store_failed_sub">Verifică conexiunea la internet și încearcă din nou.</string>
+    <string name="store_retry">Încearcă din nou</string>
+    <string name="store_install_invalid">Acest cadran nu poate fi instalat</string>
+    <string name="store_not_connected">Conectează brățara pentru a instala cadrane</string>
+    <string name="store_no_build">Cadranele din magazin nu sunt făcute încă pentru acest dispozitiv</string>
+    <string name="store_wrong_build">Acest cadran nu este făcut pentru %1$s</string>
+    <string name="store_old_version_kept">Versiunea mai veche este încă pe brățară. Șterge-o din Cadrane și aplicații dacă nu mai ai nevoie de ea.</string>
+    <string name="store_busy">Brățara este ocupată cu alt fișier. Încearcă din nou când termină.</string>
+
+    <string name="store_settings_section">Cadrane</string>
+    <string name="store_settings_title">Descoperă cadrane</string>
+    <string name="store_settings_sub">Explorează și instalează cadrane din magazinul OpenMemeBand</string>
+</resources>

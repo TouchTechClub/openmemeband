@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alerts & calls, apps and their rules, held back, quick replies and favourite contacts. -->
+<resources>
+    <string name="alerts_title">Notifiche e chiamate</string>
+
+    <!-- Hero -->
+    <string name="alerts_hero_title">Invia notifiche alla band</string>
+    <string name="alerts_access_ok">Accesso alle notifiche consentito</string>
+    <string name="alerts_access_missing">Accesso alle notifiche necessario · tocca per consentire</string>
+    <plurals name="alerts_apps_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d app</item>
+    </plurals>
+    <string name="alerts_no_apps">Nessuna app</string>
+    <string name="alerts_apps_and_rules">App e regole</string>
+
+    <!-- Sections -->
+    <string name="alerts_notifications_section">Notifiche</string>
+    <string name="alerts_when_to_buzz">Quando vibrare</string>
+    <string name="alerts_when_to_buzz_always">In qualsiasi momento</string>
+    <string name="alerts_when_to_buzz_screen_off">Schermo spento</string>
+    <string name="alerts_when_to_buzz_quiet">Silenzio %1$s–%2$s</string>
+    <string name="alerts_when_to_buzz_dnd">Non disturbare</string>
+    <string name="alerts_when_to_buzz_silent">Salta silenziose</string>
+    <string name="alerts_when_to_buzz_except">tranne %1$s</string>
+    <string name="alerts_stay_quiet">Resta in silenzio</string>
+    <string name="alerts_let_through">Lascia passare sempre</string>
+    <string name="alerts_let_through_add">Aggiungi app</string>
+    <string name="alerts_let_through_none">Queste app vibrano anche quando la band resta in silenzio</string>
+    <string name="alerts_let_through_no_more">Tutte le app che invii alla band sono già qui.</string>
+    <string name="alerts_let_through_remove">Non lasciare più passare sempre %1$s</string>
+    <string name="alerts_behavior_band">Sulla band</string>
+    <string name="alerts_screen_off">Solo a schermo spento</string>
+    <string name="alerts_screen_off_sub">Salta mentre usi il telefono</string>
+    <string name="alerts_clear_phone">Cancella anche sul telefono</string>
+    <string name="alerts_clear_phone_sub">Rimuoverla sulla band la cancella anche qui</string>
+    <string name="alerts_quiet">Ore di silenzio</string>
+    <string name="alerts_quiet_sub">Niente vibra tra questi orari</string>
+    <string name="alerts_follow_dnd">Segui Non disturbare</string>
+    <string name="alerts_follow_dnd_sub">In silenzio finché lo è il telefono</string>
+    <string name="alerts_light_up">Accendi lo schermo per le notifiche</string>
+    <string name="alerts_light_up_sub">Lo schermo della band si accende quando ne arriva una</string>
+    <string name="alerts_skip_silent">Salta le notifiche silenziose</string>
+    <string name="alerts_skip_silent_sub">Quelle che non suonano sul telefono</string>
+    <string name="alerts_from">Dalle</string>
+    <string name="alerts_until">Alle</string>
+    <string name="alerts_calls">Chiamate</string>
+    <string name="alerts_calls_summary_on">Attivo</string>
+    <string name="alerts_calls_summary_answer">rispondi dalla band</string>
+    <string name="alerts_calls_on">Mostra chiamate in arrivo</string>
+    <string name="alerts_calls_on_sub">Chiamante sulla band, con rifiuta e silenzia</string>
+    <string name="alerts_calls_no_log">Senza accesso al registro chiamate la band mostra “?” invece del chiamante.</string>
+    <string name="alerts_calls_skip_in_use">Salta chiamate mentre usi il telefono</string>
+    <string name="alerts_calls_skip_in_use_sub">Avvisa comunque a schermo spento o bloccato</string>
+    <string name="alerts_answer">Rispondi dalla band</string>
+    <string name="alerts_answer_sub">Usa gli auricolari se connessi</string>
+    <string name="alerts_quick_replies">Risposte rapide SMS</string>
+    <plurals name="alerts_replies_count">
+        <item quantity="one">%1$d risposta</item>
+        <item quantity="other">%1$d risposte</item>
+    </plurals>
+    <string name="alerts_replies_answer_first">%1$s · prima “Rispondi”</string>
+    <string name="alerts_replies_not_read">Lette dalla band appena si connette</string>
+    <string name="alerts_replies_unsupported">Non offerto da questa band</string>
+    <string name="alerts_phone">Telefono</string>
+    <string name="alerts_find_phone">Trova il mio telefono</string>
+    <string name="alerts_find_phone_sub">Squilla anche in modalità silenziosa</string>
+    <string name="alerts_find_phone_hint">Consenti le notifiche per avere il pulsante “Trovato” mentre squilla.</string>
+    <string name="alerts_mute">Silenzia telefono dalla band</string>
+    <string name="alerts_mute_dnd_ok">Accesso a Non disturbare consentito</string>
+    <string name="alerts_mute_dnd_missing">Senza accesso a Non disturbare, il silenzioso attiva la vibrazione</string>
+    <string name="alerts_mute_hint">Consenti l’accesso a Non disturbare affinché “Silenzia” disattivi davvero la suoneria.</string>
+    <string name="alerts_calendar_contacts">Calendario e contatti</string>
+    <string name="alerts_calendar">Calendario sulla band</string>
+    <string name="alerts_calendar_sub">Prossime due settimane, con promemoria</string>
+    <plurals name="alerts_calendar_count">
+        <item quantity="one">%1$d evento nelle prossime due settimane</item>
+        <item quantity="other">%1$d eventi nelle prossime due settimane</item>
+    </plurals>
+    <string name="alerts_favourites">Contatti preferiti</string>
+    <string name="alerts_favourites_off">Off</string>
+    <plurals name="alerts_favourites_sent">
+        <item quantity="one">%1$d contatto preferito inviato</item>
+        <item quantity="other">%1$d contatti preferiti inviati</item>
+    </plurals>
+    <string name="alerts_favourites_none">Nessun contatto preferito con un numero</string>
+    <string name="alerts_allow">Consenti</string>
+
+    <!-- Apps -->
+    <plurals name="alerts_apps_sending">
+        <item quantity="one">%1$d app invia alla band</item>
+        <item quantity="other">%1$d app inviano alla band</item>
+    </plurals>
+    <string name="alerts_apps_on">Attive</string>
+    <string name="alerts_apps_switch">Invia %1$s alla band</string>
+    <string name="alerts_picker_done">Fatto</string>
+    <string name="alerts_picker_search">Cerca app</string>
+    <string name="alerts_picker_recent">Notifiche recenti</string>
+    <string name="alerts_picker_all">Tutte le altre app</string>
+    <string name="alerts_picker_none">Nessuna app trovata.</string>
+    <string name="alerts_picker_rules">Regole per %1$s</string>
+
+    <!-- App rules -->
+    <string name="alerts_rules_shared_title">Tutte le app</string>
+    <string name="alerts_rules_shared_sub">Le app seguono queste regole finché non le modifichi</string>
+    <string name="alerts_rules_app_sub">Segue «Tutte le app» finché non cambi qualcosa</string>
+    <string name="alerts_rules_app_off">%1$s non viene inviata alla band.</string>
+    <string name="alerts_rules_app_turn_on">Attiva</string>
+    <string name="alerts_rules_same">Come tutte le app</string>
+    <string name="alerts_rules_from_all">%1$s · da tutte le app</string>
+    <string name="alerts_rules_follow_all">Riporta tutto a «Tutte le app»</string>
+    <string name="alerts_rules_clear">Cancella tutte le regole</string>
+    <string name="alerts_rules_through_section">Cosa passa</string>
+    <string name="alerts_rules_wrist_section">Al polso</string>
+    <string name="alerts_rules_chat_type">Chat</string>
+    <string name="alerts_rules_chat_all">Tutte le chat</string>
+    <string name="alerts_rules_chat_direct">Solo messaggi diretti</string>
+    <string name="alerts_rules_chat_groups">Solo gruppi</string>
+    <string name="alerts_rules_chat_direct_sub">Salta le chat di gruppo. Tutto ciò che non è una chat arriva comunque.</string>
+    <string name="alerts_rules_chat_groups_sub">Salta i messaggi diretti e tutto il resto</string>
+    <string name="alerts_rules_channels">Canali di notifica</string>
+    <string name="alerts_rules_channels_all">Tutti attivi</string>
+    <string name="alerts_rules_channels_off">%1$d disattivati</string>
+    <string name="alerts_rules_channels_only">Solo %1$d attivi</string>
+    <string name="alerts_rules_channels_none">Tutti disattivati</string>
+    <string name="alerts_rules_channels_summary">Canali: %1$s</string>
+    <string name="alerts_rules_words">Parole</string>
+    <string name="alerts_rules_words_none">Nessun filtro di parole</string>
+    <string name="alerts_rules_words_never">mai %1$s</string>
+    <string name="alerts_rules_words_only">solo %1$s</string>
+    <string name="alerts_rules_never">Non inviare mai</string>
+    <string name="alerts_rules_only">Invia solo</string>
+    <string name="alerts_rules_never_sub">Una notifica con una di queste viene trattenuta.</string>
+    <string name="alerts_rules_only_sub">Una notifica deve contenerne almeno una per essere inviata.</string>
+    <string name="alerts_rules_add">Aggiungi</string>
+    <string name="alerts_rules_add_word">Aggiungi parole</string>
+    <string name="alerts_rules_add_regex">Aggiungi una regex</string>
+    <string name="alerts_rules_remove_word">Rimuovi %1$s</string>
+    <string name="alerts_rules_words_hint">Separa le parole con una virgola. Le maiuscole non contano.</string>
+    <string name="alerts_rules_regex_hint">Cerca ovunque nel testo, ad esempio otp|code. Usa \\bsale\\b per una parola intera. Le maiuscole non contano.</string>
+    <string name="alerts_rules_regex_invalid">Questa regex non è valida. Controlla parentesi e barre.</string>
+    <string name="alerts_rules_regex_long">Resta sotto i %1$d caratteri.</string>
+    <string name="alerts_rules_regex_everything">Corrisponde a ogni notifica.</string>
+    <string name="alerts_rules_regex_slow">Il controllo richiede troppo tempo. Prova una regex più semplice.</string>
+    <string name="alerts_rules_scope">Cerca in</string>
+    <string name="alerts_rules_scope_any">Ovunque</string>
+    <string name="alerts_rules_scope_title">Titolo</string>
+    <string name="alerts_rules_scope_body">Messaggio</string>
+    <string name="alerts_rules_display">Cosa mostra la band</string>
+    <string name="alerts_rules_display_full">Messaggio completo</string>
+    <string name="alerts_rules_display_title">Solo titolo</string>
+    <string name="alerts_rules_display_app">Solo nome dell’app</string>
+    <string name="alerts_rules_display_full_sub">Il mittente e il messaggio</string>
+    <string name="alerts_rules_display_title_sub">Di chi è, senza il messaggio</string>
+    <string name="alerts_rules_display_app_sub">«Hai una notifica da …»</string>
+    <string name="alerts_rules_hidden_body">Hai una notifica da %1$s</string>
+    <string name="alerts_rules_buzzing">Vibrazione</string>
+    <string name="alerts_rules_buzz_every">A ogni messaggio</string>
+    <string name="alerts_rules_buzz_minute">Al massimo una volta al minuto</string>
+    <string name="alerts_rules_buzz_gap">Al massimo ogni %1$s</string>
+    <string name="alerts_rules_buzz_again">di nuovo %1$d× ogni %2$d min</string>
+    <string name="alerts_rules_cooldown">Vibra al massimo una volta ogni</string>
+    <string name="alerts_rules_cooldown_sub">I messaggi nel frattempo arrivano comunque, insieme alla vibrazione successiva.</string>
+    <string name="alerts_rules_repeat">Vibra di nuovo se non letta</string>
+    <string name="alerts_rules_every">Ogni</string>
+    <string name="alerts_rules_up_to">Fino a</string>
+    <string name="alerts_rules_minutes">%1$d min</string>
+    <string name="alerts_rules_seconds">%1$d s</string>
+    <plurals name="alerts_rules_times">
+        <item quantity="one">%1$d volta</item>
+        <item quantity="other">%1$d volte</item>
+    </plurals>
+    <string name="alerts_rules_decrease">Meno</string>
+    <string name="alerts_rules_increase">Più</string>
+    <string name="alerts_rules_priority_sub">Vibra anche quando la band resta in silenzio</string>
+
+    <!-- The sample notification on an app’s rules -->
+    <string name="alerts_preview_app">Nome dell’app</string>
+    <string name="alerts_preview_message">Confermato il pranzo?</string>
+    <string name="alerts_preview_title">Il tuo ordine è in arrivo</string>
+    <string name="alerts_preview_body">Consegna oggi entro le 18</string>
+    <string name="alerts_preview_description">Sulla band: %1$s. %2$s</string>
+
+    <!-- Held back -->
+    <string name="alerts_held_title">Trattenute</string>
+    <string name="alerts_held_sub">Perché una notifica non è arrivata alla band</string>
+    <string name="alerts_held_none_today">Niente oggi</string>
+    <string name="alerts_held_count_today">%1$d oggi</string>
+    <string name="alerts_held_today">Oggi</string>
+    <string name="alerts_held_earlier">Prima</string>
+    <string name="alerts_held_change">Cambia</string>
+    <string name="alerts_held_channel">Il canale è disattivato</string>
+    <string name="alerts_held_chat">Tipo di chat non inviato</string>
+    <string name="alerts_held_words">Filtro di parole</string>
+    <string name="alerts_held_screen">Stavi usando il telefono</string>
+    <string name="alerts_held_silent">Silenziosa sul telefono</string>
+    <string name="alerts_held_cooldown">In attesa della prossima vibrazione</string>
+    <string name="alerts_held_disconnected">La band non era connessa</string>
+    <string name="alerts_held_empty">Niente trattenuto da quando l’app è partita. Qui restano solo l’app e il motivo, mai il messaggio.</string>
+    <string name="alerts_held_disconnected_note">Quando la band si riconnette, ne riceve fino a 5 degli ultimi 10 minuti che non hai ancora letto.</string>
+    <string name="alerts_held_cooldown_note">I messaggi in attesa della prossima vibrazione arrivano comunque, a meno che tu non li legga prima.</string>
+
+    <!-- App channels -->
+    <string name="alerts_channels_title">Canali</string>
+    <string name="alerts_channels_intro">Le app dividono le notifiche in canali. Disattiva quelli che non vuoi sulla band.</string>
+    <string name="alerts_channels_new">Nuovi canali</string>
+    <string name="alerts_channels_new_sub">Canali che %1$s non ha ancora usato</string>
+    <string name="alerts_channels_search">Cerca canali</string>
+    <string name="alerts_channels_companion_hint">Per caricare subito tutti i canali, attiva «%1$s». Altrimenti compaiono qui man mano che arrivano le notifiche.</string>
+    <string name="alerts_channels_empty">Ancora nessun canale visto per questa app.</string>
+    <string name="alerts_channels_none">Nessun canale corrisponde.</string>
+    <string name="alerts_channels_silent">Silenzioso sul telefono</string>
+    <string name="alerts_channels_muted_phone">Disattivato sul telefono</string>
+    <string name="alerts_channels_saved_missing">Salvati (non visti di recente)</string>
+    <string name="alerts_channels_clear">Attiva tutti i canali</string>
+
+    <!-- Quick replies -->
+    <string name="alerts_qr_sub">Scegline una sulla band durante una chiamata: il chiamante la riceve via SMS e la chiamata termina.</string>
+    <string name="alerts_qr_reply_n">Risposta %1$d</string>
+    <string name="alerts_qr_save">Salva sulla band</string>
+    <string name="alerts_qr_answer_row">Risponde alla chiamata invece di inviare un SMS. Disattivala in Rispondi dalla band.</string>
+    <string name="alerts_qr_sms_needed">Consenti l’invio di SMS per usare le risposte rapide sulla band.</string>
+    <string name="alerts_qr_connect_sub">Le risposte sono salvate sulla band</string>
+    <string name="alerts_qr_reading_sub">Di solito richiede un secondo</string>
+    <string name="alerts_qr_unsupported_sub">La tua band non supporta le risposte rapide</string>
+
+    <!-- Favourite contacts -->
+    <string name="alerts_fav_switch">Invia contatti preferiti</string>
+    <string name="alerts_fav_switch_sub">Fino a 10 diventano i preferiti della band</string>
+    <string name="alerts_fav_open_contacts">Apri Contatti</string>
+    <string name="alerts_fav_star_hint">Aggiungi qualcuno ai preferiti nell’app Contatti e la band si aggiornerà da sola.</string>
+
+    <!-- Permission sheets -->
+    <string name="alerts_perm_open_settings">Apri impostazioni</string>
+    <string name="alerts_perms_calls_title">Chiamate sulla band</string>
+    <string name="alerts_perms_calls_body">Telefono serve per vedere chi chiama. Contatti mostra i nomi, SMS invia le risposte rapide. Android chiede ciascun permesso in sequenza.</string>
+    <string name="alerts_perms_replies_title">Rispondi dal polso</string>
+    <string name="alerts_perms_replies_body">SMS invia la risposta scelta sulla band. Telefono fornisce il numero del chiamante a cui rispondere.</string>
+    <string name="alerts_perm_app_info">Informazioni app</string>
+    <string name="alerts_perm_na_eyebrow">Necessario per le notifiche</string>
+    <string name="alerts_perm_na_title">Consenti accesso alle notifiche</string>
+    <string name="alerts_perm_na_body">Permette all’app di leggere le notifiche delle app scelte e inoltrarle alla band.</string>
+    <string name="alerts_perm_na_why1">Vengono inviate solo le app che scegli</string>
+    <string name="alerts_perm_na_why2">Legge anche le indicazioni di Google Maps</string>
+    <string name="alerts_perm_na_privacy">Il contenuto dei messaggi non finisce mai nei log</string>
+    <string name="alerts_perm_na_restricted">Interruttore grigio? Apri Informazioni app, tocca ⋮ e scegli Consenti impostazioni con limitazioni.</string>
+    <string name="alerts_perm_pn_eyebrow">Necessario per Trova telefono</string>
+    <string name="alerts_perm_pn_title">Consenti notifiche</string>
+    <string name="alerts_perm_pn_body">Mostra il pulsante Trovato mentre la band fa squillare il telefono, oltre allo stato della connessione.</string>
+    <string name="alerts_perm_pn_why1">Ferma la suoneria con un tocco</string>
+    <string name="alerts_perm_pn_why2">Stato della connessione facoltativo</string>
+    <string name="alerts_perm_pn_privacy">Puoi nascondere la notifica di connessione</string>
+    <string name="alerts_perm_calls_eyebrow">Necessario per le chiamate</string>
+    <string name="alerts_perm_calls_privacy">La cronologia chiamate resta sul telefono</string>
+    <string name="alerts_perm_sms_eyebrow">Necessario per le risposte rapide</string>
+    <string name="alerts_perm_contacts_eyebrow">Per i preferiti</string>
+    <string name="alerts_perm_contacts_title">Consenti contatti</string>
+    <string name="alerts_perm_contacts_body">I tuoi contatti preferiti con un numero diventano preferiti sulla band.</string>
+    <string name="alerts_perm_contacts_why1">Fino a 10 preferiti</string>
+    <string name="alerts_perm_contacts_why2">Si aggiorna quando aggiungi un preferito</string>
+    <string name="alerts_perm_contacts_privacy">Vengono inviati solo i contatti preferiti</string>
+    <string name="alerts_perm_cal_eyebrow">Per il calendario sulla band</string>
+    <string name="alerts_perm_cal_title">Consenti calendario</string>
+    <string name="alerts_perm_cal_body">Gli eventi delle prossime due settimane e i relativi promemoria vengono inviati alla band.</string>
+    <string name="alerts_perm_cal_why1">Promemoria degli eventi al polso</string>
+    <string name="alerts_perm_cal_why2">Si aggiorna automaticamente</string>
+    <string name="alerts_perm_cal_privacy">Nulla viene caricato online</string>
+    <string name="alerts_perm_dnd_eyebrow">Per silenziare dalla band</string>
+    <string name="alerts_perm_dnd_title">Consenti accesso a Non disturbare</string>
+    <string name="alerts_perm_dnd_body">Permette al comando silenzia della band di azzerare la suoneria. Senza questo permesso, attiva la vibrazione.</string>
+    <string name="alerts_perm_dnd_why1">Silenzio reale, non vibrazione</string>
+    <string name="alerts_perm_dnd_why2">Funziona con le ore di silenzio</string>
+    <string name="alerts_perm_dnd_privacy">Le tue regole di Non disturbare non vengono modificate</string>
+
+    <!-- Band-backed states (shared with band settings) -->
+    <string name="alerts_state_connect">Connetti per modificare</string>
+    <string name="alerts_state_connect_sub">Questa impostazione risiede sulla band</string>
+    <string name="alerts_state_reading">Lettura dalla band…</string>
+    <string name="alerts_state_reading_sub">Di solito richiede un secondo</string>
+    <string name="alerts_state_not_offered">Non offerto da questa band</string>
+    <string name="alerts_state_no_answer">La band non ha risposto</string>
+    <string name="alerts_state_no_answer_sub">Occupata o fuori portata</string>
+
+    <!-- Band call quick-reply & calendar fallbacks -->
+    <!-- Shown on the band's incoming call quick-reply list; resolved in the band's language. -->
+    <string name="alerts_answer_call_reply">Rispondi</string>
+    <string name="alerts_calendar_no_title">(senza titolo)</string>
+    <string name="alerts_toast_replies_saved">Risposte rapide salvate sulla band.</string>
+</resources>

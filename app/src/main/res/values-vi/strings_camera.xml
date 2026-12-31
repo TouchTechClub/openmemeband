@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera remote: the band's Camera app as a Bluetooth shutter for the phone's camera. -->
+<resources>
+    <string name="camera_remote">Điều khiển máy ảnh</string>
+    <string name="camera_remote_sub">Ứng dụng Máy ảnh trên vòng đeo sẽ bấm chụp trong ứng dụng máy ảnh điện thoại</string>
+    <string name="camera_remote_offline">Kết nối vòng đeo để thay đổi mục này</string>
+    <string name="camera_remote_reading">Đang kiểm tra vòng đeo…</string>
+    <string name="camera_remote_saving">Đang lưu vào vòng đeo…</string>
+    <string name="camera_remote_open">Mở máy ảnh điện thoại</string>
+    <string name="camera_remote_open_sub">Sau đó bấm nút chụp trên vòng đeo</string>
+</resources>

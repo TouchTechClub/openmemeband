@@ -18,9 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,13 +28,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,11 +40,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.features.City
+import club.touchtech.openmemeband.ui.alerts.SearchField
 import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PushedScreen
 import club.touchtech.openmemeband.ui.components.RowGroup
-import club.touchtech.openmemeband.ui.components.rememberHoistedTextFieldState
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -145,10 +140,7 @@ private fun HomeClock(now: ZonedDateTime) {
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.band_here, zoneCity(zone)), style = Omb.text.rowSub.copy(fontWeight = Omb.text.chip.fontWeight), color = c.onPrimary)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(clock.time, style = BandType.homeTime, color = c.onPrimary)
-                if (clock.amPm != null) Text(" " + clock.amPm, style = Omb.text.figureM, color = c.onPrimary, modifier = Modifier.padding(bottom = 8.dp))
-            }
+            ClockFigure(clock, BandType.homeTime, Omb.text.figureM, c.onPrimary, markerLift = 8.dp)
         }
         Box(
             Modifier.height(28.dp).clip(CircleShape).background(c.onPrimary.copy(alpha = 0.18f)).padding(horizontal = 10.dp),
@@ -183,10 +175,7 @@ private fun ClockRow(code: String, city: City?, now: ZonedDateTime, onRemove: ()
         if (city != null) {
             val t = now.withZoneSameInstant(city.zone)
             val clock = clockText(t.hour, t.minute, is24Hour(), locale())
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(clock.time, style = Omb.text.figureL.copy(fontSize = 30.sp), color = c.text)
-                if (clock.amPm != null) Text(" " + clock.amPm, style = Omb.text.meta, color = c.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
-            }
+            ClockFigure(clock, Omb.text.figureL.copy(fontSize = 30.sp), Omb.text.meta, c.text, markerLift = 4.dp, markerColor = c.textSecondary)
         }
         val remove = stringResource(R.string.wc_remove)
         Box(
@@ -214,45 +203,12 @@ private fun AddCitySheet(cities: List<City>, onAdd: (City) -> Unit, onDismiss: (
     }
     OmbSheet(onDismiss) {
         Text(stringResource(R.string.band_add_city_title), style = BandType.sheetTitle, color = c.text)
-        SearchField(query) { query = it }
+        SearchField(query, { query = it }, stringResource(R.string.band_search_city), label = stringResource(R.string.wc_search), clearable = true)
         if (shown.isEmpty()) {
             Footnote(stringResource(R.string.band_no_city))
         } else {
             RowGroup {
                 shown.forEach { city -> row { CityRow(city) { onAdd(city) } } }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SearchField(value: String, onValue: (String) -> Unit) {
-    val c = Omb.colors
-    val label = stringResource(R.string.wc_search)
-    Row(
-        Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(c.surfaceContainer).padding(start = 16.dp, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(painterResource(R.drawable.ic_search), null, Modifier.size(24.dp), tint = c.text)
-        Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(stringResource(R.string.band_search_city), style = Omb.text.body.copy(fontSize = 17.sp), color = c.textSecondary)
-            BasicTextField(
-                state = rememberHoistedTextFieldState(value, onValue),
-                lineLimits = TextFieldLineLimits.SingleLine,
-                textStyle = Omb.text.body.copy(fontSize = 17.sp, fontWeight = Omb.text.rowTitle.fontWeight, color = c.text),
-                cursorBrush = SolidColor(c.primary),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
-            )
-        }
-        if (value.isNotEmpty()) {
-            val clear = stringResource(R.string.band_clear)
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) { onValue("") }.semantics { contentDescription = clear },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(R.drawable.ic_close), null, Modifier.size(22.dp), tint = c.text)
             }
         }
     }

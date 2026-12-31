@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acil SOS ve Döngü takibi: telefonun bileklikte tuttuğu veriler. -->
+<resources>
+    <string name="lists_less">Azalt</string>
+    <string name="lists_more">Artır</string>
+
+    <!-- Acil SOS -->
+    <string name="sos_title">Acil SOS</string>
+    <string name="sos_row_sub">Yardıma ihtiyacınız olduğunda bilekliğin arayacağı kişiler</string>
+    <string name="sos_capacity">%1$d / %2$d</string>
+    <string name="sos_switch">Acil SOS</string>
+    <string name="sos_switch_sub">Acil durum kişilerinizi aramak için bilekliğin düğmesine üç kez basın. Bileklik bu telefona bağlı olmalıdır.</string>
+    <string name="sos_contacts">Acil durum kişileri</string>
+    <string name="sos_no_contacts">Henüz acil durum kişisi yok. Bilekliğin arayacağı en fazla üç kişi ekleyin.</string>
+    <string name="sos_first">İlk aranacak · %s</string>
+    <string name="sos_remove">Kaldır</string>
+    <string name="sos_remove_q">%s acil durum kişilerinizden kaldırılsın mı?</string>
+    <string name="sos_pick">Kişilerden seç</string>
+    <string name="sos_type">Numara yaz</string>
+    <string name="sos_type_title">Kişi ekle</string>
+    <string name="sos_name">Ad</string>
+    <string name="sos_number">Telefon numarası</string>
+    <string name="sos_add">Ekle</string>
+    <string name="sos_order_note">Bileklik kişileri bu sırayla arar. Değişiklikler anında bilekliğe kaydedilir.</string>
+    <string name="sos_on_band">Bileklikte ayrıca</string>
+    <string name="sos_fall">Düşme algılama</string>
+    <string name="sos_text_location">Konumumu SMS ile gönder</string>
+    <string name="sos_text_location_on">Açık, ancak OpenMemeBand SMS göndermez</string>
+    <string name="sos_services">Acil servisleri ara</string>
+    <string name="sos_value_on">Açık</string>
+    <string name="sos_value_off">Kapalı</string>
+    <string name="sos_on_band_note">Bilekliğin bildirdiği şekilde gösterilir. OpenMemeBand bunları olduğu gibi bırakır.</string>
+    <string name="sos_on_saved">Acil SOS açık</string>
+    <string name="sos_off_saved">Acil SOS kapalı</string>
+    <string name="sos_contact_saved">Acil durum kişileri bilekliğe kaydedildi</string>
+    <string name="sos_contact_removed">Kişi kaldırıldı</string>
+    <string name="sos_no_number">Bu kişinin telefon numarası yok.</string>
+    <string name="sos_already">Bu numara zaten acil durum kişisi.</string>
+    <string name="sos_full">Bileklik en fazla %d acil durum kişisi alabilir.</string>
+    <string name="sos_add_first">Önce bir acil durum kişisi ekleyin.</string>
+    <string name="sos_refused">Bileklik değişikliği kabul etmedi (kod %d).</string>
+
+    <!-- Döngü takibi -->
+    <string name="cycle_title">Döngü takibi</string>
+    <string name="cycle_row_off">Kapalı</string>
+    <string name="cycle_row_on">Açık · bilekliğin Döngüler uygulamasına gönderilir</string>
+    <string name="cycle_switch">Döngü takibi</string>
+    <string name="cycle_switch_sub">Regl dönemlerinizi buraya kaydedin ve bileklikte görün</string>
+    <string name="cycle_off_note">Varsayılan olarak kapalıdır. Açıkken kaydettikleriniz bu telefonda kalır ve yalnızca bilekliğinize gönderilir. Kapalıyken hiçbir şey gönderilmez.</string>
+    <string name="cycle_today">Bugün</string>
+    <string name="cycle_nothing">Henüz kayıt yok</string>
+    <string name="cycle_nothing_sub">Reglinizin başladığı günü kaydedin.</string>
+    <string name="cycle_today_period">Regl · %d. gün</string>
+    <string name="cycle_today_ovulation">Yumurtlama günü (tahmini)</string>
+    <string name="cycle_today_fertile">Doğurganlık dönemi (tahmini)</string>
+    <string name="cycle_today_day">Döngünüzün %d. günü</string>
+    <plurals name="cycle_next_in">
+        <item quantity="one">Sonraki regl %1$d gün sonra · %2$s</item>
+        <item quantity="other">Sonraki regl %1$d gün sonra · %2$s</item>
+    </plurals>
+    <string name="cycle_started">Regl başladı</string>
+    <string name="cycle_ended">Regl bitti</string>
+    <string name="cycle_estimates">Tahminler</string>
+    <string name="cycle_next_period">Sonraki regl</string>
+    <string name="cycle_fertile">Doğurganlık dönemi</string>
+    <string name="cycle_ovulation">Yumurtlama</string>
+    <string name="cycle_lengths">Döngü ve regl</string>
+    <string name="cycle_lengths_value">%1$d günlük döngü · %2$d günlük regl</string>
+    <string name="cycle_estimate_note">Önce ayarlarınızdan, yeterince kayıt eklediğinizde ise son döngülerinizden tahmin edilir. Tahminler yanılabilir ve doğum kontrol yöntemi değildir.</string>
+    <string name="cycle_history">Geçmiş</string>
+    <string name="cycle_ongoing">Devam ediyor · %d. gün</string>
+    <plurals name="cycle_days">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d gün</item>
+    </plurals>
+    <string name="cycle_delete">Sil</string>
+    <string name="cycle_delete_q">Bu regl kaydı silinsin mi?</string>
+    <string name="cycle_period_deleted">Regl kaydı silindi</string>
+    <string name="cycle_overlaps">Bu tarih zaten kaydettiğiniz bir regl döneminin içinde.</string>
+    <string name="cycle_settings">Ayarlar</string>
+    <string name="cycle_period_length">Regl süresi</string>
+    <string name="cycle_cycle_length">Döngü süresi</string>
+    <string name="cycle_predictions">Tahminler</string>
+    <string name="cycle_predictions_sub">Sonraki regli, doğurganlık dönemini ve yumurtlamayı göster</string>
+    <string name="cycle_band_reminders">Bileklik hatırlatıcıları</string>
+    <string name="cycle_band_reminders_sub">Reglden 3 gün önce, yumurtlama ve doğurganlık döneminden 1 gün önce</string>
+    <string name="cycle_band_later">Bağlandığında bilekliğe gönderilir.</string>
+    <string name="cycle_band_reading">Bilekliğin geçmişi okunuyor…</string>
+    <string name="cycle_band_took">Bileklikte daha yeni değişiklikler vardı; şimdi burada.</string>
+    <string name="cycle_band_sent">Bilekliğe gönderildi.</string>
+    <string name="cycle_privacy_note">Bu uygulamanın özel depolama alanında ve Ayarlar’da oluşturduğunuz yedeklerde tutulur. Asla günlüğe yazılmaz veya internete yüklenmez. Takibi kapatmak gönderimi durdurur; bileklikte zaten bulunanlar siz bileklikte değiştirene kadar orada kalır.</string>
+    <string name="cycle_clear">Tüm döngü verilerini sil</string>
+    <string name="cycle_clear_q">Bu telefondaki tüm kayıtlı regl dönemleri ve ayarlar silinip takip kapatılsın mı?</string>
+    <string name="cycle_cleared">Döngü verileri silindi</string>
+</resources>

@@ -78,6 +78,12 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        generateLocaleConfig = true
+        // Only ship locales we actually translate so AndroidX/Compose AAR strings never leak half-translated UI.
+        localeFilters += listOf("en", "pt-rBR", "es", "fr", "it", "pl", "de", "ru", "uk", "cs", "zh-rCN", "zh-rTW", "ja", "ko", "nl", "tr", "ro", "el", "in", "vi", "th", "hi")
+    }
+
     sourceSets {
         // CI puts the signed band apps here (bandapps/omb-nav.rpk) before assembling; local builds
         // without them just don't offer the bundled install.

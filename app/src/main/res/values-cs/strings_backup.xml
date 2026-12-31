@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings → Data: back up and restore -->
+    <string name="backup_title">Zálohovat</string>
+    <string name="backup_sub">Zdravotní data, data o cyklu, QR kódy a nastavení v jednom souboru. Není šifrovaný, proto ho uchovejte v soukromí.</string>
+    <string name="backup_saving">Ukládání…</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Záloha uložena (%d soubor)</item>
+        <item quantity="few">Záloha uložena (%d soubory)</item>
+        <item quantity="many">Záloha uložena (%d souboru)</item>
+        <item quantity="other">Záloha uložena (%d souborů)</item>
+    </plurals>
+    <string name="backup_failed">Zálohu se nepodařilo uložit</string>
+
+    <string name="restore_title">Obnovit</string>
+    <string name="restore_sub">Nahradit data této aplikace zálohou</string>
+    <string name="restore_reading">Čtení zálohy…</string>
+    <string name="restore_not_a_backup">Tento soubor není záloha OpenMemeBand</string>
+    <string name="restore_too_new">Tato záloha pochází z novější verze. Aktualizujte aplikaci a pak ji obnovte.</string>
+    <string name="restore_confirm_title">Obnovit tuto zálohu?</string>
+    <string name="restore_confirm_from">Vytvořeno %1$s ve verzi %2$s.</string>
+    <string name="restore_confirm_body">Nahradí zdravotní data, QR kódy, data o cyklu a nastavení v této aplikaci a pak aplikaci restartuje. Náramek není součástí zálohy: po obnovení ho znovu nastavte pomocí ověřovacího klíče.</string>
+    <string name="restore_confirm_button">Obnovit a restartovat</string>
+</resources>

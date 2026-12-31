@@ -188,10 +188,10 @@ fun NavigationScreen() {
                 )
             }
         }
-        item {
-            Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Only while it's missing: without it there are no directions to show.
-                if (!hasAccess) Note(R.drawable.ic_notifications_active, stringResource(R.string.bandsettings_nav_note_access), onClick = { perms.ask(Perm.NOTIFICATION_ACCESS) })
+        // Only while it's missing: without it there are no directions to show.
+        if (!hasAccess) item {
+            Box(Modifier.padding(horizontal = 4.dp)) {
+                Note(R.drawable.ic_notifications_active, stringResource(R.string.bandsettings_nav_note_access), onClick = { perms.ask(Perm.NOTIFICATION_ACCESS) })
             }
         }
     }

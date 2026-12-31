@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings: updates -->
+    <string name="upd_section">Pembaruan</string>
+    <string name="upd_channel">Saluran</string>
+    <string name="upd_channel_stable">Stabil</string>
+    <string name="upd_channel_nightly">Nightly</string>
+    <string name="upd_waiting_for_stable">Menggunakan versi nightly. Anda akan berpindah ke Stabil pada rilis berikutnya.</string>
+    <string name="upd_checking">Memeriksa pembaruan…</string>
+    <string name="upd_up_to_date">Sudah terbaru</string>
+    <string name="upd_not_checked">Belum diperiksa</string>
+    <string name="upd_no_release">Belum ada rilis di saluran ini</string>
+    <string name="upd_available">%1$s tersedia</string>
+    <string name="upd_downloading">Mengunduh %1$s… %2$d%%</string>
+    <string name="upd_downloading_unknown">Mengunduh %1$s…</string>
+    <string name="upd_ready">%1$s siap dipasang</string>
+    <string name="upd_installing">Memasang %1$s…</string>
+    <string name="upd_err_check">Tidak dapat memeriksa pembaruan</string>
+    <string name="upd_err_download">Unduhan tidak selesai</string>
+    <string name="upd_err_bad_file">Unduhan tidak lolos pemeriksaan</string>
+    <string name="upd_err_install">Tidak dapat memasang pembaruan</string>
+    <string name="upd_check">Periksa</string>
+    <string name="upd_update">Perbarui</string>
+    <string name="upd_install">Pasang</string>
+    <string name="upd_retry">Coba lagi</string>
+    <string name="upd_auto_title">Periksa otomatis</string>
+    <string name="upd_auto_sub">Sekali sehari saat aplikasi dibuka, aplikasi menanyakan versi terbaru ke GitHub. Tidak ada informasi tentang Anda atau gelang yang dikirim.</string>
+    <string name="upd_note_stable">Stabil menerima setiap rilis resmi.</string>
+    <string name="upd_note_nightly">Nightly menerima build harian saat ada perubahan baru. Mungkin berisi bug.</string>
+    <string name="upd_note_switch">Data dan setelan Anda tetap aman saat berpindah. Kembali dari Nightly ke Stabil menunggu rilis berikutnya, karena Android tidak dapat turun ke versi lebih lama tanpa menghapus data aplikasi.</string>
+
+    <!-- Today: update card & prompt dialog -->
+    <string name="upd_card_title">Pembaruan tersedia</string>
+    <string name="upd_dialog_ready">Siap dipasang</string>
+    <string name="upd_card_close">Sembunyikan hingga versi berikutnya</string>
+    <string name="upd_whats_new">Yang baru</string>
+    <string name="upd_no_changelog">Perbaikan bug dan peningkatan performa.</string>
+    <string name="upd_download_install">Unduh &amp; pasang</string>
+    <string name="upd_later">Nanti</string>
+    <string name="upd_close">Tutup</string>
+    <string name="upd_size_mb">%1$s MB</string>
+
+    <!-- Install permission -->
+    <string name="upd_perm_eyebrow">Diperlukan untuk memperbarui</string>
+    <string name="upd_perm_title">Izinkan pemasangan pembaruan</string>
+    <string name="upd_perm_body">Android meminta izin sekali sebelum aplikasi dapat memasang pembaruannya sendiri. Anda tetap mengonfirmasi setiap pembaruan.</string>
+    <string name="upd_perm_why1">Unduh versi baru dari rilis GitHub proyek ini</string>
+    <string name="upd_perm_why2">Buka dialog pemasangan Android saat unduhan siap</string>
+    <string name="upd_perm_privacy">Android hanya memasang pembaruan yang ditandatangani dengan kunci yang sama dengan aplikasi ini.</string>
+    <string name="upd_perm_allow">Buka setelan</string>
+</resources>
