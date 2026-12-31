@@ -39,8 +39,8 @@
     <string name="workouts_value_pace">%1$s /公里</string>
     <string name="workouts_value_pace_mi">%1$s /英里</string>
     <string name="workouts_value_spm">%1$d 步/分</string>
-    <string name="workouts_value_rpm">%1$d rpm</string>
-    <string name="workouts_value_watts">%1$d W</string>
+    <string name="workouts_value_rpm">%1$d 转/分</string>
+    <string name="workouts_value_watts">%1$d 瓦</string>
     <string name="workouts_value_m">%1$s 米</string>
     <string name="workouts_value_ft">%1$s 英尺</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -96,7 +96,7 @@
     <string name="workouts_fastest_km">最快第 %1$d 公里 · %2$s</string>
     <string name="workouts_fastest_mi">最快第 %1$d 英里 · %2$s</string>
     <!-- Laps or intervals, and pauses -->
-    <string name="workouts_laps">圈数</string>
+    <string name="workouts_laps">计圈</string>
     <string name="workouts_lap_number">第 %1$d 圈</string>
     <!-- An interval and its number: "Training 2" -->
     <string name="workouts_lap_warm_up">热身</string>
@@ -106,13 +106,13 @@
     <string name="workouts_lap_run">跑步</string>
     <string name="workouts_lap_walk">步行</string>
     <plurals name="workouts_lap_floors">
-        <item quantity="other">%1$s 层楼</item>
+        <item quantity="other">%1$s 层</item>
     </plurals>
     <string name="workouts_pauses">暂停</string>
     <!-- Head of the Pauses card: "3:20 in total" -->
     <string name="workouts_pauses_total">共 %1$s</string>
     <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
-    <string name="workouts_pause_after">%1$s后</string>
+    <string name="workouts_pause_after">%1$s 后</string>
     <string name="workouts_stride">步幅</string>
     <string name="workouts_descent">累计下降</string>
     <string name="workouts_floors">楼层</string>

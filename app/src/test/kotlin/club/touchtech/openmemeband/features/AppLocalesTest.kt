@@ -12,6 +12,12 @@ class AppLocalesTest {
     }
 
     @Test
+    fun `matchSupportedTag matches simplified Chinese locales`() {
+        assertEquals("zh-CN", AppLocales.matchSupportedTag(Locale.forLanguageTag("zh-Hans-CN")))
+        assertEquals("zh-CN", AppLocales.matchSupportedTag(Locale.forLanguageTag("zh-SG")))
+    }
+
+    @Test
     fun `matchSupportedTag handles Chinese scripts and legacy Indonesian code`() {
         val list = listOf(
             AppLanguage("en", "English"),

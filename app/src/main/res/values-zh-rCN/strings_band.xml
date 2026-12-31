@@ -9,21 +9,21 @@
     <string name="band_firmware">固件 %1$s</string>
     <string name="band_why">原因</string>
     <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
-    <string name="band_batt_open">打开电量历史</string>
+    <string name="band_batt_open">查看电量记录</string>
     <string name="band_batt_charged_ago">%1$s充电</string>
     <string name="band_batt_charged_about">约%1$s充电</string>
-    <string name="band_batt_charged_now">刚刚充过电</string>
-    <string name="band_batt_charging_since">自 %1$s 起充电</string>
-    <string name="band_batt_none">尚未记录到充电</string>
-    <string name="band_batt_none_sub">下次给手环充电后，这里会显示充电时间以及电量能用多久。</string>
-    <string name="band_batt_title">电池</string>
-    <string name="band_batt_last_read">最近读取：%1$s</string>
+    <string name="band_batt_charged_now">刚充完电</string>
+    <string name="band_batt_charging_since">自 %1$s 开始充电</string>
+    <string name="band_batt_none">尚未记录充电</string>
+    <string name="band_batt_none_sub">下次给手环充电后，这里会显示充电时间与续航时长。</string>
+    <string name="band_batt_title">电量</string>
+    <string name="band_batt_last_read">上次读取 %1$s</string>
     <string name="band_batt_last_charged">上次充电</string>
-    <string name="band_batt_on_battery">使用电池</string>
-    <string name="band_batt_added">已充入</string>
+    <string name="band_batt_on_battery">本次续航</string>
+    <string name="band_batt_added">充入</string>
     <string name="band_batt_now">刚刚</string>
     <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
-    <string name="band_batt_between">%1$s 至 %2$s 之间</string>
+    <string name="band_batt_between">%1$s 至 %2$s</string>
     <!-- Battery level before and after charging: "5% → 100%" -->
     <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
     <string name="band_batt_plus">+%1$d%%</string>
@@ -31,11 +31,11 @@
     <!-- Days and hours: "5d 12h" -->
     <string name="band_batt_dur_days">%1$d 天 %2$d 小时</string>
     <string name="band_batt_used">已用 %1$d%%</string>
-    <string name="band_batt_used_none">尚未耗电</string>
+    <string name="band_batt_used_none">尚未消耗电量</string>
     <string name="band_batt_per_day">每天约 %1$d%%</string>
     <string name="band_batt_range_charge">本次充电</string>
     <string name="band_batt_range_month">30 天</string>
-    <string name="band_batt_chart">电量</string>
+    <string name="band_batt_chart">电量变化</string>
     <!-- A touched point of the graph: time, then level -->
     <string name="band_batt_point">%1$s · %2$d%%</string>
     <string name="band_batt_point_charging">%1$s · %2$d%%，充电中</string>

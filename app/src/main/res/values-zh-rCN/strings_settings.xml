@@ -270,7 +270,7 @@
     <string name="hc_kind_workout">%1$d 条运动</string>
     <string name="hc_kind_workout_heart_rate">%1$d 条运动心率</string>
     <string name="hc_kind_workout_speed">%1$d 条运动速度</string>
-    <string name="hc_kind_workout_cadence">%1$d 条运动步频</string>
+    <string name="hc_kind_workout_cadence">%1$d 条运动步频/踏频</string>
     <string name="hc_kind_workout_elevation">%1$d 条运动爬升</string>
     <string name="hc_kind_vo2max">%1$d 条 VO₂ max</string>
     <string name="hc_kind_hrv">%1$d 条 HRV</string>
