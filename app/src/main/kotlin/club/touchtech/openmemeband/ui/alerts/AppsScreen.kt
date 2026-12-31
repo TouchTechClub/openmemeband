@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -183,6 +185,8 @@ private fun AppRow(app: AppEntry, on: Boolean, summary: String, custom: Boolean,
             Text(app.label, style = Omb.text.rowTitle, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (on) Text(summary, style = Omb.text.rowSub, color = if (custom) c.primary else c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
+        // Only shows that there's more behind the row: the row itself is the button.
+        if (on) Icon(painterResource(R.drawable.ic_settings), null, Modifier.size(22.dp), tint = c.textSecondary)
         val description = stringResource(R.string.alerts_apps_switch, app.label)
         if (on) OmbSwitch(true, onSwitch, modifier = Modifier.semantics { contentDescription = description }) else OmbSwitch(false, null)
     }
