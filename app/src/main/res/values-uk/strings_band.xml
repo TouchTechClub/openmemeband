@@ -120,7 +120,7 @@
     <!-- Вікно помилок з’єднання -->
     <string name="band_err_timeout">Браслет перестав відповідати</string>
     <string name="band_err_unsupported">Цей браслет не підтримується</string>
-    <string name="band_err_rejected">Браслет відмовив</string>
+    <string name="band_err_rejected">Браслет відхилив запит</string>
     <string name="band_err_protocol">Отримано неочікувану відповідь</string>
     <string name="band_err_disconnected">З’єднання перервалося</string>
     <string name="band_err_bluetooth_off">Bluetooth вимкнено</string>
@@ -341,7 +341,7 @@
     <string name="band_app_no_space">Недостатньо місця на браслеті. Видаліть застосунок або кілька циферблатів і спробуйте знову.</string>
     <string name="band_app_downgrade">На браслеті вже є новіша версія цього застосунку.</string>
     <string name="band_app_failed">Браслет не зміг встановити застосунок.</string>
-    <string name="band_app_code">Браслет відмовив (код %1$d). Можливо, він зайнятий або бракує місця.</string>
+    <string name="band_app_code">Браслет відхилив встановлення (код %1$d). Можливо, він зайнятий або бракує місця.</string>
     <string name="band_app_signature_failed">Браслет відхилив підпис застосунку. Якщо цей застосунок уже є на браслеті з іншим підписом (з іншого джерела), спершу видаліть його. Інакше файл пошкоджено або не підписано.</string>
     <string name="band_app_result_code">Браслет не зміг встановити застосунок (код %1$d).</string>
 

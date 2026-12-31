@@ -27,7 +27,7 @@
     <!-- Kinds of alert -->
     <string name="health_alerts_high_hr">Високий пульс</string>
     <string name="health_alerts_low_hr">Низький пульс</string>
-    <string name="health_alerts_low_spo2">Низький кисень у крові</string>
+    <string name="health_alerts_low_spo2">Низький рівень кисню в крові</string>
     <string name="health_alerts_high_stress">Високий стрес</string>
     <string name="health_alerts_irregular">Нерегулярне серцебиття</string>
 

@@ -58,7 +58,7 @@
     <string name="workouts_details">Подробнее</string>
     <string name="workouts_expand">Показать тренировку</string>
     <string name="workouts_collapse">Скрыть подробности</string>
-    <string name="workouts_share_as">Поделиться в %1$s</string>
+    <string name="workouts_share_as">Поделиться как %1$s</string>
 
     <!-- Detail screen -->
     <string name="workouts_time">Время</string>
@@ -93,8 +93,8 @@
     <string name="workouts_zone_aerobic_advanced">Аэробная (продвинутая)</string>
     <string name="workouts_zone_lactate">Лактатный порог</string>
     <string name="workouts_splits">Отрезки</string>
-    <string name="workouts_fastest_km">Быстрейший км %1$d · %2$s</string>
-    <string name="workouts_fastest_mi">Быстрейшая миля %1$d · %2$s</string>
+    <string name="workouts_fastest_km">Самый быстрый км %1$d · %2$s</string>
+    <string name="workouts_fastest_mi">Самая быстрая миля %1$d · %2$s</string>
     <!-- Laps or intervals, and pauses -->
     <string name="workouts_laps">Круги</string>
     <string name="workouts_lap_number">Круг %1$d</string>

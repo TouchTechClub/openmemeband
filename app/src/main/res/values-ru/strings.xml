@@ -10,7 +10,7 @@
     <string name="cancel">Отмена</string>
 
     <!-- Key card -->
-    <string name="key_card_title">Ключ авторизации</string>
+    <string name="key_card_title">Ключ аутентификации</string>
     <string name="key_error_not_hex">Допустимы только символы 0–9 и a–f</string>
     <string name="key_error_length">Должно быть 32 символа, сейчас %1$d</string>
     <string name="key_show">Показать ключ</string>
@@ -38,7 +38,7 @@
     <string name="conn_refresh">Обновить заряд</string>
     <string name="conn_battery_value">%1$d%%</string>
     <string name="err_timeout">Браслет перестал отвечать в процессе подключения. Повторите попытку.</string>
-    <string name="err_wrong_key">Браслет отклонил ключ авторизации. Проверьте, что это ключ именно от этого браслета.</string>
+    <string name="err_wrong_key">Браслет отклонил ключ аутентификации. Проверьте, что это ключ именно от этого браслета.</string>
     <string name="err_not_bound">Браслет не привязан к аккаунту. Сначала выполните сопряжение в Mi Fitness, затем получите его ключ.</string>
     <string name="err_unsupported">Этот браслет использует более старый протокол подключения, который OpenMemeBand не поддерживает, поэтому устройство пока нельзя использовать.</string>
     <string name="err_rejected">Браслет отклонил вход.</string>
@@ -48,7 +48,7 @@
     <string name="import_nothing">В этом файле нет ключа браслета. Выберите ZIP из пункта «Поделиться логами» в Mi Fitness (Профиль → О приложении, нажмите на логотип 10 раз).</string>
     <string name="import_error">Не удалось прочитать файл: %1$s</string>
     <string name="import_choose_title">Найдено несколько устройств</string>
-    <string name="import_choose_text">Выберите нужное:</string>
+    <string name="import_choose_text">Выберите устройство:</string>
     <string name="import_unknown_device">Неизвестное устройство</string>
     <string name="inspector_title">Сообщения браслета</string>
     <string name="inspector_hint">Сообщения от браслета, которые OpenMemeBand ещё не обрабатывает, разобранные по полям. Для разработки новых функций.</string>
@@ -108,7 +108,7 @@
     <string name="set_unsupported_plain">Ваш браслет не поддерживает эту функцию.</string>
     <string name="set_sleep_tracking_title">Мониторинг сна</string>
     <string name="set_sleep_advanced">Расширенный мониторинг сна</string>
-    <string name="set_sleep_advanced_sub">Более точные фазы сна; расходует больше заряда.</string>
+    <string name="set_sleep_advanced_sub">Более подробные фазы сна; расходует больше заряда.</string>
     <string name="set_sleep_breathing">Качество дыхания во сне</string>
     <string name="set_sleep_breathing_sub">Отслеживает дыхание (кислород в крови) во время сна.</string>
     <string name="set_sleep_resp_rate">Частота дыхания во сне</string>
@@ -135,7 +135,7 @@
     <string name="prof_invalid_imperial">Проверьте значения: рост 3′ 4″–8′ 2″ (0–11 дюйм), вес 45–660 фунт, цели больше 0.</string>
     <string name="set_hr_title">Пульс</string>
     <string name="set_hr_on">Измерять в течение дня</string>
-    <string name="set_hr_interval">Частота</string>
+    <string name="set_hr_interval">Как часто</string>
     <string name="set_hr_smart">Умный</string>
     <string name="set_minutes">%1$d мин</string>
     <string name="set_hr_high">Оповещать о высоком пульсе</string>
@@ -153,10 +153,10 @@
     <string name="set_stress_relax">Напоминания о расслаблении</string>
     <string name="set_stress_relax_sub">Подсказка для дыхания, когда стресс остаётся высоким.</string>
     <string name="set_stand_title">Напоминания о разминке</string>
-    <string name="set_stand_on">Напоминать подвигаться</string>
+    <string name="set_stand_on">Напоминать о разминке</string>
     <string name="set_stand_on_sub">После часа без движения в указанное время.</string>
     <string name="set_sleep_on">Режим сна по расписанию</string>
-    <string name="set_sleep_on_sub">В это время экран браслета погашен и без звука.</string>
+    <string name="set_sleep_on_sub">В это время браслет остаётся тёмным и тихим.</string>
     <string name="set_from">С</string>
     <string name="set_until">До</string>
     <string name="set_raise_title">Пробуждение при поднятии</string>
@@ -173,7 +173,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">Как OpenMemeBand использует данные о здоровье</string>
-    <string name="hc_privacy_body">OpenMemeBand переносит данные с вашего Xiaomi Smart Band (шаги, расстояние, калории, пульс, кислород в крови, сон и тренировки с маршрутами, скоростью, каденсом и набором высоты, а также ночную HRV, рассчитанную приложением по данным сна) на этот телефон и, только если вы включите экспорт, записывает их в Health Connect для других выбранных вами приложений.\n\nПриложение только записывает данные в Health Connect и никогда не читает данные других приложений. Ничего не отправляется на серверы: все данные остаются в этом приложении и в Health Connect на этом телефоне. Вы можете отключить доступ в любой момент в Health Connect, а копию в приложении удалить, очистив его хранилище в настройках Android.</string>
+    <string name="hc_privacy_body">OpenMemeBand переносит данные с вашего Xiaomi Smart Band (шаги, расстояние, калории, пульс, кислород в крови, сон и тренировки с маршрутами, скоростью, каденсом и набором высоты, а также ночную вариабельность сердечного ритма, рассчитанную приложением по данным сна) на этот телефон и, только если вы включите экспорт, записывает их в Health Connect для других выбранных вами приложений.\n\nПриложение только записывает данные в Health Connect и никогда не читает данные других приложений. Ничего не отправляется на серверы: все данные остаются в этом приложении и в Health Connect на этом телефоне. Вы можете отключить доступ в любой момент в Health Connect, а копию в приложении удалить, очистив его хранилище в настройках Android.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Сегодня</string>
     <string name="h_yesterday">Вчера</string>
@@ -194,9 +194,9 @@
     <string name="h_stress">Стресс</string>
     <string name="h_manual">Измерено на браслете</string>
     <string name="h_skin_temp">Температура кожи</string>
-    <string name="h_bp">Давление</string>
+    <string name="h_bp">Артериальное давление</string>
     <string name="h_no_sleep_title">Данных о сне пока нет</string>
-    <string name="h_no_sleep_body">Ложитесь спать в браслете. Ночной сон появится здесь после утренней синхронизации.</string>
+    <string name="h_no_sleep_body">Надевайте браслет на ночь. Данные появятся здесь после следующей утренней синхронизации.</string>
     <string name="h_last_nap">Последний дневной сон</string>
     <string name="h_stages">Фазы сна</string>
     <string name="h_no_workouts_title">Тренировок пока нет</string>
@@ -211,10 +211,10 @@
     <string name="h_trend_week">Неделя</string>
     <string name="h_trend_month">Месяц</string>
     <string name="h_import_title">Импорт из Mi Fitness</string>
-    <string name="h_import_body">Добавляет старую историю, которой уже нет на браслете. Запросите копию данных у Xiaomi на account.xiaomi.com → Конфиденциальность → Управление данными → Mi Fitness. На почту придут ZIP-архивы и пароль. Выберите архивы здесь — всё обрабатывается прямо на телефоне. Данные, синхронизированные с браслета, всегда имеют приоритет. Маршруты не импортируются: в экспорте хранятся только ссылки на серверы Xiaomi.</string>
+    <string name="h_import_body">Добавляет старую историю, которой уже нет на браслете. Запросите копию данных у Xiaomi на account.xiaomi.com → Конфиденциальность → Управление данными → Mi Fitness. На почту придут ZIP-архивы и пароль. Выберите архивы здесь — всё обрабатывается прямо на телефоне. Данные, синхронизированные с браслета, всегда имеют приоритет над импортированными. Маршруты не импортируются: в экспорте хранятся только ссылки на серверы Xiaomi.</string>
     <string name="h_import_choose">Выбрать файлы экспорта</string>
     <string name="h_import_progress">Обработано записей: %1$d</string>
-    <string name="h_import_password_title">Пароль экспорта</string>
+    <string name="h_import_password_title">Пароль архива</string>
     <string name="h_import_password_body">Пароль из письма Xiaomi. Используется только для этого импорта и не сохраняется. Оставьте пустым для уже распакованных CSV-файлов.</string>
     <string name="h_import_password">Пароль</string>
     <string name="h_import_start">Импортировать</string>

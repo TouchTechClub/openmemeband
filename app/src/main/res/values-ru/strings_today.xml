@@ -81,7 +81,7 @@
     <!-- Tiles -->
     <string name="today_heart">Пульс</string>
     <string name="today_bpm">уд/мин</string>
-    <string name="today_last_reading">Последнее: %1$s</string>
+    <string name="today_last_reading">Последний замер: %1$s</string>
     <string name="today_heart_meta">В покое %1$d · %2$d–%3$d</string>
     <string name="today_resting">В покое %1$d</string>
     <string name="today_range">%1$d–%2$d уд/мин</string>
@@ -105,7 +105,7 @@
     <string name="today_goals_title">Дневные цели</string>
     <string name="today_goals_sub">Выберите до трёх целей. Они отображаются в карточке и точками под каждым днём.</string>
     <string name="today_goals_add">Добавить цель</string>
-    <string name="today_goals_swap">Заменить</string>
+    <string name="today_goals_swap">Заменить на</string>
     <string name="today_goals_send">Отправлять цели на браслет</string>
     <string name="today_goals_send_sub">Цели по шагам, калориям и часам стоя</string>
     <string name="today_goals_send_no_profile">Сначала настройте профиль в Настройках</string>
@@ -142,7 +142,7 @@
     <string name="today_of_h">%1$d из %2$d ч</string>
     <string name="today_vitality_score">Жизненный тонус</string>
     <string name="today_this_week">Эта неделя</string>
-    <string name="today_goal_met_days">Цель выполнена %1$d из %2$d дн.</string>
+    <string name="today_goal_met_days">Цель выполнена в %1$d из %2$d дн.</string>
     <string name="today_bpm_now">уд/мин сейчас</string>
     <string name="today_bpm_at">уд/мин в %1$s</string>
     <string name="today_live">ОНЛАЙН</string>
@@ -238,23 +238,23 @@
     <string name="readiness_ready">Высокая</string>
     <string name="readiness_steady">Обычная</string>
     <string name="readiness_take_it_easy">Пониженная</string>
-    <string name="readiness_reason_hrv">Ночная HRV была ниже обычной</string>
+    <string name="readiness_reason_hrv">Ночная ВСР была ниже обычной</string>
     <string name="readiness_reason_sleep">Оценка сна была ниже обычной</string>
     <string name="readiness_reason_resting_hr">Пульс в покое был немного выше</string>
     <string name="readiness_reason_load">Недавняя нагрузка была выше</string>
     <string name="readiness_reason_none">Показатели близки к вашему обычному уровню</string>
     <!-- Input chips: "HRV 48 ms · usual 52", "Resting HR 58 · usual 55" -->
-    <string name="readiness_chip_hrv">HRV %1$d мс · обычно %2$d</string>
+    <string name="readiness_chip_hrv">ВСР %1$d мс · обычно %2$d</string>
     <string name="readiness_chip_sleep">Оценка сна %1$d</string>
     <string name="readiness_chip_resting_hr">Пульс в покое %1$d · обычно %2$d</string>
     <string name="readiness_chip_form">Форма: %1$s</string>
     <string name="readiness_chip_recovery">Восстановление: ещё %1$d ч</string>
     <!-- Plural quantity is %1$d (nights collected so far); %2$d is the fixed baseline threshold (e.g. 14). -->
     <plurals name="readiness_pending">
-        <item quantity="one">Готовность появится после %2$d ночей HRV (пока %1$d)</item>
-        <item quantity="few">Готовность появится после %2$d ночей HRV (пока %1$d)</item>
-        <item quantity="many">Готовность появится после %2$d ночей HRV (пока %1$d)</item>
-        <item quantity="other">Готовность появится после %2$d ночей HRV (пока %1$d)</item>
+        <item quantity="one">Готовность появится после %2$d ночей ВСР (пока %1$d)</item>
+        <item quantity="few">Готовность появится после %2$d ночей ВСР (пока %1$d)</item>
+        <item quantity="many">Готовность появится после %2$d ночей ВСР (пока %1$d)</item>
+        <item quantity="other">Готовность появится после %2$d ночей ВСР (пока %1$d)</item>
     </plurals>
-    <string name="readiness_no_hrv">Нет ночной HRV за это утро, поэтому оценка не рассчитана.</string>
+    <string name="readiness_no_hrv">Нет ночной ВСР за это утро, поэтому оценка не рассчитана.</string>
 </resources>
