@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Сповіщення про здоров’я</string>
+    <string name="health_alerts_tab_alerts">Сповіщення</string>
+    <string name="health_alerts_tab_recovery">Відновлення</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Історія сповіщень</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d сповіщення</item>
+        <item quantity="few">%1$d сповіщення</item>
+        <item quantity="many">%1$d сповіщень</item>
+        <item quantity="other">%1$d сповіщення</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d за останні 30 днів</item>
+        <item quantity="few">%1$d за останні 30 днів</item>
+        <item quantity="many">%1$d за останні 30 днів</item>
+        <item quantity="other">%1$d за останні 30 днів</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Немає за останні 30 днів</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Усі</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Високий пульс</string>
+    <string name="health_alerts_low_hr">Низький пульс</string>
+    <string name="health_alerts_low_spo2">Низький кисень у крові</string>
+    <string name="health_alerts_high_stress">Високий стрес</string>
+    <string name="health_alerts_irregular">Нерегулярне серцебиття</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">межа %1$s</string>
+    <string name="health_alerts_highest">Найвище</string>
+    <string name="health_alerts_lowest">Найнижче</string>
+    <string name="health_alerts_limit">Межа</string>
+    <string name="health_alerts_no_limit">Браслет не надіслав межу для цього сповіщення.</string>
+    <string name="health_alerts_readings">Вимірювання</string>
+    <string name="health_alerts_no_readings">Браслет не надіслав вимірювань із цим сповіщенням.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">І ще %1$d вимірювання</item>
+        <item quantity="few">І ще %1$d вимірювання</item>
+        <item quantity="many">І ще %1$d вимірювань</item>
+        <item quantity="other">І ще %1$d вимірювання</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Сповіщень поки немає</string>
+    <string name="health_alerts_empty_body">Коли браслет попередить вас про пульс, кисень у крові або стрес, сповіщення та його вимірювання з’являться тут після наступної синхронізації. Не кожен браслет веде журнал своїх сповіщень.</string>
+    <string name="health_alerts_empty_off">Сповіщення на браслеті вимкнено. Увімкніть потрібні в налаштуваннях сповіщень, і вони з’являтимуться тут разом із вимірюваннями.</string>
+    <string name="health_alerts_empty_filter">Немає сповіщень цього типу</string>
+    <string name="health_alerts_settings">Налаштування сповіщень</string>
+    <string name="health_alerts_settings_sub">Про що попереджає браслет і за якої межі</string>
+    <string name="health_alerts_footnote">Браслет може помилитися у вимірюванні, наприклад якщо сидить нещільно. Його сповіщення — не діагноз.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Відновлення пульсу</string>
+    <string name="health_recovery_drop">−%1$d уд/хв</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">через %1$d хв</string>
+    <string name="health_recovery_at_end">Наприкінці</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d хв</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Пульс знизився ще до завершення тренування.</string>
+    <string name="health_recovery_note_moving">Після тренування ви продовжували рухатися, це сповільнює зниження.</string>
+    <string name="health_recovery_note_rose">Пізніше пульс знову зріс, тож це не лише відновлення.</string>
+    <string name="health_recovery_note_next">Наступне тренування почалося протягом години, тому пізніших значень немає.</string>
+    <string name="health_recovery_note_easy">Тренування закінчилося на легкому пульсі, тому невелике зниження — це нормально.</string>
+    <string name="health_recovery_missing">Недостатньо вимірювань пульсу за годину після цього тренування. Наступного разу не знімайте браслет після зупинки й увімкніть вимірювання пульсу щохвилини.</string>
+    <string name="health_recovery_settings">Налаштування пульсу</string>
+    <string name="health_recovery_empty_title">Даних про відновлення поки немає</string>
+    <string name="health_recovery_empty_body">Тут показано, як знижується ваш пульс протягом години після тренування. Не знімайте браслет після зупинки й увімкніть вимірювання пульсу щохвилини.</string>
+    <string name="health_recovery_footnote">Зниження від кінця тренування до п’яти хвилин після нього або до наступного моменту з вимірюванням. Якщо числа немає, до цього часу пульс не знизився. Це залежить від того, наскільки інтенсивно закінчилося тренування і чи ви продовжували рухатися, тож порівнюйте схожі тренування.</string>
+</resources>

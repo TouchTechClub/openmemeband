@@ -185,13 +185,6 @@
     <string name="settings_setup_conn_retry">Δοκιμάστε ξανά</string>
     <string name="settings_setup_conn_idle">Δεν έχει συνδεθεί ακόμα</string>
     <string name="settings_setup_conn_idle_sub">Πατήστε Σύνδεση για έλεγχο του κλειδιού σας</string>
-    <string name="settings_setup_hc_sub">Εξαγωγή βημάτων, ύπνου, καρδιακού ρυθμού και προπονήσεων</string>
-    <string name="settings_setup_hc_done">Εξαγωγή · επιτρέπονται %1$d από %2$d τύποι</string>
-    <string name="settings_setup_alerts_title">Ειδοποιήσεις κλήσεων &amp; μηνυμάτων</string>
-    <string name="settings_setup_alerts_sub">Προβολή ειδοποιήσεων και εισερχόμενων κλήσεων στο βραχιόλι</string>
-    <string name="settings_setup_alerts_done">Επιτρέπονται %1$d από %2$d άδειες</string>
-    <string name="settings_setup_companion_done">Ενεργό · επανασυνδέεται όταν είναι κοντά</string>
-    <string name="settings_setup_profile_sub">Ύψος, βάρος και ημερήσιοι στόχοι βραχιολιού</string>
     <string name="settings_setup_open_app">Άνοιγμα OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -278,6 +271,10 @@
     <string name="hc_kind_resting_hr">%1$d παλμοί ηρεμίας</string>
     <string name="hc_kind_sleep">%1$d ύπνος</string>
     <string name="hc_kind_workout">%1$d προπόνηση</string>
+    <string name="hc_kind_workout_heart_rate">%1$d καρδιακός ρυθμός προπόνησης</string>
+    <string name="hc_kind_workout_speed">%1$d ταχύτητα προπόνησης</string>
+    <string name="hc_kind_workout_cadence">%1$d ρυθμός βημάτων προπόνησης</string>
+    <string name="hc_kind_workout_elevation">%1$d ανάβαση προπόνησης</string>
     <string name="hc_kind_vo2max">%1$d VO₂ max</string>
     <string name="hc_kind_hrv">%1$d HRV</string>
 

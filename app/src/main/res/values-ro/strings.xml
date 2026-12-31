@@ -171,8 +171,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">Cum folosește OpenMemeBand datele de sănătate</string>
-    <string name="hc_privacy_body">OpenMemeBand copiază datele înregistrate de brățara ta Xiaomi Smart Band (pași, distanță, calorii, ritm cardiac, oxigen în sânge, somn și antrenamente, inclusiv trasee, plus variabilitatea nocturnă a ritmului cardiac calculată de aplicație din somn) de pe brățară pe acest telefon și, doar dacă activezi opțiunea, le scrie în Health Connect pentru ca alte aplicații alese de tine să le poată folosi.\n\nAplicația doar scrie în Health Connect; nu citește niciodată datele de sănătate ale altor aplicații. Nimic nu este încărcat pe vreun server: datele rămân în această aplicație și în Health Connect pe acest telefon. Poți opri partajarea oricând din Health Connect și poți șterge copia aplicației golindu-i spațiul de stocare din setările Android.</string>
-
+    <string name="hc_privacy_body">OpenMemeBand copiază datele înregistrate de brățara ta Xiaomi Smart Band (pași, distanță, calorii, ritm cardiac, oxigen în sânge, somn și antrenamente, inclusiv trasee, viteză, cadență și diferență de nivel, plus variabilitatea nocturnă a ritmului cardiac calculată de aplicație din somn) de pe brățară pe acest telefon și, doar dacă activezi opțiunea, le scrie în Health Connect pentru ca alte aplicații alese de tine să le poată folosi.\n\nAplicația doar scrie în Health Connect; nu citește niciodată datele de sănătate ale altor aplicații. Nimic nu este încărcat pe vreun server: datele rămân în această aplicație și în Health Connect pe acest telefon. Poți opri partajarea oricând din Health Connect și poți șterge copia aplicației golindu-i spațiul de stocare din setările Android.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Azi</string>
     <string name="h_yesterday">Ieri</string>
@@ -221,7 +220,7 @@
     <string name="h_data_csv_note">O arhivă ZIP cu câte o foaie de calcul pentru fiecare tip de date: totaluri zilnice, pe minute, somn, antrenamente și trasee.</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">Exportă în Health Connect</string>
-    <string name="h_hc_switch_sub">Pași, distanță, calorii, ritm cardiac, SpO₂, somn și antrenamente, după fiecare sincronizare. Nimic nu este citit înapoi.</string>
+    <string name="h_hc_switch_sub">Pași, distanță, calorii, ritm cardiac, SpO₂, somn și antrenamente cu viteză, cadență și diferență de nivel, după fiecare sincronizare. Nimic nu este citit înapoi.</string>
     <string name="h_hc_partial">%1$d din %2$d tipuri permise; celelalte sunt omise.</string>
     <string name="h_hc_export">Exportă acum</string>
     <string name="h_hc_export_all">Trimite tot istoricul</string>

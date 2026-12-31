@@ -189,13 +189,6 @@
     <string name="settings_setup_conn_retry">Повторить</string>
     <string name="settings_setup_conn_idle">Пока не подключён</string>
     <string name="settings_setup_conn_idle_sub">Нажмите «Подключить», чтобы проверить ключ</string>
-    <string name="settings_setup_hc_sub">Экспорт шагов, сна, пульса и тренировок</string>
-    <string name="settings_setup_hc_done">Экспорт включён · разрешено %1$d из %2$d</string>
-    <string name="settings_setup_alerts_title">Уведомления и звонки</string>
-    <string name="settings_setup_alerts_sub">Показ уведомлений и входящих звонков на браслете</string>
-    <string name="settings_setup_alerts_done">Разрешено %1$d из %2$d</string>
-    <string name="settings_setup_companion_done">Активно · переподключается поблизости</string>
-    <string name="settings_setup_profile_sub">Рост, вес и дневные цели браслета</string>
     <string name="settings_setup_open_app">Открыть OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -284,6 +277,10 @@
     <string name="hc_kind_resting_hr">пульс в покое (%1$d)</string>
     <string name="hc_kind_sleep">сон (%1$d)</string>
     <string name="hc_kind_workout">тренировки (%1$d)</string>
+    <string name="hc_kind_workout_heart_rate">пульс тренировок (%1$d)</string>
+    <string name="hc_kind_workout_speed">скорость тренировок (%1$d)</string>
+    <string name="hc_kind_workout_cadence">каденс тренировок (%1$d)</string>
+    <string name="hc_kind_workout_elevation">набор высоты тренировок (%1$d)</string>
     <string name="hc_kind_vo2max">VO₂ max (%1$d)</string>
     <string name="hc_kind_hrv">HRV (%1$d)</string>
 

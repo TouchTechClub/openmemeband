@@ -7,7 +7,6 @@
         <item quantity="other">%1$d kod</item>
     </plurals>
     <string name="qrc_app_desc">Biletleri, ödeme kodlarını ve Wi-Fi ağlarını bileğinizde gösterin</string>
-    <string name="qrc_app_open">Kodlarınız · Yönet</string>
 
     <string name="qrc_install_title">Bilekliğinize QR kodları ekleyin</string>
     <string name="qrc_install_body">Bileklik kodlarınızın bir kopyasını saklar, böylece telefonunuz yanınızda değilken bile görünürler.</string>

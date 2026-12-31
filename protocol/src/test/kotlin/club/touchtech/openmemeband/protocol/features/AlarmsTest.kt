@@ -40,7 +40,7 @@ class AlarmsTest {
     fun `delete lists ids`() {
         val del = ProtoMessage.parse(Alarms.delete(listOf(1, 4)))
         assertEquals(4, del.int(2))
-        assertEquals(4, del.message(19)!!.message(5)!!.int(1), "last of the repeated ids")
+        assertEquals(listOf(1, 4), del.message(19)!!.message(5)!!.ints(1))
     }
 
     @Test

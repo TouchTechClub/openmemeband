@@ -9,7 +9,6 @@
         <item quantity="other">%1$d коду</item>
     </plurals>
     <string name="qrc_app_desc">Показуйте квитки, платіжні коди та Wi-Fi із зап’ястя</string>
-    <string name="qrc_app_open">Ваші коди · Керувати</string>
 
     <string name="qrc_install_title">Додайте QR-коди на браслет</string>
     <string name="qrc_install_body">Браслет зберігає копію ваших кодів, тому їх можна показати навіть без телефону поруч.</string>

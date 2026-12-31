@@ -171,9 +171,8 @@
 
     <!-- Health Connect gizlilik sayfası -->
     <string name="hc_privacy_title">OpenMemeBand sağlık verilerini nasıl kullanır?</string>
-    <string name="hc_privacy_body">OpenMemeBand, Xiaomi Smart Band’inizin kaydettiği verileri (adım, mesafe, kalori, nabız, kan oksijeni, uyku ve antrenmanlar — antrenman rotaları dahil — ayrıca uygulamanın uykunuzdan hesapladığı gece kalp atış hızı değişkenliği) bileklikten bu telefona kopyalar ve yalnızca siz açarsanız seçtiğiniz diğer uygulamaların kullanabilmesi için Health Connect’e yazar.\n\nHealth Connect’e yalnızca veri yazar; diğer uygulamaların sağlık verilerini asla okumaz. Hiçbir sunucuya veri yüklenmez: veriler bu uygulamada ve bu telefondaki Health Connect’te kalır. Paylaşımı istediğiniz zaman Health Connect’ten durdurabilir, uygulamanın kopyasını ise Android ayarlarından uygulamanın depolama alanını temizleyerek silebilirsiniz.</string>
-
-    <!-- Sağlık sekmesi: eşitlenmiş veriler -->
+    <string name="hc_privacy_body">OpenMemeBand, Xiaomi Smart Band’inizin kaydettiği verileri (adım, mesafe, kalori, nabız, kan oksijeni, uyku ve antrenmanlar — rota, hız, kadans ve yükseliş dahil — ayrıca uygulamanın uykunuzdan hesapladığı gece kalp atış hızı değişkenliği) bileklikten bu telefona kopyalar ve yalnızca siz açarsanız seçtiğiniz diğer uygulamaların kullanabilmesi için Health Connect’e yazar.\n\nHealth Connect’e yalnızca veri yazar; diğer uygulamaların sağlık verilerini asla okumaz. Hiçbir sunucuya veri yüklenmez: veriler bu uygulamada ve bu telefondaki Health Connect’te kalır. Paylaşımı istediğiniz zaman Health Connect’ten durdurabilir, uygulamanın kopyasını ise Android ayarlarından uygulamanın depolama alanını temizleyerek silebilirsiniz.</string>
+    <!-- Health tab: synced data -->
     <string name="h_today">Bugün</string>
     <string name="h_yesterday">Dün</string>
     <string name="h_sleep">Uyku</string>
@@ -221,7 +220,7 @@
     <string name="h_data_csv_note">Her veri türü için bir tablo içeren zip dosyası: günlük toplamlar, her dakika, uyku, antrenmanlar ve rotalar.</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">Health Connect’e dışa aktar</string>
-    <string name="h_hc_switch_sub">Her eşitlemeden sonra adım, mesafe, kalori, nabız, SpO₂, uyku ve antrenmanlar. Hiçbir veri geri okunmaz.</string>
+    <string name="h_hc_switch_sub">Her eşitlemeden sonra adım, mesafe, kalori, nabız, SpO₂, uyku ve hız, kadans ile yükseliş bilgisiyle antrenmanlar. Hiçbir şey geri okunmaz.</string>
     <string name="h_hc_partial">%2$d türden %1$d tanesine izin verildi; diğerleri atlanır.</string>
     <string name="h_hc_export">Şimdi dışa aktar</string>
     <string name="h_hc_export_all">Tüm geçmişi gönder</string>

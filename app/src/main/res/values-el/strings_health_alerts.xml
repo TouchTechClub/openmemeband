@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Ειδοποιήσεις υγείας</string>
+    <string name="health_alerts_tab_alerts">Ειδοποιήσεις</string>
+    <string name="health_alerts_tab_recovery">Αποκατάσταση</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Ιστορικό ειδοποιήσεων</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d ειδοποίηση</item>
+        <item quantity="other">%1$d ειδοποιήσεις</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d τις τελευταίες 30 ημέρες</item>
+        <item quantity="other">%1$d τις τελευταίες 30 ημέρες</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Καμία τις τελευταίες 30 ημέρες</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Όλες</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Υψηλός καρδιακός ρυθμός</string>
+    <string name="health_alerts_low_hr">Χαμηλός καρδιακός ρυθμός</string>
+    <string name="health_alerts_low_spo2">Χαμηλό οξυγόνο αίματος</string>
+    <string name="health_alerts_high_stress">Υψηλό στρες</string>
+    <string name="health_alerts_irregular">Ακανόνιστος καρδιακός παλμός</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">όριο %1$s</string>
+    <string name="health_alerts_highest">Υψηλότερο</string>
+    <string name="health_alerts_lowest">Χαμηλότερο</string>
+    <string name="health_alerts_limit">Όριο</string>
+    <string name="health_alerts_no_limit">Το βραχιόλι δεν έστειλε το όριο για αυτήν την ειδοποίηση.</string>
+    <string name="health_alerts_readings">Μετρήσεις</string>
+    <string name="health_alerts_no_readings">Το βραχιόλι δεν έστειλε μετρήσεις με αυτήν την ειδοποίηση.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">Και %1$d ακόμα μέτρηση</item>
+        <item quantity="other">Και %1$d ακόμα μετρήσεις</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Δεν υπάρχουν ειδοποιήσεις ακόμα</string>
+    <string name="health_alerts_empty_body">Όταν το βραχιόλι σας ειδοποιεί για τον καρδιακό ρυθμό, το οξυγόνο αίματος ή το στρες, η ειδοποίηση και οι μετρήσεις της εμφανίζονται εδώ μετά τον επόμενο συγχρονισμό. Δεν κρατούν όλα τα βραχιόλια αρχείο των ειδοποιήσεών τους.</string>
+    <string name="health_alerts_empty_off">Οι ειδοποιήσεις είναι απενεργοποιημένες στο βραχιόλι. Ενεργοποιήστε όσες θέλετε στις ρυθμίσεις ειδοποιήσεων και θα εμφανίζονται εδώ με τις μετρήσεις τους.</string>
+    <string name="health_alerts_empty_filter">Δεν υπάρχουν ειδοποιήσεις αυτού του είδους</string>
+    <string name="health_alerts_settings">Ρυθμίσεις ειδοποιήσεων</string>
+    <string name="health_alerts_settings_sub">Για τι ειδοποιεί το βραχιόλι και σε ποιο όριο</string>
+    <string name="health_alerts_footnote">Το βραχιόλι μπορεί να κάνει λάθος μέτρηση, για παράδειγμα όταν είναι χαλαρό. Οι ειδοποιήσεις του δεν αποτελούν διάγνωση.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Αποκατάσταση καρδιακού ρυθμού</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">μετά από %1$d λεπ.</string>
+    <string name="health_recovery_at_end">Στο τέλος</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d λεπ.</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Ο καρδιακός σας ρυθμός είχε ήδη πέσει πριν τελειώσει η προπόνηση.</string>
+    <string name="health_recovery_note_moving">Συνεχίσατε να κινείστε μετά, κάτι που επιβραδύνει την πτώση.</string>
+    <string name="health_recovery_note_rose">Ο καρδιακός σας ρυθμός ανέβηκε ξανά αργότερα, οπότε αυτό δεν είναι μόνο αποκατάσταση.</string>
+    <string name="health_recovery_note_next">Η επόμενη προπόνησή σας ξεκίνησε μέσα στην ώρα, οπότε λείπουν οι μεταγενέστερες τιμές.</string>
+    <string name="health_recovery_note_easy">Η προπόνηση τελείωσε με χαλαρό καρδιακό ρυθμό, οπότε μια μικρή πτώση είναι φυσιολογική.</string>
+    <string name="health_recovery_missing">Δεν υπάρχουν αρκετές μετρήσεις καρδιακού ρυθμού από την ώρα μετά από αυτήν την προπόνηση. Την επόμενη φορά, μη βγάλετε το βραχιόλι όταν σταματήσετε και ορίστε μέτρηση καρδιακού ρυθμού κάθε λεπτό.</string>
+    <string name="health_recovery_settings">Ρυθμίσεις καρδιακού ρυθμού</string>
+    <string name="health_recovery_empty_title">Δεν υπάρχουν μετρήσεις αποκατάστασης ακόμα</string>
+    <string name="health_recovery_empty_body">Εδώ φαίνεται πώς πέφτει ο καρδιακός σας ρυθμός την ώρα μετά από μια προπόνηση. Μη βγάλετε το βραχιόλι όταν σταματήσετε και ορίστε μέτρηση καρδιακού ρυθμού κάθε λεπτό.</string>
+    <string name="health_recovery_footnote">Η πτώση από το τέλος μιας προπόνησης έως πέντε λεπτά αργότερα ή έως την επόμενη στιγμή με μέτρηση. Αν δεν υπάρχει αριθμός, δεν είχε πέσει μέχρι τότε. Εξαρτάται από το πόσο έντονα τελείωσε η προπόνηση και από το αν συνεχίσατε να κινείστε, οπότε συγκρίνετε παρόμοιες προπονήσεις.</string>
+</resources>

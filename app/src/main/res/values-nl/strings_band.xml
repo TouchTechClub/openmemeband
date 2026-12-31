@@ -8,6 +8,38 @@
     <string name="band_charging">Opladen</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">Waarom?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Batterijgeschiedenis openen</string>
+    <string name="band_batt_charged_ago">%1$s opgeladen</string>
+    <string name="band_batt_charged_about">Ongeveer %1$s opgeladen</string>
+    <string name="band_batt_charged_now">Zojuist opgeladen</string>
+    <string name="band_batt_charging_since">Laadt op sinds %1$s</string>
+    <string name="band_batt_none">Nog geen oplaadbeurt gezien</string>
+    <string name="band_batt_none_sub">De volgende keer dat je de band oplaadt, zie je wanneer dat was en hoelang de lading meegaat.</string>
+    <string name="band_batt_title">Batterij</string>
+    <string name="band_batt_last_read">Laatst uitgelezen: %1$s</string>
+    <string name="band_batt_last_charged">Laatst opgeladen</string>
+    <string name="band_batt_on_battery">Op batterij</string>
+    <string name="band_batt_added">Bijgeladen</string>
+    <string name="band_batt_now">Zojuist</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Tussen %1$s en %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Sinds %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dd %2$du</string>
+    <string name="band_batt_used">%1$d%% verbruikt</string>
+    <string name="band_batt_used_none">Nog niets verbruikt</string>
+    <string name="band_batt_per_day">Ongeveer %1$d%% per dag</string>
+    <string name="band_batt_range_charge">Deze lading</string>
+    <string name="band_batt_range_month">30 dagen</string>
+    <string name="band_batt_chart">Batterijniveau</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, wordt opgeladen</string>
+    <string name="band_batt_not_connected">Niet verbonden</string>
     <string name="band_worn_wrist">Gedragen om de pols</string>
     <string name="band_worn_clip">Gedragen met clip</string>
     <string name="band_worn_necklace">Gedragen als ketting</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Geen wekkers aan</string>
     <string name="band_reading">Lezen…</string>
     <string name="band_connect_to_read">Verbind om te zien</string>
+    <string name="band_more_options">Meer opties</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Uitgeklapt</string>
+    <string name="band_more_hidden">Ingeklapt</string>
     <string name="band_erase_row">Band wissen en ontkoppelen</string>
     <string name="band_erase_row_sub">Fabrieksinstellingen. Je hebt Mi Fitness nodig om opnieuw te koppelen.</string>
     <string name="band_connect_to_erase">Verbind om te wissen</string>
@@ -241,7 +277,6 @@
     <string name="fa_view_list">Als lijst tonen</string>
     <string name="fa_app_settings">Instellingen</string>
     <string name="fa_app_codes">Je codes</string>
-    <string name="fa_app_update_to">Bijwerken naar %1$s</string>
     <string name="fa_update_available">%1$s, update beschikbaar</string>
     <string name="fa_ai_title">Ontwerp je eigen wijzerplaat</string>
     <string name="fa_ai_sub">Beschrijf hem en een AI-assistent bouwt hem</string>
@@ -266,7 +301,6 @@
     <string name="band_suggested">Aanbevolen</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Stapsgewijze Google Maps-aanwijzingen op je band</string>
-    <string name="band_nav_app_settings">Aanwijzingen van Google Maps · Instellingen</string>
     <string name="band_nav_app_update">Update beschikbaar: %1$s</string>
     <string name="band_install">Installeren</string>
     <string name="band_update">Bijwerken</string>
@@ -339,6 +373,7 @@
     <string name="band_job_face_no_id">Dit wijzerplaatbestand heeft geen wijzerplaat-ID (nieuwer formaat) en kan nog niet worden geïnstalleerd</string>
     <string name="band_job_no_answer">De band antwoordde niet</string>
     <string name="band_job_face_already_installed">Die wijzerplaat stond al op de band en is nu actief</string>
+    <string name="band_job_face_switch_unconfirmed">Die wijzerplaat staat al op de band, maar de band heeft het overschakelen niet bevestigd</string>
     <string name="band_job_face_not_kept">De band behield de wijzerplaat niet</string>
     <string name="band_job_face_installed">Wijzerplaat geïnstalleerd: %1$s</string>
     <string name="band_job_face_updated">Wijzerplaat bijgewerkt: %1$s</string>

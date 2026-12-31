@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /km</string>
     <string name="workouts_value_pace_mi">%1$s /mi</string>
     <string name="workouts_value_spm">%1$d ppm</string>
+    <string name="workouts_value_rpm">%1$d rpm</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s m</string>
     <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d lpm</string>
@@ -93,7 +95,30 @@
     <string name="workouts_splits">Parciales</string>
     <string name="workouts_fastest_km">Km más rápido %1$d · %2$s</string>
     <string name="workouts_fastest_mi">Milla más rápida %1$d · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">Vueltas</string>
+    <string name="workouts_lap_number">Vuelta %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">Calentamiento</string>
+    <string name="workouts_lap_training">Entrenamiento</string>
+    <string name="workouts_lap_rest">Descanso</string>
+    <string name="workouts_lap_cool_down">Vuelta a la calma</string>
+    <string name="workouts_lap_run">Carrera</string>
+    <string name="workouts_lap_walk">Caminata</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="one">%1$s piso</item>
+        <item quantity="other">%1$s pisos</item>
+    </plurals>
+    <string name="workouts_pauses">Pausas</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">%1$s en total</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">Tras %1$s</string>
     <string name="workouts_stride">Zancada</string>
+    <string name="workouts_descent">Desnivel negativo</string>
+    <string name="workouts_floors">Pisos</string>
+    <string name="workouts_avg_power">Potencia media</string>
+    <string name="workouts_max_power">Potencia máx.</string>
     <string name="workouts_saved_hc">Guardado en Health Connect</string>
     <string name="workouts_not_found">Este entrenamiento ya no está guardado en el teléfono.</string>
 

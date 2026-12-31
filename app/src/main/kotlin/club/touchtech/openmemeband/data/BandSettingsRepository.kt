@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import club.touchtech.openmemeband.protocol.auth.AuthKey
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -24,10 +25,34 @@ class BandSettingsRepository(private val context: Context) {
 
     val settings: Flow<BandSettings> = context.bandDataStore.data.map { prefs ->
         val band = prefs[ADDRESS]?.let { SavedBand(it, prefs[NAME]) }
-        val key = prefs[SEALED_KEY]
-            ?.let(KeyVault::open)
-            ?.let { (AuthKey.parse(it) as? AuthKey.ParseResult.Valid)?.key }
-        BandSettings(band, key, prefs[KEEP_CONNECTED] == true)
+        BandSettings(band, openKey(prefs), prefs[KEEP_CONNECTED] == true)
+    }
+
+    /** A key and what it was opened from, or nothing. Not a data class, so it can't be printed by accident. */
+    private class OpenedKey(val sealed: String? = null, val address: String? = null, val key: AuthKey? = null)
+
+    /** The last key opened; only [openKey] touches it. */
+    private val opened = AtomicReference(OpenedKey())
+
+    /**
+     * The band's key. While the background connection is on, which needs the key anyway, it's
+     * remembered, so the many collectors of [settings] don't each call the Keystore. It's forgotten
+     * once the connection is off, the key is gone or changed, or another band is chosen. A failed
+     * open isn't remembered, so the next read tries again.
+     */
+    private fun openKey(prefs: Preferences): AuthKey? {
+        val sealed = prefs[SEALED_KEY]
+        val address = prefs[ADDRESS]
+        val remember = sealed != null && prefs[KEEP_CONNECTED] == true
+        val last = opened.get()
+        if (remember && last.sealed == sealed && last.address == address) return last.key
+        // Forget first, then open without a lock: reads never wait for each other, and one that
+        // was overtaken by a newer read (the key was cleared, say) doesn't put its key back.
+        val turn = OpenedKey()
+        opened.set(turn)
+        val key = sealed?.let(KeyVault::open)?.let { (AuthKey.parse(it) as? AuthKey.ParseResult.Valid)?.key }
+        if (remember && key != null) opened.compareAndSet(turn, OpenedKey(sealed, address, key))
+        return key
     }
 
     /**

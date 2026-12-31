@@ -19,6 +19,7 @@ import club.touchtech.openmemeband.protocol.session.Failure
 import club.touchtech.openmemeband.protocol.session.Stage
 import club.touchtech.openmemeband.protocol.wire.ProtoDump
 import java.io.IOException
+import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -98,6 +99,9 @@ data class CapabilityReport(val address: String, val words: BandCapabilities)
  */
 data class LinkOwner(val address: String, val login: Long)
 
+/** One battery reading, the band ([address]) it came from, and when ([at], seconds since 1970). */
+data class BatteryReading(val address: String, val at: Long, val status: BatteryStatus)
+
 /** A command the band sent, with the login ([owner]) it came in on. */
 data class FromBand(val owner: LinkOwner, val event: Incoming)
 
@@ -165,6 +169,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
 
     /** Fires each time a login completes, after the clock sync, so features can push their state. */
     val ready: SharedFlow<Unit> = _ready.asSharedFlow()
+
+    private val _battery = MutableSharedFlow<BatteryReading>(replay = 1, extraBufferCapacity = 16)
+
+    /** Every battery reading, also when nothing changed since the last one (which [state] wouldn't show). */
+    val battery: SharedFlow<BatteryReading> = _battery.asSharedFlow()
 
     override val isReady: Boolean get() = session?.stage == Stage.READY
 
@@ -351,8 +360,9 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
     fun sendBulk(parts: List<ByteArray>, label: String): Boolean {
         val s = session?.takeIf { it.stage == Stage.READY } ?: return false.also { note("Not connected, dropped $label") }
         writer.execute {
-            runCatching { parts.forEach { if (s.stage == Stage.READY) s.sendBulk(it) } }
-                .onSuccess { note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)") }
+            var bytes = 0
+            runCatching { parts.forEach { bytes += it.size; if (s.stage == Stage.READY) s.sendBulk(it) } }
+                .onSuccess { note("Sent $label (${parts.size} parts, $bytes bytes)") }
                 .onFailure { note("Sending $label failed: ${it.message}") }
         }
         return true
@@ -378,6 +388,7 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
         // The link is up while this login's session is still the current one.
         fun up() = s.stage == Stage.READY && session === s
         uploader.execute {
+            var bytes = 0
             val error = runCatching {
                 parts.forEachIndexed { i, part ->
                     if (cancelled()) throw UploadStopped(UploadError.CANCELLED)
@@ -396,10 +407,11 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                     // Checked again right before each part, so a cancel during the wait doesn't let one more (maybe the last) go.
                     if (cancelled()) throw UploadStopped(UploadError.CANCELLED)
                     s.sendBulk(part)
+                    bytes += part.size
                     if (active()) onProgress(i + 1, parts.size)
                 }
             }.exceptionOrNull()
-            if (error == null) note("Sent $label (${parts.size} parts, ${parts.sumOf { it.size }} bytes)")
+            if (error == null) note("Sent $label (${parts.size} parts, $bytes bytes)")
             else note("Sending $label failed: ${error.message}")
             onDone(error?.let { (it as? UploadStopped)?.why ?: UploadError.LINK_DOWN })
         }
@@ -462,22 +474,31 @@ class BandConnection(private val context: Context, private val is24Hour: () -> B
                 updateConnected { it.copy(info = event.info) }
             }
             is BandEvent.Battery -> {
-                note("Battery: ${event.status.levelPercent}%${if (event.status.charging == true) ", charging" else ""}")
+                // BatteryHistory.fromLog reads the start of this line back; keep its shape.
+                note(
+                    "Battery: ${event.status.levelPercent}%${if (event.status.charging == true) ", charging" else ""}" +
+                        (event.status.lastChargeAt?.let { "; band's last charge ${Instant.ofEpochSecond(it)}" } ?: ""),
+                )
                 updateConnected { it.copy(battery = event.status) }
+                _battery.tryEmit(BatteryReading(owner.address, System.currentTimeMillis() / 1000, event.status))
+            }
+            is BandEvent.Charging -> {
+                note("Band: ${if (event.charging) "on" else "off"} the charger")
+                // Read the level right away, so the start and end of a charge are known to the minute.
+                if ((_state.value as? LinkState.Connected)?.battery?.charging != event.charging) {
+                    updateConnected { it.copy(battery = it.battery?.copy(charging = event.charging)) }
+                    refreshBattery()
+                }
             }
             is BandEvent.Unhandled -> {
                 val decoded = Incoming.parse(event.type, event.subtype, event.command)
-                // Once-a-second streams: delivered, not logged. Phone-usage requests are logged once by the feature hub.
-                if (decoded is Incoming.Realtime ||
-                    (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
-                    decoded is Incoming.PhoneUsageRequest
-                ) {
-                    _incoming.tryEmit(FromBand(owner, decoded))
-                    return
-                }
                 if (decoded != null) {
+                    // Once-a-second streams: delivered, not logged. Phone-usage requests are logged once by the feature hub.
+                    val quiet = decoded is Incoming.Realtime ||
+                        (decoded is Incoming.Workout && decoded.message is WorkoutMessage.Stats) ||
+                        decoded is Incoming.PhoneUsageRequest
                     // Class name only: the decoded value can hold message text or phone numbers.
-                    note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
+                    if (!quiet) note("Band: ${event.type}/${event.subtype} ${decoded.javaClass.simpleName}")
                     _incoming.tryEmit(FromBand(owner, decoded))
                     return
                 }

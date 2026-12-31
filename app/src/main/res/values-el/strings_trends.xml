@@ -44,7 +44,6 @@
     <string name="trends_mixed_month">Ανάμεικτος μήνας για τους στόχους σας.</string>
     <string name="trends_no_goal_data">Οι στόχοι σας συμπληρώνονται καθώς συγχρονίζεται το βραχιόλι.</string>
     <string name="trends_goal_row_desc">%1$s: επιτεύχθηκε %2$d από %3$d ημέρες</string>
-    <string name="trends_goal_row_unknown_desc">%1$s: δεν έχει μετρηθεί ακόμα</string>
 
     <!-- Trends: tiles -->
     <string name="trends_sleep_avg">Ύπνος · μ.ό. ανά νύχτα</string>
@@ -55,6 +54,8 @@
         <item quantity="other">%1$d νύχτες</item>
     </plurals>
     <string name="trends_score_chip">Μ.ό. βαθμολ. %1$d</string>
+    <string name="trends_sleep_regularity">Κατάκλιση %1$s · %2$s (±%3$s)</string>
+    <string name="trends_sleep_schedule">Μ.ό. %1$s → %2$s</string>
     <string name="trends_goal_hours">%1$d ώ.</string>
     <string name="trends_steps">Βήματα</string>
     <string name="trends_steps_meta">%1$s σύνολο · %2$s</string>
@@ -114,6 +115,22 @@
     <!-- "Good for your age" -->
     <string name="trends_vo2_rating">%1$s για την ηλικία σας</string>
     <string name="trends_vo2_measured">Μέτρηση %1$s</string>
+    <string name="trends_fitness_state_title">Κατάσταση φόρμας</string>
+    <string name="trends_fitness_state_detraining">Απώλεια φόρμας</string>
+    <string name="trends_fitness_state_maintaining">Διατήρηση</string>
+    <string name="trends_fitness_state_productive">Παραγωγική</string>
+    <string name="trends_fitness_state_overreaching">Υπερφόρτωση</string>
+    <string name="trends_fitness_state_acute">Τελευταίες 7 ημέρες: %1$d</string>
+    <string name="trends_fitness_state_chronic">Μ.ό. 28 ημερών: %1$d/εβδ.</string>
+    <string name="trends_fitness_state_detraining_about">Ελαφρύτερος από τον συνηθισμένο σας φόρτο.</string>
+    <string name="trends_fitness_state_maintaining_about">Στο επίπεδο του συνηθισμένου σας φόρτου.</string>
+    <string name="trends_fitness_state_productive_about">Αυξάνεται σταθερά πάνω από τον συνηθισμένο σας φόρτο.</string>
+    <string name="trends_fitness_state_overreaching_about">Πολύ πάνω από τον συνηθισμένο σας φόρτο. Ξεκουραστείτε αν νιώθετε κούραση.</string>
+    <plurals name="trends_fitness_state_pending">
+        <item quantity="one">%1$d ημέρα ιστορικού φόρτου · χρειάζονται %2$d</item>
+        <item quantity="other">%1$d ημέρες ιστορικού φόρτου · χρειάζονται %2$d</item>
+    </plurals>
+    <string name="trends_fitness_state_low_baseline">Δεν υπάρχει αρκετός φόρτος προπόνησης τις τελευταίες 28 ημέρες.</string>
     <string name="trends_form_title">Φόρμα</string>
     <string name="trends_form_fitness">Φυσ. κατάσταση %1$d</string>
     <string name="trends_form_fatigue">Κόπωση %1$d</string>
@@ -157,6 +174,8 @@
     <string name="info_heading_how">Πώς να το ερμηνεύσετε</string>
     <string name="info_hrv_what">Η νυχτερινή HRV (RMSSD, σε χιλιοστά δευτερολέπτου) μετρά τις μικρές φυσικές διακυμάνσεις στον χρόνο μεταξύ των καρδιακών παλμών ενώ κοιμάστε, εκτιμώμενες από τον αισθητήρα καρπού του βραχιολιού σας.</string>
     <string name="info_hrv_how">Δεν υπάρχει ένας καθολικός «καλός» αριθμός — η φυσιολογική HRV διαφέρει πολύ από άτομο σε άτομο (περίπου 20 έως 100+ ms) και αλλάζει με την ηλικία. Συγκρίνετε μόνο με το δικό σας σύνηθες εύρος και παρακολουθήστε πολυήμερες τάσεις αντί για μία νύχτα. Μια χαμηλότερη νύχτα είναι συνηθισμένη μετά από αργό γεύμα, κακό ύπνο, ταξίδι, αλκοόλ ή σκληρή προπόνηση και συνήθως επανέρχεται μόνη της.</string>
+    <string name="info_fitness_state_what">Η κατάσταση φόρμας συγκρίνει τον φόρτο προπόνησης των τελευταίων 7 ημερών με τον εβδομαδιαίο μέσο όρο των τελευταίων 28 ημερών και κατατάσσει την αναλογία ως Απώλεια φόρμας, Διατήρηση, Παραγωγική ή Υπερφόρτωση.</string>
+    <string name="info_fitness_state_how">Η Απώλεια φόρμας (&lt; 0,8×) είναι συνηθισμένη σε εβδομάδες ξεκούρασης ή μείωσης φόρτου πριν από αγώνα. Η Διατήρηση (0,8–1,05×) κρατά σταθερό το τρέχον επίπεδό σας και η Παραγωγική (1,05–1,3×) δείχνει σταδιακή αύξηση. Η Υπερφόρτωση (&gt; 1,3×) επισημαίνει πιο απότομη αύξηση του φόρτου — δεν πειράζει για μικρό διάστημα, αλλά καλό είναι να συνοδεύεται από επιπλέον αποκατάσταση αν νιώθετε εξάντληση.</string>
     <string name="info_form_what">Η Φόρμα συγκρίνει δύο κυλιόμενους μέσους όρους του φόρτου προπόνησης: Φυσική κατάσταση (περίπου οι τελευταίες 6 εβδομάδες) μείον Κόπωση (περίπου η τελευταία εβδομάδα).</string>
     <string name="info_form_how">Ένας αρνητικός αριθμός δεν είναι κακός — σημαίνει απλώς ότι αυτή η εβδομάδα ήταν πιο έντονη από τον μέσο όρο 6 εβδομάδων, κάτι φυσιολογικό όταν ανεβάζετε ρυθμό. Ένας θετικός αριθμός δείχνει πιο ελαφριά περίοδο ή ξεκούραση. Χρησιμοποιήστε τη ως πλαίσιο μαζί με το πώς νιώθει το σώμα σας, όχι ως βαθμό.</string>
     <string name="info_readiness_what">Μια εκτίμηση 0–100 που συνδυάζει τη νυχτερινή HRV, τη βαθμολογία ύπνου, τους παλμούς ηρεμίας και τον πρόσφατο φόρτο προπόνησης, καθένα σε σύγκριση με το πρόσφατο επίπεδο αναφοράς σας.</string>
@@ -169,9 +188,28 @@
     <string name="info_recovery_how">Είναι μόνο μια κατά προσέγγιση εκτίμηση βάσει καρδιακού ρυθμού προπόνησης. Δεν χρειάζεται να μείνετε εντελώς ακίνητοι μέχρι να μηδενίσει — ήπια κίνηση, διατάσεις ή ελαφριές προπονήσεις είναι συνήθως εντάξει.</string>
     <string name="info_vo2_what">Η εκτίμηση αερόβιας ικανότητας (μέγιστη πρόσληψη οξυγόνου) από το βραχιόλι σας, η οποία ενημερώνεται από υπαίθριο τρέξιμο και ζωηρό περπάτημα με καρδιακό ρυθμό και ταχύτητα.</string>
     <string name="info_vo2_how">Οι εκτιμήσεις από τον καρπό επηρεάζονται από ζέστη, ανηφόρες, κόπωση ή θόρυβο GPS. Παρατηρήστε αλλαγές σε βάθος μηνών αντί από εβδομάδα σε εβδομάδα και θυμηθείτε ότι οι ηλικιακές κατηγορίες είναι γενικοί μέσοι όροι.</string>
+    <string name="info_band_hrv_what">Η νυχτερινή σύνοψη της μεταβλητότητας καρδιακού ρυθμού από το ίδιο το βραχιόλι και το προσωπικό σας εύρος αναφοράς, που καταγράφηκαν ενώ κοιμόσασταν.</string>
+    <string name="info_band_hrv_how">Οι τιμές υπολογίζονται απευθείας στο βραχιόλι και ενδέχεται να διαφέρουν από την εκτίμηση RMSSD του OpenMemeBand. Συγκρίνετε κάθε νύχτα με το προσωπικό σας επίπεδο αναφοράς και όχι με έναν σταθερό στόχο — οι πτώσεις είναι συνηθισμένες μετά από κακό ύπνο, στρες ή έντονη προπόνηση.</string>
+    <string name="sleep_regularity_info_title">Κανονικότητα ύπνου</string>
+    <string name="info_sleep_regularity_what">Η κανονικότητα κατάκλισης και αφύπνισης μετρά πόσο αποκλίνουν οι ώρες ύπνου σας από τον μέσο όρο της περιόδου και εμφανίζεται ως τυπική διακύμανση (± λεπτά).</string>
+    <string name="info_sleep_regularity_how">Το να κοιμάστε και να ξυπνάτε περίπου την ίδια ώρα τις περισσότερες ημέρες βοηθά να παραμένει σταθερό το βιολογικό σας ρολόι. Διακύμανση έως 30 λεπτά είναι σταθερή, 31–60 λεπτά είναι μέτρια και πάνω από μία ώρα είναι μεταβλητή. Κάποιο ξενύχτι πού και πού ή τα ταξίδια είναι φυσιολογικά — δείτε το γενικό μοτίβο σε βάθος εβδομάδων.</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">Νυχτερινή HRV</string>
+    <string name="sleep_hrv_rmssd">Νυχτερινή HRV · RMSSD</string>
+    <!-- Sleep screen: band-reported nightly HRV summary and personal baseline (newer bands) -->
+    <string name="sleep_band_hrv">HRV από το βραχιόλι</string>
+    <string name="sleep_band_hrv_no_baseline">Χωρίς επίπεδο αναφοράς από το βραχιόλι για αυτήν τη νύχτα</string>
+    <!-- Under an HRV figure on its own: where it comes from -->
+    <string name="sleep_hrv_app_source">RMSSD υπολογισμένο από το OpenMemeBand</string>
+    <!-- Under "Overnight HRV · RMSSD", when the band's own HRV is the main figure -->
+    <string name="sleep_hrv_app_estimate">Εκτίμηση εφαρμογής</string>
+    <string name="sleep_hrv_app_estimate_usual">Εκτίμηση εφαρμογής · Συνήθως %1$d–%2$d ms</string>
+    <!-- Labels under the HRV scale: the night's lowest and highest reading, and the usual range ("38–56") between them -->
+    <string name="sleep_hrv_night_low">Ελάχιστο νύχτας</string>
+    <string name="sleep_hrv_night_high">Μέγιστο νύχτας</string>
+    <string name="sleep_hrv_your_usual">Το σύνηθες εύρος σας</string>
+    <string name="sleep_overnight_vitals">Νυχτερινές ζωτικές ενδείξεις</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">Χωρίς HRV για αυτή τη νύχτα</string>
     <string name="sleep_no_beats_sub">Το βραχιόλι δεν κατέγραψε δεδομένα παλμών. Ελέγξτε την Παρακολούθηση ύπνου.</string>
@@ -200,9 +238,6 @@
     <string name="sleep_each_night">Κάθε νύχτα</string>
     <string name="sleep_goal_label">Στόχος %1$d ώ.</string>
     <string name="sleep_per_night">Ύπνος ανά νύχτα</string>
-    <string name="sleep_stage_avgs">Μέσα στάδια</string>
-    <string name="sleep_avg_bedtime">Μ.ό. ώρα κατάκλισης</string>
-    <string name="sleep_avg_wake">Μ.ό. αφύπνιση</string>
     <plurals name="sleep_naps_count">
         <item quantity="one">%1$d ύπνος ημέρας · %2$s</item>
         <item quantity="other">%1$d ύπνοι ημέρας · %2$s</item>
@@ -221,8 +256,23 @@
     <string name="sleep_score">βαθμολογία</string>
     <string name="sleep_score_desc">Βαθμολογία ύπνου %1$d</string>
     <string name="sleep_asleep">Σε ύπνο</string>
-    <string name="sleep_in_bed">Στο κρεβάτι %1$s → %2$s · %3$s</string>
-    <string name="sleep_stages_title">Στάδια κατά τη νύχτα</string>
+    <string name="sleep_time_asleep">Χρόνος ύπνου</string>
+    <!-- Title of the stages chart: with and without the times in and out of bed -->
+    <string name="sleep_your_night_in_bed">Η νύχτα σας στο κρεβάτι</string>
+    <string name="sleep_your_night">Η νύχτα σας</string>
+    <!-- "8h 10m in bed" / "7h 43m in total" -->
+    <string name="sleep_total_in_bed">%1$s στο κρεβάτι</string>
+    <string name="sleep_total">%1$s συνολικά</string>
+    <!-- "14m to fall asleep" -->
+    <string name="sleep_to_fall_asleep">%1$s μέχρι να κοιμηθείτε</string>
+    <!-- "92% sleep efficiency" and "39m not asleep" (time in bed spent awake) -->
+    <string name="sleep_efficiency_line">%1$s αποδοτικότητα ύπνου</string>
+    <string name="sleep_not_asleep">%1$s χωρίς ύπνο</string>
+    <string name="sleep_fell_asleep">Έναρξη ύπνου</string>
+    <string name="sleep_woke_up">Αφύπνιση</string>
+    <string name="sleep_got_in_bed">Στο κρεβάτι</string>
+    <string name="sleep_got_out_of_bed">Εκτός κρεβατιού</string>
+    <string name="sleep_less_than_min">&lt; 1λ</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">Το βραχιόλι δεν κατέγραψε στάδια για αυτόν τον ύπνο.</string>
     <string name="sleep_deep">Βαθύς</string>
@@ -233,4 +283,63 @@
     <string name="sleep_avg_hr">Μέσος καρδιακός ρυθμός</string>
     <string name="sleep_avg_spo2">Μέσο SpO₂</string>
     <string name="sleep_bpm">%1$d bpm</string>
+
+    <!-- Sleep weekly and monthly insights -->
+    <plurals name="sleep_over_nights">
+        <item quantity="one">Σε %1$d νύχτα</item>
+        <item quantity="other">Σε %1$d νύχτες</item>
+    </plurals>
+    <!-- "5 of 6 nights met your goal"; the plural follows the second number -->
+    <plurals name="sleep_nights_met_goal">
+        <item quantity="one">%1$d από %2$d νύχτα πέτυχε τον στόχο σας</item>
+        <item quantity="other">%1$d από %2$d νύχτες πέτυχαν τον στόχο σας</item>
+    </plurals>
+    <string name="sleep_avg_score_desc">Μέση βαθμολογία ύπνου %1$d</string>
+    <string name="sleep_vs_prev_week_more">%1$s περισσότερο από την προηγούμενη εβδομάδα</string>
+    <string name="sleep_vs_prev_week_less">%1$s λιγότερο από την προηγούμενη εβδομάδα</string>
+    <string name="sleep_vs_prev_week_same">Ίδιο με την προηγούμενη εβδομάδα</string>
+    <string name="sleep_vs_prev_month_more">%1$s περισσότερο από τον προηγούμενο μήνα</string>
+    <string name="sleep_vs_prev_month_less">%1$s λιγότερο από τον προηγούμενο μήνα</string>
+    <string name="sleep_vs_prev_month_same">Ίδιο με τον προηγούμενο μήνα</string>
+    <string name="sleep_no_nights_week">Δεν καταγράφηκε νύχτα πάνω από 3 ώρες αυτήν την εβδομάδα</string>
+    <string name="sleep_no_nights_month">Δεν καταγράφηκε νύχτα πάνω από 3 ώρες αυτόν τον μήνα</string>
+    <string name="sleep_naps_only_body">Ο σύντομος ύπνος κάτω από 3 ώρες μετρά ως ύπνος ημέρας και όχι ως νυχτερινός ύπνος.</string>
+    <string name="sleep_tip_with_score">%1$s · Βαθμολογία %2$d</string>
+    <string name="sleep_tip_nap">Ύπνος ημέρας · %1$s</string>
+    <string name="sleep_row_nap_only">Ύπνος ημέρας · %1$s → %2$s</string>
+    <!-- Bedtimes and wake-ups on a scale from the earliest to the latest, "±22m around 11:03 pm" between them -->
+    <string name="sleep_bedtimes">Ώρες κατάκλισης</string>
+    <string name="sleep_wake_ups">Ώρες αφύπνισης</string>
+    <string name="sleep_earliest">Νωρίτερα</string>
+    <string name="sleep_latest">Αργότερα</string>
+    <string name="sleep_average">Μέσος όρος</string>
+    <string name="sleep_around">περίπου %1$s</string>
+    <!-- How regular the bedtimes are -->
+    <string name="sleep_regularity_steady">Σταθερή</string>
+    <string name="sleep_regularity_moderate">Μέτρια</string>
+    <string name="sleep_regularity_variable">Μεταβλητή</string>
+    <string name="sleep_regularity_needs_nights">Η κανονικότητα κατάκλισης εμφανίζεται μετά από %1$d νύχτες</string>
+    <!-- %1$s is a day: "Sun" or "9 Nov" -->
+    <string name="sleep_best_score">Καλύτερη βαθμολογία · %1$s</string>
+    <!-- Under the best score: the average score against the week or month before -->
+    <plurals name="sleep_score_up_week">
+        <item quantity="one">Μέσος όρος %1$d βαθμό πάνω από την προηγούμενη εβδομάδα</item>
+        <item quantity="other">Μέσος όρος %1$d βαθμούς πάνω από την προηγούμενη εβδομάδα</item>
+    </plurals>
+    <plurals name="sleep_score_down_week">
+        <item quantity="one">Μέσος όρος %1$d βαθμό κάτω από την προηγούμενη εβδομάδα</item>
+        <item quantity="other">Μέσος όρος %1$d βαθμούς κάτω από την προηγούμενη εβδομάδα</item>
+    </plurals>
+    <plurals name="sleep_score_up_month">
+        <item quantity="one">Μέσος όρος %1$d βαθμό πάνω από τον προηγούμενο μήνα</item>
+        <item quantity="other">Μέσος όρος %1$d βαθμούς πάνω από τον προηγούμενο μήνα</item>
+    </plurals>
+    <plurals name="sleep_score_down_month">
+        <item quantity="one">Μέσος όρος %1$d βαθμό κάτω από τον προηγούμενο μήνα</item>
+        <item quantity="other">Μέσος όρος %1$d βαθμούς κάτω από τον προηγούμενο μήνα</item>
+    </plurals>
+    <plurals name="sleep_unscored_note">
+        <item quantity="one">Οι μέσοι όροι δεν περιλαμβάνουν %1$d νύχτα χωρίς βαθμολογία</item>
+        <item quantity="other">Οι μέσοι όροι δεν περιλαμβάνουν %1$d νύχτες χωρίς βαθμολογία</item>
+    </plurals>
 </resources>

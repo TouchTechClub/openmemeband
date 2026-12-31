@@ -10,7 +10,13 @@ import club.touchtech.openmemeband.features.Units
 import club.touchtech.openmemeband.health.HealthConnectExport
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.Sports
+import club.touchtech.openmemeband.health.WorkoutRecovery
+import club.touchtech.openmemeband.health.toWorkoutSamples
+import club.touchtech.openmemeband.protocol.activity.HrRecovery
+import club.touchtech.openmemeband.protocol.activity.WorkoutLap
+import club.touchtech.openmemeband.protocol.activity.WorkoutLaps
 import club.touchtech.openmemeband.protocol.activity.WorkoutParsers
+import club.touchtech.openmemeband.protocol.activity.WorkoutPause
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -25,7 +31,7 @@ data class Split(val units: Double, val seconds: Double) {
     val full: Boolean get() = units >= 0.999
 }
 
-/** What a workout shows besides its summary: heart rate, route, zones and splits. */
+/** What a workout shows besides its summary: heart rate, route, zones, splits, laps and pauses. */
 data class WorkoutExtras(
     /** (unix seconds, bpm) */
     val heartRate: List<Pair<Long, Int>>,
@@ -33,11 +39,16 @@ data class WorkoutExtras(
     /** Time in heart-rate zones. Null without zone data or a profile. */
     val zones: HeartZones?,
     val splits: List<Split>,
+    /** Laps or intervals recorded by the band; empty when there were none. */
+    val laps: List<WorkoutLap>,
+    val pauses: List<WorkoutPause>,
     val savedToHealthConnect: Boolean,
+    /** Null without enough heart rate readings from the hour after the workout. */
+    val recovery: HrRecovery?,
 )
 
 /**
- * The Workouts tab's extra reading: per-workout detail (samples, route, zones, splits) and
+ * The Workouts tab's extra reading: per-workout detail (samples, route, zones, splits, laps) and
  * whether a workout already went to Health Connect. Lists, live GPS and sharing come from
  * HealthViewModel.
  */
@@ -56,6 +67,7 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
         // stored for the same time instead (about one a minute).
         val fromMinutes = own.isEmpty()
         val hr = if (!fromMinutes) own else health.store.minutes(w.start, w.end + 1).mapNotNull { m -> m.hr?.takeIf { it > 0 }?.let { m.time to it } }
+        val segments = health.store.segments(w.start)
         val summary = health.store.workoutSummaryFile(w.start)?.let { runCatching { WorkoutParsers.summary(it)?.value }.getOrNull() }
         WorkoutExtras(
             heartRate = hr,
@@ -69,7 +81,16 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
                 maxGapS = if (fromMinutes) HeartZoneMath.MINUTE_GAP_S else HeartZoneMath.MAX_GAP_S,
             ),
             splits = if (Sports.of(w).distance) splits(route, system) else emptyList(),
+            laps = WorkoutLaps.laps(segments, samples.toWorkoutSamples()),
+            pauses = WorkoutLaps.pauses(segments),
             savedToHealthConnect = inHealthConnect(w),
+            recovery = WorkoutRecovery.of(
+                health.store,
+                w,
+                health.store.recoveryFiles(),
+                // The latest from the week before.
+                restingHr = health.store.restingHrs(w.end - WEEK_S, w.end).lastOrNull()?.second,
+            ),
         )
     }
 
@@ -85,6 +106,8 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
     }
 
     companion object {
+        private const val WEEK_S = 7 * 86_400L
+
         fun splits(route: List<HealthStore.Point>, system: UnitSystem = UnitSystem.METRIC): List<Split> {
             if (route.size < 2) return emptyList()
             val unitMetres = Units.splitLengthMetres(system)

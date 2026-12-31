@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /км</string>
     <string name="workouts_value_pace_mi">%1$s /милю</string>
     <string name="workouts_value_spm">%1$d шаг/мин</string>
+    <string name="workouts_value_rpm">%1$d об/мин</string>
+    <string name="workouts_value_watts">%1$d Вт</string>
     <string name="workouts_value_m">%1$s м</string>
     <string name="workouts_value_ft">%1$s фт</string>
     <string name="workouts_value_bpm">%1$d уд/мин</string>
@@ -93,7 +95,32 @@
     <string name="workouts_splits">Отрезки</string>
     <string name="workouts_fastest_km">Быстрейший км %1$d · %2$s</string>
     <string name="workouts_fastest_mi">Быстрейшая миля %1$d · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">Круги</string>
+    <string name="workouts_lap_number">Круг %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">Разминка</string>
+    <string name="workouts_lap_training">Тренировка</string>
+    <string name="workouts_lap_rest">Отдых</string>
+    <string name="workouts_lap_cool_down">Заминка</string>
+    <string name="workouts_lap_run">Бег</string>
+    <string name="workouts_lap_walk">Ходьба</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="one">%1$s этаж</item>
+        <item quantity="few">%1$s этажа</item>
+        <item quantity="many">%1$s этажей</item>
+        <item quantity="other">%1$s этажа</item>
+    </plurals>
+    <string name="workouts_pauses">Паузы</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">%1$s всего</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">Через %1$s</string>
     <string name="workouts_stride">Длина шага</string>
+    <string name="workouts_descent">Спуск</string>
+    <string name="workouts_floors">Этажи</string>
+    <string name="workouts_avg_power">Средняя мощность</string>
+    <string name="workouts_max_power">Макс. мощность</string>
     <string name="workouts_saved_hc">Сохранено в Health Connect</string>
     <string name="workouts_not_found">Эта тренировка больше не хранится на телефоне.</string>
 

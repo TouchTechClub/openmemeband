@@ -173,7 +173,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">Cómo usa OpenMemeBand tus datos de salud</string>
-    <string name="hc_privacy_body">OpenMemeBand copia los datos que registra tu Xiaomi Smart Band (pasos, distancia, calorías, frecuencia cardíaca, oxígeno en sangre, sueño y entrenamientos, incluidas las rutas, además de la variabilidad de frecuencia cardíaca nocturna que la app calcula a partir de tu sueño) desde la pulsera a este teléfono y, solo si lo activas, los escribe en Health Connect para que otras apps que elijas puedan usarlos.\n\nSolo escribe en Health Connect; nunca lee datos de salud de otras apps. No se sube nada a ningún servidor: los datos permanecen en esta app y en Health Connect en este teléfono. Puedes dejar de compartir en cualquier momento desde Health Connect y borrar la copia de la app vaciando su almacenamiento en los ajustes de Android.</string>
+    <string name="hc_privacy_body">OpenMemeBand copia los datos que registra tu Xiaomi Smart Band (pasos, distancia, calorías, frecuencia cardíaca, oxígeno en sangre, sueño y entrenamientos, con sus rutas, velocidad, cadencia y desnivel, además de la variabilidad de frecuencia cardíaca nocturna que la app calcula a partir de tu sueño) desde la pulsera a este teléfono y, solo si lo activas, los escribe en Health Connect para que otras apps que elijas puedan usarlos.\n\nSolo escribe en Health Connect; nunca lee datos de salud de otras apps. No se sube nada a ningún servidor: los datos permanecen en esta app y en Health Connect en este teléfono. Puedes dejar de compartir en cualquier momento desde Health Connect y borrar la copia de la app vaciando su almacenamiento en los ajustes de Android.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Hoy</string>
     <string name="h_yesterday">Ayer</string>
@@ -222,7 +222,7 @@
     <string name="h_data_csv_note">Un ZIP con una hoja de cálculo por tipo de dato: totales diarios, cada minuto, sueño, entrenamientos y rutas.</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">Exportar a Health Connect</string>
-    <string name="h_hc_switch_sub">Pasos, distancia, calorías, frecuencia cardíaca, SpO₂, sueño y entrenamientos, tras cada sincronización. No se lee nada de vuelta.</string>
+    <string name="h_hc_switch_sub">Pasos, distancia, calorías, frecuencia cardíaca, SpO₂, sueño y entrenamientos con su velocidad, cadencia y desnivel, tras cada sincronización. No se lee nada de vuelta.</string>
     <string name="h_hc_partial">%1$d de %2$d tipos permitidos; los demás se omiten.</string>
     <string name="h_hc_export">Exportar ahora</string>
     <string name="h_hc_export_all">Enviar todo el historial</string>

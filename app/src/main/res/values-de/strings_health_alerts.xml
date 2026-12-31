@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Gesundheitswarnungen</string>
+    <string name="health_alerts_tab_alerts">Warnungen</string>
+    <string name="health_alerts_tab_recovery">Erholung</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Warnungsverlauf</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d Warnung</item>
+        <item quantity="other">%1$d Warnungen</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d in den letzten 30 Tagen</item>
+        <item quantity="other">%1$d in den letzten 30 Tagen</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Keine in den letzten 30 Tagen</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Alle</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Hohe Herzfrequenz</string>
+    <string name="health_alerts_low_hr">Niedrige Herzfrequenz</string>
+    <string name="health_alerts_low_spo2">Niedriger Blutsauerstoff</string>
+    <string name="health_alerts_high_stress">Hoher Stress</string>
+    <string name="health_alerts_irregular">Unregelmäßiger Herzschlag</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">Grenzwert %1$s</string>
+    <string name="health_alerts_highest">Höchster</string>
+    <string name="health_alerts_lowest">Niedrigster</string>
+    <string name="health_alerts_limit">Grenzwert</string>
+    <string name="health_alerts_no_limit">Das Band hat den Grenzwert für diese Warnung nicht gesendet.</string>
+    <string name="health_alerts_readings">Messwerte</string>
+    <string name="health_alerts_no_readings">Das Band hat mit dieser Warnung keine Messwerte gesendet.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">Und %1$d weiterer Messwert</item>
+        <item quantity="other">Und %1$d weitere Messwerte</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Noch keine Warnungen</string>
+    <string name="health_alerts_empty_body">Wenn das Band dich wegen Herzfrequenz, Blutsauerstoff oder Stress warnt, erscheinen die Warnung und ihre Messwerte nach der nächsten Synchronisierung hier. Nicht jedes Band führt ein Protokoll seiner Warnungen.</string>
+    <string name="health_alerts_empty_off">Die Warnungen sind auf dem Band ausgeschaltet. Schalte in den Warnungseinstellungen die gewünschten ein, dann erscheinen sie hier mit ihren Messwerten.</string>
+    <string name="health_alerts_empty_filter">Keine Warnungen dieser Art</string>
+    <string name="health_alerts_settings">Warnungseinstellungen</string>
+    <string name="health_alerts_settings_sub">Wovor das Band warnt und ab welchem Grenzwert</string>
+    <string name="health_alerts_footnote">Das Band kann falsch messen, zum Beispiel wenn es locker sitzt. Seine Warnungen sind keine Diagnose.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Herzfrequenzerholung</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">nach %1$d min</string>
+    <string name="health_recovery_at_end">Am Ende</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d min</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Deine Herzfrequenz war schon vor dem Ende des Trainings gesunken.</string>
+    <string name="health_recovery_note_moving">Du hast dich danach weiter bewegt, dadurch sinkt sie langsamer.</string>
+    <string name="health_recovery_note_rose">Deine Herzfrequenz ist später wieder gestiegen, das ist also nicht nur Erholung.</string>
+    <string name="health_recovery_note_next">Dein nächstes Training begann innerhalb einer Stunde, daher fehlen spätere Werte.</string>
+    <string name="health_recovery_note_easy">Das Training endete mit einer lockeren Herzfrequenz, daher ist ein kleiner Rückgang normal.</string>
+    <string name="health_recovery_missing">Für die Stunde nach diesem Training gibt es nicht genug Herzfrequenzmesswerte. Lass das Band nächstes Mal nach dem Training um und die Herzfrequenz jede Minute messen.</string>
+    <string name="health_recovery_settings">Herzfrequenzeinstellungen</string>
+    <string name="health_recovery_empty_title">Noch keine Erholungsmesswerte</string>
+    <string name="health_recovery_empty_body">Hier siehst du, wie deine Herzfrequenz in der Stunde nach einem Training sinkt. Lass das Band nach dem Training um und die Herzfrequenz jede Minute messen.</string>
+    <string name="health_recovery_footnote">Der Rückgang vom Ende eines Trainings bis fünf Minuten danach oder bis zum nächsten Zeitpunkt mit Messwert. Keine Zahl bedeutet, dass sie bis dahin nicht gesunken war. Das hängt davon ab, wie hart das Training endete und ob du dich weiter bewegt hast, also vergleiche ähnliche Trainings.</string>
+</resources>

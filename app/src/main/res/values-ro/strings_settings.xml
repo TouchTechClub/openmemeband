@@ -187,13 +187,6 @@
     <string name="settings_setup_conn_retry">Încearcă din nou</string>
     <string name="settings_setup_conn_idle">Neconectată încă</string>
     <string name="settings_setup_conn_idle_sub">Apasă Conectează pentru a-ți verifica cheia</string>
-    <string name="settings_setup_hc_sub">Exportă pași, somn, ritm cardiac și antrenamente</string>
-    <string name="settings_setup_hc_done">Exportă · %1$d din %2$d tipuri permise</string>
-    <string name="settings_setup_alerts_title">Alerte apeluri și mesaje</string>
-    <string name="settings_setup_alerts_sub">Oglindește notificările și apelurile primite pe brățară</string>
-    <string name="settings_setup_alerts_done">%1$d din %2$d permisiuni acordate</string>
-    <string name="settings_setup_companion_done">Activ · se reconectează în apropiere</string>
-    <string name="settings_setup_profile_sub">Înălțime, greutate și obiective zilnice pe brățară</string>
     <string name="settings_setup_open_app">Deschide OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -281,6 +274,10 @@
     <string name="hc_kind_resting_hr">FC în repaus: %1$d</string>
     <string name="hc_kind_sleep">somn: %1$d</string>
     <string name="hc_kind_workout">antrenamente: %1$d</string>
+    <string name="hc_kind_workout_heart_rate">ritm cardiac la antrenamente: %1$d</string>
+    <string name="hc_kind_workout_speed">viteză la antrenamente: %1$d</string>
+    <string name="hc_kind_workout_cadence">cadență la antrenamente: %1$d</string>
+    <string name="hc_kind_workout_elevation">diferență de nivel la antrenamente: %1$d</string>
     <string name="hc_kind_vo2max">VO₂ max: %1$d</string>
     <string name="hc_kind_hrv">HRV: %1$d</string>
 

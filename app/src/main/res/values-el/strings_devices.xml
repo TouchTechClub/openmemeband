@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Δοκιμασμένη</string>
     <string name="device_tier_community">Δοκιμασμένη από την κοινότητα</string>
     <string name="device_tier_unknown">Αδοκίμαστη</string>
-    <string name="device_note_community_title">Δοκιμασμένη από την κοινότητα</string>
     <string name="device_note_community_body">Δεν έχει ελεγχθεί από την ομάδα, οπότε ίσως λείπουν κάποιες λειτουργίες. Ένα ζήτημα στο GitHub με καταγραφές από Ρυθμίσεις → Διαγνωστικά και προγραμματιστές → Κοινοποίηση καταγραφών βοηθά.</string>
-    <string name="device_note_unknown_title">Δεν έχει δοκιμαστεί σε αυτή τη συσκευή</string>
     <string name="device_note_unknown_body">Μπορείτε να τη ρυθμίσετε κανονικά. Ίσως λείπουν κάποιες λειτουργίες. Ένα ζήτημα στο GitHub με καταγραφές από Ρυθμίσεις → Διαγνωστικά και προγραμματιστές → Κοινοποίηση καταγραφών βοηθά.</string>
 
     <!-- Devices known not to work with the app, and why -->

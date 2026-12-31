@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /km</string>
     <string name="workouts_value_pace_mi">%1$s /mi</string>
     <string name="workouts_value_spm">%1$d kr./min</string>
+    <string name="workouts_value_rpm">%1$d obr./min</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s m</string>
     <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,32 @@
     <string name="workouts_splits">Odcinki</string>
     <string name="workouts_fastest_km">Najszybszy km %1$d · %2$s</string>
     <string name="workouts_fastest_mi">Najszybsza mi %1$d · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">Okrążenia</string>
+    <string name="workouts_lap_number">Okrążenie %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">Rozgrzewka</string>
+    <string name="workouts_lap_training">Trening</string>
+    <string name="workouts_lap_rest">Odpoczynek</string>
+    <string name="workouts_lap_cool_down">Wyciszenie</string>
+    <string name="workouts_lap_run">Bieg</string>
+    <string name="workouts_lap_walk">Marsz</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="one">%1$s piętro</item>
+        <item quantity="few">%1$s piętra</item>
+        <item quantity="many">%1$s pięter</item>
+        <item quantity="other">%1$s piętra</item>
+    </plurals>
+    <string name="workouts_pauses">Pauzy</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">%1$s łącznie</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">Po %1$s</string>
     <string name="workouts_stride">Krok</string>
+    <string name="workouts_descent">Zejście</string>
+    <string name="workouts_floors">Piętra</string>
+    <string name="workouts_avg_power">Śr. moc</string>
+    <string name="workouts_max_power">Maks. moc</string>
     <string name="workouts_saved_hc">Zapisano w Health Connect</string>
     <string name="workouts_not_found">Tego treningu nie ma już w pamięci telefonu.</string>
 

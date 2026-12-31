@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /km</string>
     <string name="workouts_value_pace_mi">%1$s /mi</string>
     <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_rpm">%1$d rpm</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s m</string>
     <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,29 @@
     <string name="workouts_splits">スプリット</string>
     <string name="workouts_fastest_km">最速: %1$d km目 · %2$s</string>
     <string name="workouts_fastest_mi">最速: %1$d マイル目 · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">ラップ</string>
+    <string name="workouts_lap_number">ラップ %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">ウォームアップ</string>
+    <string name="workouts_lap_training">トレーニング</string>
+    <string name="workouts_lap_rest">休憩</string>
+    <string name="workouts_lap_cool_down">クールダウン</string>
+    <string name="workouts_lap_run">ラン</string>
+    <string name="workouts_lap_walk">ウォーク</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="other">%1$s階</item>
+    </plurals>
+    <string name="workouts_pauses">一時停止</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">合計%1$s</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">%1$s後</string>
     <string name="workouts_stride">ストライド</string>
+    <string name="workouts_descent">下降</string>
+    <string name="workouts_floors">階数</string>
+    <string name="workouts_avg_power">平均パワー</string>
+    <string name="workouts_max_power">最大パワー</string>
     <string name="workouts_saved_hc">Health Connect に保存済み</string>
     <string name="workouts_not_found">このワークアウトはスマホに保存されていません。</string>
 

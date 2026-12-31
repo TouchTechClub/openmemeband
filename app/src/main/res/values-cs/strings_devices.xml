@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Otestováno</string>
     <string name="device_tier_community">Otestováno komunitou</string>
     <string name="device_tier_unknown">Netestováno</string>
-    <string name="device_note_community_title">Otestováno komunitou</string>
     <string name="device_note_community_body">Tým toto zařízení neověřil, takže některé funkce mohou chybět. Pomůže hlášení na GitHubu s protokoly z Nastavení → Diagnostika a vývojář → Sdílet protokoly.</string>
-    <string name="device_note_unknown_title">Na tomto zařízení netestováno</string>
     <string name="device_note_unknown_body">Přesto ho můžete nastavit. Některé funkce mohou chybět. Pomůže hlášení na GitHubu s protokoly z Nastavení → Diagnostika a vývojář → Sdílet protokoly.</string>
 
     <!-- Devices known not to work with the app, and why -->

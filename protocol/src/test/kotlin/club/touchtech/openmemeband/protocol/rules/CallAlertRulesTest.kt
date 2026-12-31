@@ -165,7 +165,8 @@ class CallAlertRulesTest {
 
     @Test
     fun `alerts band when screen is off even if keyguard is not locked yet`() {
-        val tracker = CallAlertTracker().apply { initScreen(interactive = false) }
+        // The phone was in use, and the screen-off broadcast has not arrived yet.
+        val tracker = CallAlertTracker().apply { initScreen(interactive = true) }
 
         assertEquals(
             CallRingingAction.Alert(number = "+15550001111", first = true),

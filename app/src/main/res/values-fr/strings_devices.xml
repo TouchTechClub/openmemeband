@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Testé</string>
     <string name="device_tier_community">Testé par la communauté</string>
     <string name="device_tier_unknown">Non testé</string>
-    <string name="device_note_community_title">Testé par la communauté</string>
     <string name="device_note_community_body">Non vérifié par l’équipe ; certaines fonctions peuvent manquer. Ouvrir un ticket sur GitHub avec les journaux de Paramètres → Diagnostics et développeur → Partager les journaux nous aide.</string>
-    <string name="device_note_unknown_title">Non testé sur cet appareil</string>
     <string name="device_note_unknown_body">Vous pouvez quand même le configurer. Certaines fonctions peuvent manquer. Ouvrir un ticket sur GitHub avec les journaux de Paramètres → Diagnostics et développeur → Partager les journaux nous aide.</string>
 
     <!-- Devices known not to work with the app, and why -->

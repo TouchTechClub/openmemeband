@@ -44,7 +44,6 @@
     <string name="trends_mixed_month">Um mês misto para suas metas.</string>
     <string name="trends_no_goal_data">Suas metas aparecem conforme a pulseira sincroniza.</string>
     <string name="trends_goal_row_desc">%1$s: atingida em %2$d de %3$d dias</string>
-    <string name="trends_goal_row_unknown_desc">%1$s: ainda não medido</string>
 
     <!-- Trends: tiles -->
     <string name="trends_sleep_avg">Sono · média por noite</string>
@@ -55,6 +54,8 @@
         <item quantity="other">%1$d noites</item>
     </plurals>
     <string name="trends_score_chip">Média %1$d pts</string>
+    <string name="trends_sleep_regularity">Dormir %1$s · %2$s (±%3$s)</string>
+    <string name="trends_sleep_schedule">Média %1$s → %2$s</string>
     <string name="trends_goal_hours">%1$d h</string>
     <string name="trends_steps">Passos</string>
     <string name="trends_steps_meta">%1$s no total · %2$s</string>
@@ -114,6 +115,22 @@
     <!-- "Good for your age" -->
     <string name="trends_vo2_rating">%1$s para sua idade</string>
     <string name="trends_vo2_measured">Medido %1$s</string>
+    <string name="trends_fitness_state_title">Estado de forma</string>
+    <string name="trends_fitness_state_detraining">Destreino</string>
+    <string name="trends_fitness_state_maintaining">Manutenção</string>
+    <string name="trends_fitness_state_productive">Produtivo</string>
+    <string name="trends_fitness_state_overreaching">Sobrecarga</string>
+    <string name="trends_fitness_state_acute">Últimos 7 dias: %1$d</string>
+    <string name="trends_fitness_state_chronic">Média de 28 dias: %1$d/sem.</string>
+    <string name="trends_fitness_state_detraining_about">Mais leve que sua carga habitual.</string>
+    <string name="trends_fitness_state_maintaining_about">Em linha com sua carga habitual.</string>
+    <string name="trends_fitness_state_productive_about">Subindo de forma constante acima da sua carga habitual.</string>
+    <string name="trends_fitness_state_overreaching_about">Bem acima da sua carga habitual. Descanse se sentir cansaço.</string>
+    <plurals name="trends_fitness_state_pending">
+        <item quantity="one">%1$d dia de histórico de carga · precisa de %2$d</item>
+        <item quantity="other">%1$d dias de histórico de carga · precisa de %2$d</item>
+    </plurals>
+    <string name="trends_fitness_state_low_baseline">Carga de treino insuficiente nos últimos 28 dias.</string>
     <string name="trends_form_title">Forma</string>
     <string name="trends_form_fitness">Condicionamento %1$d</string>
     <string name="trends_form_fatigue">Fadiga %1$d</string>
@@ -157,6 +174,8 @@
     <string name="info_heading_how">Como interpretar</string>
     <string name="info_hrv_what">O HRV noturno (RMSSD, em milissegundos) mede as pequenas variações naturais no intervalo entre batimentos cardíacos enquanto você dorme, estimadas pelo sensor de pulso da pulseira.</string>
     <string name="info_hrv_how">Não existe um número universalmente “bom” — o HRV normal varia muito de pessoa para pessoa (cerca de 20 a mais de 100 ms) e muda com a idade. Compare apenas com sua própria faixa habitual e observe tendências de vários dias em vez de uma única noite. Uma noite mais baixa é comum após refeição tarde, sono ruim, viagem, álcool ou treino pesado, e costuma voltar ao normal sozinha.</string>
+    <string name="info_fitness_state_what">O estado de forma compara sua carga de treino dos últimos 7 dias com sua média semanal dos últimos 28 dias e classifica a proporção como Destreino, Manutenção, Produtivo ou Sobrecarga.</string>
+    <string name="info_fitness_state_how">Destreino (&lt; 0,8×) é comum em semanas de descanso ou de redução antes de uma prova. Manutenção (0,8–1,05×) mantém seu nível atual estável, e Produtivo (1,05–1,3×) indica um aumento gradual. Sobrecarga (&gt; 1,3×) sinaliza um salto maior na carga — tudo bem por um período curto, mas vale incluir recuperação extra se você se sentir esgotado.</string>
     <string name="info_form_what">A Forma compara duas médias móveis da sua carga de treino: Condicionamento (cerca das últimas 6 semanas) menos Fadiga (cerca da última semana).</string>
     <string name="info_form_how">Um número negativo não é ruim — apenas indica que esta semana foi mais puxada que sua média de 6 semanas, algo normal ao aumentar o ritmo. Um número positivo indica um período mais leve ou de descanso. Use como contexto junto com o que você sente no corpo, não como uma nota.</string>
     <string name="info_readiness_what">Um resumo de 0 a 100 que combina seu HRV noturno, pontuação de sono, frequência cardíaca em repouso e carga de treino recente, comparando cada item com sua linha de base recente.</string>
@@ -169,9 +188,28 @@
     <string name="info_recovery_how">É apenas uma estimativa aproximada baseada na frequência cardíaca do treino. Você não precisa ficar totalmente parado até zerar — movimento leve, alongamento ou treinos suaves costumam ir bem.</string>
     <string name="info_vo2_what">A estimativa da pulseira da sua capacidade aeróbica (consumo máximo de oxigênio), atualizada com corridas ao ar livre e caminhadas rápidas com frequência cardíaca e ritmo.</string>
     <string name="info_vo2_how">Estimativas no pulso podem variar com calor, subidas, cansaço ou ruído de GPS. Observe mudanças ao longo de meses em vez de semana a semana, e lembre que as faixas por idade são médias amplas.</string>
+    <string name="info_band_hrv_what">O resumo noturno da variabilidade da frequência cardíaca feito pela própria pulseira e a faixa de base pessoal registrada enquanto você dormia.</string>
+    <string name="info_band_hrv_how">Os valores são calculados diretamente na pulseira e podem diferir da estimativa de RMSSD do OpenMemeBand. Compare cada noite com sua base pessoal em vez de um alvo fixo — quedas são comuns após sono ruim, estresse ou treino pesado.</string>
+    <string name="sleep_regularity_info_title">Regularidade do sono</string>
+    <string name="info_sleep_regularity_what">A regularidade da hora de dormir e de acordar mede quanto seus horários de sono variam em torno da sua média no período, mostrada como uma variação típica (± minutos).</string>
+    <string name="info_sleep_regularity_how">Dormir e acordar mais ou menos no mesmo horário na maioria dos dias ajuda a manter seu relógio biológico estável. Uma variação de até 30 minutos é estável, de 31 a 60 minutos é moderada e acima de uma hora é variável. Noites mais longas de vez em quando ou viagens são normais — observe o padrão geral ao longo das semanas.</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">HRV noturno</string>
+    <string name="sleep_hrv_rmssd">HRV noturno · RMSSD</string>
+    <!-- Sleep screen: band-reported nightly HRV summary and personal baseline (newer bands) -->
+    <string name="sleep_band_hrv">HRV da pulseira</string>
+    <string name="sleep_band_hrv_no_baseline">Sem base da pulseira para esta noite</string>
+    <!-- Under an HRV figure on its own: where it comes from -->
+    <string name="sleep_hrv_app_source">RMSSD calculado pelo OpenMemeBand</string>
+    <!-- Under "Overnight HRV · RMSSD", when the band's own HRV is the main figure -->
+    <string name="sleep_hrv_app_estimate">Estimativa do app</string>
+    <string name="sleep_hrv_app_estimate_usual">Estimativa do app · Habitual %1$d–%2$d ms</string>
+    <!-- Labels under the HRV scale: the night's lowest and highest reading, and the usual range ("38–56") between them -->
+    <string name="sleep_hrv_night_low">Mínimo da noite</string>
+    <string name="sleep_hrv_night_high">Máximo da noite</string>
+    <string name="sleep_hrv_your_usual">Sua faixa habitual</string>
+    <string name="sleep_overnight_vitals">Sinais vitais da noite</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">Sem HRV nesta noite</string>
     <string name="sleep_no_beats_sub">A pulseira não registrou dados de batimentos. Confira Monitoramento de sono.</string>
@@ -200,9 +238,6 @@
     <string name="sleep_each_night">Cada noite</string>
     <string name="sleep_goal_label">Meta %1$d h</string>
     <string name="sleep_per_night">Sono por noite</string>
-    <string name="sleep_stage_avgs">Média dos estágios</string>
-    <string name="sleep_avg_bedtime">Hora média de dormir</string>
-    <string name="sleep_avg_wake">Hora média de acordar</string>
     <plurals name="sleep_naps_count">
         <item quantity="one">%1$d cochilo · %2$s</item>
         <item quantity="other">%1$d cochilos · %2$s</item>
@@ -221,8 +256,23 @@
     <string name="sleep_score">pontuação</string>
     <string name="sleep_score_desc">Pontuação de sono %1$d</string>
     <string name="sleep_asleep">Dormindo</string>
-    <string name="sleep_in_bed">Na cama %1$s → %2$s · %3$s</string>
-    <string name="sleep_stages_title">Estágios durante a noite</string>
+    <string name="sleep_time_asleep">Tempo dormindo</string>
+    <!-- Title of the stages chart: with and without the times in and out of bed -->
+    <string name="sleep_your_night_in_bed">Sua noite na cama</string>
+    <string name="sleep_your_night">Sua noite</string>
+    <!-- "8h 10m in bed" / "7h 43m in total" -->
+    <string name="sleep_total_in_bed">%1$s na cama</string>
+    <string name="sleep_total">%1$s no total</string>
+    <!-- "14m to fall asleep" -->
+    <string name="sleep_to_fall_asleep">%1$s para adormecer</string>
+    <!-- "92% sleep efficiency" and "39m not asleep" (time in bed spent awake) -->
+    <string name="sleep_efficiency_line">%1$s de eficiência do sono</string>
+    <string name="sleep_not_asleep">%1$s sem dormir</string>
+    <string name="sleep_fell_asleep">Adormeceu</string>
+    <string name="sleep_woke_up">Acordou</string>
+    <string name="sleep_got_in_bed">Na cama</string>
+    <string name="sleep_got_out_of_bed">Fora da cama</string>
+    <string name="sleep_less_than_min">&lt; 1m</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">A pulseira não registrou os estágios deste sono.</string>
     <string name="sleep_deep">Profundo</string>
@@ -233,4 +283,63 @@
     <string name="sleep_avg_hr">FC média</string>
     <string name="sleep_avg_spo2">SpO₂ médio</string>
     <string name="sleep_bpm">%1$d bpm</string>
+
+    <!-- Sleep weekly and monthly insights -->
+    <plurals name="sleep_over_nights">
+        <item quantity="one">Em %1$d noite</item>
+        <item quantity="other">Em %1$d noites</item>
+    </plurals>
+    <!-- "5 of 6 nights met your goal"; the plural follows the second number -->
+    <plurals name="sleep_nights_met_goal">
+        <item quantity="one">%1$d de %2$d noite atingiu sua meta</item>
+        <item quantity="other">%1$d de %2$d noites atingiram sua meta</item>
+    </plurals>
+    <string name="sleep_avg_score_desc">Pontuação média de sono %1$d</string>
+    <string name="sleep_vs_prev_week_more">%1$s a mais que na semana passada</string>
+    <string name="sleep_vs_prev_week_less">%1$s a menos que na semana passada</string>
+    <string name="sleep_vs_prev_week_same">Igual à semana passada</string>
+    <string name="sleep_vs_prev_month_more">%1$s a mais que no mês passado</string>
+    <string name="sleep_vs_prev_month_less">%1$s a menos que no mês passado</string>
+    <string name="sleep_vs_prev_month_same">Igual ao mês passado</string>
+    <string name="sleep_no_nights_week">Nenhuma noite com mais de 3 h registrada esta semana</string>
+    <string name="sleep_no_nights_month">Nenhuma noite com mais de 3 h registrada este mês</string>
+    <string name="sleep_naps_only_body">Sonos curtos, com menos de 3 horas, contam como cochilos e não como sono noturno.</string>
+    <string name="sleep_tip_with_score">%1$s · Pontuação %2$d</string>
+    <string name="sleep_tip_nap">Cochilo · %1$s</string>
+    <string name="sleep_row_nap_only">Cochilo · %1$s → %2$s</string>
+    <!-- Bedtimes and wake-ups on a scale from the earliest to the latest, "±22m around 11:03 pm" between them -->
+    <string name="sleep_bedtimes">Horários de dormir</string>
+    <string name="sleep_wake_ups">Horários de acordar</string>
+    <string name="sleep_earliest">Mais cedo</string>
+    <string name="sleep_latest">Mais tarde</string>
+    <string name="sleep_average">Média</string>
+    <string name="sleep_around">por volta de %1$s</string>
+    <!-- How regular the bedtimes are -->
+    <string name="sleep_regularity_steady">Estável</string>
+    <string name="sleep_regularity_moderate">Moderada</string>
+    <string name="sleep_regularity_variable">Variável</string>
+    <string name="sleep_regularity_needs_nights">A regularidade da hora de dormir aparece após %1$d noites</string>
+    <!-- %1$s is a day: "Sun" or "9 Nov" -->
+    <string name="sleep_best_score">Melhor pontuação · %1$s</string>
+    <!-- Under the best score: the average score against the week or month before -->
+    <plurals name="sleep_score_up_week">
+        <item quantity="one">Média %1$d ponto acima da semana passada</item>
+        <item quantity="other">Média %1$d pontos acima da semana passada</item>
+    </plurals>
+    <plurals name="sleep_score_down_week">
+        <item quantity="one">Média %1$d ponto abaixo da semana passada</item>
+        <item quantity="other">Média %1$d pontos abaixo da semana passada</item>
+    </plurals>
+    <plurals name="sleep_score_up_month">
+        <item quantity="one">Média %1$d ponto acima do mês passado</item>
+        <item quantity="other">Média %1$d pontos acima do mês passado</item>
+    </plurals>
+    <plurals name="sleep_score_down_month">
+        <item quantity="one">Média %1$d ponto abaixo do mês passado</item>
+        <item quantity="other">Média %1$d pontos abaixo do mês passado</item>
+    </plurals>
+    <plurals name="sleep_unscored_note">
+        <item quantity="one">As médias não incluem %1$d noite sem pontuação</item>
+        <item quantity="other">As médias não incluem %1$d noites sem pontuação</item>
+    </plurals>
 </resources>

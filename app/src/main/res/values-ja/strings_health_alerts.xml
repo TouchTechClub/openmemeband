@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">健康アラート</string>
+    <string name="health_alerts_tab_alerts">アラート</string>
+    <string name="health_alerts_tab_recovery">リカバリー</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">アラート履歴</string>
+    <plurals name="health_alerts_count">
+        <item quantity="other">アラート%1$d件</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="other">過去30日間に%1$d件</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">過去30日間はなし</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">すべて</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">高心拍数</string>
+    <string name="health_alerts_low_hr">低心拍数</string>
+    <string name="health_alerts_low_spo2">血中酸素の低下</string>
+    <string name="health_alerts_high_stress">高ストレス</string>
+    <string name="health_alerts_irregular">不規則な心拍</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">しきい値 %1$s</string>
+    <string name="health_alerts_highest">最高</string>
+    <string name="health_alerts_lowest">最低</string>
+    <string name="health_alerts_limit">しきい値</string>
+    <string name="health_alerts_no_limit">このアラートのしきい値はバンドから送信されませんでした。</string>
+    <string name="health_alerts_readings">測定値</string>
+    <string name="health_alerts_no_readings">このアラートの測定値はバンドから送信されませんでした。</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="other">ほか%1$d件の測定値</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">アラートはまだありません</string>
+    <string name="health_alerts_empty_body">心拍数、血中酸素、ストレスについてバンドがアラートを出すと、次の同期後にアラートと測定値がここに表示されます。アラートの記録を残さないバンドもあります。</string>
+    <string name="health_alerts_empty_off">バンドのアラートはオフになっています。アラート設定で必要なものをオンにすると、測定値とともにここに表示されます。</string>
+    <string name="health_alerts_empty_filter">この種類のアラートはありません</string>
+    <string name="health_alerts_settings">アラート設定</string>
+    <string name="health_alerts_settings_sub">バンドがアラートを出す項目としきい値</string>
+    <string name="health_alerts_footnote">装着がゆるいときなど、バンドが正しく測定できないことがあります。バンドのアラートは診断ではありません。</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">心拍数のリカバリー</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">%1$d分後</string>
+    <string name="health_recovery_at_end">終了時</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d分</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">ワークアウトが終わる前に、心拍数はすでに下がっていました。</string>
+    <string name="health_recovery_note_moving">終了後も体を動かしていたため、心拍数の下がり方がゆるやかになっています。</string>
+    <string name="health_recovery_note_rose">その後心拍数が再び上がったため、これはリカバリーだけを示すものではありません。</string>
+    <string name="health_recovery_note_next">次のワークアウトが1時間以内に始まったため、それ以降の値はありません。</string>
+    <string name="health_recovery_note_easy">ワークアウトが楽な心拍数で終わったため、下がり幅が小さいのは普通のことです。</string>
+    <string name="health_recovery_missing">このワークアウト後1時間の心拍数の測定値が足りません。次回は終了後もバンドを着けたまま、心拍数を1分ごとに測定してください。</string>
+    <string name="health_recovery_settings">心拍数の設定</string>
+    <string name="health_recovery_empty_title">リカバリーの測定値はまだありません</string>
+    <string name="health_recovery_empty_body">ワークアウト後1時間に心拍数がどのように下がるかを表示します。終了後もバンドを着けたまま、心拍数を1分ごとに測定してください。</string>
+    <string name="health_recovery_footnote">ワークアウト終了時から5分後まで、またはその後最初に測定値がある時点までの下がり幅です。数値がない場合は、その時点までに下がっていなかったことを示します。終了時の強度や、その後も動いていたかによって変わるため、似たワークアウト同士で比べてください。</string>
+</resources>

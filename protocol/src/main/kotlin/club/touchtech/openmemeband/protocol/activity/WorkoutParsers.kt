@@ -44,6 +44,11 @@ public data class WorkoutSummary(
     val trainingLoadLevel: Int? = null,
     /** Field 117: Vitality points earned in this workout. */
     val vitalityGain: Int? = null,
+    /** Field 307: floors climbed. */
+    val floors: Int? = null,
+    /** Fields 82 and 83 (cycling) or 173 and 174 (running), W. */
+    val avgPowerW: Int? = null,
+    val maxPowerW: Int? = null,
 )
 
 public data class WorkoutSample(
@@ -55,19 +60,39 @@ public data class WorkoutSample(
     val altitudeM: Double?,
     /** Cumulative within the workout, metres. */
     val distanceM: Double?,
+    val powerW: Int? = null,
 )
 
-public data class WorkoutDetails(val segments: List<List<WorkoutSample>>)
+/**
+ * One stretch of a workout without a break, from its header in the details file. Null means the file
+ * version doesn't have the field.
+ */
+public data class WorkoutSegment(
+    val start: Long,
+    /** The second after the last record. */
+    val end: Long,
+    /** What the stretch was (spec §4.1): 127 normal, 32 automatic lap, 33 manual lap, small values are interval or plan phases. */
+    val type: Int?,
+    /** True when it ended a lap or interval, false when a pause (or the workout's end) ended it. */
+    val endsLap: Boolean?,
+    val distanceM: Int? = null,
+    val floors: Int? = null,
+)
+
+/** [segments] holds the samples of each stretch and [headers], in the same order, what the file says about it. */
+public data class WorkoutDetails(val segments: List<List<WorkoutSample>>, val headers: List<WorkoutSegment> = emptyList())
 
 public data class GpsPoint(val time: Long, val lat: Double, val lon: Double, val accuracyM: Float?, val altitudeM: Float?, val speedMs: Float?)
 
 /** Workout files: docs/protocol/spec-activity-sleep-workouts.md §3–5. */
 public object WorkoutParsers {
-    private class Field(val id: Int, val size: Int, val float: Boolean, val since: Int, val conditional: Char? = null)
+    private class Field(val id: Int, val size: Int, val float: Boolean, val since: Int, val until: Int = Int.MAX_VALUE, val conditional: Char? = null)
 
     /**
-     * [validity] holds the validity size of every version we know, 1 up to the newest. A newer
-     * version may insert or drop fields, so it is not read with the old layout (see [knownVersion]).
+     * [fields] lists `id:size` in file order; `f` is a float, `@3` means from version 3 and `@3-8` up
+     * to version 8. Size 0 is a reserved validity bit without bytes. [validity] holds the validity size
+     * of every version we know, 1 up to the newest. A newer version may insert or drop fields, so it is
+     * not read with the old layout (see [supportsSummary]).
      */
     private class Family(val fields: String, val validity: Map<Int, Int>) {
         val newestVersion: Int = validity.keys.max()
@@ -91,8 +116,9 @@ public object WorkoutParsers {
             Family(
                 "65:2 1:4 2:4 3:4 4:4 5:4 7:2 6:2 8:4 9:4 11:4f@5 12:4f 16:1 17:1 18:1 19-23:4f 25:4f 107:1@2 26:4f 108:1@2 " +
                     "163:4f@7 164:1@7 27:1 109:1@2 28:1 29:2 91:1 30-34:4 158-162:1@7 92:4 93:2 94:4 99:4f 90:1 C 110:2@2 111:1@2 " +
-                    "112:4f@3 113:1@3 114:1@3 153:2@6 154:2@6 156:2@6 155:2@6 117:1@4 115:2@4 116:2@4 152:1@6 165:2@7 198:1@8",
-                table(1..2 to 5, 3..5 to 6, 6..6 to 7, 7..8 to 8),
+                    "112:4f@3-8 113:1@3-8 114:1@3 153:2@6-8 154:2@6-8 156:2@6-8 155:2@6-8 117:1@4 115:2@4 116:2@4 152:1@6 165:2@7 198:1@8 " +
+                    "301-303:2@9 304:1@9 82:2@9 83:2@9 305:2@9 129-135:4@9",
+                table(1..2 to 5, 3..5 to 6, 6..6 to 7, 7..8 to 8, 9..9 to 9),
             ),
         )
         put(
@@ -111,8 +137,8 @@ public object WorkoutParsers {
             Family(
                 "1:4 2:4 3:4 6:2 16:1 17:1 18:1 101-106:1@6 25:4f 107:1@7 28:1 29:2 30-34:4 158-162:1@11 7:2@2 4:4@3 26:4f@3 " +
                     "108:1@7 163:4f@11 164:1@11 65:2@4 90:1@5 C 91:1@5 92:4@5 93:2@5 110:2@7 111:1@7 117:1@8 118-121:2@8 " +
-                    "122:4f@8 123:2@8 124:1@8 149-151:2@9 152:1@10 165:2@11 206:8@12 207:4@12",
-                table(1..2 to 2, 3..5 to 3, 6..6 to 4, 7..7 to 5, 8..10 to 6, 11..12 to 7),
+                    "122:4f@8 123:2@8 124:1@8 149-151:2@9 152:1@10 165:2@11 206:8@12 207:4@12 220:4@13 221:4@13 222:2@13 223-225:2@14",
+                table(1..2 to 2, 3..5 to 3, 6..6 to 4, 7..7 to 5, 8..10 to 6, 11..12 to 7, 13..14 to 8),
             ),
         )
         put(
@@ -120,10 +146,10 @@ public object WorkoutParsers {
             Family(
                 "1:4 2:4 3:4 5:4 6:2 10:4@10 8:4 9:4 13:4 148:2@10 15:2@10 14:2 16:1 17:1 18:1 25:4f 107:1@7 27:1 109:1@7 28:1 " +
                     "29:2 30-34:4 158-162:1@12 166-170:4@12 7:2@2 4:4@3 26:4f@3 108:1@7 163:4f@12 164:1@12 65:2@6 90:1@4 C " +
-                    "91:1@4 92:4@4 93:2@4 94:4@4 95:4@4 99:4f@6 96:2@4 100:4@5 110:2@7 111:1@7 112:4f@7 113:1@7 114:1@8 " +
+                    "91:1@4 92:4@4 93:2@4 94:4@4 95:4@4 99:4f@6 96:2@4 306:2@14 100:4@5 110:2@7 111:1@7 112:4f@7 113:1@7 114:1@8 " +
                     "153:2@11 154:2@11 156:2@11 155:2@11 117:1@9 125-127:4@9 128:1@9 137-141:1@10 142-145:2@10 146:1@10 " +
-                    "147:1@10 199-205:2@13 152:1@11 165:2@12 173:2@12 174:2@12 206:8@13 207:4@13",
-                table(1..3 to 3, 4..5 to 4, 6..6 to 5, 7..9 to 6, 10..10 to 8, 11..11 to 9, 12..12 to 11, 13..13 to 12),
+                    "147:1@10 199-205:2@13 152:1@11 165:2@12 173:2@12 174:2@12 206:8@13 207:4@13 307:2@14 19-22:4f@14 390-397:0@14",
+                table(1..3 to 3, 4..5 to 4, 6..6 to 5, 7..9 to 6, 10..10 to 8, 11..11 to 9, 12..12 to 11, 13..13 to 12, 14..14 to 13),
             ),
         )
         put(
@@ -162,8 +188,9 @@ public object WorkoutParsers {
         )
         val swim = Family(
             "1:4 2:4 3:4 5:4 6:2 10:4@7 8:4 9:4 28:1 29:2 35:2 36:1 157:1@7 38:1 39:2 40:2 41:2 42:1 7:2@2 4:4@3 92:4@4 93:2@4 " +
-                "94:4@4 95:4@4 97:2@4 25:4f@5 107:1@5 26:4f@5 108:1@5 110:2@5 111:1@5 117:1@6 152:1@7",
-            table(1..1 to 2, 2..4 to 3, 5..6 to 4, 7..7 to 5),
+                "94:4@4 95:4@4 97:2@4 25:4f@5 107:1@5 26:4f@5 108:1@5 110:2@5 111:1@5 117:1@6 152:1@7 " +
+                "208:2@8 209-212:1@8 213:2@8 214:2@8 215:1@8 216:1@8 217:2@8 218:2@8 219:1@8 198:1@8 16-18:1@8 91:1@8 30-34:4@8 158-162:1@8",
+            table(1..1 to 2, 2..4 to 3, 5..6 to 4, 7..7 to 5, 8..8 to 8),
         )
         put(9, swim)
         put(10, swim)
@@ -186,6 +213,9 @@ public object WorkoutParsers {
         )
     }
 
+    /** Values of field 90 that a course ID follows. */
+    private val COURSE_FLAGS = setOf(252L, 253L, 255L)
+
     private val CENSUS_FIELDS = listOf(25, 26, 27, 29, 107, 108, 109, 110, 111, 117, 152)
 
     private val parsedFamilies = HashMap<Int, List<Field>>()
@@ -195,11 +225,13 @@ public object WorkoutParsers {
         parsedFamilies.getOrPut(subtype) {
             family.fields.split(" ").filter { it.isNotBlank() }.flatMap { token ->
                 when (token) {
-                    "C" -> listOf(Field(-1, 0, false, 0, 'C'))
-                    "L" -> listOf(Field(-2, 0, false, 7, 'L'))
+                    "C" -> listOf(Field(-1, 0, false, 0, conditional = 'C'))
+                    "L" -> listOf(Field(-2, 0, false, 7, conditional = 'L'))
                     else -> {
                         val (ids, rest) = token.split(":")
-                        val since = rest.substringAfter("@", "1").toInt()
+                        val versions = rest.substringAfter("@", "1")
+                        val since = versions.substringBefore("-").toInt()
+                        val until = versions.substringAfter("-", "").toIntOrNull() ?: Int.MAX_VALUE
                         val sizePart = rest.substringBefore("@")
                         val float = sizePart.endsWith("f")
                         val size = sizePart.removeSuffix("f").toInt()
@@ -209,7 +241,7 @@ public object WorkoutParsers {
                         } else {
                             ids.split(",").map(String::toInt)
                         }
-                        idList.map { Field(it, size, float, since) }
+                        idList.map { Field(it, size, float, since, until) }
                     }
                 }
             }
@@ -224,7 +256,7 @@ public object WorkoutParsers {
         val v = id.version
         if (!supportsSummary(id.subtype, v)) return null
         val all = fields(id.subtype) ?: return null
-        val present = all.filter { it.since <= v }
+        val present = all.filter { v in it.since..it.until }
         val bits = present.count { it.conditional == null }
         val validitySize = FAMILIES.getValue(id.subtype).validity.getValue(v)
         check(validitySize == (bits + 7) / 8) { "workout summary ${id.subtype} v$v: validity $validitySize bytes but $bits fields" }
@@ -238,7 +270,7 @@ public object WorkoutParsers {
         var field90 = 0L
         for (f in present) {
             when (f.conditional) {
-                'C' -> if (field90 in setOf(252L, 253L, 255L)) r.skip(8)
+                'C' -> if (field90 in COURSE_FLAGS || (field90 == 251L && id.subtype == 8 && v >= 11)) r.skip(8)
                 'L' -> if (field90 == 11L && id.subtype == 22) r.skip(5)
                 else -> {
                     val raw: Number = if (f.float) {
@@ -305,6 +337,9 @@ public object WorkoutParsers {
                 vo2maxLevel = int(109)?.takeIf { it > 0 },
                 trainingLoadLevel = int(111)?.takeIf { it > 0 },
                 vitalityGain = int(117),
+                floors = int(307)?.takeIf { it > 0 },
+                avgPowerW = (int(82) ?: int(173))?.takeIf { it > 0 },
+                maxPowerW = (int(83) ?: int(174))?.takeIf { it > 0 },
             ),
             notes,
             census,
@@ -313,17 +348,22 @@ public object WorkoutParsers {
 
     // --- details (per-second records) ---
 
+    /** The fields of a segment header, with their sizes. [SKIP2] and the like are ones we don't use. */
+    private enum class Head(val size: Int) { STATE(1), DISTANCE(4), DURATION(4), FLOORS(2), SKIP1(1), SKIP2(2), SKIP4(4) }
+
     /**
      * Group sizes and the version each appears in; then which group is HR, distance, etc. [validity]
-     * holds every version we know, 1 up to the newest: later versions change group sizes and the
-     * segment header, so they are left raw. Versions up to [oneBitUntil] use the older layout
+     * holds every version we know: others change group sizes and the segment header, so they are
+     * left raw. From [absoluteAltitudeFrom] the altitude group is the height itself (i32, 0.1 m), not
+     * a one-byte change; from [wideDistanceFrom] the distance group is a u16 whose top bit marks a
+     * whole kilometre. Versions up to [oneBitUntil] use the older layout
      * (spec §4.2): one validity bit per field, HR then calories, both bytes in every record.
      * Versions up to [groupHeaderUntil] have the interval segment header instead of [segmentFields]
      * (spec §4.1): a group flag and the group's record count, then any rest records.
      */
     private class DetailFamily(
         val altitudeHeader: Boolean,
-        val segmentFields: List<Pair<Int, Int>>,
+        val segmentFields: List<Pair<Head, Int>>,
         val groups: List<Pair<Int, Int>>,
         val validity: Map<Int, Int>,
         val hr: Int,
@@ -332,10 +372,17 @@ public object WorkoutParsers {
         val altitude: Int? = null,
         val speed: Int? = null,
         val cadence: Int? = null,
+        val power: Int? = null,
         val oneBitUntil: Int = 0,
         val groupHeaderUntil: Int = 0,
+        val absoluteAltitudeFrom: Int = Int.MAX_VALUE,
+        val wideDistanceFrom: Int = Int.MAX_VALUE,
     ) {
-        val newestVersion: Int = validity.keys.max()
+        fun groupSize(i: Int, version: Int): Int = when {
+            i == altitude && version >= absoluteAltitudeFrom -> 4
+            i == distance && version >= wideDistanceFrom -> 2
+            else -> groups[i].first
+        }
     }
 
     private val DETAILS: Map<Int, DetailFamily> = buildMap {
@@ -343,55 +390,74 @@ public object WorkoutParsers {
             22,
             DetailFamily(
                 altitudeHeader = true,
-                segmentFields = listOf(1 to 1, 4 to 3, 4 to 7, 4 to 6, 2 to 6),
+                segmentFields = listOf(Head.STATE to 1, Head.DISTANCE to 3, Head.DURATION to 7, Head.SKIP4 to 6, Head.SKIP2 to 6),
                 groups = listOf(1 to 1, 1 to 1, 1 to 1, 1 to 1, 1 to 2, 4 to 4, 1 to 5, 1 to 5, 2 to 5, 2 to 6, 2 to 6, 2 to 8, 2 to 8),
-                validity = table(1..1 to 2, 2..4 to 3, 5..5 to 5, 6..7 to 6, 8..8 to 7),
-                hr = 1, distance = 3, altitude = 2, cadence = 7,
+                validity = table(1..1 to 2, 2..4 to 3, 5..5 to 5, 6..7 to 6, 8..9 to 7),
+                hr = 1, distance = 3, altitude = 2, cadence = 7, power = 10,
+                absoluteAltitudeFrom = 9, wideDistanceFrom = 9,
             ),
         )
         put(
             23,
             DetailFamily(
                 altitudeHeader = true,
-                segmentFields = listOf(1 to 1, 4 to 2, 4 to 5, 2 to 4),
-                groups = listOf(1 to 1, 1 to 1, 1 to 1, 1 to 1, 2 to 3, 1 to 3),
-                validity = table(1..2 to 2, 3..5 to 3),
-                hr = 1, distance = 3, distanceScale = 1.0, altitude = 2, speed = 4, cadence = 5,
+                segmentFields = listOf(Head.STATE to 1, Head.DISTANCE to 2, Head.DURATION to 5, Head.SKIP2 to 4),
+                groups = listOf(1 to 1, 1 to 1, 1 to 1, 1 to 1, 2 to 3, 1 to 3, 2 to 7),
+                validity = table(1..2 to 2, 3..6 to 3, 7..7 to 4),
+                hr = 1, distance = 3, distanceScale = 1.0, altitude = 2, speed = 4, cadence = 5, power = 6,
+                absoluteAltitudeFrom = 6, wideDistanceFrom = 6,
             ),
         )
         put(
             3,
             DetailFamily(
                 altitudeHeader = false,
-                segmentFields = listOf(1 to 2, 4 to 4, 4 to 8, 2 to 7),
-                groups = listOf(1 to 1, 1 to 1, 1 to 1, 1 to 3, 4 to 5, 1 to 6, 1 to 6, 2 to 6, 2 to 7, 2 to 9, 2 to 9),
-                validity = table(1..4 to 2, 5..5 to 3, 6..6 to 4, 7..8 to 5, 9..9 to 6),
-                hr = 1, distance = 2, cadence = 6,
+                segmentFields = listOf(Head.STATE to 2, Head.DISTANCE to 4, Head.DURATION to 8, Head.SKIP2 to 7, Head.FLOORS to 10, Head.SKIP4 to 10),
+                groups = listOf(1 to 1, 1 to 1, 1 to 1, 1 to 3, 4 to 5, 1 to 6, 1 to 6, 2 to 6, 2 to 7, 2 to 9, 2 to 9, 4 to 10),
+                validity = table(1..4 to 2, 5..5 to 3, 6..6 to 4, 7..8 to 5, 9..10 to 6),
+                hr = 1, distance = 2, altitude = 11, cadence = 6, power = 8, absoluteAltitudeFrom = 10,
             ),
         )
         put(
             8,
-            DetailFamily(false, listOf(1 to 2, 4 to 4), listOf(1 to 3, 1 to 3, 1 to 3, 1 to 3), table(1..2 to 1, 3..4 to 2), hr = 0, oneBitUntil = 2),
+            DetailFamily(
+                false,
+                listOf(
+                    Head.STATE to 2, Head.DURATION to 4, Head.SKIP2 to 5, Head.SKIP2 to 5, Head.SKIP2 to 5,
+                    Head.SKIP4 to 6, Head.SKIP4 to 6, Head.SKIP1 to 6,
+                ),
+                listOf(1 to 3, 1 to 3, 1 to 3, 1 to 3), table(1..2 to 1, 3..6 to 2), hr = 0, oneBitUntil = 2,
+            ),
         )
-        put(16, DetailFamily(false, listOf(1 to 2), emptyList(), table(1..2 to 1), hr = 0, oneBitUntil = 2, groupHeaderUntil = 1))
-        put(13, DetailFamily(false, listOf(1 to 2, 4 to 3), listOf(1 to 1, 1 to 1, 1 to 1), table(1..4 to 2), hr = 0, groupHeaderUntil = 1))
+        put(16, DetailFamily(false, listOf(Head.STATE to 2), emptyList(), table(1..2 to 1), hr = 0, oneBitUntil = 2, groupHeaderUntil = 1))
+        put(12, DetailFamily(false, emptyList(), emptyList(), table(1..1 to 1), hr = 0, oneBitUntil = 1))
+        put(
+            13,
+            DetailFamily(false, listOf(Head.STATE to 2, Head.SKIP4 to 3), listOf(1 to 1, 1 to 1, 1 to 1), table(1..4 to 2), hr = 0, groupHeaderUntil = 1),
+        )
+        put(11, DetailFamily(false, listOf(Head.STATE to 3), listOf(1 to 3, 1 to 3, 1 to 3), table(3..3 to 2), hr = 1, cadence = 2))
         put(
             7,
             DetailFamily(
-                false, listOf(1 to 3, 4 to 4), listOf(1 to 2, 1 to 2, 1 to 2, 1 to 2, 2 to 5, 2 to 6, 1 to 6),
-                table(1..1 to 1, 2..4 to 2, 5..5 to 3, 6..6 to 4), hr = 1, cadence = 6, oneBitUntil = 1,
+                false, listOf(Head.STATE to 3, Head.DISTANCE to 4), listOf(1 to 2, 1 to 2, 1 to 2, 1 to 2, 2 to 5, 2 to 6, 1 to 6),
+                table(1..1 to 1, 2..4 to 2, 5..5 to 3, 6..6 to 4), hr = 1, distance = 2, speed = 5, cadence = 6, power = 4, oneBitUntil = 1,
             ),
         )
     }
 
-    /** Whether [details] reads this family and version: versions newer than our table are left raw. */
-    public fun supportsDetails(subtype: Int, version: Int): Boolean = DETAILS[subtype]?.let { version in 1..it.newestVersion } ?: false
+    /** Whether [details] reads this family and version: versions not in our table are left raw. */
+    public fun supportsDetails(subtype: Int, version: Int): Boolean = DETAILS[subtype]?.let { version in it.validity } ?: false
 
     /** Triathlon and skiing GPS files split their points into blocks (spec §5). */
     private val GPS_BLOCKS = setOf(17, 21)
 
-    /** The GPS file versions [gps] reads, for every sport. */
-    public fun supportsGps(version: Int): Boolean = version in 1..3
+    /** The GPS file versions [gps] reads: 1 to 3 for every sport, the newer ones only for the outdoor families. */
+    public fun supportsGps(subtype: Int, version: Int): Boolean = when (version) {
+        in 1..3 -> true
+        4 -> subtype == 22 || subtype == 23
+        5 -> subtype == 22
+        else -> false
+    }
 
     public fun details(file: ActivityFile): Parsed<WorkoutDetails>? {
         val id = file.id
@@ -408,6 +474,7 @@ public object WorkoutParsers {
         val recordBytes = sizes.indices.sumOf { if (present[it]) sizes[it] else 0 }
         val r = Reader(p, validitySize)
         val segments = ArrayList<List<WorkoutSample>>()
+        val headers = ArrayList<WorkoutSegment>()
         var cumulative = 0.0
         val notes = ArrayList<String>()
         var total = 0L
@@ -420,6 +487,10 @@ public object WorkoutParsers {
                 val count = r.u32()
                 val start = r.u32()
                 var rest = 0L
+                var type: Int? = null
+                var endsLap: Boolean? = null
+                var distance: Int? = null
+                var floors: Int? = null
                 if (v <= fam.groupHeaderUntil) {
                     // Interval header: when the group flag is set, the group ends here and holds
                     // groupCount records; those not in its segments are rest records after this one.
@@ -430,8 +501,21 @@ public object WorkoutParsers {
                         rest = maxOf(0L, groupCount - inGroup)
                         inGroup = 0
                     }
+                    type = WorkoutLaps.TYPE_TRAINING
+                    endsLap = group
                 } else {
-                    fam.segmentFields.forEach { (size, since) -> if (v >= since) r.skip(size) }
+                    for ((field, since) in fam.segmentFields) {
+                        if (v < since) continue
+                        when (field) {
+                            Head.STATE -> r.u8().let {
+                                type = it and 0x7F
+                                endsLap = it and 0x80 != 0
+                            }
+                            Head.DISTANCE -> distance = r.u32().takeIf { it in 1..MAX_SEGMENT_METRES }?.toInt()
+                            Head.FLOORS -> floors = r.u16().takeIf { it in 1..0xFFFE }
+                            else -> r.skip(field.size)
+                        }
+                    }
                 }
                 if (count > 86_400 || rest > 86_400) {
                     notes += "workout details ${id.subtype} v$v: segment of ${maxOf(count, rest)} records"
@@ -466,10 +550,16 @@ public object WorkoutParsers {
                         }
                         fun valid(g: Int?) = g != null && layout.valid[g]
                         val hr = if (valid(layout.hr)) raw[layout.hr!!].takeIf { it in 25..250 } else null
-                        if (valid(layout.distance)) cumulative += raw[layout.distance!!] * fam.distanceScale
+                        if (valid(layout.distance)) {
+                            val step = raw[layout.distance!!]
+                            // The wide group's top bit marks a whole kilometre.
+                            cumulative += (if (v >= fam.wideDistanceFrom) step and 0x7FFF else step) * fam.distanceScale
+                        }
                         // The segment's start altitude is only a baseline: a sample has a height
                         // only when its change and direction are valid.
-                        val height = if (layout.altitudeValid && altitude != null) {
+                        val height = if (v >= fam.absoluteAltitudeFrom) {
+                            if (layout.altitudeValid) (raw[layout.altitude!!] / 10.0).takeIf { it > -500 && it < 9000 } else null
+                        } else if (layout.altitudeValid && altitude != null) {
                             val b = raw[layout.altitude!!]
                             val change = (b and 0x3F) / 10.0
                             (altitude!! + if (b and 0x40 != 0) change else -change).also { altitude = it }
@@ -478,19 +568,27 @@ public object WorkoutParsers {
                         }
                         val speed = if (valid(layout.speed)) raw[layout.speed!!] / 10.0 / 3.6 else null
                         val cadence = if (valid(layout.cadence)) raw[layout.cadence!!].takeIf { it > 0 } else null
-                        samples += WorkoutSample(from + k, hr, speed, cadence, height, if (valid(layout.distance)) cumulative else null)
+                        val power = if (valid(layout.power)) raw[layout.power!!].takeIf { it < 0xFFFF } else null
+                        samples += WorkoutSample(from + k, hr, speed, cadence, height, if (valid(layout.distance)) cumulative else null, power)
                     }
                     return samples
                 }
                 segments += records(count, start)
-                if (rest > 0) segments += records(rest, start + count)
+                headers += WorkoutSegment(start, start + count, type, endsLap, distance, floors)
+                if (rest > 0) {
+                    segments += records(rest, start + count)
+                    headers += WorkoutSegment(start + count, start + count + rest, WorkoutLaps.TYPE_REST, endsLap = true)
+                }
             }
         } catch (_: IndexOutOfBoundsException) {
             notes += "workout details ${id.subtype} v$v: file ends mid-record"
         }
         if (zeroWidth) notes += "workout details ${id.subtype} v$v: records without any measurement"
-        return Parsed(WorkoutDetails(segments), notes)
+        return Parsed(WorkoutDetails(segments, headers), notes)
     }
+
+    /** A segment's distance above this is a damaged value. */
+    private const val MAX_SEGMENT_METRES = 1_000_000L
 
     /** At most this many samples from one details file: two days at one a second. */
     private const val MAX_DETAIL_SAMPLES = 2 * 86_400L
@@ -510,6 +608,7 @@ public object WorkoutParsers {
         val altitude: Int? = null,
         val speed: Int? = null,
         val cadence: Int? = null,
+        val power: Int? = null,
         val altitudeValid: Boolean = false,
     )
 
@@ -521,11 +620,15 @@ public object WorkoutParsers {
         }
         // One nibble per group (§1.4): bit 3 says the bytes are there, bit 2 that the group's single
         // value is valid. The altitude byte packs three values; its direction and change use bits 1 and 0.
+        // The wide distance group packs two: the kilometre mark (bit 2) and the distance (bit 1).
         val nibbles = IntArray(validitySize * 2) { i -> (Bytes.u8(p, i / 2) shr if (i % 2 == 0) 4 else 0) and 0xF }
         val present = fam.groups.mapIndexed { i, (_, since) -> i < nibbles.size && nibbles[i] and 8 != 0 && v >= since }
-        val valid = present.mapIndexed { i, has -> has && nibbles[i] and 4 != 0 }
-        val altitudeValid = fam.altitude?.let { present[it] && nibbles[it] and 3 == 3 } ?: false
-        return RecordLayout(fam.groups.map { it.first }, present, valid, fam.hr, fam.distance, fam.altitude, fam.speed, fam.cadence, altitudeValid)
+        val valid = present.mapIndexed { i, has -> has && nibbles[i] and (if (i == fam.distance && v >= fam.wideDistanceFrom) 2 else 4) != 0 }
+        val altitudeValid = fam.altitude?.let { present[it] && (if (v >= fam.absoluteAltitudeFrom) valid[it] else nibbles[it] and 3 == 3) } ?: false
+        return RecordLayout(
+            fam.groups.indices.map { fam.groupSize(it, v) }, present, valid,
+            fam.hr, fam.distance, fam.altitude, fam.speed, fam.cadence, fam.power, altitudeValid,
+        )
     }
 
     // --- GPS ---
@@ -533,17 +636,28 @@ public object WorkoutParsers {
     /**
      * The track points. Triathlon and skiing files hold blocks (a u8 leg or run type, a u32 point
      * count, then the points); their points are returned in file order, without the block type.
+     * From v4 the points have a count in front and an extra data block behind, which is left out.
      */
     public fun gps(file: ActivityFile): Parsed<List<GpsPoint>>? {
         val v = file.id.version
-        if (!supportsGps(v)) return null
+        if (!supportsGps(file.id.subtype, v)) return null
         val p = file.payload
         if (p.isEmpty()) return Parsed(emptyList())
-        val validity = p.copyOfRange(0, 1)
-        if (!(0..2).all { SleepParsers.bit(validity, it) } && p.size > 1) return Parsed(emptyList(), listOf("GPS v$v without time or position"))
-        val size = when (v) { 1 -> 12; 2 -> 18; else -> 26 }
-        val r = Reader(p, 1)
+        val validitySize = if (v >= 5) 2 else 1
+        if (p.size < validitySize) return Parsed(emptyList(), listOf("GPS v$v: ${p.size} bytes"))
+        val validity = p.copyOfRange(0, validitySize)
+        if (!(0..2).all { SleepParsers.bit(validity, it) } && p.size > validitySize) return Parsed(emptyList(), listOf("GPS v$v without time or position"))
+        val size = when (v) { 1 -> 12; 2 -> 18; 3, 4 -> 26; else -> 27 }
+        val r = Reader(p, validitySize)
         val out = ArrayList<GpsPoint>()
+        if (v >= 4) {
+            // No points at all is a workout without a fix.
+            if (r.remaining < 4) return Parsed(out)
+            val count = r.u32()
+            val whole = minOf(count, (r.remaining / size).toLong())
+            repeat(whole.toInt()) { point(r, v, validity)?.let { out += it } }
+            return Parsed(out, if (whole < count) listOf("GPS ${file.id.subtype} v$v: $count points declared, $whole there") else emptyList())
+        }
         if (file.id.subtype !in GPS_BLOCKS) {
             while (r.remaining >= size) point(r, v, validity)?.let { out += it }
             return Parsed(out)
@@ -582,6 +696,8 @@ public object WorkoutParsers {
             altitude = r.f32().takeIf { SleepParsers.bit(validity, 6) && it.isFinite() }
             r.f32()
         }
+        // The running track's lane number.
+        if (v >= 5) r.skip(1)
         if (lat == 0.0 && lon == 0.0) return null
         if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
         return GpsPoint(t, lat, lon, accuracy, altitude, speed)

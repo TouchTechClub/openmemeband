@@ -96,6 +96,8 @@ class BandFiles(
     /** The connected band's screen, when known, to keep faces made for another screen off it. */
     private val screen: () -> ScreenSize? = { null },
     private val iconUploadBusy: () -> Boolean,
+    /** Drops an icon upload the band still hasn't answered, so this one can go. */
+    private val giveUpIconUpload: () -> Unit,
     /** The face with this ID was deleted from the band, or a file was uploaded over it, through this app. */
     private val faceChanged: (String) -> Unit = {},
 ) {
@@ -176,9 +178,6 @@ class BandFiles(
         /** The list, only when it may contradict what the band said about the operation. */
         val conclusive: List<WatchFace>? get() = faces?.takeIf { current }
     }
-
-    /** A 20/0 answer: [apps] is null when the band answered with an error. */
-    private class AppRead(val apps: List<BandApp>?)
 
     fun refresh() {
         requestFaceList()
@@ -651,8 +650,10 @@ class BandFiles(
         )
         when {
             prep.status == Watchfaces.ALREADY_INSTALLED -> {
-                request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { it as? Incoming.FaceAnswer }
-                refreshFaces()
+                val answer = request(Watchfaces.setCurrent(id), "set watch face", SHORT_MS) { (it as? Incoming.FaceAnswer)?.takeIf { a -> a.subtype == Watchfaces.SUB_SET } }
+                if (!InstallCheck.isCurrent(id, answer?.ok == true, refreshFaces().conclusive)) {
+                    throw Stop(UiText(R.string.band_job_face_switch_unconfirmed))
+                }
                 // Nothing was uploaded, so the face on the band may not be this file: its preview stays.
                 return Installed(id, name, text(R.string.band_job_face_already_installed), uploaded = false)
             }
@@ -791,12 +792,9 @@ class BandFiles(
 
     /** Sends [bytes] and waits up to [timeoutMs] for the first reply [pick] accepts. */
     private suspend fun <T> request(bytes: ByteArray, label: String, timeoutMs: Long, pick: (Incoming) -> T?): T? =
-        request({ connection.send(bytes, label) }, timeoutMs, pick)
+        await(replies, { connection.send(bytes, label) }, timeoutMs, pick)
 
-    /** Runs [send] and waits up to [timeoutMs] for the first reply [pick] accepts; [send] returns false when not connected. */
-    private suspend fun <T> request(send: () -> Boolean, timeoutMs: Long, pick: (Incoming) -> T?): T? = await(replies, send, timeoutMs, pick)
-
-    /** Runs [send] and waits up to [timeoutMs] for the first of [events] that [pick] accepts. */
+    /** Runs [send] and waits up to [timeoutMs] for the first of [events] that [pick] accepts; [send] returns false when not connected. */
     private suspend fun <E, T> await(events: Flow<E>, send: () -> Boolean, timeoutMs: Long, pick: (E) -> T?): T? = coroutineScope {
         val answer = async(start = CoroutineStart.UNDISPATCHED) { withTimeoutOrNull(timeoutMs) { events.mapNotNull(pick).first() } }
         if (!send()) {
@@ -857,7 +855,7 @@ class BandFiles(
 
     /** Reads the app list; null without one (no answer, or an error). */
     private suspend fun refreshApps(): List<BandApp>? =
-        request(QuickApps.listRequest(), "band app list request", SHORT_MS) { (it as? Incoming.AppList)?.let { l -> AppRead(l.apps.takeUnless { l.failed }) } }?.apps
+        request(QuickApps.listRequest(), "band app list request", SHORT_MS) { it as? Incoming.AppList }?.takeUnless { it.failed }?.apps
 
     /**
      * Uploads [data] (see [upload]), then waits up to [timeoutMs] for the first reply [pick] accepts.
@@ -921,6 +919,7 @@ class BandFiles(
         }
         working(FileStep.STARTING_UPLOAD)
         bandCancelled = false
+        giveUpIconUpload()
         awaitingUploadAnswer = true
         val md5 = DataUpload.md5(data)
         val ack = request(DataUpload.request(type, data), "$what upload request (${data.size} bytes)", SHORT_MS) { (it as? Incoming.UploadAnswer)?.ack }

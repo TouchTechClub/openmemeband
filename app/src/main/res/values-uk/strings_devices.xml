@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Перевірено</string>
     <string name="device_tier_community">Перевірено спільнотою</string>
     <string name="device_tier_unknown">Не перевірено</string>
-    <string name="device_note_community_title">Перевірено спільнотою</string>
     <string name="device_note_community_body">Команда не перевіряла цей пристрій, тому деякі функції можуть бути відсутні. Допоможе звернення на GitHub із журналами з Налаштування → Діагностика та розробка → Поділитися журналами.</string>
-    <string name="device_note_unknown_title">Не перевірено на цьому пристрої</string>
     <string name="device_note_unknown_body">Ви все одно можете його налаштувати, але деякі функції можуть бути відсутні. Допоможе звернення на GitHub із журналами з Налаштування → Діагностика та розробка → Поділитися журналами.</string>
 
     <!-- Непідтримувані пристрої та причини -->

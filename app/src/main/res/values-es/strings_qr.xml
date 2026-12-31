@@ -7,7 +7,6 @@
         <item quantity="other">%1$d códigos</item>
     </plurals>
     <string name="qrc_app_desc">Muestra entradas, códigos de pago y Wi-Fi desde tu muñeca</string>
-    <string name="qrc_app_open">Tus códigos · Gestionar</string>
 
     <string name="qrc_install_title">Pon códigos QR en tu pulsera</string>
     <string name="qrc_install_body">La pulsera guarda una copia de tus códigos, así se muestran incluso sin el teléfono cerca.</string>

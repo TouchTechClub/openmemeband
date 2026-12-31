@@ -8,6 +8,38 @@
     <string name="band_charging">Ładowanie</string>
     <string name="band_firmware">Oprogramowanie %1$s</string>
     <string name="band_why">Dlaczego?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Otwórz historię baterii</string>
+    <string name="band_batt_charged_ago">Naładowano %1$s</string>
+    <string name="band_batt_charged_about">Naładowano około %1$s</string>
+    <string name="band_batt_charged_now">Naładowano przed chwilą</string>
+    <string name="band_batt_charging_since">Ładuje się od %1$s</string>
+    <string name="band_batt_none">Nie zarejestrowano jeszcze ładowania</string>
+    <string name="band_batt_none_sub">Gdy następnym razem naładujesz opaskę, zobaczysz, kiedy to było i na jak długo starcza ładowanie.</string>
+    <string name="band_batt_title">Bateria</string>
+    <string name="band_batt_last_read">Ostatni odczyt: %1$s</string>
+    <string name="band_batt_last_charged">Ostatnie ładowanie</string>
+    <string name="band_batt_on_battery">Na baterii</string>
+    <string name="band_batt_added">Doładowano</string>
+    <string name="band_batt_now">Przed chwilą</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Między %1$s a %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Od %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dd %2$dh</string>
+    <string name="band_batt_used">Zużyto %1$d%%</string>
+    <string name="band_batt_used_none">Nic jeszcze nie zużyto</string>
+    <string name="band_batt_per_day">Około %1$d%% dziennie</string>
+    <string name="band_batt_range_charge">To ładowanie</string>
+    <string name="band_batt_range_month">30 dni</string>
+    <string name="band_batt_chart">Poziom baterii</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, ładowanie</string>
+    <string name="band_batt_not_connected">Nie połączono</string>
     <string name="band_worn_wrist">Noszona na nadgarstku</string>
     <string name="band_worn_clip">Noszona na klipsie</string>
     <string name="band_worn_necklace">Noszona jako zawieszka</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Brak włączonych alarmów</string>
     <string name="band_reading">Odczytywanie…</string>
     <string name="band_connect_to_read">Połącz, aby zobaczyć</string>
+    <string name="band_more_options">Więcej opcji</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Rozwinięte</string>
+    <string name="band_more_hidden">Zwinięte</string>
     <string name="band_erase_row">Wymaż i rozparuj opaskę</string>
     <string name="band_erase_row_sub">Przywrócenie ustawień fabrycznych. Ponowne parowanie wymaga Mi Fitness.</string>
     <string name="band_connect_to_erase">Połącz, aby wymazać</string>
@@ -259,7 +295,6 @@
     <string name="fa_view_list">Pokaż jako listę</string>
     <string name="fa_app_settings">Ustawienia</string>
     <string name="fa_app_codes">Twoje kody</string>
-    <string name="fa_app_update_to">Zaktualizuj do %1$s</string>
     <string name="fa_update_available">%1$s, dostępna aktualizacja</string>
     <string name="fa_ai_title">Zaprojektuj własną tarczę</string>
     <string name="fa_ai_sub">Opisz ją, a asystent AI ją zbuduje</string>
@@ -284,7 +319,6 @@
     <string name="band_suggested">Polecane</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Wskazówki zakręt po zakręcie z Google Maps na opasce</string>
-    <string name="band_nav_app_settings">Wskazówki z Google Maps · Ustawienia</string>
     <string name="band_nav_app_update">Dostępna aktualizacja: %1$s</string>
     <string name="band_install">Zainstaluj</string>
     <string name="band_update">Aktualizuj</string>
@@ -356,6 +390,7 @@
     <string name="band_job_face_no_id">Ten plik tarczy nie ma identyfikatora (nowszy format), więc nie można go jeszcze zainstalować</string>
     <string name="band_job_no_answer">Opaska nie odpowiedziała</string>
     <string name="band_job_face_already_installed">Ta tarcza była już na opasce; została ustawiona jako bieżąca</string>
+    <string name="band_job_face_switch_unconfirmed">Ta tarcza jest już na opasce, ale opaska nie potwierdziła przełączenia na nią</string>
     <string name="band_job_face_not_kept">Opaska nie zachowała tarczy</string>
     <string name="band_job_face_installed">Zainstalowano tarczę: %1$s</string>
     <string name="band_job_face_updated">Zaktualizowano tarczę: %1$s</string>

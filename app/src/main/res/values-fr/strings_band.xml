@@ -8,6 +8,38 @@
     <string name="band_charging">En charge</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">Pourquoi ?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Ouvrir l’historique de la batterie</string>
+    <string name="band_batt_charged_ago">Chargé %1$s</string>
+    <string name="band_batt_charged_about">Chargé %1$s environ</string>
+    <string name="band_batt_charged_now">Chargé à l’instant</string>
+    <string name="band_batt_charging_since">En charge depuis %1$s</string>
+    <string name="band_batt_none">Aucune charge détectée pour l’instant</string>
+    <string name="band_batt_none_sub">La prochaine fois que vous chargerez le bracelet, vous verrez quand c’était et combien de temps la charge dure.</string>
+    <string name="band_batt_title">Batterie</string>
+    <string name="band_batt_last_read">Dernière lecture : %1$s</string>
+    <string name="band_batt_last_charged">Dernière charge</string>
+    <string name="band_batt_on_battery">Sur batterie</string>
+    <string name="band_batt_added">Charge ajoutée</string>
+    <string name="band_batt_now">À l’instant</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Entre %1$s et %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Depuis %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dj %2$dh</string>
+    <string name="band_batt_used">%1$d%% utilisés</string>
+    <string name="band_batt_used_none">Rien d’utilisé pour l’instant</string>
+    <string name="band_batt_per_day">Environ %1$d%% par jour</string>
+    <string name="band_batt_range_charge">Cette charge</string>
+    <string name="band_batt_range_month">30 jours</string>
+    <string name="band_batt_chart">Niveau de batterie</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, en charge</string>
+    <string name="band_batt_not_connected">Non connecté</string>
     <string name="band_worn_wrist">Porté au poignet</string>
     <string name="band_worn_clip">Porté en clip</string>
     <string name="band_worn_necklace">Porté en pendentif</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Aucune alarme active</string>
     <string name="band_reading">Lecture…</string>
     <string name="band_connect_to_read">Connectez pour voir</string>
+    <string name="band_more_options">Plus d’options</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Déplié</string>
+    <string name="band_more_hidden">Replié</string>
     <string name="band_erase_row">Effacer et dissocier le bracelet</string>
     <string name="band_erase_row_sub">Réinitialisation d’usine. Il faudra Mi Fitness pour le réappairer.</string>
     <string name="band_connect_to_erase">Connectez pour effacer</string>
@@ -241,7 +277,6 @@
     <string name="fa_view_list">Afficher en liste</string>
     <string name="fa_app_settings">Paramètres</string>
     <string name="fa_app_codes">Vos codes</string>
-    <string name="fa_app_update_to">Mettre à jour vers %1$s</string>
     <string name="fa_update_available">%1$s, mise à jour disponible</string>
     <string name="fa_ai_title">Créez votre propre cadran</string>
     <string name="fa_ai_sub">Décrivez-le et un assistant IA le conçoit</string>
@@ -266,7 +301,6 @@
     <string name="band_suggested">Suggéré</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Itinéraires Google Maps étape par étape sur votre bracelet</string>
-    <string name="band_nav_app_settings">Itinéraires Google Maps · Paramètres</string>
     <string name="band_nav_app_update">Mise à jour disponible : %1$s</string>
     <string name="band_install">Installer</string>
     <string name="band_update">Mettre à jour</string>
@@ -339,6 +373,7 @@
     <string name="band_job_face_no_id">Ce fichier de cadran n’a pas d’identifiant (nouveau format) ; il ne peut pas encore être installé</string>
     <string name="band_job_no_answer">Le bracelet n’a pas répondu</string>
     <string name="band_job_face_already_installed">Ce cadran était déjà sur le bracelet ; il est maintenant actif</string>
+    <string name="band_job_face_switch_unconfirmed">Ce cadran est déjà sur le bracelet, mais le bracelet n’a pas confirmé son activation</string>
     <string name="band_job_face_not_kept">Le bracelet n’a pas conservé le cadran</string>
     <string name="band_job_face_installed">Cadran installé : %1$s</string>
     <string name="band_job_face_updated">Cadran mis à jour : %1$s</string>

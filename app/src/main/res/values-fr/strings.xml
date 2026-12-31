@@ -171,8 +171,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">Comment OpenMemeBand utilise les données de santé</string>
-    <string name="hc_privacy_body">OpenMemeBand copie les données enregistrées par votre Xiaomi Smart Band (pas, distance, calories, fréquence cardiaque, oxygène sanguin, sommeil et séances, y compris les parcours, ainsi que la variabilité de la fréquence cardiaque nocturne calculée à partir de votre sommeil) du bracelet vers ce téléphone et, uniquement si vous l’activez, les écrit dans Health Connect afin que d’autres applis de votre choix puissent les utiliser.\n\nL’application écrit uniquement dans Health Connect ; elle ne lit jamais les données de santé d’autres applis. Rien n’est envoyé sur aucun serveur : les données restent dans cette appli et dans Health Connect sur ce téléphone. Vous pouvez arrêter le partage à tout moment dans Health Connect et supprimer la copie de l’appli en effaçant son stockage dans les paramètres d’Android.</string>
-
+    <string name="hc_privacy_body">OpenMemeBand copie les données enregistrées par votre Xiaomi Smart Band (pas, distance, calories, fréquence cardiaque, oxygène sanguin, sommeil et séances, y compris leurs parcours, vitesse, cadence et dénivelé, ainsi que la variabilité de la fréquence cardiaque nocturne calculée à partir de votre sommeil) du bracelet vers ce téléphone et, uniquement si vous l’activez, les écrit dans Health Connect afin que d’autres applis de votre choix puissent les utiliser.\n\nL’application écrit uniquement dans Health Connect ; elle ne lit jamais les données de santé d’autres applis. Rien n’est envoyé sur aucun serveur : les données restent dans cette appli et dans Health Connect sur ce téléphone. Vous pouvez arrêter le partage à tout moment dans Health Connect et supprimer la copie de l’appli en effaçant son stockage dans les paramètres d’Android.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Aujourd’hui</string>
     <string name="h_yesterday">Hier</string>
@@ -221,7 +220,7 @@
     <string name="h_data_csv_note">Une archive ZIP contenant un tableur par type de données : totaux quotidiens, relevés par minute, sommeil, séances et parcours.</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">Exporter vers Health Connect</string>
-    <string name="h_hc_switch_sub">Pas, distance, calories, fréquence cardiaque, SpO₂, sommeil et séances après chaque synchronisation. Aucune lecture en retour.</string>
+    <string name="h_hc_switch_sub">Pas, distance, calories, fréquence cardiaque, SpO₂, sommeil et séances avec leur vitesse, cadence et dénivelé, après chaque synchronisation. Aucune lecture en retour.</string>
     <string name="h_hc_partial">%1$d types sur %2$d autorisés ; les autres sont ignorés.</string>
     <string name="h_hc_export">Exporter maintenant</string>
     <string name="h_hc_export_all">Envoyer tout l’historique</string>

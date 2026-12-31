@@ -8,8 +8,11 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ElevationGainedRecord
 import androidx.health.connect.client.records.ExerciseRoute
+import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
@@ -17,6 +20,8 @@ import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.SpeedRecord
+import androidx.health.connect.client.records.StepsCadenceRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
@@ -43,7 +48,8 @@ import kotlinx.coroutines.flow.first
  * Writes synced band data to Health Connect (write-only; we never read other apps' data). Every
  * record has a stable client ID, so exporting the same period again replaces rather than duplicates.
  * Steps, distance and active calories go in as 15-minute buckets from the per-minute data only, so
- * Health Connect never counts a day twice.
+ * Health Connect never counts a day twice. A workout's own heart rate, speed, cadence and climb go
+ * in next to its session (see [WorkoutRecords]); its steps, distance and calories are in the buckets.
  */
 class HealthConnectExport(private val context: Context, private val store: HealthStore) {
     enum class Availability { AVAILABLE, NEEDS_UPDATE, UNAVAILABLE }
@@ -86,6 +92,10 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         RESTING_HR(R.string.hc_kind_resting_hr),
         SLEEP(R.string.hc_kind_sleep),
         WORKOUT(R.string.hc_kind_workout),
+        WORKOUT_HEART_RATE(R.string.hc_kind_workout_heart_rate),
+        WORKOUT_SPEED(R.string.hc_kind_workout_speed),
+        WORKOUT_CADENCE(R.string.hc_kind_workout_cadence),
+        WORKOUT_ELEVATION(R.string.hc_kind_workout_elevation),
         VO2MAX(R.string.hc_kind_vo2max),
         HRV(R.string.hc_kind_hrv),
     }
@@ -150,7 +160,7 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         if (granted.isEmpty()) return context.getString(R.string.hc_result_no_permissions)
         _status.value = _status.value.copy(running = true)
         val now = System.currentTimeMillis() / 1000
-        val last = prefs.getLong("last", 0L) / 1000
+        val last = sentUntil(prefs.getLong("sent", -1L).takeIf { it >= 0 }, prefs.getLong("last", 0L), _status.value.lastFailed) / 1000
         val from = if (full || last == 0L) now - FIRST_EXPORT_DAYS * 86_400 else last - 86_400
         val result = runCatching { Result(write(granted, from, now + 3600)) }.getOrElse {
             LogBook.w("Health Connect export failed", it)
@@ -258,12 +268,12 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                     RecordKind.SLEEP,
                     SleepSessionRecord(
                         Instant.ofEpochSecond(sl.start), zone, Instant.ofEpochSecond(sl.end), zone,
-                        meta("sleep-${sl.start}"), if (sl.nap) "Nap" else null, null, stages,
+                        meta("sleep-${sl.start}"), if (SleepScores.isNap(sl)) "Nap" else null, null, stages,
                     ),
                 )
             }
         }
-        val workouts = store.workouts().filter { it.end > from && it.start < to }
+        val workouts = store.workoutsBetween(from, to)
         if (can(ExerciseSessionRecord::class)) {
             val routeOk = HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE in granted
             workouts.forEach { w ->
@@ -271,24 +281,36 @@ class HealthConnectExport(private val context: Context, private val store: Healt
                 val end = w.end.coerceAtLeast(w.start + 1)
                 // Health Connect refuses a route with a point before the start or at/after the end.
                 val points = if (routeOk && Sports.hasRoute(w)) store.route(w.start).filter { it.time >= w.start && it.time < end } else emptyList()
+                val samples = store.samples(w.start)
+                // A track without heights takes them from the band's altimeter, when it has one.
+                val heights = if (points.any { it.alt == null }) samples.associate { it.time to it.alt } else emptyMap()
                 val route = points.takeIf { it.size >= 2 }?.let { pts ->
                     ExerciseRoute(
                         pts.map {
                             ExerciseRoute.Location(
                                 Instant.ofEpochSecond(it.time), it.lat, it.lon,
-                                it.accuracy?.let(Length::meters), null, it.alt?.let(Length::meters),
+                                it.accuracy?.let(Length::meters), null, (it.alt ?: heights[it.time])?.let(Length::meters),
                             )
                         },
                     )
                 }
                 val sport = Sports.of(w)
+                val extra = WorkoutRecords(w, end, samples, store.segments(w.start), ::meta)
                 // One bad record must not sink the whole export.
                 runCatching {
                     ExerciseSessionRecord(
                         Instant.ofEpochSecond(w.start), zone, Instant.ofEpochSecond(end), zone,
-                        meta("workout-${w.start}"), sport.healthConnect, sport.name, null, emptyList(), emptyList(), route,
+                        meta("workout-${w.start}"), sport.healthConnect, sport.name, null, extra.pauses(), extra.laps(), route,
                     )
                 }.onSuccess { add(RecordKind.WORKOUT, it) }.onFailure { LogBook.w("Health Connect: skipped a workout", it) }
+                fun addAll(kind: RecordKind, build: () -> List<Record>) = runCatching(build)
+                    .onSuccess { list -> list.forEach { add(kind, it) } }
+                    .onFailure { LogBook.w("Health Connect: skipped a workout's records (${kind.name.lowercase()})", it) }
+                if (can(HeartRateRecord::class)) addAll(RecordKind.WORKOUT_HEART_RATE, extra::heartRate)
+                if (can(SpeedRecord::class)) addAll(RecordKind.WORKOUT_SPEED, extra::speed)
+                if (can(StepsCadenceRecord::class)) addAll(RecordKind.WORKOUT_CADENCE, extra::stepsCadence)
+                if (can(CyclingPedalingCadenceRecord::class)) addAll(RecordKind.WORKOUT_CADENCE, extra::pedallingCadence)
+                if (can(ElevationGainedRecord::class)) addAll(RecordKind.WORKOUT_ELEVATION) { listOfNotNull(extra.elevationGained()) }
             }
         }
         if (can(Vo2MaxRecord::class)) {
@@ -308,8 +330,19 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             }
         }
         val client = client()
-        records.chunked(CHUNK).forEach { client.insertRecords(it) }
+        batches(records, CHUNK, SAMPLES_PER_BATCH, ::samplesIn).forEach { client.insertRecords(it) }
+        // All sent, up to now: the next export starts here. A failed one never gets this far.
+        if (to * 1000 > version) prefs.edit().putLong("sent", version).apply()
         return counts
+    }
+
+    private fun samplesIn(r: Record): Int = when (r) {
+        is HeartRateRecord -> r.samples.size
+        is SpeedRecord -> r.samples.size
+        is StepsCadenceRecord -> r.samples.size
+        is CyclingPedalingCadenceRecord -> r.samples.size
+        is ExerciseSessionRecord -> (r.exerciseRouteResult as? ExerciseRouteResult.Data)?.exerciseRoute?.route?.size ?: 1
+        else -> 1
     }
 
     private fun SleepStage.hc() = when (this) {
@@ -328,6 +361,9 @@ class HealthConnectExport(private val context: Context, private val store: Healt
     companion object {
         private const val BUCKET = 900L
         private const val CHUNK = 1000
+
+        /** Health Connect also limits how much data one insert may hold, and workout records are big. */
+        private const val SAMPLES_PER_BATCH = 20_000
         private const val FIRST_EXPORT_DAYS = 30L
         private const val WINDOW = 14 * 86_400L
 
@@ -343,6 +379,26 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             return Device(type, "Xiaomi", model)
         }
 
+        /** Splits [items], in order, into lists of at most [maxItems] whose [weight]s add up to at most [maxWeight]; a heavier item goes alone. */
+        internal fun <T> batches(items: List<T>, maxItems: Int, maxWeight: Int, weight: (T) -> Int): List<List<T>> {
+            val out = ArrayList<List<T>>()
+            var batch = ArrayList<T>()
+            var total = 0
+            items.forEach { item ->
+                val w = weight(item)
+                if (batch.isNotEmpty() && (batch.size >= maxItems || total + w > maxWeight)) {
+                    out += batch
+                    batch = ArrayList()
+                    total = 0
+                }
+                batch += item
+                total += w
+            }
+            if (batch.isNotEmpty()) out += batch
+            return out
+        }
+
+        /** Step cadence is covered by the steps permission, and cycling cadence by the exercise one. */
         val PERMISSIONS: Set<String> = setOf(
             HealthPermission.getWritePermission(StepsRecord::class),
             HealthPermission.getWritePermission(DistanceRecord::class),
@@ -353,6 +409,8 @@ class HealthConnectExport(private val context: Context, private val store: Healt
             HealthPermission.getWritePermission(SleepSessionRecord::class),
             HealthPermission.getWritePermission(ExerciseSessionRecord::class),
             HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE,
+            HealthPermission.getWritePermission(SpeedRecord::class),
+            HealthPermission.getWritePermission(ElevationGainedRecord::class),
             HealthPermission.getWritePermission(Vo2MaxRecord::class),
             HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class),
         )
@@ -363,3 +421,10 @@ class HealthConnectExport(private val context: Context, private val store: Healt
         val builtIn: Boolean get() = Build.VERSION.SDK_INT >= 34
     }
 }
+
+/**
+ * Up to when everything is in Health Connect (ms), 0 for never: [sent] when it's stored. An install without
+ * it has only the time of the [lastTry], which counts unless that one failed ([lastFailed]).
+ */
+internal fun sentUntil(sent: Long?, lastTry: Long, lastFailed: Boolean): Long =
+    sent ?: if (lastFailed) 0L else lastTry

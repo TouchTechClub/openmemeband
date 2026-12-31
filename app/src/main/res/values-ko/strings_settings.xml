@@ -183,13 +183,6 @@
     <string name="settings_setup_conn_retry">다시 시도</string>
     <string name="settings_setup_conn_idle">아직 연결 안 됨</string>
     <string name="settings_setup_conn_idle_sub">키를 확인하려면 연결을 탭하세요</string>
-    <string name="settings_setup_hc_sub">걸음 수, 수면, 심박수, 운동 내보내기</string>
-    <string name="settings_setup_hc_done">내보내는 중 · %2$d개 중 %1$d개 항목 허용됨</string>
-    <string name="settings_setup_alerts_title">전화 및 메시지 알림</string>
-    <string name="settings_setup_alerts_sub">알림과 수신 전화를 밴드에 표시</string>
-    <string name="settings_setup_alerts_done">%2$d개 중 %1$d개 권한 허용됨</string>
-    <string name="settings_setup_companion_done">활성 · 근처에 있으면 자동 재연결</string>
-    <string name="settings_setup_profile_sub">키, 체중 및 밴드 일일 목표</string>
     <string name="settings_setup_open_app">OpenMemeBand 열기</string>
 
     <!-- Settings hub (redesign) -->
@@ -275,6 +268,10 @@
     <string name="hc_kind_resting_hr">안정 시 심박수 %1$d</string>
     <string name="hc_kind_sleep">수면 %1$d</string>
     <string name="hc_kind_workout">운동 %1$d</string>
+    <string name="hc_kind_workout_heart_rate">운동 심박수 %1$d</string>
+    <string name="hc_kind_workout_speed">운동 속도 %1$d</string>
+    <string name="hc_kind_workout_cadence">운동 케이던스 %1$d</string>
+    <string name="hc_kind_workout_elevation">운동 상승 고도 %1$d</string>
     <string name="hc_kind_vo2max">VO₂ max %1$d</string>
     <string name="hc_kind_hrv">HRV %1$d</string>
 

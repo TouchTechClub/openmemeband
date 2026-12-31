@@ -8,6 +8,38 @@
     <string name="band_charging">Nabíjí se</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">Proč?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Otevřít historii baterie</string>
+    <string name="band_batt_charged_ago">Nabito %1$s</string>
+    <string name="band_batt_charged_about">Nabito přibližně %1$s</string>
+    <string name="band_batt_charged_now">Nabito právě teď</string>
+    <string name="band_batt_charging_since">Nabíjí se od %1$s</string>
+    <string name="band_batt_none">Zatím nebylo zaznamenáno žádné nabíjení</string>
+    <string name="band_batt_none_sub">Až náramek příště nabijete, uvidíte, kdy to bylo a jak dlouho nabití vydrží.</string>
+    <string name="band_batt_title">Baterie</string>
+    <string name="band_batt_last_read">Poslední údaj: %1$s</string>
+    <string name="band_batt_last_charged">Poslední nabití</string>
+    <string name="band_batt_on_battery">Na baterii</string>
+    <string name="band_batt_added">Dobito</string>
+    <string name="band_batt_now">Právě teď</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Mezi %1$s a %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Od %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dd %2$dh</string>
+    <string name="band_batt_used">Spotřebováno %1$d%%</string>
+    <string name="band_batt_used_none">Zatím nic nespotřebováno</string>
+    <string name="band_batt_per_day">Asi %1$d%% denně</string>
+    <string name="band_batt_range_charge">Toto nabití</string>
+    <string name="band_batt_range_month">30 dní</string>
+    <string name="band_batt_chart">Úroveň baterie</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, nabíjí se</string>
+    <string name="band_batt_not_connected">Nepřipojeno</string>
     <string name="band_worn_wrist">Nošeno na zápěstí</string>
     <string name="band_worn_clip">Nošeno na klipu</string>
     <string name="band_worn_necklace">Nošeno jako přívěsek</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Žádné zapnuté budíky</string>
     <string name="band_reading">Načítání…</string>
     <string name="band_connect_to_read">Zobrazí se po připojení</string>
+    <string name="band_more_options">Další možnosti</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Rozbaleno</string>
+    <string name="band_more_hidden">Sbaleno</string>
     <string name="band_erase_row">Vymazat a odpárovat náramek</string>
     <string name="band_erase_row_sub">Tovární nastavení. K novému spárování bude potřeba Mi Fitness.</string>
     <string name="band_connect_to_erase">Pro vymazání se připojte</string>
@@ -259,7 +295,6 @@
     <string name="fa_view_list">Zobrazit jako seznam</string>
     <string name="fa_app_settings">Nastavení</string>
     <string name="fa_app_codes">Vaše kódy</string>
-    <string name="fa_app_update_to">Aktualizovat na %1$s</string>
     <string name="fa_update_available">%1$s, dostupná aktualizace</string>
     <string name="fa_ai_title">Navrhněte si vlastní ciferník</string>
     <string name="fa_ai_sub">Popište ho a AI asistent ho vytvoří</string>
@@ -284,7 +319,6 @@
     <string name="band_suggested">Doporučené</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Podrobná navigace Google Maps na vašem náramku</string>
-    <string name="band_nav_app_settings">Pokyny z Google Maps · Nastavení</string>
     <string name="band_nav_app_update">Dostupná aktualizace: %1$s</string>
     <string name="band_install">Nainstalovat</string>
     <string name="band_update">Aktualizovat</string>
@@ -356,6 +390,7 @@
     <string name="band_job_face_no_id">Tento ciferník nemá ID (novější formát), takže ho zatím nelze nainstalovat</string>
     <string name="band_job_no_answer">Náramek neodpověděl</string>
     <string name="band_job_face_already_installed">Tento ciferník už na náramku byl; nyní je aktivní</string>
+    <string name="band_job_face_switch_unconfirmed">Tento ciferník už v náramku je, ale náramek nepotvrdil přepnutí na něj</string>
     <string name="band_job_face_not_kept">Náramek si ciferník neponechal</string>
     <string name="band_job_face_installed">Ciferník nainstalován: %1$s</string>
     <string name="band_job_face_updated">Ciferník aktualizován: %1$s</string>

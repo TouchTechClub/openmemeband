@@ -185,13 +185,6 @@
     <string name="settings_setup_conn_retry">Reintentar</string>
     <string name="settings_setup_conn_idle">Aún sin conectar</string>
     <string name="settings_setup_conn_idle_sub">Toca Conectar para verificar tu clave</string>
-    <string name="settings_setup_hc_sub">Exporta pasos, sueño, frecuencia cardíaca y entrenamientos</string>
-    <string name="settings_setup_hc_done">Exportando · %1$d de %2$d tipos permitidos</string>
-    <string name="settings_setup_alerts_title">Alertas de llamadas y mensajes</string>
-    <string name="settings_setup_alerts_sub">Recibe notificaciones y llamadas entrantes en tu pulsera</string>
-    <string name="settings_setup_alerts_done">%1$d de %2$d permisos concedidos</string>
-    <string name="settings_setup_companion_done">Activo · se reconecta al estar cerca</string>
-    <string name="settings_setup_profile_sub">Altura, peso y objetivos diarios de la pulsera</string>
     <string name="settings_setup_open_app">Abrir OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -278,6 +271,10 @@
     <string name="hc_kind_resting_hr">%1$d FC en reposo</string>
     <string name="hc_kind_sleep">%1$d sueño</string>
     <string name="hc_kind_workout">%1$d entrenamiento</string>
+    <string name="hc_kind_workout_heart_rate">%1$d frecuencia cardíaca de entrenamiento</string>
+    <string name="hc_kind_workout_speed">%1$d velocidad de entrenamiento</string>
+    <string name="hc_kind_workout_cadence">%1$d cadencia de entrenamiento</string>
+    <string name="hc_kind_workout_elevation">%1$d desnivel de entrenamiento</string>
     <string name="hc_kind_vo2max">%1$d VO₂ max</string>
     <string name="hc_kind_hrv">%1$d HRV</string>
 

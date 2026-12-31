@@ -185,13 +185,6 @@
     <string name="settings_setup_conn_retry">Tekrar dene</string>
     <string name="settings_setup_conn_idle">Henüz bağlı değil</string>
     <string name="settings_setup_conn_idle_sub">Anahtarınızı doğrulamak için Bağlan’a dokunun</string>
-    <string name="settings_setup_hc_sub">Adım, uyku, nabız ve antrenmanları dışa aktar</string>
-    <string name="settings_setup_hc_done">Dışa aktarılıyor · %2$d türden %1$d tanesine izin verildi</string>
-    <string name="settings_setup_alerts_title">Arama ve mesaj uyarıları</string>
-    <string name="settings_setup_alerts_sub">Bildirimleri ve gelen aramaları bilekliğinizde gösterin</string>
-    <string name="settings_setup_alerts_done">%2$d izinden %1$d tanesi verildi</string>
-    <string name="settings_setup_companion_done">Etkin · yakındayken yeniden bağlanır</string>
-    <string name="settings_setup_profile_sub">Boy, kilo ve günlük bileklik hedefleri</string>
     <string name="settings_setup_open_app">OpenMemeBand’i aç</string>
 
     <!-- Ayarlar merkezi -->
@@ -278,6 +271,10 @@
     <string name="hc_kind_resting_hr">%1$d dinlenme nabzı</string>
     <string name="hc_kind_sleep">%1$d uyku</string>
     <string name="hc_kind_workout">%1$d antrenman</string>
+    <string name="hc_kind_workout_heart_rate">%1$d antrenman nabzı</string>
+    <string name="hc_kind_workout_speed">%1$d antrenman hızı</string>
+    <string name="hc_kind_workout_cadence">%1$d antrenman kadansı</string>
+    <string name="hc_kind_workout_elevation">%1$d antrenman yükselişi</string>
     <string name="hc_kind_vo2max">%1$d VO₂ max</string>
     <string name="hc_kind_hrv">%1$d HRV</string>
 

@@ -100,7 +100,6 @@ fun AlertsScreen() {
         if (ok) {
             when (perm) {
                 Perm.CALENDAR -> viewModel.update { it.copy(calendarOn = true) }
-                Perm.CONTACTS -> viewModel.update { it.copy(favouritesOn = true) }
                 else -> Unit
             }
         }

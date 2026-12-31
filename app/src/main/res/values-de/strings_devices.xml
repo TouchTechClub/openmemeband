@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Getestet</string>
     <string name="device_tier_community">Von der Community getestet</string>
     <string name="device_tier_unknown">Ungetestet</string>
-    <string name="device_note_community_title">Von der Community getestet</string>
     <string name="device_note_community_body">Nicht vom Team geprüft, daher können einzelne Funktionen fehlen. Ein Issue auf GitHub mit Logs aus Einstellungen → Diagnose &amp; Entwickler → Logs teilen hilft weiter.</string>
-    <string name="device_note_unknown_title">Auf diesem Gerät nicht getestet</string>
     <string name="device_note_unknown_body">Du kannst es trotzdem einrichten. Einzelne Funktionen fehlen möglicherweise. Ein Issue auf GitHub mit Logs aus Einstellungen → Diagnose &amp; Entwickler → Logs teilen hilft weiter.</string>
 
     <!-- Devices known not to work with the app, and why -->

@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /km</string>
     <string name="workouts_value_pace_mi">%1$s /mil</string>
     <string name="workouts_value_spm">%1$d adım/dk</string>
+    <string name="workouts_value_rpm">%1$d rpm</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s m</string>
     <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,30 @@
     <string name="workouts_splits">Ara süreler</string>
     <string name="workouts_fastest_km">En hızlı %1$d. km · %2$s</string>
     <string name="workouts_fastest_mi">En hızlı %1$d. mil · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">Turlar</string>
+    <string name="workouts_lap_number">Tur %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">Isınma</string>
+    <string name="workouts_lap_training">Antrenman</string>
+    <string name="workouts_lap_rest">Dinlenme</string>
+    <string name="workouts_lap_cool_down">Soğuma</string>
+    <string name="workouts_lap_run">Koşu</string>
+    <string name="workouts_lap_walk">Yürüyüş</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="one">%1$s kat</item>
+        <item quantity="other">%1$s kat</item>
+    </plurals>
+    <string name="workouts_pauses">Duraklamalar</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">toplam %1$s</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">%1$s sonra</string>
     <string name="workouts_stride">Adım uzunluğu</string>
+    <string name="workouts_descent">Alçalma</string>
+    <string name="workouts_floors">Katlar</string>
+    <string name="workouts_avg_power">Ort. güç</string>
+    <string name="workouts_max_power">Maks. güç</string>
     <string name="workouts_saved_hc">Health Connect’e kaydedildi</string>
     <string name="workouts_not_found">Bu antrenman artık telefonda saklanmıyor.</string>
 

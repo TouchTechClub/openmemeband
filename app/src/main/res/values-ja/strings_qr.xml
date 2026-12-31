@@ -6,7 +6,6 @@
         <item quantity="other">%1$d件</item>
     </plurals>
     <string name="qrc_app_desc">チケット、決済コード、Wi-Fi を手首から表示</string>
-    <string name="qrc_app_open">保存したコード · 管理</string>
 
     <string name="qrc_install_title">バンドで QRコードを表示</string>
     <string name="qrc_install_body">コードはバンドにも保存されるため、スマホが手元になくても表示できます。</string>

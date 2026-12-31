@@ -183,7 +183,7 @@ describe('device header (records: "device")', () => {
   const loader = async (key: string): Promise<RgbaImage> => (key === 'preview' ? solid(122, 310, [10, 20, 30, 255]) : solid(192, 490, [0, 0, 0, 255]))
   const pack = (count: number, aod: boolean) => {
     const styles: StyleInput[] = Array.from({ length: count }, (_, i) => ({ name: `S${i}`, definition: definition(`S${i}`, aod), images: { normal: loader, aod: loader } }))
-    return packMultiStyle('712345678', 'Multi', styles, true, { order: 'interleaved', oneBasedSingles: true, indexedPreviews: true, records: 'device' })
+    return packMultiStyle('712345678', 'Multi', styles, true, { oneBasedSingles: true, indexedPreviews: true, records: 'device' })
   }
   const header = (bin: Uint8Array) => {
     const view = new DataView(bin.buffer, bin.byteOffset, bin.byteLength)

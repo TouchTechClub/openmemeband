@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Przetestowane</string>
     <string name="device_tier_community">Sprawdzone przez społeczność</string>
     <string name="device_tier_unknown">Nieprzetestowane</string>
-    <string name="device_note_community_title">Sprawdzone przez społeczność</string>
     <string name="device_note_community_body">Nie zostało sprawdzone przez zespół, więc część funkcji może nie działać. Pomocne będzie zgłoszenie na GitHub z logami z Ustawienia → Diagnostyka i opcje programisty → Udostępnij logi.</string>
-    <string name="device_note_unknown_title">Nieprzetestowane na tym urządzeniu</string>
     <string name="device_note_unknown_body">Mimo to możesz je skonfigurować. Część funkcji może nie działać. Pomocne będzie zgłoszenie na GitHub z logami z Ustawienia → Diagnostyka i opcje programisty → Udostępnij logi.</string>
 
     <!-- Urządzenia nieobsługiwane i przyczyny -->

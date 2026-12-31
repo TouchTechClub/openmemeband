@@ -59,11 +59,9 @@ class CameraRemoteSwitch(private val connection: BandConnection, private val sco
     private var writes = 0
     private var refusals = 0
 
-    /** Asks the band once per connection; [force] asks again (after a write). */
-    fun refresh(force: Boolean = false) {
-        val now = _status.value
-        if (!force && now != CameraRemoteStatus.Unknown) return
-        read(attempt = 1)
+    /** Asks the band once per connection. */
+    fun refresh() {
+        if (_status.value == CameraRemoteStatus.Unknown) read(attempt = 1)
     }
 
     /** After login: one quiet read, so the switch can show up for a band that offers it. */

@@ -1,13 +1,11 @@
 package club.touchtech.openmemeband.protocol.crypto
 
+import club.touchtech.openmemeband.protocol.bcHkdf
 import club.touchtech.openmemeband.protocol.hex
 import club.touchtech.openmemeband.protocol.toHex
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.bouncycastle.crypto.digests.SHA256Digest
-import org.bouncycastle.crypto.generators.HKDFBytesGenerator
-import org.bouncycastle.crypto.params.HKDFParameters
 
 class HkdfTest {
 
@@ -33,13 +31,7 @@ class HkdfTest {
             val salt = random.nextBytes(random.nextInt(1, 64))
             val info = random.nextBytes(random.nextInt(0, 32))
             val length = random.nextInt(1, 128)
-
-            val expected = ByteArray(length)
-            HKDFBytesGenerator(SHA256Digest()).apply {
-                init(HKDFParameters(ikm, salt, info))
-                generateBytes(expected, 0, length)
-            }
-            assertEquals(expected.toHex(), Hkdf.sha256(ikm, salt, info, length).toHex())
+            assertEquals(bcHkdf(ikm, salt, info, length).toHex(), Hkdf.sha256(ikm, salt, info, length).toHex())
         }
     }
 }

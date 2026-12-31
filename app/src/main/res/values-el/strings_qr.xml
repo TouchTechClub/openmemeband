@@ -7,7 +7,6 @@
         <item quantity="other">%1$d κωδικοί</item>
     </plurals>
     <string name="qrc_app_desc">Δείξτε εισιτήρια, κωδικούς πληρωμής και Wi-Fi από τον καρπό σας</string>
-    <string name="qrc_app_open">Οι κωδικοί σας · Διαχείριση</string>
 
     <string name="qrc_install_title">Βάλτε κωδικούς QR στο βραχιόλι σας</string>
     <string name="qrc_install_body">Το βραχιόλι κρατά αντίγραφο των κωδικών σας, ώστε να εμφανίζονται ακόμα κι όταν το τηλέφωνό σας δεν είναι κοντά.</string>

@@ -39,6 +39,9 @@ sealed interface Route {
     data class MetricDetail(val metric: Metric) : Route
     data class Workout(val start: Long) : Route
 
+    /** The band's past alerts, starting on those of [metric] if given. */
+    data class HealthAlerts(val metric: Metric? = null) : Route
+
     // Band
     data object Alarms : Route
     data object Tasks : Route
@@ -79,6 +82,18 @@ class Navigator : ViewModel() {
 
     /** Setup is the root (no tabs) until a band and key are saved. */
     var setupRoot by mutableStateOf(false)
+        private set
+    private var started = false
+
+    /**
+     * Chooses the root, once per Navigator: a rotation keeps the current one, a process the system
+     * killed and restored decides afresh.
+     */
+    fun start(onSetup: Boolean) {
+        if (started) return
+        started = true
+        setupRoot = onSetup
+    }
 
     val top: Route? get() = stack.lastOrNull()
 

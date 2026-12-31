@@ -32,6 +32,3 @@ public object WorldClocks {
     internal const val F_CLOCKS = 11
     internal const val F_STATUS = 13
 }
-
-private inline fun schedule(subtype: Int, body: ProtoWriter.() -> Unit): ByteArray =
-    ProtoWriter().uint(1, Alarms.TYPE).uint(2, subtype).message(Alarms.F_COMMAND, ProtoWriter().apply(body)).toByteArray()

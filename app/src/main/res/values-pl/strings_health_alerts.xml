@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Alerty zdrowotne</string>
+    <string name="health_alerts_tab_alerts">Alerty</string>
+    <string name="health_alerts_tab_recovery">Regeneracja</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Historia alertów</string>
+    <plurals name="health_alerts_count">
+        <item quantity="one">%1$d alert</item>
+        <item quantity="few">%1$d alerty</item>
+        <item quantity="many">%1$d alertów</item>
+        <item quantity="other">%1$d alertu</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="one">%1$d w ciągu ostatnich 30 dni</item>
+        <item quantity="few">%1$d w ciągu ostatnich 30 dni</item>
+        <item quantity="many">%1$d w ciągu ostatnich 30 dni</item>
+        <item quantity="other">%1$d w ciągu ostatnich 30 dni</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Brak w ciągu ostatnich 30 dni</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Wszystkie</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Wysokie tętno</string>
+    <string name="health_alerts_low_hr">Niskie tętno</string>
+    <string name="health_alerts_low_spo2">Niskie natlenienie krwi</string>
+    <string name="health_alerts_high_stress">Wysoki stres</string>
+    <string name="health_alerts_irregular">Nieregularne bicie serca</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">limit %1$s</string>
+    <string name="health_alerts_highest">Najwyższa wartość</string>
+    <string name="health_alerts_lowest">Najniższa wartość</string>
+    <string name="health_alerts_limit">Limit</string>
+    <string name="health_alerts_no_limit">Opaska nie przesłała limitu dla tego alertu.</string>
+    <string name="health_alerts_readings">Odczyty</string>
+    <string name="health_alerts_no_readings">Opaska nie przesłała odczytów z tym alertem.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="one">I jeszcze %1$d odczyt</item>
+        <item quantity="few">I jeszcze %1$d odczyty</item>
+        <item quantity="many">I jeszcze %1$d odczytów</item>
+        <item quantity="other">I jeszcze %1$d odczytu</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Brak alertów</string>
+    <string name="health_alerts_empty_body">Gdy opaska ostrzeże Cię o tętnie, natlenieniu krwi lub stresie, alert i jego odczyty pojawią się tutaj po następnej synchronizacji. Nie każda opaska zapisuje swoje alerty.</string>
+    <string name="health_alerts_empty_off">Alerty są wyłączone na opasce. Włącz wybrane w ustawieniach alertów, a pojawią się tutaj ze swoimi odczytami.</string>
+    <string name="health_alerts_empty_filter">Brak alertów tego rodzaju</string>
+    <string name="health_alerts_settings">Ustawienia alertów</string>
+    <string name="health_alerts_settings_sub">O czym ostrzega opaska i przy jakim limicie</string>
+    <string name="health_alerts_footnote">Opaska może się pomylić w pomiarze, na przykład gdy jest za luźna. Jej alerty nie są diagnozą.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Regeneracja tętna</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">po %1$d min</string>
+    <string name="health_recovery_at_end">Na koniec</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d min</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Twoje tętno opadło jeszcze przed końcem treningu.</string>
+    <string name="health_recovery_note_moving">Ruch po zakończeniu treningu spowolnił spadek tętna.</string>
+    <string name="health_recovery_note_rose">Twoje tętno później znów wzrosło, więc to nie tylko regeneracja.</string>
+    <string name="health_recovery_note_next">Następny trening zaczął się w ciągu godziny, więc brakuje późniejszych wartości.</string>
+    <string name="health_recovery_note_easy">Trening zakończył się przy spokojnym tętnie, więc niewielki spadek jest normalny.</string>
+    <string name="health_recovery_missing">Za mało odczytów tętna z godziny po tym treningu. Następnym razem nie zdejmuj opaski po zakończeniu i ustaw pomiar tętna co minutę.</string>
+    <string name="health_recovery_settings">Ustawienia tętna</string>
+    <string name="health_recovery_empty_title">Brak odczytów regeneracji</string>
+    <string name="health_recovery_empty_body">Tutaj zobaczysz, jak tętno opada w ciągu godziny po treningu. Nie zdejmuj opaski po zakończeniu i ustaw pomiar tętna co minutę.</string>
+    <string name="health_recovery_footnote">Spadek od końca treningu do pięciu minut później albo do następnego momentu z odczytem. Brak liczby oznacza, że do tego czasu tętno nie spadło. Zależy to od tego, jak intensywnie skończył się trening i czy po nim był ruch, więc porównuj podobne treningi.</string>
+</resources>

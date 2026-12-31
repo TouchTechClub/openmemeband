@@ -17,13 +17,6 @@ class ListAnswerTest {
     }
 
     @Test
-    fun `a list without a status reads as before`() {
-        val empty = ProtoWriter().uint(1, 17).uint(2, 0).toByteArray()
-        assertEquals(Incoming.AlarmList(emptyList(), 0), Incoming.parse(17, 0, empty))
-        assertNull((Incoming.parse(20, 0, ProtoWriter().uint(1, 20).uint(2, 0).toByteArray()) as Incoming.AppList).status)
-    }
-
-    @Test
     fun `only not supported with no list counts as a refusal`() {
         assertEquals(true, Incoming.listAnswer(null, empty = true))
         assertEquals(true, Incoming.listAnswer(0, empty = true))

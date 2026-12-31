@@ -128,7 +128,7 @@ fun SettingsScreen(
                 ) { navigator.push(Route.SettingsSub(SettingsPage.CONNECTION)) }
             }
             row {
-                val counts by produceState<Map<String, Int>?>(null) { value = health.counts() }
+                val counts by produceState<Map<String, Int>?>(null) { value = health.summaryCounts() }
                 val sub = counts?.let { stringResource(R.string.settings_data_summary, it["raw_files"] ?: 0, it["sleep"] ?: 0, it["workouts"] ?: 0) }
                     ?: stringResource(R.string.settings_data_hub_sub_fallback)
                 SettingsNavRow(

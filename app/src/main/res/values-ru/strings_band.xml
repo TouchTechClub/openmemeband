@@ -8,6 +8,38 @@
     <string name="band_charging">Заряжается</string>
     <string name="band_firmware">Прошивка %1$s</string>
     <string name="band_why">Почему?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Открыть историю батареи</string>
+    <string name="band_batt_charged_ago">Заряжен %1$s</string>
+    <string name="band_batt_charged_about">Заряжен примерно %1$s</string>
+    <string name="band_batt_charged_now">Заряжен только что</string>
+    <string name="band_batt_charging_since">Заряжается с %1$s</string>
+    <string name="band_batt_none">Зарядок пока не замечено</string>
+    <string name="band_batt_none_sub">Когда вы в следующий раз зарядите браслет, здесь будет видно, когда это было и на сколько хватает заряда.</string>
+    <string name="band_batt_title">Батарея</string>
+    <string name="band_batt_last_read">Последние данные: %1$s</string>
+    <string name="band_batt_last_charged">Последняя зарядка</string>
+    <string name="band_batt_on_battery">От батареи</string>
+    <string name="band_batt_added">Добавлено заряда</string>
+    <string name="band_batt_now">Только что</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Между %1$s и %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">С %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dд %2$dч</string>
+    <string name="band_batt_used">Израсходовано %1$d%%</string>
+    <string name="band_batt_used_none">Пока ничего не израсходовано</string>
+    <string name="band_batt_per_day">Около %1$d%% в день</string>
+    <string name="band_batt_range_charge">Этот заряд</string>
+    <string name="band_batt_range_month">30 дней</string>
+    <string name="band_batt_chart">Уровень заряда</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, заряжается</string>
+    <string name="band_batt_not_connected">Не подключён</string>
     <string name="band_worn_wrist">На запястье</string>
     <string name="band_worn_clip">На клипсе</string>
     <string name="band_worn_necklace">Как кулон</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Нет включённых будильников</string>
     <string name="band_reading">Чтение…</string>
     <string name="band_connect_to_read">Подключитесь для просмотра</string>
+    <string name="band_more_options">Другие действия</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Развёрнуто</string>
+    <string name="band_more_hidden">Свёрнуто</string>
     <string name="band_erase_row">Сбросить и отвязать браслет</string>
     <string name="band_erase_row_sub">Сброс к заводским настройкам. Потребуется Mi Fitness для повторного сопряжения.</string>
     <string name="band_connect_to_erase">Подключитесь для сброса</string>
@@ -259,7 +295,6 @@
     <string name="fa_view_list">Списком</string>
     <string name="fa_app_settings">Настройки</string>
     <string name="fa_app_codes">Ваши коды</string>
-    <string name="fa_app_update_to">Обновить до %1$s</string>
     <string name="fa_update_available">%1$s, доступно обновление</string>
     <string name="fa_ai_title">Создайте свой циферблат</string>
     <string name="fa_ai_sub">Опишите идею — ИИ-ассистент соберёт его</string>
@@ -284,7 +319,6 @@
     <string name="band_suggested">Рекомендуемое</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Пошаговые подсказки Google Maps на браслете</string>
-    <string name="band_nav_app_settings">Маршруты Google Maps · Настройки</string>
     <string name="band_nav_app_update">Доступно обновление: %1$s</string>
     <string name="band_install">Установить</string>
     <string name="band_update">Обновить</string>
@@ -356,6 +390,7 @@
     <string name="band_job_face_no_id">В файле циферблата нет ID (новый формат), пока нельзя установить</string>
     <string name="band_job_no_answer">Браслет не ответил</string>
     <string name="band_job_face_already_installed">Этот циферблат уже был на браслете и теперь выбран активным</string>
+    <string name="band_job_face_switch_unconfirmed">Этот циферблат уже есть на браслете, но браслет не подтвердил переключение на него</string>
     <string name="band_job_face_not_kept">Браслет не сохранил циферблат</string>
     <string name="band_job_face_installed">Циферблат установлен: %1$s</string>
     <string name="band_job_face_updated">Циферблат обновлён: %1$s</string>

@@ -3,6 +3,7 @@ package club.touchtech.openmemeband
 import android.app.Application
 import club.touchtech.openmemeband.backup.AppBackup
 import club.touchtech.openmemeband.data.BandManager
+import club.touchtech.openmemeband.data.BatteryHistory
 import club.touchtech.openmemeband.data.CompanionLink
 import club.touchtech.openmemeband.data.LastSeenStore
 import club.touchtech.openmemeband.data.StarNudge
@@ -15,6 +16,7 @@ class OpenMemeBandApp : Application() {
     val manager: BandManager by lazy { BandManager(this) }
     val features: FeatureHub by lazy { FeatureHub(this, manager) }
     val lastSeen: LastSeenStore by lazy { LastSeenStore(this, manager.link) }
+    val batteryHistory: BatteryHistory by lazy { BatteryHistory(this, manager.connection.battery, lastSeen) }
     val starNudge: StarNudge by lazy { StarNudge(this, manager.link) }
     val updater: AppUpdater by lazy { AppUpdater(this) }
     val store: CommunityStore by lazy { CommunityStore(this) }
@@ -26,6 +28,7 @@ class OpenMemeBandApp : Application() {
         AppBackup.applyPending(this)
         features.start()
         lastSeen
+        batteryHistory
         starNudge
         CompanionLink.observeAll(this)
         manager.resumeIfEnabled()
@@ -40,6 +43,9 @@ val android.content.Context.features: FeatureHub
 
 val android.content.Context.lastSeen: LastSeenStore
     get() = (applicationContext as OpenMemeBandApp).lastSeen
+
+val android.content.Context.batteryHistory: BatteryHistory
+    get() = (applicationContext as OpenMemeBandApp).batteryHistory
 
 val android.content.Context.starNudge: StarNudge
     get() = (applicationContext as OpenMemeBandApp).starNudge

@@ -8,6 +8,38 @@
     <string name="band_charging">Şarj oluyor</string>
     <string name="band_firmware">Yazılım %1$s</string>
     <string name="band_why">Neden?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Pil geçmişini aç</string>
+    <string name="band_batt_charged_ago">%1$s şarj edildi</string>
+    <string name="band_batt_charged_about">Yaklaşık %1$s şarj edildi</string>
+    <string name="band_batt_charged_now">Az önce şarj edildi</string>
+    <string name="band_batt_charging_since">%1$s itibarıyla şarj oluyor</string>
+    <string name="band_batt_none">Henüz bir şarj görülmedi</string>
+    <string name="band_batt_none_sub">Bilekliği bir sonraki şarj edişinizde, bunun ne zaman olduğunu ve şarjın ne kadar dayandığını göreceksiniz.</string>
+    <string name="band_batt_title">Pil</string>
+    <string name="band_batt_last_read">Son okuma: %1$s</string>
+    <string name="band_batt_last_charged">Son şarj</string>
+    <string name="band_batt_on_battery">Pille kullanım</string>
+    <string name="band_batt_added">Eklenen şarj</string>
+    <string name="band_batt_now">Az önce</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">%1$s ile %2$s arasında</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%%%1$d → %%%2$d</string>
+    <string name="band_batt_plus">+%%%1$d</string>
+    <string name="band_batt_since">%1$s itibarıyla</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dg %2$dsa</string>
+    <string name="band_batt_used">%%%1$d kullanıldı</string>
+    <string name="band_batt_used_none">Henüz kullanılmadı</string>
+    <string name="band_batt_per_day">Günde yaklaşık %%%1$d</string>
+    <string name="band_batt_range_charge">Bu şarj</string>
+    <string name="band_batt_range_month">30 gün</string>
+    <string name="band_batt_chart">Pil düzeyi</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %%%2$d</string>
+    <string name="band_batt_point_charging">%1$s · %%%2$d, şarj oluyor</string>
+    <string name="band_batt_not_connected">Bağlı değil</string>
     <string name="band_worn_wrist">Bilekte takılı</string>
     <string name="band_worn_clip">Klipsle takılı</string>
     <string name="band_worn_necklace">Kolye olarak takılı</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Açık alarm yok</string>
     <string name="band_reading">Okunuyor…</string>
     <string name="band_connect_to_read">Görmek için bağlanın</string>
+    <string name="band_more_options">Diğer seçenekler</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Genişletildi</string>
+    <string name="band_more_hidden">Daraltıldı</string>
     <string name="band_erase_row">Bilekliği sil ve eşleştirmeyi kaldır</string>
     <string name="band_erase_row_sub">Fabrika ayarlarına sıfırlama. Yeniden eşleştirmek için Mi Fitness gerekir.</string>
     <string name="band_connect_to_erase">Silmek için bağlanın</string>
@@ -241,7 +277,6 @@
     <string name="fa_view_list">Liste olarak göster</string>
     <string name="fa_app_settings">Ayarlar</string>
     <string name="fa_app_codes">Kodlarınız</string>
-    <string name="fa_app_update_to">%1$s sürümüne güncelle</string>
     <string name="fa_update_available">%1$s, güncelleme mevcut</string>
     <string name="fa_ai_title">Kendi saat yüzünüzü tasarlayın</string>
     <string name="fa_ai_sub">Tarif edin, bir yapay zekâ asistanı oluştursun</string>
@@ -266,7 +301,6 @@
     <string name="band_suggested">Önerilen</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Bilekliğinizde Google Maps adım adım yol tarifi</string>
-    <string name="band_nav_app_settings">Google Maps yol tarifleri · Ayarlar</string>
     <string name="band_nav_app_update">Güncelleme mevcut: %1$s</string>
     <string name="band_install">Kur</string>
     <string name="band_update">Güncelle</string>
@@ -339,6 +373,7 @@
     <string name="band_job_face_no_id">Bu saat yüzü dosyasında saat yüzü kimliği yok (daha yeni biçim), bu yüzden henüz kurulamaz</string>
     <string name="band_job_no_answer">Bileklik yanıt vermedi</string>
     <string name="band_job_face_already_installed">Bu saat yüzü zaten bileklikteydi; artık etkin olan o</string>
+    <string name="band_job_face_switch_unconfirmed">Bu saat yüzü zaten bileklikte var ama bileklik geçişi onaylamadı</string>
     <string name="band_job_face_not_kept">Bileklik saat yüzünü saklamadı</string>
     <string name="band_job_face_installed">Saat yüzü kuruldu: %1$s</string>
     <string name="band_job_face_updated">Saat yüzü güncellendi: %1$s</string>

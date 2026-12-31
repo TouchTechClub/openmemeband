@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Test edildi</string>
     <string name="device_tier_community">Topluluk testli</string>
     <string name="device_tier_unknown">Test edilmedi</string>
-    <string name="device_note_community_title">Topluluk tarafından test edildi</string>
     <string name="device_note_community_body">Ekip tarafından kontrol edilmediği için bazı özellikler eksik olabilir. Ayarlar → Tanılama ve geliştirici → Günlükleri paylaş yolundan alınan günlüklerle GitHub’da bir kayıt açmanız yardımcı olur.</string>
-    <string name="device_note_unknown_title">Bu cihazda test edilmedi</string>
     <string name="device_note_unknown_body">Yine de kurabilirsiniz. Bazı özellikler eksik olabilir. Ayarlar → Tanılama ve geliştirici → Günlükleri paylaş yolundan alınan günlüklerle GitHub’da bir kayıt açmanız yardımcı olur.</string>
 
     <!-- Uygulamayla çalışmadığı bilinen cihazlar ve nedenleri -->

@@ -4,9 +4,7 @@
     <string name="device_tier_tested">動作確認済み</string>
     <string name="device_tier_community">コミュニティ確認済み</string>
     <string name="device_tier_unknown">未検証</string>
-    <string name="device_note_community_title">コミュニティによる動作確認済み</string>
     <string name="device_note_community_body">開発チームでは未確認のため、一部機能が使えない場合があります。「設定 → 診断と開発者 → ログを共有」のログを添えて GitHub に Issue を投稿していただけると助かります。</string>
-    <string name="device_note_unknown_title">このデバイスでは未検証です</string>
     <string name="device_note_unknown_body">セットアップは可能ですが、一部機能が使えない場合があります。「設定 → 診断と開発者 → ログを共有」のログを添えて GitHub に Issue を投稿していただけると助かります。</string>
 
     <!-- Devices known not to work with the app, and why -->

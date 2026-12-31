@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /km</string>
     <string name="workouts_value_pace_mi">%1$s /mi</string>
     <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_rpm">%1$d rpm</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s m</string>
     <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,29 @@
     <string name="workouts_splits">구간 기록</string>
     <string name="workouts_fastest_km">최고 구간: %1$d km째 · %2$s</string>
     <string name="workouts_fastest_mi">최고 구간: %1$d마일째 · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">랩</string>
+    <string name="workouts_lap_number">랩 %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">준비 운동</string>
+    <string name="workouts_lap_training">훈련</string>
+    <string name="workouts_lap_rest">휴식</string>
+    <string name="workouts_lap_cool_down">마무리 운동</string>
+    <string name="workouts_lap_run">달리기</string>
+    <string name="workouts_lap_walk">걷기</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="other">%1$s층</item>
+    </plurals>
+    <string name="workouts_pauses">일시정지</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">총 %1$s</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">%1$s 후</string>
     <string name="workouts_stride">보폭</string>
+    <string name="workouts_descent">하강 고도</string>
+    <string name="workouts_floors">층수</string>
+    <string name="workouts_avg_power">평균 파워</string>
+    <string name="workouts_max_power">최대 파워</string>
     <string name="workouts_saved_hc">Health Connect에 저장됨</string>
     <string name="workouts_not_found">이 운동 기록은 더 이상 휴대전화에 저장되어 있지 않습니다.</string>
 

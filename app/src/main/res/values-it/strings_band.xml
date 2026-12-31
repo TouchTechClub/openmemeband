@@ -8,6 +8,38 @@
     <string name="band_charging">In carica</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">Perché?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Apri la cronologia della batteria</string>
+    <string name="band_batt_charged_ago">Caricata %1$s</string>
+    <string name="band_batt_charged_about">Caricata circa %1$s</string>
+    <string name="band_batt_charged_now">Caricata proprio ora</string>
+    <string name="band_batt_charging_since">In carica dalle %1$s</string>
+    <string name="band_batt_none">Nessuna ricarica rilevata finora</string>
+    <string name="band_batt_none_sub">La prossima volta che carichi la band vedrai quando è stato e quanto dura la carica.</string>
+    <string name="band_batt_title">Batteria</string>
+    <string name="band_batt_last_read">Ultima lettura: %1$s</string>
+    <string name="band_batt_last_charged">Ultima ricarica</string>
+    <string name="band_batt_on_battery">A batteria</string>
+    <string name="band_batt_added">Carica aggiunta</string>
+    <string name="band_batt_now">Proprio ora</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Tra %1$s e %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Dalle %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dg %2$dh</string>
+    <string name="band_batt_used">%1$d%% usato</string>
+    <string name="band_batt_used_none">Ancora nessun consumo</string>
+    <string name="band_batt_per_day">Circa %1$d%% al giorno</string>
+    <string name="band_batt_range_charge">Questa carica</string>
+    <string name="band_batt_range_month">30 giorni</string>
+    <string name="band_batt_chart">Livello della batteria</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, in carica</string>
+    <string name="band_batt_not_connected">Non connessa</string>
     <string name="band_worn_wrist">Indossata al polso</string>
     <string name="band_worn_clip">Indossata con clip</string>
     <string name="band_worn_necklace">Indossata come collana</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Nessuna sveglia attiva</string>
     <string name="band_reading">Lettura…</string>
     <string name="band_connect_to_read">Connetti per vedere</string>
+    <string name="band_more_options">Altre opzioni</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Espanso</string>
+    <string name="band_more_hidden">Compresso</string>
     <string name="band_erase_row">Cancella e disabbina la band</string>
     <string name="band_erase_row_sub">Ripristino di fabbrica. Servirà Mi Fitness per abbinarla di nuovo.</string>
     <string name="band_connect_to_erase">Connetti per cancellare</string>
@@ -241,7 +277,6 @@
     <string name="fa_view_list">Mostra a elenco</string>
     <string name="fa_app_settings">Impostazioni</string>
     <string name="fa_app_codes">I tuoi codici</string>
-    <string name="fa_app_update_to">Aggiorna alla %1$s</string>
     <string name="fa_update_available">%1$s, aggiornamento disponibile</string>
     <string name="fa_ai_title">Crea il tuo quadrante</string>
     <string name="fa_ai_sub">Descrivilo e un assistente IA lo costruisce</string>
@@ -266,7 +301,6 @@
     <string name="band_suggested">Consigliate</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Indicazioni passo-passo di Google Maps sulla band</string>
-    <string name="band_nav_app_settings">Indicazioni da Google Maps · Impostazioni</string>
     <string name="band_nav_app_update">Aggiornamento disponibile: %1$s</string>
     <string name="band_install">Installa</string>
     <string name="band_update">Aggiorna</string>
@@ -338,6 +372,7 @@
     <string name="band_job_face_no_id">Questo file quadrante non ha un ID quadrante (formato più recente), quindi non può ancora essere installato</string>
     <string name="band_job_no_answer">La band non ha risposto</string>
     <string name="band_job_face_already_installed">Quel quadrante era già sulla band; ora è quello attivo</string>
+    <string name="band_job_face_switch_unconfirmed">Quel quadrante è già sulla band, ma la band non ha confermato il passaggio</string>
     <string name="band_job_face_not_kept">La band non ha conservato il quadrante</string>
     <string name="band_job_face_installed">Quadrante installato: %1$s</string>
     <string name="band_job_face_updated">Quadrante aggiornato: %1$s</string>

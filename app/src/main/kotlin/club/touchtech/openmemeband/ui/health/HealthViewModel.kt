@@ -9,10 +9,12 @@ import club.touchtech.openmemeband.features
 import club.touchtech.openmemeband.health.CsvExport
 import club.touchtech.openmemeband.health.HealthStore
 import club.touchtech.openmemeband.health.RouteExport
+import club.touchtech.openmemeband.health.SleepScores
 import club.touchtech.openmemeband.protocol.activity.DailyTotals
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -47,13 +49,13 @@ data class DayData(
     val vitalityToday: Int?,
     /** Steps per hour of the day; null for an hour with no reading at all (not worn, not synced). */
     val hourlySteps: List<Int?>,
+    /** Active kcal per hour of the day; null for an hour with no reading at all. */
+    val hourlyKcal: List<Int?>,
     /** (seconds since local midnight, value) */
     val heartRate: List<Pair<Int, Int>>,
     val stress: List<Pair<Int, Int>>,
     val spo2: List<Pair<Int, Int>>,
     val manual: List<HealthStore.Manual>,
-    /** Steps for the 7 days ending on [date], oldest first. */
-    val week: List<Int?>,
 )
 
 /** [hrv] is the night's overnight RMSSD in ms, when one could be worked out (never for naps). */
@@ -97,7 +99,7 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
     val nights: StateFlow<List<SleepNight>?> = store.changes.map {
         val now = System.currentTimeMillis() / 1000
         store.sleeps(now - 30 * 86_400L, now + 86_400).map {
-            SleepNight(it, store.stages(it.start), if (it.nap) null else store.hrvFor(it.start, it.end))
+            SleepNight(it, store.stages(it.start), if (SleepScores.isNap(it)) null else store.hrvFor(it.start, it.end))
         }
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -120,16 +122,14 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         _toast.value = null
     }
 
-    private val _healthConnectEnabled = MutableStateFlow(hub.healthConnect.enabled)
-    val healthConnectEnabledFlow: StateFlow<Boolean> = _healthConnectEnabled.asStateFlow()
+    private val _healthConnectEnabledFlow = MutableStateFlow(hub.healthConnect.enabled)
+    val healthConnectEnabledFlow: StateFlow<Boolean> = _healthConnectEnabledFlow.asStateFlow()
 
     fun setHealthConnect(on: Boolean) {
         hub.healthConnect.enabled = on
-        _healthConnectEnabled.value = on
+        _healthConnectEnabledFlow.value = on
         if (on) exportNow()
     }
-
-    val healthConnectEnabled: Boolean get() = hub.healthConnect.enabled
 
     fun healthConnectAvailability() = hub.healthConnect.availability()
 
@@ -177,17 +177,17 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         _toast.value = getApplication<Application>().getString(R.string.settings_toast_reparsing)
     }
 
-    suspend fun counts(): Map<String, Int> = withContext(Dispatchers.IO) { store.counts() }
+    suspend fun summaryCounts(): Map<String, Int> = withContext(Dispatchers.IO) { store.summaryCounts() }
 
-    private val _phoneGpsEnabled = MutableStateFlow(hub.gps.enabled)
-    val phoneGpsEnabledFlow: StateFlow<Boolean> = _phoneGpsEnabled.asStateFlow()
+    suspend fun syncedDataCounts(): Map<String, Int> = withContext(Dispatchers.IO) { store.syncedDataCounts() }
+
+    private val _phoneGpsEnabledFlow = MutableStateFlow(hub.gps.enabled)
+    val phoneGpsEnabledFlow: StateFlow<Boolean> = _phoneGpsEnabledFlow.asStateFlow()
 
     fun setPhoneGps(on: Boolean) {
         hub.gps.setEnabled(on)
-        _phoneGpsEnabled.value = on
+        _phoneGpsEnabledFlow.value = on
     }
-
-    val phoneGpsEnabled: Boolean get() = hub.gps.enabled
 
     private fun load(date: LocalDate): DayData {
         val start = date.atStartOfDay(zone).toEpochSecond()
@@ -197,12 +197,12 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
         val summary = store.summary(start - 3 * 3600, start + 3 * 3600)
         val manual = store.manual(start, end)
         fun rel(t: Long) = (t - start).toInt()
-        val hourly = MutableList<Int?>(24) { null }
+        val hourlySteps = MutableList<Int?>(24) { null }
+        val hourlyKcal = MutableList<Int?>(24) { null }
         minutes.forEach { m ->
-            m.steps?.let {
-                val h = (rel(m.time) / 3600).coerceIn(0, 23)
-                hourly[h] = (hourly[h] ?: 0) + it
-            }
+            val h = (rel(m.time) / 3600).coerceIn(0, 23)
+            m.steps?.let { hourlySteps[h] = (hourlySteps[h] ?: 0) + it }
+            m.activeKcal?.let { hourlyKcal[h] = (hourlyKcal[h] ?: 0) + it }
         }
         val minuteSteps = minutes.mapNotNull { it.steps }.takeIf { it.isNotEmpty() }?.sum()
         val hrs = minutes.mapNotNull { m -> m.hr?.let { rel(m.time) to it } } +
@@ -211,8 +211,7 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             manual.filter { it.kind == ManualKind.STRESS }.map { rel(it.time) to it.value }
         val spo2 = minutes.mapNotNull { m -> m.spo2?.let { rel(m.time) to it } } +
             manual.filter { it.kind == ManualKind.SPO2 }.map { rel(it.time) to it.value }
-        val dayStarts = (6 downTo 0).map { date.minusDays(it.toLong()).atStartOfDay(zone).toEpochSecond() }
-        fun avg(list: List<Pair<Int, Int>>) = list.takeIf { it.isNotEmpty() }?.map { it.second }?.average()?.toInt()
+        fun avg(list: List<Pair<Int, Int>>) = list.takeIf { it.isNotEmpty() }?.map { it.second }?.average()?.roundToInt()
         val minuteKcal = minutes.mapNotNull { it.activeKcal }.takeIf { it.isNotEmpty() }?.sum()
         val minuteKcalFloor = DailyTotals.kcalFloor(minutes.map { it.activeKcal })
         val activity = DailyTotals.resolve(minuteSteps, minuteKcal, minuteKcalFloor, summary?.toSummaryCounters())
@@ -233,12 +232,12 @@ class HealthViewModel(application: Application) : AndroidViewModel(application) 
             avgSpo2 = summary?.avgSpo2 ?: avg(spo2),
             vitality = summary?.vitalityTotal,
             vitalityToday = summary?.vitalityToday,
-            hourlySteps = hourly,
+            hourlySteps = hourlySteps,
+            hourlyKcal = hourlyKcal,
             heartRate = hrs.sortedBy { it.first },
             stress = stress.sortedBy { it.first },
             spo2 = spo2.sortedBy { it.first },
             manual = manual,
-            week = store.dailySteps(dayStarts),
         )
     }
 }

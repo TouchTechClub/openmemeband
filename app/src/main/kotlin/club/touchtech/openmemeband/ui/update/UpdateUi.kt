@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,8 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -91,7 +97,6 @@ fun rememberStartUpdate(): () -> Unit {
                 reasons = listOf(stringResource(R.string.upd_perm_why1), stringResource(R.string.upd_perm_why2)),
                 privacy = stringResource(R.string.upd_perm_privacy),
                 allowLabel = stringResource(R.string.upd_perm_allow),
-                laterLabel = stringResource(R.string.perm_not_now),
             ),
             onAllow = {
                 ask = false
@@ -107,9 +112,9 @@ fun rememberStartUpdate(): () -> Unit {
     }
 }
 
-/** The line describing where an update stands, or null when there's nothing to say. */
+/** The line describing where an update stands. */
 @Composable
-private fun statusLine(state: UpdateState): String? {
+internal fun updateStatus(state: UpdateState): String {
     val name = state.info?.versionName.orEmpty()
     return when (state) {
         UpdateState.Idle -> stringResource(R.string.upd_not_checked)
@@ -141,7 +146,10 @@ private fun actionLabel(state: UpdateState): String? = when (state) {
     else -> null
 }
 
-/** Prompt dialog showing the version, size and changelog before downloading/installing an update. */
+/**
+ * Prompt dialog showing the version, size and changelog before downloading/installing an update.
+ * Only the changelog scrolls, so the progress and buttons stay in view.
+ */
 @Composable
 private fun UpdatePromptDialog(
     state: UpdateState,
@@ -161,8 +169,14 @@ private fun UpdatePromptDialog(
         is UpdateState.Failed -> stringResource(R.string.upd_retry)
         else -> stringResource(R.string.upd_download_install)
     }
+    // Medium height, but with room for the fixed parts in short windows and with large text.
+    val maxHeight = with(LocalDensity.current) {
+        max(LocalWindowInfo.current.containerSize.height.toDp() * 0.6f, 360.dp * fontScale)
+    }
     OmbDialog(
         onDismiss = onDismiss,
+        modifier = Modifier.heightIn(max = maxHeight),
+        scrollable = false,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconTile(R.drawable.ic_download, size = 36.dp)
@@ -190,35 +204,30 @@ private fun UpdatePromptDialog(
         },
     ) {
         Column(
-            Modifier.fillMaxWidth().clip(OmbShapes.inner).background(c.surfaceContainer).padding(14.dp),
+            Modifier.weight(1f, fill = false).fillMaxWidth().clip(OmbShapes.inner).background(c.surfaceContainer).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(stringResource(R.string.upd_whats_new).uppercase(), style = Omb.text.eyebrow, color = c.primary)
             Text(
                 info.changelog ?: stringResource(R.string.upd_no_changelog),
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                 style = Omb.text.body,
                 color = c.text,
             )
         }
         when (state) {
-            is UpdateState.Downloading -> {
+            is UpdateState.Downloading, is UpdateState.Installing -> {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val p = state.progress
+                    val p = (state as? UpdateState.Downloading)?.progress
                     if (p != null) {
                         LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth(), color = c.primary, trackColor = c.surfaceContainer)
                     } else {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = c.primary, trackColor = c.surfaceContainer)
                     }
-                    statusLine(state)?.let { Text(it, style = Omb.text.rowSub, color = c.textSecondary) }
+                    Text(updateStatus(state), style = Omb.text.rowSub, color = c.textSecondary)
                 }
             }
-            is UpdateState.Installing -> {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = c.primary, trackColor = c.surfaceContainer)
-                statusLine(state)?.let { Text(it, style = Omb.text.rowSub, color = c.textSecondary) }
-            }
-            is UpdateState.Failed -> {
-                statusLine(state)?.let { Text(it, style = Omb.text.rowSub, color = c.error) }
-            }
+            is UpdateState.Failed -> Text(updateStatus(state), style = Omb.text.rowSub, color = c.error)
             else -> Unit
         }
     }
@@ -239,7 +248,7 @@ fun UpdateCard(modifier: Modifier = Modifier) {
     NudgeCard(
         icon = R.drawable.ic_download,
         title = stringResource(R.string.upd_card_title),
-        subtitle = statusLine(state),
+        subtitle = updateStatus(state),
         action = actionLabel(state),
         onAction = { showDialog = true },
         closeLabel = stringResource(R.string.upd_card_close),
@@ -266,7 +275,7 @@ fun UpdateStatusRow() {
     val info = state.info
     ListRow(
         title = stringResource(R.string.upd_row_title, BuildConfig.VERSION_NAME),
-        subtitle = if (waitingForStable) stringResource(R.string.upd_waiting_for_stable) else statusLine(state),
+        subtitle = if (waitingForStable) stringResource(R.string.upd_waiting_for_stable) else updateStatus(state),
         onClick = if (info != null) ({ showDialog = true }) else null,
         trailing = {
             val label = actionLabel(state)

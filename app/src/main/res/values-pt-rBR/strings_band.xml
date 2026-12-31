@@ -8,6 +8,38 @@
     <string name="band_charging">Carregando</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">Por quê?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Abrir histórico da bateria</string>
+    <string name="band_batt_charged_ago">Carregada %1$s</string>
+    <string name="band_batt_charged_about">Carregada %1$s, aproximadamente</string>
+    <string name="band_batt_charged_now">Carregada agora mesmo</string>
+    <string name="band_batt_charging_since">Carregando desde %1$s</string>
+    <string name="band_batt_none">Nenhuma recarga registrada ainda</string>
+    <string name="band_batt_none_sub">Na próxima vez que você carregar a pulseira, verá quando foi e quanto tempo a carga dura.</string>
+    <string name="band_batt_title">Bateria</string>
+    <string name="band_batt_last_read">Última leitura: %1$s</string>
+    <string name="band_batt_last_charged">Última recarga</string>
+    <string name="band_batt_on_battery">Usando a bateria</string>
+    <string name="band_batt_added">Carga ganha</string>
+    <string name="band_batt_now">Agora mesmo</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Entre %1$s e %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Desde %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dd %2$dh</string>
+    <string name="band_batt_used">%1$d%% usados</string>
+    <string name="band_batt_used_none">Nada usado ainda</string>
+    <string name="band_batt_per_day">Cerca de %1$d%% por dia</string>
+    <string name="band_batt_range_charge">Esta carga</string>
+    <string name="band_batt_range_month">30 dias</string>
+    <string name="band_batt_chart">Nível da bateria</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, carregando</string>
+    <string name="band_batt_not_connected">Desconectada</string>
     <string name="band_worn_wrist">Usada no pulso</string>
     <string name="band_worn_clip">Usada no clipe</string>
     <string name="band_worn_necklace">Usada como colar</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Nenhum alarme ativo</string>
     <string name="band_reading">Lendo…</string>
     <string name="band_connect_to_read">Conecte para ver</string>
+    <string name="band_more_options">Mais opções</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Expandido</string>
+    <string name="band_more_hidden">Recolhido</string>
     <string name="band_erase_row">Apagar e desparear pulseira</string>
     <string name="band_erase_row_sub">Redefinição de fábrica. Você precisará do Mi Fitness para parear novamente.</string>
     <string name="band_connect_to_erase">Conecte para apagar</string>
@@ -241,7 +277,6 @@
     <string name="fa_view_list">Mostrar em lista</string>
     <string name="fa_app_settings">Configurações</string>
     <string name="fa_app_codes">Seus códigos</string>
-    <string name="fa_app_update_to">Atualizar para %1$s</string>
     <string name="fa_update_available">%1$s, atualização disponível</string>
     <string name="fa_ai_title">Crie seu próprio mostrador</string>
     <string name="fa_ai_sub">Descreva e um assistente de IA monta para você</string>
@@ -266,7 +301,6 @@
     <string name="band_suggested">Sugeridos</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Direções curva a curva do Google Maps na pulseira</string>
-    <string name="band_nav_app_settings">Direções do Google Maps · Configurações</string>
     <string name="band_nav_app_update">Atualização disponível: %1$s</string>
     <string name="band_install">Instalar</string>
     <string name="band_update">Atualizar</string>
@@ -338,6 +372,7 @@
     <string name="band_job_face_no_id">Este mostrador não tem ID de mostrador (formato mais novo), então ainda não pode ser instalado</string>
     <string name="band_job_no_answer">A pulseira não respondeu</string>
     <string name="band_job_face_already_installed">Esse mostrador já estava na pulseira; agora ele é o atual</string>
+    <string name="band_job_face_switch_unconfirmed">Esse mostrador já está na pulseira, mas ela não confirmou a troca para ele</string>
     <string name="band_job_face_not_kept">A pulseira não manteve o mostrador</string>
     <string name="band_job_face_installed">Mostrador instalado: %1$s</string>
     <string name="band_job_face_updated">Mostrador atualizado: %1$s</string>

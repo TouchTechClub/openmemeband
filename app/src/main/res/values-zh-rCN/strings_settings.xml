@@ -183,13 +183,6 @@
     <string name="settings_setup_conn_retry">重试</string>
     <string name="settings_setup_conn_idle">尚未连接</string>
     <string name="settings_setup_conn_idle_sub">点击“连接”以验证密钥</string>
-    <string name="settings_setup_hc_sub">导出步数、睡眠、心率与运动数据</string>
-    <string name="settings_setup_hc_done">导出中 · 已授权 %1$d/%2$d 项</string>
-    <string name="settings_setup_alerts_title">来电与消息提醒</string>
-    <string name="settings_setup_alerts_sub">在手环上同步手机通知和来电</string>
-    <string name="settings_setup_alerts_done">已授权 %1$d/%2$d 项权限</string>
-    <string name="settings_setup_companion_done">已启用 · 靠近手环时自动重连</string>
-    <string name="settings_setup_profile_sub">身高、体重及手环每日目标</string>
     <string name="settings_setup_open_app">打开 OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -275,6 +268,10 @@
     <string name="hc_kind_resting_hr">%1$d 条静息心率</string>
     <string name="hc_kind_sleep">%1$d 条睡眠</string>
     <string name="hc_kind_workout">%1$d 条运动</string>
+    <string name="hc_kind_workout_heart_rate">%1$d 条运动心率</string>
+    <string name="hc_kind_workout_speed">%1$d 条运动速度</string>
+    <string name="hc_kind_workout_cadence">%1$d 条运动步频</string>
+    <string name="hc_kind_workout_elevation">%1$d 条运动爬升</string>
     <string name="hc_kind_vo2max">%1$d 条 VO₂ max</string>
     <string name="hc_kind_hrv">%1$d 条 HRV</string>
 

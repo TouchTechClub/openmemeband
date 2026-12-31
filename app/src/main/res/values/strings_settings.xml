@@ -185,13 +185,6 @@
     <string name="settings_setup_conn_retry">Try again</string>
     <string name="settings_setup_conn_idle">Not connected yet</string>
     <string name="settings_setup_conn_idle_sub">Tap Connect to verify your key</string>
-    <string name="settings_setup_hc_sub">Export steps, sleep, heart rate and workouts</string>
-    <string name="settings_setup_hc_done">Exporting · %1$d of %2$d kinds allowed</string>
-    <string name="settings_setup_alerts_title">Call &amp; message alerts</string>
-    <string name="settings_setup_alerts_sub">Mirror notifications and incoming calls on your band</string>
-    <string name="settings_setup_alerts_done">%1$d of %2$d permissions allowed</string>
-    <string name="settings_setup_companion_done">Active · reconnects when nearby</string>
-    <string name="settings_setup_profile_sub">Height, weight and daily band goals</string>
     <string name="settings_setup_open_app">Open OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -278,6 +271,10 @@
     <string name="hc_kind_resting_hr">%1$d resting HR</string>
     <string name="hc_kind_sleep">%1$d sleep</string>
     <string name="hc_kind_workout">%1$d workout</string>
+    <string name="hc_kind_workout_heart_rate">%1$d workout heart rate</string>
+    <string name="hc_kind_workout_speed">%1$d workout speed</string>
+    <string name="hc_kind_workout_cadence">%1$d workout cadence</string>
+    <string name="hc_kind_workout_elevation">%1$d workout elevation</string>
     <string name="hc_kind_vo2max">%1$d VO₂ max</string>
     <string name="hc_kind_hrv">%1$d HRV</string>
 

@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Проверено</string>
     <string name="device_tier_community">Проверено сообществом</string>
     <string name="device_tier_unknown">Не проверялось</string>
-    <string name="device_note_community_title">Проверено сообществом</string>
     <string name="device_note_community_body">Команда не тестировала это устройство, поэтому часть функций может не работать. Вы поможете, если создадите обращение на GitHub с логами из Настройки → Диагностика и разработка → Поделиться логами.</string>
-    <string name="device_note_unknown_title">Не проверялось на этом устройстве</string>
     <string name="device_note_unknown_body">Вы всё равно можете настроить его, но часть функций может не работать. Вы поможете, если создадите обращение на GitHub с логами из Настройки → Диагностика и разработка → Поделиться логами.</string>
 
     <!-- Devices known not to work with the app, and why -->

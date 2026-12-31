@@ -9,7 +9,6 @@
         <item quantity="other">%1$d kodu</item>
     </plurals>
     <string name="qrc_app_desc">Pokazuj bilety, kody płatności i dane Wi-Fi z nadgarstka</string>
-    <string name="qrc_app_open">Twoje kody · Zarządzaj</string>
 
     <string name="qrc_install_title">Dodaj Kody QR na opaskę</string>
     <string name="qrc_install_body">Opaska przechowuje kopię Twoich kodów, więc wyświetli je nawet bez telefonu w pobliżu.</string>

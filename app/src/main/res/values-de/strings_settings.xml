@@ -185,13 +185,6 @@
     <string name="settings_setup_conn_retry">Erneut versuchen</string>
     <string name="settings_setup_conn_idle">Noch nicht verbunden</string>
     <string name="settings_setup_conn_idle_sub">Tippe auf Verbinden, um deinen Schlüssel zu prüfen</string>
-    <string name="settings_setup_hc_sub">Schritte, Schlaf, Herzfrequenz und Trainings exportieren</string>
-    <string name="settings_setup_hc_done">Exportiert · %1$d von %2$d Typen erlaubt</string>
-    <string name="settings_setup_alerts_title">Anruf- &amp; Nachrichtenhinweise</string>
-    <string name="settings_setup_alerts_sub">Benachrichtigungen und eingehende Anrufe ans Band senden</string>
-    <string name="settings_setup_alerts_done">%1$d von %2$d Berechtigungen erlaubt</string>
-    <string name="settings_setup_companion_done">Aktiv · verbindet sich automatisch in der Nähe</string>
-    <string name="settings_setup_profile_sub">Größe, Gewicht und tägliche Band-Ziele</string>
     <string name="settings_setup_open_app">OpenMemeBand öffnen</string>
 
     <!-- Settings hub (redesign) -->
@@ -278,6 +271,10 @@
     <string name="hc_kind_resting_hr">%1$d Ruhepuls</string>
     <string name="hc_kind_sleep">%1$d Schlaf</string>
     <string name="hc_kind_workout">%1$d Training</string>
+    <string name="hc_kind_workout_heart_rate">Trainings-Herzfrequenz (%1$d)</string>
+    <string name="hc_kind_workout_speed">Trainings-Geschwindigkeit (%1$d)</string>
+    <string name="hc_kind_workout_cadence">Trainings-Schrittfrequenz (%1$d)</string>
+    <string name="hc_kind_workout_elevation">Trainings-Aufstieg (%1$d)</string>
     <string name="hc_kind_vo2max">%1$d VO₂ max</string>
     <string name="hc_kind_hrv">%1$d HRV</string>
 

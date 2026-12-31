@@ -8,6 +8,40 @@
     <string name="band_charging">Charging</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">Why?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Open battery history</string>
+    <string name="band_batt_charged_ago">Charged %1$s</string>
+    <string name="band_batt_charged_about">Charged about %1$s</string>
+    <string name="band_batt_charged_now">Charged just now</string>
+    <string name="band_batt_charging_since">Charging since %1$s</string>
+    <string name="band_batt_none">No charge seen yet</string>
+    <string name="band_batt_none_sub">Next time you charge the band, you’ll see when it was and how long it lasts.</string>
+    <string name="band_batt_title">Battery</string>
+    <string name="band_batt_last_read">Last read %1$s</string>
+    <string name="band_batt_last_charged">Last charged</string>
+    <string name="band_batt_on_battery">On battery</string>
+    <string name="band_batt_added">Added</string>
+    <string name="band_batt_now">Just now</string>
+    <!-- A rough figure: "~2 days ago" -->
+    <string name="band_batt_rough" translatable="false">~%1$s</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Between %1$s and %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Since %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dd %2$dh</string>
+    <string name="band_batt_used">%1$d%% used</string>
+    <string name="band_batt_used_none">Nothing used yet</string>
+    <string name="band_batt_per_day">About %1$d%% a day</string>
+    <string name="band_batt_range_charge">This charge</string>
+    <string name="band_batt_range_month">30 days</string>
+    <string name="band_batt_chart">Battery level</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, charging</string>
+    <string name="band_batt_not_connected">Not connected</string>
     <string name="band_worn_wrist">Worn on wrist</string>
     <string name="band_worn_clip">Worn on a clip</string>
     <string name="band_worn_necklace">Worn as a necklace</string>
@@ -21,6 +55,10 @@
     <string name="band_no_alarms_on">No alarms on</string>
     <string name="band_reading">Reading…</string>
     <string name="band_connect_to_read">Connect to see</string>
+    <string name="band_more_options">More options</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Expanded</string>
+    <string name="band_more_hidden">Collapsed</string>
     <string name="band_erase_row">Erase and unpair band</string>
     <string name="band_erase_row_sub">Factory reset. You’ll need Mi Fitness to pair it again.</string>
     <string name="band_connect_to_erase">Connect to erase</string>
@@ -241,7 +279,6 @@
     <string name="fa_view_list">Show as list</string>
     <string name="fa_app_settings">Settings</string>
     <string name="fa_app_codes">Your codes</string>
-    <string name="fa_app_update_to">Update to %1$s</string>
     <string name="fa_update_available">%1$s, update available</string>
     <string name="fa_ai_title">Design your own face</string>
     <string name="fa_ai_sub">Describe it and an AI assistant builds it</string>
@@ -266,7 +303,6 @@
     <string name="band_suggested">Suggested</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Google Maps turn-by-turn directions on your band</string>
-    <string name="band_nav_app_settings">Directions from Google Maps · Settings</string>
     <string name="band_nav_app_update">Update available: %1$s</string>
     <string name="band_install">Install</string>
     <string name="band_update">Update</string>
@@ -338,6 +374,7 @@
     <string name="band_job_face_no_id">This face file has no face ID (newer format), so it can’t be installed yet</string>
     <string name="band_job_no_answer">The band didn’t answer</string>
     <string name="band_job_face_already_installed">That face was already on the band; it’s now the current one</string>
+    <string name="band_job_face_switch_unconfirmed">That face is already on the band, but the band didn’t confirm the switch to it</string>
     <string name="band_job_face_not_kept">The band didn’t keep the face</string>
     <string name="band_job_face_installed">Face installed: %1$s</string>
     <string name="band_job_face_updated">Face updated: %1$s</string>
