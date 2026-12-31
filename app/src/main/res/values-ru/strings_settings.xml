@@ -93,7 +93,7 @@
     <string name="settings_import_sub">Перенесите старую историю один раз</string>
     <string name="settings_import_running">Импорт…</string>
     <string name="settings_import_lead">Перенесите старую историю один раз</string>
-    <string name="settings_import_privacy">Пароль экспорта используется только для этого импорта и нигде не сохраняется.</string>
+    <string name="settings_import_privacy">Пароль архива используется только для этого импорта. Он не сохраняется и не попадает в логи.</string>
     <string name="settings_data_files">файлов</string>
     <string name="settings_data_minutes">минут</string>
     <string name="settings_data_sleeps">записей сна</string>
@@ -102,7 +102,7 @@
     <string name="settings_data_files_body">Перечитайте их после обновления приложения или поделитесь ими, чтобы помочь с разбором формата.</string>
 
     <!-- Connection -->
-    <string name="settings_band_and_key">Браслет и ключ авторизации</string>
+    <string name="settings_band_and_key">Браслет и ключ аутентификации</string>
     <string name="settings_band_key">%1$s · ключ …%2$s</string>
     <string name="settings_band_no_key">%1$s · нет ключа</string>
     <string name="settings_band_none">Браслет ещё не настроен</string>
@@ -133,7 +133,7 @@
     <string name="settings_perm_location_body">Передаёт GPS телефона для уличных тренировок на браслете даже при выключенном экране.</string>
     <string name="settings_perm_location_why1">Точное расстояние и темп</string>
     <string name="settings_perm_location_why2">Маршрут записывается на этом телефоне</string>
-    <string name="settings_perm_location_privacy">Используется только во время тренировки</string>
+    <string name="settings_perm_location_privacy">Используется только во время тренировки на браслете</string>
     <string name="settings_perm_hc_eyebrow">Для экспорта</string>
     <string name="settings_perm_hc_title">Разрешите Health Connect</string>
     <string name="settings_perm_hc_body">Записывает шаги, сон, пульс и тренировки в Health Connect после каждой синхронизации.</string>
@@ -158,7 +158,7 @@
     <string name="settings_perms_in_system">Включается в системных настройках</string>
     <string name="settings_perms_needed">Нужно</string>
     <string name="settings_perms_allowed">Разрешено</string>
-    <string name="settings_perms_blocked">Запрещено, Android не запросит</string>
+    <string name="settings_perms_blocked">Заблокировано, Android не спросит</string>
     <string name="settings_perms_app_info">О приложении</string>
     <string name="settings_perms_open">Открыть</string>
     <string name="settings_perms_allow_n">Разрешить выбранные (%1$d)</string>
@@ -178,7 +178,7 @@
     <string name="settings_setup_step">Шаг %1$d из %2$d</string>
     <string name="settings_setup_key_placeholder">Вставьте или введите ключ</string>
     <string name="settings_setup_saved_key">Сохранённый ключ заканчивается на %1$s</string>
-    <string name="settings_setup_save">Сохранить ключ и подключить</string>
+    <string name="settings_setup_save">Сохранить ключ и подключиться</string>
     <string name="settings_setup_footer">После сохранения показываются только последние 4 символа.</string>
     <string name="settings_setup_saved">Ключ сохранён. Подключение…</string>
     <string name="settings_setup_skip">Пропустить</string>
@@ -192,7 +192,7 @@
     <string name="settings_setup_open_app">Открыть OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
-    <string name="settings_section_health">Здоровье и трекинг</string>
+    <string name="settings_section_health">Здоровье и мониторинг</string>
     <string name="settings_section_band_data">Браслет и данные</string>
     <string name="settings_section_app">Приложение</string>
     <string name="settings_band_health_title">Мониторинг здоровья на браслете</string>
@@ -223,9 +223,9 @@
     <string name="settings_vitality_sub">Браслет сообщает о прогрессе жизненного тонуса.</string>
     <string name="settings_vitality_seven_day">Оценка за 7 дней</string>
     <string name="settings_vitality_seven_day_sub">Когда оценка за 7 дней достигает нового уровня</string>
-    <string name="settings_vitality_daily">Дневной предел</string>
+    <string name="settings_vitality_daily">Дневной лимит</string>
     <string name="settings_vitality_daily_sub">Когда за сегодня набрано максимум баллов</string>
-    <string name="settings_vitality_both">Оценка за 7 дней и дневной предел</string>
+    <string name="settings_vitality_both">Оценка за 7 дней и дневной лимит</string>
 
     <!-- Health Connect page -->
     <string name="settings_hc_section_sync">Автоэкспорт</string>
@@ -235,7 +235,7 @@
 
     <!-- Data & backups page -->
     <string name="settings_data_section_phone">На этом телефоне</string>
-    <string name="settings_data_section_backup">Резервная копия и восстановление</string>
+    <string name="settings_data_section_backup">Резервное копирование и восстановление</string>
     <string name="settings_data_section_transfer">Импорт и экспорт</string>
 
     <!-- Connection page -->
@@ -249,7 +249,7 @@
     <string name="settings_upd_section_auto">Автопроверка</string>
 
     <!-- Developer page -->
-    <string name="settings_dev_section_troubleshooting">Диагностика</string>
+    <string name="settings_dev_section_troubleshooting">Устранение неполадок</string>
     <string name="settings_dev_section_protocol">Инструменты протокола</string>
 
     <!-- App language picker (Android 13+) -->
@@ -282,7 +282,7 @@
     <string name="hc_kind_workout_cadence">каденс тренировок (%1$d)</string>
     <string name="hc_kind_workout_elevation">набор высоты тренировок (%1$d)</string>
     <string name="hc_kind_vo2max">VO₂ max (%1$d)</string>
-    <string name="hc_kind_hrv">HRV (%1$d)</string>
+    <string name="hc_kind_hrv">ВСР (%1$d)</string>
 
     <string name="import_step_opening">Открытие</string>
     <string name="import_step_reading">Чтение: %1$s</string>

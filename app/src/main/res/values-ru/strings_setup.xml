@@ -6,9 +6,9 @@
     <string name="setup_band_chip">%1$s · ····%2$s</string>
 
     <!-- Start (first run only) -->
-    <string name="setup_start_title">Ваш браслет — только на вашем телефоне.</string>
+    <string name="setup_start_title">Ваш браслет — на вашем телефоне.</string>
     <string name="setup_start_body">Без аккаунта и облака. Данные о здоровье, уведомления и ключи никогда не покидают это устройство.</string>
-    <string name="setup_start_pairing">Использует текущее сопряжение с Mi Fitness — браслет не отвязывается.</string>
+    <string name="setup_start_pairing">Использует текущее сопряжение с Mi Fitness — мы никогда не отвязываем браслет.</string>
     <string name="setup_start_find">Найти сопряжённый браслет</string>
     <string name="setup_start_find_caption">Запросит у Android разрешение «Устройства поблизости».</string>
     <string name="setup_start_restore">Восстановить из копии</string>
@@ -40,7 +40,7 @@
     <string name="setup_key_connect_saved">Подключиться с сохранённым ключом</string>
 
     <!-- Paste a key (sheet) -->
-    <string name="setup_paste_title">Вставить ключ авторизации</string>
+    <string name="setup_paste_title">Вставить ключ аутентификации</string>
     <string name="setup_paste_body">32 шестнадцатеричных символа (0–9, a–f) для %1$s.</string>
     <string name="setup_paste_valid">Подходит · 32 символа</string>
     <string name="setup_paste_clipboard">Вставить из буфера</string>
@@ -52,7 +52,7 @@
     <string name="setup_connecting_note">Проверка ключа на браслете. Держите Mi Fitness закрытым, а браслет рядом.</string>
     <string name="setup_connected_title">Готово к работе</string>
     <string name="setup_connected_battery">Заряд %1$d%%</string>
-    <string name="setup_connected_key">Ключ на …%1$s</string>
+    <string name="setup_connected_key">Ключ заканчивается на %1$s</string>
     <string name="setup_connected_note_community">&lt;b>Проверено сообществом.&lt;/b> Чтобы помочь с поддержкой устройства, откройте обращение на GitHub и приложите логи из Настройки → Диагностика и разработка → Поделиться логами.</string>
     <string name="setup_connected_note_unknown">&lt;b>Непроверенное устройство.&lt;/b> Чтобы помочь с поддержкой устройства, откройте обращение на GitHub и приложите логи из Настройки → Диагностика и разработка → Поделиться логами.</string>
     <string name="setup_connected_caption">Дальше браслет будет подключаться сам.</string>
@@ -63,7 +63,7 @@
     <string name="setup_pick_band">Выбрать другой браслет</string>
     <string name="setup_cant_reach_pill">Нет связи</string>
     <string name="setup_cant_reach_title">Браслет не ответил</string>
-    <string name="setup_cant_reach_body">Обычно Bluetooth-соединение удерживает другое приложение.</string>
+    <string name="setup_cant_reach_body">Обычно Bluetooth-соединение всё ещё удерживает другое приложение.</string>
     <string name="setup_cant_reach_fix1_title">Полностью закройте Mi Fitness</string>
     <string name="setup_cant_reach_fix1_body">Остановите его принудительно или удалите. С браслетом может работать только одно приложение.</string>
     <string name="setup_cant_reach_fix2_title">Держите браслет рядом и активным</string>

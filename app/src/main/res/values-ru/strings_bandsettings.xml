@@ -11,16 +11,16 @@
     <string name="bandsettings_nav_off">Выкл.</string>
     <string name="bandsettings_nav_missing">Не установлено</string>
     <string name="bandsettings_nav_no_access">Нужен доступ</string>
-    <string name="bandsettings_nav_hero">Повороты Google Maps на запястье</string>
+    <string name="bandsettings_nav_hero">Повороты Google Карт на запястье</string>
     <string name="bandsettings_nav_body_ready">Приложение Navigate открывается само при запуске маршрута.</string>
-    <string name="bandsettings_nav_body_manual">Запустите маршрут в Google Maps, затем откройте Navigate на браслете.</string>
-    <string name="bandsettings_nav_body_active">Подсказки Google Maps отправляются на браслет.</string>
+    <string name="bandsettings_nav_body_manual">Запустите маршрут в Google Картах, затем откройте Navigate на браслете.</string>
+    <string name="bandsettings_nav_body_active">Подсказки Google Карт отправляются на браслет.</string>
     <string name="bandsettings_nav_body_off">Подсказки маршрута не отправляются.</string>
     <string name="bandsettings_nav_body_missing">Приложения Navigate нет на браслете. Установите его, чтобы видеть маршрут.</string>
     <string name="bandsettings_nav_body_missing_no_file">Приложения Navigate нет на браслете. В этой сборке его нет — установите omb-nav .rpk в разделе «Циферблаты и приложения».</string>
     <string name="bandsettings_nav_body_no_access">Разрешите доступ к уведомлениям, чтобы приложение могло читать подсказки Карт.</string>
     <string name="bandsettings_nav_install">Установить</string>
-    <string name="bandsettings_nav_send">Отправлять маршруты Google Maps</string>
+    <string name="bandsettings_nav_send">Отправлять подсказки Google Карт</string>
     <string name="bandsettings_nav_send_sub">Стрелка поворота, расстояние, улица и время прибытия</string>
     <string name="bandsettings_nav_auto">Открывать Navigate автоматически</string>
     <string name="bandsettings_nav_auto_sub">Держит экран включённым и закрывается через несколько секунд после прибытия</string>
@@ -38,8 +38,8 @@
     <string name="bandsettings_nav_vib_arrival">Прибытие</string>
     <string name="bandsettings_nav_vib_arrival_rhythm">3 длинных</string>
     <string name="bandsettings_nav_vib_update_note">Обновите Navigate на браслете до 0.9.0+, чтобы использовать вибросигналы поворотов.</string>
-    <string name="bandsettings_nav_vib_hint">Вибрирует при каждом новом повороте и повторно за 50 м (150 фт).</string>
-    <string name="bandsettings_nav_vib_hint_test">Вибрирует при каждом новом повороте и повторно за 50 м (150 фт). Нажмите на ритм, чтобы проверить его на браслете.</string>
+    <string name="bandsettings_nav_vib_hint">Вибрирует при каждом новом повороте и повторно за 50 м (150 футов).</string>
+    <string name="bandsettings_nav_vib_hint_test">Вибрирует при каждом новом повороте и повторно за 50 м (150 футов). Нажмите на ритм, чтобы проверить его на браслете.</string>
     <string name="bandsettings_nav_shows">В пути браслет показывает</string>
     <string name="bandsettings_nav_shows_arrow">Стрелку поворота Карт</string>
     <string name="bandsettings_nav_shows_distance">Расстояние до поворота</string>
@@ -76,7 +76,7 @@
     <string name="bandsettings_wear_necklace">Кулон</string>
     <!-- A wearing mode the band reported that has no known name; %1$d is its number. -->
     <string name="bandsettings_wear_other">Другой (%1$d)</string>
-    <string name="bandsettings_lock_sub">Задайте PIN на браслете. Здесь он не показывается и не хранится.</string>
+    <string name="bandsettings_lock_sub">Задайте PIN-код на браслете. Здесь он не показывается и не хранится.</string>
     <string name="bandsettings_lock_required">Платёжная карта на браслете не даёт отключить блокировку.</string>
     <string name="bandsettings_aod_title">Всегда включённый экран</string>
     <string name="bandsettings_aod_sub">Показывает время, когда браслет неактивен. Расходует больше заряда.</string>

@@ -144,7 +144,7 @@
     <string name="set_spo2_off">Вимк.</string>
     <string name="set_spo2_sleep">Під час сну</string>
     <string name="set_spo2_all_day">Увесь день</string>
-    <string name="set_spo2_low">Сповіщати про низький кисень у крові</string>
+    <string name="set_spo2_low">Сповіщати про низький рівень кисню в крові</string>
     <string name="set_percent">%1$d%%</string>
     <string name="set_stress_title">Стрес</string>
     <string name="set_stress_all_day">Вимірювати стрес увесь день</string>

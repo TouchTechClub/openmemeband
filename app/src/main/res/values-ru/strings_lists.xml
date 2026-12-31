@@ -5,16 +5,16 @@
     <string name="lists_more">Больше</string>
 
     <!-- Emergency SOS -->
-    <string name="sos_title">Экстренный SOS</string>
+    <string name="sos_title">Экстренный вызов SOS</string>
     <string name="sos_row_sub">Кому позвонит браслет, если вам нужна помощь</string>
     <string name="sos_capacity">%1$d из %2$d</string>
-    <string name="sos_switch">Экстренный SOS</string>
+    <string name="sos_switch">Экстренный вызов SOS</string>
     <string name="sos_switch_sub">Нажмите кнопку браслета три раза, чтобы позвонить экстренным контактам. Браслет должен быть подключён к этому телефону.</string>
     <string name="sos_contacts">Экстренные контакты</string>
     <string name="sos_no_contacts">Экстренных контактов пока нет. Добавьте до трёх человек, которым должен звонить браслет.</string>
     <string name="sos_first">Звонок в первую очередь · %s</string>
     <string name="sos_remove">Удалить</string>
-    <string name="sos_remove_q">Удалить контакт %s из экстренных?</string>
+    <string name="sos_remove_q">Удалить %s из экстренных контактов?</string>
     <string name="sos_pick">Из контактов</string>
     <string name="sos_type">Ввести номер</string>
     <string name="sos_type_title">Добавить контакт</string>
@@ -30,8 +30,8 @@
     <string name="sos_value_on">Вкл.</string>
     <string name="sos_value_off">Выкл.</string>
     <string name="sos_on_band_note">Показано так, как сообщает браслет. OpenMemeBand не меняет эти параметры.</string>
-    <string name="sos_on_saved">Экстренный SOS включён</string>
-    <string name="sos_off_saved">Экстренный SOS выключен</string>
+    <string name="sos_on_saved">Экстренный вызов SOS включён</string>
+    <string name="sos_off_saved">Экстренный вызов SOS выключен</string>
     <string name="sos_contact_saved">Экстренные контакты сохранены на браслете</string>
     <string name="sos_contact_removed">Контакт удалён</string>
     <string name="sos_no_number">У этого контакта нет номера телефона.</string>

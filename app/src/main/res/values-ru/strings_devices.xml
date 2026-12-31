@@ -17,7 +17,7 @@
     <string name="setup_unsupported_ble_title">Только Bluetooth LE</string>
     <string name="setup_unsupported_ble_body">Это устройство подключается только по Bluetooth LE. OpenMemeBand использует классический Bluetooth, поэтому оно пока не поддерживается.</string>
     <string name="setup_unsupported_wear_os_title">Часы на Wear OS</string>
-    <string name="setup_unsupported_wear_os_body">Часы на Wear OS используют другой способ сопряжения и подключения, поэтому OpenMemeBand с ними не работает.</string>
+    <string name="setup_unsupported_wear_os_body">Часы на Wear OS сопрягаются и подключаются иначе, поэтому OpenMemeBand с ними не работает.</string>
     <string name="setup_unsupported_local_pairing_title">Сопряжение без аккаунта Xiaomi</string>
     <string name="setup_unsupported_local_pairing_body">Эти часы сопрягаются напрямую с телефоном по коду, без аккаунта Xiaomi. OpenMemeBand пока не поддерживает такой способ, поэтому использовать эти часы сейчас нельзя.</string>
 
