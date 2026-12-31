@@ -40,7 +40,7 @@
     <string name="alerts_light_up">收到通知时亮屏</string>
     <string name="alerts_light_up_sub">有新通知时自动点亮手环屏幕</string>
     <string name="alerts_skip_silent">跳过静音通知</string>
-    <string name="alerts_skip_silent_sub">在手机上不发出声音的通知</string>
+    <string name="alerts_skip_silent_sub">关闭所有应用中的静音渠道</string>
     <string name="alerts_from">开始</string>
     <string name="alerts_until">结束</string>
     <string name="alerts_calls">来电</string>
@@ -119,6 +119,7 @@
     <string name="alerts_rules_channels_only">仅开启 %1$d 个</string>
     <string name="alerts_rules_channels_none">全部关闭</string>
     <string name="alerts_rules_channels_summary">渠道：%1$s</string>
+    <string name="alerts_rules_channels_silent_on">已开启的静音渠道：%1$d 个</string>
     <string name="alerts_rules_words">关键词</string>
     <string name="alerts_rules_words_none">无关键词过滤</string>
     <string name="alerts_rules_words_never">排除 %1$s</string>

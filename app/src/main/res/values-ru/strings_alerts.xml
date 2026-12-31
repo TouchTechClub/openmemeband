@@ -43,7 +43,7 @@
     <string name="alerts_light_up">Включать экран при уведомлениях</string>
     <string name="alerts_light_up_sub">Экран браслета загорается при новом уведомлении</string>
     <string name="alerts_skip_silent">Пропускать беззвучные уведомления</string>
-    <string name="alerts_skip_silent_sub">Те, что не издают звука на телефоне</string>
+    <string name="alerts_skip_silent_sub">Выключает беззвучные каналы во всех приложениях</string>
     <string name="alerts_from">С</string>
     <string name="alerts_until">До</string>
     <string name="alerts_calls">Звонки</string>
@@ -134,6 +134,7 @@
     <string name="alerts_rules_channels_only">Включено только: %1$d</string>
     <string name="alerts_rules_channels_none">Все выключены</string>
     <string name="alerts_rules_channels_summary">Каналы: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Включено беззвучных каналов: %1$d</string>
     <string name="alerts_rules_words">Слова</string>
     <string name="alerts_rules_words_none">Без фильтра слов</string>
     <string name="alerts_rules_words_never">никогда %1$s</string>

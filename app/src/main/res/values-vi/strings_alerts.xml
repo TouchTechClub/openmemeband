@@ -40,7 +40,7 @@
     <string name="alerts_light_up">Sáng màn hình khi có thông báo</string>
     <string name="alerts_light_up_sub">Màn hình vòng đeo bật sáng khi có thông báo đến</string>
     <string name="alerts_skip_silent">Bỏ qua thông báo im lặng</string>
-    <string name="alerts_skip_silent_sub">Những thông báo không phát âm thanh trên điện thoại</string>
+    <string name="alerts_skip_silent_sub">Tắt các kênh im lặng trong mọi ứng dụng</string>
     <string name="alerts_from">Từ</string>
     <string name="alerts_until">Đến</string>
     <string name="alerts_calls">Cuộc gọi</string>
@@ -119,6 +119,7 @@
     <string name="alerts_rules_channels_only">Chỉ bật %1$d kênh</string>
     <string name="alerts_rules_channels_none">Tắt tất cả</string>
     <string name="alerts_rules_channels_summary">Kênh: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Kênh im lặng đang bật: %1$d</string>
     <string name="alerts_rules_words">Từ</string>
     <string name="alerts_rules_words_none">Không lọc từ</string>
     <string name="alerts_rules_words_never">không gửi %1$s</string>

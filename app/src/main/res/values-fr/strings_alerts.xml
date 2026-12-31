@@ -41,7 +41,7 @@
     <string name="alerts_light_up">Allumer l’écran pour les notifications</string>
     <string name="alerts_light_up_sub">L’écran du bracelet s’allume à leur arrivée</string>
     <string name="alerts_skip_silent">Ignorer les notifications silencieuses</string>
-    <string name="alerts_skip_silent_sub">Celles qui ne sonnent pas sur le téléphone</string>
+    <string name="alerts_skip_silent_sub">Désactive les canaux silencieux dans toutes les applis</string>
     <string name="alerts_from">De</string>
     <string name="alerts_until">À</string>
     <string name="alerts_calls">Appels</string>
@@ -124,6 +124,7 @@
     <string name="alerts_rules_channels_only">Seulement %1$d activés</string>
     <string name="alerts_rules_channels_none">Tous désactivés</string>
     <string name="alerts_rules_channels_summary">Canaux : %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Canaux silencieux activés : %1$d</string>
     <string name="alerts_rules_words">Mots</string>
     <string name="alerts_rules_words_none">Aucun filtre de mots</string>
     <string name="alerts_rules_words_never">jamais %1$s</string>

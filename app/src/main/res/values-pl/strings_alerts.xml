@@ -43,7 +43,7 @@
     <string name="alerts_light_up">Podświetl przy powiadomieniach</string>
     <string name="alerts_light_up_sub">Ekran opaski włącza się po nadejściu powiadomienia</string>
     <string name="alerts_skip_silent">Pomijaj ciche powiadomienia</string>
-    <string name="alerts_skip_silent_sub">Te, które nie wydają dźwięku w telefonie</string>
+    <string name="alerts_skip_silent_sub">Wyłącza ciche kanały we wszystkich aplikacjach</string>
     <string name="alerts_from">Od</string>
     <string name="alerts_until">Do</string>
     <string name="alerts_calls">Połączenia</string>
@@ -134,6 +134,7 @@
     <string name="alerts_rules_channels_only">Tylko włączone: %1$d</string>
     <string name="alerts_rules_channels_none">Wszystkie wyłączone</string>
     <string name="alerts_rules_channels_summary">Kanały: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Włączone ciche kanały: %1$d</string>
     <string name="alerts_rules_words">Słowa</string>
     <string name="alerts_rules_words_none">Brak filtrów słów</string>
     <string name="alerts_rules_words_never">nigdy %1$s</string>

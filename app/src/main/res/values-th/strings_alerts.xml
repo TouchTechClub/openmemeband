@@ -40,7 +40,7 @@
     <string name="alerts_light_up">เปิดจอเมื่อมีการแจ้งเตือน</string>
     <string name="alerts_light_up_sub">หน้าจอสายรัดข้อมือจะสว่างขึ้นเมื่อมีการแจ้งเตือนเข้า</string>
     <string name="alerts_skip_silent">ข้ามการแจ้งเตือนแบบเงียบ</string>
-    <string name="alerts_skip_silent_sub">รายการที่ไม่ส่งเสียงบนโทรศัพท์</string>
+    <string name="alerts_skip_silent_sub">ปิดช่องแบบเงียบในทุกแอป</string>
     <string name="alerts_from">ตั้งแต่</string>
     <string name="alerts_until">ถึง</string>
     <string name="alerts_calls">การโทร</string>
@@ -119,6 +119,7 @@
     <string name="alerts_rules_channels_only">เปิดเพียง %1$d ช่อง</string>
     <string name="alerts_rules_channels_none">ปิดทั้งหมด</string>
     <string name="alerts_rules_channels_summary">ช่อง: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">ช่องแบบเงียบที่เปิดอยู่: %1$d</string>
     <string name="alerts_rules_words">คำ</string>
     <string name="alerts_rules_words_none">ไม่มีตัวกรองคำ</string>
     <string name="alerts_rules_words_never">ไม่ส่ง %1$s</string>

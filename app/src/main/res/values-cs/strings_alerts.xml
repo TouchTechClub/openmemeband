@@ -43,7 +43,7 @@
     <string name="alerts_light_up">Rozsvítit při oznámení</string>
     <string name="alerts_light_up_sub">Displej náramku se při příchodu oznámení zapne</string>
     <string name="alerts_skip_silent">Přeskočit tichá oznámení</string>
-    <string name="alerts_skip_silent_sub">Ta, která na telefonu nevydají zvuk</string>
+    <string name="alerts_skip_silent_sub">Vypne tiché kanály ve všech aplikacích</string>
     <string name="alerts_from">Od</string>
     <string name="alerts_until">Do</string>
     <string name="alerts_calls">Hovory</string>
@@ -134,6 +134,7 @@
     <string name="alerts_rules_channels_only">Zapnuto jen: %1$d</string>
     <string name="alerts_rules_channels_none">Vše vypnuto</string>
     <string name="alerts_rules_channels_summary">Kanály: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Zapnuté tiché kanály: %1$d</string>
     <string name="alerts_rules_words">Slova</string>
     <string name="alerts_rules_words_none">Žádné filtry slov</string>
     <string name="alerts_rules_words_never">nikdy %1$s</string>

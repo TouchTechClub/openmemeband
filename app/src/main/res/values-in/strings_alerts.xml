@@ -40,7 +40,7 @@
     <string name="alerts_light_up">Nyalakan layar untuk notifikasi</string>
     <string name="alerts_light_up_sub">Layar gelang menyala saat notifikasi masuk</string>
     <string name="alerts_skip_silent">Lewati notifikasi senyap</string>
-    <string name="alerts_skip_silent_sub">Yang tidak berbunyi di ponsel</string>
+    <string name="alerts_skip_silent_sub">Menonaktifkan saluran senyap di semua aplikasi</string>
     <string name="alerts_from">Dari</string>
     <string name="alerts_until">Sampai</string>
     <string name="alerts_calls">Panggilan</string>
@@ -119,6 +119,7 @@
     <string name="alerts_rules_channels_only">Hanya %1$d aktif</string>
     <string name="alerts_rules_channels_none">Semua nonaktif</string>
     <string name="alerts_rules_channels_summary">Saluran: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Saluran senyap aktif: %1$d</string>
     <string name="alerts_rules_words">Kata</string>
     <string name="alerts_rules_words_none">Tidak ada filter kata</string>
     <string name="alerts_rules_words_never">jangan %1$s</string>

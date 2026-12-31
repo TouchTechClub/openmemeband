@@ -41,7 +41,7 @@
     <string name="alerts_light_up">Άναμμα οθόνης για ειδοποιήσεις</string>
     <string name="alerts_light_up_sub">Η οθόνη του βραχιολιού ανάβει όταν φτάνει ειδοποίηση</string>
     <string name="alerts_skip_silent">Παράλειψη αθόρυβων ειδοποιήσεων</string>
-    <string name="alerts_skip_silent_sub">Όσες δεν κάνουν ήχο στο τηλέφωνο</string>
+    <string name="alerts_skip_silent_sub">Απενεργοποιεί τα αθόρυβα κανάλια σε όλες τις εφαρμογές</string>
     <string name="alerts_from">Από</string>
     <string name="alerts_until">Έως</string>
     <string name="alerts_calls">Κλήσεις</string>
@@ -124,6 +124,7 @@
     <string name="alerts_rules_channels_only">Μόνο %1$d ενεργά</string>
     <string name="alerts_rules_channels_none">Όλα ανενεργά</string>
     <string name="alerts_rules_channels_summary">Κανάλια: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Ενεργά αθόρυβα κανάλια: %1$d</string>
     <string name="alerts_rules_words">Λέξεις</string>
     <string name="alerts_rules_words_none">Χωρίς φίλτρα λέξεων</string>
     <string name="alerts_rules_words_never">ποτέ %1$s</string>

@@ -86,8 +86,8 @@ private fun reasonText(reason: Verdict): Int = when (reason) {
 
 /** The screen with the setting that held it back; null when no setting did. */
 private fun settingFor(group: HeldGroup): Route? = when (group.reason) {
-    Verdict.CHANNEL -> Route.AppChannels(group.packageName)
+    Verdict.CHANNEL, Verdict.SILENT -> Route.AppChannels(group.packageName)
     Verdict.CHAT_TYPE, Verdict.WORDS, Verdict.COOLDOWN -> Route.AppRules(group.packageName)
-    Verdict.QUIET_HOURS, Verdict.PHONE_DND, Verdict.SCREEN_ON, Verdict.SILENT -> Route.WhenToBuzz
+    Verdict.QUIET_HOURS, Verdict.PHONE_DND, Verdict.SCREEN_ON -> Route.WhenToBuzz
     Verdict.SEND, Verdict.DISCONNECTED -> null
 }

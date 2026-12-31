@@ -206,11 +206,12 @@ private fun whenToBuzzSummary(s: FeatureState): String {
         if (s.quietHours.enabled) add(stringResource(R.string.alerts_when_to_buzz_quiet, clockText(s.quietHours.startMinute), clockText(s.quietHours.endMinute)))
         if (s.followPhoneDnd) add(stringResource(R.string.alerts_when_to_buzz_dnd))
         if (s.skipWhenScreenOn) add(stringResource(R.string.alerts_when_to_buzz_screen_off))
-        if (s.skipSilentNotifications) add(stringResource(R.string.alerts_when_to_buzz_silent))
         if (isNotEmpty() && through.isNotEmpty()) {
             val who = if (through.size == 1) context.appLabel(through.first()) else pluralStringResource(R.plurals.alerts_apps_count, through.size, through.size)
             add(stringResource(R.string.alerts_when_to_buzz_except, who))
         }
+        // Last, because the apps above aren't an exception to this one.
+        if (s.skipSilentNotifications) add(stringResource(R.string.alerts_when_to_buzz_silent))
     }
     return if (parts.isEmpty()) stringResource(R.string.alerts_when_to_buzz_always) else parts.joinToString(" · ")
 }

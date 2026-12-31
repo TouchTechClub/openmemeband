@@ -42,7 +42,7 @@
     <string name="alerts_light_up">Aprinde ecranul la notificări</string>
     <string name="alerts_light_up_sub">Ecranul brățării se aprinde când sosește una</string>
     <string name="alerts_skip_silent">Omite notificările silențioase</string>
-    <string name="alerts_skip_silent_sub">Cele care nu sună pe telefon</string>
+    <string name="alerts_skip_silent_sub">Dezactivează canalele silențioase în toate aplicațiile</string>
     <string name="alerts_from">De la</string>
     <string name="alerts_until">Până la</string>
     <string name="alerts_calls">Apeluri</string>
@@ -129,6 +129,7 @@
     <string name="alerts_rules_channels_only">Doar %1$d active</string>
     <string name="alerts_rules_channels_none">Toate dezactivate</string>
     <string name="alerts_rules_channels_summary">Canale: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Canale silențioase active: %1$d</string>
     <string name="alerts_rules_words">Cuvinte</string>
     <string name="alerts_rules_words_none">Niciun filtru de cuvinte</string>
     <string name="alerts_rules_words_never">niciodată %1$s</string>

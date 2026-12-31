@@ -41,7 +41,7 @@
     <string name="alerts_light_up">Accendi lo schermo per le notifiche</string>
     <string name="alerts_light_up_sub">Lo schermo della band si accende quando ne arriva una</string>
     <string name="alerts_skip_silent">Salta le notifiche silenziose</string>
-    <string name="alerts_skip_silent_sub">Quelle che non suonano sul telefono</string>
+    <string name="alerts_skip_silent_sub">Disattiva i canali silenziosi in tutte le app</string>
     <string name="alerts_from">Dalle</string>
     <string name="alerts_until">Alle</string>
     <string name="alerts_calls">Chiamate</string>
@@ -124,6 +124,7 @@
     <string name="alerts_rules_channels_only">Solo %1$d attivi</string>
     <string name="alerts_rules_channels_none">Tutti disattivati</string>
     <string name="alerts_rules_channels_summary">Canali: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Canali silenziosi attivi: %1$d</string>
     <string name="alerts_rules_words">Parole</string>
     <string name="alerts_rules_words_none">Nessun filtro di parole</string>
     <string name="alerts_rules_words_never">mai %1$s</string>

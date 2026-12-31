@@ -114,6 +114,52 @@ class NotificationRulesTest {
     }
 
     @Test
+    fun `skipping silent notifications switches silent channels off until the user turns one on`() {
+        val skip = GlobalRules(skipSilentNotifications = true)
+        val sync = NotificationInput("Sync", "Done", channelId = "sync", isSilent = true)
+        val tips = NotificationInput("Tip", "Try this", channelId = "tips", isSilent = true)
+        val before = ChannelFilter().toggled("tips").toggled("promos")
+        assertEquals(Verdict.SEND, decide(AppRule(channels = before), sync))
+        assertEquals(Verdict.CHANNEL, decide(AppRule(channels = before), tips))
+
+        assertFalse(before.isOn("sync", skipped = true))
+        assertEquals(Verdict.SILENT, decide(AppRule(channels = before), sync, skip))
+        assertEquals(Verdict.SILENT, decide(AppRule(channels = before, priority = true), sync, skip))
+
+        // Also a channel that was off before, and a conversation made from a channel that's on.
+        val chosen = before.toggled("tips", skipped = true)
+        assertTrue(chosen.isOn("tips", skipped = true))
+        assertEquals(Verdict.SEND, decide(AppRule(channels = chosen), tips, skip))
+        assertEquals(Verdict.SEND, decide(AppRule(channels = chosen), tips.copy(channelId = "chat_1", parentChannelId = "tips"), skip))
+        assertEquals(Verdict.SILENT, decide(AppRule(channels = chosen), sync, skip))
+        assertEquals(before, chosen.toggled("tips", skipped = true))
+
+        // Channels with a sound follow the filter as always.
+        assertEquals(Verdict.CHANNEL, decide(AppRule(channels = chosen), NotificationInput("Deal", "50%", channelId = "promos"), skip))
+
+        // With the setting off again, every channel is back to what it was.
+        assertEquals(Verdict.CHANNEL, decide(AppRule(channels = chosen), tips))
+        assertEquals(Verdict.SEND, decide(AppRule(channels = chosen), sync))
+        assertEquals(before, chosen.copy(silentOn = emptySet()))
+    }
+
+    @Test
+    fun `turning channels on while silent ones are skipped keeps what those return to`() {
+        val before = ChannelFilter().toggled("tips").toggled("promos")
+        val all = before.allOn(skipped = setOf("sync", "tips"))
+        assertTrue(all.isOn("promos"))
+        assertTrue(all.isOn("sync", skipped = true))
+        assertTrue(all.isOn("tips", skipped = true))
+        assertTrue(all.isOn("sync"))
+        assertFalse(all.isOn("tips"))
+        assertEquals(ChannelFilter(), before.allOn())
+
+        val closed = all.withNew(false, setOf("sync", "tips", "promos"))
+        assertEquals(all.silentOn, closed.silentOn)
+        assertEquals(all, closed.withNew(true, setOf("sync", "tips", "promos")))
+    }
+
+    @Test
     fun `chat type filter separates direct messages and groups`() {
         val dm = NotificationInput("Mom", "On my way", isGroup = false)
         val group = NotificationInput("Family", "Mom: On my way", messageText = "On my way", sender = "Mom", isGroup = true)
@@ -130,21 +176,18 @@ class NotificationRulesTest {
     }
 
     @Test
-    fun `quiet hours, phone dnd, screen on and silent, unless priority`() {
+    fun `quiet hours, phone dnd and screen on, unless priority`() {
         val night = noon.copy(minuteOfDay = 23 * 60)
         val global = GlobalRules(
             QuietHours(true, 22 * 60, 7 * 60),
             followPhoneDnd = true,
             skipWhenScreenOn = true,
-            skipSilentNotifications = true,
         )
         val plain = NotificationInput("t", "b")
-        val silent = NotificationInput("Sync", "Done", isSilent = true)
         assertEquals(Verdict.QUIET_HOURS, decide(AppRule(), plain, global, night))
         assertEquals(Verdict.PHONE_DND, decide(AppRule(), plain, global, noon.copy(phoneDnd = true)))
         assertEquals(Verdict.SCREEN_ON, decide(AppRule(), plain, global, noon.copy(screenOn = true)))
-        assertEquals(Verdict.SILENT, decide(AppRule(), silent, global))
-        assertEquals(Verdict.SEND, decide(AppRule(priority = true), silent, global, night.copy(phoneDnd = true, screenOn = true)))
+        assertEquals(Verdict.SEND, decide(AppRule(priority = true), plain, global, night.copy(phoneDnd = true, screenOn = true)))
     }
 
     @Test
@@ -222,6 +265,8 @@ class NotificationRulesTest {
             ),
             // Set to the plain value on purpose, against a stricter shared rule.
             "com.open" to AppOverride(chatType = ChatTypeFilter.ALL, words = WordRules(), displayMode = DisplayMode.FULL, buzzing = Buzzing()),
+            "com.silent" to AppOverride(channels = ChannelFilter(silentOn = setOf("sync"))),
+            "com.both" to AppOverride(channels = ChannelFilter(FilterMode.INCLUDE, setOf("dm"), setOf("sync", "tips"))),
             "com.plain" to AppOverride(),
         )
         assertEquals(rules - "com.plain", NotificationRules.decode(NotificationRules.encode(rules)))

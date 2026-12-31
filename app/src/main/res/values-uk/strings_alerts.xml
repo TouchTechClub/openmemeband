@@ -43,7 +43,7 @@
     <string name="alerts_light_up">Вмикати екран при сповіщеннях</string>
     <string name="alerts_light_up_sub">Екран браслета засвічується, коли приходить сповіщення</string>
     <string name="alerts_skip_silent">Пропускати беззвучні сповіщення</string>
-    <string name="alerts_skip_silent_sub">Ті, що не мають звуку на телефоні</string>
+    <string name="alerts_skip_silent_sub">Вимикає беззвучні канали в усіх застосунках</string>
     <string name="alerts_from">Від</string>
     <string name="alerts_until">До</string>
     <string name="alerts_calls">Дзвінки</string>
@@ -134,6 +134,7 @@
     <string name="alerts_rules_channels_only">Увімкнено лише: %1$d</string>
     <string name="alerts_rules_channels_none">Усі вимкнено</string>
     <string name="alerts_rules_channels_summary">Канали: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Увімкнено беззвучних каналів: %1$d</string>
     <string name="alerts_rules_words">Слова</string>
     <string name="alerts_rules_words_none">Без фільтра слів</string>
     <string name="alerts_rules_words_never">ніколи %1$s</string>

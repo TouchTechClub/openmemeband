@@ -104,7 +104,7 @@ fun WhenToBuzzScreen() {
                         stringResource(R.string.alerts_skip_silent_sub),
                         checked = s.skipSilentNotifications,
                         icon = R.drawable.ic_visibility_off,
-                    ) { on -> viewModel.update { it.copy(skipSilentNotifications = on) } }
+                    ) { on -> viewModel.update { it.withSkipSilent(on) } }
                 }
             }
         }

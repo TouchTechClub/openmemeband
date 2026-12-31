@@ -40,7 +40,7 @@
     <string name="alerts_light_up">通知時に画面を点灯</string>
     <string name="alerts_light_up_sub">通知が届くとバンドの画面が点灯します</string>
     <string name="alerts_skip_silent">無音の通知をスキップ</string>
-    <string name="alerts_skip_silent_sub">スマホで音が鳴らない通知</string>
+    <string name="alerts_skip_silent_sub">すべてのアプリで無音のチャンネルをオフにします</string>
     <string name="alerts_from">開始</string>
     <string name="alerts_until">終了</string>
     <string name="alerts_calls">通話</string>
@@ -119,6 +119,7 @@
     <string name="alerts_rules_channels_only">%1$d件のみオン</string>
     <string name="alerts_rules_channels_none">すべてオフ</string>
     <string name="alerts_rules_channels_summary">チャンネル: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">オンの無音チャンネル: %1$d件</string>
     <string name="alerts_rules_words">語句</string>
     <string name="alerts_rules_words_none">語句フィルターなし</string>
     <string name="alerts_rules_words_never">除外: %1$s</string>

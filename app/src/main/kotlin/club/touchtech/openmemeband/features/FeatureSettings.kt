@@ -67,7 +67,7 @@ data class FeatureState(
     val quietHours: QuietHours = QuietHours(),
     /** Hold notifications while the phone is in Do Not Disturb. */
     val followPhoneDnd: Boolean = false,
-    /** Hold notifications Android marks as silent (low/min importance or ambient). */
+    /** Hold notifications Android marks as silent (low/min importance or ambient). Changed with [withSkipSilent]. */
     val skipSilentNotifications: Boolean = false,
     /** The rule all apps share. */
     val sharedRule: AppRule = AppRule(),
@@ -85,6 +85,16 @@ data class FeatureState(
     fun ruleFor(packageName: String): AppRule = (appRules[packageName] ?: AppOverride()).over(sharedRule)
 
     val globalRules: GlobalRules get() = GlobalRules(quietHours, followPhoneDnd, skipWhenScreenOn, skipSilentNotifications)
+
+    /**
+     * Turning this on switches silent channels off in every app, also ones a user had turned on the
+     * last time it was on; turning it off brings back the state they had before.
+     */
+    fun withSkipSilent(on: Boolean): FeatureState {
+        if (on == skipSilentNotifications) return this
+        val rules = appRules.mapValues { (_, own) -> own.copy(channels = own.channels.copy(silentOn = emptySet())) }
+        return copy(skipSilentNotifications = on, appRules = rules.filterValues { !it.isEmpty })
+    }
 
     val unitPrefs: UnitPrefs get() = UnitPrefs(unitSystem, fahrenheit)
 

@@ -41,7 +41,7 @@
     <string name="alerts_light_up">Light up for notifications</string>
     <string name="alerts_light_up_sub">The band’s screen turns on when one arrives</string>
     <string name="alerts_skip_silent">Skip silent notifications</string>
-    <string name="alerts_skip_silent_sub">Ones that make no sound on the phone</string>
+    <string name="alerts_skip_silent_sub">Switches silent channels off in every app</string>
     <string name="alerts_from">From</string>
     <string name="alerts_until">Until</string>
     <string name="alerts_calls">Calls</string>
@@ -124,6 +124,7 @@
     <string name="alerts_rules_channels_only">Only %1$d on</string>
     <string name="alerts_rules_channels_none">All off</string>
     <string name="alerts_rules_channels_summary">Channels: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Silent channels on: %1$d</string>
     <string name="alerts_rules_words">Words</string>
     <string name="alerts_rules_words_none">No word filters</string>
     <string name="alerts_rules_words_never">never %1$s</string>

@@ -41,7 +41,7 @@
     <string name="alerts_light_up">Scherm aanzetten bij meldingen</string>
     <string name="alerts_light_up_sub">Het scherm van de band gaat aan bij een melding</string>
     <string name="alerts_skip_silent">Stille meldingen overslaan</string>
-    <string name="alerts_skip_silent_sub">Meldingen die op de telefoon geen geluid maken</string>
+    <string name="alerts_skip_silent_sub">Zet stille kanalen in alle apps uit</string>
     <string name="alerts_from">Van</string>
     <string name="alerts_until">Tot</string>
     <string name="alerts_calls">Oproepen</string>
@@ -124,6 +124,7 @@
     <string name="alerts_rules_channels_only">Alleen %1$d aan</string>
     <string name="alerts_rules_channels_none">Alles uit</string>
     <string name="alerts_rules_channels_summary">Kanalen: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Stille kanalen aan: %1$d</string>
     <string name="alerts_rules_words">Woorden</string>
     <string name="alerts_rules_words_none">Geen woordfilters</string>
     <string name="alerts_rules_words_never">nooit %1$s</string>

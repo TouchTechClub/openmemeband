@@ -73,6 +73,9 @@ fun AppChannelsScreen(packageName: String) {
     var query by rememberSaveable(packageName) { mutableStateOf("") }
     val channels = s.ruleFor(packageName).channels
 
+    /** Silent channels are off while those are skipped, unless they're turned on here. */
+    fun skipped(ch: ChannelInfo) = s.skipSilentNotifications && ch.isSilentOnPhone
+
     fun edit(change: (ChannelFilter) -> ChannelFilter) = viewModel.editApp(packageName) { it.copy(channels = change(it.channels)) }
 
     Column(Modifier.screenSurface(c.surface).imePadding()) {
@@ -136,9 +139,9 @@ fun AppChannelsScreen(packageName: String) {
                         key = "missing",
                         title = { stringResource(R.string.alerts_channels_saved_missing) },
                         items = shownMissing.map { ChannelInfo(id = it, name = it) },
-                        channels = channels,
+                        isOn = { channels.isOn(it.id) },
                         showStatus = false,
-                        onToggle = { id -> edit { it.toggled(id) } },
+                        onToggle = { ch -> edit { it.toggled(ch.id) } },
                     )
                 }
 
@@ -147,9 +150,9 @@ fun AppChannelsScreen(packageName: String) {
                         key = "channels",
                         title = null,
                         items = shownChannels,
-                        channels = channels,
+                        isOn = { channels.isOn(it.id, skipped(it)) },
                         showStatus = true,
-                        onToggle = { id -> edit { it.toggled(id) } },
+                        onToggle = { ch -> edit { it.toggled(ch.id, skipped(ch)) } },
                     )
                 }
 
@@ -176,12 +179,16 @@ fun AppChannelsScreen(packageName: String) {
                     }
                 }
 
-                if (!channels.isOpen) {
+                val allOn = channels.newOn && missing.all { channels.isOn(it) } && loaded.channels.all { channels.isOn(it.id, skipped(it)) }
+                if (!allOn) {
                     item {
                         Box(Modifier.padding(top = 16.dp)) {
                             PillButton(
                                 stringResource(R.string.alerts_channels_clear),
-                                onClick = { edit { ChannelFilter() } },
+                                onClick = {
+                                    val silent = loaded.channels.filter(::skipped).mapTo(mutableSetOf()) { it.id }
+                                    edit { it.allOn(silent) }
+                                },
                                 modifier = Modifier.heightIn(min = 48.dp),
                                 style = PillStyle.TEXT,
                                 content = c.onRoseContainer,
@@ -200,9 +207,9 @@ private fun LazyListScope.channelGroup(
     key: String,
     title: (@Composable () -> String)?,
     items: List<ChannelInfo>,
-    channels: ChannelFilter,
+    isOn: (ChannelInfo) -> Boolean,
     showStatus: Boolean,
-    onToggle: (String) -> Unit,
+    onToggle: (ChannelInfo) -> Unit,
 ) {
     if (title != null) {
         item(key = "$key-title") { SectionTitle(title(), Modifier.padding(top = 16.dp, bottom = 8.dp)) }
@@ -216,7 +223,7 @@ private fun LazyListScope.channelGroup(
         val shape = corners(if (first) r else 0.dp, if (first) r else 0.dp, if (last) r else 0.dp, if (last) r else 0.dp)
         Column(Modifier.fillMaxWidth().clip(shape).background(Omb.colors.surfaceContainer)) {
             if (!first) Box(Modifier.fillMaxWidth().height(1.dp).background(Omb.colors.surface))
-            ChannelRow(ch, checked = channels.isOn(ch.id), showStatus = showStatus, onToggle = { onToggle(ch.id) })
+            ChannelRow(ch, checked = isOn(ch), showStatus = showStatus, onToggle = { onToggle(ch) })
         }
     }
 }

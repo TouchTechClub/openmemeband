@@ -41,7 +41,7 @@
     <string name="alerts_light_up">नोटिफ़िकेशन आने पर स्क्रीन जलाएं</string>
     <string name="alerts_light_up_sub">नोटिफ़िकेशन आने पर बैंड की स्क्रीन चालू हो जाती है</string>
     <string name="alerts_skip_silent">साइलेंट नोटिफ़िकेशन छोड़ें</string>
-    <string name="alerts_skip_silent_sub">जिनसे फ़ोन पर आवाज़ नहीं होती</string>
+    <string name="alerts_skip_silent_sub">हर ऐप में साइलेंट चैनल बंद कर देता है</string>
     <string name="alerts_from">शुरू</string>
     <string name="alerts_until">समाप्त</string>
     <string name="alerts_calls">कॉल</string>
@@ -124,6 +124,7 @@
     <string name="alerts_rules_channels_only">केवल %1$d चालू</string>
     <string name="alerts_rules_channels_none">सभी बंद</string>
     <string name="alerts_rules_channels_summary">चैनल: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">चालू साइलेंट चैनल: %1$d</string>
     <string name="alerts_rules_words">शब्द</string>
     <string name="alerts_rules_words_none">कोई शब्द फ़िल्टर नहीं</string>
     <string name="alerts_rules_words_never">कभी नहीं %1$s</string>

@@ -40,7 +40,7 @@
     <string name="alerts_light_up">알림 수신 시 화면 켜기</string>
     <string name="alerts_light_up_sub">알림이 오면 밴드 화면이 켜짐</string>
     <string name="alerts_skip_silent">무음 알림 건너뛰기</string>
-    <string name="alerts_skip_silent_sub">휴대전화에서 소리가 나지 않는 알림</string>
+    <string name="alerts_skip_silent_sub">모든 앱에서 무음 채널을 끕니다</string>
     <string name="alerts_from">시작</string>
     <string name="alerts_until">종료</string>
     <string name="alerts_calls">전화</string>
@@ -119,6 +119,7 @@
     <string name="alerts_rules_channels_only">%1$d개만 켜짐</string>
     <string name="alerts_rules_channels_none">모두 꺼짐</string>
     <string name="alerts_rules_channels_summary">채널: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">켜진 무음 채널: %1$d개</string>
     <string name="alerts_rules_words">단어</string>
     <string name="alerts_rules_words_none">단어 필터 없음</string>
     <string name="alerts_rules_words_never">제외: %1$s</string>

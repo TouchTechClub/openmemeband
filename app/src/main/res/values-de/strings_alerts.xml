@@ -41,7 +41,7 @@
     <string name="alerts_light_up">Display bei Hinweisen einschalten</string>
     <string name="alerts_light_up_sub">Das Band-Display leuchtet auf, wenn ein Hinweis ankommt</string>
     <string name="alerts_skip_silent">Stumme Benachrichtigungen auslassen</string>
-    <string name="alerts_skip_silent_sub">Die auf dem Smartphone keinen Ton machen</string>
+    <string name="alerts_skip_silent_sub">Schaltet stumme Kanäle in allen Apps aus</string>
     <string name="alerts_from">Von</string>
     <string name="alerts_until">Bis</string>
     <string name="alerts_calls">Anrufe</string>
@@ -124,6 +124,7 @@
     <string name="alerts_rules_channels_only">Nur %1$d an</string>
     <string name="alerts_rules_channels_none">Alle aus</string>
     <string name="alerts_rules_channels_summary">Kanäle: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Stumme Kanäle an: %1$d</string>
     <string name="alerts_rules_words">Wörter</string>
     <string name="alerts_rules_words_none">Keine Wortfilter</string>
     <string name="alerts_rules_words_never">nie %1$s</string>

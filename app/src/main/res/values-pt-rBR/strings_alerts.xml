@@ -41,7 +41,7 @@
     <string name="alerts_light_up">Acender tela nas notificações</string>
     <string name="alerts_light_up_sub">A tela da pulseira acende quando chega uma notificação</string>
     <string name="alerts_skip_silent">Pular notificações silenciosas</string>
-    <string name="alerts_skip_silent_sub">As que não fazem som no celular</string>
+    <string name="alerts_skip_silent_sub">Desativa os canais silenciosos em todos os apps</string>
     <string name="alerts_from">Das</string>
     <string name="alerts_until">Até</string>
     <string name="alerts_calls">Chamadas</string>
@@ -124,6 +124,7 @@
     <string name="alerts_rules_channels_only">Só %1$d ativados</string>
     <string name="alerts_rules_channels_none">Todos desativados</string>
     <string name="alerts_rules_channels_summary">Canais: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Canais silenciosos ativados: %1$d</string>
     <string name="alerts_rules_words">Palavras</string>
     <string name="alerts_rules_words_none">Sem filtros de palavras</string>
     <string name="alerts_rules_words_never">nunca %1$s</string>

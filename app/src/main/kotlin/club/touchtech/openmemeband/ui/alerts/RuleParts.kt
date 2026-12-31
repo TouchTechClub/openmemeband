@@ -154,12 +154,23 @@ internal fun channelsLabel(channels: ChannelFilter): String {
     }
 }
 
+/** [channelsLabel], plus what happens to the silent ones while those are skipped. */
+@Composable
+internal fun channelsLabel(channels: ChannelFilter, skipSilent: Boolean): String {
+    val label = channelsLabel(channels)
+    if (!skipSilent) return label
+    val n = channels.silentOn.size
+    val silent = if (n == 0) stringResource(R.string.alerts_when_to_buzz_silent) else stringResource(R.string.alerts_rules_channels_silent_on, n)
+    return "$label · $silent"
+}
+
 /** What an app has set for itself: "Channels: 2 off · Direct messages only", or that it's the same as all apps. */
 @Composable
 internal fun overrideSummary(own: AppOverride?): String {
     if (own == null || own.isEmpty) return stringResource(R.string.alerts_rules_same)
     val parts = buildList {
         if (!own.channels.isOpen) add(stringResource(R.string.alerts_rules_channels_summary, channelsLabel(own.channels).lowercase(LocalConfiguration.current.locales[0])))
+        if (own.channels.silentOn.isNotEmpty()) add(stringResource(R.string.alerts_rules_channels_silent_on, own.channels.silentOn.size))
         own.chatType?.let { add(chatsLabel(it)) }
         own.words?.let { add(wordsLabel(it)) }
         own.displayMode?.let { add(displayLabel(it)) }

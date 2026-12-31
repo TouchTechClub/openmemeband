@@ -37,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.protocol.rules.AppOverride
 import club.touchtech.openmemeband.protocol.rules.AppRule
+import club.touchtech.openmemeband.protocol.rules.ChannelFilter
 import club.touchtech.openmemeband.protocol.rules.ChatTypeFilter
 import club.touchtech.openmemeband.protocol.rules.DisplayMode
 import club.touchtech.openmemeband.ui.components.IconTile
@@ -135,7 +136,12 @@ fun AppRulesScreen(packageName: String?) {
                     }
                     if (packageName != null) {
                         row {
-                            ValueRow(R.string.alerts_rules_channels, channelsLabel(rule.channels), !rule.channels.isOpen, R.drawable.ic_notifications) {
+                            ValueRow(
+                                R.string.alerts_rules_channels,
+                                channelsLabel(rule.channels, s.skipSilentNotifications),
+                                rule.channels != ChannelFilter(),
+                                R.drawable.ic_notifications,
+                            ) {
                                 navigator.push(Route.AppChannels(packageName))
                             }
                         }

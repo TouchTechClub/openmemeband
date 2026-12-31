@@ -41,7 +41,7 @@
     <string name="alerts_light_up">Bildirimlerde ekranı aç</string>
     <string name="alerts_light_up_sub">Bildirim geldiğinde bilekliğin ekranı yanar</string>
     <string name="alerts_skip_silent">Sessiz bildirimleri atla</string>
-    <string name="alerts_skip_silent_sub">Telefonda ses çıkarmayanlar</string>
+    <string name="alerts_skip_silent_sub">Tüm uygulamalarda sessiz kanalları kapatır</string>
     <string name="alerts_from">Başlangıç</string>
     <string name="alerts_until">Bitiş</string>
     <string name="alerts_calls">Aramalar</string>
@@ -124,6 +124,7 @@
     <string name="alerts_rules_channels_only">Yalnızca %1$d açık</string>
     <string name="alerts_rules_channels_none">Tümü kapalı</string>
     <string name="alerts_rules_channels_summary">Kanallar: %1$s</string>
+    <string name="alerts_rules_channels_silent_on">Açık sessiz kanallar: %1$d</string>
     <string name="alerts_rules_words">Kelimeler</string>
     <string name="alerts_rules_words_none">Kelime filtresi yok</string>
     <string name="alerts_rules_words_never">asla %1$s</string>

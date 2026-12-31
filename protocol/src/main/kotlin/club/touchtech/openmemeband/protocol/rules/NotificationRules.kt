@@ -18,30 +18,50 @@ public enum class FilterMode { EXCLUDE, INCLUDE }
  * Which of an app's Android notification channels reach the band, as an on/off state per channel.
  * [mode] decides for channels not in [ids], so with [FilterMode.EXCLUDE] the ids are the ones that
  * are off and with [FilterMode.INCLUDE] the ones that are on.
+ *
+ * While [GlobalRules.skipSilentNotifications] is on, channels that are silent on the phone are off
+ * instead, except the ones switched back on since ([silentOn]). [mode] and [ids] stay as they were,
+ * so the channels return to that state when the setting goes off.
  */
-public data class ChannelFilter(val mode: FilterMode = FilterMode.EXCLUDE, val ids: Set<String> = emptySet()) {
+public data class ChannelFilter(
+    val mode: FilterMode = FilterMode.EXCLUDE,
+    val ids: Set<String> = emptySet(),
+    val silentOn: Set<String> = emptySet(),
+) {
     /** Whether channels that aren't listed (new ones, say) reach the band. */
     public val newOn: Boolean get() = mode == FilterMode.EXCLUDE
 
-    /** Everything passes. */
+    /** Everything passes, silent channels aside while those are skipped. */
     public val isOpen: Boolean get() = newOn && ids.isEmpty()
 
-    public fun isOn(id: String): Boolean = (id in ids) != newOn
+    /** [skipped] says that the channel is a silent one and those are being skipped. */
+    public fun isOn(id: String, skipped: Boolean = false): Boolean = if (skipped) id in silentOn else (id in ids) != newOn
 
-    public fun toggled(id: String): ChannelFilter = copy(ids = if (id in ids) ids - id else ids + id)
+    public fun toggled(id: String, skipped: Boolean = false): ChannelFilter =
+        if (skipped) copy(silentOn = silentOn.flip(id)) else copy(ids = ids.flip(id))
+
+    /** Every channel on. The [skipped] silent ones keep the state they return to later. */
+    public fun allOn(skipped: Set<String> = emptySet()): ChannelFilter =
+        ChannelFilter(ids = skipped.filterTo(mutableSetOf()) { !isOn(it) }, silentOn = silentOn + skipped)
 
     /** Changes what happens to unlisted channels. The [known] ones, and any listed here, keep their state. */
     public fun withNew(on: Boolean, known: Set<String>): ChannelFilter = if (on == newOn) {
         this
     } else {
-        ChannelFilter(if (on) FilterMode.EXCLUDE else FilterMode.INCLUDE, (known + ids).filterTo(mutableSetOf()) { isOn(it) != on })
+        copy(
+            mode = if (on) FilterMode.EXCLUDE else FilterMode.INCLUDE,
+            ids = (known + ids).filterTo(mutableSetOf()) { isOn(it) != on },
+        )
     }
 
     /** A conversation's own channel follows the channel it was made from ([parentId]). */
-    internal fun passes(id: String?, parentId: String?): Boolean {
-        val listed = (id != null && id in ids) || (parentId != null && parentId in ids)
-        return listed != newOn
+    internal fun passes(id: String?, parentId: String?, skipped: Boolean): Boolean {
+        val list = if (skipped) silentOn else ids
+        val listed = (id != null && id in list) || (parentId != null && parentId in list)
+        return if (skipped) listed else listed != newOn
     }
+
+    private fun Set<String>.flip(id: String) = if (id in this) this - id else this + id
 }
 
 /** Which chat notifications to forward for messaging apps. */
@@ -85,7 +105,7 @@ public data class AppRule(
     /** What the band shows: full message, title only, or just the app name. */
     val displayMode: DisplayMode = DisplayMode.FULL,
     val buzzing: Buzzing = Buzzing(),
-    /** Goes through quiet hours, the phone's Do Not Disturb, silent skip and "skip when unlocked". */
+    /** Goes through quiet hours, the phone's Do Not Disturb and "skip when unlocked". */
     val priority: Boolean = false,
 ) {
     /**
@@ -176,6 +196,7 @@ public data class GlobalRules(
     val quietHours: QuietHours = QuietHours(),
     val followPhoneDnd: Boolean = false,
     val skipWhenScreenOn: Boolean = false,
+    /** Silent channels are off in every app, except the ones in its [ChannelFilter.silentOn]. */
     val skipSilentNotifications: Boolean = false,
 )
 
@@ -226,7 +247,8 @@ public object NotificationRules {
         at: Moment,
         checkCooldown: Boolean = true,
     ): Verdict {
-        if (!rule.channels.passes(input.channelId, input.parentChannelId)) return Verdict.CHANNEL
+        val skipped = global.skipSilentNotifications && input.isSilent
+        if (!rule.channels.passes(input.channelId, input.parentChannelId, skipped)) return if (skipped) Verdict.SILENT else Verdict.CHANNEL
 
         when (rule.chatType) {
             ChatTypeFilter.ALL -> Unit
@@ -238,7 +260,6 @@ public object NotificationRules {
         if (!rule.words.only.isEmpty && !rule.words.only.matches(input)) return Verdict.WORDS
 
         if (!rule.priority) {
-            if (global.skipSilentNotifications && input.isSilent) return Verdict.SILENT
             if (global.quietHours.contains(at.minuteOfDay)) return Verdict.QUIET_HOURS
             if (global.followPhoneDnd && at.phoneDnd) return Verdict.PHONE_DND
             if (global.skipWhenScreenOn && at.screenOn) return Verdict.SCREEN_ON
@@ -325,6 +346,7 @@ public object NotificationRules {
             append(",\"channelMode\":").append(quote(r.channels.mode.name))
             append(",\"channelIds\":").append(list(r.channels.ids.sorted()))
         }
+        if (r.channels.silentOn.isNotEmpty()) append(",\"silentOn\":").append(list(r.channels.silentOn.sorted()))
         r.chatType?.let { append(",\"chatType\":").append(quote(it.name)) }
         r.words?.let {
             appendWords("onlyIf", it.only)
@@ -360,7 +382,7 @@ public object NotificationRules {
         val mode = enumOrNull<FilterMode>(m["channelMode"]) ?: FilterMode.EXCLUDE
         val rule = AppOverride(
             // An empty "only these" list used to mean no filter.
-            channels = if (legacy && ids.isEmpty()) ChannelFilter() else ChannelFilter(mode, ids),
+            channels = if (legacy && ids.isEmpty()) ChannelFilter() else ChannelFilter(mode, ids, strings(m["silentOn"]).toSet()),
             chatType = enumOrNull<ChatTypeFilter>(m["chatType"]),
             words = if ("onlyIf" in m || "neverIf" in m) WordRules(parseWords(m, "onlyIf"), parseWords(m, "neverIf")) else null,
             displayMode = enumOrNull<DisplayMode>(m["displayMode"]) ?: DisplayMode.TITLE_ONLY.takeIf { m["titleOnly"] == true },
