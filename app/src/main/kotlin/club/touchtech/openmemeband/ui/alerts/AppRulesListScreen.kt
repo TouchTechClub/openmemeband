@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,7 +35,7 @@ fun AppRulesListScreen(viewModel: FeaturesViewModel = viewModel()) {
     val context = LocalContext.current
     val navigator = nav
     val rulePackages = remember(s.allowedApps, s.appRules) { (s.allowedApps + s.appRules.keys).toList() }
-    val labels = remember(rulePackages) { rulePackages.associateWith { context.appLabel(it) } }
+    val labels = remember(rulePackages, LocalConfiguration.current.locales) { rulePackages.associateWith { context.appLabel(it) } }
     var query by rememberSaveable { mutableStateOf("") }
 
     val needle = query.trim()
