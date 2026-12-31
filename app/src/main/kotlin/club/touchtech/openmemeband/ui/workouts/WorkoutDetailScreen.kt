@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -29,11 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -181,16 +183,6 @@ private fun Card(content: @Composable () -> Unit) {
     ) { content() }
 }
 
-/** A lighter card, for what matters less than the filled ones. */
-@Composable
-private fun OutlinedCard(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        Modifier.fillMaxWidth().clip(shape).border(BorderStroke(1.dp, Omb.colors.textSecondary.copy(alpha = 0.3f)), shape).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) { content() }
-}
-
 @Composable
 private fun CardHead(title: String, note: String?, icon: Int? = null, iconTint: Color = Omb.colors.text) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -249,49 +241,36 @@ private fun HeartCard(w: HealthStore.Workout, hr: List<Pair<Long, Int>>, zones: 
     }
 }
 
-/**
- * How the heart rate came down after the workout, or why that isn't known. A side note to the heart
- * rate card, so it is outlined and small.
- */
-@OptIn(ExperimentalLayoutApi::class)
+/** How the heart rate came down after the workout, or why that isn't known. */
 @Composable
 private fun RecoveryCard(recovery: HrRecovery?) {
     val c = Omb.colors
-    OutlinedCard {
-        // Wraps instead of squeezing the title when the text is large.
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(Modifier.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_monitor_heart), null, Modifier.padding(end = 6.dp).size(18.dp), tint = c.textSecondary)
-                Text(stringResource(R.string.health_recovery_title), style = Omb.text.rowTitle, color = c.text)
-            }
-            recovery?.let { recoveryDrop(it) }?.let { (drop, after) ->
-                Text(stringResource(R.string.workouts_value_level, drop, after), style = Omb.text.meta, color = c.textSecondary)
-            }
-        }
+    val drop = recovery?.let { recoveryDrop(it) }?.let { (bpm, after) -> stringResource(R.string.workouts_value_level, bpm, after) }
+    Card {
+        CardHead(stringResource(R.string.health_recovery_title), drop, R.drawable.ic_monitor_heart, c.onRoseContainer)
         if (recovery == null) {
             val n = nav
             Text(stringResource(R.string.health_recovery_missing), style = Omb.text.rowSub, color = c.textSecondary)
             PillButton(stringResource(R.string.health_recovery_settings), { n.push(Route.SettingsSub(SettingsPage.HEART_RATE)) }, style = PillStyle.TONAL)
-            return@OutlinedCard
+        } else {
+            RecoveryValues(recovery)
+            recovery.note?.let { Text(stringResource(recoveryNote(it)), style = Omb.text.meta, color = c.textSecondary) }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            RecoveryValue(stringResource(R.string.health_recovery_at_end), recovery.endHr)
-            recovery.points.forEach { RecoveryValue(stringResource(R.string.health_recovery_minutes, it.minutes), it.bpm) }
-        }
-        recovery.note?.let { Text(stringResource(recoveryNote(it)), style = Omb.text.meta, color = c.textSecondary) }
     }
 }
 
+/** The end and the later moments in one row, or two by two when the text is too large for that. */
 @Composable
-private fun RecoveryValue(label: String, bpm: Int) {
-    Column(Modifier.semantics(mergeDescendants = true) {}) {
-        Text(label, style = Omb.text.meta, color = Omb.colors.textSecondary)
-        Text(stringResource(R.string.workouts_value_bpm, bpm), style = Omb.text.rowSub, color = Omb.colors.text)
+private fun RecoveryValues(recovery: HrRecovery) {
+    val cells = listOf(stringResource(R.string.health_recovery_at_end) to stringResource(R.string.workouts_value_bpm, recovery.endHr)) +
+        recovery.points.map { stringResource(R.string.health_recovery_minutes, it.minutes) to stringResource(R.string.workouts_value_bpm, it.bpm) }
+    val measurer = rememberTextMeasurer()
+    val widest = cells.maxOf { (label, value) -> maxOf(measurer.measure(label, Omb.text.meta).size.width, measurer.measure(value, Omb.text.cardTitle).size.width) }
+    BoxWithConstraints {
+        val inOneRow = HrRecovery.MAX_POINTS + 1
+        val gap = 8.dp
+        val fits = with(LocalDensity.current) { widest.toDp() } * inOneRow + gap * (inOneRow - 1) <= maxWidth
+        StatGrid(cells, columns = if (fits) inOneRow else 2, labelColor = Omb.colors.textSecondary, valueColor = Omb.colors.text, rowGap = 14.dp, colGap = gap)
     }
 }
 
@@ -501,7 +480,11 @@ private fun MoreStats(w: HealthStore.Workout) {
 @Composable
 private fun ExportCard(w: HealthStore.Workout, hasRoute: Boolean, saved: Boolean, onShare: (Long, RouteExport.Format) -> Unit) {
     val c = Omb.colors
-    OutlinedCard {
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).border(BorderStroke(1.dp, c.textSecondary.copy(alpha = 0.3f)), shape).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         if (saved) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(painterResource(R.drawable.ic_check_circle), null, Modifier.size(18.dp), tint = c.onMintContainer)
