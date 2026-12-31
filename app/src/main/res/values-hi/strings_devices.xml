@@ -4,9 +4,7 @@
     <string name="device_tier_tested">जांचा गया</string>
     <string name="device_tier_community">कम्युनिटी द्वारा जांचा गया</string>
     <string name="device_tier_unknown">अजांचा</string>
-    <string name="device_note_community_title">कम्युनिटी द्वारा जांचा गया</string>
     <string name="device_note_community_body">टीम ने इसकी जांच नहीं की है, इसलिए कुछ फ़ीचर काम न करें। GitHub पर इश्यू खोलकर सेटिंग्स → डायग्नोस्टिक्स और डेवलपर → लॉग शेयर करें से लॉग भेजने से मदद मिलेगी।</string>
-    <string name="device_note_unknown_title">इस डिवाइस पर जांचा नहीं गया</string>
     <string name="device_note_unknown_body">आप फिर भी इसे सेट अप कर सकते हैं। कुछ फ़ीचर उपलब्ध न हों। GitHub पर इश्यू खोलकर सेटिंग्स → डायग्नोस्टिक्स और डेवलपर → लॉग शेयर करें से लॉग भेजने से मदद मिलेगी।</string>
 
     <!-- Devices known not to work with the app, and why -->

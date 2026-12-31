@@ -6,7 +6,6 @@
         <item quantity="other">%1$d kode</item>
     </plurals>
     <string name="qrc_app_desc">Tampilkan tiket, kode pembayaran, dan Wi-Fi dari pergelangan tangan</string>
-    <string name="qrc_app_open">Kode Anda · Kelola</string>
 
     <string name="qrc_install_title">Tambahkan Kode QR ke gelang Anda</string>
     <string name="qrc_install_body">Gelang menyimpan salinan kode Anda, sehingga tetap tampil bahkan saat ponsel jauh.</string>

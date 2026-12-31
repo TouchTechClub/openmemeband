@@ -43,7 +43,6 @@
     <string name="trends_mixed_month">Bulan yang beragam untuk target Anda.</string>
     <string name="trends_no_goal_data">Target Anda akan terisi saat gelang disinkronkan.</string>
     <string name="trends_goal_row_desc">%1$s: tercapai %2$d dari %3$d hari</string>
-    <string name="trends_goal_row_unknown_desc">%1$s: belum diukur</string>
 
     <!-- Trends: tiles -->
     <string name="trends_sleep_avg">Tidur · rata-rata per malam</string>
@@ -53,6 +52,8 @@
         <item quantity="other">%1$d malam</item>
     </plurals>
     <string name="trends_score_chip">Skor rata-rata %1$d</string>
+    <string name="trends_sleep_regularity">Tidur %1$s · %2$s (±%3$s)</string>
+    <string name="trends_sleep_schedule">Rata-rata %1$s → %2$s</string>
     <string name="trends_goal_hours">%1$d jam</string>
     <string name="trends_steps">Langkah</string>
     <string name="trends_steps_meta">%1$s total · %2$s</string>
@@ -111,6 +112,21 @@
     <!-- "Good for your age" -->
     <string name="trends_vo2_rating">%1$s untuk usia Anda</string>
     <string name="trends_vo2_measured">Diukur %1$s</string>
+    <string name="trends_fitness_state_title">Status kebugaran</string>
+    <string name="trends_fitness_state_detraining">Penurunan latihan</string>
+    <string name="trends_fitness_state_maintaining">Mempertahankan</string>
+    <string name="trends_fitness_state_productive">Produktif</string>
+    <string name="trends_fitness_state_overreaching">Berlebihan</string>
+    <string name="trends_fitness_state_acute">7 hari terakhir: %1$d</string>
+    <string name="trends_fitness_state_chronic">Rata-rata 28 hari: %1$d/mgg</string>
+    <string name="trends_fitness_state_detraining_about">Lebih ringan dari beban Anda yang biasa.</string>
+    <string name="trends_fitness_state_maintaining_about">Sesuai dengan beban Anda yang biasa.</string>
+    <string name="trends_fitness_state_productive_about">Meningkat stabil di atas beban Anda yang biasa.</string>
+    <string name="trends_fitness_state_overreaching_about">Jauh di atas beban Anda yang biasa. Beristirahatlah jika Anda merasa lelah.</string>
+    <plurals name="trends_fitness_state_pending">
+        <item quantity="other">%1$d hari riwayat beban · perlu %2$d</item>
+    </plurals>
+    <string name="trends_fitness_state_low_baseline">Beban latihan dalam 28 hari terakhir belum cukup.</string>
     <string name="trends_form_title">Kondisi</string>
     <string name="trends_form_fitness">Kebugaran %1$d</string>
     <string name="trends_form_fatigue">Kelelahan %1$d</string>
@@ -152,6 +168,8 @@
     <string name="info_heading_how">Cara membacanya</string>
     <string name="info_hrv_what">HRV semalam (RMSSD, dalam milidetik) mengukur variasi alami kecil pada jeda antar detak jantung saat Anda tidur, diperkirakan dari sensor denyut pergelangan tangan di gelang Anda.</string>
     <string name="info_hrv_how">Tidak ada angka “bagus” yang berlaku umum — HRV normal sangat bervariasi antar individu (sekitar 20 hingga 100+ ms) dan berubah seiring usia. Bandingkan hanya dengan rentang biasa Anda sendiri, dan perhatikan tren beberapa hari alih-alih satu malam. Nilai yang lebih rendah umum terjadi setelah makan larut, kurang tidur, perjalanan, alkohol, atau latihan berat, dan biasanya pulih sendiri.</string>
+    <string name="info_fitness_state_what">Status kebugaran membandingkan beban latihan Anda dalam 7 hari terakhir dengan rata-rata mingguan Anda selama 28 hari terakhir dan menggolongkan rasionya sebagai Penurunan latihan, Mempertahankan, Produktif, atau Berlebihan.</string>
+    <string name="info_fitness_state_how">Penurunan latihan (&lt; 0,8×) umum terjadi pada minggu istirahat atau pengurangan beban sebelum lomba. Mempertahankan (0,8–1,05×) menjaga tingkat Anda saat ini tetap stabil, dan Produktif (1,05–1,3×) menandakan peningkatan bertahap. Berlebihan (&gt; 1,3×) menandai lonjakan beban yang lebih tajam — tidak masalah untuk waktu singkat, tetapi sebaiknya diimbangi pemulihan tambahan jika Anda merasa sangat lelah.</string>
     <string name="info_form_what">Kondisi membandingkan dua rata-rata bergulir dari beban olahraga Anda: Kebugaran (sekitar 6 minggu terakhir) dikurangi Kelelahan (sekitar seminggu terakhir).</string>
     <string name="info_form_how">Angka negatif bukan berarti buruk — itu hanya menandakan minggu ini lebih padat daripada rata-rata 6 minggu Anda, yang wajar saat meningkatkan intensitas. Angka positif menandakan periode lebih ringan atau istirahat. Gunakan sebagai konteks bersama rasa tubuh Anda sebenarnya, bukan sebagai penilaian.</string>
     <string name="info_readiness_what">Ringkasan 0–100 yang menggabungkan HRV semalam, skor tidur, detak jantung istirahat, dan beban latihan terbaru, masing-masing dibandingkan dengan nilai dasar terbaru Anda.</string>
@@ -164,9 +182,28 @@
     <string name="info_recovery_how">Ini hanyalah perkiraan kasar berdasarkan detak jantung saat olahraga. Anda tidak harus diam total hingga mencapai nol — gerak santai, peregangan, atau sesi ringan biasanya tidak masalah.</string>
     <string name="info_vo2_what">Perkiraan gelang Anda terhadap kapasitas aerobik (penyerapan oksigen maksimum), diperbarui dari lari luar ruang dan jalan cepat dengan data detak jantung dan laju.</string>
     <string name="info_vo2_how">Perkiraan berbasis pergelangan tangan dapat berubah karena cuaca panas, tanjakan, kelelahan, atau gangguan GPS. Perhatikan perubahan selama beberapa bulan alih-alih angka mingguan, dan ingat bahwa rentang usia hanyalah rata-rata umum.</string>
+    <string name="info_band_hrv_what">Ringkasan variabilitas detak jantung semalam yang dibuat gelang itu sendiri beserta rentang nilai dasar pribadi Anda, direkam saat Anda tidur.</string>
+    <string name="info_band_hrv_how">Nilai dihitung langsung di gelang dan bisa berbeda dari estimasi RMSSD OpenMemeBand. Bandingkan setiap malam dengan nilai dasar pribadi Anda, bukan dengan target tetap — penurunan umum terjadi setelah tidur yang buruk, stres, atau latihan berat.</string>
+    <string name="sleep_regularity_info_title">Keteraturan tidur</string>
+    <string name="info_sleep_regularity_what">Keteraturan waktu tidur dan bangun mengukur seberapa besar jadwal tidur Anda bergeser dari rata-rata selama periode tersebut, ditampilkan sebagai selisih umum (± menit).</string>
+    <string name="info_sleep_regularity_how">Tidur dan bangun pada waktu yang kurang lebih sama di sebagian besar hari membantu menjaga jam biologis Anda tetap stabil. Selisih 30 menit atau kurang tergolong stabil, 31–60 menit sedang, dan lebih dari satu jam berubah-ubah. Sesekali tidur larut atau bepergian itu wajar — perhatikan pola keseluruhannya selama beberapa minggu.</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">HRV semalam</string>
+    <string name="sleep_hrv_rmssd">HRV semalam · RMSSD</string>
+    <!-- Sleep screen: band-reported nightly HRV summary and personal baseline (newer bands) -->
+    <string name="sleep_band_hrv">HRV gelang</string>
+    <string name="sleep_band_hrv_no_baseline">Tidak ada nilai dasar dari gelang untuk malam ini</string>
+    <!-- Under an HRV figure on its own: where it comes from -->
+    <string name="sleep_hrv_app_source">RMSSD dihitung oleh OpenMemeBand</string>
+    <!-- Under "Overnight HRV · RMSSD", when the band's own HRV is the main figure -->
+    <string name="sleep_hrv_app_estimate">Estimasi aplikasi</string>
+    <string name="sleep_hrv_app_estimate_usual">Estimasi aplikasi · Biasanya %1$d–%2$d ms</string>
+    <!-- Labels under the HRV scale: the night's lowest and highest reading, and the usual range ("38–56") between them -->
+    <string name="sleep_hrv_night_low">Terendah semalam</string>
+    <string name="sleep_hrv_night_high">Tertinggi semalam</string>
+    <string name="sleep_hrv_your_usual">Rentang biasa Anda</string>
+    <string name="sleep_overnight_vitals">Tanda vital semalam</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">Tidak ada HRV untuk malam ini</string>
     <string name="sleep_no_beats_sub">Gelang tidak merekam data detak. Periksa Pelacakan tidur.</string>
@@ -195,9 +232,6 @@
     <string name="sleep_each_night">Setiap malam</string>
     <string name="sleep_goal_label">Target %1$d jam</string>
     <string name="sleep_per_night">Tidur per malam</string>
-    <string name="sleep_stage_avgs">Rata-rata tahap</string>
-    <string name="sleep_avg_bedtime">Rata-rata waktu tidur</string>
-    <string name="sleep_avg_wake">Rata-rata waktu bangun</string>
     <plurals name="sleep_naps_count">
         <item quantity="other">%1$d tidur siang · %2$s</item>
     </plurals>
@@ -214,8 +248,23 @@
     <string name="sleep_score">skor</string>
     <string name="sleep_score_desc">Skor tidur %1$d</string>
     <string name="sleep_asleep">Tertidur</string>
-    <string name="sleep_in_bed">Di tempat tidur %1$s → %2$s · %3$s</string>
-    <string name="sleep_stages_title">Tahap sepanjang malam</string>
+    <string name="sleep_time_asleep">Lama tidur</string>
+    <!-- Title of the stages chart: with and without the times in and out of bed -->
+    <string name="sleep_your_night_in_bed">Malam Anda di tempat tidur</string>
+    <string name="sleep_your_night">Malam Anda</string>
+    <!-- "8h 10m in bed" / "7h 43m in total" -->
+    <string name="sleep_total_in_bed">%1$s di tempat tidur</string>
+    <string name="sleep_total">total %1$s</string>
+    <!-- "14m to fall asleep" -->
+    <string name="sleep_to_fall_asleep">%1$s untuk tertidur</string>
+    <!-- "92% sleep efficiency" and "39m not asleep" (time in bed spent awake) -->
+    <string name="sleep_efficiency_line">efisiensi tidur %1$s</string>
+    <string name="sleep_not_asleep">%1$s tidak tidur</string>
+    <string name="sleep_fell_asleep">Mulai tidur</string>
+    <string name="sleep_woke_up">Bangun</string>
+    <string name="sleep_got_in_bed">Naik ke tempat tidur</string>
+    <string name="sleep_got_out_of_bed">Turun dari tempat tidur</string>
+    <string name="sleep_less_than_min">&lt; 1m</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">Gelang tidak merekam tahap tidur untuk sesi ini.</string>
     <string name="sleep_deep">Nyenyak</string>
@@ -226,4 +275,56 @@
     <string name="sleep_avg_hr">Detak jantung rata-rata</string>
     <string name="sleep_avg_spo2">SpO₂ rata-rata</string>
     <string name="sleep_bpm">%1$d bpm</string>
+
+    <!-- Sleep weekly and monthly insights -->
+    <plurals name="sleep_over_nights">
+        <item quantity="other">Selama %1$d malam</item>
+    </plurals>
+    <!-- "5 of 6 nights met your goal"; the plural follows the second number -->
+    <plurals name="sleep_nights_met_goal">
+        <item quantity="other">%1$d dari %2$d malam mencapai target Anda</item>
+    </plurals>
+    <string name="sleep_avg_score_desc">Skor tidur rata-rata %1$d</string>
+    <string name="sleep_vs_prev_week_more">%1$s lebih banyak dari minggu lalu</string>
+    <string name="sleep_vs_prev_week_less">%1$s lebih sedikit dari minggu lalu</string>
+    <string name="sleep_vs_prev_week_same">Sama seperti minggu lalu</string>
+    <string name="sleep_vs_prev_month_more">%1$s lebih banyak dari bulan lalu</string>
+    <string name="sleep_vs_prev_month_less">%1$s lebih sedikit dari bulan lalu</string>
+    <string name="sleep_vs_prev_month_same">Sama seperti bulan lalu</string>
+    <string name="sleep_no_nights_week">Tidak ada malam lebih dari 3 jam yang tercatat minggu ini</string>
+    <string name="sleep_no_nights_month">Tidak ada malam lebih dari 3 jam yang tercatat bulan ini</string>
+    <string name="sleep_naps_only_body">Tidur singkat di bawah 3 jam dihitung sebagai tidur siang, bukan tidur malam.</string>
+    <string name="sleep_tip_with_score">%1$s · Skor %2$d</string>
+    <string name="sleep_tip_nap">Tidur siang · %1$s</string>
+    <string name="sleep_row_nap_only">Tidur siang · %1$s → %2$s</string>
+    <!-- Bedtimes and wake-ups on a scale from the earliest to the latest, "±22m around 11:03 pm" between them -->
+    <string name="sleep_bedtimes">Jam tidur</string>
+    <string name="sleep_wake_ups">Jam bangun</string>
+    <string name="sleep_earliest">Paling awal</string>
+    <string name="sleep_latest">Paling lambat</string>
+    <string name="sleep_average">Rata-rata</string>
+    <string name="sleep_around">sekitar %1$s</string>
+    <!-- How regular the bedtimes are -->
+    <string name="sleep_regularity_steady">Stabil</string>
+    <string name="sleep_regularity_moderate">Sedang</string>
+    <string name="sleep_regularity_variable">Berubah-ubah</string>
+    <string name="sleep_regularity_needs_nights">Keteraturan waktu tidur muncul setelah %1$d malam</string>
+    <!-- %1$s is a day: "Sun" or "9 Nov" -->
+    <string name="sleep_best_score">Skor terbaik · %1$s</string>
+    <!-- Under the best score: the average score against the week or month before -->
+    <plurals name="sleep_score_up_week">
+        <item quantity="other">Rata-rata naik %1$d poin dari minggu lalu</item>
+    </plurals>
+    <plurals name="sleep_score_down_week">
+        <item quantity="other">Rata-rata turun %1$d poin dari minggu lalu</item>
+    </plurals>
+    <plurals name="sleep_score_up_month">
+        <item quantity="other">Rata-rata naik %1$d poin dari bulan lalu</item>
+    </plurals>
+    <plurals name="sleep_score_down_month">
+        <item quantity="other">Rata-rata turun %1$d poin dari bulan lalu</item>
+    </plurals>
+    <plurals name="sleep_unscored_note">
+        <item quantity="other">Rata-rata tidak mencakup %1$d malam tanpa skor</item>
+    </plurals>
 </resources>

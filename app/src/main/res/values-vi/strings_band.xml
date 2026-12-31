@@ -8,6 +8,38 @@
     <string name="band_charging">Đang sạc</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">Tại sao?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Mở lịch sử pin</string>
+    <string name="band_batt_charged_ago">Đã sạc %1$s</string>
+    <string name="band_batt_charged_about">Đã sạc khoảng %1$s</string>
+    <string name="band_batt_charged_now">Vừa mới sạc</string>
+    <string name="band_batt_charging_since">Đang sạc từ %1$s</string>
+    <string name="band_batt_none">Chưa ghi nhận lần sạc nào</string>
+    <string name="band_batt_none_sub">Lần tới khi sạc vòng đeo, bạn sẽ thấy thời điểm sạc và pin dùng được bao lâu.</string>
+    <string name="band_batt_title">Pin</string>
+    <string name="band_batt_last_read">Lần đọc gần nhất: %1$s</string>
+    <string name="band_batt_last_charged">Lần sạc gần nhất</string>
+    <string name="band_batt_on_battery">Thời gian dùng pin</string>
+    <string name="band_batt_added">Pin sạc thêm</string>
+    <string name="band_batt_now">Vừa xong</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Từ %1$s đến %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Từ %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dng %2$dg</string>
+    <string name="band_batt_used">Đã dùng %1$d%%</string>
+    <string name="band_batt_used_none">Chưa dùng gì</string>
+    <string name="band_batt_per_day">Khoảng %1$d%% mỗi ngày</string>
+    <string name="band_batt_range_charge">Lần sạc này</string>
+    <string name="band_batt_range_month">30 ngày</string>
+    <string name="band_batt_chart">Mức pin</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, đang sạc</string>
+    <string name="band_batt_not_connected">Chưa kết nối</string>
     <string name="band_worn_wrist">Đeo ở cổ tay</string>
     <string name="band_worn_clip">Đeo dạng kẹp</string>
     <string name="band_worn_necklace">Đeo dạng dây chuyền</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Không có báo thức bật</string>
     <string name="band_reading">Đang đọc…</string>
     <string name="band_connect_to_read">Kết nối để xem</string>
+    <string name="band_more_options">Tùy chọn khác</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Đã mở rộng</string>
+    <string name="band_more_hidden">Đã thu gọn</string>
     <string name="band_erase_row">Xóa và hủy ghép nối vòng đeo</string>
     <string name="band_erase_row_sub">Đặt lại gốc. Bạn sẽ cần Mi Fitness để ghép nối lại.</string>
     <string name="band_connect_to_erase">Kết nối để xóa</string>
@@ -232,7 +268,6 @@
     <string name="fa_view_list">Xem dạng danh sách</string>
     <string name="fa_app_settings">Cài đặt</string>
     <string name="fa_app_codes">Mã của bạn</string>
-    <string name="fa_app_update_to">Cập nhật lên %1$s</string>
     <string name="fa_update_available">%1$s, có bản cập nhật</string>
     <string name="fa_ai_title">Tự thiết kế mặt đồng hồ</string>
     <string name="fa_ai_sub">Mô tả ý tưởng để trợ lý AI tạo giúp bạn</string>
@@ -257,7 +292,6 @@
     <string name="band_suggested">Đề xuất</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Chỉ đường từng chặng từ Google Maps trên vòng đeo</string>
-    <string name="band_nav_app_settings">Chỉ đường từ Google Maps · Cài đặt</string>
     <string name="band_nav_app_update">Có bản cập nhật: %1$s</string>
     <string name="band_install">Cài đặt</string>
     <string name="band_update">Cập nhật</string>
@@ -329,6 +363,7 @@
     <string name="band_job_face_no_id">Tệp mặt đồng hồ này không có ID mặt (định dạng mới hơn) nên hiện chưa thể cài đặt</string>
     <string name="band_job_no_answer">Vòng đeo không phản hồi</string>
     <string name="band_job_face_already_installed">Mặt đồng hồ đó đã có sẵn trên vòng đeo và đã được chọn làm mặt hiện tại</string>
+    <string name="band_job_face_switch_unconfirmed">Mặt đồng hồ đó đã có trên vòng đeo, nhưng vòng đeo chưa xác nhận việc chuyển sang mặt này</string>
     <string name="band_job_face_not_kept">Vòng đeo không lưu lại mặt đồng hồ</string>
     <string name="band_job_face_installed">Đã cài mặt đồng hồ: %1$s</string>
     <string name="band_job_face_updated">Đã cập nhật mặt đồng hồ: %1$s</string>

@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /กม.</string>
     <string name="workouts_value_pace_mi">%1$s /ไมล์</string>
     <string name="workouts_value_spm">%1$d ก้าว/นาที</string>
+    <string name="workouts_value_rpm">%1$d รอบ/นาที</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s ม.</string>
     <string name="workouts_value_ft">%1$s ฟุต</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,29 @@
     <string name="workouts_splits">เวลาแต่ละช่วง</string>
     <string name="workouts_fastest_km">กม. ที่เร็วที่สุด กม. %1$d · %2$s</string>
     <string name="workouts_fastest_mi">ไมล์ที่เร็วที่สุด ไมล์ %1$d · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">รอบ</string>
+    <string name="workouts_lap_number">รอบที่ %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">อบอุ่นร่างกาย</string>
+    <string name="workouts_lap_training">ฝึก</string>
+    <string name="workouts_lap_rest">พัก</string>
+    <string name="workouts_lap_cool_down">คูลดาวน์</string>
+    <string name="workouts_lap_run">วิ่ง</string>
+    <string name="workouts_lap_walk">เดิน</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="other">%1$s ชั้น</item>
+    </plurals>
+    <string name="workouts_pauses">การหยุดพัก</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">รวม %1$s</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">หลังจาก %1$s</string>
     <string name="workouts_stride">ระยะก้าว</string>
+    <string name="workouts_descent">ระยะลง</string>
+    <string name="workouts_floors">จำนวนชั้น</string>
+    <string name="workouts_avg_power">กำลังเฉลี่ย</string>
+    <string name="workouts_max_power">กำลังสูงสุด</string>
     <string name="workouts_saved_hc">บันทึกไปยัง Health Connect แล้ว</string>
     <string name="workouts_not_found">ไม่พบข้อมูลการออกกำลังกายนี้บนโทรศัพท์แล้ว</string>
 

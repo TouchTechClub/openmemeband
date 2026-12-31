@@ -183,13 +183,6 @@
     <string name="settings_setup_conn_retry">Coba lagi</string>
     <string name="settings_setup_conn_idle">Belum terhubung</string>
     <string name="settings_setup_conn_idle_sub">Ketuk Hubungkan untuk memverifikasi kunci Anda</string>
-    <string name="settings_setup_hc_sub">Ekspor langkah, tidur, detak jantung, dan olahraga</string>
-    <string name="settings_setup_hc_done">Mengekspor · %1$d dari %2$d jenis diizinkan</string>
-    <string name="settings_setup_alerts_title">Peringatan panggilan &amp; pesan</string>
-    <string name="settings_setup_alerts_sub">Cerminkan notifikasi dan panggilan masuk di gelang Anda</string>
-    <string name="settings_setup_alerts_done">%1$d dari %2$d izin diberikan</string>
-    <string name="settings_setup_companion_done">Aktif · menyambung ulang saat di dekatnya</string>
-    <string name="settings_setup_profile_sub">Tinggi, berat, dan target harian gelang</string>
     <string name="settings_setup_open_app">Buka OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -275,6 +268,10 @@
     <string name="hc_kind_resting_hr">%1$d detak istirahat</string>
     <string name="hc_kind_sleep">%1$d tidur</string>
     <string name="hc_kind_workout">%1$d olahraga</string>
+    <string name="hc_kind_workout_heart_rate">%1$d detak jantung olahraga</string>
+    <string name="hc_kind_workout_speed">%1$d kecepatan olahraga</string>
+    <string name="hc_kind_workout_cadence">%1$d kadens olahraga</string>
+    <string name="hc_kind_workout_elevation">%1$d tanjakan olahraga</string>
     <string name="hc_kind_vo2max">%1$d VO₂ max</string>
     <string name="hc_kind_hrv">%1$d HRV</string>
 

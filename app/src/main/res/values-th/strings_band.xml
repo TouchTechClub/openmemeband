@@ -8,6 +8,38 @@
     <string name="band_charging">กำลังชาร์จ</string>
     <string name="band_firmware">เฟิร์มแวร์ %1$s</string>
     <string name="band_why">ทำไม?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">เปิดประวัติแบตเตอรี่</string>
+    <string name="band_batt_charged_ago">ชาร์จ%1$s</string>
+    <string name="band_batt_charged_about">ชาร์จประมาณ %1$s</string>
+    <string name="band_batt_charged_now">เพิ่งชาร์จเมื่อสักครู่</string>
+    <string name="band_batt_charging_since">กำลังชาร์จตั้งแต่ %1$s</string>
+    <string name="band_batt_none">ยังไม่พบการชาร์จ</string>
+    <string name="band_batt_none_sub">เมื่อคุณชาร์จสายรัดข้อมือครั้งถัดไป คุณจะเห็นว่าชาร์จเมื่อไรและใช้งานได้นานเท่าไร</string>
+    <string name="band_batt_title">แบตเตอรี่</string>
+    <string name="band_batt_last_read">อ่านล่าสุด: %1$s</string>
+    <string name="band_batt_last_charged">ชาร์จล่าสุด</string>
+    <string name="band_batt_on_battery">ใช้แบตเตอรี่มาแล้ว</string>
+    <string name="band_batt_added">ชาร์จเพิ่ม</string>
+    <string name="band_batt_now">เมื่อสักครู่</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">ระหว่าง %1$s ถึง %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">ตั้งแต่ %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$d วัน %2$d ชม.</string>
+    <string name="band_batt_used">ใช้ไป %1$d%%</string>
+    <string name="band_batt_used_none">ยังไม่ได้ใช้</string>
+    <string name="band_batt_per_day">ประมาณ %1$d%% ต่อวัน</string>
+    <string name="band_batt_range_charge">การชาร์จครั้งนี้</string>
+    <string name="band_batt_range_month">30 วัน</string>
+    <string name="band_batt_chart">ระดับแบตเตอรี่</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%% กำลังชาร์จ</string>
+    <string name="band_batt_not_connected">ไม่ได้เชื่อมต่อ</string>
     <string name="band_worn_wrist">สวมที่ข้อมือ</string>
     <string name="band_worn_clip">สวมแบบคลิปติดรองเท้า</string>
     <string name="band_worn_necklace">สวมแบบสร้อยคอ</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">ไม่ได้เปิดนาฬิกาปลุก</string>
     <string name="band_reading">กำลังอ่าน…</string>
     <string name="band_connect_to_read">เชื่อมต่อเพื่อดู</string>
+    <string name="band_more_options">ตัวเลือกเพิ่มเติม</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">ขยายอยู่</string>
+    <string name="band_more_hidden">ยุบอยู่</string>
     <string name="band_erase_row">ล้างข้อมูลและยกเลิกการจับคู่สายรัดข้อมือ</string>
     <string name="band_erase_row_sub">รีเซ็ตเป็นค่าโรงงาน คุณจะต้องใช้ Mi Fitness เพื่อจับคู่อีกครั้ง</string>
     <string name="band_connect_to_erase">เชื่อมต่อเพื่อล้างข้อมูล</string>
@@ -232,7 +268,6 @@
     <string name="fa_view_list">แสดงแบบรายการ</string>
     <string name="fa_app_settings">การตั้งค่า</string>
     <string name="fa_app_codes">โค้ดของคุณ</string>
-    <string name="fa_app_update_to">อัปเดตเป็น %1$s</string>
     <string name="fa_update_available">%1$s, มีอัปเดต</string>
     <string name="fa_ai_title">ออกแบบหน้าปัดของคุณเอง</string>
     <string name="fa_ai_sub">อธิบายสิ่งที่ต้องการ แล้วผู้ช่วย AI จะสร้างให้</string>
@@ -257,7 +292,6 @@
     <string name="band_suggested">แนะนำ</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">เส้นทาง Google Maps แบบเลี้ยวต่อเลี้ยวบนสายรัดข้อมือของคุณ</string>
-    <string name="band_nav_app_settings">เส้นทางจาก Google Maps · การตั้งค่า</string>
     <string name="band_nav_app_update">มีอัปเดต: %1$s</string>
     <string name="band_install">ติดตั้ง</string>
     <string name="band_update">อัปเดต</string>
@@ -329,6 +363,7 @@
     <string name="band_job_face_no_id">ไฟล์หน้าปัดนี้ไม่มีรหัสหน้าปัด (รูปแบบใหม่กว่า) จึงยังติดตั้งไม่ได้</string>
     <string name="band_job_no_answer">สายรัดข้อมือไม่ตอบสนอง</string>
     <string name="band_job_face_already_installed">หน้าปัดนั้นมีอยู่บนสายรัดข้อมือแล้ว และตั้งเป็นหน้าปัดปัจจุบันเรียบร้อย</string>
+    <string name="band_job_face_switch_unconfirmed">หน้าปัดนั้นอยู่บนสายรัดข้อมือแล้ว แต่สายรัดข้อมือไม่ได้ยืนยันการเปลี่ยนไปใช้หน้าปัดนั้น</string>
     <string name="band_job_face_not_kept">สายรัดข้อมือไม่ได้เก็บหน้าปัดไว้</string>
     <string name="band_job_face_installed">ติดตั้งหน้าปัดแล้ว: %1$s</string>
     <string name="band_job_face_updated">อัปเดตหน้าปัดแล้ว: %1$s</string>

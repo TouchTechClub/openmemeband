@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Teruji</string>
     <string name="device_tier_community">Teruji komunitas</string>
     <string name="device_tier_unknown">Belum teruji</string>
-    <string name="device_note_community_title">Diuji oleh komunitas</string>
     <string name="device_note_community_body">Belum diperiksa oleh tim, sehingga sebagian fitur mungkin tidak tersedia. Laporan masalah di GitHub beserta log dari Setelan → Diagnostik &amp; pengembang → Bagikan log sangat membantu.</string>
-    <string name="device_note_unknown_title">Belum diuji pada perangkat ini</string>
     <string name="device_note_unknown_body">Anda tetap dapat menyiapkannya. Sebagian fitur mungkin tidak tersedia. Laporan masalah di GitHub beserta log dari Setelan → Diagnostik &amp; pengembang → Bagikan log sangat membantu.</string>
 
     <!-- Devices known not to work with the app, and why -->

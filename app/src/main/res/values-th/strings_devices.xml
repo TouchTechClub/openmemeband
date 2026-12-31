@@ -4,9 +4,7 @@
     <string name="device_tier_tested">ทดสอบแล้ว</string>
     <string name="device_tier_community">ทดสอบโดยชุมชน</string>
     <string name="device_tier_unknown">ยังไม่ผ่านการทดสอบ</string>
-    <string name="device_note_community_title">ทดสอบโดยชุมชน</string>
     <string name="device_note_community_body">ทีมงานยังไม่ได้ตรวจสอบ บางฟีเจอร์อาจขาดหายไป หากเปิด Issue บน GitHub พร้อมแนบบันทึกจาก การตั้งค่า → การวินิจฉัยและนักพัฒนา → แชร์บันทึก จะช่วยได้มาก</string>
-    <string name="device_note_unknown_title">ยังไม่ได้ทดสอบกับอุปกรณ์นี้</string>
     <string name="device_note_unknown_body">คุณยังสามารถตั้งค่าได้ แต่บางฟีเจอร์อาจขาดหายไป หากเปิด Issue บน GitHub พร้อมแนบบันทึกจาก การตั้งค่า → การวินิจฉัยและนักพัฒนา → แชร์บันทึก จะช่วยได้มาก</string>
 
     <!-- Devices known not to work with the app, and why -->

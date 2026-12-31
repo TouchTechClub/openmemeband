@@ -6,7 +6,6 @@
         <item quantity="other">%1$d โค้ด</item>
     </plurals>
     <string name="qrc_app_desc">แสดงตั๋ว โค้ดชำระเงิน และ Wi-Fi จากข้อมือของคุณ</string>
-    <string name="qrc_app_open">โค้ดของคุณ · จัดการ</string>
 
     <string name="qrc_install_title">เพิ่ม QR โค้ดไว้บนสายรัดข้อมือ</string>
     <string name="qrc_install_body">สายรัดข้อมือจะเก็บสำเนาโค้ดของคุณไว้ เพื่อให้แสดงได้แม้ไม่ได้พกโทรศัพท์</string>

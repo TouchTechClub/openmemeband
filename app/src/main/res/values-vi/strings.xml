@@ -171,8 +171,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">Cách OpenMemeBand sử dụng dữ liệu sức khỏe</string>
-    <string name="hc_privacy_body">OpenMemeBand sao chép dữ liệu mà Xiaomi Smart Band ghi nhận (số bước, quãng đường, calo, nhịp tim, oxy trong máu, giấc ngủ và các buổi tập bao gồm cả lộ trình, cùng HRV qua đêm mà ứng dụng tính từ giấc ngủ của bạn) từ vòng đeo sang điện thoại này, và chỉ khi bạn bật lên thì mới ghi vào Health Connect để các ứng dụng khác bạn chọn sử dụng.\n\nỨng dụng chỉ ghi vào Health Connect, không bao giờ đọc dữ liệu sức khỏe của ứng dụng khác. Không có gì được tải lên máy chủ: dữ liệu chỉ nằm trong ứng dụng này và Health Connect trên điện thoại. Bạn có thể ngừng chia sẻ bất cứ lúc nào trong Health Connect, và xóa bản sao của ứng dụng bằng cách xóa bộ nhớ của ứng dụng trong cài đặt Android.</string>
-
+    <string name="hc_privacy_body">OpenMemeBand sao chép dữ liệu mà Xiaomi Smart Band ghi nhận (số bước, quãng đường, calo, nhịp tim, oxy trong máu, giấc ngủ và các buổi tập bao gồm cả lộ trình, tốc độ, guồng chân và độ cao tăng, cùng HRV qua đêm mà ứng dụng tính từ giấc ngủ của bạn) từ vòng đeo sang điện thoại này, và chỉ khi bạn bật lên thì mới ghi vào Health Connect để các ứng dụng khác bạn chọn sử dụng.\n\nỨng dụng chỉ ghi vào Health Connect, không bao giờ đọc dữ liệu sức khỏe của ứng dụng khác. Không có gì được tải lên máy chủ: dữ liệu chỉ nằm trong ứng dụng này và Health Connect trên điện thoại. Bạn có thể ngừng chia sẻ bất cứ lúc nào trong Health Connect, và xóa bản sao của ứng dụng bằng cách xóa bộ nhớ của ứng dụng trong cài đặt Android.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Hôm nay</string>
     <string name="h_yesterday">Hôm qua</string>
@@ -221,7 +220,7 @@
     <string name="h_data_csv_note">Một tệp ZIP gồm từng bảng tính cho mỗi loại dữ liệu: tổng theo ngày, chi tiết từng phút, giấc ngủ, buổi tập và lộ trình.</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">Xuất sang Health Connect</string>
-    <string name="h_hc_switch_sub">Số bước, quãng đường, calo, nhịp tim, SpO₂, giấc ngủ và buổi tập sau mỗi lần đồng bộ. Không đọc ngược lại.</string>
+    <string name="h_hc_switch_sub">Số bước, quãng đường, calo, nhịp tim, SpO₂, giấc ngủ và các buổi tập kèm tốc độ, guồng chân và độ cao tăng, sau mỗi lần đồng bộ. Không đọc lại dữ liệu nào.</string>
     <string name="h_hc_partial">Đã cho phép %1$d/%2$d loại; các loại khác được bỏ qua.</string>
     <string name="h_hc_export">Xuất ngay</string>
     <string name="h_hc_export_all">Gửi toàn bộ lịch sử</string>

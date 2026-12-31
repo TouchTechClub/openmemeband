@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /किमी</string>
     <string name="workouts_value_pace_mi">%1$s /मील</string>
     <string name="workouts_value_spm">%1$d spm</string>
+    <string name="workouts_value_rpm">%1$d rpm</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s मी</string>
     <string name="workouts_value_ft">%1$s फ़ीट</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,30 @@
     <string name="workouts_splits">स्प्लिट्स</string>
     <string name="workouts_fastest_km">सबसे तेज़ किमी %1$d · %2$s</string>
     <string name="workouts_fastest_mi">सबसे तेज़ मील %1$d · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">लैप</string>
+    <string name="workouts_lap_number">लैप %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">वार्म-अप</string>
+    <string name="workouts_lap_training">ट्रेनिंग</string>
+    <string name="workouts_lap_rest">आराम</string>
+    <string name="workouts_lap_cool_down">कूल-डाउन</string>
+    <string name="workouts_lap_run">दौड़</string>
+    <string name="workouts_lap_walk">पैदल</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="one">%1$s मंज़िल</item>
+        <item quantity="other">%1$s मंज़िलें</item>
+    </plurals>
+    <string name="workouts_pauses">विराम</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">कुल %1$s</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">%1$s बाद</string>
     <string name="workouts_stride">कदम की लंबाई</string>
+    <string name="workouts_descent">उतराई</string>
+    <string name="workouts_floors">मंज़िलें</string>
+    <string name="workouts_avg_power">औसत पावर</string>
+    <string name="workouts_max_power">अधिकतम पावर</string>
     <string name="workouts_saved_hc">Health Connect में सहेजा गया</string>
     <string name="workouts_not_found">यह वर्कआउट अब फ़ोन पर सहेजा नहीं है।</string>
 

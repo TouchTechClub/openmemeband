@@ -185,13 +185,6 @@
     <string name="settings_setup_conn_retry">फिर कोशिश करें</string>
     <string name="settings_setup_conn_idle">अभी कनेक्ट नहीं है</string>
     <string name="settings_setup_conn_idle_sub">अपनी कुंजी जांचने के लिए कनेक्ट करें पर टैप करें</string>
-    <string name="settings_setup_hc_sub">कदम, नींद, हार्ट रेट और वर्कआउट एक्सपोर्ट करें</string>
-    <string name="settings_setup_hc_done">एक्सपोर्ट चालू · %2$d में से %1$d प्रकार की अनुमति</string>
-    <string name="settings_setup_alerts_title">कॉल और मैसेज अलर्ट</string>
-    <string name="settings_setup_alerts_sub">नोटिफ़िकेशन और इनकमिंग कॉल अपने बैंड पर देखें</string>
-    <string name="settings_setup_alerts_done">%2$d में से %1$d अनुमतियां दी गईं</string>
-    <string name="settings_setup_companion_done">सक्रिय · पास आने पर फिर से कनेक्ट होता है</string>
-    <string name="settings_setup_profile_sub">कद, वज़न और बैंड के रोज़ाना लक्ष्य</string>
     <string name="settings_setup_open_app">OpenMemeBand खोलें</string>
 
     <!-- Settings hub (redesign) -->
@@ -278,6 +271,10 @@
     <string name="hc_kind_resting_hr">%1$d आराम हार्ट रेट</string>
     <string name="hc_kind_sleep">%1$d नींद</string>
     <string name="hc_kind_workout">%1$d वर्कआउट</string>
+    <string name="hc_kind_workout_heart_rate">%1$d वर्कआउट हार्ट रेट</string>
+    <string name="hc_kind_workout_speed">%1$d वर्कआउट स्पीड</string>
+    <string name="hc_kind_workout_cadence">%1$d वर्कआउट कैडेंस</string>
+    <string name="hc_kind_workout_elevation">%1$d वर्कआउट चढ़ाई</string>
     <string name="hc_kind_vo2max">%1$d VO₂ max</string>
     <string name="hc_kind_hrv">%1$d HRV</string>
 

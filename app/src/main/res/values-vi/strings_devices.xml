@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Đã kiểm thử</string>
     <string name="device_tier_community">Cộng đồng kiểm thử</string>
     <string name="device_tier_unknown">Chưa kiểm thử</string>
-    <string name="device_note_community_title">Được cộng đồng kiểm thử</string>
     <string name="device_note_community_body">Chưa được nhóm phát triển kiểm tra, nên có thể thiếu một số tính năng. Hãy tạo issue trên GitHub kèm nhật ký từ Cài đặt → Chẩn đoán &amp; nhà phát triển → Chia sẻ nhật ký để hỗ trợ.</string>
-    <string name="device_note_unknown_title">Chưa kiểm thử trên thiết bị này</string>
     <string name="device_note_unknown_body">Bạn vẫn có thể thiết lập. Một số tính năng có thể bị thiếu. Hãy tạo issue trên GitHub kèm nhật ký từ Cài đặt → Chẩn đoán &amp; nhà phát triển → Chia sẻ nhật ký để hỗ trợ.</string>
 
     <!-- Devices known not to work with the app, and why -->

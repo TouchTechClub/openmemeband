@@ -8,6 +8,38 @@
     <string name="band_charging">चार्ज हो रहा है</string>
     <string name="band_firmware">फ़र्मवेयर %1$s</string>
     <string name="band_why">क्यों?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">बैटरी इतिहास खोलें</string>
+    <string name="band_batt_charged_ago">%1$s चार्ज किया गया</string>
+    <string name="band_batt_charged_about">लगभग %1$s चार्ज किया गया</string>
+    <string name="band_batt_charged_now">अभी-अभी चार्ज किया गया</string>
+    <string name="band_batt_charging_since">%1$s से चार्ज हो रहा है</string>
+    <string name="band_batt_none">अभी तक कोई चार्ज नहीं दिखा</string>
+    <string name="band_batt_none_sub">अगली बार जब आप बैंड चार्ज करेंगे, तो आप देखेंगे कि वह कब हुआ और चार्ज कितने समय चलता है।</string>
+    <string name="band_batt_title">बैटरी</string>
+    <string name="band_batt_last_read">आखिरी रीडिंग: %1$s</string>
+    <string name="band_batt_last_charged">आखिरी चार्ज</string>
+    <string name="band_batt_on_battery">बैटरी पर</string>
+    <string name="band_batt_added">बढ़ा चार्ज</string>
+    <string name="band_batt_now">अभी-अभी</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">%1$s और %2$s के बीच</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">%1$s से</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dदि %2$dघं</string>
+    <string name="band_batt_used">%1$d%% खर्च हुई</string>
+    <string name="band_batt_used_none">अभी तक कुछ खर्च नहीं हुआ</string>
+    <string name="band_batt_per_day">लगभग %1$d%% प्रतिदिन</string>
+    <string name="band_batt_range_charge">यह चार्ज</string>
+    <string name="band_batt_range_month">30 दिन</string>
+    <string name="band_batt_chart">बैटरी लेवल</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, चार्ज हो रहा है</string>
+    <string name="band_batt_not_connected">कनेक्ट नहीं है</string>
     <string name="band_worn_wrist">कलाई पर पहना हुआ</string>
     <string name="band_worn_clip">क्लिप पर लगा हुआ</string>
     <string name="band_worn_necklace">नेकलेस की तरह पहना हुआ</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">कोई अलार्म चालू नहीं</string>
     <string name="band_reading">पढ़ा जा रहा है…</string>
     <string name="band_connect_to_read">देखने के लिए कनेक्ट करें</string>
+    <string name="band_more_options">और विकल्प</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">बड़ा किया गया</string>
+    <string name="band_more_hidden">छोटा किया गया</string>
     <string name="band_erase_row">बैंड मिटाएं और अनपेयर करें</string>
     <string name="band_erase_row_sub">फ़ैक्टरी रीसेट। दोबारा पेयर करने के लिए Mi Fitness की ज़रूरत होगी।</string>
     <string name="band_connect_to_erase">मिटाने के लिए कनेक्ट करें</string>
@@ -241,7 +277,6 @@
     <string name="fa_view_list">लिस्ट में दिखाएं</string>
     <string name="fa_app_settings">सेटिंग्स</string>
     <string name="fa_app_codes">आपके कोड</string>
-    <string name="fa_app_update_to">%1$s पर अपडेट करें</string>
     <string name="fa_update_available">%1$s, अपडेट उपलब्ध</string>
     <string name="fa_ai_title">अपना खुद का फ़ेस डिज़ाइन करें</string>
     <string name="fa_ai_sub">इसका विवरण दें और AI असिस्टेंट इसे बना देगा</string>
@@ -266,7 +301,6 @@
     <string name="band_suggested">सुझाया गया</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">आपके बैंड पर Google Maps के टर्न-बाय-टर्न दिशा-निर्देश</string>
-    <string name="band_nav_app_settings">Google Maps से दिशा-निर्देश · सेटिंग्स</string>
     <string name="band_nav_app_update">अपडेट उपलब्ध: %1$s</string>
     <string name="band_install">इंस्टॉल करें</string>
     <string name="band_update">अपडेट करें</string>
@@ -339,6 +373,7 @@
     <string name="band_job_face_no_id">इस फ़ेस फ़ाइल में कोई फ़ेस ID नहीं है (नया फ़ॉर्मेट), इसलिए इसे अभी इंस्टॉल नहीं किया जा सकता</string>
     <string name="band_job_no_answer">बैंड ने जवाब नहीं दिया</string>
     <string name="band_job_face_already_installed">वह फ़ेस पहले से बैंड पर था; अब वह मौजूदा फ़ेस है</string>
+    <string name="band_job_face_switch_unconfirmed">वह फ़ेस पहले से बैंड पर है, लेकिन बैंड ने उस पर स्विच होने की पुष्टि नहीं की</string>
     <string name="band_job_face_not_kept">बैंड ने यह फ़ेस नहीं रखा</string>
     <string name="band_job_face_installed">फ़ेस इंस्टॉल हो गया: %1$s</string>
     <string name="band_job_face_updated">फ़ेस अपडेट हो गया: %1$s</string>

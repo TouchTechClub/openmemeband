@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /km</string>
     <string name="workouts_value_pace_mi">%1$s /mi</string>
     <string name="workouts_value_spm">%1$d lpm</string>
+    <string name="workouts_value_rpm">%1$d rpm</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s m</string>
     <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,29 @@
     <string name="workouts_splits">Split</string>
     <string name="workouts_fastest_km">Km tercepat %1$d · %2$s</string>
     <string name="workouts_fastest_mi">Mil tercepat %1$d · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">Putaran</string>
+    <string name="workouts_lap_number">Putaran %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">Pemanasan</string>
+    <string name="workouts_lap_training">Latihan</string>
+    <string name="workouts_lap_rest">Istirahat</string>
+    <string name="workouts_lap_cool_down">Pendinginan</string>
+    <string name="workouts_lap_run">Lari</string>
+    <string name="workouts_lap_walk">Jalan</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="other">%1$s lantai</item>
+    </plurals>
+    <string name="workouts_pauses">Jeda</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">total %1$s</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">Setelah %1$s</string>
     <string name="workouts_stride">Panjang langkah</string>
+    <string name="workouts_descent">Turunan</string>
+    <string name="workouts_floors">Lantai</string>
+    <string name="workouts_avg_power">Daya rata-rata</string>
+    <string name="workouts_max_power">Daya maks.</string>
     <string name="workouts_saved_hc">Tersimpan ke Health Connect</string>
     <string name="workouts_not_found">Olahraga ini sudah tidak tersimpan di ponsel.</string>
 

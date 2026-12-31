@@ -183,13 +183,6 @@
     <string name="settings_setup_conn_retry">Thử lại</string>
     <string name="settings_setup_conn_idle">Chưa kết nối</string>
     <string name="settings_setup_conn_idle_sub">Chạm Kết nối để kiểm tra khóa của bạn</string>
-    <string name="settings_setup_hc_sub">Xuất số bước, giấc ngủ, nhịp tim và buổi tập</string>
-    <string name="settings_setup_hc_done">Đang xuất · đã cho phép %1$d / %2$d loại</string>
-    <string name="settings_setup_alerts_title">Thông báo cuộc gọi &amp; tin nhắn</string>
-    <string name="settings_setup_alerts_sub">Phản chiếu thông báo và cuộc gọi đến trên vòng đeo</string>
-    <string name="settings_setup_alerts_done">Đã cho phép %1$d / %2$d quyền</string>
-    <string name="settings_setup_companion_done">Đang bật · tự kết nối lại khi ở gần</string>
-    <string name="settings_setup_profile_sub">Chiều cao, cân nặng và mục tiêu hằng ngày trên vòng đeo</string>
     <string name="settings_setup_open_app">Mở OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -275,6 +268,10 @@
     <string name="hc_kind_resting_hr">%1$d nhịp tim nghỉ</string>
     <string name="hc_kind_sleep">%1$d giấc ngủ</string>
     <string name="hc_kind_workout">%1$d buổi tập</string>
+    <string name="hc_kind_workout_heart_rate">%1$d nhịp tim buổi tập</string>
+    <string name="hc_kind_workout_speed">%1$d tốc độ buổi tập</string>
+    <string name="hc_kind_workout_cadence">%1$d guồng chân buổi tập</string>
+    <string name="hc_kind_workout_elevation">%1$d độ cao tăng buổi tập</string>
     <string name="hc_kind_vo2max">%1$d VO₂ max</string>
     <string name="hc_kind_hrv">%1$d HRV</string>
 

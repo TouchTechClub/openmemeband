@@ -43,7 +43,6 @@
     <string name="trends_mixed_month">เดือนนี้เป้าหมายมีทั้งถึงและไม่ถึงเป้า</string>
     <string name="trends_no_goal_data">เป้าหมายของคุณจะแสดงขึ้นเมื่อสายรัดข้อมือซิงค์</string>
     <string name="trends_goal_row_desc">%1$s: ถึงเป้าหมาย %2$d จาก %3$d วัน</string>
-    <string name="trends_goal_row_unknown_desc">%1$s: ยังไม่มีการวัด</string>
 
     <!-- Trends: tiles -->
     <string name="trends_sleep_avg">การนอน · เฉลี่ยต่อคืน</string>
@@ -53,6 +52,8 @@
         <item quantity="other">%1$d คืน</item>
     </plurals>
     <string name="trends_score_chip">คะแนนเฉลี่ย %1$d</string>
+    <string name="trends_sleep_regularity">เข้านอน %1$s · %2$s (±%3$s)</string>
+    <string name="trends_sleep_schedule">เฉลี่ย %1$s → %2$s</string>
     <string name="trends_goal_hours">%1$d ชม.</string>
     <string name="trends_steps">จำนวนก้าว</string>
     <string name="trends_steps_meta">รวม %1$s · %2$s</string>
@@ -111,6 +112,21 @@
     <!-- "Good for your age" -->
     <string name="trends_vo2_rating">%1$sสำหรับช่วงอายุของคุณ</string>
     <string name="trends_vo2_measured">วัดเมื่อ %1$s</string>
+    <string name="trends_fitness_state_title">สถานะความฟิต</string>
+    <string name="trends_fitness_state_detraining">ฝึกน้อยลง</string>
+    <string name="trends_fitness_state_maintaining">คงระดับ</string>
+    <string name="trends_fitness_state_productive">พัฒนาดี</string>
+    <string name="trends_fitness_state_overreaching">หนักเกินกำลัง</string>
+    <string name="trends_fitness_state_acute">7 วันที่ผ่านมา: %1$d</string>
+    <string name="trends_fitness_state_chronic">เฉลี่ย 28 วัน: %1$d/สัปดาห์</string>
+    <string name="trends_fitness_state_detraining_about">เบากว่าภาระปกติของคุณ</string>
+    <string name="trends_fitness_state_maintaining_about">ใกล้เคียงกับภาระปกติของคุณ</string>
+    <string name="trends_fitness_state_productive_about">เพิ่มขึ้นอย่างต่อเนื่องเหนือภาระปกติของคุณ</string>
+    <string name="trends_fitness_state_overreaching_about">สูงกว่าภาระปกติของคุณมาก พักผ่อนหากรู้สึกเหนื่อย</string>
+    <plurals name="trends_fitness_state_pending">
+        <item quantity="other">มีประวัติภาระ %1$d วัน · ต้องมี %2$d วัน</item>
+    </plurals>
+    <string name="trends_fitness_state_low_baseline">ภาระการฝึกใน 28 วันที่ผ่านมายังไม่เพียงพอ</string>
     <string name="trends_form_title">ฟอร์ม</string>
     <string name="trends_form_fitness">ความฟิต %1$d</string>
     <string name="trends_form_fatigue">ความล้า %1$d</string>
@@ -152,6 +168,8 @@
     <string name="info_heading_how">วิธีดูค่านี้</string>
     <string name="info_hrv_what">HRV ขณะหลับ (RMSSD หน่วยเป็นมิลลิวินาที) วัดความแปรปรวนเล็กน้อยตามธรรมชาติของระยะเวลาระหว่างจังหวะการเต้นของหัวใจขณะคุณหลับ โดยประมาณจากเซนเซอร์ชีพจรที่ข้อมือของสายรัดข้อมือ</string>
     <string name="info_hrv_how">ไม่มีตัวเลข “ที่ดี” แบบตายตัวสำหรับทุกคน ค่า HRV ปกติแตกต่างกันมากในแต่ละบุคคล (ประมาณ 20 ถึง 100+ ms) และเปลี่ยนไปตามอายุ ให้เทียบกับช่วงปกติของตัวคุณเองเท่านั้น และดูแนวโน้มหลายวันมากกว่าคืนเดียว คืนที่ค่าลดลงพบได้บ่อยหลังมื้อดึก นอนไม่ดี เดินทาง ดื่มแอลกอฮอล์ หรือออกกำลังหนัก และมักจะฟื้นตัวได้เอง</string>
+    <string name="info_fitness_state_what">สถานะความฟิตเปรียบเทียบภาระการฝึกของคุณใน 7 วันที่ผ่านมากับค่าเฉลี่ยรายสัปดาห์ใน 28 วันที่ผ่านมา แล้วจัดอัตราส่วนเป็นฝึกน้อยลง คงระดับ พัฒนาดี หรือหนักเกินกำลัง</string>
+    <string name="info_fitness_state_how">ฝึกน้อยลง (&lt; 0.8×) พบได้ทั่วไปในสัปดาห์พักหรือสัปดาห์ลดการฝึกก่อนแข่ง คงระดับ (0.8–1.05×) ช่วยให้ระดับปัจจุบันของคุณคงที่ และพัฒนาดี (1.05–1.3×) แสดงถึงการเพิ่มขึ้นทีละน้อย หนักเกินกำลัง (&gt; 1.3×) บ่งบอกว่าภาระเพิ่มขึ้นมากกว่าปกติ — ไม่เป็นไรหากเป็นช่วงสั้น ๆ แต่ควรให้เวลาฟื้นตัวเพิ่มหากคุณรู้สึกหมดแรง</string>
     <string name="info_form_what">ฟอร์มเปรียบเทียบค่าเฉลี่ยเคลื่อนที่ของภาระการฝึกสองช่วง คือ ความฟิต (ประมาณ 6 สัปดาห์ล่าสุด) ลบด้วย ความล้า (ประมาณสัปดาห์ล่าสุด)</string>
     <string name="info_form_how">ค่าติดลบไม่ได้แปลว่าไม่ดี แค่หมายความว่าสัปดาห์นี้คุณฝึกหนักกว่าค่าเฉลี่ย 6 สัปดาห์ ซึ่งเป็นเรื่องปกติเมื่อเพิ่มปริมาณการฝึก ค่าบวกหมายถึงช่วงที่ฝึกเบาลงหรือได้พัก ใช้ประกอบกับความรู้สึกจริงของร่างกาย ไม่ใช่คะแนนตัดสิน</string>
     <string name="info_readiness_what">คะแนนเช็กความพร้อม 0–100 ที่รวมค่า HRV ขณะหลับ คะแนนการนอน อัตราการเต้นหัวใจขณะพัก และภาระการฝึกล่าสุด โดยเทียบแต่ละค่ากับค่าพื้นฐานล่าสุดของคุณเอง</string>
@@ -164,9 +182,28 @@
     <string name="info_recovery_how">เป็นเพียงค่าประมาณคร่าวๆ จากอัตราการเต้นหัวใจขณะออกกำลังกาย คุณไม่จำเป็นต้องอยู่นิ่งจนกว่าจะเหลือศูนย์ การขยับตัวเบาๆ ยืดเหยียด หรือออกกำลังกายเบาๆ มักทำได้ตามปกติ</string>
     <string name="info_vo2_what">การประมาณความฟิตแบบแอโรบิก (ปริมาณออกซิเจนสูงสุดที่ร่างกายนำไปใช้ได้) ของสายรัดข้อมือ อัปเดตจากการวิ่งกลางแจ้งและการเดินเร็วที่มีข้อมูลหัวใจและเพซ</string>
     <string name="info_vo2_how">ค่าที่ประมาณจากข้อมืออาจเปลี่ยนได้จากอากาศร้อน เนิน ความล้า หรือสัญญาณ GPS ควรดูการเปลี่ยนแปลงระยะยาวเป็นเดือนมากกว่าเทียบรายสัปดาห์ และช่วงคะแนนตามอายุเป็นเพียงค่าเฉลี่ยกว้างๆ เท่านั้น</string>
+    <string name="info_band_hrv_what">สรุปความแปรปรวนของอัตราการเต้นหัวใจขณะหลับที่สายรัดข้อมือจัดทำเอง พร้อมช่วงค่าพื้นฐานส่วนตัวของคุณ ซึ่งบันทึกไว้ขณะคุณหลับ</string>
+    <string name="info_band_hrv_how">ค่าต่าง ๆ คำนวณบนสายรัดข้อมือโดยตรงและอาจแตกต่างจากค่าประมาณ RMSSD ของ OpenMemeBand เปรียบเทียบแต่ละคืนกับค่าพื้นฐานส่วนตัวของคุณแทนเป้าหมายตายตัว — ค่าที่ลดลงพบได้ทั่วไปหลังนอนหลับไม่ดี เครียด หรือฝึกหนัก</string>
+    <string name="sleep_regularity_info_title">ความสม่ำเสมอของการนอน</string>
+    <string name="info_sleep_regularity_what">ความสม่ำเสมอของเวลาเข้านอนและตื่นนอนวัดว่าเวลานอนของคุณคลาดเคลื่อนจากค่าเฉลี่ยในช่วงนั้นมากเพียงใด โดยแสดงเป็นค่าคลาดเคลื่อนโดยทั่วไป (± นาที)</string>
+    <string name="info_sleep_regularity_how">การเข้านอนและตื่นในเวลาใกล้เคียงกันเกือบทุกวันช่วยให้นาฬิกาชีวภาพของคุณคงที่ ค่าคลาดเคลื่อนไม่เกิน 30 นาทีถือว่าสม่ำเสมอ 31–60 นาทีถือว่าปานกลาง และเกินหนึ่งชั่วโมงถือว่าไม่แน่นอน การนอนดึกเป็นครั้งคราวหรือการเดินทางเป็นเรื่องปกติ — ให้ดูแนวโน้มโดยรวมในช่วงหลายสัปดาห์</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">HRV ขณะหลับ</string>
+    <string name="sleep_hrv_rmssd">HRV ขณะหลับ · RMSSD</string>
+    <!-- Sleep screen: band-reported nightly HRV summary and personal baseline (newer bands) -->
+    <string name="sleep_band_hrv">HRV จากสายรัดข้อมือ</string>
+    <string name="sleep_band_hrv_no_baseline">ไม่มีค่าพื้นฐานจากสายรัดข้อมือสำหรับคืนนี้</string>
+    <!-- Under an HRV figure on its own: where it comes from -->
+    <string name="sleep_hrv_app_source">RMSSD คำนวณโดย OpenMemeBand</string>
+    <!-- Under "Overnight HRV · RMSSD", when the band's own HRV is the main figure -->
+    <string name="sleep_hrv_app_estimate">ค่าประมาณจากแอป</string>
+    <string name="sleep_hrv_app_estimate_usual">ค่าประมาณจากแอป · ปกติ %1$d–%2$d ms</string>
+    <!-- Labels under the HRV scale: the night's lowest and highest reading, and the usual range ("38–56") between them -->
+    <string name="sleep_hrv_night_low">ต่ำสุดของคืน</string>
+    <string name="sleep_hrv_night_high">สูงสุดของคืน</string>
+    <string name="sleep_hrv_your_usual">ช่วงปกติของคุณ</string>
+    <string name="sleep_overnight_vitals">สัญญาณชีพขณะหลับ</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">ไม่มีข้อมูล HRV สำหรับคืนนี้</string>
     <string name="sleep_no_beats_sub">สายรัดข้อมือไม่ได้บันทึกข้อมูลจังหวะหัวใจ ตรวจสอบในการติดตามการนอน</string>
@@ -195,9 +232,6 @@
     <string name="sleep_each_night">แต่ละคืน</string>
     <string name="sleep_goal_label">เป้าหมาย %1$d ชม.</string>
     <string name="sleep_per_night">การนอนต่อคืน</string>
-    <string name="sleep_stage_avgs">ระยะการนอนเฉลี่ย</string>
-    <string name="sleep_avg_bedtime">เวลาเข้านอนเฉลี่ย</string>
-    <string name="sleep_avg_wake">เวลาตื่นเฉลี่ย</string>
     <plurals name="sleep_naps_count">
         <item quantity="other">งีบหลับ %1$d ครั้ง · %2$s</item>
     </plurals>
@@ -214,8 +248,23 @@
     <string name="sleep_score">คะแนน</string>
     <string name="sleep_score_desc">คะแนนการนอน %1$d</string>
     <string name="sleep_asleep">หลับอยู่</string>
-    <string name="sleep_in_bed">อยู่บนเตียง %1$s → %2$s · %3$s</string>
-    <string name="sleep_stages_title">ระยะการนอนตลอดคืน</string>
+    <string name="sleep_time_asleep">เวลานอนหลับ</string>
+    <!-- Title of the stages chart: with and without the times in and out of bed -->
+    <string name="sleep_your_night_in_bed">คืนของคุณบนเตียง</string>
+    <string name="sleep_your_night">คืนของคุณ</string>
+    <!-- "8h 10m in bed" / "7h 43m in total" -->
+    <string name="sleep_total_in_bed">อยู่บนเตียง %1$s</string>
+    <string name="sleep_total">รวม %1$s</string>
+    <!-- "14m to fall asleep" -->
+    <string name="sleep_to_fall_asleep">ใช้เวลา %1$s จึงหลับ</string>
+    <!-- "92% sleep efficiency" and "39m not asleep" (time in bed spent awake) -->
+    <string name="sleep_efficiency_line">ประสิทธิภาพการนอน %1$s</string>
+    <string name="sleep_not_asleep">ไม่ได้หลับ %1$s</string>
+    <string name="sleep_fell_asleep">หลับ</string>
+    <string name="sleep_woke_up">ตื่นนอน</string>
+    <string name="sleep_got_in_bed">ขึ้นเตียง</string>
+    <string name="sleep_got_out_of_bed">ลุกจากเตียง</string>
+    <string name="sleep_less_than_min">&lt; 1 นาที</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">สายรัดข้อมือไม่ได้บันทึกระยะการนอนสำหรับครั้งนี้</string>
     <string name="sleep_deep">หลับลึก</string>
@@ -226,4 +275,56 @@
     <string name="sleep_avg_hr">หัวใจเฉลี่ย</string>
     <string name="sleep_avg_spo2">SpO₂ เฉลี่ย</string>
     <string name="sleep_bpm">%1$d bpm</string>
+
+    <!-- Sleep weekly and monthly insights -->
+    <plurals name="sleep_over_nights">
+        <item quantity="other">จาก %1$d คืน</item>
+    </plurals>
+    <!-- "5 of 6 nights met your goal"; the plural follows the second number -->
+    <plurals name="sleep_nights_met_goal">
+        <item quantity="other">ถึงเป้าหมาย %1$d จาก %2$d คืน</item>
+    </plurals>
+    <string name="sleep_avg_score_desc">คะแนนการนอนเฉลี่ย %1$d</string>
+    <string name="sleep_vs_prev_week_more">มากกว่าสัปดาห์ที่แล้ว %1$s</string>
+    <string name="sleep_vs_prev_week_less">น้อยกว่าสัปดาห์ที่แล้ว %1$s</string>
+    <string name="sleep_vs_prev_week_same">เท่ากับสัปดาห์ที่แล้ว</string>
+    <string name="sleep_vs_prev_month_more">มากกว่าเดือนที่แล้ว %1$s</string>
+    <string name="sleep_vs_prev_month_less">น้อยกว่าเดือนที่แล้ว %1$s</string>
+    <string name="sleep_vs_prev_month_same">เท่ากับเดือนที่แล้ว</string>
+    <string name="sleep_no_nights_week">สัปดาห์นี้ไม่มีคืนที่บันทึกได้เกิน 3 ชม.</string>
+    <string name="sleep_no_nights_month">เดือนนี้ไม่มีคืนที่บันทึกได้เกิน 3 ชม.</string>
+    <string name="sleep_naps_only_body">การนอนสั้น ๆ ที่ไม่ถึง 3 ชั่วโมงนับเป็นงีบหลับแทนการนอนตอนกลางคืน</string>
+    <string name="sleep_tip_with_score">%1$s · คะแนน %2$d</string>
+    <string name="sleep_tip_nap">งีบหลับ · %1$s</string>
+    <string name="sleep_row_nap_only">งีบหลับ · %1$s → %2$s</string>
+    <!-- Bedtimes and wake-ups on a scale from the earliest to the latest, "±22m around 11:03 pm" between them -->
+    <string name="sleep_bedtimes">เวลาเข้านอน</string>
+    <string name="sleep_wake_ups">เวลาตื่นนอน</string>
+    <string name="sleep_earliest">เร็วที่สุด</string>
+    <string name="sleep_latest">ช้าที่สุด</string>
+    <string name="sleep_average">เฉลี่ย</string>
+    <string name="sleep_around">ประมาณ %1$s</string>
+    <!-- How regular the bedtimes are -->
+    <string name="sleep_regularity_steady">สม่ำเสมอ</string>
+    <string name="sleep_regularity_moderate">ปานกลาง</string>
+    <string name="sleep_regularity_variable">ไม่แน่นอน</string>
+    <string name="sleep_regularity_needs_nights">ความสม่ำเสมอของเวลาเข้านอนจะแสดงหลังบันทึกครบ %1$d คืน</string>
+    <!-- %1$s is a day: "Sun" or "9 Nov" -->
+    <string name="sleep_best_score">คะแนนดีที่สุด · %1$s</string>
+    <!-- Under the best score: the average score against the week or month before -->
+    <plurals name="sleep_score_up_week">
+        <item quantity="other">ค่าเฉลี่ยสูงกว่าสัปดาห์ที่แล้ว %1$d คะแนน</item>
+    </plurals>
+    <plurals name="sleep_score_down_week">
+        <item quantity="other">ค่าเฉลี่ยต่ำกว่าสัปดาห์ที่แล้ว %1$d คะแนน</item>
+    </plurals>
+    <plurals name="sleep_score_up_month">
+        <item quantity="other">ค่าเฉลี่ยสูงกว่าเดือนที่แล้ว %1$d คะแนน</item>
+    </plurals>
+    <plurals name="sleep_score_down_month">
+        <item quantity="other">ค่าเฉลี่ยต่ำกว่าเดือนที่แล้ว %1$d คะแนน</item>
+    </plurals>
+    <plurals name="sleep_unscored_note">
+        <item quantity="other">ค่าเฉลี่ยไม่รวม %1$d คืนที่ไม่มีคะแนน</item>
+    </plurals>
 </resources>

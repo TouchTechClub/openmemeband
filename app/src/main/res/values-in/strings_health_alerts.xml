@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the health alerts history and heart-rate recovery after workouts. -->
+<resources>
+    <string name="health_alerts_title">Peringatan kesehatan</string>
+    <string name="health_alerts_tab_alerts">Peringatan</string>
+    <string name="health_alerts_tab_recovery">Pemulihan</string>
+    <!-- Link from the heart rate, stress and blood oxygen screens -->
+    <string name="health_alerts_history">Riwayat peringatan</string>
+    <plurals name="health_alerts_count">
+        <item quantity="other">%1$d peringatan</item>
+    </plurals>
+    <!-- Row on the Trends tab -->
+    <plurals name="health_alerts_last_30_days">
+        <item quantity="other">%1$d dalam 30 hari terakhir</item>
+    </plurals>
+    <string name="health_alerts_none_last_30_days">Tidak ada dalam 30 hari terakhir</string>
+
+    <!-- Filters -->
+    <string name="health_alerts_filter_all">Semua</string>
+
+    <!-- Kinds of alert -->
+    <string name="health_alerts_high_hr">Detak jantung tinggi</string>
+    <string name="health_alerts_low_hr">Detak jantung rendah</string>
+    <string name="health_alerts_low_spo2">Oksigen darah rendah</string>
+    <string name="health_alerts_high_stress">Stres tinggi</string>
+    <string name="health_alerts_irregular">Detak jantung tidak teratur</string>
+
+    <!-- One alert. The limit's value comes with its unit, e.g. "limit 120 bpm". -->
+    <string name="health_alerts_limit_value">batas %1$s</string>
+    <string name="health_alerts_highest">Tertinggi</string>
+    <string name="health_alerts_lowest">Terendah</string>
+    <string name="health_alerts_limit">Batas</string>
+    <string name="health_alerts_no_limit">Gelang tidak mengirim batas untuk peringatan ini.</string>
+    <string name="health_alerts_readings">Hasil pengukuran</string>
+    <string name="health_alerts_no_readings">Gelang tidak mengirim hasil pengukuran bersama peringatan ini.</string>
+    <plurals name="health_alerts_more_readings">
+        <item quantity="other">Dan %1$d hasil pengukuran lainnya</item>
+    </plurals>
+
+    <!-- Nothing to show -->
+    <string name="health_alerts_empty_title">Belum ada peringatan</string>
+    <string name="health_alerts_empty_body">Saat gelang memperingatkan Anda tentang detak jantung, oksigen darah, atau stres, peringatan dan hasil pengukurannya muncul di sini setelah sinkronisasi berikutnya. Tidak semua gelang menyimpan catatan peringatannya.</string>
+    <string name="health_alerts_empty_off">Peringatan di gelang dinonaktifkan. Aktifkan yang Anda inginkan di setelan peringatan, lalu peringatan akan muncul di sini beserta hasil pengukurannya.</string>
+    <string name="health_alerts_empty_filter">Tidak ada peringatan jenis ini</string>
+    <string name="health_alerts_settings">Setelan peringatan</string>
+    <string name="health_alerts_settings_sub">Hal yang diperingatkan gelang dan batasnya</string>
+    <string name="health_alerts_footnote">Gelang bisa salah mengukur, misalnya saat longgar. Peringatannya bukan diagnosis.</string>
+
+    <!-- Heart-rate recovery after a workout -->
+    <string name="health_recovery_title">Pemulihan detak jantung</string>
+    <string name="health_recovery_drop">−%1$d bpm</string>
+    <!-- Under a drop: "−48 bpm", "after 5 min" -->
+    <string name="health_recovery_after">setelah %1$d mnt</string>
+    <string name="health_recovery_at_end">Saat selesai</string>
+    <!-- Above a heart rate, how long after the workout it was: "5 min" -->
+    <string name="health_recovery_minutes">%1$d mnt</string>
+    <!-- Notes under the recovery values; at most one is shown. -->
+    <string name="health_recovery_note_cooled_down">Detak jantung Anda sudah turun sebelum olahraga berakhir.</string>
+    <string name="health_recovery_note_moving">Anda tetap bergerak setelahnya, dan itu memperlambat penurunan.</string>
+    <string name="health_recovery_note_rose">Detak jantung Anda naik lagi kemudian, jadi ini bukan hanya pemulihan.</string>
+    <string name="health_recovery_note_next">Olahraga berikutnya dimulai dalam waktu satu jam, jadi nilai setelahnya tidak ada.</string>
+    <string name="health_recovery_note_easy">Olahraga berakhir pada detak jantung ringan, jadi penurunan kecil adalah hal yang normal.</string>
+    <string name="health_recovery_missing">Hasil pengukuran detak jantung dalam satu jam setelah olahraga ini tidak cukup. Lain kali, tetap kenakan gelang saat Anda berhenti, dengan detak jantung diukur setiap menit.</string>
+    <string name="health_recovery_settings">Setelan detak jantung</string>
+    <string name="health_recovery_empty_title">Belum ada hasil pengukuran pemulihan</string>
+    <string name="health_recovery_empty_body">Ini menunjukkan bagaimana detak jantung Anda turun dalam satu jam setelah olahraga. Tetap kenakan gelang saat Anda berhenti, dengan detak jantung diukur setiap menit.</string>
+    <string name="health_recovery_footnote">Penurunan dari akhir olahraga hingga lima menit kemudian, atau hingga saat berikutnya yang memiliki hasil pengukuran. Tanpa angka berarti detak jantung belum turun saat itu. Ini bergantung pada seberapa berat olahraga berakhir dan apakah Anda terus bergerak, jadi bandingkan olahraga yang serupa.</string>
+</resources>

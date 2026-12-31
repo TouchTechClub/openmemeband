@@ -183,13 +183,6 @@
     <string name="settings_setup_conn_retry">ลองอีกครั้ง</string>
     <string name="settings_setup_conn_idle">ยังไม่ได้เชื่อมต่อ</string>
     <string name="settings_setup_conn_idle_sub">แตะเชื่อมต่อเพื่อตรวจสอบคีย์ของคุณ</string>
-    <string name="settings_setup_hc_sub">ส่งออกจำนวนก้าว การนอน อัตราการเต้นหัวใจ และการออกกำลังกาย</string>
-    <string name="settings_setup_hc_done">กำลังส่งออก · อนุญาต %1$d จาก %2$d ประเภท</string>
-    <string name="settings_setup_alerts_title">การแจ้งเตือนสายโทรและข้อความ</string>
-    <string name="settings_setup_alerts_sub">ส่งต่อการแจ้งเตือนและสายโทรเข้ามายังสายรัดข้อมือ</string>
-    <string name="settings_setup_alerts_done">อนุญาตสิทธิ์แล้ว %1$d จาก %2$d รายการ</string>
-    <string name="settings_setup_companion_done">เปิดใช้งานอยู่ · เชื่อมต่อใหม่เมื่ออยู่ใกล้</string>
-    <string name="settings_setup_profile_sub">ส่วนสูง น้ำหนัก และเป้าหมายรายวันบนสายรัดข้อมือ</string>
     <string name="settings_setup_open_app">เปิด OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -275,6 +268,10 @@
     <string name="hc_kind_resting_hr">หัวใจขณะพัก %1$d รายการ</string>
     <string name="hc_kind_sleep">การนอน %1$d รายการ</string>
     <string name="hc_kind_workout">ออกกำลังกาย %1$d รายการ</string>
+    <string name="hc_kind_workout_heart_rate">อัตราการเต้นหัวใจระหว่างออกกำลังกาย %1$d รายการ</string>
+    <string name="hc_kind_workout_speed">ความเร็วระหว่างออกกำลังกาย %1$d รายการ</string>
+    <string name="hc_kind_workout_cadence">รอบขาระหว่างออกกำลังกาย %1$d รายการ</string>
+    <string name="hc_kind_workout_elevation">ความสูงสะสมระหว่างออกกำลังกาย %1$d รายการ</string>
     <string name="hc_kind_vo2max">VO₂ max %1$d รายการ</string>
     <string name="hc_kind_hrv">HRV %1$d รายการ</string>
 

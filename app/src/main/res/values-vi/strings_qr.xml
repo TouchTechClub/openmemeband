@@ -6,7 +6,6 @@
         <item quantity="other">%1$d mã</item>
     </plurals>
     <string name="qrc_app_desc">Hiển thị vé, mã thanh toán và Wi-Fi ngay trên cổ tay</string>
-    <string name="qrc_app_open">Mã của bạn · Quản lý</string>
 
     <string name="qrc_install_title">Đưa mã QR lên vòng đeo</string>
     <string name="qrc_install_body">Vòng đeo lưu bản sao các mã của bạn để hiển thị ngay cả khi không mang điện thoại.</string>

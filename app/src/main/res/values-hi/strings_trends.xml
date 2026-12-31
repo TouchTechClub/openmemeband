@@ -44,7 +44,6 @@
     <string name="trends_mixed_month">आपके लक्ष्यों के लिए मिला-जुला महीना।</string>
     <string name="trends_no_goal_data">बैंड सिंक होते ही आपके लक्ष्य भर जाएंगे।</string>
     <string name="trends_goal_row_desc">%1$s: %3$d में से %2$d दिन पूरा हुआ</string>
-    <string name="trends_goal_row_unknown_desc">%1$s: अभी मापा नहीं गया</string>
 
     <!-- Trends: tiles -->
     <string name="trends_sleep_avg">नींद · प्रति रात औसत</string>
@@ -55,6 +54,8 @@
         <item quantity="other">%1$d रातें</item>
     </plurals>
     <string name="trends_score_chip">औसत स्कोर %1$d</string>
+    <string name="trends_sleep_regularity">सोना %1$s · %2$s (±%3$s)</string>
+    <string name="trends_sleep_schedule">औसत %1$s → %2$s</string>
     <string name="trends_goal_hours">%1$d घंटे</string>
     <string name="trends_steps">कदम</string>
     <string name="trends_steps_meta">कुल %1$s · %2$s</string>
@@ -114,6 +115,22 @@
     <!-- "Good for your age" -->
     <string name="trends_vo2_rating">आपकी उम्र के लिए %1$s</string>
     <string name="trends_vo2_measured">%1$s को मापा गया</string>
+    <string name="trends_fitness_state_title">फ़िटनेस स्थिति</string>
+    <string name="trends_fitness_state_detraining">कम ट्रेनिंग</string>
+    <string name="trends_fitness_state_maintaining">बनाए रखना</string>
+    <string name="trends_fitness_state_productive">असरदार</string>
+    <string name="trends_fitness_state_overreaching">अत्यधिक प्रयास</string>
+    <string name="trends_fitness_state_acute">पिछले 7 दिन: %1$d</string>
+    <string name="trends_fitness_state_chronic">28 दिन का औसत: %1$d/सप्ताह</string>
+    <string name="trends_fitness_state_detraining_about">आपके सामान्य लोड से हल्का।</string>
+    <string name="trends_fitness_state_maintaining_about">आपके सामान्य लोड के बराबर।</string>
+    <string name="trends_fitness_state_productive_about">आपके सामान्य लोड से ऊपर लगातार बढ़ रहा है।</string>
+    <string name="trends_fitness_state_overreaching_about">आपके सामान्य लोड से काफ़ी ज़्यादा। थकान महसूस हो तो आराम करें।</string>
+    <plurals name="trends_fitness_state_pending">
+        <item quantity="one">%1$d दिन का लोड इतिहास · %2$d ज़रूरी</item>
+        <item quantity="other">%1$d दिनों का लोड इतिहास · %2$d ज़रूरी</item>
+    </plurals>
+    <string name="trends_fitness_state_low_baseline">पिछले 28 दिनों में पर्याप्त ट्रेनिंग लोड नहीं है।</string>
     <string name="trends_form_title">फ़ॉर्म</string>
     <string name="trends_form_fitness">फ़िटनेस %1$d</string>
     <string name="trends_form_fatigue">थकान %1$d</string>
@@ -157,6 +174,8 @@
     <string name="info_heading_how">इसे कैसे समझें</string>
     <string name="info_hrv_what">रात भर की HRV (RMSSD, मिलीसेकंड में) सोते समय दिल की धड़कनों के बीच के छोटे प्राकृतिक अंतर को मापती है, जिसका अनुमान आपके बैंड के कलाई पल्स सेंसर से लगाया जाता है।</string>
     <string name="info_hrv_how">कोई एक सार्वभौमिक “अच्छा” अंक नहीं होता — सामान्य HRV हर व्यक्ति में काफ़ी अलग होती है (लगभग 20 से 100+ ms) और उम्र के साथ बदलती है। केवल अपनी सामान्य रेंज से तुलना करें, और एक रात के बजाय कई दिनों के ट्रेंड देखें। देर से भोजन, खराब नींद, यात्रा, शराब या कठिन सत्र के बाद एक रात कम होना आम है, और यह आमतौर पर अपने आप सामान्य हो जाती है।</string>
+    <string name="info_fitness_state_what">फ़िटनेस स्थिति आपके पिछले 7 दिनों के ट्रेनिंग लोड की तुलना पिछले 28 दिनों के साप्ताहिक औसत से करती है और अनुपात को कम ट्रेनिंग, बनाए रखना, असरदार या अत्यधिक प्रयास में बाँटती है।</string>
+    <string name="info_fitness_state_how">कम ट्रेनिंग (&lt; 0.8×) आराम या रेस से पहले लोड घटाने वाले हफ़्तों में आम है। बनाए रखना (0.8–1.05×) आपके मौजूदा स्तर को स्थिर रखता है, और असरदार (1.05–1.3×) धीरे-धीरे बढ़त दिखाता है। अत्यधिक प्रयास (&gt; 1.3×) लोड में तेज़ उछाल दिखाता है — थोड़े समय के लिए ठीक है, लेकिन अगर आप बहुत थका हुआ महसूस करें तो साथ में अतिरिक्त रिकवरी लेना अच्छा है।</string>
     <string name="info_form_what">फ़ॉर्म आपके वर्कआउट लोड के दो रोलिंग औसत की तुलना करता है: फ़िटनेस (लगभग पिछले 6 सप्ताह) घटाव थकान (लगभग पिछला सप्ताह)।</string>
     <string name="info_form_how">ऋणात्मक संख्या खराब नहीं है — इसका मतलब बस इतना है कि यह सप्ताह आपके 6-सप्ताह के औसत से अधिक व्यस्त रहा है, जो अभ्यास बढ़ाने पर सामान्य है। धनात्मक संख्या हल्के दौर या आराम की अवधि को दिखाती है। इसे ग्रेड के बजाय अपने शरीर के वास्तविक अनुभव के साथ संदर्भ के रूप में देखें।</string>
     <string name="info_readiness_what">0–100 का एक चेक-इन जो आपकी रात भर की HRV, नींद के स्कोर, आराम के हार्ट रेट और हाल के ट्रेनिंग लोड को मिलाकर हर एक की तुलना आपकी हाल की बेसलाइन से करता है।</string>
@@ -169,10 +188,28 @@
     <string name="info_recovery_how">यह वर्कआउट के हार्ट रेट पर आधारित एक मोटा अनुमान मात्र है। इसके शून्य होने तक आपको पूरी तरह शांत बैठने की ज़रूरत नहीं है — हल्की हलचल, स्ट्रेचिंग या आसान सत्र आमतौर पर ठीक होते हैं।</string>
     <string name="info_vo2_what">एरोबिक क्षमता (अधिकतम ऑक्सीजन ग्रहण) का आपके बैंड का अनुमान, जो हार्ट रेट और पेस के साथ आउटडोर दौड़ और तेज़ सैर से अपडेट होता है।</string>
     <string name="info_vo2_how">कलाई-आधारित अनुमान गर्मी, चढ़ाई, थकान या GPS के उतार-चढ़ाव से बदल सकते हैं। सप्ताह-दर-सप्ताह के बजाय महीनों के बदलाव देखें, और याद रखें कि उम्र के स्तर केवल मोटे औसत हैं।</string>
-
+    <string name="info_band_hrv_what">हार्ट रेट वेरिएबिलिटी का बैंड का अपना रात भर का सारांश और आपकी निजी बेसलाइन रेंज, जो आपके सोते समय रिकॉर्ड हुए।</string>
+    <string name="info_band_hrv_how">मान सीधे बैंड पर निकाले जाते हैं और OpenMemeBand के RMSSD अनुमान से अलग हो सकते हैं। हर रात की तुलना किसी तय लक्ष्य के बजाय अपनी निजी बेसलाइन से करें — खराब नींद, तनाव या कड़ी ट्रेनिंग के बाद गिरावट आम है।</string>
+    <string name="sleep_regularity_info_title">नींद की नियमितता</string>
+    <string name="info_sleep_regularity_what">सोने और जागने की नियमितता मापती है कि इस अवधि में आपके सोने का समय औसत से कितना बदलता है। इसे सामान्य अंतर (± मिनट) के रूप में दिखाया जाता है।</string>
+    <string name="info_sleep_regularity_how">ज़्यादातर दिनों में लगभग एक ही समय पर सोना और जागना आपकी जैविक घड़ी को स्थिर रखने में मदद करता है। 30 मिनट या उससे कम का अंतर स्थिर है, 31–60 मिनट मध्यम है, और एक घंटे से ज़्यादा अस्थिर है। कभी-कभार देर से सोना या यात्रा करना सामान्य है — कई हफ़्तों का कुल पैटर्न देखें।</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">रात भर की HRV</string>
+    <string name="sleep_hrv_rmssd">रात भर की HRV · RMSSD</string>
+    <!-- Sleep screen: band-reported nightly HRV summary and personal baseline (newer bands) -->
+    <string name="sleep_band_hrv">बैंड की HRV</string>
+    <string name="sleep_band_hrv_no_baseline">इस रात के लिए बैंड की कोई बेसलाइन नहीं</string>
+    <!-- Under an HRV figure on its own: where it comes from -->
+    <string name="sleep_hrv_app_source">OpenMemeBand द्वारा निकाला गया RMSSD</string>
+    <!-- Under "Overnight HRV · RMSSD", when the band's own HRV is the main figure -->
+    <string name="sleep_hrv_app_estimate">ऐप का अनुमान</string>
+    <string name="sleep_hrv_app_estimate_usual">ऐप का अनुमान · सामान्य %1$d–%2$d ms</string>
+    <!-- Labels under the HRV scale: the night's lowest and highest reading, and the usual range ("38–56") between them -->
+    <string name="sleep_hrv_night_low">रात का न्यूनतम</string>
+    <string name="sleep_hrv_night_high">रात का अधिकतम</string>
+    <string name="sleep_hrv_your_usual">आपकी सामान्य रेंज</string>
+    <string name="sleep_overnight_vitals">रात के वाइटल्स</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">इस रात के लिए कोई HRV नहीं</string>
     <string name="sleep_no_beats_sub">बैंड ने धड़कन का डेटा रिकॉर्ड नहीं किया। नींद ट्रैकिंग जांचें।</string>
@@ -201,9 +238,6 @@
     <string name="sleep_each_night">हर रात</string>
     <string name="sleep_goal_label">लक्ष्य %1$d घंटे</string>
     <string name="sleep_per_night">प्रति रात नींद</string>
-    <string name="sleep_stage_avgs">औसत चरण</string>
-    <string name="sleep_avg_bedtime">औसत सोने का समय</string>
-    <string name="sleep_avg_wake">औसत जागने का समय</string>
     <plurals name="sleep_naps_count">
         <item quantity="one">%1$d झपकी · %2$s</item>
         <item quantity="other">%1$d झपकियां · %2$s</item>
@@ -222,8 +256,23 @@
     <string name="sleep_score">स्कोर</string>
     <string name="sleep_score_desc">नींद स्कोर %1$d</string>
     <string name="sleep_asleep">नींद में</string>
-    <string name="sleep_in_bed">बिस्तर पर %1$s → %2$s · %3$s</string>
-    <string name="sleep_stages_title">रात भर के चरण</string>
+    <string name="sleep_time_asleep">सोने का समय</string>
+    <!-- Title of the stages chart: with and without the times in and out of bed -->
+    <string name="sleep_your_night_in_bed">बिस्तर पर आपकी रात</string>
+    <string name="sleep_your_night">आपकी रात</string>
+    <!-- "8h 10m in bed" / "7h 43m in total" -->
+    <string name="sleep_total_in_bed">बिस्तर पर %1$s</string>
+    <string name="sleep_total">कुल %1$s</string>
+    <!-- "14m to fall asleep" -->
+    <string name="sleep_to_fall_asleep">नींद आने में %1$s</string>
+    <!-- "92% sleep efficiency" and "39m not asleep" (time in bed spent awake) -->
+    <string name="sleep_efficiency_line">%1$s नींद की दक्षता</string>
+    <string name="sleep_not_asleep">%1$s बिना नींद के</string>
+    <string name="sleep_fell_asleep">नींद आई</string>
+    <string name="sleep_woke_up">जागे</string>
+    <string name="sleep_got_in_bed">बिस्तर पर गए</string>
+    <string name="sleep_got_out_of_bed">बिस्तर से उठे</string>
+    <string name="sleep_less_than_min">&lt; 1मि</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">बैंड ने इस नींद के चरण रिकॉर्ड नहीं किए।</string>
     <string name="sleep_deep">गहरी</string>
@@ -234,4 +283,63 @@
     <string name="sleep_avg_hr">औसत हार्ट रेट</string>
     <string name="sleep_avg_spo2">औसत SpO₂</string>
     <string name="sleep_bpm">%1$d bpm</string>
+
+    <!-- Sleep weekly and monthly insights -->
+    <plurals name="sleep_over_nights">
+        <item quantity="one">%1$d रात में</item>
+        <item quantity="other">%1$d रातों में</item>
+    </plurals>
+    <!-- "5 of 6 nights met your goal"; the plural follows the second number -->
+    <plurals name="sleep_nights_met_goal">
+        <item quantity="one">%2$d में से %1$d रात आपका लक्ष्य पूरा हुआ</item>
+        <item quantity="other">%2$d में से %1$d रातों में आपका लक्ष्य पूरा हुआ</item>
+    </plurals>
+    <string name="sleep_avg_score_desc">औसत नींद स्कोर %1$d</string>
+    <string name="sleep_vs_prev_week_more">पिछले सप्ताह से %1$s ज़्यादा</string>
+    <string name="sleep_vs_prev_week_less">पिछले सप्ताह से %1$s कम</string>
+    <string name="sleep_vs_prev_week_same">पिछले सप्ताह के बराबर</string>
+    <string name="sleep_vs_prev_month_more">पिछले महीने से %1$s ज़्यादा</string>
+    <string name="sleep_vs_prev_month_less">पिछले महीने से %1$s कम</string>
+    <string name="sleep_vs_prev_month_same">पिछले महीने के बराबर</string>
+    <string name="sleep_no_nights_week">इस सप्ताह 3 घंटे से लंबी कोई रात रिकॉर्ड नहीं हुई</string>
+    <string name="sleep_no_nights_month">इस महीने 3 घंटे से लंबी कोई रात रिकॉर्ड नहीं हुई</string>
+    <string name="sleep_naps_only_body">3 घंटे से कम की छोटी नींद रात की नींद के बजाय झपकी गिनी जाती है।</string>
+    <string name="sleep_tip_with_score">%1$s · स्कोर %2$d</string>
+    <string name="sleep_tip_nap">झपकी · %1$s</string>
+    <string name="sleep_row_nap_only">झपकी · %1$s → %2$s</string>
+    <!-- Bedtimes and wake-ups on a scale from the earliest to the latest, "±22m around 11:03 pm" between them -->
+    <string name="sleep_bedtimes">सोने के समय</string>
+    <string name="sleep_wake_ups">जागने के समय</string>
+    <string name="sleep_earliest">सबसे जल्दी</string>
+    <string name="sleep_latest">सबसे देर</string>
+    <string name="sleep_average">औसत</string>
+    <string name="sleep_around">लगभग %1$s</string>
+    <!-- How regular the bedtimes are -->
+    <string name="sleep_regularity_steady">स्थिर</string>
+    <string name="sleep_regularity_moderate">मध्यम</string>
+    <string name="sleep_regularity_variable">अस्थिर</string>
+    <string name="sleep_regularity_needs_nights">सोने की नियमितता %1$d रातों के बाद दिखती है</string>
+    <!-- %1$s is a day: "Sun" or "9 Nov" -->
+    <string name="sleep_best_score">सबसे अच्छा स्कोर · %1$s</string>
+    <!-- Under the best score: the average score against the week or month before -->
+    <plurals name="sleep_score_up_week">
+        <item quantity="one">औसत पिछले सप्ताह से %1$d पॉइंट ज़्यादा</item>
+        <item quantity="other">औसत पिछले सप्ताह से %1$d पॉइंट ज़्यादा</item>
+    </plurals>
+    <plurals name="sleep_score_down_week">
+        <item quantity="one">औसत पिछले सप्ताह से %1$d पॉइंट कम</item>
+        <item quantity="other">औसत पिछले सप्ताह से %1$d पॉइंट कम</item>
+    </plurals>
+    <plurals name="sleep_score_up_month">
+        <item quantity="one">औसत पिछले महीने से %1$d पॉइंट ज़्यादा</item>
+        <item quantity="other">औसत पिछले महीने से %1$d पॉइंट ज़्यादा</item>
+    </plurals>
+    <plurals name="sleep_score_down_month">
+        <item quantity="one">औसत पिछले महीने से %1$d पॉइंट कम</item>
+        <item quantity="other">औसत पिछले महीने से %1$d पॉइंट कम</item>
+    </plurals>
+    <plurals name="sleep_unscored_note">
+        <item quantity="one">औसत में बिना स्कोर वाली %1$d रात शामिल नहीं है</item>
+        <item quantity="other">औसत में बिना स्कोर वाली %1$d रातें शामिल नहीं हैं</item>
+    </plurals>
 </resources>

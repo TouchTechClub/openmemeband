@@ -174,7 +174,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">Cara OpenMemeBand menggunakan data kesehatan</string>
-    <string name="hc_privacy_body">OpenMemeBand menyalin data yang direkam Xiaomi Smart Band Anda (langkah, jarak, kalori, detak jantung, oksigen darah, tidur, dan olahraga termasuk rute olahraga, ditambah variabilitas detak jantung semalam yang dihitung aplikasi dari tidur Anda) dari gelang ke ponsel ini, dan hanya jika Anda mengaktifkannya, menulisnya ke Health Connect agar aplikasi lain pilihan Anda dapat menggunakannya.\n\nAplikasi ini hanya menulis ke Health Connect dan tidak pernah membaca data kesehatan aplikasi lain. Tidak ada yang diunggah ke server mana pun: data tetap berada di aplikasi ini dan di Health Connect di ponsel ini. Anda dapat berhenti berbagi kapan saja di Health Connect, dan menghapus salinan aplikasi dengan mengosongkan penyimpanannya di Setelan Android.</string>
+    <string name="hc_privacy_body">OpenMemeBand menyalin data yang direkam Xiaomi Smart Band Anda (langkah, jarak, kalori, detak jantung, oksigen darah, tidur, dan olahraga termasuk rute, kecepatan, kadens, dan tanjakan, ditambah variabilitas detak jantung semalam yang dihitung aplikasi dari tidur Anda) dari gelang ke ponsel ini, dan hanya jika Anda mengaktifkannya, menulisnya ke Health Connect agar aplikasi lain pilihan Anda dapat menggunakannya.\n\nAplikasi ini hanya menulis ke Health Connect dan tidak pernah membaca data kesehatan aplikasi lain. Tidak ada yang diunggah ke server mana pun: data tetap berada di aplikasi ini dan di Health Connect di ponsel ini. Anda dapat berhenti berbagi kapan saja di Health Connect, dan menghapus salinan aplikasi dengan mengosongkan penyimpanannya di Setelan Android.</string>
     <!-- Health tab: synced data -->
     <string name="h_today">Hari ini</string>
     <string name="h_yesterday">Kemarin</string>
@@ -223,7 +223,7 @@
     <string name="h_data_csv_note">File ZIP berisi satu spreadsheet untuk tiap jenis data: total harian, per menit, tidur, olahraga, dan rute.</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">Ekspor ke Health Connect</string>
-    <string name="h_hc_switch_sub">Langkah, jarak, kalori, detak jantung, SpO₂, tidur, dan olahraga setelah tiap sinkronisasi. Tidak ada data yang dibaca balik.</string>
+    <string name="h_hc_switch_sub">Langkah, jarak, kalori, detak jantung, SpO₂, tidur, dan olahraga beserta kecepatan, kadens, dan tanjakannya, setelah setiap sinkronisasi. Tidak ada yang dibaca kembali.</string>
     <string name="h_hc_partial">%1$d dari %2$d jenis diizinkan; sisanya dilewati.</string>
     <string name="h_hc_export">Ekspor sekarang</string>
     <string name="h_hc_export_all">Kirim semua riwayat</string>

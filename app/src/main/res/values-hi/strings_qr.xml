@@ -7,7 +7,6 @@
         <item quantity="other">%1$d कोड</item>
     </plurals>
     <string name="qrc_app_desc">अपनी कलाई पर टिकट, पेमेंट कोड और Wi-Fi दिखाएं</string>
-    <string name="qrc_app_open">आपके कोड · मैनेज करें</string>
 
     <string name="qrc_install_title">अपने बैंड पर QR कोड रखें</string>
     <string name="qrc_install_body">बैंड आपके कोड की एक कॉपी रखता है, ताकि फ़ोन पास न होने पर भी वे दिख सकें।</string>

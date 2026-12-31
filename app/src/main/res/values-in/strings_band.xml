@@ -8,6 +8,38 @@
     <string name="band_charging">Mengisi daya</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">Mengapa?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Buka riwayat baterai</string>
+    <string name="band_batt_charged_ago">Diisi daya %1$s</string>
+    <string name="band_batt_charged_about">Diisi daya sekitar %1$s</string>
+    <string name="band_batt_charged_now">Baru saja diisi daya</string>
+    <string name="band_batt_charging_since">Mengisi daya sejak %1$s</string>
+    <string name="band_batt_none">Belum ada pengisian daya yang tercatat</string>
+    <string name="band_batt_none_sub">Saat Anda mengisi daya gelang berikutnya, Anda akan melihat kapan itu terjadi dan berapa lama dayanya bertahan.</string>
+    <string name="band_batt_title">Baterai</string>
+    <string name="band_batt_last_read">Terakhir dibaca: %1$s</string>
+    <string name="band_batt_last_charged">Terakhir diisi daya</string>
+    <string name="band_batt_on_battery">Memakai baterai</string>
+    <string name="band_batt_added">Daya bertambah</string>
+    <string name="band_batt_now">Baru saja</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Antara %1$s dan %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Sejak %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dh %2$dj</string>
+    <string name="band_batt_used">%1$d%% terpakai</string>
+    <string name="band_batt_used_none">Belum ada yang terpakai</string>
+    <string name="band_batt_per_day">Sekitar %1$d%% per hari</string>
+    <string name="band_batt_range_charge">Pengisian ini</string>
+    <string name="band_batt_range_month">30 hari</string>
+    <string name="band_batt_chart">Level baterai</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, mengisi daya</string>
+    <string name="band_batt_not_connected">Tidak terhubung</string>
     <string name="band_worn_wrist">Dipakai di pergelangan</string>
     <string name="band_worn_clip">Dipakai di klip</string>
     <string name="band_worn_necklace">Dipakai sebagai kalung</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Tidak ada alarm aktif</string>
     <string name="band_reading">Membaca…</string>
     <string name="band_connect_to_read">Hubungkan untuk melihat</string>
+    <string name="band_more_options">Opsi lainnya</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Diperluas</string>
+    <string name="band_more_hidden">Diciutkan</string>
     <string name="band_erase_row">Hapus dan lepas penyandingan gelang</string>
     <string name="band_erase_row_sub">Reset pabrik. Anda memerlukan Mi Fitness untuk menyandingkannya lagi.</string>
     <string name="band_connect_to_erase">Hubungkan untuk menghapus</string>
@@ -232,7 +268,6 @@
     <string name="fa_view_list">Tampilkan sebagai daftar</string>
     <string name="fa_app_settings">Setelan</string>
     <string name="fa_app_codes">Kode Anda</string>
-    <string name="fa_app_update_to">Perbarui ke %1$s</string>
     <string name="fa_update_available">%1$s, pembaruan tersedia</string>
     <string name="fa_ai_title">Rancang tampilan jam sendiri</string>
     <string name="fa_ai_sub">Jelaskan idenya dan asisten AI akan membuatnya</string>
@@ -257,7 +292,6 @@
     <string name="band_suggested">Disarankan</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Petunjuk arah belokan demi belokan Google Maps di gelang Anda</string>
-    <string name="band_nav_app_settings">Petunjuk arah dari Google Maps · Setelan</string>
     <string name="band_nav_app_update">Pembaruan tersedia: %1$s</string>
     <string name="band_install">Pasang</string>
     <string name="band_update">Perbarui</string>
@@ -329,6 +363,7 @@
     <string name="band_job_face_no_id">File tampilan jam ini tidak memiliki ID tampilan (format baru), sehingga belum dapat dipasang</string>
     <string name="band_job_no_answer">Gelang tidak merespons</string>
     <string name="band_job_face_already_installed">Tampilan jam itu sudah ada di gelang; sekarang menjadi tampilan aktif</string>
+    <string name="band_job_face_switch_unconfirmed">Tampilan jam itu sudah ada di gelang, tetapi gelang tidak mengonfirmasi peralihannya</string>
     <string name="band_job_face_not_kept">Gelang tidak menyimpan tampilan jam</string>
     <string name="band_job_face_installed">Tampilan jam terpasang: %1$s</string>
     <string name="band_job_face_updated">Tampilan jam diperbarui: %1$s</string>
