@@ -7,7 +7,6 @@
         <item quantity="other">%1$d codici</item>
     </plurals>
     <string name="qrc_app_desc">Mostra biglietti, codici di pagamento e Wi-Fi dal polso</string>
-    <string name="qrc_app_open">I tuoi codici · Gestisci</string>
 
     <string name="qrc_install_title">Metti i codici QR sulla band</string>
     <string name="qrc_install_body">La band salva una copia dei tuoi codici, così puoi mostrarli anche senza il telefono.</string>

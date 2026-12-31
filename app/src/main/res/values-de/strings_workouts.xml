@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /km</string>
     <string name="workouts_value_pace_mi">%1$s /mi</string>
     <string name="workouts_value_spm">%1$d S/min</string>
+    <string name="workouts_value_rpm">%1$d U/min</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s m</string>
     <string name="workouts_value_ft">%1$s ft</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,30 @@
     <string name="workouts_splits">Zwischenzeiten</string>
     <string name="workouts_fastest_km">Schnellster km %1$d · %2$s</string>
     <string name="workouts_fastest_mi">Schnellste mi %1$d · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">Runden</string>
+    <string name="workouts_lap_number">Runde %1$d</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">Aufwärmen</string>
+    <string name="workouts_lap_training">Training</string>
+    <string name="workouts_lap_rest">Pause</string>
+    <string name="workouts_lap_cool_down">Abkühlen</string>
+    <string name="workouts_lap_run">Laufen</string>
+    <string name="workouts_lap_walk">Gehen</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="one">%1$s Etage</item>
+        <item quantity="other">%1$s Etagen</item>
+    </plurals>
+    <string name="workouts_pauses">Pausen</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">%1$s insgesamt</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">Nach %1$s</string>
     <string name="workouts_stride">Schrittlänge</string>
+    <string name="workouts_descent">Abstieg</string>
+    <string name="workouts_floors">Etagen</string>
+    <string name="workouts_avg_power">Ø Leistung</string>
+    <string name="workouts_max_power">Max. Leistung</string>
     <string name="workouts_saved_hc">In Health Connect gespeichert</string>
     <string name="workouts_not_found">Dieses Training ist nicht mehr auf dem Smartphone gespeichert.</string>
 

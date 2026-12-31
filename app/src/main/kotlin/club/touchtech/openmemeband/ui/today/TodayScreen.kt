@@ -62,6 +62,7 @@ import club.touchtech.openmemeband.ui.nav.Tab
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.theme.Omb
 import club.touchtech.openmemeband.ui.theme.OmbType
+import club.touchtech.openmemeband.ui.trends.icon
 import club.touchtech.openmemeband.ui.update.UpdateCard
 import java.time.Instant
 import java.time.LocalDate
@@ -100,7 +101,7 @@ fun TodayTab(health: HealthViewModel = viewModel(), vm: TodayViewModel = viewMod
                     subtitle = syncLine(sync, connected),
                     trailing = { BandButton(battery, connected) { navigator.select(Tab.BAND) } },
                 )
-                Spacer14()
+                Box(Modifier.height(14.dp))
                 WeekStrip(strip, day, settings.dailyGoals, settings.unitSystem, settings.distanceGoalUnit, live) { health.shiftDay(ChronoUnit.DAYS.between(day, it)) }
                 ConnectionBanner(Modifier.padding(top = 14.dp))
                 UpdateCard(Modifier.padding(top = 14.dp))
@@ -151,9 +152,6 @@ private fun Modifier.fullBleed(gutter: Dp) = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra))
     layout(placeable.width - extra, placeable.height) { placeable.place(-gutter.roundToPx(), 0) }
 }
-
-@Composable
-private fun Spacer14() = Box(Modifier.height(14.dp))
 
 /** Asks the band for live steps and heart rate while [on] and the app is in front. */
 @Composable
@@ -349,7 +347,7 @@ private fun GoalRingTile(p: GoalProgress, distanceGoalUnit: UnitSystem, displayS
     ) {
         Box(contentAlignment = Alignment.Center) {
             GoalRing(p.fraction, track, arc)
-            Icon(painterResource(if (met) R.drawable.ic_check else p.goal.kind.icon), null, Modifier.size(22.dp), tint = fg)
+            Icon(painterResource(if (met) R.drawable.ic_check else p.goal.kind.icon()), null, Modifier.size(22.dp), tint = fg)
         }
         Text(p.figure(locale), style = OmbType.figureL.copy(fontSize = 26.sp, letterSpacing = (-0.65).sp), color = fg, maxLines = 1)
         Text(goalOf(p.goal, distanceGoalUnit, displaySystem), style = Omb.text.meta, color = fg, maxLines = 1, textAlign = TextAlign.Center)

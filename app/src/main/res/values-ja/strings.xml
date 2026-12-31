@@ -173,7 +173,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">OpenMemeBand でのヘルスデータの扱い</string>
-    <string name="hc_privacy_body">OpenMemeBand は、Xiaomi Smart Band が記録したデータ（歩数、距離、カロリー、心拍数、血中酸素、睡眠、ルートを含むワークアウト、および睡眠データからアプリが算出する夜間 HRV）をバンドからこのスマホにコピーし、有効にした場合のみ Health Connect に書き込んで、許可した他のアプリで利用できるようにします。\n\nHealth Connect への書き込みのみを行い、他のアプリのヘルスデータを読み取ることはありません。外部サーバーへのアップロードも一切行わず、データはこのアプリとこのスマホ上の Health Connect 内に留まります。共有は Health Connect からいつでも停止でき、アプリ側のデータも、Android の設定でこのアプリのストレージを消去すれば削除できます。</string>
+    <string name="hc_privacy_body">OpenMemeBand は、Xiaomi Smart Band が記録したデータ（歩数、距離、カロリー、心拍数、血中酸素、睡眠、ルート・速度・ケイデンス・獲得標高を含むワークアウト、および睡眠データからアプリが算出する夜間 HRV）をバンドからこのスマホにコピーし、有効にした場合のみ Health Connect に書き込んで、許可した他のアプリで利用できるようにします。\n\nHealth Connect への書き込みのみを行い、他のアプリのヘルスデータを読み取ることはありません。外部サーバーへのアップロードも一切行わず、データはこのアプリとこのスマホ上の Health Connect 内に留まります。共有は Health Connect からいつでも停止でき、アプリ側のデータも、Android の設定でこのアプリのストレージを消去すれば削除できます。</string>
     <!-- Health tab: synced data -->
     <string name="h_today">今日</string>
     <string name="h_yesterday">昨日</string>
@@ -222,7 +222,7 @@
     <string name="h_data_csv_note">データ種別ごとにシートを分けた ZIP ファイル（日別合計、1分ごとのデータ、睡眠、ワークアウト、ルート）。</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">Health Connect にエクスポート</string>
-    <string name="h_hc_switch_sub">同期のたびに歩数、距離、カロリー、心拍数、SpO₂、睡眠、ワークアウトを書き込みます。読み取りは行いません。</string>
+    <string name="h_hc_switch_sub">同期のたびに、歩数、距離、カロリー、心拍数、SpO₂、睡眠、ワークアウト（速度、ケイデンス、獲得標高を含む）を書き込みます。読み取りは行いません。</string>
     <string name="h_hc_partial">%2$d項目中%1$d項目を許可済み。その他はスキップされます。</string>
     <string name="h_hc_export">今すぐエクスポート</string>
     <string name="h_hc_export_all">すべての履歴を送信</string>

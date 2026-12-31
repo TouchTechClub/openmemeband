@@ -45,7 +45,9 @@ import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.OmbSwitch
 import club.touchtech.openmemeband.ui.components.OmbTimePickerDialog
 import club.touchtech.openmemeband.ui.components.PushedScreen
+import club.touchtech.openmemeband.ui.components.RowGroup
 import club.touchtech.openmemeband.ui.components.SectionTitle
+import club.touchtech.openmemeband.ui.components.SwitchListRow
 import club.touchtech.openmemeband.ui.nav.nav
 import club.touchtech.openmemeband.ui.setup.SetupViewModel
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -131,7 +133,6 @@ fun AlarmsScreen(vm: AlarmsViewModel = viewModel(), setup: SetupViewModel = view
     }
 }
 
-/** The hour the time picker opens on for a new alarm. */
 private const val NEW_ALARM_HOUR = 7
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -207,7 +208,6 @@ private fun AlarmEditorSheet(alarm: BandAlarm, onSave: (BandAlarm) -> Unit, onDe
         hour = hour,
         minute = minute,
         repeat = repeat,
-        rawRepeat = alarm.rawRepeat, // only used for OTHER
         days = when (repeat) {
             AlarmRepeat.OTHER -> alarm.days
             AlarmRepeat.CUSTOM -> mask
@@ -256,21 +256,8 @@ private fun AlarmEditorSheet(alarm: BandAlarm, onSave: (BandAlarm) -> Unit, onDe
             DayCircles(mask, loc, ::toggle)
             if (repeat == AlarmRepeat.OTHER) Footnote(stringResource(R.string.band_alarm_other_note))
         }
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(Omb.colors.surfaceContainer)
-                .clickable { smart = !smart }
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.alarms_smart), style = Omb.text.rowTitle, color = Omb.colors.text)
-                Text(stringResource(R.string.band_smart_sub), style = Omb.text.rowSub, color = Omb.colors.textSecondary)
-            }
-            OmbSwitch(smart, { smart = it })
+        RowGroup(shape = RoundedCornerShape(24.dp)) {
+            row { SwitchListRow(stringResource(R.string.alarms_smart), stringResource(R.string.band_smart_sub), checked = smart) { smart = it } }
         }
         SheetActions(
             onDelete = if (alarm.id != null) ({ confirmDelete = true }) else null,

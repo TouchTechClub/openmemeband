@@ -7,9 +7,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -28,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -42,6 +47,7 @@ import club.touchtech.openmemeband.bandManager
 import club.touchtech.openmemeband.data.LinkState
 import club.touchtech.openmemeband.health.ActivitySyncer
 import club.touchtech.openmemeband.ui.components.ChartScrub
+import club.touchtech.openmemeband.ui.components.chartCard
 import club.touchtech.openmemeband.ui.components.dimmedUnless
 import club.touchtech.openmemeband.ui.components.formatClockTime
 import club.touchtech.openmemeband.ui.theme.Omb
@@ -105,6 +111,17 @@ internal fun TileTitle(@DrawableRes icon: Int, label: String, iconTint: Color, l
         Icon(painterResource(icon), null, Modifier.size(18.dp), tint = iconTint)
         Text(label, style = Omb.text.tileLabel, color = labelColor)
     }
+}
+
+/** One tile of a grid; [chart] lifts it while its chart is being read. */
+@Composable
+internal fun Tile(color: Color, shape: Shape, modifier: Modifier, end: Boolean = false, chart: Boolean = false, onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxHeight().then(if (chart) Modifier.chartCard(shape) else Modifier).clip(shape).background(color).clickable(role = Role.Button, onClick = onClick).padding(16.dp),
+        horizontalAlignment = if (end) Alignment.End else Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        content = content,
+    )
 }
 
 /** The tiles' figure: Bricolage 28. */

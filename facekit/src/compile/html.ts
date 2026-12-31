@@ -10,6 +10,7 @@ import { resizeRgba, type RgbaImage } from '../format/image.ts'
 import { APP_IDS, LUA_APP_ID } from '../format/pack.ts'
 import { DEFAULT_SIMULATION, SOURCE_BY_NAME, SOURCES, sourceValue, sourceValues, type DataSource } from '../format/sources.ts'
 import { formatNumber, type Align } from '../render/draw.ts'
+import { readPng, resizeImage } from './colours.ts'
 import { compileTemplate, compileWhen, hasPlaceholder, parseValues, plainNumber } from './template.ts'
 import { cornerRadius, DEFAULT_TARGET_ID, DESIGN_SCREEN, type ScreenGeometry } from '../targets.ts'
 
@@ -24,6 +25,7 @@ export function screenCss(screen: PageScreen): string {
 }
 
 export const ORIGIN = 'https://face.invalid'
+/** The band's image lists hold at most 255 frames. */
 const MAX_FRAMES = 255
 
 export type Layer =
@@ -166,11 +168,6 @@ export async function openFacePage(browser: Browser, projectDir: string, screen:
   return page
 }
 
-async function pngToRgba(png: Buffer): Promise<RgbaImage> {
-  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  return { rgba: new Uint8Array(data), width: info.width, height: info.height }
-}
-
 interface Box { l: number; t: number; r: number; b: number }
 
 function inkBox(img: RgbaImage, threshold = 2): Box | null {
@@ -277,9 +274,6 @@ interface AnimInfo {
   hidden: boolean
 }
 
-/** The band's image lists hold at most 255 frames. */
-const MAX_ANIM_FRAMES = 255
-
 /** The most pixels (all frames together) Facekit decodes from one animation: 256 MB of RGBA. */
 const MAX_ANIM_PIXELS = 64 * 1024 * 1024
 
@@ -304,15 +298,6 @@ export async function readAnimatedImage(file: string, every: number, maxFrames: 
   return { frames, delays: meta.delay ?? [], loop: meta.loop ?? 0 }
 }
 
-/** Fits a frame into a w×h box the way CSS object-fit does (fill, contain or cover), centred. */
-async function fitFrame(frame: RgbaImage, width: number, height: number, fit: 'fill' | 'contain' | 'cover'): Promise<RgbaImage> {
-  if (frame.width === width && frame.height === height) return frame
-  const { data } = await sharp(Buffer.from(frame.rgba), { raw: { width: frame.width, height: frame.height, channels: 4 } })
-    .resize({ width, height, fit, background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .raw().toBuffer({ resolveWithObject: true })
-  return { rgba: new Uint8Array(data), width, height }
-}
-
 /** Turns one data-omb-anim element into an animation layer: frames fitted to its box and clipped to the screen. */
 async function renderAnimation(projectDir: string, info: AnimInfo, name: string, warnings: string[], screen: ScreenGeometry): Promise<Layer | null> {
   if (info.nested) throw new FaceHtmlError(`${name}: data-omb-anim can't sit inside a data-omb element, row or slot`)
@@ -331,7 +316,7 @@ async function renderAnimation(projectDir: string, info: AnimInfo, name: string,
   if (!Number.isInteger(every) || every < 1) throw new FaceHtmlError(`${name}: data-omb-every must be a whole number of 1 or more (2 keeps every second frame)`)
   let source: Awaited<ReturnType<typeof readAnimatedImage>>
   try {
-    source = await readAnimatedImage(file, every, MAX_ANIM_FRAMES)
+    source = await readAnimatedImage(file, every, MAX_FRAMES)
   } catch (error) {
     if (error instanceof AnimationTooBig) throw new FaceHtmlError(`${name}: ${path.relative(root, file)}: ${error.message}`)
     throw new FaceHtmlError(`${name}: couldn't read ${path.relative(root, file)} (${(error as Error).message.split('\n')[0]}); use a GIF or animated WebP`)
@@ -364,9 +349,6 @@ async function renderAnimation(projectDir: string, info: AnimInfo, name: string,
   else throw new FaceHtmlError(`${name}: data-omb-repeat must be "loop", "once" or a number of plays`)
 
   const kept = source.frames.filter((_, i) => i % every === 0)
-  if (kept.length > MAX_ANIM_FRAMES) {
-    throw new FaceHtmlError(`${name}: ${kept.length} frames; the band allows ${MAX_ANIM_FRAMES}. Keep fewer with data-omb-every="${Math.ceil(kept.length / MAX_ANIM_FRAMES)}"`)
-  }
 
   const box = { l: Math.round(info.box.l), t: Math.round(info.box.t), r: Math.round(info.box.r), b: Math.round(info.box.b) }
   const width = box.r - box.l
@@ -384,7 +366,7 @@ async function renderAnimation(projectDir: string, info: AnimInfo, name: string,
   if (clip.l !== box.l || clip.t !== box.t || clip.r !== box.r || clip.b !== box.b) warnings.push(`${name}: the animation reaches past the screen edge and is cut there`)
   const frames: RgbaImage[] = []
   for (const frame of kept) {
-    const fitted = await fitFrame(frame, width, height, fit)
+    const fitted = await resizeImage(frame, width, height, fit)
     frames.push(crop(fitted, { l: clip.l - box.l, t: clip.t - box.t, r: clip.r - box.l, b: clip.b - box.t }))
   }
   return { kind: 'animation', name, x: clip.l, y: clip.t, frames, intervalMs: Math.min(interval, 0xffff), repeat, smooth: smoothFlag(info.smooth) }
@@ -530,31 +512,26 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     [...slot.children].filter((c) => c.hasAttribute('data-omb-option')).forEach((o, i) => { if (i > 0) o.setAttribute('data-omb-off', '') })
   }))
 
-  const shot = async (iso: boolean): Promise<RgbaImage> => pngToRgba(await page.screenshot({ clip: { x: 0, y: 0, width: W, height: H }, omitBackground: iso, animations: 'disabled', caret: 'hide' }))
+  const shot = async (iso: boolean): Promise<RgbaImage> => readPng(await page.screenshot({ clip: { x: 0, y: 0, width: W, height: H }, omitBackground: iso, animations: 'disabled', caret: 'hide' }))
 
   // Lay the page out with sample values (not the raw {v} text), so static parts placed next to live ones (an icon
   // beside a number in a flex row) sit where they would on a real day. Every element goes back to its sample after
   // it has been rendered.
   const toSample = async (live: LiveInfo) => {
     const source = SOURCE_BY_NAME.get(live.source)
-    if (!source) return
-    const texts = new Map(live.texts.map((t) => [t.id, compileTemplate(t.text)]))
-    const whens = new Map(live.whens.map((w) => [w.id, compileWhen(w.when)]))
-    await setValue(page, live, sourceValue(source.name, DEFAULT_SIMULATION), texts, whens)
+    if (source) await setValue(page, live, sourceValue(source.name, DEFAULT_SIMULATION))
   }
   // A frame list draws each value at the same spot, so anything laid out after it (a day number after the weekday)
   // must clear its widest value, not just the sample's: "MON 7" would otherwise touch where "TUE 14" didn't.
   for (const live of lives) {
     const source = SOURCE_BY_NAME.get(live.source)
     if (!source || live.nested || live.hidden || modeOf(live, source) !== 'frames') continue
-    const texts = new Map(live.texts.map((t) => [t.id, compileTemplate(t.text)]))
-    const whens = new Map(live.whens.map((w) => [w.id, compileWhen(w.when)]))
     let widest = 0
     let values: number[]
     try { values = live.values ? parseValues(live.values) : sourceValues(source) } catch { continue }
     if (values.length > MAX_FRAMES) continue
     for (const v of values) {
-      await setValue(page, live, v, texts, whens)
+      await setValue(page, live, v)
       widest = Math.max(widest, await page.evaluate((i) => document.querySelector(`[data-omb-index="${i}"]`)!.getBoundingClientRect().width, live.index))
     }
     await page.evaluate(({ i, w }) => {
@@ -646,7 +623,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
   const bgShot = await shot(false)
   await page.evaluate(() => document.documentElement.classList.remove('omb-bg'))
   const bgPng = await sharp(Buffer.from(bgShot.rgba), { raw: { width: W, height: H, channels: 4 } }).flatten({ background: '#000' }).png().toBuffer()
-  const background = await pngToRgba(bgPng)
+  const background = await readPng(bgPng)
   let lit = 0
   for (let i = 0; i < background.rgba.length; i += 4) if (background.rgba[i]! + background.rgba[i + 1]! + background.rgba[i + 2]! > 24) lit++
   const bodySmooth = await page.evaluate(() => document.body.getAttribute('data-omb-smooth') ?? document.documentElement.getAttribute('data-omb-smooth'))
@@ -902,19 +879,19 @@ function smoothFlag(v: string | null | undefined): boolean | undefined {
   return undefined
 }
 
-async function setValue(page: Page, live: LiveInfo, v: number, texts: Map<string, (v: number) => string>, whens: Map<string, ((v: number) => boolean) | 'else'>): Promise<void> {
-  const textValues = live.texts.map((t) => [t.id, texts.get(t.id)!(v)] as const)
+async function setValue(page: Page, live: LiveInfo, v: number): Promise<void> {
+  const textValues = live.texts.map((t) => [t.id, compileTemplate(t.text)(v)] as const)
+  const whens = live.whens.map((w) => ({ ...w, matches: compileWhen(w.when) }))
   const shown: Record<string, boolean> = {}
   const groups = new Map<string, boolean>()
-  for (const w of live.whens) {
-    const f = whens.get(w.id)!
-    if (f !== 'else') {
-      const ok = f(v)
+  for (const w of whens) {
+    if (w.matches !== 'else') {
+      const ok = w.matches(v)
       shown[w.id] = ok
       if (ok) groups.set(w.group, true)
     }
   }
-  for (const w of live.whens) if (whens.get(w.id) === 'else') shown[w.id] = !groups.get(w.group)
+  for (const w of whens) if (w.matches === 'else') shown[w.id] = !groups.get(w.group)
   await page.evaluate(({ i, v, textValues, shown }) => {
     const el = document.querySelector<HTMLElement>(`[data-omb-index="${i}"]`)!
     el.setAttribute('data-v', String(v))
@@ -932,11 +909,9 @@ async function renderFrames(page: Page, live: LiveInfo, source: DataSource, name
   const values = live.values ? parseValues(live.values) : sourceValues(source)
   if (!values.length) throw new FaceHtmlError(`${name}: no values to draw`)
   if (values.length > MAX_FRAMES) throw new FaceHtmlError(`${name}: ${values.length} frames; the band allows ${MAX_FRAMES}. Use data-omb-values (like 0..100/10) or data-omb-as="number"`)
-  const texts = new Map(live.texts.map((t) => [t.id, compileTemplate(t.text)]))
-  const whens = new Map(live.whens.map((w) => [w.id, compileWhen(w.when)]))
   const frames: RgbaImage[] = []
   for (const v of values) {
-    await setValue(page, live, v, texts, whens)
+    await setValue(page, live, v)
     frames.push(await shot(true))
   }
   const ink = union(frames.map((f) => inkBox(f)))
@@ -1064,7 +1039,7 @@ export function lintHtml(html: string, file: string): { errors: string[]; warnin
   if (/<script\b/i.test(html)) errors.push(`${file}: scripts aren't allowed; faces are static HTML and CSS`)
   if (/\son[a-z]+\s*=/i.test(html)) errors.push(`${file}: event handler attributes (onclick=…) aren't allowed`)
   if (/(?:src|href)\s*=\s*["']?\s*(?:https?:)?\/\//i.test(html) || /url\(\s*["']?\s*(?:https?:)?\/\//i.test(html)) errors.push(`${file}: everything must come from the project folder; remote URLs (http://, https://, //) are blocked`)
-  if (/@import\s+url\(\s*["']?https?:/i.test(html)) errors.push(`${file}: remote @import isn't allowed`)
+  if (/@import\s*["']\s*(?:https?:)?\/\//i.test(html)) errors.push(`${file}: remote @import isn't allowed`)
   if (/<(iframe|object|embed|video|audio|canvas)\b/i.test(html)) errors.push(`${file}: <iframe>, <object>, <embed>, <video>, <audio> and <canvas> aren't supported`)
   if (!/data-omb\s*=/.test(html)) warnings.push(`${file}: nothing is marked data-omb, so nothing on it changes (no time)`)
   if (hasPlaceholder(html.replace(/<style[\s\S]*?<\/style>/gi, '')) && !/data-omb\s*=/.test(html)) warnings.push(`${file}: {…} placeholders only work inside data-omb elements`)
@@ -1136,10 +1111,8 @@ async function renderProgress(page: Page, live: LiveInfo, source: DataSource, as
   const angle = live.angle ? parseRange(live.angle, 'data-omb-angle', name) : [0, 360]
   const grow = live.grow ?? 'right'
   if (as === 'bar' && !['right', 'left', 'up', 'down'].includes(grow)) throw new FaceHtmlError(`${name}: data-omb-grow must be right, left, up or down`)
-  const texts = new Map(live.texts.map((t) => [t.id, compileTemplate(t.text)]))
-  const whens = new Map(live.whens.map((w) => [w.id, compileWhen(w.when)]))
   const state = async (cls: 'omb-fill' | 'omb-track', v: number) => {
-    await setValue(page, live, v, texts, whens)
+    await setValue(page, live, v)
     await page.evaluate((c) => document.documentElement.classList.add(c), cls)
     const img = await shot(true)
     await page.evaluate((c) => document.documentElement.classList.remove(c), cls)
@@ -1192,7 +1165,6 @@ async function renderProgress(page: Page, live: LiveInfo, source: DataSource, as
   }
 }
 
-/** The outline the band draws around a slot while the user edits the face: 2 px, rounded, white. */
 /** How much the band's face editor shrinks the face (official editable faces draw a 212-wide slot's thumbnail at 134). */
 const EDIT_SCALE = 134 / 212
 /** The edit frame: a blue outline of the slot's shape (its border-radius), like the band's own faces. */

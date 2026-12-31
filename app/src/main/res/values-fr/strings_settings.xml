@@ -185,13 +185,6 @@
     <string name="settings_setup_conn_retry">Réessayer</string>
     <string name="settings_setup_conn_idle">Pas encore connecté</string>
     <string name="settings_setup_conn_idle_sub">Appuyez sur Connecter pour vérifier votre clé</string>
-    <string name="settings_setup_hc_sub">Exporter pas, sommeil, fréquence cardiaque et séances</string>
-    <string name="settings_setup_hc_done">Export actif · %1$d types sur %2$d autorisés</string>
-    <string name="settings_setup_alerts_title">Alertes d’appels et de messages</string>
-    <string name="settings_setup_alerts_sub">Afficher vos notifications et appels entrants sur le bracelet</string>
-    <string name="settings_setup_alerts_done">%1$d autorisations sur %2$d accordées</string>
-    <string name="settings_setup_companion_done">Actif · se reconnecte à proximité</string>
-    <string name="settings_setup_profile_sub">Taille, poids et objectifs quotidiens du bracelet</string>
     <string name="settings_setup_open_app">Ouvrir OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -278,6 +271,10 @@
     <string name="hc_kind_resting_hr">%1$d FC au repos</string>
     <string name="hc_kind_sleep">%1$d sommeils</string>
     <string name="hc_kind_workout">%1$d séances</string>
+    <string name="hc_kind_workout_heart_rate">%1$d fréq. cardiaques de séance</string>
+    <string name="hc_kind_workout_speed">%1$d vitesses de séance</string>
+    <string name="hc_kind_workout_cadence">%1$d cadences de séance</string>
+    <string name="hc_kind_workout_elevation">%1$d dénivelés de séance</string>
     <string name="hc_kind_vo2max">%1$d VO₂ max</string>
     <string name="hc_kind_hrv">%1$d HRV</string>
 

@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -107,24 +104,8 @@ internal fun InspectorPage(setup: SetupViewModel = viewModel(), features: Featur
         item {
             SettingsCard(stringResource(R.string.settings_inspector_send)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = type,
-                        onValueChange = { type = it.filter(Char::isDigit).take(3) },
-                        label = { Text(stringResource(R.string.inspector_type)) },
-                        singleLine = true,
-                        shape = OmbShapes.small,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
-                    )
-                    OutlinedTextField(
-                        value = subtype,
-                        onValueChange = { subtype = it.filter(Char::isDigit).take(3) },
-                        label = { Text(stringResource(R.string.inspector_subtype)) },
-                        singleLine = true,
-                        shape = OmbShapes.small,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
-                    )
+                    NumberField(stringResource(R.string.inspector_type), type, Modifier.weight(1f)) { type = it.take(3) }
+                    NumberField(stringResource(R.string.inspector_subtype), subtype, Modifier.weight(1f)) { subtype = it.take(3) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PillButton(

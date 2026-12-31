@@ -4,9 +4,7 @@
     <string name="device_tier_tested">已測試</string>
     <string name="device_tier_community">社群已測試</string>
     <string name="device_tier_unknown">未測試</string>
-    <string name="device_note_community_title">由社群測試</string>
     <string name="device_note_community_body">此裝置尚未經開發團隊驗證，部分功能可能無法使用。歡迎到 GitHub 回報問題，並附上從「設定 → 診斷與開發人員 → 分享紀錄檔」匯出的紀錄。</string>
-    <string name="device_note_unknown_title">尚未在此裝置上測試</string>
     <string name="device_note_unknown_body">你仍可進行設定，但部分功能可能無法使用。歡迎到 GitHub 回報問題，並附上從「設定 → 診斷與開發人員 → 分享紀錄檔」匯出的紀錄。</string>
 
     <!-- Devices known not to work with the app, and why -->

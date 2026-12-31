@@ -15,7 +15,7 @@ local strFormat, strGsub, strByte, strSub, strFind = string.format, string.gsub,
 local SCRIPT_PATH = CFG.scriptPath
 G.SCRIPT_PATH = SCRIPT_PATH
 
-local OMB = { roots = {}, timers = {}, anims = {}, subs = {}, notes = {}, noted = {}, topics = {}, topicSeen = {}, screenCallback = false }
+local OMB = { roots = {}, timers = {}, anims = {}, subs = {}, notes = {}, noted = {}, topics = {}, topicSeen = {} }
 
 -- Every topic name the script subscribes to, in order, so the build can refuse ones no band has confirmed.
 local function sawTopic(name)
@@ -319,7 +319,6 @@ end
 -- Lets the script settle as the face appears: data arrives, timers run for `ms` of simulated time, and animations
 -- reach their end.
 function OMB.settle(ms)
-  OMB.screenCallback = type(G.ScreenStateChangedCB) == "function"
   -- Data arrives when the face appears and again every second (the band sends timeSecond every second).
   local function deliver()
     for _, sub in ipairs(OMB.subs) do

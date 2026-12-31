@@ -7,7 +7,6 @@
         <item quantity="other">%1$d codes</item>
     </plurals>
     <string name="qrc_app_desc">Affichez billets, codes de paiement et Wi-Fi au poignet</string>
-    <string name="qrc_app_open">Vos codes · Gérer</string>
 
     <string name="qrc_install_title">Mettez des codes QR sur votre bracelet</string>
     <string name="qrc_install_body">Le bracelet garde une copie de vos codes ; ils s’affichent même sans votre téléphone.</string>

@@ -9,7 +9,6 @@
         <item quantity="other">%1$d kódů</item>
     </plurals>
     <string name="qrc_app_desc">Zobrazte vstupenky, platební kódy a Wi-Fi přímo na zápěstí</string>
-    <string name="qrc_app_open">Vaše kódy · Spravovat</string>
 
     <string name="qrc_install_title">Přidejte si QR kódy do náramku</string>
     <string name="qrc_install_body">Náramek uchovává kopii vašich kódů, takže se zobrazí i bez telefonu v dosahu.</string>

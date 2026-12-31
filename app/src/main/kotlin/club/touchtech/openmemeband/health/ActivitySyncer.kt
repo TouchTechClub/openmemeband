@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -57,8 +59,16 @@ class ActivitySyncer(
 
     @Volatile
     private var job: Job? = null
+
+    @Volatile
     private var lastAuto = 0L
     private val ingest = HealthIngest(store)
+
+    /**
+     * Held while files are read into the tables, by a sync or from the store: an older sleep read
+     * after a newer one it overlaps would replace it.
+     */
+    private val reading = Mutex()
 
     // Counters for the diagnostics report.
     private var filesOk = 0
@@ -82,7 +92,7 @@ class ActivitySyncer(
         val now = System.currentTimeMillis()
         if (minGapMillis > 0 && now - maxOf(lastAuto, status.value.lastSyncMillis ?: 0L) < minGapMillis) return false
         lastAuto = now
-        job = scope.launch { run(background) }
+        job = scope.launch { reading.withLock { run(background) } }
         return true
     }
 
@@ -94,11 +104,11 @@ class ActivitySyncer(
 
     /** Re-parses every stored raw file, e.g. after a parser fix. */
     fun reparseAll() = scope.launch {
-        store.clearDerived()
-        val files = store.rawFiles()
-        files.forEach(ingest::ingest)
-        store.notifyChanged()
-        LogBook.i("Activity: re-parsed ${files.size} files")
+        reading.withLock {
+            store.clearDerived()
+            readUnread()
+            store.notifyChanged()
+        }
     }
 
     /**
@@ -109,12 +119,36 @@ class ActivitySyncer(
      * Then, once per [SLEEP_REPLAY] revision: stored sleep files that an earlier build kept raw
      * because it couldn't read them (all-day sleep v6, naps), or that failed to store, are parsed
      * now, so those nights show without a sync. The band has usually dropped them after the
-     * acknowledgement.
+     * acknowledgement. The same goes for health alert and heart-rate recovery files ([ALERT_REPLAY]).
      */
-    fun backfillOnce() = scope.launch(Dispatchers.IO) {
+    fun backfillOnce() = scope.launch(Dispatchers.IO) { reading.withLock { backfill() } }
+
+    private fun backfill() {
+        if (readUnread()) store.notifyChanged()
         if (prefs.getInt("training_backfill", 0) < 1) trainingBackfill()
         if (prefs.getInt("subtype7_cleanup", 0) < 1) subtype7Cleanup()
         if (prefs.getInt("sleep_replay", 0) < SLEEP_REPLAY) sleepReplay()
+        if (prefs.getInt("sleep_details_backfill", 0) < SLEEP_DETAILS_BACKFILL) sleepDetailsBackfill()
+        if (prefs.getInt("alert_replay", 0) < ALERT_REPLAY) alertReplay()
+        if (prefs.getInt("workout_replay", 0) < WORKOUT_REPLAY) workoutReplay()
+    }
+
+    /**
+     * Reads the stored files still marked unread: all of them for a re-read, or what one, or a sync,
+     * left when the app stopped partway. Returns whether anything changed.
+     */
+    private fun readUnread(): Boolean {
+        var files = 0
+        var keptBack = false
+        runCatching {
+            store.unreadRawFiles().forEach {
+                ingest.ingest(it)
+                files++
+            }
+            keptBack = store.putBackKept()
+        }.onFailure { LogBook.w("Activity: reading stored files failed; trying again next launch", it) }
+        if (files > 0) LogBook.i("Activity: read $files stored files")
+        return files > 0 || keptBack
     }
 
     /**
@@ -208,6 +242,70 @@ class ActivitySyncer(
         }
     }
 
+    /** Like [sleepReplay], for the health alert and heart-rate recovery files earlier builds only kept raw. */
+    private fun alertReplay() {
+        val tally = IngestTally()
+        val result = runCatching {
+            store.unparsedAlertRawFiles().forEach { file ->
+                when {
+                    file == null -> tally.unreadable()
+                    ActivityCoverage.readableAlert(file.id) -> tally += ingest.ingest(file)
+                }
+            }
+        }
+        result.onFailure { LogBook.w("Activity: alert replay failed; trying again next launch", it) }
+        LogBook.i("Activity: alert replay: $tally")
+        if (result.isSuccess && tally.complete) prefs.edit { putInt("alert_replay", ALERT_REPLAY) }
+        if (tally.parsed > 0) store.notifyChanged()
+    }
+
+    /**
+     * Once per [SLEEP_DETAILS_BACKFILL] revision: fills the new sleep timing/efficiency details and v6 band
+     * HRV columns from stored all-day sleep raw files without needing a sync.
+     */
+    private fun sleepDetailsBackfill() {
+        var files = 0
+        var updated = 0
+        val result = runCatching {
+            store.allDaySleepRawFiles().forEach { file ->
+                val sessions = runCatching { SleepParsers.parse(file)?.value }.getOrNull() ?: return@forEach
+                files++
+                sessions.forEach { s ->
+                    val stored = SleepIngest.run { s.toStore() }
+                    if (store.backfillSleepDetails(stored)) updated++
+                }
+            }
+        }
+        result.onFailure { LogBook.w("Activity: sleep details backfill failed", it) }
+        if (result.isSuccess) {
+            prefs.edit { putInt("sleep_details_backfill", SLEEP_DETAILS_BACKFILL) }
+            LogBook.i("Activity: sleep details backfill: $files sleep files, $updated sleeps updated")
+            if (updated > 0) store.notifyChanged()
+        }
+    }
+
+    /**
+     * Once per [WORKOUT_REPLAY] revision: every stored workout file is parsed again, so past workouts
+     * get their laps, height and power, and files an earlier build couldn't read yet show up. Like
+     * the sleep replay, it runs again on the next launch when a file failed for a reason that may pass.
+     */
+    private fun workoutReplay() {
+        val result = runCatching {
+            val tally = IngestTally()
+            store.workoutRawKeys().forEach { key ->
+                val file = store.rawFile(key)
+                if (file == null) tally.unreadable() else tally += ingest.ingest(file)
+            }
+            tally
+        }
+        result.onFailure { LogBook.w("Activity: workout replay failed; trying again next launch", it) }
+        result.onSuccess { tally ->
+            LogBook.i("Activity: workout replay: $tally")
+            if (tally.complete) prefs.edit { putInt("workout_replay", WORKOUT_REPLAY) }
+            if (tally.parsed > 0) store.notifyChanged()
+        }
+    }
+
     /**
      * Once after the schema-3 upgrade: computes nightly HRV from the stored all-day sleep files, so
      * past nights show it without a sync. Sleep rows are left alone. New files get theirs on ingest.
@@ -235,9 +333,8 @@ class ActivitySyncer(
     private suspend fun run(background: Boolean) {
         while (inbox.tryReceive().isSuccess) Unit
         _status.update { it.copy(running = true, step = "Listing files", done = 0, total = 0) }
-        var stored = 0
+        val progress = SyncProgress()
         var notified = false
-        var result = "Nothing new"
         try {
             val ids = LinkedHashSet<ActivityFileId>()
             for (today in listOf(true, false)) {
@@ -248,26 +345,37 @@ class ActivitySyncer(
                     LogBook.w("Activity: no ${if (today) "today" else "earlier"} list from the band")
                     continue
                 }
+                progress.lists++
                 LogBook.i("Activity: ${if (today) "today" else "earlier"} list: ${list.size} files ${list.joinToString { "${it.kind.label} v${it.version}" }}")
                 ids += list.filter { it.type != 0 || it.subtype != SUBTYPE_PROFILE }
             }
             val queue = ids.sortedWith(FETCH_ORDER)
+            progress.queued = queue.size
             _status.update { it.copy(step = "Fetching", total = queue.size) }
             for ((i, id) in queue.withIndex()) {
-                stored += fetch(id)
+                progress.stored += fetch(id)
                 _status.update { it.copy(done = i + 1) }
             }
-            if (stored > 0) store.notifyChanged()
+            if (progress.stored > 0) store.notifyChanged()
             notified = true
-            result = if (queue.isEmpty()) "Nothing new" else "$stored of ${queue.size} files"
-            LogBook.i("Activity: sync done, $result")
-            runCatching { afterSync(stored) }.onFailure { LogBook.w("After-sync step failed", it) }
+            // Without the link the last requests went nowhere.
+            progress.finished = connection.isReady
+            LogBook.i("Activity: sync done, ${progress.result}")
+            runCatching { afterSync(progress.stored) }.onFailure { LogBook.w("After-sync step failed", it) }
         } finally {
             // Cut short (the link dropped, or an error): what was stored before that still has to show.
-            if (!notified && stored > 0) store.notifyChanged()
-            val now = System.currentTimeMillis()
-            prefs.edit().putLong("last", now).putString("result", result).apply()
-            _status.update { it.copy(running = false, step = null, lastSyncMillis = now, lastResult = result) }
+            if (!notified && progress.stored > 0) store.notifyChanged()
+            val result = progress.result
+            if (progress.complete) {
+                val now = System.currentTimeMillis()
+                prefs.edit { putLong("last", now).putString("result", result) }
+                _status.update { it.copy(running = false, step = null, lastSyncMillis = now, lastResult = result) }
+            } else {
+                // It doesn't count as a sync, so the next one needn't wait.
+                lastAuto = 0L
+                prefs.edit { putString("result", result) }
+                _status.update { it.copy(running = false, step = null, lastResult = result) }
+            }
         }
     }
 
@@ -287,10 +395,11 @@ class ActivitySyncer(
     private fun keep(file: ActivityFile) {
         store.putRaw(file)
         connection.send(ActivitySync.ack(file.id), "ack ${file.id.kind.label}")
-        // The band may drop an acknowledged file, so a sleep that failed to store is replayed from
-        // the raw copy on the next launch.
-        if (ingest.ingest(file) == IngestOutcome.FAILED && ActivityCoverage.readableSleep(file.id)) {
-            prefs.edit { putInt("sleep_replay", 0) }
+        // The band may drop an acknowledged file, so a sleep or an alert that failed to store is
+        // replayed from the raw copy on the next launch.
+        if (ingest.ingest(file) == IngestOutcome.FAILED) {
+            if (ActivityCoverage.readableSleep(file.id)) prefs.edit { putInt("sleep_replay", 0) }
+            if (ActivityCoverage.readableAlert(file.id)) prefs.edit { putInt("alert_replay", 0) }
         }
         filesOk++
         versionsSeen += "${file.id.kind.label} v${file.id.version}"
@@ -347,11 +456,20 @@ class ActivitySyncer(
 
         /** Raise when a parser fix makes more stored sleep files readable. */
         const val SLEEP_REPLAY = 1
+
+        /** Raise when a parser change makes more of the stored workout files readable, or reads more from them. */
+        const val WORKOUT_REPLAY = 1
+
+        /** The same for health alert and heart-rate recovery files. */
+        const val ALERT_REPLAY = 1
+
+        /** 2: also fills nights that a build without the detail columns stored after an earlier backfill. */
+        const val SLEEP_DETAILS_BACKFILL = 2
         const val LIST_TIMEOUT_MS = 20_000L
         const val FILE_TIMEOUT_MS = 10_000L
         const val SUBTYPE_PROFILE = 5
 
-        /** Oldest first; for one workout the summary, then details, then GPS. */
+        /** Oldest first; for one workout the summary, then details, GPS and heart-rate recovery. */
         val FETCH_ORDER = compareBy<ActivityFileId>({ it.timestamp }, { it.zoneQuarterHours }, { it.type }, { it.subtype }, {
             when (it.detailType) { 1 -> 0; 0 -> 1; else -> it.detailType }
         }, { it.version })

@@ -9,7 +9,6 @@
         <item quantity="other">%1$d кода</item>
     </plurals>
     <string name="qrc_app_desc">Билеты, платёжные коды и Wi-Fi прямо на запястье</string>
-    <string name="qrc_app_open">Ваши коды · Управление</string>
 
     <string name="qrc_install_title">Добавьте QR-коды на браслет</string>
     <string name="qrc_install_body">Браслет хранит копию ваших кодов, поэтому они доступны даже без телефона.</string>

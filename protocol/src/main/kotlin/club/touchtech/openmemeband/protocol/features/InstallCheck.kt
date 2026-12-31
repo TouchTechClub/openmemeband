@@ -44,6 +44,13 @@ public object InstallCheck {
     }
 
     /**
+     * Whether the face [id] is the band's current one after a switch to it. The list read after the
+     * switch decides (`after`, as above); without one, only the band's own yes ([confirmed]) counts.
+     */
+    public fun isCurrent(id: String, confirmed: Boolean, after: List<WatchFace>?): Boolean =
+        after?.any { it.id == id && it.current } ?: confirmed
+
+    /**
      * The quick app [packageName] at [versionCode]. [code] is the 20/2 result, null when none came; a
      * failure code always stands, whatever the list shows. Without a result, the list has to show a
      * change to the version sent from a known earlier list: the same version as before (a reinstall),

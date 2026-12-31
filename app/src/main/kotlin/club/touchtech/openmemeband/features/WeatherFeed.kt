@@ -213,7 +213,7 @@ class WeatherFeed(
                     "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
                         "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,uv_index,is_day" +
                         "&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
-                        "&timezone=auto&forecast_days=7&wind_speed_unit=ms&timeformat=unixtime",
+                        "&timezone=auto&forecast_days=7&forecast_hours=25&past_hours=1&wind_speed_unit=ms&timeformat=unixtime",
                 ),
             )
             val aqi = runCatching {
@@ -263,6 +263,7 @@ class WeatherFeed(
 
         val h = json.getJSONObject("hourly")
         val times = h.getJSONArray("time")
+        // The request includes the past hour because at offsets like -3:30 the server's "current" hour can be the next one.
         val thisHour = LocalDateTime.now(offset).withMinute(0).withSecond(0).withNano(0).toEpochSecond(offset)
         val start = (0 until times.length()).firstOrNull { times.getLong(it) >= thisHour } ?: 0
         val hourly = (start until minOf(start + 23, times.length())).map { i ->

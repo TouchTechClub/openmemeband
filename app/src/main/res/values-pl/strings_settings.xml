@@ -189,13 +189,6 @@
     <string name="settings_setup_conn_retry">Spróbuj ponownie</string>
     <string name="settings_setup_conn_idle">Jeszcze nie połączono</string>
     <string name="settings_setup_conn_idle_sub">Stuknij Połącz, aby zweryfikować klucz</string>
-    <string name="settings_setup_hc_sub">Eksportuj kroki, sen, tętno i treningi</string>
-    <string name="settings_setup_hc_done">Eksport włączony · %1$d z %2$d typów danych</string>
-    <string name="settings_setup_alerts_title">Powiadomienia i połączenia</string>
-    <string name="settings_setup_alerts_sub">Wyświetlaj powiadomienia i połączenia przychodzące na opasce</string>
-    <string name="settings_setup_alerts_done">Przyznano %1$d z %2$d uprawnień</string>
-    <string name="settings_setup_companion_done">Aktywne · łączy ponownie w pobliżu</string>
-    <string name="settings_setup_profile_sub">Wzrost, waga i dzienne cele na opasce</string>
     <string name="settings_setup_open_app">Otwórz OpenMemeBand</string>
 
     <!-- Centrum ustawień -->
@@ -284,6 +277,10 @@
     <string name="hc_kind_resting_hr">tętno spocz. (%1$d)</string>
     <string name="hc_kind_sleep">sen (%1$d)</string>
     <string name="hc_kind_workout">treningi (%1$d)</string>
+    <string name="hc_kind_workout_heart_rate">tętno z treningów (%1$d)</string>
+    <string name="hc_kind_workout_speed">prędkość z treningów (%1$d)</string>
+    <string name="hc_kind_workout_cadence">kadencja z treningów (%1$d)</string>
+    <string name="hc_kind_workout_elevation">przewyższenie z treningów (%1$d)</string>
     <string name="hc_kind_vo2max">VO₂ max (%1$d)</string>
     <string name="hc_kind_hrv">HRV (%1$d)</string>
 

@@ -154,6 +154,19 @@ class BandSettingsSyncTest {
     }
 
     @Test
+    fun `a write whose read-back can't be read goes back`() = runTest {
+        val link = FakeLink(bandA)
+        val sync = sync(link, FakeMemory(mapOf(BandSupport.setting(notifyKind) to true)))
+        sync.onBand(Incoming.Setting(notifyKind, off), bandA)
+
+        sync.write(notifyKind, on)
+        sync.onBand(Incoming.Setting(notifyKind, byteArrayOf(0x08)), bandA) // cut short: a field without its value
+        settle()
+
+        assertArrayEquals(off, sync.values.value[notifyKind])
+    }
+
+    @Test
     fun `a confirmed write stays`() = runTest {
         val link = FakeLink(bandA)
         val sync = sync(link, FakeMemory(mapOf(BandSupport.setting(notifyKind) to true)))

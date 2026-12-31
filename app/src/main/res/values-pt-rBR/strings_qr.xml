@@ -7,7 +7,6 @@
         <item quantity="other">%1$d códigos</item>
     </plurals>
     <string name="qrc_app_desc">Mostre ingressos, códigos de pagamento e Wi-Fi no pulso</string>
-    <string name="qrc_app_open">Seus códigos · Gerenciar</string>
 
     <string name="qrc_install_title">Coloque códigos QR na pulseira</string>
     <string name="qrc_install_body">A pulseira guarda uma cópia dos seus códigos, para que apareçam mesmo sem o celular por perto.</string>

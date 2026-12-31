@@ -7,7 +7,6 @@
         <item quantity="other">%1$d Codes</item>
     </plurals>
     <string name="qrc_app_desc">Tickets, Zahlungscodes und WLAN direkt am Handgelenk zeigen</string>
-    <string name="qrc_app_open">Deine Codes · Verwalten</string>
 
     <string name="qrc_install_title">QR-Codes aufs Band bringen</string>
     <string name="qrc_install_body">Das Band speichert eine Kopie deiner Codes, sodass sie auch ohne Smartphone in der Nähe verfügbar sind.</string>

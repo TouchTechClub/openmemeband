@@ -8,6 +8,38 @@
     <string name="band_charging">充電中</string>
     <string name="band_firmware">韌體 %1$s</string>
     <string name="band_why">原因？</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">開啟電量紀錄</string>
+    <string name="band_batt_charged_ago">%1$s充電</string>
+    <string name="band_batt_charged_about">約%1$s充電</string>
+    <string name="band_batt_charged_now">剛剛充過電</string>
+    <string name="band_batt_charging_since">從 %1$s 開始充電</string>
+    <string name="band_batt_none">尚未偵測到充電</string>
+    <string name="band_batt_none_sub">下次為手環充電後，這裡會顯示充電時間，以及電量能用多久。</string>
+    <string name="band_batt_title">電池</string>
+    <string name="band_batt_last_read">上次讀取：%1$s</string>
+    <string name="band_batt_last_charged">上次充電</string>
+    <string name="band_batt_on_battery">使用電池</string>
+    <string name="band_batt_added">已充入</string>
+    <string name="band_batt_now">剛剛</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">介於 %1$s 與 %2$s 之間</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">自 %1$s 起</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$d 天 %2$d 小時</string>
+    <string name="band_batt_used">已用 %1$d%%</string>
+    <string name="band_batt_used_none">尚未耗電</string>
+    <string name="band_batt_per_day">每天約 %1$d%%</string>
+    <string name="band_batt_range_charge">本次充電</string>
+    <string name="band_batt_range_month">30 天</string>
+    <string name="band_batt_chart">電量</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%，充電中</string>
+    <string name="band_batt_not_connected">未連線</string>
     <string name="band_worn_wrist">配戴於手腕</string>
     <string name="band_worn_clip">配戴於跑豆夾</string>
     <string name="band_worn_necklace">配戴為項鍊</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">無已開啟的鬧鐘</string>
     <string name="band_reading">讀取中…</string>
     <string name="band_connect_to_read">連線以查看</string>
+    <string name="band_more_options">更多選項</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">已展開</string>
+    <string name="band_more_hidden">已收合</string>
     <string name="band_erase_row">清除並取消配對手環</string>
     <string name="band_erase_row_sub">恢復原廠設定。之後需透過 Mi Fitness 重新配對。</string>
     <string name="band_connect_to_erase">請先連線再清除</string>
@@ -232,7 +268,6 @@
     <string name="fa_view_list">清單檢視</string>
     <string name="fa_app_settings">設定</string>
     <string name="fa_app_codes">你的條碼</string>
-    <string name="fa_app_update_to">更新至 %1$s</string>
     <string name="fa_update_available">%1$s，有可用更新</string>
     <string name="fa_ai_title">設計專屬錶面</string>
     <string name="fa_ai_sub">描述你的想法，由 AI 助理幫你打造</string>
@@ -257,7 +292,6 @@
     <string name="band_suggested">推薦</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">在手環上顯示 Google Maps 逐向導航指引</string>
-    <string name="band_nav_app_settings">Google Maps 導航指引 · 設定</string>
     <string name="band_nav_app_update">有可用更新：%1$s</string>
     <string name="band_install">安裝</string>
     <string name="band_update">更新</string>
@@ -329,6 +363,7 @@
     <string name="band_job_face_no_id">此錶面檔案不含錶面 ID（較新格式），目前尚無法安裝</string>
     <string name="band_job_no_answer">手環沒有回應</string>
     <string name="band_job_face_already_installed">該錶面已在手環上，已切換為目前錶面</string>
+    <string name="band_job_face_switch_unconfirmed">這個錶面已在手環上，但手環未確認已切換到該錶面</string>
     <string name="band_job_face_not_kept">手環未保留該錶面</string>
     <string name="band_job_face_installed">已安裝錶面：%1$s</string>
     <string name="band_job_face_updated">已更新錶面：%1$s</string>

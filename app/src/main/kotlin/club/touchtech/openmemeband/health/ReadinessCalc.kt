@@ -48,11 +48,12 @@ object ReadinessCalc {
     fun dailyLoads(store: HealthStore, zone: ZoneId): Map<LocalDate, Int> {
         val loads = HashMap<LocalDate, Int>()
         store.dayLoads().forEach { (ts, load) ->
-            if (load != null) Instant.ofEpochSecond(ts + SUMMARY_SLACK_S).atZone(zone).toLocalDate().let { d -> loads[d] = maxOf(loads[d] ?: 0, load) }
+            if (load != null && load >= 0) Instant.ofEpochSecond(ts + SUMMARY_SLACK_S).atZone(zone).toLocalDate().let { d -> loads[d] = maxOf(loads[d] ?: 0, load) }
         }
         store.workoutLoads()
+            .filter { it.second > 0 }
             .groupBy({ Instant.ofEpochSecond(it.first).atZone(zone).toLocalDate() }, { it.second })
-            .forEach { (d, l) -> if (d !in loads) loads[d] = l.sum() }
+            .forEach { (d, l) -> loads[d] = maxOf(loads[d] ?: 0, l.sum()) }
         return loads
     }
 
@@ -83,7 +84,7 @@ object ReadinessCalc {
 
         val scores = sleepScores ?: run {
             val sleeps = store.sleeps(startOf(first) - 2 * 86_400L, to)
-            val nights = sleeps.filter { !it.nap }.groupBy { dateOf(it.end) }
+            val nights = sleeps.filter { !SleepScores.isNap(it) }.groupBy { dateOf(it.end) }
             days.filter { it in hrv }.associateWith { d ->
                 nights[d]?.maxByOrNull { it.end - it.start }?.let { SleepScores.of(it, store.stages(it.start), sleeps) }
             }

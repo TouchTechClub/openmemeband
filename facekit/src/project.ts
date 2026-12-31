@@ -60,21 +60,13 @@ export async function exists(file: string): Promise<boolean> {
   }
 }
 
-/** Whether `file` lands inside the project folder `root`, following links. A file that doesn't exist counts as inside. */
-async function insideProject(root: string, file: string): Promise<boolean> {
-  let real: string
-  try {
-    real = await realpath(file)
-  } catch {
-    return true
-  }
-  const realRoot = await realpath(root)
-  return real.startsWith(realRoot + path.sep)
-}
-
-/** Throws unless `rel` (a file or folder in the project) lands inside the project folder, also by way of links. */
+/**
+ * Throws unless `rel` (a file or folder in the project) lands inside the project folder, also by way of links. One that
+ * doesn't exist counts as inside.
+ */
 export async function checkInsideProject(root: string, rel: string): Promise<void> {
-  if (!(await insideProject(root, path.join(root, rel)))) throw new ProjectError(`${rel} is a link to somewhere outside the project folder; copy the file into the project instead`)
+  const real = await realpath(path.join(root, rel)).catch(() => null)
+  if (real !== null && !real.startsWith((await realpath(root)) + path.sep)) throw new ProjectError(`${rel} is a link to somewhere outside the project folder; copy the file into the project instead`)
 }
 
 /**

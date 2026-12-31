@@ -8,6 +8,38 @@
     <string name="band_charging">충전 중</string>
     <string name="band_firmware">펌웨어 %1$s</string>
     <string name="band_why">이유</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">배터리 기록 열기</string>
+    <string name="band_batt_charged_ago">%1$s 충전함</string>
+    <string name="band_batt_charged_about">약 %1$s 충전함</string>
+    <string name="band_batt_charged_now">방금 충전함</string>
+    <string name="band_batt_charging_since">%1$s부터 충전 중</string>
+    <string name="band_batt_none">아직 충전 기록 없음</string>
+    <string name="band_batt_none_sub">다음에 밴드를 충전하면 언제 충전했는지, 충전이 얼마나 오래가는지 볼 수 있습니다.</string>
+    <string name="band_batt_title">배터리</string>
+    <string name="band_batt_last_read">마지막 확인: %1$s</string>
+    <string name="band_batt_last_charged">마지막 충전</string>
+    <string name="band_batt_on_battery">배터리 사용 시간</string>
+    <string name="band_batt_added">충전량</string>
+    <string name="band_batt_now">방금</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">%1$s~%2$s 사이</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">%1$s부터</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$d일 %2$d시간</string>
+    <string name="band_batt_used">%1$d%% 사용</string>
+    <string name="band_batt_used_none">아직 사용량 없음</string>
+    <string name="band_batt_per_day">하루 약 %1$d%%</string>
+    <string name="band_batt_range_charge">이번 충전</string>
+    <string name="band_batt_range_month">30일</string>
+    <string name="band_batt_chart">배터리 잔량</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, 충전 중</string>
+    <string name="band_batt_not_connected">연결되지 않음</string>
     <string name="band_worn_wrist">손목에 착용 중</string>
     <string name="band_worn_clip">클립으로 착용 중</string>
     <string name="band_worn_necklace">목걸이로 착용 중</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">켜진 알람 없음</string>
     <string name="band_reading">읽는 중…</string>
     <string name="band_connect_to_read">보려면 연결하세요</string>
+    <string name="band_more_options">옵션 더보기</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">펼쳐짐</string>
+    <string name="band_more_hidden">접힘</string>
     <string name="band_erase_row">밴드 초기화 및 페어링 해제</string>
     <string name="band_erase_row_sub">공장 초기화. 다시 페어링하려면 Mi Fitness가 필요합니다.</string>
     <string name="band_connect_to_erase">초기화하려면 연결하세요</string>
@@ -232,7 +268,6 @@
     <string name="fa_view_list">목록으로 보기</string>
     <string name="fa_app_settings">설정</string>
     <string name="fa_app_codes">내 코드</string>
-    <string name="fa_app_update_to">%1$s(으)로 업데이트</string>
     <string name="fa_update_available">%1$s, 업데이트 가능</string>
     <string name="fa_ai_title">나만의 워치 페이스 만들기</string>
     <string name="fa_ai_sub">원하는 모습을 설명하면 AI가 만들어 줍니다</string>
@@ -257,7 +292,6 @@
     <string name="band_suggested">추천</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">밴드에서 보는 Google Maps 턴바이턴 길 안내</string>
-    <string name="band_nav_app_settings">Google Maps 길 안내 · 설정</string>
     <string name="band_nav_app_update">업데이트 가능: %1$s</string>
     <string name="band_install">설치</string>
     <string name="band_update">업데이트</string>
@@ -330,6 +364,7 @@
     <string name="band_job_face_no_id">이 워치 페이스 파일은 ID가 없는 새 형식이어서 아직 설치할 수 없습니다</string>
     <string name="band_job_no_answer">밴드가 응답하지 않았습니다</string>
     <string name="band_job_face_already_installed">이미 밴드에 있는 워치 페이스입니다. 현재 페이스로 적용했습니다</string>
+    <string name="band_job_face_switch_unconfirmed">이 워치 페이스는 이미 밴드에 있지만, 밴드가 전환을 확인해 주지 않았습니다</string>
     <string name="band_job_face_not_kept">밴드가 워치 페이스를 유지하지 않았습니다</string>
     <string name="band_job_face_installed">워치 페이스 설치됨: %1$s</string>
     <string name="band_job_face_updated">워치 페이스 업데이트됨: %1$s</string>

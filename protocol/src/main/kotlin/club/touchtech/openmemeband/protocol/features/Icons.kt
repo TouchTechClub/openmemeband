@@ -132,27 +132,49 @@ public object DataUpload {
     /**
      * The bulk-channel parts: `0x00 | type | md5 | total length u32 LE | data from resume`, a
      * CRC-32 of all that, split into numbered parts that each fit [chunkSize] with their 4-byte header.
+     *
+     * Each part is built when it is read, and again each time it is read, so a large file isn't
+     * copied up front. Don't change [data] until the last part is sent.
      */
     public fun parts(uploadType: Int, data: ByteArray, resumePosition: Int, chunkSize: Int): List<ByteArray> {
-        val inner = ByteArrayOutputStream()
-        inner.write(0)
-        inner.write(uploadType)
-        inner.write(md5(data))
-        inner.writeLe32(data.size.toLong())
-        inner.write(data, resumePosition.coerceIn(0, data.size), data.size - resumePosition.coerceIn(0, data.size))
-        val body = inner.toByteArray()
-        val crc = CRC32().apply { update(body) }.value
-        val blob = ByteArrayOutputStream().apply { write(body); writeLe32(crc) }.toByteArray()
+        val start = resumePosition.coerceIn(0, data.size)
+        val header = ByteArrayOutputStream().apply {
+            write(0)
+            write(uploadType)
+            write(md5(data))
+            writeLe32(data.size.toLong())
+        }.toByteArray()
+        val crc = CRC32().apply { update(header); update(data, start, data.size - start) }.value
+        val trailer = ByteArrayOutputStream().apply { writeLe32(crc) }.toByteArray()
 
+        val trailerAt = header.size + data.size - start
+        val total = trailerAt + trailer.size
         val room = chunkSize - 4
-        val count = (blob.size + room - 1) / room
-        return (0 until count).map { i ->
-            val part = blob.copyOfRange(i * room, minOf(blob.size, (i + 1) * room))
-            ByteArrayOutputStream().apply {
-                write(count and 0xFF); write(count ushr 8 and 0xFF)
-                write((i + 1) and 0xFF); write((i + 1) ushr 8 and 0xFF)
-                write(part)
-            }.toByteArray()
+        val count = (total + room - 1) / room
+        return object : AbstractList<ByteArray>(), RandomAccess {
+            override val size = count.coerceAtLeast(0)
+
+            override fun get(index: Int): ByteArray {
+                if (index !in 0 until size) throw IndexOutOfBoundsException("Part $index of $size")
+                val from = index * room
+                val to = minOf(total, from + room)
+                val part = ByteArray(4 + to - from)
+                part[0] = count.toByte()
+                part[1] = (count ushr 8).toByte()
+                part[2] = (index + 1).toByte()
+                part[3] = ((index + 1) ushr 8).toByte()
+
+                // [source] from [offset] on sits at [at] in the whole upload; copies what falls in this part.
+                fun copy(source: ByteArray, offset: Int, at: Int) {
+                    val first = maxOf(from, at)
+                    val end = minOf(to, at + source.size - offset)
+                    if (first < end) source.copyInto(part, 4 + first - from, offset + first - at, offset + end - at)
+                }
+                copy(header, 0, 0)
+                copy(data, start, header.size)
+                copy(trailer, 0, trailerAt)
+                return part
+            }
         }
     }
 

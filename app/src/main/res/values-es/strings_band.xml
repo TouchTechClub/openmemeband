@@ -8,6 +8,38 @@
     <string name="band_charging">Cargando</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">¿Por qué?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Abrir historial de batería</string>
+    <string name="band_batt_charged_ago">Cargada %1$s</string>
+    <string name="band_batt_charged_about">Cargada aprox. %1$s</string>
+    <string name="band_batt_charged_now">Cargada ahora mismo</string>
+    <string name="band_batt_charging_since">Cargando desde las %1$s</string>
+    <string name="band_batt_none">Aún no se ha visto ninguna carga</string>
+    <string name="band_batt_none_sub">La próxima vez que cargues la pulsera, verás cuándo fue y cuánto dura.</string>
+    <string name="band_batt_title">Batería</string>
+    <string name="band_batt_last_read">Última lectura: %1$s</string>
+    <string name="band_batt_last_charged">Última carga</string>
+    <string name="band_batt_on_battery">Con batería</string>
+    <string name="band_batt_added">Carga ganada</string>
+    <string name="band_batt_now">Ahora mismo</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Entre %1$s y %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Desde las %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dd %2$dh</string>
+    <string name="band_batt_used">%1$d%% usado</string>
+    <string name="band_batt_used_none">Sin gasto por ahora</string>
+    <string name="band_batt_per_day">Alrededor de %1$d%% al día</string>
+    <string name="band_batt_range_charge">Esta carga</string>
+    <string name="band_batt_range_month">30 días</string>
+    <string name="band_batt_chart">Nivel de batería</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, cargando</string>
+    <string name="band_batt_not_connected">Sin conexión</string>
     <string name="band_worn_wrist">En la muñeca</string>
     <string name="band_worn_clip">En un clip</string>
     <string name="band_worn_necklace">Como colgante</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Sin alarmas activas</string>
     <string name="band_reading">Leyendo…</string>
     <string name="band_connect_to_read">Conecta para ver</string>
+    <string name="band_more_options">Más opciones</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Desplegado</string>
+    <string name="band_more_hidden">Plegado</string>
     <string name="band_erase_row">Borrar y desvincular pulsera</string>
     <string name="band_erase_row_sub">Restablecimiento de fábrica. Necesitarás Mi Fitness para emparejarla de nuevo.</string>
     <string name="band_connect_to_erase">Conecta para borrar</string>
@@ -241,7 +277,6 @@
     <string name="fa_view_list">Ver en lista</string>
     <string name="fa_app_settings">Ajustes</string>
     <string name="fa_app_codes">Tus códigos</string>
-    <string name="fa_app_update_to">Actualizar a %1$s</string>
     <string name="fa_update_available">%1$s, actualización disponible</string>
     <string name="fa_ai_title">Diseña tu propia esfera</string>
     <string name="fa_ai_sub">Descríbela y un asistente de IA la crea</string>
@@ -266,7 +301,6 @@
     <string name="band_suggested">Sugeridas</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Indicaciones paso a paso de Google Maps en tu pulsera</string>
-    <string name="band_nav_app_settings">Indicaciones de Google Maps · Ajustes</string>
     <string name="band_nav_app_update">Actualización disponible: %1$s</string>
     <string name="band_install">Instalar</string>
     <string name="band_update">Actualizar</string>
@@ -338,6 +372,7 @@
     <string name="band_job_face_no_id">Este archivo de esfera no tiene ID de esfera (formato más nuevo), así que aún no se puede instalar</string>
     <string name="band_job_no_answer">La pulsera no respondió</string>
     <string name="band_job_face_already_installed">Esa esfera ya estaba en la pulsera; ahora es la actual</string>
+    <string name="band_job_face_switch_unconfirmed">Esa esfera ya está en la pulsera, pero la pulsera no confirmó el cambio a ella</string>
     <string name="band_job_face_not_kept">La pulsera no conservó la esfera</string>
     <string name="band_job_face_installed">Esfera instalada: %1$s</string>
     <string name="band_job_face_updated">Esfera actualizada: %1$s</string>

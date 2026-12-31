@@ -39,6 +39,8 @@
     <string name="workouts_value_pace">%1$s /公里</string>
     <string name="workouts_value_pace_mi">%1$s /英里</string>
     <string name="workouts_value_spm">%1$d 步/分</string>
+    <string name="workouts_value_rpm">%1$d rpm</string>
+    <string name="workouts_value_watts">%1$d W</string>
     <string name="workouts_value_m">%1$s 公尺</string>
     <string name="workouts_value_ft">%1$s 英尺</string>
     <string name="workouts_value_bpm">%1$d bpm</string>
@@ -93,7 +95,29 @@
     <string name="workouts_splits">分段計時</string>
     <string name="workouts_fastest_km">最快第 %1$d 公里 · %2$s</string>
     <string name="workouts_fastest_mi">最快第 %1$d 英里 · %2$s</string>
+    <!-- Laps or intervals, and pauses -->
+    <string name="workouts_laps">圈數</string>
+    <string name="workouts_lap_number">第 %1$d 圈</string>
+    <!-- An interval and its number: "Training 2" -->
+    <string name="workouts_lap_warm_up">暖身</string>
+    <string name="workouts_lap_training">訓練</string>
+    <string name="workouts_lap_rest">休息</string>
+    <string name="workouts_lap_cool_down">緩和</string>
+    <string name="workouts_lap_run">跑步</string>
+    <string name="workouts_lap_walk">步行</string>
+    <plurals name="workouts_lap_floors">
+        <item quantity="other">%1$s 層樓</item>
+    </plurals>
+    <string name="workouts_pauses">暫停</string>
+    <!-- Head of the Pauses card: "3:20 in total" -->
+    <string name="workouts_pauses_total">共 %1$s</string>
+    <!-- When a pause started, counted from the start of the workout: "After 12:30" -->
+    <string name="workouts_pause_after">%1$s後</string>
     <string name="workouts_stride">步幅</string>
+    <string name="workouts_descent">下降高度</string>
+    <string name="workouts_floors">樓層</string>
+    <string name="workouts_avg_power">平均功率</string>
+    <string name="workouts_max_power">最大功率</string>
     <string name="workouts_saved_hc">已儲存至 Health Connect</string>
     <string name="workouts_not_found">這支手機上已找不到此筆運動紀錄。</string>
 

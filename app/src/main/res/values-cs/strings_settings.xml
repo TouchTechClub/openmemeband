@@ -189,13 +189,6 @@
     <string name="settings_setup_conn_retry">Zkusit znovu</string>
     <string name="settings_setup_conn_idle">Zatím nepřipojeno</string>
     <string name="settings_setup_conn_idle_sub">Klepnutím na Připojit ověříte svůj klíč</string>
-    <string name="settings_setup_hc_sub">Export kroků, spánku, tepu a cvičení</string>
-    <string name="settings_setup_hc_done">Exportuje se · povoleno %1$d z %2$d typů</string>
-    <string name="settings_setup_alerts_title">Upozornění na hovory a zprávy</string>
-    <string name="settings_setup_alerts_sub">Zrcadlit oznámení a příchozí hovory na náramku</string>
-    <string name="settings_setup_alerts_done">Povoleno %1$d z %2$d oprávnění</string>
-    <string name="settings_setup_companion_done">Aktivní · znovu se připojí v dosahu</string>
-    <string name="settings_setup_profile_sub">Výška, hmotnost a denní cíle na náramku</string>
     <string name="settings_setup_open_app">Otevřít OpenMemeBand</string>
 
     <!-- Settings hub (redesign) -->
@@ -284,6 +277,10 @@
     <string name="hc_kind_resting_hr">klidový tep: %1$d</string>
     <string name="hc_kind_sleep">spánek: %1$d</string>
     <string name="hc_kind_workout">cvičení: %1$d</string>
+    <string name="hc_kind_workout_heart_rate">tep při cvičení: %1$d</string>
+    <string name="hc_kind_workout_speed">rychlost při cvičení: %1$d</string>
+    <string name="hc_kind_workout_cadence">kadence při cvičení: %1$d</string>
+    <string name="hc_kind_workout_elevation">stoupání při cvičení: %1$d</string>
     <string name="hc_kind_vo2max">VO₂ max: %1$d</string>
     <string name="hc_kind_hrv">HRV: %1$d</string>
 

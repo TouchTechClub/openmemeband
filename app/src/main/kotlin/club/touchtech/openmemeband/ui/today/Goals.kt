@@ -1,6 +1,5 @@
 package club.touchtech.openmemeband.ui.today
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -116,17 +115,6 @@ fun GoalKind.unitLabel(system: UnitSystem = UnitSystem.METRIC): Int = when (this
     GoalKind.STANDING -> R.string.today_unit_standing
     GoalKind.DISTANCE -> if (system == UnitSystem.IMPERIAL) R.string.today_unit_distance_mi else R.string.today_unit_distance
 }
-
-@get:DrawableRes
-val GoalKind.icon: Int
-    get() = when (this) {
-        GoalKind.CALORIES -> R.drawable.ic_local_fire
-        GoalKind.SLEEP -> R.drawable.ic_bedtime
-        GoalKind.WORKOUT -> R.drawable.ic_directions_run
-        GoalKind.STEPS -> R.drawable.ic_directions_walk
-        GoalKind.STANDING -> R.drawable.ic_accessibility
-        GoalKind.DISTANCE -> R.drawable.ic_straighten
-    }
 
 /** The container / content pair of the goal's icon disc in the sheet. */
 @Composable

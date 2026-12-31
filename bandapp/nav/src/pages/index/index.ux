@@ -354,6 +354,8 @@ const VIB_PATTERNS = {
   a: [{ m: 'long', d: 0 }, { m: 'long', d: 1200 }, { m: 'long', d: 2400 }]
 }
 let link = null
+// The link came back and the phone hasn't said yet whether the step on screen still stands.
+let unconfirmed = false
 let lastKey = null
 let screenKept = false
 let closeTimer = null
@@ -451,7 +453,8 @@ function splitDistance(d) {
 
 // Close to the turn: the plate and distance light up.
 function isClose(value, unit) {
-  const n = parseFloat(String(value).replace(',', '.'))
+  // "1,000 ft" and "1.200 m" group thousands; "45,5 m" has a decimal comma.
+  const n = parseFloat(String(value).replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.'))
   if (isNaN(n)) return false
   const u = String(unit).toLowerCase()
   if (u === 'm') return n <= 50
@@ -516,7 +519,10 @@ export default {
     // The hello makes the phone send the current step (bandapp/shared/link.js).
     link = createLink(interconnect, {
       onOpen: () => {
-        if (this.state === 'off') this.state = this.instr ? 'step' : 'waiting'
+        if (this.state === 'off') {
+          this.state = this.instr ? 'step' : 'waiting'
+          unconfirmed = true
+        }
         this.updateDots()
       },
       onClose: () => {
@@ -532,10 +538,6 @@ export default {
     })
   },
 
-  send(obj) {
-    if (link) link.send(obj)
-  },
-
   onMessage(msg) {
     if (msg.t === 'nav') this.showStep(msg)
     else if (msg.t === 'end') this.showEnd(msg)
@@ -548,6 +550,7 @@ export default {
   },
 
   showStep(m) {
+    unconfirmed = false
     if (closeTimer) { clearTimeout(closeTimer); closeTimer = null }
     if (this.state !== 'step') this.state = 'step'
     const parts = splitDistance(m.d)
@@ -574,7 +577,7 @@ export default {
     if (phoneControlsVib && m.v) playVibration(m.v)
 
     if (m.k && m.k !== lastKey) {
-      if (!m.g) { this.send({ t: 'need' }); return }
+      if (!m.g) { if (link) link.send({ t: 'need' }); return }
       if (!phoneControlsVib && lastKey !== null && vibrator) { try { vibrator.vibrate({ mode: 'short' }) } catch (err) {} }
       lastKey = m.k
       this.rows = gridRuns(m.g)
@@ -596,13 +599,7 @@ export default {
       clearVibration()
     }
     this.state = 'arrived'
-    this.instr = ''
-    this.rows = []
-    lastKey = null
-    progress = -1
-    traffic = null
-    this.updateDots()
-    this.keepOn(false)
+    this.clearStep()
     if (closeTimer) clearTimeout(closeTimer)
     // Back to the watch face once directions are over, unless new ones start meanwhile.
     closeTimer = setTimeout(() => {
@@ -611,10 +608,23 @@ export default {
     }, CLOSE_AFTER_END_MS)
   },
 
+  // The phone has no directions running. That ends a step left from before the link dropped: its
+  // 'end' never came. Any other step stays, since its own 'end' or the next step is on the way.
   showIdle() {
-    if (this.state === 'step') return
+    if (this.state === 'step' && !unconfirmed) return
     this.state = 'idle'
+    this.clearStep()
+  },
+
+  clearStep() {
+    unconfirmed = false
+    this.instr = ''
+    this.rows = []
+    lastKey = null
+    progress = -1
+    traffic = null
     this.updateDots()
+    this.keepOn(false)
   }
 }
 </script>

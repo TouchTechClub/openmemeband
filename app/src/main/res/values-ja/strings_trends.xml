@@ -43,7 +43,6 @@
     <string name="trends_mixed_month">目標の達成状況にばらつきのある月でした。</string>
     <string name="trends_no_goal_data">バンドを同期すると目標の進捗が表示されます。</string>
     <string name="trends_goal_row_desc">%1$s: %3$d日中%2$d日達成</string>
-    <string name="trends_goal_row_unknown_desc">%1$s: まだ測定されていません</string>
 
     <!-- Trends: tiles -->
     <string name="trends_sleep_avg">睡眠 · 1晩平均</string>
@@ -53,6 +52,8 @@
         <item quantity="other">%1$d夜</item>
     </plurals>
     <string name="trends_score_chip">平均スコア %1$d</string>
+    <string name="trends_sleep_regularity">就寝 %1$s · %2$s（±%3$s）</string>
+    <string name="trends_sleep_schedule">平均 %1$s → %2$s</string>
     <string name="trends_goal_hours">%1$d時間</string>
     <string name="trends_steps">歩数</string>
     <string name="trends_steps_meta">合計 %1$s · %2$s</string>
@@ -111,6 +112,21 @@
     <!-- "Good for your age" -->
     <string name="trends_vo2_rating">同年代比: %1$s</string>
     <string name="trends_vo2_measured">%1$s に測定</string>
+    <string name="trends_fitness_state_title">フィットネスの状態</string>
+    <string name="trends_fitness_state_detraining">トレーニング不足</string>
+    <string name="trends_fitness_state_maintaining">維持</string>
+    <string name="trends_fitness_state_productive">向上</string>
+    <string name="trends_fitness_state_overreaching">負荷過多</string>
+    <string name="trends_fitness_state_acute">過去7日間: %1$d</string>
+    <string name="trends_fitness_state_chronic">28日間の平均: %1$d/週</string>
+    <string name="trends_fitness_state_detraining_about">普段の負荷より軽めです。</string>
+    <string name="trends_fitness_state_maintaining_about">普段の負荷と同じくらいです。</string>
+    <string name="trends_fitness_state_productive_about">普段の負荷を上回り、着実に増えています。</string>
+    <string name="trends_fitness_state_overreaching_about">普段の負荷を大きく上回っています。疲れを感じたら休んでください。</string>
+    <plurals name="trends_fitness_state_pending">
+        <item quantity="other">負荷の履歴 %1$d日分 · %2$d日分が必要</item>
+    </plurals>
+    <string name="trends_fitness_state_low_baseline">過去28日間のトレーニング負荷が足りません。</string>
     <string name="trends_form_title">コンディション</string>
     <string name="trends_form_fitness">フィットネス %1$d</string>
     <string name="trends_form_fatigue">疲労 %1$d</string>
@@ -152,6 +168,8 @@
     <string name="info_heading_how">見方のポイント</string>
     <string name="info_hrv_what">夜間 HRV（RMSSD、単位: ミリ秒）は、睡眠中の心拍間隔のわずかな自然なゆらぎを、バンドの手首脈拍センサーから推定したものです。</string>
     <string name="info_hrv_how">万人共通の「良い数値」はありません。通常の HRV は個人差が大きく（およそ20〜100 ms以上）、年齢によっても変化します。ご自身の通常の範囲と比較し、1晩の値よりも数日間の傾向を見てください。遅い食事、睡眠不足、移動、飲酒、強度の高い運動のあとは一時的に下がることがよくありますが、通常は自然と戻ります。</string>
+    <string name="info_fitness_state_what">フィットネスの状態は、過去7日間のトレーニング負荷を過去28日間の週平均と比較し、その比率をトレーニング不足、維持、向上、負荷過多に分類します。</string>
+    <string name="info_fitness_state_how">トレーニング不足（&lt; 0.8×）は、休養週や大会前の調整週によく見られます。維持（0.8–1.05×）は現在のレベルを保つ範囲、向上（1.05–1.3×）は徐々に負荷が増えている状態です。負荷過多（&gt; 1.3×）は負荷が急に増えたことを示します。短期間なら問題ありませんが、疲れ切っていると感じるときは回復の時間を多めに取るとよいでしょう。</string>
     <string name="info_form_what">コンディションはワークアウト負荷の2つの移動平均を比較したものです。フィットネス（直近約6週間）から疲労（直近約1週間）を引いて算出します。</string>
     <string name="info_form_how">マイナスでも悪いわけではありません。過去6週間の平均より今週の負荷が高いことを示しており、練習量を増やすときは自然な値です。プラスの場合は軽めの期間や休養期を意味します。評価としてではなく、実際の体調と併せて参考にしてください。</string>
     <string name="info_readiness_what">夜間 HRV、睡眠スコア、安静時心拍数、直近のトレーニング負荷をそれぞれご自身の基準値と比べ、0〜100でまとめた目安です。</string>
@@ -164,9 +182,28 @@
     <string name="info_recovery_how">ワークアウト時の心拍数に基づく目安にすぎません。0になるまで完全に安静にする必要はなく、軽い運動やストレッチなどは通常問題ありません。</string>
     <string name="info_vo2_what">心拍数とペースを記録した屋外ランニングや早歩きから更新される、有酸素能力（最大酸素摂取量）のバンド推定値です。</string>
     <string name="info_vo2_how">手首での推定値は暑さ、坂道、疲労、GPS の誤差などで変動します。週単位の数値より数か月単位の変化を見てください。また、年代別の区分は大まかな平均にすぎません。</string>
+    <string name="info_band_hrv_what">睡眠中にバンド自体が記録した夜間の心拍変動のまとめと、あなた個人の基準範囲です。</string>
+    <string name="info_band_hrv_how">値はバンド上で直接計算されるため、OpenMemeBand の RMSSD 推定値とは異なる場合があります。毎晩の値は、固定の目標ではなく自分の基準値と比べてください。睡眠不足、ストレス、きついトレーニングの後に下がるのはよくあることです。</string>
+    <string name="sleep_regularity_info_title">睡眠の規則性</string>
+    <string name="info_sleep_regularity_what">就寝と起床の規則性は、睡眠時刻が期間中の平均からどのくらいばらつくかを測り、標準的なばらつき（± 分）で示します。</string>
+    <string name="info_sleep_regularity_how">ほとんどの日にほぼ同じ時刻に就寝・起床すると、体内時計を安定して保ちやすくなります。ばらつきが30分以内なら安定、31〜60分ならやや変動、1時間を超えると不規則です。たまの夜更かしや旅行は普通のことです。数週間の全体的な傾向を見てください。</string>
     <!-- Sleep screen: overnight HRV in ms -->
     <string name="sleep_hrv_value">%1$d ms</string>
     <string name="sleep_hrv">夜間 HRV</string>
+    <string name="sleep_hrv_rmssd">夜間 HRV · RMSSD</string>
+    <!-- Sleep screen: band-reported nightly HRV summary and personal baseline (newer bands) -->
+    <string name="sleep_band_hrv">バンドの HRV</string>
+    <string name="sleep_band_hrv_no_baseline">この夜のバンドの基準値はありません</string>
+    <!-- Under an HRV figure on its own: where it comes from -->
+    <string name="sleep_hrv_app_source">OpenMemeBand が計算した RMSSD</string>
+    <!-- Under "Overnight HRV · RMSSD", when the band's own HRV is the main figure -->
+    <string name="sleep_hrv_app_estimate">アプリの推定値</string>
+    <string name="sleep_hrv_app_estimate_usual">アプリの推定値 · 通常 %1$d–%2$d ms</string>
+    <!-- Labels under the HRV scale: the night's lowest and highest reading, and the usual range ("38–56") between them -->
+    <string name="sleep_hrv_night_low">夜間の最低</string>
+    <string name="sleep_hrv_night_high">夜間の最高</string>
+    <string name="sleep_hrv_your_usual">あなたの通常の範囲</string>
+    <string name="sleep_overnight_vitals">夜間のバイタル</string>
     <!-- Sleep screen: card on a night with stages but no beat-to-beat data from the band -->
     <string name="sleep_no_beats_title">この夜の HRV はありません</string>
     <string name="sleep_no_beats_sub">バンドに心拍間隔データが記録されていません。睡眠トラッキング設定を確認してください。</string>
@@ -195,9 +232,6 @@
     <string name="sleep_each_night">各日</string>
     <string name="sleep_goal_label">目標 %1$d時間</string>
     <string name="sleep_per_night">1晩あたりの睡眠</string>
-    <string name="sleep_stage_avgs">ステージ平均</string>
-    <string name="sleep_avg_bedtime">平均就寝時刻</string>
-    <string name="sleep_avg_wake">平均起床時刻</string>
     <plurals name="sleep_naps_count">
         <item quantity="other">昼寝 %1$d回 · %2$s</item>
     </plurals>
@@ -214,8 +248,23 @@
     <string name="sleep_score">スコア</string>
     <string name="sleep_score_desc">睡眠スコア %1$d</string>
     <string name="sleep_asleep">睡眠時間</string>
-    <string name="sleep_in_bed">就寝 %1$s → %2$s · %3$s</string>
-    <string name="sleep_stages_title">夜間の睡眠ステージ</string>
+    <string name="sleep_time_asleep">睡眠時間</string>
+    <!-- Title of the stages chart: with and without the times in and out of bed -->
+    <string name="sleep_your_night_in_bed">ベッドで過ごした夜</string>
+    <string name="sleep_your_night">あなたの夜</string>
+    <!-- "8h 10m in bed" / "7h 43m in total" -->
+    <string name="sleep_total_in_bed">ベッドで%1$s</string>
+    <string name="sleep_total">合計%1$s</string>
+    <!-- "14m to fall asleep" -->
+    <string name="sleep_to_fall_asleep">寝つくまで%1$s</string>
+    <!-- "92% sleep efficiency" and "39m not asleep" (time in bed spent awake) -->
+    <string name="sleep_efficiency_line">睡眠効率%1$s</string>
+    <string name="sleep_not_asleep">眠っていない時間%1$s</string>
+    <string name="sleep_fell_asleep">入眠</string>
+    <string name="sleep_woke_up">起床</string>
+    <string name="sleep_got_in_bed">ベッドに入る</string>
+    <string name="sleep_got_out_of_bed">ベッドを出る</string>
+    <string name="sleep_less_than_min">&lt; 1分</string>
     <string name="sleep_stage_tip">%1$s · %2$s–%3$s · %4$s</string>
     <string name="sleep_no_stages">この睡眠にはステージが記録されていません。</string>
     <string name="sleep_deep">深い睡眠</string>
@@ -226,4 +275,56 @@
     <string name="sleep_avg_hr">平均心拍数</string>
     <string name="sleep_avg_spo2">平均 SpO₂</string>
     <string name="sleep_bpm">%1$d bpm</string>
+
+    <!-- Sleep weekly and monthly insights -->
+    <plurals name="sleep_over_nights">
+        <item quantity="other">%1$d夜の記録</item>
+    </plurals>
+    <!-- "5 of 6 nights met your goal"; the plural follows the second number -->
+    <plurals name="sleep_nights_met_goal">
+        <item quantity="other">%2$d夜中%1$d夜で目標達成</item>
+    </plurals>
+    <string name="sleep_avg_score_desc">平均睡眠スコア %1$d</string>
+    <string name="sleep_vs_prev_week_more">先週より%1$s長い</string>
+    <string name="sleep_vs_prev_week_less">先週より%1$s短い</string>
+    <string name="sleep_vs_prev_week_same">先週と同じ</string>
+    <string name="sleep_vs_prev_month_more">先月より%1$s長い</string>
+    <string name="sleep_vs_prev_month_less">先月より%1$s短い</string>
+    <string name="sleep_vs_prev_month_same">先月と同じ</string>
+    <string name="sleep_no_nights_week">今週は3時間を超える夜の記録がありません</string>
+    <string name="sleep_no_nights_month">今月は3時間を超える夜の記録がありません</string>
+    <string name="sleep_naps_only_body">3時間未満の短い睡眠は、夜の睡眠ではなく昼寝として数えます。</string>
+    <string name="sleep_tip_with_score">%1$s · スコア %2$d</string>
+    <string name="sleep_tip_nap">昼寝 · %1$s</string>
+    <string name="sleep_row_nap_only">昼寝 · %1$s → %2$s</string>
+    <!-- Bedtimes and wake-ups on a scale from the earliest to the latest, "±22m around 11:03 pm" between them -->
+    <string name="sleep_bedtimes">就寝時刻</string>
+    <string name="sleep_wake_ups">起床時刻</string>
+    <string name="sleep_earliest">最も早い</string>
+    <string name="sleep_latest">最も遅い</string>
+    <string name="sleep_average">平均</string>
+    <string name="sleep_around">%1$s頃</string>
+    <!-- How regular the bedtimes are -->
+    <string name="sleep_regularity_steady">安定</string>
+    <string name="sleep_regularity_moderate">やや変動</string>
+    <string name="sleep_regularity_variable">不規則</string>
+    <string name="sleep_regularity_needs_nights">就寝の規則性は%1$d夜分の記録後に表示されます</string>
+    <!-- %1$s is a day: "Sun" or "9 Nov" -->
+    <string name="sleep_best_score">ベストスコア · %1$s</string>
+    <!-- Under the best score: the average score against the week or month before -->
+    <plurals name="sleep_score_up_week">
+        <item quantity="other">平均は先週より%1$d点高い</item>
+    </plurals>
+    <plurals name="sleep_score_down_week">
+        <item quantity="other">平均は先週より%1$d点低い</item>
+    </plurals>
+    <plurals name="sleep_score_up_month">
+        <item quantity="other">平均は先月より%1$d点高い</item>
+    </plurals>
+    <plurals name="sleep_score_down_month">
+        <item quantity="other">平均は先月より%1$d点低い</item>
+    </plurals>
+    <plurals name="sleep_unscored_note">
+        <item quantity="other">スコアのない%1$d夜は平均に含まれません</item>
+    </plurals>
 </resources>

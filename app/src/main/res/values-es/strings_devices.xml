@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Probado</string>
     <string name="device_tier_community">Probado por la comunidad</string>
     <string name="device_tier_unknown">Sin probar</string>
-    <string name="device_note_community_title">Probado por la comunidad</string>
     <string name="device_note_community_body">No ha sido verificado por el equipo, así que podrían faltar funciones. Abrir un informe en GitHub con los registros de Ajustes → Diagnóstico y desarrollador → Compartir registros ayuda mucho.</string>
-    <string name="device_note_unknown_title">Sin probar en este dispositivo</string>
     <string name="device_note_unknown_body">Puedes configurarlo igualmente, aunque podrían faltar algunas funciones. Abrir un informe en GitHub con los registros de Ajustes → Diagnóstico y desarrollador → Compartir registros ayuda mucho.</string>
 
     <!-- Devices known not to work with the app, and why -->

@@ -173,7 +173,7 @@
 
     <!-- Health Connect privacy page -->
     <string name="hc_privacy_title">OpenMemeBand 如何使用健康資料</string>
-    <string name="hc_privacy_body">OpenMemeBand 會將你的小米手環所記錄的資料（步數、距離、卡路里、心率、血氧、睡眠與運動紀錄含路線，以及應用程式依據睡眠計算出的夜間心率變異度）從手環複製到這支手機，且僅在你主動開啟的情況下，寫入 Health Connect 供你選擇的其他應用程式使用。\n\n本應用程式只會寫入 Health Connect，絕不讀取其他應用程式的健康資料。不會將任何資料上傳至伺服器：所有資料皆保留在本應用程式與這支手機的 Health Connect 中。你隨時可以在 Health Connect 中停止分享，也可在 Android 設定中清除本應用程式的儲存空間，刪除本地副本。</string>
+    <string name="hc_privacy_body">OpenMemeBand 會將你的小米手環所記錄的資料（步數、距離、卡路里、心率、血氧、睡眠與運動紀錄，含路線、速度、步頻與爬升高度，以及應用程式依據睡眠計算出的夜間心率變異度）從手環複製到這支手機，且僅在你主動開啟的情況下，寫入 Health Connect 供你選擇的其他應用程式使用。\n\n本應用程式只會寫入 Health Connect，絕不讀取其他應用程式的健康資料。不會將任何資料上傳至伺服器：所有資料皆保留在本應用程式與這支手機的 Health Connect 中。你隨時可以在 Health Connect 中停止分享，也可在 Android 設定中清除本應用程式的儲存空間，刪除本地副本。</string>
     <!-- Health tab: synced data -->
     <string name="h_today">今天</string>
     <string name="h_yesterday">昨天</string>
@@ -222,7 +222,7 @@
     <string name="h_data_csv_note">建立一個 ZIP 檔，內含各類資料的試算表：每日總計、每分鐘紀錄、睡眠、運動與路線。</string>
     <string name="h_hc_title">Health Connect</string>
     <string name="h_hc_switch">匯出至 Health Connect</string>
-    <string name="h_hc_switch_sub">每次同步後寫入步數、距離、卡路里、心率、SpO₂、睡眠與運動紀錄，不會讀回任何資料。</string>
+    <string name="h_hc_switch_sub">每次同步後寫入步數、距離、卡路里、心率、SpO₂、睡眠，以及含速度、步頻與爬升高度的運動紀錄。不會讀回任何資料。</string>
     <string name="h_hc_partial">已允許 %1$d/%2$d 類資料，其餘將略過。</string>
     <string name="h_hc_export">立即匯出</string>
     <string name="h_hc_export_all">傳送所有歷史資料</string>

@@ -8,6 +8,38 @@
     <string name="band_charging">充電中</string>
     <string name="band_firmware">ファームウェア %1$s</string>
     <string name="band_why">詳細</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">バッテリー履歴を開く</string>
+    <string name="band_batt_charged_ago">%1$sに充電</string>
+    <string name="band_batt_charged_about">%1$s頃に充電</string>
+    <string name="band_batt_charged_now">たった今充電</string>
+    <string name="band_batt_charging_since">%1$sから充電中</string>
+    <string name="band_batt_none">充電の記録はまだありません</string>
+    <string name="band_batt_none_sub">次にバンドを充電すると、充電した日時と、充電がどのくらい持つかが表示されます。</string>
+    <string name="band_batt_title">バッテリー</string>
+    <string name="band_batt_last_read">最終取得: %1$s</string>
+    <string name="band_batt_last_charged">前回の充電</string>
+    <string name="band_batt_on_battery">バッテリー使用時間</string>
+    <string name="band_batt_added">充電量</string>
+    <string name="band_batt_now">たった今</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">%1$s〜%2$sの間</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">%1$sから</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$d日%2$d時間</string>
+    <string name="band_batt_used">%1$d%%使用</string>
+    <string name="band_batt_used_none">まだ消費なし</string>
+    <string name="band_batt_per_day">1日あたり約%1$d%%</string>
+    <string name="band_batt_range_charge">今回の充電</string>
+    <string name="band_batt_range_month">30日間</string>
+    <string name="band_batt_chart">バッテリー残量</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%、充電中</string>
+    <string name="band_batt_not_connected">未接続</string>
     <string name="band_worn_wrist">手首に装着</string>
     <string name="band_worn_clip">クリップで装着</string>
     <string name="band_worn_necklace">ネックレスとして装着</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">オンのアラームなし</string>
     <string name="band_reading">読み込み中…</string>
     <string name="band_connect_to_read">接続して表示</string>
+    <string name="band_more_options">その他のオプション</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">展開中</string>
+    <string name="band_more_hidden">折りたたみ中</string>
     <string name="band_erase_row">バンドを消去してペアリング解除</string>
     <string name="band_erase_row_sub">工場出荷状態にリセットします。再ペアリングには Mi Fitness が必要です。</string>
     <string name="band_connect_to_erase">接続して消去</string>
@@ -232,7 +268,6 @@
     <string name="fa_view_list">リスト表示</string>
     <string name="fa_app_settings">設定</string>
     <string name="fa_app_codes">保存したコード</string>
-    <string name="fa_app_update_to">%1$s に更新</string>
     <string name="fa_update_available">%1$s、アップデートあり</string>
     <string name="fa_ai_title">自分だけのフェイスをデザイン</string>
     <string name="fa_ai_sub">イメージを伝えると AI アシスタントが作成します</string>
@@ -257,7 +292,6 @@
     <string name="band_suggested">おすすめ</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Google Maps のターンバイターン経路案内をバンドに表示</string>
-    <string name="band_nav_app_settings">Google Maps の経路案内 · 設定</string>
     <string name="band_nav_app_update">アップデートあり: %1$s</string>
     <string name="band_install">インストール</string>
     <string name="band_update">更新</string>
@@ -329,6 +363,7 @@
     <string name="band_job_face_no_id">このフェイスファイルにはフェイス ID が含まれていない（新しい形式の）ため、まだインストールできません</string>
     <string name="band_job_no_answer">バンドから応答がありませんでした</string>
     <string name="band_job_face_already_installed">そのフェイスはすでにバンドにあったため、現在のフェイスに設定しました</string>
+    <string name="band_job_face_switch_unconfirmed">このフェイスはすでにバンドにありますが、切り替えをバンドが確認しませんでした</string>
     <string name="band_job_face_not_kept">バンドにフェイスが保存されませんでした</string>
     <string name="band_job_face_installed">フェイスをインストールしました: %1$s</string>
     <string name="band_job_face_updated">フェイスを更新しました: %1$s</string>

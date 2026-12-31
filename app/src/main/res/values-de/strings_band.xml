@@ -8,6 +8,38 @@
     <string name="band_charging">Lädt</string>
     <string name="band_firmware">Firmware %1$s</string>
     <string name="band_why">Warum?</string>
+    <!-- Band tab: battery and last charge. "%1$s" in the ago texts is a time span from the system, e.g. "5 days ago" -->
+    <string name="band_batt_open">Akkuverlauf öffnen</string>
+    <string name="band_batt_charged_ago">Geladen %1$s</string>
+    <string name="band_batt_charged_about">Geladen etwa %1$s</string>
+    <string name="band_batt_charged_now">Gerade eben geladen</string>
+    <string name="band_batt_charging_since">Lädt seit %1$s</string>
+    <string name="band_batt_none">Noch kein Laden erfasst</string>
+    <string name="band_batt_none_sub">Wenn du das Band das nächste Mal lädst, siehst du, wann das war und wie lange die Ladung hält.</string>
+    <string name="band_batt_title">Akku</string>
+    <string name="band_batt_last_read">Zuletzt gelesen: %1$s</string>
+    <string name="band_batt_last_charged">Zuletzt geladen</string>
+    <string name="band_batt_on_battery">Im Akkubetrieb</string>
+    <string name="band_batt_added">Dazugeladen</string>
+    <string name="band_batt_now">Gerade eben</string>
+    <!-- Between two times: "Between Wed 25 Nov, 08:07 and 13:40" -->
+    <string name="band_batt_between">Zwischen %1$s und %2$s</string>
+    <!-- Battery level before and after charging: "5% → 100%" -->
+    <string name="band_batt_from_to">%1$d%% → %2$d%%</string>
+    <string name="band_batt_plus">+%1$d%%</string>
+    <string name="band_batt_since">Seit %1$s</string>
+    <!-- Days and hours: "5d 12h" -->
+    <string name="band_batt_dur_days">%1$dT %2$dh</string>
+    <string name="band_batt_used">%1$d%% verbraucht</string>
+    <string name="band_batt_used_none">Noch nichts verbraucht</string>
+    <string name="band_batt_per_day">Etwa %1$d%% pro Tag</string>
+    <string name="band_batt_range_charge">Diese Ladung</string>
+    <string name="band_batt_range_month">30 Tage</string>
+    <string name="band_batt_chart">Akkustand</string>
+    <!-- A touched point of the graph: time, then level -->
+    <string name="band_batt_point">%1$s · %2$d%%</string>
+    <string name="band_batt_point_charging">%1$s · %2$d%%, lädt</string>
+    <string name="band_batt_not_connected">Nicht verbunden</string>
     <string name="band_worn_wrist">Am Handgelenk getragen</string>
     <string name="band_worn_clip">Am Clip getragen</string>
     <string name="band_worn_necklace">Als Halskette getragen</string>
@@ -21,6 +53,10 @@
     <string name="band_no_alarms_on">Kein Wecker aktiv</string>
     <string name="band_reading">Wird gelesen…</string>
     <string name="band_connect_to_read">Zum Ansehen verbinden</string>
+    <string name="band_more_options">Weitere Optionen</string>
+    <!-- Read out by screen readers after "More options" -->
+    <string name="band_more_shown">Ausgeklappt</string>
+    <string name="band_more_hidden">Eingeklappt</string>
     <string name="band_erase_row">Band löschen &amp; entkoppeln</string>
     <string name="band_erase_row_sub">Werkseinstellungen. Zum erneuten Koppeln brauchst du Mi Fitness.</string>
     <string name="band_connect_to_erase">Zum Löschen verbinden</string>
@@ -241,7 +277,6 @@
     <string name="fa_view_list">Als Liste anzeigen</string>
     <string name="fa_app_settings">Einstellungen</string>
     <string name="fa_app_codes">Deine Codes</string>
-    <string name="fa_app_update_to">Auf %1$s aktualisieren</string>
     <string name="fa_update_available">%1$s, Update verfügbar</string>
     <string name="fa_ai_title">Eigenes Zifferblatt gestalten</string>
     <string name="fa_ai_sub">Beschreibe es und ein KI-Assistent baut es</string>
@@ -266,7 +301,6 @@
     <string name="band_suggested">Empfohlen</string>
     <string name="band_nav_app_name">Navigate</string>
     <string name="band_nav_app_desc">Google Maps-Abbiegehinweise auf deinem Band</string>
-    <string name="band_nav_app_settings">Wegbeschreibungen aus Google Maps · Einstellungen</string>
     <string name="band_nav_app_update">Update verfügbar: %1$s</string>
     <string name="band_install">Installieren</string>
     <string name="band_update">Aktualisieren</string>
@@ -339,6 +373,7 @@
     <string name="band_job_face_no_id">Diese Zifferblatt-Datei hat keine Zifferblatt-ID (neueres Format) und kann noch nicht installiert werden</string>
     <string name="band_job_no_answer">Das Band hat nicht geantwortet</string>
     <string name="band_job_face_already_installed">Dieses Zifferblatt war bereits auf dem Band und ist jetzt aktiv</string>
+    <string name="band_job_face_switch_unconfirmed">Dieses Zifferblatt ist bereits auf dem Band, aber das Band hat den Wechsel nicht bestätigt</string>
     <string name="band_job_face_not_kept">Das Band hat das Zifferblatt nicht behalten</string>
     <string name="band_job_face_installed">Zifferblatt installiert: %1$s</string>
     <string name="band_job_face_updated">Zifferblatt aktualisiert: %1$s</string>

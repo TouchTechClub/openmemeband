@@ -140,15 +140,8 @@ public object DailyTotals {
      * if every active minute was rounded up by almost 1 kcal, true kcal is at least `sum(max(0, k - 1))`.
      */
     public fun kcalFloor(minuteKcals: Iterable<Int?>): Int? {
-        var count = 0
-        var floor = 0
-        for (k in minuteKcals) {
-            if (k != null) {
-                count++
-                if (k > 1) floor += k - 1
-            }
-        }
-        return if (count > 0) floor else null
+        val known = minuteKcals.filterNotNull()
+        return if (known.isEmpty()) null else known.sumOf { (it - 1).coerceAtLeast(0) }
     }
 
     /** True when the band's raw daily counters dropped materially because the band reset mid-day. */
@@ -205,8 +198,8 @@ public object DailyTotals {
 
     /** Merges a newly arrived band summary into an existing band-sourced summary for the same day. */
     public fun mergeSummary(prev: SummaryCounters, newSteps: Int?, newKcal: Int?): MergedCounters {
-        val oldBandSteps = prev.stepsBand ?: prev.steps
-        val oldBandKcal = prev.kcalBand ?: prev.activeKcal
+        val oldBandSteps = prev.rawSteps
+        val oldBandKcal = prev.rawKcal
         val reset = isReset(oldBandSteps, oldBandKcal, newSteps, newKcal)
         val stepsOffset = if (reset) prev.stepsOffset + (oldBandSteps ?: 0) else prev.stepsOffset
         val kcalOffset = if (reset) prev.kcalOffset + (oldBandKcal ?: 0) else prev.kcalOffset
@@ -249,10 +242,7 @@ public object DailyTotals {
             val deficit = minuteKcalFloor - activeKcal
             if (deficit >= KCAL_FLOOR_DEFICIT_MIN && activeKcal * 3L < minuteKcalFloor * 2L) return true
         }
-        if (activeKcal == 0 && minuteKcal != null && minuteKcal >= ZERO_KCAL_MIN) {
-            return true
-        }
-        return false
+        return activeKcal == 0 && minuteKcal != null && minuteKcal >= ZERO_KCAL_MIN
     }
 
     /** Resolves stored per-minute aggregates and the stored daily summary into [DailyActivity]. */
@@ -285,22 +275,19 @@ public object DailyTotals {
             minuteSteps = minuteSteps,
             minuteKcalFloor = minuteKcalFloor,
             stepsOffset = summary?.stepsOffset ?: 0,
-            stepsBand = summary?.stepsBand ?: summary?.steps,
+            stepsBand = summary?.rawSteps,
             kcalOffset = summary?.kcalOffset ?: 0,
-            kcalBand = summary?.kcalBand ?: summary?.activeKcal,
+            kcalBand = summary?.rawKcal,
         )
     }
+
+    /** The band's own counters. A total stands in on rows without them, unless it holds banked counts. */
+    private val SummaryCounters.rawSteps: Int? get() = stepsBand ?: steps.takeIf { stepsOffset == 0 }
+    private val SummaryCounters.rawKcal: Int? get() = kcalBand ?: activeKcal.takeIf { kcalOffset == 0 }
 
     private fun SummaryCounters.withoutFalseOffsets(minuteSteps: Int?, minuteKcal: Int?, minuteKcalFloor: Int?): SummaryCounters {
         val band = stepsBand ?: return this
         if (!offsetsAreFalse(band, kcalBand, stepsOffset, kcalOffset, minuteSteps, minuteKcal, minuteKcalFloor)) return this
-        return SummaryCounters(
-            steps = band,
-            activeKcal = kcalBand ?: activeKcal,
-            stepsOffset = 0,
-            stepsBand = band,
-            kcalOffset = 0,
-            kcalBand = kcalBand,
-        )
+        return copy(steps = band, activeKcal = kcalBand ?: activeKcal, stepsOffset = 0, kcalOffset = 0)
     }
 }

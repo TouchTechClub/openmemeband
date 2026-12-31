@@ -80,15 +80,11 @@ internal fun clockText(hour: Int, minute: Int, is24: Boolean, locale: Locale): C
 /** "UTC +5:30", "UTC −8", "UTC +0". */
 internal fun utcOffsetLabel(zone: ZoneId, at: Instant = Instant.now()): String {
     val seconds = zone.rules.getOffset(at).totalSeconds
-    return "UTC " + signedHours(seconds, zeroSign = "+")
+    return "UTC " + signedHours(seconds)
 }
 
-private fun signedHours(seconds: Int, zeroSign: String): String {
-    val sign = when {
-        seconds > 0 -> "+"
-        seconds < 0 -> "−"
-        else -> zeroSign
-    }
+private fun signedHours(seconds: Int): String {
+    val sign = if (seconds < 0) "−" else "+"
     val h = abs(seconds) / 3600
     val m = abs(seconds) % 3600 / 60
     return if (m == 0) "$sign$h" else String.format(Locale.ROOT, "%s%d:%02d", sign, h, m)

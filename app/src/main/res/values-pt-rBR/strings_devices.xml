@@ -4,9 +4,7 @@
     <string name="device_tier_tested">Testado</string>
     <string name="device_tier_community">Testado pela comunidade</string>
     <string name="device_tier_unknown">Não testado</string>
-    <string name="device_note_community_title">Testado pela comunidade</string>
     <string name="device_note_community_body">Não verificado pela equipe, então alguns recursos podem faltar. Abrir uma issue no GitHub com logs de Configurações → Diagnóstico e desenvolvedor → Compartilhar logs ajuda.</string>
-    <string name="device_note_unknown_title">Não testado neste dispositivo</string>
     <string name="device_note_unknown_body">Você ainda pode configurá-lo. Alguns recursos podem faltar. Abrir uma issue no GitHub com logs de Configurações → Diagnóstico e desenvolvedor → Compartilhar logs ajuda.</string>
 
     <!-- Devices known not to work with the app, and why -->

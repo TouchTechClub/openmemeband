@@ -2,8 +2,6 @@ package club.touchtech.openmemeband.protocol.features
 
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -15,27 +13,22 @@ class FacePreviewTest {
     /** A minimal 5AA5 face whose header at 0x20 points at one image block. */
     private fun face(sign: Int, flags: Int, width: Int, height: Int, payload: ByteArray): ByteArray {
         val at = 0xA8
-        val out = ByteArray(at + 12 + payload.size)
-        byteArrayOf(0x5A, 0xA5.toByte(), 0x34, 0x12).copyInto(out)
-        le32(out, 0x20, at)
+        val out = faceBytes(at + 12 + payload.size)
+        putU32(out, 0x20, at)
         out[at] = sign.toByte()
         out[at + 1] = flags.toByte()
         out[at + 4] = width.toByte()
         out[at + 5] = (width shr 8).toByte()
         out[at + 6] = height.toByte()
         out[at + 7] = (height shr 8).toByte()
-        le32(out, at + 8, payload.size)
+        putU32(out, at + 8, payload.size)
         payload.copyInto(out, at + 12)
         return out
     }
 
-    private fun le32(b: ByteArray, at: Int, v: Int) {
-        for (i in 0 until 4) b[at + i] = (v shr (8 * i)).toByte()
-    }
-
     private fun packed(rawLength: Int, unit: Int, runs: ByteArray): ByteArray {
         val head = byteArrayOf(0xE0.toByte(), 0x21, 0xA5.toByte(), 0x5A, 0, 0, 0, 0)
-        le32(head, 4, (rawLength shl 4) or unit)
+        putU32(head, 4, (rawLength shl 4) or unit)
         return head + runs
     }
 
@@ -98,7 +91,7 @@ class FacePreviewTest {
         assertNull(FacePreview.decode(face(0, 0, 0, 1, bytes(1, 2, 3, 4))), "zero width")
         assertNull(FacePreview.decode(face(0, 4, 2, 1, packed(8, 4, bytes(1, 1, 2, 3, 4)))), "runs too short")
         assertNull(FacePreview.decode(face(0, 4, 1, 1, packed(4, 1, bytes(4, 9)))), "unit size mismatch")
-        assertNull(FacePreview.decode(ok.copyOf().also { le32(it, 0x20, 0x7FFFFFF0) }), "offset past the end")
+        assertNull(FacePreview.decode(ok.copyOf().also { putU32(it, 0x20, 0x7FFFFFF0) }), "offset past the end")
         assertNull(FacePreview.decode(ByteArray(0x100)), "not a face")
     }
 
@@ -117,7 +110,8 @@ class FacePreviewTest {
     /** Third-party sample faces, read in place and only when present (never copied into the repo). */
     @Test
     fun `sample faces decode to the expected pictures`() {
-        val dir = File(System.getenv("OMB_SAMPLE_FACES") ?: return)
+        val dir = System.getenv("OMB_SAMPLE_FACES")
+        assumeTrue(dir != null, "OMB_SAMPLE_FACES is not set")
         val present = samples.filter { File(dir, it.path).isFile }
         assumeTrue(present.isNotEmpty(), "sample faces not on this machine")
         for (s in present) {
@@ -133,18 +127,8 @@ class FacePreviewTest {
     @Test
     fun `rpk icon is the png the manifest names`() {
         val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3)
-        fun rpk(manifest: String, icon: ByteArray?): ByteArray {
-            val out = ByteArrayOutputStream()
-            ZipOutputStream(out).use { zip ->
-                zip.putNextEntry(ZipEntry("manifest.json"))
-                zip.write(manifest.toByteArray())
-                if (icon != null) {
-                    zip.putNextEntry(ZipEntry("common/logo.png"))
-                    zip.write(icon)
-                }
-            }
-            return out.toByteArray()
-        }
+        fun rpk(manifest: String, icon: ByteArray?) =
+            zipOf(*listOfNotNull("manifest.json" to manifest.toByteArray(), icon?.let { "common/logo.png" to it }).toTypedArray())
         assertContentEquals(png, BandFilesFormat.appIcon(rpk("""{"package":"a.b","icon":"/common/logo.png"}""", png)))
         assertNull(BandFilesFormat.appIcon(rpk("""{"package":"a.b"}""", png)), "no icon key")
         assertNull(BandFilesFormat.appIcon(rpk("""{"package":"a.b","icon":"/common/logo.png"}""", null)), "missing file")

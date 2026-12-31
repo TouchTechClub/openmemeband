@@ -6,7 +6,6 @@
         <item quantity="other">%1$d 个 QR 码</item>
     </plurals>
     <string name="qrc_app_desc">抬腕出示票券、收付款码与 Wi-Fi</string>
-    <string name="qrc_app_open">我的 QR 码 · 管理</string>
 
     <string name="qrc_install_title">将 QR 码放到手环上</string>
     <string name="qrc_install_body">手环会离线保存你的 QR 码，即使手机不在身边也能随时出示。</string>
