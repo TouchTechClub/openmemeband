@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -105,7 +106,7 @@ fun AppRulesScreen(packageName: String) {
     val s by viewModel.settings.collectAsStateWithLifecycle()
     val navigator = nav
     val context = LocalContext.current
-    val label = remember(packageName) { context.appLabel(packageName) }
+    val label = remember(packageName, LocalConfiguration.current.locales) { context.appLabel(packageName) }
     val rule = s.ruleFor(packageName)
     val c = Omb.colors
     fun edit(change: (AppRule) -> AppRule) = viewModel.editRule(packageName, change)

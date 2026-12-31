@@ -83,8 +83,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.OpenMemeBand">
 
+        <!-- A new language is applied in place, without recreating the activity: Android would take the
+             window away first, and the screen flashes until the new one draws. So anything remembered in
+             the UI that holds text or a format needs the locale as a key. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
