@@ -128,6 +128,7 @@
     <string name="alerts_rules_chat_groups">Лише групи</string>
     <string name="alerts_rules_chat_direct_sub">Пропускає групові чати. Усе, що не є чатом, надходить як завжди.</string>
     <string name="alerts_rules_chat_groups_sub">Пропускає особисті повідомлення й усе інше</string>
+    <string name="alerts_rules_chat_note">Працює лише в застосунках, які повідомляють телефону, які чати групові. В інших групові повідомлення вважаються особистими.</string>
     <string name="alerts_rules_channels">Канали сповіщень</string>
     <string name="alerts_rules_channels_all">Усі ввімкнено</string>
     <string name="alerts_rules_channels_off">вимкнено: %1$d</string>

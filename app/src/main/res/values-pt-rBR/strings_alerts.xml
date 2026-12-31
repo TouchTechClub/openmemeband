@@ -118,6 +118,7 @@
     <string name="alerts_rules_chat_groups">Só grupos</string>
     <string name="alerts_rules_chat_direct_sub">Pula conversas em grupo. O que não é conversa continua chegando.</string>
     <string name="alerts_rules_chat_groups_sub">Pula mensagens diretas e todo o resto</string>
+    <string name="alerts_rules_chat_note">Só funciona em apps que informam ao celular quais conversas são grupos. Nos outros, as mensagens de grupo contam como mensagens diretas.</string>
     <string name="alerts_rules_channels">Canais de notificação</string>
     <string name="alerts_rules_channels_all">Todos ativados</string>
     <string name="alerts_rules_channels_off">%1$d desativados</string>

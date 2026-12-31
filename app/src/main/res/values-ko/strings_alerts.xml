@@ -113,6 +113,7 @@
     <string name="alerts_rules_chat_groups">그룹만</string>
     <string name="alerts_rules_chat_direct_sub">그룹 채팅은 건너뜁니다. 채팅이 아닌 알림은 계속 전달됩니다.</string>
     <string name="alerts_rules_chat_groups_sub">개인 메시지와 나머지 모든 알림을 건너뜁니다</string>
+    <string name="alerts_rules_chat_note">어떤 채팅이 그룹인지 휴대전화에 알려 주는 앱에서만 작동합니다. 다른 앱에서는 그룹 메시지도 개인 메시지로 처리됩니다.</string>
     <string name="alerts_rules_channels">알림 채널</string>
     <string name="alerts_rules_channels_all">모두 켜짐</string>
     <string name="alerts_rules_channels_off">%1$d개 꺼짐</string>

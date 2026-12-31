@@ -118,6 +118,7 @@
     <string name="alerts_rules_chat_groups">Solo grupos</string>
     <string name="alerts_rules_chat_direct_sub">Omite los chats de grupo. Lo que no es un chat sigue llegando.</string>
     <string name="alerts_rules_chat_groups_sub">Omite los mensajes directos y todo lo demás</string>
+    <string name="alerts_rules_chat_note">Solo funciona con apps que indican al teléfono qué chats son grupos. En las demás, los mensajes de grupo cuentan como mensajes directos.</string>
     <string name="alerts_rules_channels">Canales de notificación</string>
     <string name="alerts_rules_channels_all">Todos activados</string>
     <string name="alerts_rules_channels_off">%1$d desactivados</string>

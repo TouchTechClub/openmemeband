@@ -113,6 +113,7 @@
     <string name="alerts_rules_chat_groups">Hanya grup</string>
     <string name="alerts_rules_chat_direct_sub">Melewati obrolan grup. Yang bukan obrolan tetap masuk.</string>
     <string name="alerts_rules_chat_groups_sub">Melewati pesan langsung dan yang lainnya</string>
+    <string name="alerts_rules_chat_note">Ini hanya berfungsi di aplikasi yang memberi tahu ponsel obrolan mana yang merupakan grup. Di aplikasi lain, pesan grup dianggap pesan langsung.</string>
     <string name="alerts_rules_channels">Saluran notifikasi</string>
     <string name="alerts_rules_channels_all">Semua aktif</string>
     <string name="alerts_rules_channels_off">%1$d nonaktif</string>

@@ -113,6 +113,7 @@
     <string name="alerts_rules_chat_groups">Chỉ nhóm</string>
     <string name="alerts_rules_chat_direct_sub">Bỏ qua trò chuyện nhóm. Những thông báo không phải trò chuyện vẫn được gửi.</string>
     <string name="alerts_rules_chat_groups_sub">Bỏ qua tin nhắn trực tiếp và mọi thứ khác</string>
+    <string name="alerts_rules_chat_note">Chỉ hoạt động với ứng dụng cho điện thoại biết cuộc trò chuyện nào là nhóm. Ở ứng dụng khác, tin nhắn nhóm được tính là tin nhắn trực tiếp.</string>
     <string name="alerts_rules_channels">Kênh thông báo</string>
     <string name="alerts_rules_channels_all">Bật tất cả</string>
     <string name="alerts_rules_channels_off">%1$d kênh tắt</string>

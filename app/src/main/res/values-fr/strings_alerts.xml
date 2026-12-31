@@ -118,6 +118,7 @@
     <string name="alerts_rules_chat_groups">Groupes uniquement</string>
     <string name="alerts_rules_chat_direct_sub">Ignore les discussions de groupe. Tout ce qui n’est pas une discussion passe toujours.</string>
     <string name="alerts_rules_chat_groups_sub">Ignore les messages directs et tout le reste</string>
+    <string name="alerts_rules_chat_note">Cela ne marche qu’avec les applis qui indiquent au téléphone quelles discussions sont des groupes. Dans les autres, les messages de groupe comptent comme des messages directs.</string>
     <string name="alerts_rules_channels">Canaux de notification</string>
     <string name="alerts_rules_channels_all">Tous activés</string>
     <string name="alerts_rules_channels_off">%1$d désactivés</string>

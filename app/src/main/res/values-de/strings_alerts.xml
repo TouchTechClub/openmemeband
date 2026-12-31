@@ -118,6 +118,7 @@
     <string name="alerts_rules_chat_groups">Nur Gruppen</string>
     <string name="alerts_rules_chat_direct_sub">Lässt Gruppenchats aus. Alles, was kein Chat ist, kommt weiterhin an.</string>
     <string name="alerts_rules_chat_groups_sub">Lässt Direktnachrichten und alles andere aus</string>
+    <string name="alerts_rules_chat_note">Das klappt nur bei Apps, die dem Smartphone mitteilen, welche Chats Gruppen sind. Bei anderen Apps zählen Gruppennachrichten als Direktnachrichten.</string>
     <string name="alerts_rules_channels">Benachrichtigungskanäle</string>
     <string name="alerts_rules_channels_all">Alle an</string>
     <string name="alerts_rules_channels_off">%1$d aus</string>

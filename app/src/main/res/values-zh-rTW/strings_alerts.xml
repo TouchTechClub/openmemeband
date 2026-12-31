@@ -113,6 +113,7 @@
     <string name="alerts_rules_chat_groups">僅群組</string>
     <string name="alerts_rules_chat_direct_sub">略過群組聊天。非聊天的通知仍會傳送。</string>
     <string name="alerts_rules_chat_groups_sub">略過私人訊息和其他所有通知</string>
+    <string name="alerts_rules_chat_note">僅適用於會告知手機哪些聊天是群組的應用程式。在其他應用程式中，群組訊息會視為私人訊息。</string>
     <string name="alerts_rules_channels">通知頻道</string>
     <string name="alerts_rules_channels_all">全部開啟</string>
     <string name="alerts_rules_channels_off">已關閉 %1$d 個</string>

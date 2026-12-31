@@ -128,6 +128,7 @@
     <string name="alerts_rules_chat_groups">Только группы</string>
     <string name="alerts_rules_chat_direct_sub">Пропускает групповые чаты. Всё, что не чат, приходит как обычно.</string>
     <string name="alerts_rules_chat_groups_sub">Пропускает личные сообщения и всё остальное</string>
+    <string name="alerts_rules_chat_note">Работает только в приложениях, которые сообщают телефону, какие чаты групповые. В остальных групповые сообщения считаются личными.</string>
     <string name="alerts_rules_channels">Каналы уведомлений</string>
     <string name="alerts_rules_channels_all">Все включены</string>
     <string name="alerts_rules_channels_off">выключено: %1$d</string>

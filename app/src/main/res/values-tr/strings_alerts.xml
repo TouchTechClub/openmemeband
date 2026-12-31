@@ -118,6 +118,7 @@
     <string name="alerts_rules_chat_groups">Yalnızca gruplar</string>
     <string name="alerts_rules_chat_direct_sub">Grup sohbetlerini atlar. Sohbet olmayan her şey yine gelir.</string>
     <string name="alerts_rules_chat_groups_sub">Doğrudan mesajları ve geri kalan her şeyi atlar</string>
+    <string name="alerts_rules_chat_note">Bu yalnızca hangi sohbetlerin grup olduğunu telefona bildiren uygulamalarda çalışır. Diğerlerinde grup mesajları doğrudan mesaj sayılır.</string>
     <string name="alerts_rules_channels">Bildirim kanalları</string>
     <string name="alerts_rules_channels_all">Tümü açık</string>
     <string name="alerts_rules_channels_off">%1$d kapalı</string>

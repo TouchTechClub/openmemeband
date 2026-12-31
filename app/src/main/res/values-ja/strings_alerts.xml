@@ -113,6 +113,7 @@
     <string name="alerts_rules_chat_groups">グループのみ</string>
     <string name="alerts_rules_chat_direct_sub">グループチャットをスキップします。チャット以外の通知は届きます。</string>
     <string name="alerts_rules_chat_groups_sub">ダイレクトメッセージとその他すべてをスキップします</string>
+    <string name="alerts_rules_chat_note">どのチャットがグループかをスマホに伝えるアプリでのみ機能します。それ以外のアプリでは、グループのメッセージもダイレクトメッセージとして扱われます。</string>
     <string name="alerts_rules_channels">通知チャンネル</string>
     <string name="alerts_rules_channels_all">すべてオン</string>
     <string name="alerts_rules_channels_off">%1$d件オフ</string>

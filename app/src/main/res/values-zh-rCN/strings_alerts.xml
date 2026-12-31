@@ -113,6 +113,7 @@
     <string name="alerts_rules_chat_groups">仅群聊</string>
     <string name="alerts_rules_chat_direct_sub">跳过群聊。非聊天通知仍会发送。</string>
     <string name="alerts_rules_chat_groups_sub">跳过私聊消息和其他所有通知</string>
+    <string name="alerts_rules_chat_note">仅适用于会告知手机哪些聊天是群聊的应用。在其他应用中，群聊消息会被当作私聊消息。</string>
     <string name="alerts_rules_channels">通知渠道</string>
     <string name="alerts_rules_channels_all">全部开启</string>
     <string name="alerts_rules_channels_off">已关闭 %1$d 个</string>

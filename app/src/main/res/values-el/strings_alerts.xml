@@ -118,6 +118,7 @@
     <string name="alerts_rules_chat_groups">Μόνο ομάδες</string>
     <string name="alerts_rules_chat_direct_sub">Παραλείπει τις ομαδικές συνομιλίες. Ό,τι δεν είναι συνομιλία εξακολουθεί να έρχεται.</string>
     <string name="alerts_rules_chat_groups_sub">Παραλείπει τα άμεσα μηνύματα και όλα τα άλλα</string>
+    <string name="alerts_rules_chat_note">Λειτουργεί μόνο σε εφαρμογές που ενημερώνουν το τηλέφωνο ποιες συνομιλίες είναι ομαδικές. Στις υπόλοιπες, τα ομαδικά μηνύματα θεωρούνται άμεσα.</string>
     <string name="alerts_rules_channels">Κανάλια ειδοποιήσεων</string>
     <string name="alerts_rules_channels_all">Όλα ενεργά</string>
     <string name="alerts_rules_channels_off">%1$d ανενεργά</string>

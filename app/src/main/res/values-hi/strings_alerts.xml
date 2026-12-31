@@ -118,6 +118,7 @@
     <string name="alerts_rules_chat_groups">केवल ग्रुप</string>
     <string name="alerts_rules_chat_direct_sub">ग्रुप चैट छोड़ता है। जो चैट नहीं है, वह फिर भी आता है।</string>
     <string name="alerts_rules_chat_groups_sub">सीधे मैसेज और बाकी सब छोड़ता है</string>
+    <string name="alerts_rules_chat_note">यह सिर्फ़ उन ऐप में काम करता है जो फ़ोन को बताते हैं कि कौन-सी चैट ग्रुप हैं। बाकी ऐप में ग्रुप के मैसेज सीधे मैसेज माने जाते हैं।</string>
     <string name="alerts_rules_channels">नोटिफ़िकेशन चैनल</string>
     <string name="alerts_rules_channels_all">सभी चालू</string>
     <string name="alerts_rules_channels_off">%1$d बंद</string>

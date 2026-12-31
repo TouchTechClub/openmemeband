@@ -217,6 +217,7 @@ fun AppRulesScreen(packageName: String?) {
                 onSelect = { change(it) },
                 onReset = { change(null) },
                 onDone = close,
+                note = stringResource(R.string.alerts_rules_chat_note),
             )
         }
         RulePart.DISPLAY -> {

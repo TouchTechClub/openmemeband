@@ -118,6 +118,7 @@
     <string name="alerts_rules_chat_groups">Alleen groepen</string>
     <string name="alerts_rules_chat_direct_sub">Slaat groepschats over. Alles wat geen chat is, komt nog steeds door.</string>
     <string name="alerts_rules_chat_groups_sub">Slaat directe berichten en al het andere over</string>
+    <string name="alerts_rules_chat_note">Dit werkt alleen bij apps die je telefoon laten weten welke chats groepen zijn. Bij andere apps tellen groepsberichten als directe berichten.</string>
     <string name="alerts_rules_channels">Meldingskanalen</string>
     <string name="alerts_rules_channels_all">Alles aan</string>
     <string name="alerts_rules_channels_off">%1$d uit</string>

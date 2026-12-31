@@ -123,6 +123,7 @@
     <string name="alerts_rules_chat_groups">Doar grupuri</string>
     <string name="alerts_rules_chat_direct_sub">Omite conversațiile de grup. Tot ce nu e conversație ajunge în continuare.</string>
     <string name="alerts_rules_chat_groups_sub">Omite mesajele directe și tot restul</string>
+    <string name="alerts_rules_chat_note">Funcționează doar în aplicațiile care îi spun telefonului ce conversații sunt grupuri. În celelalte, mesajele de grup sunt tratate ca mesaje directe.</string>
     <string name="alerts_rules_channels">Canale de notificări</string>
     <string name="alerts_rules_channels_all">Toate active</string>
     <string name="alerts_rules_channels_off">%1$d dezactivate</string>

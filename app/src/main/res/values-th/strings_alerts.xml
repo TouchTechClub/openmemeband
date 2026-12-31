@@ -113,6 +113,7 @@
     <string name="alerts_rules_chat_groups">เฉพาะกลุ่ม</string>
     <string name="alerts_rules_chat_direct_sub">ข้ามแชตกลุ่ม รายการที่ไม่ใช่แชตยังคงส่งมา</string>
     <string name="alerts_rules_chat_groups_sub">ข้ามข้อความส่วนตัวและอื่นๆ ทั้งหมด</string>
+    <string name="alerts_rules_chat_note">ใช้ได้เฉพาะแอปที่แจ้งโทรศัพท์ว่าแชตใดเป็นกลุ่ม ในแอปอื่น ข้อความกลุ่มจะนับเป็นข้อความส่วนตัว</string>
     <string name="alerts_rules_channels">ช่องการแจ้งเตือน</string>
     <string name="alerts_rules_channels_all">เปิดทั้งหมด</string>
     <string name="alerts_rules_channels_off">ปิด %1$d ช่อง</string>

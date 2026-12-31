@@ -118,6 +118,7 @@
     <string name="alerts_rules_chat_groups">Groups only</string>
     <string name="alerts_rules_chat_direct_sub">Skips group chats. Everything that isn’t a chat still comes through.</string>
     <string name="alerts_rules_chat_groups_sub">Skips direct messages and everything else</string>
+    <string name="alerts_rules_chat_note">This works only in apps that tell your phone which chats are groups. In other apps, group messages count as direct messages.</string>
     <string name="alerts_rules_channels">Notification channels</string>
     <string name="alerts_rules_channels_all">All on</string>
     <string name="alerts_rules_channels_off">%1$d off</string>

@@ -128,6 +128,7 @@
     <string name="alerts_rules_chat_groups">Jen skupiny</string>
     <string name="alerts_rules_chat_direct_sub">Přeskočí skupinové chaty. Vše, co není chat, dál prochází.</string>
     <string name="alerts_rules_chat_groups_sub">Přeskočí přímé zprávy a vše ostatní</string>
+    <string name="alerts_rules_chat_note">Funguje jen v aplikacích, které telefonu sdělí, které chaty jsou skupinové. V ostatních se skupinové zprávy berou jako přímé.</string>
     <string name="alerts_rules_channels">Kanály oznámení</string>
     <string name="alerts_rules_channels_all">Vše zapnuto</string>
     <string name="alerts_rules_channels_off">vypnuto: %1$d</string>

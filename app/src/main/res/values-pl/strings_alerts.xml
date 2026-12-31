@@ -128,6 +128,7 @@
     <string name="alerts_rules_chat_groups">Tylko grupy</string>
     <string name="alerts_rules_chat_direct_sub">Pomija czaty grupowe. Wszystko, co nie jest czatem, nadal przychodzi.</string>
     <string name="alerts_rules_chat_groups_sub">Pomija wiadomości bezpośrednie i całą resztę</string>
+    <string name="alerts_rules_chat_note">Działa tylko w aplikacjach, które informują telefon, które czaty są grupowe. W pozostałych wiadomości grupowe są traktowane jak bezpośrednie.</string>
     <string name="alerts_rules_channels">Kanały powiadomień</string>
     <string name="alerts_rules_channels_all">Wszystkie włączone</string>
     <string name="alerts_rules_channels_off">wyłączone: %1$d</string>

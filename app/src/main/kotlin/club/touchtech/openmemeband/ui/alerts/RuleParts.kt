@@ -76,6 +76,7 @@ import club.touchtech.openmemeband.protocol.rules.PatternProblem
 import club.touchtech.openmemeband.protocol.rules.Patterns
 import club.touchtech.openmemeband.protocol.rules.WordFilter
 import club.touchtech.openmemeband.protocol.rules.WordRules
+import club.touchtech.openmemeband.ui.components.Footnote
 import club.touchtech.openmemeband.ui.components.IconTile
 import club.touchtech.openmemeband.ui.components.OmbSheet
 import club.touchtech.openmemeband.ui.components.PillButton
@@ -253,7 +254,7 @@ private fun SheetTitle(text: String) {
     Text(text, style = Omb.text.sheetTitle.copy(fontSize = 22.sp), color = Omb.colors.text, modifier = Modifier.semantics { heading() })
 }
 
-/** Pick one of a few options; [sub] says what an option does. */
+/** Pick one of a few options; [sub] says what an option does and [note] what to know about all of them. */
 @Composable
 internal fun <T> ChoiceSheet(
     title: String,
@@ -265,6 +266,7 @@ internal fun <T> ChoiceSheet(
     onSelect: (T) -> Unit,
     onReset: () -> Unit,
     onDone: () -> Unit,
+    note: String? = null,
 ) = OmbSheet(onDone) {
     SheetTitle(title)
     RowGroup(Modifier.selectableGroup()) {
@@ -289,6 +291,7 @@ internal fun <T> ChoiceSheet(
             }
         }
     }
+    if (note != null) Footnote(note)
     SheetFooter(reset, onReset, onDone = onDone)
 }
 
