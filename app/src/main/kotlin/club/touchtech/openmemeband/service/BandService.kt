@@ -6,6 +6,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
+import android.bluetooth.le.BluetoothLeScanner
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
+import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -16,8 +22,10 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.IBinder
 import android.os.LocaleList
+import android.os.ParcelUuid
 import android.provider.Settings
 import android.util.Log
+import java.util.UUID
 import club.touchtech.openmemeband.MainActivity
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.bandManager
@@ -40,6 +48,35 @@ class BandService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val manager get() = bandManager
     private var shownLocales = LocaleList.getEmptyLocaleList()
+    private var bleScanner: BluetoothLeScanner? = null
+    private val bleKeepAliveCallback = object : ScanCallback() {
+        override fun onScanResult(callbackType: Int, result: ScanResult?) = Unit
+    }
+
+    private fun startBleKeepAlive() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED
+        ) return
+        val scanner = getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeScanner ?: return
+        val filter = ScanFilter.Builder()
+            .setServiceUuid(ParcelUuid(UUID.fromString("0000fee0-0000-1000-8000-00805f9b34fb")))
+            .build()
+        val settings = ScanSettings.Builder()
+            .setScanMode(ScanSettings.SCAN_MODE_LOW_POWER)
+            .build()
+        runCatching {
+            scanner.startScan(listOf(filter), settings, bleKeepAliveCallback)
+            bleScanner = scanner
+        }.onFailure {
+            Log.w(TAG, "BLE keep-alive scan failed", it)
+        }
+    }
+
+    private fun stopBleKeepAlive() {
+        val scanner = bleScanner ?: return
+        bleScanner = null
+        runCatching { scanner.stopScan(bleKeepAliveCallback) }
+    }
 
     private val systemEvents = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -59,6 +96,7 @@ class BandService : Service() {
             stopSelf()
             return
         }
+        startBleKeepAlive()
 
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_TIME_CHANGED)
@@ -113,6 +151,7 @@ class BandService : Service() {
     }
 
     override fun onDestroy() {
+        stopBleKeepAlive()
         scope.cancel()
         runCatching { unregisterReceiver(systemEvents) }
         leaveForeground()
