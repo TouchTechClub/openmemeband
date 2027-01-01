@@ -44,7 +44,7 @@ OpenMemeBand is an independent project. It is not made by, endorsed by or affili
   - **The update check**, which downloads the latest release's details and APK from GitHub. It runs once a day while the app is open, and you can turn it off.
   - **The community face store** at store.omb.touchtech.club, only if you turn it on. It gets the IDs of the watch faces on your band, the kind of face your band takes, and a random ID made just for the store.
 
-  A later version will offer anonymous crash reports, only if you agree. See the [privacy policy](PRIVACY.md).
+A later version will offer anonymous crash reports, only if you agree. See the [privacy policy](PRIVACY.md).
 
 ## Supported devices
 
