@@ -47,6 +47,11 @@ object CompanionLink {
         val request = AssociationRequest.Builder()
             .addDeviceFilter(BluetoothDeviceFilter.Builder().setAddress(address).build())
             .setSingleDevice(true)
+            .apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    setDeviceProfile(AssociationRequest.DEVICE_PROFILE_WATCH)
+                }
+            }
             .build()
         val callback = object : CompanionDeviceManager.Callback() {
             // Android 13+: the dialog to show.
