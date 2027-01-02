@@ -23,7 +23,7 @@ permissions:
 
 # Runners: our own pushes and same-repo pull requests use Blacksmith, which bills by vCPU and appears to
 # round each job up to a whole minute, so there are few jobs and the small ones use 2 vCPUs. Lint and the
-# build start together: waiting for Lint delayed every run, and saved a build only once in 38 runs. The
+# build start together, each on its own machine: sharing one was slower, because each keeps it busy. The
 # build after a push to main uses flex scheduling (cheaper, may start up to 24 hours later): nobody waits for it.
 # Pull requests from forks and from Dependabot use GitHub's free runners. A fork's pull request
 # runs its own copy of this file, so these labels are only a default: never approve a fork's run when
@@ -45,18 +45,19 @@ permissions:
 # assembleDebug.
 
 jobs:
-  # Checks style. On scheduled and manual runs on main it also decides whether to publish a nightly.
+  # Checks style and runs Android lint. On scheduled and manual runs on main it also decides whether to
+  # publish a nightly, and scheduled runs do only that.
   lint:
     name: Lint
-    runs-on: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || 'blacksmith-2vcpu-ubuntu-2404' }}
-    timeout-minutes: 10
+    runs-on: ${{ (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]')) && 'ubuntu-latest' || github.event_name == 'schedule' && 'blacksmith-2vcpu-ubuntu-2404' || github.event_name == 'push' && 'blacksmith-4vcpu-ubuntu-2404;scheduling=flex' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    timeout-minutes: 30
     outputs:
       publish: ${{ steps.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The nightly tag can be any number of commits back; style only needs this commit.
-          fetch-depth: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '0' || '1' }}
+          # The nightly tag can be any number of commits back; a pull request is compared with its base.
+          fetch-depth: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '0' || '2' }}
           fetch-tags: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
           filter: blob:none # older commits are only compared by file name
           persist-credentials: false
@@ -111,7 +112,33 @@ jobs:
           chmod +x "$RUNNER_TEMP/ktlint"
           "$RUNNER_TEMP/ktlint" "${sources[@]}"
 
-  # One Gradle run for Android lint, tests and the build, so the app is compiled once. It uses the
+      - uses: ./.github/actions/changes
+        id: changes
+        # Not before a nightly: main's commits are linted when they are pushed.
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+
+      - uses: ./.github/actions/setup
+        if: steps.changes.outputs.app == 'true'
+
+      # Lint takes longer than compiling, testing and building put together, and in the same Gradle run it
+      # waits for the app to compile, because it takes the compiled classes as an input. It reads the app's
+      # sources and reports the same problems without them, so it runs here with those tasks left out (-x).
+      - name: Android lint
+        if: steps.changes.outputs.app == 'true'
+        run: |
+          ./gradlew --no-configuration-cache :app:lintDebug \
+            -x :app:compileDebugKotlin -x :app:compileDebugJavaWithJavac \
+            -x :app:compileDebugUnitTestKotlin -x :app:compileDebugUnitTestJavaWithJavac
+
+      - name: Upload lint report
+        if: failure() && steps.changes.outputs.app == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lint-report
+          path: app/build/reports/
+          if-no-files-found: ignore
+
+  # One Gradle run for the tests and the build, so the app is compiled once. It uses the
   # toolkit's and runner's debug keys and gets no secrets. Main's scheduled and manual runs use the
   # nightly job below instead.
   build:
@@ -125,47 +152,24 @@ jobs:
           fetch-depth: 2 # a pull request is compared with its base
           persist-credentials: false
 
-      - name: Decide what to build
-        id: plan
-        env:
-          EVENT: ${{ github.event_name }}
-        run: |
-          changed() { ! git diff --quiet --no-renames "$@"; }
-          build=true
-          band_apps=true
-          if [ "$EVENT" = "pull_request" ]; then
-            # HEAD is the pull request merged into its base, HEAD^1. Anything not listed here gets built.
-            if ! changed HEAD^1 HEAD -- . ':(exclude)facekit' ':(exclude)docs' ':(exclude,glob)*.md' ':(exclude)LICENSE' \
-              ':(exclude).github/ISSUE_TEMPLATE' ':(exclude,glob).github/*' \
-              ':(exclude).github/workflows/facekit.yml' ':(exclude).github/workflows/dev.yml' ':(exclude).github/workflows/release.yml'; then
-              echo "Nothing here affects the app; skipping its build."
-              build=false
-            fi
-            # The app builds without the band apps, so they are only built when they change.
-            if [ "$build" = "false" ] || ! changed HEAD^1 HEAD -- bandapp .github/actions; then
-              band_apps=false
-            fi
-          fi
-          {
-            echo "build=$build"
-            echo "band-apps=$band_apps"
-          } | tee -a "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/changes
+        id: changes
 
       - uses: ./.github/actions/setup
-        if: steps.plan.outputs.build == 'true'
+        if: steps.changes.outputs.app == 'true'
         with:
-          node: ${{ steps.plan.outputs.band-apps }}
+          node: ${{ steps.changes.outputs.band-apps }}
 
       - uses: ./.github/actions/band-apps
-        if: steps.plan.outputs.band-apps == 'true'
+        if: steps.changes.outputs.band-apps == 'true'
 
       # No version is set here: a commit-numbered one would end up in BuildConfig and make every run
       # recompile the app instead of taking unchanged work from the build cache.
-      - name: Lint, test and build
-        if: steps.plan.outputs.build == 'true'
-        run: ./gradlew --no-configuration-cache :protocol:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Test and build
+        if: steps.changes.outputs.app == 'true'
+        run: ./gradlew --no-configuration-cache :protocol:test :app:testDebugUnitTest :app:assembleDebug
 
-      - name: Upload lint and test reports
+      - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

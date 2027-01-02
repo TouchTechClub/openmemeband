@@ -1,0 +1,41 @@
+name: What a pull request changes
+description: >
+  Says whether a pull request affects the app and its band apps. Everything else (pushes, manual runs)
+  counts as affecting both. Needs a checkout with fetch-depth 2 or more.
+
+outputs:
+  app:
+    description: Whether to build and lint the app.
+    value: ${{ steps.changes.outputs.app }}
+  band-apps:
+    description: Whether to build the band apps.
+    value: ${{ steps.changes.outputs.band-apps }}
+
+runs:
+  using: composite
+  steps:
+    - id: changes
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+      run: |
+        changed() { ! git diff --quiet --no-renames "$@"; }
+        app=true
+        band_apps=true
+        if [ "$EVENT" = "pull_request" ]; then
+          # HEAD is the pull request merged into its base, HEAD^1. Anything not listed here gets built.
+          if ! changed HEAD^1 HEAD -- . ':(exclude)facekit' ':(exclude)docs' ':(exclude,glob)*.md' ':(exclude)LICENSE' \
+            ':(exclude).github/ISSUE_TEMPLATE' ':(exclude,glob).github/*' \
+            ':(exclude).github/workflows/facekit.yml' ':(exclude).github/workflows/dev.yml' ':(exclude).github/workflows/release.yml'; then
+            echo "Nothing here affects the app; skipping its build and Android lint."
+            app=false
+          fi
+          # The app builds without the band apps, so they are only built when they change.
+          if [ "$app" = "false" ] || ! changed HEAD^1 HEAD -- bandapp .github/actions; then
+            band_apps=false
+          fi
+        fi
+        {
+          echo "app=$app"
+          echo "band-apps=$band_apps"
+        } | tee -a "$GITHUB_OUTPUT"
