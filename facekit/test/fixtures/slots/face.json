@@ -6,5 +6,6 @@
   "license": "CC0-1.0",
   "tags": ["test"],
   "version": "1.0.0",
+  "targets": ["band-212x520", "band11-212x520"],
   "styles": [{ "name": "Default", "vars": {} }]
 }

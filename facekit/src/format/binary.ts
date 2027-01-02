@@ -7,6 +7,19 @@ export const FACE_HEADER_SIZE = 0x58
 export const NAMED_FACE_BLOCK_SIZE = 0x48
 export const DEFINITION_SIZE = 16
 
+export const SYSTEM_SLOT_SIZE = 12
+export const SYSTEM_SLOT_TYPE = 3
+export const STEP_HISTORY_ID = 0x0c92
+
+export function isBand10History(buffer: Uint8Array, d: Definition): boolean {
+  const p = d.offset
+  if (d.type !== 8 || d.length !== SYSTEM_SLOT_SIZE || p + d.length > buffer.length) return false
+  // Only the plain steps slot with no local options or extra flags is supported.
+  return readU16LE(buffer, p) === 0 && readU16LE(buffer, p + 2) === (SYSTEM_SLOT_TYPE << 4)
+    && readU16LE(buffer, p + 4) === STEP_HISTORY_ID && readU16LE(buffer, p + 6) === 0
+    && readU32LE(buffer, p + 8) === 0
+}
+
 export type DefinitionType = 0 | 2 | 3 | 4 | 5 | 7 | 8 | 9
 
 export interface FaceFileHeader {
@@ -192,6 +205,7 @@ function parseElements(buffer: Uint8Array, definitions: Definition[], warnings: 
       referenceIndex,
       kind: referenceType === 2 ? 'image' : referenceType === 4 ? 'animation' : `type-${referenceType}`,
     }
+    if (referenced && isBand10History(buffer, referenced)) return [{ ...base, kind: 'band10-history' }]
     if (referenceType === 7 && referenced) return [{ ...base, ...parseWidget(buffer, referenced) }]
     if (referenceType === 4 && referenced && referenced.offset + 10 <= buffer.length) {
       return [{

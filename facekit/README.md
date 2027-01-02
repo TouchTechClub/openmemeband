@@ -42,7 +42,7 @@ my-face/
   "tags": ["minimal", "blue"],           // up to 8
   "version": "1.0.0",
   "id": "918407665",                     // optional fixed 9-digit band ID; normally leave it out
-  "targets": ["band-212x520", "band-192x490"], // optional; the devices to build for (default: the Band 10 only)
+  "targets": ["band-212x520", "band-192x490"], // optional; the devices to build for (default: band-212x520)
   "responsive": true,                    // optional; render main.html at each target's own size (see Targets)
   "styles": [                            // optional, up to 8; each one sets CSS custom properties on :root
     { "name": "Blue",  "vars": { "--accent": "#9adbff" } },
@@ -57,18 +57,19 @@ Styles are colour or layout variants, and they all go into **one** face file. On
 
 ## Targets
 
-A target is one screen size and the face format its devices read. One source builds a separate face file for each target listed in `face.json` `"targets"`. Without `"targets"`, Facekit builds for the Band 10 only, exactly as before.
+A target is one screen size and the face format its devices read. One source builds a separate face file for each target listed in `face.json` `"targets"`. Without `"targets"`, Facekit builds for `band-212x520`.
 
 | Target | Devices | Screen | Notes |
 |---|---|---|---|
-| `band-212x520` | Xiaomi Smart Band 10, Smart Band 11 | 212×520 pill (radius 106) | The default. Tested on a Band 10. Lua works only here |
+| `band-212x520` | Xiaomi Smart Band 10, Smart Band 11 | 212×520 pill (radius 106) | Default. Band 10 editor scale. Lua supported |
+| `band11-212x520` | Xiaomi Smart Band 11 | 212×520 pill (radius 106) | Full-size slot thumbnails and outlines. Lua supported |
 | `band-192x490` | Xiaomi Smart Band 9 | 192×490 pill (radius 96) | Palette images only |
 | `band-336x480` | Xiaomi Smart Band 9 Pro, Smart Band 10 Pro | 336×480 rounded rectangle (radius 48) | Palette images only |
 | `watch-432x514` | Redmi Watch 5, Redmi Watch 6 | 432×514 rounded rectangle (radius 108) | Palette images only. Needs `"responsive": true` |
 
-**Only `band-212x520` has been tested on a device.** The other targets follow the layout of those devices' own faces, but nobody has installed a Facekit build on them yet. Treat those builds as experimental, and keep a way to switch back to a stock face. Other models, such as the Smart Band 8 Pro, Redmi Watch 4 and Redmi Watch 6 Active, use a different file format and are not targets.
+**The 212×520 layout has been tested on the Band 10 and 11.** The other targets follow the layout of those devices' own faces, but nobody has installed a Facekit build on them yet. Treat those builds as experimental, and keep a way to switch back to a stock face. Other models, such as the Smart Band 8 Pro, Redmi Watch 4 and Redmi Watch 6 Active, use a different file format and are not targets.
 
-The files differ per target in more than size. The Band 10 file keeps a normal and an always-on record for every style and the header values checked on that band. The other targets get the header values and record layout their devices' own faces use: an always-on record only for styles that have one, and every image stored as a 256-colour palette image. Their face-list preview also has the size those devices use.
+The files differ per target in more than size. Both 212×520 targets keep a normal and an always-on record for every style and the header values checked on the Band 10. The other targets get the header values and record layout their devices' own faces use: an always-on record only for styles that have one, and every image stored as a 256-colour palette image. Their face-list preview also has the size those devices use.
 
 ### Two ways to cover several screens
 
@@ -81,7 +82,7 @@ The files differ per target in more than size. The Band 10 file keeps a normal a
 - Media queries: the viewport is the target's screen, so `@media (min-width: 300px)` and `@media (min-aspect-ratio: 3/5)` work.
 - A part with `display: none` on a target (a live element, row, slot, tap area or animation) is left out of that target's face, so a tap area or number can exist on some targets only.
 
-The starter template (`facekit init`) is responsive and builds for all four targets. Each target's `sheet.png` shows what to check, and Facekit warns when a live part reaches past a target's edge or into its rounded corners, where the device cuts it off.
+The starter template (`facekit init`) is responsive and builds for all four screen sizes. Each target's `sheet.png` shows what to check, and Facekit warns when a live part reaches past a target's edge or into its rounded corners, where the device cuts it off.
 
 Facekit doesn't write a face file to the top of `dist/`: each file suits only its own devices, so you always pick one from a target folder.
 
@@ -197,6 +198,18 @@ Each direct child is one item: a live number or frame list, or a static element 
 - A face with a slot is always packed in the multi-style layout, since the band only offers its face editor for those.
 - Slots work on a Band 10 (checked 2026-12-09).
 
+For a non-rectangular picker outline, set `data-omb-frame-path` on the slot to an SVG path in local pixels, for example `M4 4H166L85 60Z` for a 170×64 triangle. The outline does not change the tap area.
+
+**System history slot (Band 10/11).** On either 212×520 target, reserve an empty region in `main.html`:
+
+```html
+<div data-omb-slot="band10-history" style="position:absolute;left:0;top:309px;width:212px;height:76px"></div>
+```
+
+The band draws the chart and its outline. Facekit leaves it blank in previews. The slot from Band 10 face 120917353508 (o66cn v3.1.33) showed existing steps and heart rate data on a Xiaomi Smart Band 11 (firmware version unknown).
+
+Facekit assigns distinct resource IDs across styles and always-on screens. Identical screens can share a record. A two-style face installed on the Band 11 with separate slot IDs. Check the outlines on the band after saving and switching styles.
+
 **Animations.** `<img data-omb-anim src="cat.gif">` plays a GIF or animated WebP on the band. Size and place the `<img>` like any other; Facekit fits every frame to its box (`object-fit` fill, contain or cover, centred) and cuts it at the screen edge.
 
 ```html
@@ -249,6 +262,8 @@ Run `facekit sources` for the live list. ✓ means the source has been seen work
 
 Also available. Seen working on a band (2026-12-07): `hour12` (1–12 whatever the setting), `is24h`, `stepGoal`, `standPercent`, `humidity`, `heartRateMin`/`heartRateMax`, `sunsetHour`/`sunsetMinute`, `alarmHour`/`alarmMinute`, `worldHour`/`worldMinute`; `uv` and `charging` (2026-12-10). Not yet checked: `secondTens`/`secondOnes`, `dayTens`/`dayOnes`, `calorieGoal`, `exerciseMinutes`, `exercisePercent`, `spo2` (shows `--` with no reading), `temperatureF`, `aqi`, `tempMax`/`tempMin`, `sunriseHour`/`sunriseMinute`. `facekit sources` lists their ranges.
 
+For `aqi` image lists, use `2147483647` as the last value for a no-data frame. Facekit then writes `0x600` instead of `0x200`, as in Band 11 face 120917426783.
+
 ### Lua
 
 A face can carry a Lua 5.4 script that the band runs with its LVGL bindings, for things HTML can't describe: games, physics, drawings that react to taps. Works on a Band 10 (checked 2026-12-09). Add a `lua` block to `face.json` and a `lua/` folder:
@@ -285,7 +300,7 @@ my-face/
 
   `batteryLevel` and `weatherCondition` are rejected (use `systemStatusBattery`), `healthCalorie` and `healthSleepScore` send nothing, and the `…String…` topics send a number, not text.
 - The store doesn't take Lua faces yet.
-- Lua builds only for `band-212x520`. Any other target listed in `"targets"` fails with an error, and the Band 10 build still goes ahead.
+- Lua builds for `band-212x520` and `band11-212x520`. Any other target listed in `"targets"` fails with an error, and the Band 10 build still goes ahead.
 
 What the band has been seen to run:
 

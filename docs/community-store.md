@@ -44,7 +44,7 @@ my-face/
 }
 ```
 
-Targets are the screens a face builds for: `band-212x520` (Smart Band 10, 11), `band-192x490` (Smart Band 9), `band-336x480` (Smart Band 9 Pro, 10 Pro) and `watch-432x514` (Redmi Watch 5, 6). The list lives in `facekit/targets.json`. Only `band-212x520` has been tested on a device. Lua faces build only for `band-212x520`, and watch targets need `"responsive": true`.
+Targets are the screens a face builds for: `band-212x520` (Smart Band 10, 11), `band11-212x520` (Band 11 full-size editor), `band-192x490` (Smart Band 9), `band-336x480` (Smart Band 9 Pro, 10 Pro) and `watch-432x514` (Redmi Watch 5, 6). The list lives in `facekit/targets.json`. The app requests `band-212x520` for both the Band 10 and 11. Include it for store builds. Both 212×520 targets support Lua, and watch targets need `"responsive": true`.
 
 The HTML is static: no scripts and no network. Live parts are marked with `data-omb` attributes, described in `facekit/README.md`. The build hides the live parts to render the background. It then renders each live part's glyphs and frames in that element's own style, and lays them out where the element sits.
 

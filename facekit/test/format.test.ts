@@ -11,7 +11,7 @@ import {
 } from '../src/format/image.ts'
 import { decodeRle, encodeRle } from '../src/format/rle.ts'
 import { packFace, packMultiStyle, type FaceDefinition, type StyleInput } from '../src/format/pack.ts'
-import { inspectFace } from '../src/format/binary.ts'
+import { inspectFace, isBand10History } from '../src/format/binary.ts'
 import { decodeFaceFile } from '../src/render/decode.ts'
 import { drawElements } from '../src/render/draw.ts'
 import { DEFAULT_SIMULATION } from '../src/format/sources.ts'
@@ -488,6 +488,62 @@ describe('packer', () => {
     expect(px(106 - 30, 150 - 20)).toEqual([0, 0, 255]) // about 10 o'clock: past 82%
     expect(px(6 + 150, 405)).toEqual([255, 255, 255])
     expect(px(6 + 180, 405)).toEqual([0, 0, 255])
+  })
+
+  it('assigns distinct resource IDs across styles and shares the always-on record', async () => {
+    const native = definition('Native')
+    native.elementsNormal.push({ type: 'slot', x: 0, y: 100, band10History: true })
+    const custom = definition('Custom')
+    custom.elementsNormal.push({
+      type: 'slot', x: 10, y: 100, width: 100, height: 50,
+      options: [{ name: 'Badge', icon: 'b0', editFrame: 'b1', children: [{ type: 'image', x: 0, y: 0, image: 'b0' }] }],
+    })
+    const styles = [native, custom].map((def) => ({ name: def.name, definition: def, images: { normal: loader, aod: loader } }))
+    const bin = await packMultiStyle('712345678', 'Dual', styles, true, { dedupeAcrossRecords: true, oneBasedSingles: true })
+    const { faces } = inspectFace(bin)
+    expect(faces[3]!.header.sections[0].offset).toBe(faces[1]!.header.sections[0].offset)
+    const ids = faces.slice(0, 3).flatMap((f) => f.definitions.filter((d) => d.type !== 0).map((d) => [d.type, d.index].join(':')))
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(decodeFaceFile(bin).styles[1]!.normal.at(-1)).toMatchObject({ kind: 'slot', options: [{ name: 'Badge' }] })
+  })
+
+  it('sets the no-data flag only for AQI lists ending at the maximum threshold', async () => {
+    const def = definition('AQI')
+    def.elementsNormal = [
+      { type: 'list', x: 0, y: 0, dataSrc: '5031', imageList: ['b0', 'b1'], imageIndexList: [0, 2147483647] },
+      { type: 'list', x: 0, y: 20, dataSrc: '5031', imageList: ['b0', 'b1'], imageIndexList: [0, 50] },
+      { type: 'list', x: 0, y: 40, dataSrc: '0841', imageList: ['b0', 'b1'], imageIndexList: [0, 2147483647] },
+    ]
+    const bin = await packFace(def, { normal: loader, aod: loader })
+    const view = new DataView(bin.buffer, bin.byteOffset, bin.byteLength)
+    const widgets = inspectFace(bin).faces[0]!.definitions.filter((d) => d.type === 7)
+    expect(widgets.map((d) => view.getUint32(d.offset + 12, true))).toEqual([0x600, 0x200, 0x200])
+  })
+
+  it('packs the system history slot and leaves it out of previews', async () => {
+    const def: FaceDefinition = {
+      name: 'System slot', id: '712345678', previewImg: 'preview',
+      elementsNormal: [{ type: 'slot', x: 0, y: 309, band10History: true }],
+      elementsAod: [],
+    }
+    const bin = await packFace(def, { normal: loader, aod: loader })
+    const face = inspectFace(bin).faces[0]!
+    const slot = face.definitions.find((d) => d.type === 8)!
+    expect(slot.length).toBe(12)
+    const view = new DataView(bin.buffer, bin.byteOffset + slot.offset, slot.length)
+    expect(view.getUint16(0, true)).toBe(0)
+    expect(view.getUint16(2, true)).toBe(3 << 4)
+    expect(view.getUint16(4, true)).toBe(0x0c92)
+    expect(view.getUint16(6, true)).toBe(0)
+    expect(view.getUint32(8, true)).toBe(0)
+    expect(face.elements[0]).toMatchObject({ kind: 'band10-history', x: 0, y: 309 })
+    expect(decodeFaceFile(bin).warnings.join(' ')).toContain('history slot omitted')
+    expect(isBand10History(bin.subarray(0, slot.offset + 11), slot)).toBe(false)
+    for (const at of [0, 2, 4, 6, 8]) {
+      const other = bin.slice()
+      other[slot.offset + at] ^= 1
+      expect(isBand10History(other, slot)).toBe(false)
+    }
   })
 
   it('writes editable slots (type 8) with named options, picker icons and edit frames, and decodes them back', async () => {

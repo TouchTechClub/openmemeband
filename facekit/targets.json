@@ -54,5 +54,19 @@
     "records": "named",
     "paletteOnly": true,
     "lua": false
+  },
+  {
+    "id": "band11-212x520",
+    "width": 212,
+    "height": 520,
+    "shape": "capsule",
+    "radius": 106,
+    "devices": ["Xiaomi Smart Band 11"],
+    "kind": "band",
+    "testedOnDevice": true,
+    "preview": { "width": 106, "height": 260 },
+    "records": "band10",
+    "paletteOnly": false,
+    "lua": true
   }
 ]

@@ -6,7 +6,7 @@ import path from 'node:path'
 import type { Browser } from 'playwright-core'
 import { LUA_APP_ID, packFace, packMultiStyle, type FaceDefinition, type FaceElement, type PackedFile, type StyleInput } from './format/pack.ts'
 import { encodeLvglImage } from './format/lvgl.ts'
-import { quantizeRgba, type RgbaImage } from './format/image.ts'
+import { quantizeRgba, resizeRgba, type RgbaImage } from './format/image.ts'
 import { DEFAULT_SIMULATION } from './format/sources.ts'
 import { readPng, reduceForBand, toPng, isFullScreen } from './compile/colours.ts'
 import { fitLayers, partsOffScreen } from './compile/fit.ts'
@@ -17,7 +17,7 @@ import { drawElements, type DrawElement } from './render/draw.ts'
 import { framesPng, renderTile, sheetPng } from './render/sheets.ts'
 import { checkLuaSource, CONFIRMED_TOPICS, describeTopic, LUA_ROOT, runLua } from './lua/run.ts'
 import { makeLuaPreview, type LuaPreview } from './lua/preview.ts'
-import { DEFAULT_TARGET_ID, DESIGN_SCREEN, fitTransform, TARGETS, targetById, type ScreenGeometry, type Target } from './targets.ts'
+import { DEFAULT_TARGET_ID, DESIGN_SCREEN, fitTransform, TARGETS, targetById, type Target } from './targets.ts'
 
 /** One target's result in report.json. */
 export interface TargetReport {
@@ -104,7 +104,7 @@ const AOD_LIT_WARN = 0.3
 
 interface PackedScreen { elements: FaceElement[]; images: Map<string, RgbaImage>; draw: DrawElement[] }
 
-async function packScreen(layers: Layer[], prefix: string, screen: ScreenGeometry, luaScript?: string): Promise<PackedScreen> {
+async function packScreen(layers: Layer[], prefix: string, screen: Target, luaScript?: string): Promise<PackedScreen> {
   const elements: FaceElement[] = []
   const images = new Map<string, RgbaImage>()
   const draw: DrawElement[] = []
@@ -163,10 +163,17 @@ async function packScreen(layers: Layer[], prefix: string, screen: ScreenGeometr
       }
     }
     if (layer.kind === 'slot') {
+      if (layer.band10History && (screen.width !== 212 || screen.height !== 520)) {
+        throw new Error('band10-history requires a 212×520 band')
+      }
+      const editorImage = async (image: RgbaImage) => {
+        const part = (await reduceForBand(image, 'part')).image
+        return screen.id === 'band11-212x520' ? resizeRgba(part, layer.width, layer.height) : part
+      }
       const options = await Promise.all(layer.options.map(async (option) => {
         const parts = await Promise.all(option.layers.map(packLayer))
-        const icon = (await reduceForBand(option.icon, 'part')).image
-        const editFrame = (await reduceForBand(option.editFrame, 'part')).image
+        const icon = await editorImage(option.icon)
+        const editFrame = await editorImage(option.editFrame)
         const tap = option.app !== undefined ? { tapApp: option.app } : {}
         return {
           element: {
@@ -180,7 +187,7 @@ async function packScreen(layers: Layer[], prefix: string, screen: ScreenGeometr
       }))
       const box = { x: layer.x, y: layer.y, width: layer.width, height: layer.height }
       return {
-        element: { type: 'slot', ...box, options: options.map((o) => o.element) },
+        element: { type: 'slot', ...box, band10History: layer.band10History, options: options.map((o) => o.element) },
         draw: { kind: 'slot', ...box, options: options.map((o) => o.draw) },
       }
     }
@@ -493,7 +500,10 @@ async function buildInto(
         return finish()
       }
       sharedWarnings(rendered.flatMap((s) => [...s.main.warnings, ...(s.aod?.warnings ?? [])]).filter((w, i, all) => all.indexOf(w) === i))
-      for (const target of buildable) results.push(await buildTarget(ctx, target, rendered, target.id !== DEFAULT_TARGET_ID, reports.get(target.id)!, log))
+      for (const target of buildable) {
+        const fit = target.width !== DESIGN_SCREEN.width || target.height !== DESIGN_SCREEN.height
+        results.push(await buildTarget(ctx, target, rendered, fit, reports.get(target.id)!, log))
+      }
     }
     for (const r of results) reports.get(r.id)!.warnings.push(...previewWarnings)
     for (const r of results) for (const f of await targetFiles(r.outDir)) report.files.push(`${r.id}/${f}`)

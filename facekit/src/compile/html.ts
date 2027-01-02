@@ -51,7 +51,7 @@ export type Layer =
   /** A box that opens a band app when tapped. */
   | { kind: 'tap'; name: string; x: number; y: number; width: number; height: number; app: number }
   /** An editable slot: the user picks one option in the band's face editor; the first is the default. */
-  | { kind: 'slot'; name: string; x: number; y: number; width: number; height: number; options: SlotOptionLayer[] }
+  | { kind: 'slot'; name: string; x: number; y: number; width: number; height: number; options: SlotOptionLayer[]; band10History?: boolean }
   /** A flex row: the band lays the items out left to right, so they move up against each other as values change width. */
   | { kind: 'row'; name: string; x: number; y: number; width: number; height: number; justify: 'start' | 'center' | 'end'; gap: number; items: Layer[] }
 
@@ -568,6 +568,8 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     const radius = Math.min(side / 2, corner.endsWith('%') ? parseFloat(corner) / 100 * side : parseFloat(corner) || 0)
     const options = [...slot.children].filter((c) => c.hasAttribute('data-omb-option'))
     return {
+      framePath: slot.getAttribute('data-omb-frame-path'),
+      band10History: slot.getAttribute('data-omb-slot') === 'band10-history',
       index, label: slot.id || slot.getAttribute('data-omb-name') || `slot#${index}`, box: { l: r.left, t: r.top, r: r.right, b: r.bottom }, radius,
       nested: !!slot.parentElement?.closest('[data-omb-slot],[data-omb],[data-omb-row]') || slot.hasAttribute('data-omb') || slot.hasAttribute('data-omb-row'),
       strays: [...slot.children].filter((c) => !c.hasAttribute('data-omb-option')).length,
@@ -753,13 +755,24 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
     if (slot.nested) throw new FaceHtmlError(`${name}: a data-omb-slot can't sit inside a row, a live element or another slot`)
     if (slot.hasRow) throw new FaceHtmlError(`${name}: rows inside slots aren't supported yet`)
     if (slot.strays) throw new FaceHtmlError(`${name}: every child of a data-omb-slot must be a data-omb-option`)
-    if (!slot.options.length) throw new FaceHtmlError(`${name}: a slot needs at least one data-omb-option`)
+    if (slot.band10History && (slot.options.length || label.endsWith('aod'))) throw new FaceHtmlError(name + ': band10-history requires an empty daytime slot')
+    if (!slot.band10History && !slot.options.length) throw new FaceHtmlError(`${name}: a slot needs at least one data-omb-option`)
     const box = { l: Math.round(slot.box.l), t: Math.round(slot.box.t), r: Math.round(slot.box.r), b: Math.round(slot.box.b) }
     if (box.r - box.l < 1 || box.b - box.t < 1) throw new FaceHtmlError(`${name}: the slot has no size; give it a width and height`)
     // The band's face editor shows the whole face shrunk to EDIT_SCALE, with the chosen option's thumbnail in the
     // slot and the edit frame around it, so both are drawn at that scale.
     const thumb = { width: Math.max(1, Math.round((box.r - box.l) * EDIT_SCALE)), height: Math.max(1, Math.round((box.b - box.t) * EDIT_SCALE)) }
-    const editFrame = slotFrame(thumb.width, thumb.height, slot.radius * EDIT_SCALE)
+    let editFrame: RgbaImage
+    if (slot.framePath === null) {
+      editFrame = slotFrame(thumb.width, thumb.height, slot.radius * EDIT_SCALE)
+    } else {
+      if (slot.band10History) throw new FaceHtmlError(name + ': the firmware supplies the history frame')
+      if (!/^[Mm][MmLlHhVvCcSsQqTtAaZzEe0-9.,+\s-]+$/.test(slot.framePath)) throw new FaceHtmlError(name + ': invalid SVG frame path')
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${thumb.width}" height="${thumb.height}" viewBox="0 0 ${box.r - box.l} ${box.b - box.t}">
+        <path d="${slot.framePath}" fill="none" stroke="#0d85ff" stroke-width="4" stroke-linejoin="round"/></svg>`
+      editFrame = await readPng(Buffer.from(svg))
+      if (!inkBox(editFrame)) throw new FaceHtmlError(name + ': the frame path draws nothing inside the slot')
+    }
     const options: SlotOptionLayer[] = []
     for (const [k, option] of slot.options.entries()) {
       const optionName = `${name} "${option.name}"`
@@ -804,7 +817,7 @@ export async function renderScreen(page: Page, projectDir: string, htmlFile: str
       options.push({ name: option.name.trim(), ...(app !== undefined ? { app } : {}), icon: resizeRgba(crop(full, box), thumb.width, thumb.height), editFrame, layers: parts })
       if (k === slot.options.length - 1) await show(slot.index, 0)
     }
-    layers.push({ kind: 'slot', name, x: box.l, y: box.t, width: box.r - box.l, height: box.b - box.t, options })
+    layers.push({ kind: 'slot', band10History: slot.band10History, name, x: box.l, y: box.t, width: box.r - box.l, height: box.b - box.t, options })
   }
   await page.evaluate(() => document.documentElement.classList.remove('omb-iso'))
   for (const tap of taps) {

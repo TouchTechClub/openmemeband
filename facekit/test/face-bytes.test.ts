@@ -158,10 +158,10 @@ const FACES: Record<string, { pack: (target: Target) => Promise<Uint8Array>; tar
   'one style, always-on': {
     pack: (t) => pack(t, [{ normal: parts, aod: alwaysOn }]),
     sha256: {
-      'band-212x520': '612338de2819d94e854b278e72df7bef2a97b4e044a25e0fd3cd544e07122e6a',
-      'band-192x490': 'ece21a41a93722265f9b9f2364a17a568cdbdfc1cf46eb58d9a69bede1cadaa9',
-      'band-336x480': '3f4b9787b3d21a50be3553f0956cd0a769198fe29fbdf29085ea52e597d4cb64',
-      'watch-432x514': 'e5ee90d6ac7dde2aa831e2975350aa8d0434097dd26c3aaac3069077da58f13d',
+      'band-212x520': '017c8c36da53a16ccf4d8ff927236b2e454eb5eb7ae9d22f702945f83b491daa',
+      'band-192x490': '2669724f6f8cf7d1f129c37eb5b8073e3d87d2f872098bea72c5b801e3a0f6b9',
+      'band-336x480': '6a6a115c0c844fa68dc022018dcaab5bb9a33f0cbf1f8af6d7eef12d697b8980',
+      'watch-432x514': '710d82ff8ac7fbe98c97b55cd4e8ea10694c71bcf5f62c11ce00860b69c8c491',
     },
   },
   'one style, always-on screen the same': {
@@ -176,61 +176,61 @@ const FACES: Record<string, { pack: (target: Target) => Promise<Uint8Array>; tar
   'one style, nothing shared, full preview': {
     pack: (t) => pack(t, [{ normal: parts, aod: alwaysOn }], { share: false, smallPreview: false }),
     sha256: {
-      'band-212x520': 'a6d21406284233f37da9af8a5a180d0aa894ab00779ac7f24445f569ad903e33',
-      'band-192x490': '7694a9a9d2d1b5fab6356637cb0ca50084ac0d0579f189532b79c7baed4ab760',
-      'band-336x480': '7799ad020037609dbed529d9793fe94908e72faa37402b7e3af2736cf32d023a',
-      'watch-432x514': 'df439ede4ea731417df49ed6867dea3ba146f400fcde35f0faa0d18482ee3aab',
+      'band-212x520': 'fa24d86638c3160b8a88f7af26b82cc198c7e57229e28f846c365f26df51d820',
+      'band-192x490': '7a53fe2775402e8aa313b5037df288cc24438d6aa5116bf98db647102256f15e',
+      'band-336x480': '7db190d8e204d82c88821f5b06a1661fc67099a80cfc65316491fb8ae0c74a44',
+      'watch-432x514': 'e35365764050769ab7225abc589ae449f966b068264ba7a7548a315602d1c4a9',
     },
   },
   'one style, uncompressed': {
     pack: (t) => pack(t, [{ normal: parts, aod: alwaysOn }], { compress: false }),
     sha256: {
-      'band-212x520': '26ab370f2350d9390eff961d7fea7fb34350657998f349bfe7fb85c486ab8b2b',
-      'band-192x490': '6e09fa0dde932f60404c41b32e749b4794a0da9ac17d714012af15b0107784bb',
-      'band-336x480': 'a967d14700f7382bdddb15022075f77c70e8015e0d2a58e78172c53505455ec4',
-      'watch-432x514': 'a207bde54c5b8b706cab8d8563887631a86c9139292c500544dfd11180aa24a9',
+      'band-212x520': 'adc3761e5daedf302a49b9d17ce8fffdb5b8ed07cbeb72f841149c217cdc3d3b',
+      'band-192x490': '7f191824a4625de5506e557799c9b98c3edc2859e0c6560a408bc018dcc64550',
+      'band-336x480': 'af96f40daed45eb623b5542d01a91daae01e64c5e5e4f5ce535b0bc1f77359e2',
+      'watch-432x514': '9b536d1148f95903fba3636d23017af9dd32d29ca0d7482f2a86cf8d9d72698a',
     },
   },
   'three styles': {
     pack: (t) => pack(t, looks()),
     sha256: {
-      'band-212x520': 'ce7b77152da6a47c028fbb473a91f0626b0e4d448477452701bef5ec718ed17b',
-      'band-192x490': 'ef0bac52ab15b6681cacbea2ae554724d8333b1dc5fc55cbf83e0fc682997b29',
-      'band-336x480': '122d9c0179b7b0337749992f5bed26df98e44f903299e3a06a79608d8ad84246',
-      'watch-432x514': 'b73a376234557c8bbea8431aa3cd296ed9f4efbcea32ece194d075a946e02d22',
+      'band-212x520': 'e7497fd72187e39ec4f6e76c0036807a65bbcdfe4d9fee5a7d5b401abdc5f1b2',
+      'band-192x490': 'f5b57aa471e358b152b385b89abb9a54f96d7151c953d5e3d4eb0adcba532fee',
+      'band-336x480': '6dacc831b4ad918c6e061d4b11a3f246aafa823328de648109368c8a5054a767',
+      'watch-432x514': '291438757469e9ed2763c36ce618942e330af852ba044ed249d638f6bec17243',
     },
   },
   'three styles, always-on': {
     pack: (t) => pack(t, looks(alwaysOn)),
     sha256: {
-      'band-212x520': '3a3b44f8fd8d79c90ee335addc4cbae0189c3b2beff272a63d49e45e509646f1',
-      'band-192x490': 'e975f229c38720f5b2413413a850a8bb9ccf9180a045234efcece58488b5f867',
-      'band-336x480': '0711585103d15c2a6aa79ff4114dd390fae01f2b8a61d272f9efc973207504f0',
-      'watch-432x514': '8939ab94604d55ad92e8b079a7976034b20882792c942a4e8e9dd3ee6d5d89c1',
+      'band-212x520': 'c4abf84b68108ae9622f569afec4fcf239189b491dc5b897ef0d02a7e5ff71ec',
+      'band-192x490': 'fd2f26d0e80e703dfe3fd6334bbf474019ce02577a36b096c4621452664e7f2a',
+      'band-336x480': '588229d028d03302bcf91386b72bfb61091c0e024e6b2be21c9976c85913411c',
+      'watch-432x514': '046b2ab8c7ea9108cbd25afe5e3da0c424a5f94c1e51a9fe711549829636812a',
     },
   },
   'three styles, nothing shared, full preview': {
     pack: (t) => pack(t, looks(alwaysOn), { share: false, smallPreview: false }),
     sha256: {
-      'band-212x520': 'f69a7e0bb3affac6bb86bc7529d2c6971801b2e692525007d1850f74706d399b',
-      'band-192x490': '55df5045bdfd1d45e453b274ffe301065d7bd4dabc9e34f2b562b5f962726870',
-      'band-336x480': 'e06f65b18d1b5dd6669cbf8c003c83cffd2e7e275f1cec3f0165fdd7e06812d0',
-      'watch-432x514': 'b30f4887bb81d09908bf6355513bb1e7780b6b96aad49ec8bf7bce44319375a5',
+      'band-212x520': '6a3739a953e41480c267ed240f2971164fd56ffa014646aa653ec7101c246882',
+      'band-192x490': '88a9fe0a851dd2fa692230ada1cab8916b738571ea2b7cae26324527fcbdae16',
+      'band-336x480': 'e4838cf55b3f0b0896280408ba853888d76cf389378d83118aac3785bbecee6f',
+      'watch-432x514': 'c35bc7401a9c00b72fef0d064416fd74d3d930d9a4aaf4032208b7e0c30fe0bb',
     },
   },
   'animation from a GIF': {
     pack: async (t) => pack(t, await animation()),
     sha256: {
-      'band-212x520': 'ce0789a9964d03dfe5f88d65e3b36fe0331504cdea27572ba0aceeee72e7b0d2',
-      'band-192x490': '3e1032c0b3fd9f941c542e8ae297a660bb6dee738ef23cdf2fcb8c45cff50dfb',
-      'band-336x480': '7d2dce2b419a4e7509a898a3de8398481431597a88f14ec2338da018c0fed67c',
-      'watch-432x514': '91169c9b20a16ffe6be3973ee70186a31506597a35822c9c145c8ffd33aa6abc',
+      'band-212x520': '3d72c764fd47c69b3c92952f7cf33d56907360a32a528018d2560e763b6e9e54',
+      'band-192x490': '508619328a71c81e3388cf585c25e13c83dc55df17672ad05df76f8af958a7aa',
+      'band-336x480': 'a9aaf83bb0aabbac1a7801346c4400920a885561c02f688a2bd30987f604b248',
+      'watch-432x514': '057d4862d7c8b049a758bd5916ed2dcaa5a561324b212c4eae91db9302e0150d',
     },
   },
   'editable slot': {
     pack: (t) => pack(t, slots),
     sha256: {
-      'band-212x520': '51d8aeed037e957132531177be0831e2ec4ee15d5bab6e5ee86ae192563c0506',
+      'band-212x520': 'c10559267ad467051f19ba2cf50fa786fe69dbf0ac038de2a3ef5f1cec5b43cd',
       'band-192x490': '7be6d4b0e01e0e142392dc77ba180448e5ff15eae56028fc599d20ad25ff286d',
       'band-336x480': 'c2746e52a1ffe75cde17152a8a07c91877a6a7024560ca94fedb9bc674bc3504',
       'watch-432x514': '3279b5806a3287516938e1b68d3b5fd6dee99385cb4001350a11b3df04357086',
@@ -238,14 +238,14 @@ const FACES: Record<string, { pack: (target: Target) => Promise<Uint8Array>; tar
   },
   'Lua face': {
     pack: async (t) => pack(t, await lua('face')),
-    targets: ['band-212x520'],
+    targets: ['band-212x520', 'band11-212x520'],
     sha256: {
       'band-212x520': '3e1ee476b85bb81fa845c9af14002a13205bdc3d1e60b8540ca8cd6ec93ddab9',
     },
   },
   'Lua app': {
     pack: async (t) => pack(t, await lua('app')),
-    targets: ['band-212x520'],
+    targets: ['band-212x520', 'band11-212x520'],
     sha256: {
       'band-212x520': '3a4682ed6c1b65be70b26321fd7b356ffb9d8282b80c610ffa8711b5b3328c6d',
     },
@@ -259,7 +259,8 @@ describe('packed bytes', () => {
       for (const target of TARGETS.filter((t) => !face.targets || face.targets.includes(t.id))) {
         packed[target.id] = createHash('sha256').update(await face.pack(target)).digest('hex')
       }
-      expect(packed).toEqual(face.sha256)
+      // The two 212×520 targets use the same binary format. Slot sizing happens before packing.
+      expect(packed).toEqual({ ...face.sha256, 'band11-212x520': face.sha256['band-212x520'] })
     })
   }
 

@@ -55,8 +55,25 @@ describe.skipIf(!haveChromium)('facekit build: pages', () => {
     expect(ring.options[1]!.children[1]).toMatchObject({ kind: 'arc', source: 'battery' })
     // Thumbnails and edit frames are drawn at the face editor's scale (154 × 134/212).
     expect(ring.options.every((o) => o.icon.width === 97 && o.editFrame.width === 97)).toBe(true)
+    // A triangular edit path leaves the lower corners clear.
+    const frame = line.options[0]!.editFrame
+    const alpha = (x: number, y: number) => frame.rgba[(y * frame.width + x) * 4 + 3]!
+    expect(alpha(54, 2)).toBeGreaterThan(0)
+    expect(alpha(2, 30)).toBe(0)
+    expect(alpha(54, 37)).toBeGreaterThan(0)
     // The band skips slot children left of or above the slot; the 1px padding of a left-aligned number is nudged in.
     expect(line.options.every((o) => o.children.every((c) => c.x >= line.x && c.y >= line.y))).toBe(true)
+
+    // The Band 11 editor scales the full-size images on the device.
+    const band11 = result.targets.find((t) => t.id === 'band11-212x520')!
+    const full = band11.decoded!.styles[0]!.normal.filter((e) => e.kind === 'slot')
+    expect(full).toHaveLength(2)
+    for (const slot of full) {
+      for (const option of slot.options) {
+        expect([option.icon.width, option.icon.height]).toEqual([slot.width, slot.height])
+        expect([option.editFrame.width, option.editFrame.height]).toEqual([slot.width, slot.height])
+      }
+    }
   })
 
   describe('animations (data-omb-anim)', () => {

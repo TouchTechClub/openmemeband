@@ -43,15 +43,16 @@ By default a face is built for the Band 10 only. If the user's message names the
 | Target | Devices | Screen |
 |---|---|---|
 | `band-212x520` (default) | Smart Band 10, Smart Band 11 | 212×520 pill |
+| `band11-212x520` | Smart Band 11 with full-size editor outlines | 212×520 pill |
 | `band-192x490` | Smart Band 9 | 192×490 pill |
 | `band-336x480` | Smart Band 9 Pro, Smart Band 10 Pro | 336×480 rounded rectangle (radius 48) |
 | `watch-432x514` | Redmi Watch 5, Redmi Watch 6 | 432×514 rounded rectangle (radius 108) |
 
-- **Only the Band 10 build has been tested on a device.** Tell the user plainly that a build for any other target is untested and might not install or might look wrong, and that they should keep a stock face to switch back to.
+- **The 212×520 layout has been tested on the Band 10 and 11.** Tell the user plainly that a build for any other target is untested and might not install or might look wrong, and that they should keep a stock face to switch back to.
 - Each target gets its own folder: `dist/<target>/face.face`, previews, `sheet.png`, `frames.png`. `dist/report.json` lists every target with `ok`, `errors` and `warnings`. Hand over only the file for the user's device; a file from another folder doesn't suit it.
 - **Scaled (default):** the 212×520 page is scaled to fit each target. Fine for the Band 9. Wide screens get black bars (the build warns); watches refuse it.
-- **Responsive:** set `"responsive": true` and Facekit renders the page at each target's size. Size the body with `width: var(--omb-screen-width); height: var(--omb-screen-height)`, and place things in proportion: `calc(var(--omb-screen-height) * 0.2)`, or `--x: calc(var(--omb-screen-width) / 212)` and then `calc(96 * var(--x))`. Switch layouts with `[data-shape="rounded-rectangle"] …` (or `[data-target="band-336x480"]`, or a media query such as `@media (min-aspect-ratio: 3/5)`). Wide screens look best with the time side by side and stats in columns. `--omb-screen-radius` and `--omb-screen-shape` are there too. `facekit init` gives a responsive starter that builds for all four targets.
-- Lua only builds for `band-212x520`. `facekit build --target <id>` builds one target; `facekit preview` has a target switcher.
+- **Responsive:** set `"responsive": true` and Facekit renders the page at each target's size. Size the body with `width: var(--omb-screen-width); height: var(--omb-screen-height)`, and place things in proportion: `calc(var(--omb-screen-height) * 0.2)`, or `--x: calc(var(--omb-screen-width) / 212)` and then `calc(96 * var(--x))`. Switch layouts with `[data-shape="rounded-rectangle"] …` (or `[data-target="band-336x480"]`, or a media query such as `@media (min-aspect-ratio: 3/5)`). Wide screens look best with the time side by side and stats in columns. `--omb-screen-radius` and `--omb-screen-shape` are there too. `facekit init` gives a responsive starter that builds for all four screen sizes.
+- Lua builds for `band-212x520` and `band11-212x520`. `facekit build --target <id>` builds one target; `facekit preview` has a target switcher.
 
 ## Writing the page
 

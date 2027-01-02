@@ -105,6 +105,17 @@ Unused pairs have count 0, with their offset set to the end of the tables.
 - **Pointer (0x3), 32 bytes.** Not yet confirmed on hardware.
 - **Progress (0x4), 40 bytes.**
 
+**System history slot** (type 8, 12 bytes). The Band 11 reader selects the system widget layout when bits 4–7 of the little-endian word at +2 are 3. It reads a widget ID instead of a list of local group references.
+
+| Offset | Size | Field |
+|---|---|---|
+| +0 | u8 | Local option count, zero for this slot |
+| +1 | 1 | Unused in the observed record, zero |
+| +2 | u16 | Slot type in bits 4–7, other bits zero here |
+| +4 | u16 | Firmware widget ID, `0x0c92` for steps history |
+| +6 | 2 | Unused in the observed record, zero |
+| +8 | u32 | Widget parameter, zero here. Other values are untested |
+
 **Data sources:**
 
 | Source | Meaning | Notes |

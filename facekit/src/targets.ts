@@ -4,8 +4,8 @@ import { z } from 'zod'
 import { assetPath } from './paths.ts'
 
 const targetSchema = z.object({
-  /** `<kind>-<width>x<height>`, e.g. band-192x490. */
-  id: z.string().regex(/^(band|watch)-\d+x\d+$/),
+  /** `<kind>-<width>x<height>`, e.g. band-192x490, or band11-212x520 for the Band 11 editor. */
+  id: z.string().regex(/^(band|band11|watch)-\d+x\d+$/),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   /** capsule: fully rounded ends (radius = width / 2); rounded-rectangle: corners of `radius`. */
@@ -39,7 +39,8 @@ function load(): Target[] {
   for (const t of list) {
     if (ids.has(t.id)) throw new Error(`targets.json: "${t.id}" is listed twice`)
     ids.add(t.id)
-    if (t.id !== `${t.kind}-${t.width}x${t.height}`) throw new Error(`targets.json: "${t.id}" doesn't match its kind and size`)
+    const prefix = t.kind === 'band' && t.id === 'band11-212x520' ? 'band11' : t.kind
+    if (t.id !== `${prefix}-${t.width}x${t.height}`) throw new Error(`targets.json: "${t.id}" doesn't match its kind and size`)
     if (t.shape === 'capsule' && t.radius !== Math.min(t.width, t.height) / 2) throw new Error(`targets.json: "${t.id}" is a capsule, so its radius is half its width`)
   }
   return list

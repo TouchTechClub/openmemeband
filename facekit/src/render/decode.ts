@@ -1,5 +1,5 @@
 // Turns a built face file back into drawable elements, so previews show exactly what was packed.
-import { inspectFace, type Definition, type ParsedFace } from '../format/binary.ts'
+import { inspectFace, isBand10History, type Definition, type ParsedFace } from '../format/binary.ts'
 import { readI16LE, readI32LE, readU16LE, readU24LE, readU32LE } from '../format/bytes.ts'
 import { decodeImageBlock, decodeImageListBlock, type RgbaImage } from '../format/image.ts'
 import { SOURCE_BY_CODE } from '../format/sources.ts'
@@ -133,6 +133,10 @@ function decodeFace(buf: Uint8Array, face: ParsedFace, images: RgbaImage[], file
     if (refType === 8) {
       const d = defs.get(`8:${refIndex}`)
       if (!d || depth > 0) return null
+      if (isBand10History(buf, d)) {
+        warnings.push('System history slot omitted from preview. The band supplies the graph and metric choices.')
+        return null
+      }
       const options: SlotOptionDraw[] = []
       let width = 0
       let height = 0

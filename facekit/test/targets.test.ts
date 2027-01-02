@@ -22,17 +22,17 @@ describe('target table', () => {
   it('lists the Band 10 first, as the default, and every target has a consistent shape', () => {
     expect(DEFAULT_TARGET_ID).toBe('band-212x520')
     expect(TARGETS[0]!.id).toBe(DEFAULT_TARGET_ID)
-    expect(TARGETS.map((t) => t.id)).toEqual(['band-212x520', 'band-192x490', 'band-336x480', 'watch-432x514'])
+    expect(TARGETS.map((t) => t.id)).toEqual(['band-212x520', 'band-192x490', 'band-336x480', 'watch-432x514', 'band11-212x520'])
     for (const t of TARGETS) {
-      expect(t.id).toBe(`${t.kind}-${t.width}x${t.height}`)
+      expect(t.id.endsWith(`-${t.width}x${t.height}`)).toBe(true)
       if (t.shape === 'capsule') expect(t.radius).toBe(t.width / 2)
       expect(t.preview.width).toBeLessThanOrEqual(t.width)
       expect(t.devices.length).toBeGreaterThan(0)
     }
-    // Only the Band 10 layout has been checked on a device; it alone runs Lua and keeps true-colour images.
-    expect(TARGETS.filter((t) => t.testedOnDevice).map((t) => t.id)).toEqual(['band-212x520'])
-    expect(TARGETS.filter((t) => t.lua).map((t) => t.id)).toEqual(['band-212x520'])
-    expect(TARGETS.filter((t) => !t.paletteOnly).map((t) => t.id)).toEqual(['band-212x520'])
+    const bands = ['band-212x520', 'band11-212x520']
+    expect(TARGETS.filter((t) => t.testedOnDevice).map((t) => t.id)).toEqual(bands)
+    expect(TARGETS.filter((t) => t.lua).map((t) => t.id)).toEqual(bands)
+    expect(TARGETS.filter((t) => !t.paletteOnly).map((t) => t.id)).toEqual(bands)
     expect(() => targetById('band-1x1')).toThrow(/band-212x520/)
   })
 
