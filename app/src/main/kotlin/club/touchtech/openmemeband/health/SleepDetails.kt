@@ -2,6 +2,7 @@ package club.touchtech.openmemeband.health
 
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
 import club.touchtech.openmemeband.protocol.activity.SleepDays
+import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
 import kotlin.math.roundToInt
 
 /**
@@ -35,6 +36,8 @@ data class ResolvedSleepDetails(
     val bedTime: Long? = null,
     val outOfBedTime: Long? = null,
     val bandHrv: BandHrvSummary? = null,
+    val breathingRate: Double? = null,
+    val breathingQuality: Int? = null,
 ) {
     /** True when the band provided separate time-in-bed or in/out-of-bed times distinct from sleep start/end. */
     val hasDedicatedBedWindow: Boolean
@@ -61,9 +64,24 @@ object SleepDetails {
             s.bandHrvMin != null ||
             s.bandHrvMax != null ||
             s.bandHrvBaselineMin != null ||
-            s.bandHrvBaselineMax != null
+            s.bandHrvBaselineMax != null ||
+            s.breathingRate != null ||
+            s.breathingQuality != null
 
-    /** Fills only the null v5/v6 detail columns on [primary] from [fallback]. */
+    /** Re-imports must preserve the session, stages and any details already measured. */
+    internal fun mergeImport(old: HealthStore.Sleep, incoming: HealthStore.Sleep): HealthStore.Sleep {
+        if (old.source != MiFitnessExport.SLEEP_SOURCE || old.start != incoming.start) return old
+        val avg = old.bandHrvAvg ?: incoming.bandHrvAvg?.takeIf { it in (old.bandHrvMin ?: 5)..(old.bandHrvMax ?: 300) }
+        return mergeDetails(old, incoming).copy(
+            score = old.score ?: incoming.score,
+            bandHrvAvg = avg,
+            bandHrvMin = old.bandHrvMin ?: incoming.bandHrvMin?.takeIf { it <= (avg ?: old.bandHrvMax ?: 300) },
+            bandHrvMax = old.bandHrvMax ?: incoming.bandHrvMax?.takeIf { it >= (avg ?: old.bandHrvMin ?: 5) },
+            outOfBedTime = old.outOfBedTime ?: incoming.outOfBedTime?.takeIf { it in old.end..(old.end + BED_MARGIN_S) },
+        )
+    }
+
+    /** Fills only the null sleep detail columns on [primary] from [fallback]. */
     fun mergeDetails(primary: HealthStore.Sleep, fallback: HealthStore.Sleep): HealthStore.Sleep = primary.copy(
         efficiencyPct = primary.efficiencyPct ?: fallback.efficiencyPct,
         fallAsleepSec = primary.fallAsleepSec ?: fallback.fallAsleepSec,
@@ -76,6 +94,8 @@ object SleepDetails {
         bandHrvMax = primary.bandHrvMax ?: fallback.bandHrvMax,
         bandHrvBaselineMin = primary.bandHrvBaselineMin ?: fallback.bandHrvBaselineMin,
         bandHrvBaselineMax = primary.bandHrvBaselineMax ?: fallback.bandHrvBaselineMax,
+        breathingRate = primary.breathingRate ?: fallback.breathingRate,
+        breathingQuality = primary.breathingQuality ?: fallback.breathingQuality,
     )
 
     /**
@@ -115,6 +135,8 @@ object SleepDetails {
             bedTime = bedTime,
             outOfBedTime = outOfBedTime,
             bandHrv = bandHrv,
+            breathingRate = sleep.breathingRate,
+            breathingQuality = sleep.breathingQuality,
         )
     }
 

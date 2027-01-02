@@ -184,8 +184,12 @@ Each row is **one flat object per session**. Seen in a real export (key `sleep` 
 | `sleep_deep_duration`, `sleep_light_duration`, `sleep_rem_duration`, `sleep_awake_duration` | Stage totals | minutes |
 | `awake_count` | Number of wake episodes | count |
 | `avg_hr`, `max_hr`, `min_hr` | HR during sleep | bpm |
+| `avg_hrv`, `min_hrv`, `max_hrv` (also camel case) | Device HRV summary, stored separately from RMSSD computed from RR intervals | ms, 5–300 |
+| `avg_breath`, `avg_breath_rate`, `avgBreathRate`, `breath_rate`, `respiratory_rate`, `avg_respiratory_rate` | Mean breathing rate | breaths/min, 6–40 |
+| `breath_quality`, `breathQuality`, `sleep_breath_quality`, `breathing_score`, `breath_score` | Breathing quality | 1–100 |
+| `bed_timestamp`, `out_bed_timestamp` | In bed up to 12 hours before sleep, out of bed up to 12 hours after waking | Unix s |
+| `sleep_efficiency` | Reported sleep efficiency | %, 1–100 |
 | `avg_spo2`, `max_spo2`, `min_spo2` | SpO2 during sleep | % |
-| `avg_breath`, `breath_quality` | Breathing rate and quality | (unknown) |
 | `timezone` | Offset of the session | 15-min units |
 | `version` | Record version | int |
 | `date_time` (night-sleep form) | Day anchor | Unix s |
@@ -304,7 +308,7 @@ The fields mirror the band's workout-summary fields ([spec-activity-sleep-workou
 | `avg_stride` | | cm |
 | `rise_height`, `fall_height` | Ascent, descent | m |
 | `avg_height`, `max_height`, `min_height` | Altitude | m |
-| `hrm_warm_up_duration`, `hrm_fat_burning_duration`, `hrm_aerobic_duration`, `hrm_anaerobic_duration`, `hrm_extreme_duration` | Time in HR zones | s |
+| `hrm_warm_up_duration`, `hrm_fat_burning_duration`, `hrm_aerobic_duration`, `hrm_anaerobic_duration`, `hrm_extreme_duration` | Time in HR zones. Zero is valid. Missing zones stay empty. The app reads the five values in band order (extreme first) | s |
 | `train_effect` | Aerobic training effect | 0.0–5.0 |
 | `anaerobic_train_effect` | | 0.0–5.0 |
 | `train_load`, `train_load_level` | | — |
@@ -439,9 +443,11 @@ Use it to label imported rows with the device and to choose one source per day (
 | `fitness_data` `sleep`/`watch_night_sleep`/`watch_daytime_sleep` | Sleep sessions with stages |
 | `fitness_data` `training_load`, `vitality`, `vo2_max` | Training load, vitality and VO2 max |
 | `aggregated_fitness_data` `daily_report` `steps`, `calories`, `intensity`, `heart_rate`, `spo2`, `stress`, `valid_stand` | Daily summary (fills days with no minute data, and checks the ones that have it) |
-| `aggregated_fitness_data` `daily_report` `sleep` | The sleep score, given to the day's longest session |
+| `aggregated_fitness_data` `daily_report` `sleep` | The score goes to the longest session. Each segment can fill missing details on an imported sleep with the same `bedtime`, in either file order |
 | `sport_record` | Workout summary |
 | `sport_track_data` | Workout GPS (opt-in fetch) |
+
+Re-importing a session fills missing sleep details or workout zone seconds on the original import. A workout must also match the sport. Overlap alone never transfers readings. These fields are included in the app's `sleep.csv` and `workouts.csv` exports (database schema 8).
 
 7. **Health Connect**: the same rules as for band data (one source for step totals, a stable `clientRecordId`). The same history may already be in Health Connect from another app. If such records are present, skip writing the imported copy for that period, to avoid counting it twice.
 

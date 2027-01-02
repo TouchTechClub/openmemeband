@@ -57,6 +57,8 @@ public data class SleepSession(
     val outOfBedTime: Long? = null,
     /** All-day sleep v6: the band's HRV summary. */
     val bandHrv: BandHrv? = null,
+    /** Mean breaths per minute from Mi Fitness. */
+    val breathingRate: Double? = null,
 ) {
     /** Minutes in each stage, from the segments when the report didn't say. */
     public fun minutes(stage: SleepStage): Int = segments.filter { it.stage == stage }.sumOf { (it.end - it.start).toInt() } / 60

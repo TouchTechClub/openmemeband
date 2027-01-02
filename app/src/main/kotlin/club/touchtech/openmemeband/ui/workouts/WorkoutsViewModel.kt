@@ -73,7 +73,7 @@ class WorkoutsViewModel(application: Application) : AndroidViewModel(application
             heartRate = hr,
             route = route,
             zones = HeartZoneMath.build(
-                bandSeconds = summary?.hrZones,
+                bandSeconds = summary?.hrZones ?: w.hrZones,
                 bandLimits = summary?.hrZoneLowerLimits,
                 methodCode = summary?.hrZoneMethod,
                 hr = hr,

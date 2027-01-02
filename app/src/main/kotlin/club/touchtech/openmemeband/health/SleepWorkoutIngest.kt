@@ -35,6 +35,8 @@ internal object SleepIngest {
         bandHrvMax = bandHrv?.max,
         bandHrvBaselineMin = bandHrv?.baselineMin,
         bandHrvBaselineMax = bandHrv?.baselineMax,
+        breathingRate = breathingRate,
+        breathingQuality = breathingQuality,
     )
 
     fun ingest(store: HealthStore, file: ActivityFile): Parsed<*>? {
@@ -102,6 +104,7 @@ internal object WorkoutIngest {
         floors = floors,
         avgPower = avgPowerW,
         maxPower = maxPowerW,
+        hrZones = hrZones,
     )
 
     fun ingest(store: HealthStore, file: ActivityFile): Parsed<*>? {

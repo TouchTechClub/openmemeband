@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import club.touchtech.openmemeband.R
 import club.touchtech.openmemeband.diagnostics.LogBook
+import club.touchtech.openmemeband.health.SleepIngest.toStore
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.mifitness.ExportRecord
 import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
@@ -48,7 +49,9 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
         var minutes = 0
         var days = 0
         var manual = 0
-        var sleeps = 0
+        val sleeps = mutableSetOf<Long>()
+        val dailyDetails = mutableListOf<ExportRecord.SleepDetails>()
+        val dailyScores = mutableListOf<ExportRecord.SleepScore>()
         var workouts = 0
         var workoutsSkipped = 0
         var scores = 0
@@ -78,7 +81,21 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                         }
                         context.contentResolver.openInputStream(uri)?.use { readTable(table, it, zone, counts, stats) }
                     } else {
-                        context.contentResolver.openInputStream(uri)?.use { readZip(it, password, zone, counts, stats) }
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            readZip(input, password) { member, csv -> readTable(member, csv, zone, counts, stats) }
+                        }
+                    }
+                }
+                // ZIP members and separately picked CSVs can arrive in either order.
+                if (counts.dailyDetails.isNotEmpty() || counts.dailyScores.isNotEmpty()) {
+                    store.importBatch { w ->
+                        counts.dailyDetails.forEach { if (w.sleepDetails(it)) counts.sleeps += it.bedtime }
+                        counts.dailyScores.forEach {
+                            if (w.sleepScore(it.bedtime, it.score)) {
+                                counts.sleeps += it.bedtime
+                                counts.scores++
+                            }
+                        }
                     }
                 }
                 store.notifyChanged()
@@ -87,12 +104,12 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                 val summary = buildList {
                     if (counts.minutes > 0) add(res.getQuantityString(R.plurals.import_count_minutes, counts.minutes, counts.minutes))
                     if (counts.days > 0) add(res.getQuantityString(R.plurals.import_count_days, counts.days, counts.days))
-                    if (counts.sleeps > 0) {
+                    if (counts.sleeps.isNotEmpty()) {
                         add(
                             if (counts.scores > 0) {
-                                res.getQuantityString(R.plurals.import_count_sleeps_scored, counts.sleeps, counts.sleeps, counts.scores)
+                                res.getQuantityString(R.plurals.import_count_sleeps_scored, counts.sleeps.size, counts.sleeps.size, counts.scores)
                             } else {
-                                res.getQuantityString(R.plurals.import_count_sleeps, counts.sleeps, counts.sleeps)
+                                res.getQuantityString(R.plurals.import_count_sleeps, counts.sleeps.size, counts.sleeps.size)
                             },
                         )
                     }
@@ -110,7 +127,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                     )
                     else -> context.getString(R.string.import_result_imported, summary.joinToString())
                 }
-                LogBook.i("Import: ${counts.tables} tables, ${counts.minutes} min, ${counts.days} days, ${counts.sleeps} sleeps, ${counts.workouts} workouts (${counts.workoutsSkipped} skipped)")
+                LogBook.i("Import: ${counts.tables} tables, ${counts.minutes} min, ${counts.days} days, ${counts.sleeps.size} sleeps, ${counts.workouts} workouts (${counts.workoutsSkipped} skipped)")
                 _state.value = State(result = result)
                 runCatching { afterImport() }.onFailure { LogBook.w("After-import step failed", it) }
             } catch (e: ZipException) {
@@ -134,19 +151,6 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         }
-
-    private fun readZip(input: InputStream, password: CharArray, zone: ZoneId, counts: Counts, stats: MiFitnessExport.Stats) {
-        ZipInputStream(BufferedInputStream(input, 1 shl 16), password.takeIf { it.isNotEmpty() }).use { zip ->
-            while (true) {
-                val entry = zip.nextEntry ?: break
-                if (entry.isDirectory) continue
-                val table = MiFitnessExport.tableOf(entry.fileName) ?: continue
-                LogBook.i("Import: reading ${table.suffix} (encrypted ${entry.isEncrypted}, ${entry.encryptionMethod})")
-                // The CSV reader closes what it reads; keep the zip open for the next member.
-                readTable(table, object : FilterInputStream(zip) { override fun close() = Unit }, zone, counts, stats)
-            }
-        }
-    }
 
     private fun readTable(table: MiFitnessExport.Table, input: InputStream, zone: ZoneId, counts: Counts, stats: MiFitnessExport.Stats) {
         counts.tables++
@@ -199,7 +203,8 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                 w.manual(r.time, r.kind, r.value)
                 counts.manual++
             }
-            is ExportRecord.SleepScore -> if (w.sleepScore(r.bedtime, r.score)) counts.scores++
+            is ExportRecord.SleepScore -> counts.dailyScores += r
+            is ExportRecord.SleepDetails -> counts.dailyDetails += r
             is ExportRecord.Vo2Max -> if (w.vo2(r.time, r.value, r.level)) counts.vo2++
             is ExportRecord.Daily -> {
                 val start = dayStart(r.dayAnchor, zone)
@@ -225,24 +230,14 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
             is ExportRecord.Sleep -> {
                 val s = r.session
                 val tz = if (r.zoneKnown) s.zoneOffsetSeconds else offset(zone, s.start)
-                w.sleep(
-                    HealthStore.Sleep(
-                        start = s.start,
-                        end = s.end,
-                        tz = tz,
-                        deepMin = s.deepMin ?: s.segments.minutesOf(SleepStage.DEEP),
-                        lightMin = s.lightMin ?: s.segments.minutesOf(SleepStage.LIGHT),
-                        remMin = s.remMin ?: s.segments.minutesOf(SleepStage.REM),
-                        awakeMin = s.awakeMin ?: s.segments.minutesOf(SleepStage.AWAKE),
-                        score = s.score,
-                        avgHr = s.avgHr,
-                        avgSpo2 = s.avgSpo2,
-                        nap = s.nap,
-                        source = s.source,
-                    ),
-                    s.segments.map { HealthStore.Stage(it.start, it.end, it.stage) },
+                val sleep = s.toStore().copy(
+                    tz = tz,
+                    deepMin = s.deepMin ?: s.segments.minutesOf(SleepStage.DEEP),
+                    lightMin = s.lightMin ?: s.segments.minutesOf(SleepStage.LIGHT),
+                    remMin = s.remMin ?: s.segments.minutesOf(SleepStage.REM),
+                    awakeMin = s.awakeMin ?: s.segments.minutesOf(SleepStage.AWAKE),
                 )
-                counts.sleeps++
+                if (w.sleep(sleep, s.segments.map { HealthStore.Stage(it.start, it.end, it.stage) })) counts.sleeps += s.start
             }
             is ExportRecord.Workout -> {
                 val added = w.workout(
@@ -270,6 +265,7 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
                         recoveryHours = r.recoveryHours,
                         anaerobicEffect = r.anaerobicEffect,
                         loadLevel = r.loadLevel,
+                        hrZones = r.hrZones,
                     ),
                 )
                 if (added) counts.workouts++ else counts.workoutsSkipped++
@@ -280,7 +276,20 @@ class MiFitnessImport(private val context: Context, private val store: HealthSto
     private fun List<club.touchtech.openmemeband.protocol.activity.SleepSegment>.minutesOf(stage: SleepStage): Int? =
         filter { it.stage == stage }.takeIf { it.isNotEmpty() }?.sumOf { (it.end - it.start).toInt() }?.div(60)
 
-    private companion object {
-        const val BATCH = 5_000
+    companion object {
+        private const val BATCH = 5_000
+
+        internal fun readZip(input: InputStream, password: CharArray, readTable: (MiFitnessExport.Table, InputStream) -> Unit) {
+            ZipInputStream(BufferedInputStream(input, 1 shl 16), password.takeIf { it.isNotEmpty() }).use { zip ->
+                while (true) {
+                    val entry = zip.nextEntry ?: break
+                    if (entry.isDirectory) continue
+                    val table = MiFitnessExport.tableOf(entry.fileName) ?: continue
+                    LogBook.i("Import: reading ${table.suffix} (encrypted ${entry.isEncrypted}, ${entry.encryptionMethod})")
+                    // The CSV reader closes what it reads; keep the zip open for the next member.
+                    readTable(table, object : FilterInputStream(zip) { override fun close() = Unit })
+                }
+            }
+        }
     }
 }

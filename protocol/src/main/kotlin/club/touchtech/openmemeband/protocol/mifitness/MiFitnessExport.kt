@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.mifitness
 
+import club.touchtech.openmemeband.protocol.activity.BandHrv
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.SleepDays
 import club.touchtech.openmemeband.protocol.activity.SleepParsers
@@ -7,6 +8,7 @@ import club.touchtech.openmemeband.protocol.activity.SleepSegment
 import club.touchtech.openmemeband.protocol.activity.SleepSession
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import java.io.InputStream
+import kotlin.math.roundToInt
 
 /** What the importer takes out of a Mi Fitness export. Times are Unix seconds (UTC instants). */
 public sealed interface ExportRecord {
@@ -25,6 +27,17 @@ public sealed interface ExportRecord {
 
     /** A night's score from a `daily_report/sleep` row, for the session that starts at [bedtime]. */
     public data class SleepScore(val bedtime: Long, val score: Int) : ExportRecord
+
+    /** A daily segment can supplement an existing session even when it lacks a wake time. */
+    public data class SleepDetails(
+        val bedtime: Long,
+        val bandHrv: BandHrv? = null,
+        val breathingRate: Double? = null,
+        val breathingQuality: Int? = null,
+        val bedTime: Long? = null,
+        val outOfBedTime: Long? = null,
+        val efficiencyPct: Int? = null,
+    ) : ExportRecord
 
     /** A day's figures from one `daily_report` row; [dayAnchor] is the row's `Time`. */
     public data class Daily(
@@ -85,6 +98,8 @@ public sealed interface ExportRecord {
         val recoveryHours: Int? = null,
         val anaerobicEffect: Double? = null,
         val loadLevel: Int? = null,
+        /** Seconds, extreme first as in WorkoutSummary. Missing zones stay null. */
+        val hrZones: List<Int?>? = null,
     ) : ExportRecord
 }
 
@@ -124,6 +139,7 @@ public object MiFitnessExport {
                 if (unknownKeys.isEmpty()) "" else "; skipped ${unknownKeys.entries.joinToString { "${it.key} ${it.value}" }}"
     }
 
+    private const val BED_MARGIN_S = 12 * 3600L
     private const val EARLIEST = 1_388_534_400L // 2014-01-01
 
     /** Streams [input] (one table's CSV) into [sink]. [now] bounds timestamps from the future. */
@@ -176,6 +192,7 @@ public object MiFitnessExport {
         is ExportRecord.Manual -> r.time
         is ExportRecord.Daily -> r.dayAnchor
         is ExportRecord.SleepScore -> r.bedtime
+        is ExportRecord.SleepDetails -> r.bedtime
         is ExportRecord.Sleep -> r.session.start
         is ExportRecord.Workout -> r.start
         is ExportRecord.Vo2Max -> r.time
@@ -189,7 +206,10 @@ public object MiFitnessExport {
         else -> null
     }
 
-    private fun Map<String, Any?>.int(k: String): Int? = num(k)?.let { Math.round(it).toInt() }
+    private fun Map<String, Any?>.int(k: String): Int? = num(k)?.takeIf { it in Int.MIN_VALUE.toDouble()..Int.MAX_VALUE.toDouble() }?.roundToInt()
+
+    private fun Map<String, Any?>.reading(range: IntRange, vararg names: String): Double? =
+        names.firstNotNullOfOrNull { key -> num(key)?.takeIf { it >= range.first && it <= range.last } }
 
     private fun Map<String, Any?>.long(k: String): Long? = num(k)?.toLong()
 
@@ -253,9 +273,7 @@ public object MiFitnessExport {
             "vo2_max" -> v.int("vo2_max")?.takeIf { it in 10..100 }?.let { if (t != null) out += ExportRecord.Vo2Max(t, it, v.pos("vo2_max_level")) }
             else -> {
                 // Sleep: one flat session, or an all-day aggregate with the sessions in segment_details.
-                @Suppress("UNCHECKED_CAST")
-                val sessions = (v["segment_details"] as? List<*>)?.mapNotNull { it as? Map<String, Any?> } ?: listOf(v)
-                sessions.forEach { s ->
+                v.sessions().forEach { s ->
                     val zone = s.int("timezone") ?: v.int("timezone")
                     sleep(s, key == "watch_daytime_sleep", zone)?.let { out += ExportRecord.Sleep(it, zoneKnown = zone != null) }
                 }
@@ -273,6 +291,32 @@ public object MiFitnessExport {
         22102 -> SleepStage.REM
         22003, 22104, 22106, 22107 -> SleepStage.AWAKE
         else -> SleepParsers.nightStage(code)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun Map<String, Any?>.sessions() =
+        (this["segment_details"] as? List<*>)?.mapNotNull { it as? Map<String, Any?> }?.ifEmpty { null } ?: listOf(this)
+
+    private fun sleepDetails(s: Map<String, Any?>, start: Long, end: Long?): ExportRecord.SleepDetails {
+        val avg = s.reading(5..300, "avg_hrv", "avgHrv")?.roundToInt()
+        val min = s.reading(5..300, "min_hrv", "minHrv")?.roundToInt()
+        val max = s.reading(5..300, "max_hrv", "maxHrv")?.roundToInt()
+        val reversed = min != null && max != null && min > max
+        val hrv = BandHrv(
+            average = avg,
+            min = min?.takeUnless { reversed || (avg != null && it > avg) },
+            max = max?.takeUnless { reversed || (avg != null && it < avg) },
+        )
+        val latestWake = end ?: (start + 86_400)
+        return ExportRecord.SleepDetails(
+            bedtime = start,
+            bandHrv = hrv.takeUnless { it == BandHrv() },
+            breathingRate = s.reading(6..40, "avg_breath", "avg_breath_rate", "avgBreathRate", "breath_rate", "respiratory_rate", "avg_respiratory_rate"),
+            breathingQuality = s.reading(1..100, "breath_quality", "breathQuality", "sleep_breath_quality", "breathing_score", "breath_score")?.roundToInt(),
+            bedTime = s.long("bed_timestamp")?.takeIf { it in (start - BED_MARGIN_S)..start },
+            outOfBedTime = s.long("out_bed_timestamp")?.takeIf { it in (end ?: start)..(latestWake + BED_MARGIN_S) },
+            efficiencyPct = s.reading(1..100, "sleep_efficiency")?.roundToInt(),
+        )
     }
 
     private fun sleep(s: Map<String, Any?>, daytime: Boolean, zoneQuarterHours: Int?): SleepSession? {
@@ -298,6 +342,7 @@ public object MiFitnessExport {
                 ?.sumOf { (it.end - it.start).toInt() }
                 ?.div(60)
         val asleepMin = stagedAsleep ?: ((end - start) / 60).toInt()
+        val details = sleepDetails(s, start, end)
         return SleepSession(
             start = start,
             end = end,
@@ -312,6 +357,12 @@ public object MiFitnessExport {
             awakeMin = awakeMin,
             avgHr = s.pos("avg_hr"),
             avgSpo2 = s.pos("avg_spo2"),
+            bandHrv = details.bandHrv,
+            breathingRate = details.breathingRate,
+            breathingQuality = details.breathingQuality,
+            bedTime = details.bedTime,
+            outOfBedTime = details.outOfBedTime,
+            efficiencyPct = details.efficiencyPct,
         )
     }
 
@@ -320,16 +371,21 @@ public object MiFitnessExport {
     private fun daily(key: String, time: Long?, text: String, out: MutableList<ExportRecord>, stats: Stats): Boolean {
         if (key !in setOf("steps", "calories", "heart_rate", "spo2", "stress", "valid_stand", "sleep")) return false
         val v = value(text, stats) ?: return true
-        val day = time ?: return true
         if (key == "sleep") {
-            // The score is per day; the sleep rows in fitness_data carry none. Give it to the day's longest session.
-            val score = v.int("sleep_score")?.takeIf { it in 1..100 } ?: return true
-
-            @Suppress("UNCHECKED_CAST")
-            val longest = (v["segment_details"] as? List<*>)?.mapNotNull { it as? Map<String, Any?> }?.maxByOrNull { it.int("duration") ?: 0 }
-            longest?.long("bedtime")?.let { out += ExportRecord.SleepScore(it, score) }
+            // Only the score belongs to the longest session. Other readings stay with their segment.
+            val longest = v.sessions().mapNotNull { s ->
+                val start = s.long("bedtime") ?: return@mapNotNull null
+                val end = s.long("wake_up_time")
+                if (end != null && end - start !in 1..86_400L) return@mapNotNull null
+                val details = sleepDetails(s, start, end)
+                if (details != ExportRecord.SleepDetails(start)) out += details
+                start to (s.int("duration") ?: 0)
+            }.maxByOrNull { it.second }
+            val score = v.reading(1..100, "sleep_score")?.roundToInt()
+            if (longest != null && score != null) out += ExportRecord.SleepScore(longest.first, score)
             return true
         }
+        val day = time ?: return true
         out += when (key) {
             "steps" -> ExportRecord.Daily(day, steps = v.int("steps"), distanceM = v.int("distance"), kcal = v.int("calories"))
             "calories" -> ExportRecord.Daily(day, kcal = v.int("calories"))
@@ -351,11 +407,15 @@ public object MiFitnessExport {
         "high_interval_training" to 16, "indoor_walking" to 333,
     )
 
+    private val ZONES = listOf("extreme", "anaerobic", "aerobic", "fat_burning", "warm_up")
+
     private fun workout(key: String, rowTime: Long?, text: String, out: MutableList<ExportRecord>, stats: Stats): Boolean {
         val v = value(text, stats) ?: return true
         val start = v.long("start_time") ?: v.long("time") ?: v.long("timestamp") ?: rowTime ?: return true
         val duration = v.pos("duration")
         val end = v.long("end_time")?.takeIf { it > start } ?: duration?.let { start + it } ?: return true
+        val elapsed = (end - start).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val zones = ZONES.map { v.reading(0..elapsed, "hrm_${it}_duration")?.roundToInt() }
         out += ExportRecord.Workout(
             start = start,
             end = end,
@@ -380,6 +440,7 @@ public object MiFitnessExport {
             recoveryHours = v.pos("recover_time"),
             anaerobicEffect = v.num("anaerobic_train_effect")?.takeIf { it > 0 && it <= 5.5 },
             loadLevel = v.pos("train_load_level"),
+            hrZones = zones.takeIf { it.any { seconds -> seconds != null } && it.sumOf { seconds -> seconds?.toLong() ?: 0L } <= elapsed },
         )
         return true
     }

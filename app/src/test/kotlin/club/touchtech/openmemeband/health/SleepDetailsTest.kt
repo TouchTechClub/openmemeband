@@ -1,6 +1,7 @@
 package club.touchtech.openmemeband.health
 
 import club.touchtech.openmemeband.protocol.activity.NightlyHrv
+import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -51,6 +52,27 @@ class SleepDetailsTest {
         bandHrvBaselineMin = bandHrvBaselineMin,
         bandHrvBaselineMax = bandHrvBaselineMax,
     )
+
+    @Test
+    fun `repeat import fills gaps once and leaves raw or unrelated sessions alone`() {
+        val old = baseSleep(source = MiFitnessExport.SLEEP_SOURCE, bandHrvAvg = 45, efficiencyPct = 90)
+        val incoming = old.copy(
+            score = 97, deepMin = null, bandHrvAvg = 63, bandHrvMin = 23, bandHrvMax = 82,
+            efficiencyPct = 95, bedTime = start - 300, outOfBedTime = end + 60, breathingRate = 14.5, breathingQuality = 92,
+        )
+        val merged = SleepDetails.mergeImport(old, incoming)
+        assertEquals(incoming.copy(score = old.score, deepMin = old.deepMin, bandHrvAvg = 45, efficiencyPct = 90), merged)
+        assertEquals(merged, SleepDetails.mergeImport(merged, incoming))
+        val resolved = SleepDetails.resolve(merged, 435)
+        assertEquals(45, resolved.bandHrv?.value)
+        assertEquals(14.5, resolved.breathingRate)
+        assertEquals(92, resolved.breathingQuality)
+        assertEquals((end - start + 360).toInt(), resolved.inBedSec)
+        assertEquals(old, SleepDetails.mergeImport(old, incoming.copy(start = start + 1)))
+        assertEquals(baseSleep(), SleepDetails.mergeImport(baseSleep(), incoming))
+        val conflict = old.copy(bandHrvMin = 55, bandHrvMax = 40, outOfBedTime = end - 1)
+        assertEquals(old, SleepDetails.mergeImport(old, conflict))
+    }
 
     @Test
     fun `older bands without v5 or v6 fields resolve cleanly to empty details`() {

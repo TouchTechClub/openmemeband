@@ -102,7 +102,7 @@ object HeartZoneMath {
      * order (extreme first); [maxHr] is the profile's. Null when there is nothing to show.
      */
     fun build(
-        bandSeconds: List<Int>?,
+        bandSeconds: List<Int?>?,
         bandLimits: List<Int>?,
         methodCode: Int?,
         hr: List<Pair<Long, Int>>,
@@ -111,7 +111,7 @@ object HeartZoneMath {
     ): HeartZones? {
         val method = ZoneMethod.of(methodCode)
         val limits = bandLimits?.takeIf { it.size == COUNT }?.reversed()?.takeIf { l -> l.zipWithNext().all { (a, b) -> a < b } }
-        val band = bandSeconds?.takeIf { it.size == COUNT && it.sum() > 0 }?.reversed()
+        val band = bandSeconds?.filterNotNull()?.takeIf { it.size == COUNT }?.reversed()
         val seconds = band ?: when {
             hr.size < 2 -> null
             limits != null -> seconds(hr, maxGapS) { zoneOf(it, limits) }

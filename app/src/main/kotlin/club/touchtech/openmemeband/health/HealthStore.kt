@@ -18,6 +18,8 @@ import club.touchtech.openmemeband.protocol.activity.ManualSample
 import club.touchtech.openmemeband.protocol.activity.MinuteSample
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import club.touchtech.openmemeband.protocol.activity.WorkoutSegment
+import club.touchtech.openmemeband.protocol.mifitness.ExportRecord
+import club.touchtech.openmemeband.protocol.mifitness.MiFitnessExport
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -75,14 +77,14 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         db.execSQL("CREATE TABLE manual (ts INTEGER, kind INTEGER, value INTEGER, value2 INTEGER, PRIMARY KEY (ts, kind))")
         db.execSQL(
             "CREATE TABLE sleep (start INTEGER PRIMARY KEY, end_ts INTEGER, tz INTEGER, deep_min INTEGER, light_min INTEGER, " +
-                "rem_min INTEGER, awake_min INTEGER, score INTEGER, avg_hr INTEGER, avg_spo2 INTEGER, is_nap INTEGER, file TEXT, source INTEGER, $SLEEP_V6)",
+                "rem_min INTEGER, awake_min INTEGER, score INTEGER, avg_hr INTEGER, avg_spo2 INTEGER, is_nap INTEGER, file TEXT, source INTEGER, $SLEEP_V6, $SLEEP_V8)",
         )
         db.execSQL("CREATE TABLE sleep_stages (session INTEGER, start INTEGER, end_ts INTEGER, stage INTEGER, PRIMARY KEY (session, start))")
         db.execSQL(
             "CREATE TABLE workouts (start INTEGER PRIMARY KEY, end_ts INTEGER, tz INTEGER, sport INTEGER, file_subtype INTEGER, " +
                 "duration_s INTEGER, distance_m INTEGER, kcal INTEGER, avg_hr INTEGER, max_hr INTEGER, min_hr INTEGER, " +
                 "steps INTEGER, avg_pace_s INTEGER, avg_cadence INTEGER, ascent_m INTEGER, descent_m INTEGER, " +
-                "load INTEGER, effect REAL, file TEXT, phone_gps INTEGER DEFAULT 0, $WORKOUT_V2, $WORKOUT_V7)",
+                "load INTEGER, effect REAL, file TEXT, phone_gps INTEGER DEFAULT 0, $WORKOUT_V2, $WORKOUT_V7, $WORKOUT_V8)",
         )
         db.execSQL(
             "CREATE TABLE workout_samples (workout INTEGER, ts INTEGER, hr INTEGER, speed REAL, cadence INTEGER, $SAMPLE_V7, " +
@@ -136,6 +138,10 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             WORKOUT_V7.split(", ").forEach { db.execSQL("ALTER TABLE workouts ADD COLUMN $it") }
             SAMPLE_V7.split(", ").forEach { db.execSQL("ALTER TABLE workout_samples ADD COLUMN $it") }
             db.execSQL(SEGMENTS_TABLE)
+        }
+        if (oldVersion < 8) {
+            SLEEP_V8.split(", ").forEach { db.execSQL("ALTER TABLE sleep ADD COLUMN $it") }
+            WORKOUT_V8.split(", ").forEach { db.execSQL("ALTER TABLE workouts ADD COLUMN $it") }
         }
     }
 
@@ -307,7 +313,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         arrayOf(start.toString()),
     ).use { c -> if (c.moveToFirst()) runCatching { ActivityFile.parse(c.getBlob(0)) }.getOrNull() else null }
 
-    /** The band's summary file for a workout, for fields the workouts table doesn't keep (HR zones). */
+    /** The band's summary file for a workout, for zone limits and the band's calculation method. */
     fun workoutSummaryFile(start: Long): ActivityFile? = readableDatabase.rawQuery(
         "SELECT r.bytes FROM workouts w JOIN raw_files r ON r.key = w.file WHERE w.start = ?",
         arrayOf(start.toString()),
@@ -403,14 +409,58 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             manualInsert.executeInsert()
         }
 
-        /** Adds a workout unless one already covers that time. Returns whether it was added. */
+        /** Only an exact repeat of an import can fill gaps. Mere overlap still blocks insertion. */
         fun workout(w: Workout): Boolean {
-            val taken = db.rawQuery("SELECT 1 FROM workouts WHERE start < ? AND end_ts > ? LIMIT 1", arrayOf(w.end.toString(), w.start.toString())).use { it.moveToFirst() }
-            if (!taken) putWorkout(w, IMPORT_FILE)
-            return !taken
+            val old = db.rawQuery(
+                "SELECT $WORKOUT_COLUMNS FROM workouts WHERE start = ?1 OR (start < ?2 AND end_ts > ?1) ORDER BY start = ?1 DESC LIMIT 1",
+                arrayOf(w.start.toString(), w.end.toString()),
+            ).use { if (it.moveToFirst()) readWorkout(it) else null }
+            if (old == null) {
+                putWorkout(w, IMPORT_FILE)
+                return true
+            }
+            if (old.start != w.start || old.sport != w.sport) return false
+            val merged = old.fillZones(w.hrZones)
+            if (merged == old) return false
+            return db.update("workouts", zoneValues(merged), "start = ? AND file = ?", arrayOf(w.start.toString(), IMPORT_FILE)) > 0
         }
 
-        fun sleep(s: Sleep, stages: List<Stage>) = putSleep(s, stages, IMPORT_FILE)
+        fun sleep(s: Sleep, stages: List<Stage>): Boolean {
+            val old = db.rawQuery(
+                "SELECT $SLEEP_COLUMNS FROM sleep WHERE start = ?1 OR (start < ?2 AND end_ts > ?1) ORDER BY start = ?1 DESC LIMIT 1",
+                arrayOf(s.start.toString(), s.end.toString()),
+            ).use { if (it.moveToFirst()) readSleep(it) else null }
+            if (old == null) {
+                putSleep(s, stages, IMPORT_FILE)
+                return true
+            }
+            return updateSleep(old, s)
+        }
+
+        fun sleepDetails(d: ExportRecord.SleepDetails): Boolean {
+            val old = db.rawQuery("SELECT $SLEEP_COLUMNS FROM sleep WHERE start = ?", arrayOf(d.bedtime.toString()))
+                .use { if (it.moveToFirst()) readSleep(it) else null } ?: return false
+            return updateSleep(
+                old,
+                old.copy(
+                    bandHrvAvg = d.bandHrv?.average,
+                    bandHrvMin = d.bandHrv?.min,
+                    bandHrvMax = d.bandHrv?.max,
+                    breathingRate = d.breathingRate,
+                    breathingQuality = d.breathingQuality,
+                    efficiencyPct = d.efficiencyPct,
+                    bedTime = d.bedTime,
+                    outOfBedTime = d.outOfBedTime,
+                ),
+            )
+        }
+
+        private fun updateSleep(old: Sleep, incoming: Sleep): Boolean {
+            val merged = SleepDetails.mergeImport(old, incoming)
+            if (merged == old) return false
+            val values = sleepDetailValues(merged).apply { putOrNull("score", merged.score) }
+            return db.update("sleep", values, "start = ? AND file = ?", arrayOf(old.start.toString(), IMPORT_FILE)) > 0
+        }
 
         private val scoreUpdate = db.compileStatement("UPDATE sleep SET score = ?1 WHERE start = ?2 AND score IS NULL")
 
@@ -933,6 +983,8 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         val bandHrvMax: Int? = null,
         val bandHrvBaselineMin: Int? = null,
         val bandHrvBaselineMax: Int? = null,
+        val breathingRate: Double? = null,
+        val breathingQuality: Int? = null,
     )
 
     data class Stage(val start: Long, val end: Long, val stage: SleepStage)
@@ -963,8 +1015,9 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
             }
             return@tx
         }
-        val stored = if (!s.nap && !SleepDetails.hasAnyDetails(s)) {
-            val donor = overlappingRows.filter { !it.nap && SleepDetails.hasAnyDetails(it) }
+        val stored = if (!s.nap) {
+            // Only other band files can supply details when a band session replaces an import.
+            val donor = overlappingRows.filter { !it.nap && it.source != MiFitnessExport.SLEEP_SOURCE && SleepDetails.hasAnyDetails(it) }
                 .maxByOrNull { minOf(it.end, s.end) - maxOf(it.start, s.start) }
             if (donor != null) SleepDetails.mergeDetails(s, donor) else s
         } else {
@@ -1024,9 +1077,11 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         putOrNull("band_hrv_max", s.bandHrvMax)
         putOrNull("band_hrv_baseline_min", s.bandHrvBaselineMin)
         putOrNull("band_hrv_baseline_max", s.bandHrvBaselineMax)
+        put("breathing_rate", s.breathingRate)
+        putOrNull("breathing_quality", s.breathingQuality)
     }
 
-    /** Fills the schema-6 sleep detail columns on a stored sleep from a raw all-day file. Returns whether a row changed. */
+    /** Fills the sleep detail columns on a stored sleep from a raw all-day file. Returns whether a row changed. */
     fun backfillSleepDetails(s: Sleep): Boolean {
         if (!SleepDetails.hasAnyDetails(s)) return false
         var updated = false
@@ -1086,6 +1141,8 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         bandHrvMax = c.int(20),
         bandHrvBaselineMin = c.int(21),
         bandHrvBaselineMax = c.int(22),
+        breathingRate = c.dbl(23),
+        breathingQuality = c.int(24),
     )
 
     fun stages(session: Long): List<Stage> = readableDatabase.rawQuery(
@@ -1173,7 +1230,16 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         /** Cycling or running power, W. */
         val avgPower: Int? = null,
         val maxPower: Int? = null,
-    )
+        /** Seconds, extreme to warm-up, in WorkoutSummary order. */
+        val hrZones: List<Int?>? = null,
+    ) {
+        internal fun fillZones(incoming: List<Int?>?): Workout {
+            if (incoming == null) return this
+            val merged = incoming.mapIndexed { i, seconds -> hrZones?.get(i) ?: seconds }
+            if (merged.sumOf { it?.toLong() ?: 0L } > end - start) return this
+            return copy(hrZones = merged)
+        }
+    }
 
     fun putWorkout(w: Workout, file: String?) {
         val phoneGps = workout(w.start)?.phoneGps ?: w.phoneGps
@@ -1214,9 +1280,14 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
                 putOrNull("floors", w.floors)
                 putOrNull("avg_power", w.avgPower)
                 putOrNull("max_power", w.maxPower)
+                putAll(zoneValues(w))
             },
             SQLiteDatabase.CONFLICT_REPLACE,
         )
+    }
+
+    private fun zoneValues(w: Workout) = ContentValues().apply {
+        ZONE_COLUMNS.forEachIndexed { i, column -> putOrNull(column, w.hrZones?.get(i)) }
     }
 
     private fun trainingValues(w: Workout) = ContentValues().apply {
@@ -1255,6 +1326,7 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
         c.getLong(0), c.getLong(1), c.getInt(2), c.getInt(3), c.getInt(4), c.int(5), c.int(6), c.int(7), c.int(8), c.int(9), c.int(10),
         c.int(11), c.int(12), c.int(13), c.int(14), c.int(15), c.int(16), c.dbl(17), c.getInt(18) == 1,
         c.int(19), c.int(20), c.int(21), c.dbl(22), c.int(23), c.int(24), c.int(25), c.int(26), c.int(27), c.int(28), c.int(29),
+        hrZones = ZONE_COLUMNS.indices.map { c.int(30 + it) }.takeIf { zones -> zones.any { it != null } },
     )
 
     /** One second of a workout: [speed] in m/s, [alt] in m, [distance] in m since the start, [power] in W. */
@@ -1428,16 +1500,19 @@ class HealthStore private constructor(context: Context) : SQLiteOpenHelper(conte
     }
 
     companion object {
-        private const val VERSION = 7
+        private const val VERSION = 8
 
         /** The database schema this build reads; a backup from a newer one can't be restored. */
         const val SCHEMA_VERSION = VERSION
         private const val SLEEP_COLUMNS = "start, end_ts, tz, deep_min, light_min, rem_min, awake_min, score, avg_hr, avg_spo2, " +
             "is_nap, source, efficiency_pct, fall_asleep_sec, in_bed_sec, bed_time, out_of_bed_time, band_hrv_avg, " +
-            "band_hrv_median, band_hrv_min, band_hrv_max, band_hrv_baseline_min, band_hrv_baseline_max"
-        private const val WORKOUT_COLUMNS = "start, end_ts, tz, sport, file_subtype, duration_s, distance_m, kcal, avg_hr, max_hr, " +
+            "band_hrv_median, band_hrv_min, band_hrv_max, band_hrv_baseline_min, band_hrv_baseline_max, breathing_rate, breathing_quality"
+        private const val SLEEP_V8 = "breathing_rate REAL, breathing_quality INTEGER"
+        private val ZONE_COLUMNS = listOf("hrm_extreme_duration", "hrm_anaerobic_duration", "hrm_aerobic_duration", "hrm_fat_burning_duration", "hrm_warm_up_duration")
+        private val WORKOUT_V8 = ZONE_COLUMNS.joinToString { "$it INTEGER" }
+        private val WORKOUT_COLUMNS = "start, end_ts, tz, sport, file_subtype, duration_s, distance_m, kcal, avg_hr, max_hr, " +
             "min_hr, steps, avg_pace_s, avg_cadence, ascent_m, descent_m, load, effect, phone_gps, vo2_max, vo2_max_level, " +
-            "recovery_hours, anaerobic_effect, aerobic_level, anaerobic_level, load_level, vitality_gain, floors, avg_power, max_power"
+            "recovery_hours, anaerobic_effect, aerobic_level, anaerobic_level, load_level, vitality_gain, floors, avg_power, max_power, " + ZONE_COLUMNS.joinToString()
 
         /** Columns added in schema 6: all-day sleep v5 timing/efficiency details and v6 band HRV summary. */
         private const val SLEEP_V6 = "efficiency_pct INTEGER, fall_asleep_sec INTEGER, in_bed_sec INTEGER, " +

@@ -1,5 +1,6 @@
 package club.touchtech.openmemeband.protocol.mifitness
 
+import club.touchtech.openmemeband.protocol.activity.BandHrv
 import club.touchtech.openmemeband.protocol.activity.ManualKind
 import club.touchtech.openmemeband.protocol.activity.SleepStage
 import kotlin.test.Test
@@ -131,6 +132,89 @@ class MiFitnessExportTest {
         assertEquals(0, vitality.vitalityHigh)
         assertEquals(30, vitality.vitalitySuggestedMin)
         assertEquals(ExportRecord.Vo2Max(1767254400, 44, 3), records.filterIsInstance<ExportRecord.Vo2Max>().single())
+    }
+
+    private fun single(table: MiFitnessExport.Table, key: String, json: String): List<ExportRecord> =
+        read(table, "Tag,Key,Time,Value\ndaily_report,$key,1767221400,\"${json.replace("\"", "\"\"")}\"").first
+
+    private fun sleep(fields: String) = (single(
+        MiFitnessExport.Table.FITNESS_DATA,
+        "sleep",
+        """{"bedtime":1767221400,"wake_up_time":1767247500,$fields}""",
+    ).single() as ExportRecord.Sleep).session
+
+    @Test
+    fun `sleep uses device HRV and explicit bed times independently of sleep times`() {
+        val s = sleep(
+            """"avg_hrv":52,"min_hrv":20,"max_hrv":98,"avg_breath":14.5,"breath_quality":83,"bed_timestamp":1767221100,"out_bed_timestamp":1767248100,"sleep_efficiency":93""",
+        )
+        assertEquals(1767221400L, s.start)
+        assertEquals(1767247500L, s.end)
+        assertEquals(1767221100L, s.bedTime)
+        assertEquals(1767248100L, s.outOfBedTime)
+        assertEquals(93, s.efficiencyPct)
+        assertEquals(14.5, s.breathingRate)
+        assertEquals(83, s.breathingQuality)
+        assertEquals(BandHrv(average = 52, min = 20, max = 98), s.bandHrv)
+    }
+
+    @Test
+    fun `invalid readings do not mask valid aliases or fabricate missing details`() {
+        val s = sleep(
+            """"avg_hrv":0,"avgHrv":"52","minHrv":5,"maxHrv":300,"avg_breath":255,"avgBreathRate":"15.2","breath_quality":-1,"breathQuality":100""",
+        )
+        assertEquals(BandHrv(average = 52, min = 5, max = 300), s.bandHrv)
+        assertEquals(15.2, s.breathingRate)
+        assertEquals(100, s.breathingQuality)
+        val bad = sleep(
+            """"avg_hrv":4.9,"min_hrv":0,"max_hrv":300.1,"avg_breath_rate":"NaN","respiratory_rate":40.1,"breath_score":255,"bed_timestamp":1767221401,"out_bed_timestamp":1767247499,"sleep_efficiency":101""",
+        )
+        assertNull(bad.bandHrv)
+        assertNull(bad.breathingRate)
+        assertNull(bad.breathingQuality)
+        assertNull(bad.efficiencyPct)
+        assertNull(bad.bedTime)
+        assertNull(bad.outOfBedTime)
+        assertNull(sleep(""""min_hrv":70,"max_hrv":20""").bandHrv)
+        assertNull(sleep(""""bed_timestamp":1767178199""").bedTime)
+        assertNull(sleep(""""out_bed_timestamp":1767290701""").outOfBedTime)
+    }
+
+    @Test
+    fun `daily supplements are per segment even without a score or wake time`() {
+        val json = """{"avg_hrv":99,"segment_details":[{"bedtime":1767221400,"wake_up_time":1767247500,"avg_hrv":48,"breath_rate":13,"sleep_breath_quality":90},{"bedtime":1767264600,"avg_respiratory_rate":16,"breathing_score":61},{"bedtime":1767268200,"avg_hrv":0}]}"""
+        val daily = single(MiFitnessExport.Table.DAILY, "sleep", json)
+        assertEquals(
+            listOf(
+                ExportRecord.SleepDetails(1767221400, BandHrv(average = 48), breathingRate = 13.0, breathingQuality = 90),
+                ExportRecord.SleepDetails(1767264600, breathingRate = 16.0, breathingQuality = 61),
+            ),
+            daily,
+        )
+        val wrapped = single(MiFitnessExport.Table.FITNESS_DATA, "watch_night_sleep", json).single() as ExportRecord.Sleep
+        assertEquals(48, wrapped.session.bandHrv?.average)
+        assertEquals(90, wrapped.session.breathingQuality)
+    }
+
+    @Test
+    fun `zone seconds keep zeros and missing values distinct in band order`() {
+        fun zones(fields: String) = (single(
+            MiFitnessExport.Table.WORKOUTS,
+            "outdoor_running",
+            """{"duration":600,$fields}""",
+        ).single() as ExportRecord.Workout).hrZones
+
+        assertEquals(
+            listOf(0, 40, 300, 120, 30),
+            zones(""""hrm_warm_up_duration":30,"hrm_fat_burning_duration":"120","hrm_aerobic_duration":300,"hrm_anaerobic_duration":40,"hrm_extreme_duration":0"""),
+        )
+        assertEquals(
+            listOf(null, null, 0, null, null),
+            zones(""""hrm_extreme_duration":-0.1,"hrm_anaerobic_duration":601,"hrm_aerobic_duration":0,"hrm_warm_up_duration":4294967296"""),
+        )
+        assertNull(zones(""""hrm_extreme_duration":400,"hrm_aerobic_duration":201"""))
+        assertNull(zones(""""hrm_extreme_duration":-1"""))
+        assertNull(zones(""""steps":200"""))
     }
 
     @Test
