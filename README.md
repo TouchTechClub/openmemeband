@@ -1,30 +1,50 @@
 # OpenMemeBand
 
-An open-source Android companion app for Xiaomi bands, built on the **Xiaomi Smart Band 10**. It talks to the band directly over Bluetooth and keeps your data on your phone.
+An open-source Android companion app for Xiaomi bands, built on the **Xiaomi Smart Band 10**. It talks to the band directly over Bluetooth and keeps your health data on your phone.
 
-> Status: alpha. Built and tested against one Band 10; expect rough edges. Users report that it mostly works on several other Xiaomi bands, but we haven't tested those ourselves (see [Supported devices](#supported-devices)).
+> Status: still a young project. It's built and tested on one Band 10, so expect some rough edges. Users say the main features work on a few other Xiaomi devices, but we haven't tested those ourselves (see [Supported devices](#supported-devices)).
 
 OpenMemeBand is an independent project. It is not made by, endorsed by or affiliated with Xiaomi.
 
 <p>
-  <img src="docs/screenshots/today.png" width="19%" alt="Today: daily goals, steps, heart rate and stress">
-  <img src="docs/screenshots/trends.png" width="19%" alt="Trends: steps, resting heart rate, stress, training load and form">
-  <img src="docs/screenshots/sleep.png" width="19%" alt="Sleep: score, stages through the night and HRV">
-  <img src="docs/screenshots/workout.png" width="19%" alt="A workout: heart rate zones and training effect">
-  <img src="docs/screenshots/band.png" width="19%" alt="Band: battery, alarms, watch face and band settings">
+  <img src="docs/screenshots/today.png" width="19%" alt="Today: daily goals for steps, sleep and workouts, steps by hour, heart rate and stress">
+  <img src="docs/screenshots/trends.png" width="19%" alt="Trends: goals met this week, average sleep per night, steps and resting heart rate">
+  <img src="docs/screenshots/sleep.png" width="19%" alt="Sleep: time in each stage, overnight heart rate and blood oxygen, and HRV against your usual range">
+  <img src="docs/screenshots/workout.png" width="19%" alt="A pool swim: distance, time, heart rate zones and heart rate recovery after 5, 10 and 30 minutes">
+  <img src="docs/screenshots/band.png" width="19%" alt="Band: connection and battery, alarms, watch faces, alerts, weather, tasks and world clocks">
+</p>
+
+<p>
+  <img src="docs/screenshots/fitness.png" width="19%" alt="Fitness state: the last 7 days of training compared with the 28-day average, with the Form chart below">
+  <img src="docs/screenshots/faces.png" width="19%" alt="Discover faces: the community face store with search, sorting and face previews">
+  <img src="docs/screenshots/navigate-patterns.png" width="19%" alt="Navigate settings: different vibration patterns for left, right, U-turn, straight and arrived">
+  <img src="docs/screenshots/languages.png" width="19%" alt="App language: a list of languages to pick from, each in its own script">
+  <img src="docs/screenshots/battery.png" width="19%" alt="Battery: when the band was last charged, time on battery and a graph of the level since then">
 </p>
 
 <p>
   <img src="docs/screenshots/navigate.png" width="100%" alt="Navigate band app: Google Maps turn-by-turn directions, 50 m green halo alert with traffic arc, and arrived screen">
 </p>
 
+<sub>The health and band data in these pictures is made up for the demo.</sub>
+
 ## What it does
 
-- **Phone alerts**: notifications with app icons, calls, find band and find phone, silent mode.
-- **On the band**: weather, music control, alarms, tasks, world clocks, calendar and favourite contacts, watch faces and band apps.
-- **Health**: activity, heart rate, sleep and workouts synced from the band, with trends such as training load, HRV and a daily readiness score, and a history of the band's health alerts.
-- **Your data stays yours**: stored on the phone, with export to Health Connect and GPX/TCX, and import of a Mi Fitness personal-data export. No accounts, ads or tracking. Only three things go online: weather, which sends the place's coordinates (rounded to about 1 km) to [Open-Meteo](https://open-meteo.com); the update check, which downloads the latest release's details and APK from GitHub (once a day while the app is open; it can be turned off); and, only if you turn it on, the community face store at store.omb.touchtech.club, which gets the IDs of the watch faces on your band and a random ID made just for the store. A later version will offer anonymous crash reports, only if you agree. See the [privacy policy](PRIVACY.md).
-- **Band apps**: Navigate (turn-by-turn directions on the band) and QR codes, installed from the app.
+- **Phone alerts**: notifications with app icons, calls, find band and find phone, silent mode. Set one rule for all apps and change it for any app: filter by notification channel, words or direct chats, and choose how much the band shows. **Held back** lists what didn't reach the band and why.
+- **On the band**: weather, music control, alarms, tasks, world clocks, calendar and favourite contacts, watch faces and band apps. Tap the battery to see when the band was last charged.
+- **Watch faces**: install faces other people made from the community store, which is off until you turn it on, or design your own with an AI assistant.
+- **Health**: activity, heart rate, sleep and workouts synced from the band, with a daily readiness score, HRV and a history of the band's health alerts.
+  - **Trends**: training load, and a Fitness state that compares your last 7 days of training with the last 4 weeks.
+  - **Sleep**: day, week and month views, with bed times, time to fall asleep and efficiency when the band records them.
+  - **Workouts**: how your heart rate drops afterwards, plus laps, pauses, floors and power when the band records them.
+- **Band apps**: Navigate (turn-by-turn directions from Google Maps, with different buzzes for left, right, U-turns and arrival) and QR codes, installed from the app.
+- **Languages and units**: English and 21 more languages, and metric or imperial units. Native speakers haven't fully checked the translations yet, so please report any odd wording. Pick a language in Settings → Language on Android 13 and up; older versions follow your phone.
+- **Your health data stays on your phone**: no accounts, ads or tracking. You can export it to Health Connect, CSV, or GPX, TCX and FIT workout files, and import a Mi Fitness personal-data export. Only three things go online:
+  - **Weather**, from [Open-Meteo](https://open-meteo.com), which gets the place's coordinates (rounded to about 1 km) and the city names you search for.
+  - **The update check**, which downloads the latest release's details and APK from GitHub. It runs once a day while the app is open, and you can turn it off.
+  - **The community face store** at store.omb.touchtech.club, only if you turn it on. It gets the IDs of the watch faces on your band, the kind of face your band takes, and a random ID made just for the store.
+
+A later version will offer anonymous crash reports, only if you agree. See the [privacy policy](PRIVACY.md).
 
 ## Supported devices
 
@@ -54,7 +74,7 @@ Features a device doesn't offer are hidden for it. To report how your device wor
 
 ## Install
 
-Download `openmemeband-<version>.apk` from the [latest release](../../releases/latest) and open it on your phone.
+You need Android 10 or newer. Download `openmemeband-<version>.apk` from the [latest release](../../releases/latest) and open it on your phone.
 
 ### If Android says "App blocked to protect your device"
 
@@ -68,9 +88,9 @@ Updates are installed by the app itself, so this only comes up the first time.
 ### Stable and nightly
 
 - **Stable**: the [latest release](../../releases/latest).
-- **Nightly**: the [nightly pre-release](../../releases/tag/nightly), rebuilt nightly at 12:23 AM IST when new changes land on `main`. It may have bugs.
+- **Nightly**: the [nightly pre-release](../../releases/tag/nightly), rebuilt around 12:23 AM IST when the app has changed on `main`. It may have bugs.
 
-Both are the same app, so install either one and switch any time in Settings → Updates; your data and settings stay. Switching to Nightly updates straight away. Switching back to Stable keeps the nightly you have until the next release, because Android can't go back to an older version without erasing the app's data.
+Both are the same app, so install either one and switch any time in Settings (the gear on the Band tab) → Updates; your data and settings stay. After switching to Nightly, you can update as soon as there's a nightly newer than your version. Switching back to Stable keeps the nightly you have until the next release, because Android can't go back to an older version without erasing the app's data.
 
 ### Updates
 
@@ -83,10 +103,10 @@ The app updates itself: Settings → Updates checks GitHub, downloads the new AP
    - Open **Mi Fitness** → **Profile** → **About**
    - Tap the **Mi Fitness logo 10 times**
    - Tap **Share logs** and save the `.zip` file (usually saved under `Download/wearablelog/`, or share it to your file manager)
-3. Install OpenMemeBand, pick your band, tap **Find in Mi Fitness logs**, and select that `.zip` file.
-4. Close or uninstall Mi Fitness before connecting, since only one app can talk to the band at a time. After this, Mi Fitness and a Xiaomi account are no longer needed.
+3. Close or uninstall Mi Fitness, since only one app can talk to the band at a time.
+4. Install OpenMemeBand, tap **Find my paired band** and pick your band. Then tap **Pick Mi Fitness log (.zip)** and select that `.zip` file. Once it connects, you no longer need Mi Fitness or a Xiaomi account.
 
-To move to a new phone or reinstall, use Settings → Data → **Back up** and **Restore**. The band isn't part of a backup, so set it up again afterwards.
+To move to a new phone or reinstall, use Settings → Data & backups → **Back up** and **Restore**. The band isn't part of a backup, so set it up again afterwards.
 
 ## Docs
 
