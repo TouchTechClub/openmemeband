@@ -55,7 +55,11 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            isMinifyEnabled = false
+            // R8 removes unused code and resources (proguard-rules.pro says why it does no more). Pull
+            // requests only build debug, so a problem here first shows in a dev build or the nightly.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
     }
